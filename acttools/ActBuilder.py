@@ -220,3 +220,43 @@ class ActBuilder:
       if tp > MINTIME:
         notif(f"┃ post    ┃ ⏱️ {tp:8.2f}s ┃")
       notif("┗─────────┻──────────────┛")
+
+  def conclude_doc(self, html_dir: str, elapsed: float):
+    """
+    Print a summary of a documentation build: generation time, number of html pages,
+    number of files and total size of the generated documentation.
+
+    Parameters
+    ----------
+    html_dir : str
+      The folder containing the generated documentation.
+    elapsed : float
+      The generation time (in seconds).
+    """
+    if self.current["dry_run"]:
+      return
+    if not os.path.isdir(html_dir):
+      warn(f"No documentation found in [[{html_dir}]].")
+      return
+
+    nb_files = nb_html = size = 0
+    for root, _, files in os.walk(html_dir):
+      for f in files:
+        nb_files += 1
+        if f.endswith(".html"):
+          nb_html += 1
+        size += os.path.getsize(os.path.join(root, f))
+
+    human_size = float(size)
+    for unit in ("B", "KB", "MB", "GB"):
+      if human_size < 1024 or unit == "GB":
+        break
+      human_size /= 1024
+
+    notif(f"Documentation in [[{os.path.abspath(html_dir)}]]")
+    notif("┏────────────┳──────────────┓")
+    notif(f"┃ time       ┃ {elapsed:11.2f}s ┃")
+    notif(f"┃ html pages ┃ {nb_html:12d} ┃")
+    notif(f"┃ files      ┃ {nb_files:12d} ┃")
+    notif(f"┃ total size ┃ {human_size:9.1f} {unit:<2} ┃")
+    notif("┗────────────┻──────────────┛")

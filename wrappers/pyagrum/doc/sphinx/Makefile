@@ -18,12 +18,14 @@ PAPEROPT_letter = -D latex_paper_size=letter
 
 PAPER         =
 RTDDIR      = ../../../../build/pyAgrum/release/wrappers/pyagrum/docs
+# doctrees (sphinx cache, unused because of -E) are kept outside of the published html
+DOCTREESDIR = ../../../../build/pyAgrum/release/wrappers/pyagrum/doctrees
 SITEDIR      = Web
 
 # You can set these variables from the command line.
 DEFAULTOPTS   = -a -E -w sphinx_warnings.txt 
 
-RTDOPTS     = -j auto $(DEFAULTOPTS) -c . 
+RTDOPTS     = -j auto $(DEFAULTOPTS) -d $(DOCTREESDIR) -c . 
 SITEOPTS       = $(DEFAULTOPTS) -c $(SITEDIR) $(SITEDIR)
 
 ALLRTDOPTS   =  $(PAPEROPT_$(PAPER)) $(RTDOPTS) 
@@ -47,7 +49,7 @@ help:
 
 .PHONY: clean
 clean: clean-site
-	rm -rf $(RTDDIR)/*
+	rm -rf $(RTDDIR) $(DOCTREESDIR)
 
 # the site is built in $(SITEDIR) only: it must not erase the html documentation of RTDDIR
 .PHONY: clean-site

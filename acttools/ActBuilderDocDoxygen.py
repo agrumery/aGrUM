@@ -38,7 +38,9 @@
 #                                                                          #
 ############################################################################
 
+import os
 import platform
+import shutil
 import time
 
 from .ActBuilderAgrum import ActBuilderAgrum
@@ -72,6 +74,11 @@ class ActBuilderDocDoxygen(ActBuilderAgrum):
     gc = gm = 0
     t0 = time.time()
 
+    # remove the previous documentation so that the summary only counts the generated files
+    html_dir = os.path.join("build", "aGrUM", cfg.buildPath[self.current["mode"]], "docs", "html")
+    if not self.current["dry_run"]:
+      shutil.rmtree(html_dir, ignore_errors=True)
+
     safe_cd(self.current, "build")
     safe_cd(self.current, "aGrUM")
     safe_cd(self.current, cfg.buildPath[self.current["mode"]])
@@ -93,6 +100,7 @@ class ActBuilderDocDoxygen(ActBuilderAgrum):
     safe_cd(self.current, "..")
 
     self.conclude(gc, gm)
+    self.conclude_doc(html_dir, time.time() - t0)
     if not err:
       self.run_done(prefix)
     else:

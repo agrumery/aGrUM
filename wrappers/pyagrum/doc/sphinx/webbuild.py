@@ -61,10 +61,10 @@ def run(cmd: list[str], cwd: str | None = None) -> None:
   subprocess.run(cmd, cwd=cwd, check=True)
 
 
-def copy_tree(src: str, dest: str) -> None:
-  """Copies the folder src into dest (merged with the existing content of dest)."""
+def copy_tree(src: str, dest: str, *excluded: str) -> None:
+  """Copies the folder src into dest (merged with the existing content of dest), except the files named in excluded."""
   notif(f"Copying {src} to {dest}")
-  shutil.copytree(src, dest, dirs_exist_ok=True)
+  shutil.copytree(src, dest, dirs_exist_ok=True, ignore=shutil.ignore_patterns(*excluded))
 
 
 def parse_notebooks_rst(filepath: str) -> dict[str, list[str]]:
@@ -285,8 +285,14 @@ def goRTD(site_dir: str):
   # the sources are the documentation itself (site_dir is excluded in conf.py)
   run(["sphinx-build", "-M", "html", "..", "RTD", "-j", "auto"], cwd=site_dir)
   # copy the folders html/_static and html/_images in the folder markdown
+  # (except the shared navigation of the left margin of the html pages, see conf.py: unused by the website)
   for folder in ("_static", "_images"):
-    copy_tree(os.path.join(site_dir, "RTD", "html", folder), os.path.join(site_dir, "markdown", folder))
+    copy_tree(
+      os.path.join(site_dir, "RTD", "html", folder),
+      os.path.join(site_dir, "markdown", folder),
+      "nav.js",
+      "nav-loader.js",
+    )
 
 
 # doc/, resolved before any chdir (__file__ may be relative)

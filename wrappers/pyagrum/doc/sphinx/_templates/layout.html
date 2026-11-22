@@ -1,0 +1,15 @@
+{#- The navigation tree of the left margin is shared by all the pages (_static/nav.js, written by
+    conf.py at the end of the build) instead of being embedded in each page. Both scripts are
+    synchronous so that the tree is in place before theme.js decorates it. -#}
+{%- extends "!layout.html" %}
+
+{%- block menu %}
+  {%- if shared_nav %}
+    <script src="{{ pathto('_static/nav.js', 1) }}"></script>
+    <script src="{{ pathto('_static/nav-loader.js', 1) }}"></script>
+    <script>pyagrumInsertNav(document.currentScript.parentNode, "{{ content_root }}");</script>
+    <noscript><a href="{{ pathto(root_doc) }}">{{ _('Table of contents') }}</a></noscript>
+  {%- else %}
+    {{ super() }}
+  {%- endif %}
+{%- endblock %}

@@ -39,6 +39,7 @@
 ############################################################################
 
 import datetime
+import json
 import os
 import sys
 import warnings
@@ -660,8 +661,40 @@ def _strip_skip_website_markers(app, docname, source):
   source[0] = "".join(out)
 
 
+############################ Shared navigation #############
+# With sphinx_rtd_theme, each html page embeds the whole navigation tree of the left margin
+# (~750 KB per page with collapse_navigation=False, i.e. ~2 GB for the whole documentation).
+# Instead, the tree is rendered once into _static/nav.js and inserted by each page (see
+# _templates/layout.html and _static/nav-loader.js).
+_SHARED_NAV_BUILDERS = ("html",)  # builders whose page urls are "<docname>.html"
+
+
+def _shared_nav_context(app, pagename, templatename, context, doctree):
+  context["shared_nav"] = app.builder.name in _SHARED_NAV_BUILDERS
+
+
+def _write_shared_nav(app, exception):
+  if exception is not None or app.builder.name not in _SHARED_NAV_BUILDERS:
+    return
+  opts = app.config.html_theme_options
+  # rendered for the root document: all the links are relative to the root of the documentation
+  fragment = app.builder._get_local_toctree(
+    app.config.root_doc,
+    collapse=False,
+    maxdepth=int(opts.get("navigation_depth", 4)),
+    includehidden=bool(opts.get("includehidden", True)),
+    titles_only=bool(opts.get("titles_only", False)),
+  )
+  static_dir = os.path.join(app.outdir, "_static")
+  os.makedirs(static_dir, exist_ok=True)
+  with open(os.path.join(static_dir, "nav.js"), "w", encoding="utf-8") as f:
+    f.write(f"window.PYAGRUM_NAV = {json.dumps(fragment)};\n")
+
+
 def setup(app):
   app.connect("source-read", _strip_skip_website_markers)
+  app.connect("html-page-context", _shared_nav_context)
+  app.connect("build-finished", _write_shared_nav)
   # app.connect('autodoc-process-docstring', process_docstring)
   # app.connect('autodoc-process-signature', process_signature)
   app.connect("autodoc-skip-member", skip)
