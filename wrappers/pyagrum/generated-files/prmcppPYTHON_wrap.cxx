@@ -5139,7 +5139,16 @@ SWIGINTERN PyObject *_wrap_PRMexplorer_cpf(PyObject *self, PyObject *args) {
       SWIG_fail;
     }
   }
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0 |  0 );
+  {
+    if (std::is_same_v< std::remove_cv_t< gum::Tensor< double > >, std::remove_cv_t< std::remove_pointer_t< decltype(arg1) > > >
+      && static_cast< const void* >(result) == static_cast< const void* >(arg1)) {
+      resultobj = swig_obj[0];
+      Py_INCREF(resultobj);
+    } else {
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+    }
+  }
   return resultobj;
 fail:
   return NULL;

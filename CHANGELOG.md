@@ -1,5 +1,18 @@
 # aGrUM Changelog
 
+## Changelog for next version
+
+- pyAgrum
+
+    - Bug fixes: a method returning the object itself (`BNLearner`, `KTBNLearner`, `KTBNAdaptiveLearner`,
+      `KTBNGenerator`, `Tensor`, `Instantiation`, `LabelizedVariable`, `DiscretizedVariable`) returns the calling
+      Python object, so that a chain can start from a temporary object: `gum.BNLearner(f).useScoreBIC().learnBN()`
+      crashed (segmentation fault) and `gum.KTBNGenerator(3, 2).setGuaranteeOrder(True).generate()` never returned.
+      An object returned by reference keeps its owner alive (attribute `_owner`): the variables of a `Tensor` or of an
+      `Instantiation`, the model of an inference (`BN()`, `MRF()`, `influenceDiagram()`, `ktbn()`, `CN()`), the model
+      of a `BNDatabaseGenerator` or of a `CredalNet`, the junction trees... `gum.fastBN("A->B").cpt("B").variable(1)`
+      crashed (segmentation fault). An `Instantiation` built on a `Tensor` keeps it alive.
+
 ## Changelog for 3.4.0
 
 - pyAgrum

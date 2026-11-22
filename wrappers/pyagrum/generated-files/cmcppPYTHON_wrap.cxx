@@ -9148,7 +9148,16 @@ SWIGINTERN PyObject *_wrap_CausalModel_observationalBN(PyObject *self, PyObject 
       SWIG_fail;
     }
   }
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__BayesNetT_double_t, 0 |  0 );
+  {
+    if (std::is_same_v< std::remove_cv_t< gum::BayesNet< double > >, std::remove_cv_t< std::remove_pointer_t< decltype(arg1) > > >
+      && static_cast< const void* >(result) == static_cast< const void* >(arg1)) {
+      resultobj = swig_obj[0];
+      Py_INCREF(resultobj);
+    } else {
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__BayesNetT_double_t, 0);
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+    }
+  }
   return resultobj;
 fail:
   return NULL;
@@ -9717,7 +9726,16 @@ SWIGINTERN PyObject *_wrap_CausalModel_variable__SWIG_0(PyObject *self, Py_ssize
       SWIG_fail;
     }
   }
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0 |  0 );
+  {
+    if (std::is_same_v< std::remove_cv_t< gum::DiscreteVariable >, std::remove_cv_t< std::remove_pointer_t< decltype(arg1) > > >
+      && static_cast< const void* >(result) == static_cast< const void* >(arg1)) {
+      resultobj = swig_obj[0];
+      Py_INCREF(resultobj);
+    } else {
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0);
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+    }
+  }
   return resultobj;
 fail:
   return NULL;
@@ -9767,7 +9785,16 @@ SWIGINTERN PyObject *_wrap_CausalModel_variable__SWIG_1(PyObject *self, Py_ssize
       SWIG_fail;
     }
   }
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0 |  0 );
+  {
+    if (std::is_same_v< std::remove_cv_t< gum::DiscreteVariable >, std::remove_cv_t< std::remove_pointer_t< decltype(arg1) > > >
+      && static_cast< const void* >(result) == static_cast< const void* >(arg1)) {
+      resultobj = swig_obj[0];
+      Py_INCREF(resultobj);
+    } else {
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0);
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+    }
+  }
   
   SWIG_Py_XDECREF(bytes2);
   
@@ -10753,7 +10780,16 @@ SWIGINTERN PyObject *_wrap_CausalImpact_cm(PyObject *self, PyObject *args) {
       SWIG_fail;
     }
   }
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__CausalModelT_double_t, 0 |  0 );
+  {
+    if (std::is_same_v< std::remove_cv_t< gum::CausalModel< double > >, std::remove_cv_t< std::remove_pointer_t< decltype(arg1) > > >
+      && static_cast< const void* >(result) == static_cast< const void* >(arg1)) {
+      resultobj = swig_obj[0];
+      Py_INCREF(resultobj);
+    } else {
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__CausalModelT_double_t, 0);
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+    }
+  }
   return resultobj;
 fail:
   return NULL;
@@ -12501,7 +12537,16 @@ SWIGINTERN PyObject *_wrap_Counterfactual_originalModel(PyObject *self, PyObject
       SWIG_fail;
     }
   }
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__CausalModelT_double_t, 0 |  0 );
+  {
+    if (std::is_same_v< std::remove_cv_t< gum::CausalModel< double > >, std::remove_cv_t< std::remove_pointer_t< decltype(arg1) > > >
+      && static_cast< const void* >(result) == static_cast< const void* >(arg1)) {
+      resultobj = swig_obj[0];
+      Py_INCREF(resultobj);
+    } else {
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__CausalModelT_double_t, 0);
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+    }
+  }
   return resultobj;
 fail:
   return NULL;
@@ -12532,7 +12577,16 @@ SWIGINTERN PyObject *_wrap_Counterfactual_twinModel(PyObject *self, PyObject *ar
       SWIG_fail;
     }
   }
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__CausalModelT_double_t, 0 |  0 );
+  {
+    if (std::is_same_v< std::remove_cv_t< gum::CausalModel< double > >, std::remove_cv_t< std::remove_pointer_t< decltype(arg1) > > >
+      && static_cast< const void* >(result) == static_cast< const void* >(arg1)) {
+      resultobj = swig_obj[0];
+      Py_INCREF(resultobj);
+    } else {
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__CausalModelT_double_t, 0);
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+    }
+  }
   return resultobj;
 fail:
   return NULL;
@@ -12563,7 +12617,16 @@ SWIGINTERN PyObject *_wrap_Counterfactual_value(PyObject *self, PyObject *args) 
       SWIG_fail;
     }
   }
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0 |  0 );
+  {
+    if (std::is_same_v< std::remove_cv_t< gum::Tensor< double > >, std::remove_cv_t< std::remove_pointer_t< decltype(arg1) > > >
+      && static_cast< const void* >(result) == static_cast< const void* >(arg1)) {
+      resultobj = swig_obj[0];
+      Py_INCREF(resultobj);
+    } else {
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+    }
+  }
   return resultobj;
 fail:
   return NULL;

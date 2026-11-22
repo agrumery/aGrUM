@@ -230,13 +230,7 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
             If no variable's id matches varId.
 
         """
-        val = _idcpp.InfluenceDiagram_cpt(self, *args)
-
-        val._model = self
-
-
-        return val
-
+        return _idcpp.InfluenceDiagram_cpt(self, *args)
 
     def utility(self, *args) -> "pyagrum.Tensor":
         r"""
@@ -257,13 +251,7 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
             If the InfluenceDiagram does not contain the variable
 
         """
-        val = _idcpp.InfluenceDiagram_utility(self, *args)
-
-        val._model = self
-
-
-        return val
-
+        return _idcpp.InfluenceDiagram_utility(self, *args)
 
     def isUtilityNode(self, *args) -> bool:
         r"""
@@ -662,13 +650,7 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
             If no variable's id matches the parameter
 
         """
-        val = _idcpp.InfluenceDiagram_variable(self, *args)
-
-        val._model = self
-
-
-        return val
-
+        return _idcpp.InfluenceDiagram_variable(self, *args)
 
     def nodeId(self, var: "pyagrum.DiscreteVariable") -> int:
         r"""
@@ -714,13 +696,7 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
             if no variable with this name exists in the model
 
         """
-        val = _idcpp.InfluenceDiagram_variableFromName(self, name)
-
-        val._model = self
-
-
-        return val
-
+        return _idcpp.InfluenceDiagram_variableFromName(self, name)
 
     def names(self) -> set[str]:
         r"""
@@ -1229,13 +1205,7 @@ class ShaferShenoyLIMIDInference(object):
           the current junction tree
 
         """
-        val = _idcpp.ShaferShenoyLIMIDInference_junctionTree(self)
-
-        val._engine=self
-
-
-        return val
-
+        return _idcpp.ShaferShenoyLIMIDInference_junctionTree(self)
 
     def clear(self) -> None:
         r"""

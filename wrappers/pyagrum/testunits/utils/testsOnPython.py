@@ -117,6 +117,7 @@ def runTests(test_module: str, test_suite: str, log) -> int:
       ("BNDistanceTestSuite", ()),
       ("BNLearnerTestSuite", ()),
       ("BNListenerTestSuite", ()),
+      ("ChainingTestSuite", ()),
       ("ConfigTestSuite", ()),
       ("CredalNetTestSuite", ()),
       ("DiscreteTypeProcessorTestSuite", _pd, "[pyAgrum] pyagrum.lib.discreteTypeProcessor needs pandas"),

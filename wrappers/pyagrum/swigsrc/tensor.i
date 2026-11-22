@@ -74,27 +74,9 @@
 %}
 
 
-%define CHANGE_THEN_RETURN_SELF(methodname)
-%pythonappend gum::Tensor<double>::methodname %{
-        return self
-%}
-%enddef
-
-CHANGE_THEN_RETURN_SELF(abs)
-CHANGE_THEN_RETURN_SELF(sq)
-CHANGE_THEN_RETURN_SELF(log2)
-CHANGE_THEN_RETURN_SELF(sgn)
-CHANGE_THEN_RETURN_SELF(normalize)
-CHANGE_THEN_RETURN_SELF(normalizeAsCPT)
-CHANGE_THEN_RETURN_SELF(scale)
-CHANGE_THEN_RETURN_SELF(inverse)
-CHANGE_THEN_RETURN_SELF(translate)
-CHANGE_THEN_RETURN_SELF(random)
-CHANGE_THEN_RETURN_SELF(randomDistribution)
-CHANGE_THEN_RETURN_SELF(randomCPT)
-CHANGE_THEN_RETURN_SELF(noising)
-
-CHANGE_THEN_RETURN_SELF(fillWith)
+// abs, sq, log2, sgn, normalize, normalizeAsCPT, scale, inverse, translate, random, randomDistribution, randomCPT,
+// noising and fillWith return `*this` in C++: they return the calling Python object through SAFE_REFERENCE_RESULT
+// (gum_typemaps.i).
 %pythonprepend gum::Tensor<double>::fillWith %{
 if len(args)==1:
   if isinstance(args[0], numpy.ndarray):

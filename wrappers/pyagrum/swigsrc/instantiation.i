@@ -178,3 +178,10 @@
 %pythonappend gum::Instantiation::add %{
   return self
 %}
+
+// An Instantiation built on a Tensor (or copied from another Instantiation) refers to its variables: it keeps that
+// object alive (gum.Instantiation(gum.fastBN("A->B").cpt("B")) would otherwise refer to destroyed variables).
+%pythonappend gum::Instantiation::Instantiation %{
+  if args:
+    self._owner = args[0]
+%}

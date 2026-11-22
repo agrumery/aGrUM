@@ -221,8 +221,5 @@ IMPROVE_JOINT_MRF_INFERENCE_API(gum::ShaferShenoyMRFInference<double>)
 %pythonappend gum::classname<double>::classname %{
   self._model=MN # first arg of the constructor
 %}
-%pythonappend gum::classname<double>::junctionTree %{
-   val._engine=self
-%}
 %enddef
 IMPROVE_EXACT_MRF_INFERENCE_API(ShaferShenoyMRFInference)

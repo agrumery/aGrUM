@@ -577,3 +577,70 @@ typedef PyObject PyAgrumDict;
 }
 
 %apply const gum::NodeProperty< gum::Size >& domainSizes { const NodeProperty< Size >& domainSizes };
+
+// References (and pointers) returned by a method. SWIG wraps them in a new Python proxy that does not own the C++
+// object, with no link to the object that owns it:
+// - a method returning `*this` (a chainable method): when the caller is a temporary (`gum.BNLearner(f).useScoreBD()
+//   .learnBN()`), nothing keeps it alive anymore and the chain goes on with a dangling proxy;
+// - a method returning an object owned by the caller (`bn.variable(0)`, `inference.BN()`, `bn.cpt(0).variable(1)`):
+//   the proxy dangles as soon as the caller is destroyed.
+// SAFE_REFERENCE_RESULT(TYPE) returns the calling Python object itself when the result is the caller (so `x.m() is
+// x`), and otherwise the usual proxy, which keeps the caller alive through its attribute `_owner`. The result is the
+// caller when it has the same address AND exactly the type of the caller: the first member of an object has the
+// address of the object (`CausalModel::observationalBN()`), and a reference to a base class is a proxy of that base
+// (`_asIApproximationSchemeConfiguration()`), not the caller.
+// SAFE_CONST_POINTER_RESULT(TYPE) does the same for a `const TYPE*` (a non-const `TYPE*` is the result of the
+// constructors and of the factories, owned by Python: left to SWIG).
+// Every type returned this way must be listed below: `act guideline --check swigrefs` reports a wrapper returning such
+// a reference without these typemaps.
+// It relies on the names SWIG uses in the generated wrappers (`arg1` for the C++ object, `swig_obj[0]` for the Python
+// object): a SWIG release changing them makes the wrappers fail to compile, not misbehave.
+%define SAFE_REFERENCE_RESULT(TYPE)
+%typemap(out) TYPE&, const TYPE& {
+  if (std::is_same_v< std::remove_cv_t< TYPE >, std::remove_cv_t< std::remove_pointer_t< decltype(arg1) > > >
+      && static_cast< const void* >($1) == static_cast< const void* >(arg1)) {
+    $result = swig_obj[0];
+    Py_INCREF($result);
+  } else {
+    $result = SWIG_NewPointerObj(SWIG_as_voidptr($1), $1_descriptor, $owner);
+    if (PyObject_SetAttrString($result, "_owner", swig_obj[0]) < 0) SWIG_fail;
+  }
+}
+%enddef
+
+%define SAFE_CONST_POINTER_RESULT(TYPE)
+%typemap(out) const TYPE* {
+  $result = SWIG_NewPointerObj(SWIG_as_voidptr($1), $1_descriptor, $owner);
+  if ($1 != nullptr && PyObject_SetAttrString($result, "_owner", swig_obj[0]) < 0) SWIG_fail;
+}
+%enddef
+
+// chainable classes
+SAFE_REFERENCE_RESULT(gum::Tensor< double >)
+SAFE_REFERENCE_RESULT(gum::Instantiation)
+SAFE_REFERENCE_RESULT(gum::LabelizedVariable)
+SAFE_REFERENCE_RESULT(gum::DiscretizedVariable< double >)
+SAFE_REFERENCE_RESULT(gum::learning::BNLearner< double >)
+SAFE_REFERENCE_RESULT(gum::learning::KTBNLearner< double >)
+SAFE_REFERENCE_RESULT(gum::learning::KTBNAdaptiveLearner< double >)
+SAFE_REFERENCE_RESULT(gum::KTBNGenerator< double >)
+// objects owned by (or reached through) the caller
+SAFE_REFERENCE_RESULT(gum::DiscreteVariable)
+SAFE_REFERENCE_RESULT(gum::IBayesNet< double >)
+SAFE_REFERENCE_RESULT(gum::BayesNet< double >)
+SAFE_REFERENCE_RESULT(gum::IMarkovRandomField< double >)
+SAFE_REFERENCE_RESULT(gum::InfluenceDiagram< double >)
+SAFE_REFERENCE_RESULT(gum::CausalModel< double >)
+SAFE_REFERENCE_RESULT(gum::KTBN< double >)
+SAFE_REFERENCE_RESULT(gum::credal::CredalNet< double >)
+SAFE_REFERENCE_RESULT(gum::CliqueGraph)
+SAFE_CONST_POINTER_RESULT(gum::JunctionTree)
+SAFE_CONST_POINTER_RESULT(gum::JoinTree)
+SAFE_REFERENCE_RESULT(gum::ChainGraph)
+SAFE_REFERENCE_RESULT(gum::PDAG)
+SAFE_REFERENCE_RESULT(gum::MarkedGraph)
+SAFE_REFERENCE_RESULT(gum::Sequence< const gum::DiscreteVariable* >)
+SAFE_REFERENCE_RESULT(gum::VariableNodeMap)
+SAFE_REFERENCE_RESULT(gum::IApproximationSchemeConfiguration)
+SAFE_REFERENCE_RESULT(gum::MultiDimImplementation< double >)
+SAFE_REFERENCE_RESULT(gum::MultiDimAdressable)

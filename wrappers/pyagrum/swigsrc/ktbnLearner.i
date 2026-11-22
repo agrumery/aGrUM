@@ -74,57 +74,9 @@
   if (!$result) SWIG_fail;
 }
 
-// Every setter below returns `*this` by reference (C++ method chaining), but
-// SWIG's default out-typemap for a reference-to-self wraps the returned
-// pointer in a brand-new Python proxy: functionally the same object, but a
-// *different* Python identity (`is` fails). %pythonappend forces the Python
-// wrapper to return the original `self` instead, mirroring the
-// SETPROP_THEN_RETURN_SELF idiom used for BNLearner (swigsrc/learning.i) and
-// CHANGE_THEN_RETURN_SELF for Tensor (swigsrc/tensor.i).
 // useScoreMDL is deprecated in C++ (ScoreMDL is ScoreBIC) and never exposed in Python
 %ignore gum::learning::KTBNLearner<double>::useScoreMDL;
 %ignore gum::learning::KTBNAdaptiveLearner<double>::useScoreMDL;
-
-%define KTBN_LEARNER_RETURN_SELF(classname, methodname)
-%pythonappend classname::methodname %{
-        return self
-%}
-%enddef
-
-%define KTBN_LEARNER_RETURN_SELF_COMMON(classname)
-KTBN_LEARNER_RETURN_SELF(classname, useScoreAIC);
-KTBN_LEARNER_RETURN_SELF(classname, useScoreBD);
-KTBN_LEARNER_RETURN_SELF(classname, useScoreBDeu);
-KTBN_LEARNER_RETURN_SELF(classname, useScoreBIC);
-KTBN_LEARNER_RETURN_SELF(classname, useScoreLog2Likelihood);
-KTBN_LEARNER_RETURN_SELF(classname, useGreedyHillClimbing);
-KTBN_LEARNER_RETURN_SELF(classname, useExtendedGreedyHillClimbing);
-KTBN_LEARNER_RETURN_SELF(classname, useMIIC);
-KTBN_LEARNER_RETURN_SELF(classname, useGreedyThickThinning);
-KTBN_LEARNER_RETURN_SELF(classname, usePC);
-KTBN_LEARNER_RETURN_SELF(classname, useFCI);
-KTBN_LEARNER_RETURN_SELF(classname, useNMLCorrection);
-KTBN_LEARNER_RETURN_SELF(classname, useMDLCorrection);
-KTBN_LEARNER_RETURN_SELF(classname, useNoCorrection);
-KTBN_LEARNER_RETURN_SELF(classname, addForbiddenArc);
-KTBN_LEARNER_RETURN_SELF(classname, eraseForbiddenArc);
-KTBN_LEARNER_RETURN_SELF(classname, addMandatoryArc);
-KTBN_LEARNER_RETURN_SELF(classname, eraseMandatoryArc);
-KTBN_LEARNER_RETURN_SELF(classname, addForbiddenIntraSliceArc);
-KTBN_LEARNER_RETURN_SELF(classname, eraseForbiddenIntraSliceArc);
-KTBN_LEARNER_RETURN_SELF(classname, addForbiddenArcAllSlices);
-KTBN_LEARNER_RETURN_SELF(classname, eraseForbiddenArcAllSlices);
-KTBN_LEARNER_RETURN_SELF(classname, addNoParentNode);
-KTBN_LEARNER_RETURN_SELF(classname, eraseNoParentNode);
-KTBN_LEARNER_RETURN_SELF(classname, addNoChildrenNode);
-KTBN_LEARNER_RETURN_SELF(classname, eraseNoChildrenNode);
-KTBN_LEARNER_RETURN_SELF(classname, addPossibleEdge);
-KTBN_LEARNER_RETURN_SELF(classname, erasePossibleEdge);
-KTBN_LEARNER_RETURN_SELF(classname, allowArcAdditions);
-KTBN_LEARNER_RETURN_SELF(classname, allowArcDeletions);
-KTBN_LEARNER_RETURN_SELF(classname, allowArcReversals);
-KTBN_LEARNER_RETURN_SELF(classname, setMaxIndegree);
-%enddef
 
 // Renamed so that the public methods (added in %pythoncode below) keep named arguments and default their
 // optional parameters to None: the library then uses the keys of the section "learning" of
@@ -196,15 +148,3 @@ def useLocalSearchWithTabuList(self, tabu_size: int | None = None, nb_decrease: 
 KTBN_LEARNER_DEFAULTS(gum::learning::KTBNLearner<double>, KTBNLearner);
 KTBN_LEARNER_DEFAULTS(gum::learning::KTBNAdaptiveLearner<double>, KTBNAdaptiveLearner);
 
-KTBN_LEARNER_RETURN_SELF_COMMON(gum::learning::KTBNLearner<double>);
-KTBN_LEARNER_RETURN_SELF_COMMON(gum::learning::KTBNAdaptiveLearner<double>);
-
-// KTBNAdaptiveLearner-only chaining setters.
-KTBN_LEARNER_RETURN_SELF(gum::learning::KTBNAdaptiveLearner<double>, useOrderScoreBIC);
-KTBN_LEARNER_RETURN_SELF(gum::learning::KTBNAdaptiveLearner<double>, useOrderScoreAIC);
-KTBN_LEARNER_RETURN_SELF(gum::learning::KTBNAdaptiveLearner<double>, useOrderScorefNML);
-KTBN_LEARNER_RETURN_SELF(gum::learning::KTBNAdaptiveLearner<double>, ignoreMissingSymbols);
-KTBN_LEARNER_RETURN_SELF(gum::learning::KTBNAdaptiveLearner<double>, addForbiddenKernelArc);
-KTBN_LEARNER_RETURN_SELF(gum::learning::KTBNAdaptiveLearner<double>, eraseForbiddenKernelArc);
-KTBN_LEARNER_RETURN_SELF(gum::learning::KTBNAdaptiveLearner<double>, addMandatoryKernelArc);
-KTBN_LEARNER_RETURN_SELF(gum::learning::KTBNAdaptiveLearner<double>, eraseMandatoryKernelArc);

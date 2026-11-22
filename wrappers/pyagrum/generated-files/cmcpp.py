@@ -888,13 +888,7 @@ class CausalModel(object):
             :meth:`hasObservationalBN`.
 
         """
-        val = _cmcpp.CausalModel_observationalBN(self)
-
-        val._model = self
-
-
-        return val
-
+        return _cmcpp.CausalModel_observationalBN(self)
 
     def causalDAG(self) -> "pyagrum.DAG":
         r"""
@@ -1074,13 +1068,7 @@ class CausalModel(object):
             if the model has no observational BayesNet (built from a DAG).
 
         """
-        val = _cmcpp.CausalModel_variable(self, *args)
-
-        val._model = self
-
-
-        return val
-
+        return _cmcpp.CausalModel_variable(self, *args)
 
     def __init__(self, *args):
         _cmcpp.CausalModel_swiginit(self, _cmcpp.new_CausalModel(*args))
@@ -1317,13 +1305,7 @@ class CausalImpact(object):
             The causal model.
 
         """
-        val = _cmcpp.CausalImpact_cm(self)
-
-        val._model = self
-
-
-        return val
-
+        return _cmcpp.CausalImpact_cm(self)
 
     def on(self) -> set[int]:
         r"""
@@ -1600,13 +1582,7 @@ class Counterfactual(object):
             The original causal model passed to the constructor.
 
         """
-        val = _cmcpp.Counterfactual_originalModel(self)
-
-        val._model = self
-
-
-        return val
-
+        return _cmcpp.Counterfactual_originalModel(self)
 
     def twinModel(self) -> "pyagrum.CausalModel":
         r"""
@@ -1623,13 +1599,7 @@ class Counterfactual(object):
             The twin network.
 
         """
-        val = _cmcpp.Counterfactual_twinModel(self)
-
-        val._model = self
-
-
-        return val
-
+        return _cmcpp.Counterfactual_twinModel(self)
 
     def value(self) -> "pyagrum.Tensor":
         r"""
@@ -1643,13 +1613,7 @@ class Counterfactual(object):
             optionally sliced by *values* if provided at construction.
 
         """
-        val = _cmcpp.Counterfactual_value(self)
-
-        val._model = self
-
-
-        return val
-
+        return _cmcpp.Counterfactual_value(self)
 
     def on(self) -> set[str]:
         r"""

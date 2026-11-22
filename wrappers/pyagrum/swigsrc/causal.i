@@ -58,13 +58,6 @@
 // CausalModel, CausalImpact and Counterfactual return references to objects they own, and
 // CausalImpact and Counterfactual reference the model given to their constructor: the
 // Python objects keep these models alive (gum.CausalModel(bn).observationalBN() is safe).
-%include "keepModelAlive.i"
-GUM_KEEP_MODEL_ALIVE(gum::CausalModel<double>::observationalBN)
-GUM_KEEP_MODEL_ALIVE(gum::CausalModel<double>::variable)
-GUM_KEEP_MODEL_ALIVE(gum::CausalImpact<double>::cm)
-GUM_KEEP_MODEL_ALIVE(gum::Counterfactual<double>::originalModel)
-GUM_KEEP_MODEL_ALIVE(gum::Counterfactual<double>::twinModel)
-GUM_KEEP_MODEL_ALIVE(gum::Counterfactual<double>::value)
 %pythonappend gum::Counterfactual<double>::Counterfactual %{
   self._model = args[0]
 %}

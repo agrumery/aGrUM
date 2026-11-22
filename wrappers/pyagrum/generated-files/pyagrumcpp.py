@@ -11398,6 +11398,12 @@ class Instantiation(object):
 
     def __init__(self, *args):
         _pyagrumcpp.Instantiation_swiginit(self, _pyagrumcpp.new_Instantiation(*args))
+
+        if args:
+          self._owner = args[0]
+
+
+
     __swig_destroy__ = _pyagrumcpp.delete_Instantiation
 
     def nbrDim(self) -> int:
@@ -12325,13 +12331,7 @@ class GraphicalModel(object):
         return _pyagrumcpp.GraphicalModel_completeInstantiation(self)
 
     def variable(self, id: int) -> "pyagrum.DiscreteVariable":
-        val = _pyagrumcpp.GraphicalModel_variable(self, id)
-
-        val._model = self
-
-
-        return val
-
+        return _pyagrumcpp.GraphicalModel_variable(self, id)
 
     def nodeId(self, var: "pyagrum.DiscreteVariable") -> int:
         r"""
@@ -12400,13 +12400,7 @@ class GraphicalModel(object):
             if no variable with this name exists in the model
 
         """
-        val = _pyagrumcpp.GraphicalModel_variableFromName(self, name)
-
-        val._model = self
-
-
-        return val
-
+        return _pyagrumcpp.GraphicalModel_variableFromName(self, name)
 
     def log10DomainSize(self) -> float:
         r"""
@@ -12493,13 +12487,7 @@ class DiscreteGraphicalModel(GraphicalModel):
         return _pyagrumcpp.DiscreteGraphicalModel__variableNodeMap(self)
 
     def variable(self, id: int) -> "pyagrum.DiscreteVariable":
-        val = _pyagrumcpp.DiscreteGraphicalModel_variable(self, id)
-
-        val._model = self
-
-
-        return val
-
+        return _pyagrumcpp.DiscreteGraphicalModel_variable(self, id)
 
     def nodeId(self, var: "pyagrum.DiscreteVariable") -> int:
         r"""
@@ -12568,13 +12556,7 @@ class DiscreteGraphicalModel(GraphicalModel):
             if no variable with this name exists in the model
 
         """
-        val = _pyagrumcpp.DiscreteGraphicalModel_variableFromName(self, name)
-
-        val._model = self
-
-
-        return val
-
+        return _pyagrumcpp.DiscreteGraphicalModel_variableFromName(self, name)
 
 # Register DiscreteGraphicalModel in _pyagrumcpp:
 _pyagrumcpp.DiscreteGraphicalModel_swigregister(DiscreteGraphicalModel)
@@ -14324,13 +14306,7 @@ class Tensor(object):
             self (in-place modification)
 
         """
-        val = _pyagrumcpp.Tensor_random(self)
-
-        return self
-
-
-        return val
-
+        return _pyagrumcpp.Tensor_random(self)
 
     def randomDistribution(self) -> "pyagrum.Tensor":
         r"""
@@ -14343,13 +14319,7 @@ class Tensor(object):
             self (in-place modification)
 
         """
-        val = _pyagrumcpp.Tensor_randomDistribution(self)
-
-        return self
-
-
-        return val
-
+        return _pyagrumcpp.Tensor_randomDistribution(self)
 
     def randomCPT(self, *args) -> "pyagrum.Tensor":
         r"""
@@ -14375,13 +14345,7 @@ class Tensor(object):
             if varId is not a position of a variable of the tensor
 
         """
-        val = _pyagrumcpp.Tensor_randomCPT(self, *args)
-
-        return self
-
-
-        return val
-
+        return _pyagrumcpp.Tensor_randomCPT(self, *args)
 
     def noising(self, alpha: float) -> "pyagrum.Tensor":
         r"""
@@ -14399,13 +14363,7 @@ class Tensor(object):
             self (in-place modification)
 
         """
-        val = _pyagrumcpp.Tensor_noising(self, alpha)
-
-        return self
-
-
-        return val
-
+        return _pyagrumcpp.Tensor_noising(self, alpha)
 
     def isNonZeroMap(self) -> "pyagrum.Tensor":
         r"""
@@ -14672,12 +14630,7 @@ class Tensor(object):
               raise pyagrum.ArgumentError(f"[pyAgrum] keys in dict {tuple(d.keys())} does not match the Tensor's variables {self.names}")
 
 
-        val = _pyagrumcpp.Tensor_fillWith(self, *args)
-
-        return self
-
-
-        return val
+        return _pyagrumcpp.Tensor_fillWith(self, *args)
 
 
     def abs(self) -> "pyagrum.Tensor":
@@ -14691,13 +14644,7 @@ class Tensor(object):
             a reference to the modified tensor.
 
         """
-        val = _pyagrumcpp.Tensor_abs(self)
-
-        return self
-
-
-        return val
-
+        return _pyagrumcpp.Tensor_abs(self)
 
     def sq(self) -> "pyagrum.Tensor":
         r"""
@@ -14705,13 +14652,7 @@ class Tensor(object):
         Square all the values in the Tensor
 
         """
-        val = _pyagrumcpp.Tensor_sq(self)
-
-        return self
-
-
-        return val
-
+        return _pyagrumcpp.Tensor_sq(self)
 
     def log2(self) -> "pyagrum.Tensor":
         r"""
@@ -14723,13 +14664,7 @@ class Tensor(object):
         When the Tensor contains 0 or negative values, no exception are raised but ``-inf`` or ``nan`` values are assigned.
 
         """
-        val = _pyagrumcpp.Tensor_log2(self)
-
-        return self
-
-
-        return val
-
+        return _pyagrumcpp.Tensor_log2(self)
 
     def sgn(self) -> "pyagrum.Tensor":
         r"""
@@ -14742,13 +14677,7 @@ class Tensor(object):
             self (in-place modification)
 
         """
-        val = _pyagrumcpp.Tensor_sgn(self)
-
-        return self
-
-
-        return val
-
+        return _pyagrumcpp.Tensor_sgn(self)
 
     def new_abs(self) -> "pyagrum.Tensor":
         r"""
@@ -14813,13 +14742,7 @@ class Tensor(object):
           a reference to the normalized Tensor
 
         """
-        val = _pyagrumcpp.Tensor_normalize(self)
-
-        return self
-
-
-        return val
-
+        return _pyagrumcpp.Tensor_normalize(self)
 
     def KL(self, p: "Tensor") -> float:
         r"""
@@ -14862,13 +14785,7 @@ class Tensor(object):
           If some distribution sums to 0
 
         """
-        val = _pyagrumcpp.Tensor_normalizeAsCPT(self, *args)
-
-        return self
-
-
-        return val
-
+        return _pyagrumcpp.Tensor_normalizeAsCPT(self, *args)
 
     def scale(self, v: float) -> "pyagrum.Tensor":
         r"""
@@ -14885,13 +14802,7 @@ class Tensor(object):
           a reference to the modified tensor
 
         """
-        val = _pyagrumcpp.Tensor_scale(self, v)
-
-        return self
-
-
-        return val
-
+        return _pyagrumcpp.Tensor_scale(self, v)
 
     def translate(self, v: float) -> "pyagrum.Tensor":
         r"""
@@ -14908,13 +14819,7 @@ class Tensor(object):
           a reference to the modified tensor
 
         """
-        val = _pyagrumcpp.Tensor_translate(self, v)
-
-        return self
-
-
-        return val
-
+        return _pyagrumcpp.Tensor_translate(self, v)
 
     def inverse(self) -> "pyagrum.Tensor":
         r"""
@@ -14927,13 +14832,7 @@ class Tensor(object):
             self (in-place modification)
 
         """
-        val = _pyagrumcpp.Tensor_inverse(self)
-
-        return self
-
-
-        return val
-
+        return _pyagrumcpp.Tensor_inverse(self)
 
     def draw(self) -> int:
         r"""
@@ -17980,13 +17879,7 @@ class IBayesNet(DAGmodel):
             If no variable's id matches varId.
 
         """
-        val = _pyagrumcpp.IBayesNet_cpt(self, varId)
-
-        val._model = self
-
-
-        return val
-
+        return _pyagrumcpp.IBayesNet_cpt(self, varId)
 
     def jointProbability(self, i: "pyagrum.Instantiation") -> float:
         r"""
@@ -18576,13 +18469,7 @@ class BayesNet(IBayesNet):
             If no variable's id matches varId.
 
         """
-        val = _pyagrumcpp.BayesNet_cpt(self, *args)
-
-        val._model = self
-
-
-        return val
-
+        return _pyagrumcpp.BayesNet_cpt(self, *args)
 
     def add(self, *args) -> int:
         r"""
@@ -19331,13 +19218,7 @@ class BayesNet(IBayesNet):
             If the graph does not contain the variable
 
         """
-        val = _pyagrumcpp.BayesNet_variable(self, *args)
-
-        val._model = self
-
-
-        return val
-
+        return _pyagrumcpp.BayesNet_variable(self, *args)
 
     def nodeId(self, var: "pyagrum.DiscreteVariable") -> int:
         r"""
@@ -19383,13 +19264,7 @@ class BayesNet(IBayesNet):
             if no variable with this name exists in the model
 
         """
-        val = _pyagrumcpp.BayesNet_variableFromName(self, name)
-
-        val._model = self
-
-
-        return val
-
+        return _pyagrumcpp.BayesNet_variableFromName(self, name)
 
     def minimalCondSet(self, *args) -> set[int]:
         r"""
@@ -20242,13 +20117,7 @@ class BayesNetFragment(IBayesNet, ):
             If no variable's id matches varId.
 
         """
-        val = _pyagrumcpp.BayesNetFragment_cpt(self, *args)
-
-        val._model = self
-
-
-        return val
-
+        return _pyagrumcpp.BayesNetFragment_cpt(self, *args)
 
     def _variableNodeMap(self) -> "pyagrum.VariableNodeMap":
         return _pyagrumcpp.BayesNetFragment__variableNodeMap(self)
@@ -20274,13 +20143,7 @@ class BayesNetFragment(IBayesNet, ):
             If the graph does not contain the variable
 
         """
-        val = _pyagrumcpp.BayesNetFragment_variable(self, *args)
-
-        val._model = self
-
-
-        return val
-
+        return _pyagrumcpp.BayesNetFragment_variable(self, *args)
 
     def nodeId(self, var: "pyagrum.DiscreteVariable") -> int:
         r"""
@@ -20349,13 +20212,7 @@ class BayesNetFragment(IBayesNet, ):
             If the graph does not contain the variable
 
         """
-        val = _pyagrumcpp.BayesNetFragment_variableFromName(self, name)
-
-        val._model = self
-
-
-        return val
-
+        return _pyagrumcpp.BayesNetFragment_variableFromName(self, name)
 
     def toDot(self, *args) -> str:
         r"""
@@ -20939,13 +20796,7 @@ class LazyPropagation(object):
           the current junction tree
 
         """
-        val = _pyagrumcpp.LazyPropagation_junctionTree(self)
-
-        val._engine=self
-
-
-        return val
-
+        return _pyagrumcpp.LazyPropagation_junctionTree(self)
 
     def evidenceProbability(self) -> float:
         r"""
@@ -21843,13 +21694,7 @@ class ShaferShenoyInference(object):
           the current junction tree
 
         """
-        val = _pyagrumcpp.ShaferShenoyInference_junctionTree(self)
-
-        val._engine=self
-
-
-        return val
-
+        return _pyagrumcpp.ShaferShenoyInference_junctionTree(self)
 
     def evidenceProbability(self) -> float:
         r"""
@@ -22714,13 +22559,7 @@ class VariableElimination(object):
           the current junction tree
 
         """
-        val = _pyagrumcpp.VariableElimination_junctionTree(self, id)
-
-        val._engine=self
-
-
-        return val
-
+        return _pyagrumcpp.VariableElimination_junctionTree(self, id)
 
     def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
         """
@@ -33651,13 +33490,7 @@ class BNLearner(object):
             the BNLearner itself, to allow method chaining.
 
         """
-        val = _pyagrumcpp.BNLearner_useFCI(self)
-
-        return self
-
-
-        return val
-
+        return _pyagrumcpp.BNLearner_useFCI(self)
 
     def useFCIChi2Test(self) -> "pyagrum.BNLearner":
         r"""
@@ -33677,13 +33510,7 @@ class BNLearner(object):
             If FCI has not been selected (call ``useFCI()`` first).
 
         """
-        val = _pyagrumcpp.BNLearner_useFCIChi2Test(self)
-
-        return self
-
-
-        return val
-
+        return _pyagrumcpp.BNLearner_useFCIChi2Test(self)
 
     def useFCIG2Test(self) -> "pyagrum.BNLearner":
         r"""
@@ -33701,13 +33528,7 @@ class BNLearner(object):
             If FCI has not been selected (call ``useFCI()`` first).
 
         """
-        val = _pyagrumcpp.BNLearner_useFCIG2Test(self)
-
-        return self
-
-
-        return val
-
+        return _pyagrumcpp.BNLearner_useFCIG2Test(self)
 
     def setFCIAlpha(self, alpha: float) -> "pyagrum.BNLearner":
         r"""
@@ -33733,13 +33554,7 @@ class BNLearner(object):
             If alpha is not strictly between 0 and 1.
 
         """
-        val = _pyagrumcpp.BNLearner_setFCIAlpha(self, alpha)
-
-        return self
-
-
-        return val
-
+        return _pyagrumcpp.BNLearner_setFCIAlpha(self, alpha)
 
     def setFCIMaxPathLength(self, max_len: int) -> "pyagrum.BNLearner":
         r"""
@@ -33762,13 +33577,7 @@ class BNLearner(object):
             If FCI has not been selected (call ``useFCI()`` first).
 
         """
-        val = _pyagrumcpp.BNLearner_setFCIMaxPathLength(self, max_len)
-
-        return self
-
-
-        return val
-
+        return _pyagrumcpp.BNLearner_setFCIMaxPathLength(self, max_len)
 
     def setFCIExhaustiveSepSet(self, exhaustive: bool) -> "pyagrum.BNLearner":
         r"""
@@ -33797,13 +33606,7 @@ class BNLearner(object):
             If FCI has not been selected (call ``useFCI()`` first).
 
         """
-        val = _pyagrumcpp.BNLearner_setFCIExhaustiveSepSet(self, exhaustive)
-
-        return self
-
-
-        return val
-
+        return _pyagrumcpp.BNLearner_setFCIExhaustiveSepSet(self, exhaustive)
 
     def fciExhaustiveSepSet(self) -> bool:
         r"""
@@ -33851,13 +33654,7 @@ class BNLearner(object):
             If FCI has not been selected (call ``useFCI()`` first).
 
         """
-        val = _pyagrumcpp.BNLearner_setFCIErrorOnInvalidPAG(self, error)
-
-        return self
-
-
-        return val
-
+        return _pyagrumcpp.BNLearner_setFCIErrorOnInvalidPAG(self, error)
 
     def fciErrorOnInvalidPAG(self) -> bool:
         r"""
@@ -34106,13 +33903,7 @@ class BNLearner(object):
             the BNLearner itself, to allow method chaining.
 
         """
-        val = _pyagrumcpp.BNLearner_setErrorOnExceededMaxIndegree(self, error)
-
-        return self
-
-
-        return val
-
+        return _pyagrumcpp.BNLearner_setErrorOnExceededMaxIndegree(self, error)
 
     def setTotalOrder(self, *args) -> "pyagrum.BNLearner":
         r"""

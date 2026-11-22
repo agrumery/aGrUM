@@ -122,10 +122,6 @@ def updateEvidence(self, evidces: dict[typing.Any, typing.Any] | list[pyagrum.Te
    self._model=infDiag
 %}
 
-%pythonappend gum::classname<double>::junctionTree %{
-   val._engine=self
-%}
-
 %enddef
 
 IMPROVE_LIMID_INFERENCE_API(ShaferShenoyLIMIDInference)

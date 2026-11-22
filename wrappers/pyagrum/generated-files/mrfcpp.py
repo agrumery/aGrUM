@@ -356,13 +356,7 @@ class IMarkovRandomField(pyagrum.pyagrumcpp.UGmodel):
         return _mrfcpp.IMarkovRandomField_minimalCondSet(self, *args)
 
     def factor(self, *args) -> "pyagrum.Tensor":
-        val = _mrfcpp.IMarkovRandomField_factor(self, *args)
-
-        val._model = self
-
-
-        return val
-
+        return _mrfcpp.IMarkovRandomField_factor(self, *args)
 
     def isIndependent(self, *args) -> bool:
         r"""
@@ -740,13 +734,7 @@ class MarkovRandomField(IMarkovRandomField):
             if the node id does not exist
 
         """
-        val = _mrfcpp.MarkovRandomField_variable(self, *args)
-
-        val._model = self
-
-
-        return val
-
+        return _mrfcpp.MarkovRandomField_variable(self, *args)
 
     def nodeId(self, var: "pyagrum.DiscreteVariable") -> int:
         r"""
@@ -792,13 +780,7 @@ class MarkovRandomField(IMarkovRandomField):
             if no variable with this name exists in the model
 
         """
-        val = _mrfcpp.MarkovRandomField_variableFromName(self, name)
-
-        val._model = self
-
-
-        return val
-
+        return _mrfcpp.MarkovRandomField_variableFromName(self, name)
 
     def names(self) -> set[str]:
         r"""
@@ -1011,13 +993,7 @@ class MarkovRandomField(IMarkovRandomField):
             If no variable's id matches varId.
 
         """
-        val = _mrfcpp.MarkovRandomField_factor(self, *args)
-
-        val._model = self
-
-
-        return val
-
+        return _mrfcpp.MarkovRandomField_factor(self, *args)
 
     def isIndependent(self, *args) -> bool:
         r"""
@@ -1407,13 +1383,7 @@ class ShaferShenoyMRFInference(object):
           the current junction tree
 
         """
-        val = _mrfcpp.ShaferShenoyMRFInference_junctionTree(self)
-
-        val._engine=self
-
-
-        return val
-
+        return _mrfcpp.ShaferShenoyMRFInference_junctionTree(self)
 
     def evidenceProbability(self) -> float:
         r"""

@@ -256,9 +256,6 @@ IMPROVE_JOINT_INFERENCE_API(gum::VariableElimination<double>)
 %pythonappend gum::classname<double>::classname %{
   self._model=args[0]
 %}
-%pythonappend gum::classname<double>::junctionTree %{
-   val._engine=self
-%}
 %enddef
 IMPROVE_EXACT_INFERENCE_API(LazyPropagation)
 IMPROVE_EXACT_INFERENCE_API(ShaferShenoyInference)

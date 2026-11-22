@@ -85,22 +85,14 @@
 %rename(_useDirichletPrior) gum::learning::BNLearner::useDirichletPrior;
 %rename(_useLocalSearchWithTabuList) gum::learning::BNLearner::useLocalSearchWithTabuList;
 
-%define SETPROP_THEN_RETURN_SELF(methodname)
-%pythonappend gum::learning::BNLearner<double>::methodname %{
+// The methods returning `*this` return the calling Python object through SAFE_REFERENCE_RESULT (gum_typemaps.i).
+// These two return void in C++: the Python wrapper returns self so that they can be chained too.
+%pythonappend gum::learning::BNLearner<double>::setNumberOfThreads %{
         return self
 %}
-%enddef
-
-SETPROP_THEN_RETURN_SELF(setNumberOfThreads);
-SETPROP_THEN_RETURN_SELF(copyState);
-SETPROP_THEN_RETURN_SELF(useFCI);
-SETPROP_THEN_RETURN_SELF(useFCIChi2Test);
-SETPROP_THEN_RETURN_SELF(useFCIG2Test);
-SETPROP_THEN_RETURN_SELF(setFCIAlpha);
-SETPROP_THEN_RETURN_SELF(setFCIMaxPathLength);
-SETPROP_THEN_RETURN_SELF(setFCIExhaustiveSepSet);
-SETPROP_THEN_RETURN_SELF(setFCIErrorOnInvalidPAG);
-SETPROP_THEN_RETURN_SELF(setErrorOnExceededMaxIndegree);
+%pythonappend gum::learning::BNLearner<double>::copyState %{
+        return self
+%}
 
 %extend gum::learning::BNLearner< double > {
   PyAgrumTupleFF *chi2(const std::string& var1,const std::string& var2,const std::vector<std::string>& knw={}) {
