@@ -228,6 +228,15 @@ class JTInferenceTestCase(pyAgrumTestCase):
     ie.addTarget(self.r)
     self.assertEqual(ie.targets(), {self.r})
 
+  def testEraseAllTargetsErasesTheJointTargets(self):
+    ie = self._getInference(self.bn)
+    ie.addJointTarget({self.c, self.r})
+    ie.addTarget(self.s)
+    ie.eraseAllTargets()
+    self.assertEqual(ie.targets(), set())
+    self.assertEqual(ie.jointTargets(), [])
+    self.assertEqual(ie.nbrJointTargets(), 0)
+
 
 class LazyPropagationTestCase(JTInferenceTestCase):
   def _getInference(self, bn):

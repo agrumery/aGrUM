@@ -4781,7 +4781,8 @@ SWIGINTERN gum::Size gum_ShaferShenoyMRFInference_Sl_double_Sg__nbrSoftEvidence(
     return self->gum::MarginalTargetedMRFInference<double>::nbrSoftEvidence();
   }
 SWIGINTERN void gum_ShaferShenoyMRFInference_Sl_double_Sg__eraseAllTargets(gum::ShaferShenoyMRFInference< double > *self){
-      self->gum::MarginalTargetedMRFInference<double>::eraseAllTargets();
+      // virtual call (not gum::MarginalTargetedMRFInference<double>::eraseAllTargets): a joint targeted inference also erases its joint targets
+      static_cast< gum::MarginalTargetedMRFInference<double>* >(self)->eraseAllTargets();
     }
 SWIGINTERN void gum_ShaferShenoyMRFInference_Sl_double_Sg__addAllTargets(gum::ShaferShenoyMRFInference< double > *self){
       self->gum::MarginalTargetedMRFInference<double>::addAllTargets();

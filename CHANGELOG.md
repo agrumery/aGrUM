@@ -12,6 +12,9 @@
       `Instantiation`, the model of an inference (`BN()`, `MRF()`, `influenceDiagram()`, `ktbn()`, `CN()`), the model
       of a `BNDatabaseGenerator` or of a `CredalNet`, the junction trees... `gum.fastBN("A->B").cpt("B").variable(1)`
       crashed (segmentation fault). An `Instantiation` built on a `Tensor` keeps it alive.
+    - Bug fixes: `eraseAllTargets()` of `LazyPropagation`, `ShaferShenoyInference` and `VariableElimination` erases
+      the joint targets too. `VariableElimination` gets `eraseAllJointTargets()`, `eraseAllMarginalTargets()` and
+      `nbrJointTargets()`, like the other exact inferences.
 
 ## Changelog for 3.4.0
 

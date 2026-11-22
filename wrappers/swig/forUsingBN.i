@@ -129,7 +129,6 @@ ADD_MONOTARGET_INFERENCE_API(baseclassname,classname)
   }
 %enddef
 
-ADD_BN_MONOTARGET_INFERENCE_API(gum::MarginalTargetedInference<double>,gum::VariableElimination<double>)
 ADD_BN_MONOTARGET_INFERENCE_API(gum::MarginalTargetedInference<double>,gum::LoopyBeliefPropagation<double>)
 
 
@@ -160,9 +159,6 @@ ADD_BN_MONOTARGET_INFERENCE_API(gum::MarginalTargetedInference<double>,classname
   const Tensor<double> posterior( const std::string nodeName ) {
     return self->JointTargetedInference<double>::posterior(nodeName);
   }
-  void eraseAllTargets() {
-    self->gum::JointTargetedInference<double>::eraseAllTargets();
-  }
   void eraseAllJointTargets() {
     self->gum::JointTargetedInference<double>::eraseAllJointTargets();
   }
@@ -184,6 +180,7 @@ ADD_BN_MONOTARGET_INFERENCE_API(gum::MarginalTargetedInference<double>,classname
 %enddef
 ADD_JOINT_INFERENCE_API(gum::LazyPropagation<double>)
 ADD_JOINT_INFERENCE_API(gum::ShaferShenoyInference<double>)
+ADD_JOINT_INFERENCE_API(gum::VariableElimination<double>)
 
 
 %define ADD_PARALLELIZED_INFERENCE_API(classname)

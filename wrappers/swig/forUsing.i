@@ -370,7 +370,8 @@ ADD_MULTIDIMDECORATOR_API(gum::Tensor<double>)
 //############################
 
     void eraseAllTargets() {
-      self->baseclassname::eraseAllTargets();
+      // virtual call (not baseclassname::eraseAllTargets): a joint targeted inference also erases its joint targets
+      static_cast< baseclassname* >(self)->eraseAllTargets();
     }
 
     void addAllTargets() {

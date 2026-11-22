@@ -62,9 +62,6 @@ ADD_MRF_INFERENCE_API(classname)
   const Tensor<double> posterior( const std::string nodeName ) {
     return self->JointTargetedMRFInference<double>::posterior(nodeName);
   }
-  void eraseAllTargets() {
-    self->gum::JointTargetedMRFInference<double>::eraseAllTargets();
-  }
   void eraseAllJointTargets() {
     self->gum::JointTargetedMRFInference<double>::eraseAllJointTargets();
   }

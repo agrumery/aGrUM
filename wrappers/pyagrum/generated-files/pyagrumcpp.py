@@ -22735,31 +22735,6 @@ class VariableElimination(object):
         """
         return _pyagrumcpp.VariableElimination_jointMutualInformation(self, targets)
 
-    def evidenceJointImpact(self, targets: object, evs: object) -> "pyagrum.Tensor":
-        r"""
-
-        Create a `pyagrum.Tensor` for P(joint targets|evs) (for all instanciation of targets and evs)
-
-        Parameters
-        ----------
-        targets : list of int|str
-          a list of node Ids or node names
-        evs : set
-          a set of nodes ids or names.
-
-        Returns
-        -------
-        pyagrum.Tensor
-          a Tensor for P(target|evs)
-
-        Raises
-        ------
-        pyagrum.IncompatibleEvidence
-          If some evidene entered into the Bayes net are incompatible (their joint proba = 0)
-
-        """
-        return _pyagrumcpp.VariableElimination_evidenceJointImpact(self, targets, evs)
-
     def jointPosterior(self, targets: object) -> "pyagrum.Tensor":
         r"""
 
@@ -22870,31 +22845,6 @@ class VariableElimination(object):
 
         """
         return _pyagrumcpp.VariableElimination_makeInference(self)
-
-    def posterior(self, *args) -> "pyagrum.Tensor":
-        r"""
-
-        Computes and returns the posterior of a node.
-
-        Parameters
-        ----------
-        var : int
-          the node Id of the node for which we need a posterior probability
-        nodeName : str
-          the node name of the node for which we need a posterior probability
-
-        Returns
-        -------
-        pyagrum.Tensor
-          a const ref to the posterior probability of the node
-
-        Raises
-        ------
-        pyagrum.UndefinedElement
-          If an element of nodes is not in targets
-
-        """
-        return _pyagrumcpp.VariableElimination_posterior(self, *args)
 
     def addEvidence(self, *args) -> None:
         r"""
@@ -23233,6 +23183,83 @@ class VariableElimination(object):
 
         """
         return _pyagrumcpp.VariableElimination_BN(self)
+
+    def posterior(self, *args) -> "pyagrum.Tensor":
+        r"""
+
+        Computes and returns the posterior of a node.
+
+        Parameters
+        ----------
+        var : int
+          the node Id of the node for which we need a posterior probability
+        nodeName : str
+          the node name of the node for which we need a posterior probability
+
+        Returns
+        -------
+        pyagrum.Tensor
+          a const ref to the posterior probability of the node
+
+        Raises
+        ------
+        pyagrum.UndefinedElement
+          If an element of nodes is not in targets
+
+        """
+        return _pyagrumcpp.VariableElimination_posterior(self, *args)
+
+    def eraseAllJointTargets(self) -> None:
+        r"""
+
+        Clear all previously defined joint targets.
+
+        """
+        return _pyagrumcpp.VariableElimination_eraseAllJointTargets(self)
+
+    def eraseAllMarginalTargets(self) -> None:
+        r"""
+
+        Clear all the previously defined marginal targets.
+
+        """
+        return _pyagrumcpp.VariableElimination_eraseAllMarginalTargets(self)
+
+    def nbrJointTargets(self) -> int:
+        r"""
+
+        Returns
+        -------
+        int
+          the number of joint targets
+
+        """
+        return _pyagrumcpp.VariableElimination_nbrJointTargets(self)
+
+    def evidenceJointImpact(self, *args) -> "pyagrum.Tensor":
+        r"""
+
+        Create a `pyagrum.Tensor` for P(joint targets|evs) (for all instanciation of targets and evs)
+
+        Parameters
+        ----------
+        targets : list of int|str
+          a list of node Ids or node names
+        evs : set
+          a set of nodes ids or names.
+
+        Returns
+        -------
+        pyagrum.Tensor
+          a Tensor for P(target|evs)
+
+        Raises
+        ------
+        pyagrum.IncompatibleEvidence
+          If some evidene entered into the Bayes net are incompatible (their joint proba = 0)
+
+        """
+        return _pyagrumcpp.VariableElimination_evidenceJointImpact(self, *args)
 
     def setNumberOfThreads(self, nb: int) -> None:
         r"""

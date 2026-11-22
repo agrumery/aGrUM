@@ -7016,7 +7016,8 @@ SWIGINTERN gum::Size gum_LazyPropagation_Sl_double_Sg__nbrSoftEvidence(gum::Lazy
     return self->gum::MarginalTargetedInference<double>::nbrSoftEvidence();
   }
 SWIGINTERN void gum_LazyPropagation_Sl_double_Sg__eraseAllTargets(gum::LazyPropagation< double > *self){
-      self->gum::MarginalTargetedInference<double>::eraseAllTargets();
+      // virtual call (not gum::MarginalTargetedInference<double>::eraseAllTargets): a joint targeted inference also erases its joint targets
+      static_cast< gum::MarginalTargetedInference<double>* >(self)->eraseAllTargets();
     }
 SWIGINTERN void gum_LazyPropagation_Sl_double_Sg__addAllTargets(gum::LazyPropagation< double > *self){
       self->gum::MarginalTargetedInference<double>::addAllTargets();
@@ -7233,7 +7234,8 @@ SWIGINTERN gum::Size gum_ShaferShenoyInference_Sl_double_Sg__nbrSoftEvidence(gum
     return self->gum::MarginalTargetedInference<double>::nbrSoftEvidence();
   }
 SWIGINTERN void gum_ShaferShenoyInference_Sl_double_Sg__eraseAllTargets(gum::ShaferShenoyInference< double > *self){
-      self->gum::MarginalTargetedInference<double>::eraseAllTargets();
+      // virtual call (not gum::MarginalTargetedInference<double>::eraseAllTargets): a joint targeted inference also erases its joint targets
+      static_cast< gum::MarginalTargetedInference<double>* >(self)->eraseAllTargets();
     }
 SWIGINTERN void gum_ShaferShenoyInference_Sl_double_Sg__addAllTargets(gum::ShaferShenoyInference< double > *self){
       self->gum::MarginalTargetedInference<double>::addAllTargets();
@@ -7316,7 +7318,7 @@ SWIGINTERN double gum_VariableElimination_Sl_double_Sg__jointMutualInformation(g
       PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sot,targets,self->BN().variableNodeMap());
       return self->jointMutualInformation(sot);
     }
-SWIGINTERN gum::Tensor< double > gum_VariableElimination_Sl_double_Sg__evidenceJointImpact(gum::VariableElimination< double > *self,PyObject *targets,PyObject *evs){
+SWIGINTERN gum::Tensor< double > gum_VariableElimination_Sl_double_Sg__evidenceJointImpact__SWIG_0(gum::VariableElimination< double > *self,PyObject *targets,PyObject *evs){
       gum::NodeSet sot;
       gum::NodeSet soe;
       PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sot,targets,self->BN().variableNodeMap());
@@ -7450,7 +7452,8 @@ SWIGINTERN gum::Size gum_VariableElimination_Sl_double_Sg__nbrSoftEvidence(gum::
     return self->gum::MarginalTargetedInference<double>::nbrSoftEvidence();
   }
 SWIGINTERN void gum_VariableElimination_Sl_double_Sg__eraseAllTargets(gum::VariableElimination< double > *self){
-      self->gum::MarginalTargetedInference<double>::eraseAllTargets();
+      // virtual call (not gum::MarginalTargetedInference<double>::eraseAllTargets): a joint targeted inference also erases its joint targets
+      static_cast< gum::MarginalTargetedInference<double>* >(self)->eraseAllTargets();
     }
 SWIGINTERN void gum_VariableElimination_Sl_double_Sg__addAllTargets(gum::VariableElimination< double > *self){
       self->gum::MarginalTargetedInference<double>::addAllTargets();
@@ -7483,6 +7486,21 @@ SWIGINTERN double gum_VariableElimination_Sl_double_Sg__H__SWIG_1(gum::VariableE
      return self->gum::MarginalTargetedInference<double>::H(nodeName);
    }
 SWIGINTERN gum::IBayesNet< double > const &gum_VariableElimination_Sl_double_Sg__BN(gum::VariableElimination< double > const *self){ return self->gum::MarginalTargetedInference<double>::BN(); }
+SWIGINTERN gum::Tensor< double > const gum_VariableElimination_Sl_double_Sg__posterior__SWIG_2(gum::VariableElimination< double > *self,std::string const nodeName){
+    return self->JointTargetedInference<double>::posterior(nodeName);
+  }
+SWIGINTERN void gum_VariableElimination_Sl_double_Sg__eraseAllJointTargets(gum::VariableElimination< double > *self){
+    self->gum::JointTargetedInference<double>::eraseAllJointTargets();
+  }
+SWIGINTERN void gum_VariableElimination_Sl_double_Sg__eraseAllMarginalTargets(gum::VariableElimination< double > *self){
+    self->gum::JointTargetedInference<double>::eraseAllMarginalTargets();
+  }
+SWIGINTERN gum::Size gum_VariableElimination_Sl_double_Sg__nbrJointTargets(gum::VariableElimination< double > *self){
+    return self->gum::JointTargetedInference<double>::nbrJointTargets();
+  }
+SWIGINTERN gum::Tensor< double > gum_VariableElimination_Sl_double_Sg__evidenceJointImpact__SWIG_1(gum::VariableElimination< double > *self,std::vector< std::string,std::allocator< std::string > > const &targets,std::vector< std::string,std::allocator< std::string > > const &evs){
+   return self->gum::JointTargetedInference<double>::evidenceJointImpact(targets,evs);
+  }
 SWIGINTERN void gum_VariableElimination_Sl_double_Sg__setNumberOfThreads(gum::VariableElimination< double > *self,int nb){
     self->setNumberOfThreads(nb);
   }
@@ -7635,7 +7653,8 @@ SWIGINTERN gum::Size gum_GibbsSampling_Sl_double_Sg__nbrSoftEvidence(gum::GibbsS
     return self->gum::MarginalTargetedInference<double>::nbrSoftEvidence();
   }
 SWIGINTERN void gum_GibbsSampling_Sl_double_Sg__eraseAllTargets(gum::GibbsSampling< double > *self){
-      self->gum::MarginalTargetedInference<double>::eraseAllTargets();
+      // virtual call (not gum::MarginalTargetedInference<double>::eraseAllTargets): a joint targeted inference also erases its joint targets
+      static_cast< gum::MarginalTargetedInference<double>* >(self)->eraseAllTargets();
     }
 SWIGINTERN void gum_GibbsSampling_Sl_double_Sg__addAllTargets(gum::GibbsSampling< double > *self){
       self->gum::MarginalTargetedInference<double>::addAllTargets();
@@ -7814,7 +7833,8 @@ SWIGINTERN gum::Size gum_ImportanceSampling_Sl_double_Sg__nbrSoftEvidence(gum::I
     return self->gum::MarginalTargetedInference<double>::nbrSoftEvidence();
   }
 SWIGINTERN void gum_ImportanceSampling_Sl_double_Sg__eraseAllTargets(gum::ImportanceSampling< double > *self){
-      self->gum::MarginalTargetedInference<double>::eraseAllTargets();
+      // virtual call (not gum::MarginalTargetedInference<double>::eraseAllTargets): a joint targeted inference also erases its joint targets
+      static_cast< gum::MarginalTargetedInference<double>* >(self)->eraseAllTargets();
     }
 SWIGINTERN void gum_ImportanceSampling_Sl_double_Sg__addAllTargets(gum::ImportanceSampling< double > *self){
       self->gum::MarginalTargetedInference<double>::addAllTargets();
@@ -7989,7 +8009,8 @@ SWIGINTERN gum::Size gum_WeightedSampling_Sl_double_Sg__nbrSoftEvidence(gum::Wei
     return self->gum::MarginalTargetedInference<double>::nbrSoftEvidence();
   }
 SWIGINTERN void gum_WeightedSampling_Sl_double_Sg__eraseAllTargets(gum::WeightedSampling< double > *self){
-      self->gum::MarginalTargetedInference<double>::eraseAllTargets();
+      // virtual call (not gum::MarginalTargetedInference<double>::eraseAllTargets): a joint targeted inference also erases its joint targets
+      static_cast< gum::MarginalTargetedInference<double>* >(self)->eraseAllTargets();
     }
 SWIGINTERN void gum_WeightedSampling_Sl_double_Sg__addAllTargets(gum::WeightedSampling< double > *self){
       self->gum::MarginalTargetedInference<double>::addAllTargets();
@@ -8164,7 +8185,8 @@ SWIGINTERN gum::Size gum_MonteCarloSampling_Sl_double_Sg__nbrSoftEvidence(gum::M
     return self->gum::MarginalTargetedInference<double>::nbrSoftEvidence();
   }
 SWIGINTERN void gum_MonteCarloSampling_Sl_double_Sg__eraseAllTargets(gum::MonteCarloSampling< double > *self){
-      self->gum::MarginalTargetedInference<double>::eraseAllTargets();
+      // virtual call (not gum::MarginalTargetedInference<double>::eraseAllTargets): a joint targeted inference also erases its joint targets
+      static_cast< gum::MarginalTargetedInference<double>* >(self)->eraseAllTargets();
     }
 SWIGINTERN void gum_MonteCarloSampling_Sl_double_Sg__addAllTargets(gum::MonteCarloSampling< double > *self){
       self->gum::MarginalTargetedInference<double>::addAllTargets();
@@ -8339,7 +8361,8 @@ SWIGINTERN gum::Size gum_LoopySamplingInference_Sl_double_Sc_gum_ImportanceSampl
     return self->gum::MarginalTargetedInference<double>::nbrSoftEvidence();
   }
 SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_ImportanceSampling_Sg__eraseAllTargets(gum::LoopySamplingInference< double,gum::ImportanceSampling > *self){
-      self->gum::MarginalTargetedInference<double>::eraseAllTargets();
+      // virtual call (not gum::MarginalTargetedInference<double>::eraseAllTargets): a joint targeted inference also erases its joint targets
+      static_cast< gum::MarginalTargetedInference<double>* >(self)->eraseAllTargets();
     }
 SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_ImportanceSampling_Sg__addAllTargets(gum::LoopySamplingInference< double,gum::ImportanceSampling > *self){
       self->gum::MarginalTargetedInference<double>::addAllTargets();
@@ -8514,7 +8537,8 @@ SWIGINTERN gum::Size gum_LoopySamplingInference_Sl_double_Sc_gum_WeightedSamplin
     return self->gum::MarginalTargetedInference<double>::nbrSoftEvidence();
   }
 SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_WeightedSampling_Sg__eraseAllTargets(gum::LoopySamplingInference< double,gum::WeightedSampling > *self){
-      self->gum::MarginalTargetedInference<double>::eraseAllTargets();
+      // virtual call (not gum::MarginalTargetedInference<double>::eraseAllTargets): a joint targeted inference also erases its joint targets
+      static_cast< gum::MarginalTargetedInference<double>* >(self)->eraseAllTargets();
     }
 SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_WeightedSampling_Sg__addAllTargets(gum::LoopySamplingInference< double,gum::WeightedSampling > *self){
       self->gum::MarginalTargetedInference<double>::addAllTargets();
@@ -8689,7 +8713,8 @@ SWIGINTERN gum::Size gum_LoopySamplingInference_Sl_double_Sc_gum_GibbsSampling_S
     return self->gum::MarginalTargetedInference<double>::nbrSoftEvidence();
   }
 SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_GibbsSampling_Sg__eraseAllTargets(gum::LoopySamplingInference< double,gum::GibbsSampling > *self){
-      self->gum::MarginalTargetedInference<double>::eraseAllTargets();
+      // virtual call (not gum::MarginalTargetedInference<double>::eraseAllTargets): a joint targeted inference also erases its joint targets
+      static_cast< gum::MarginalTargetedInference<double>* >(self)->eraseAllTargets();
     }
 SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_GibbsSampling_Sg__addAllTargets(gum::LoopySamplingInference< double,gum::GibbsSampling > *self){
       self->gum::MarginalTargetedInference<double>::addAllTargets();
@@ -8870,7 +8895,8 @@ SWIGINTERN gum::Size gum_LoopySamplingInference_Sl_double_Sc_gum_MonteCarloSampl
     return self->gum::MarginalTargetedInference<double>::nbrSoftEvidence();
   }
 SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_MonteCarloSampling_Sg__eraseAllTargets(gum::LoopySamplingInference< double,gum::MonteCarloSampling > *self){
-      self->gum::MarginalTargetedInference<double>::eraseAllTargets();
+      // virtual call (not gum::MarginalTargetedInference<double>::eraseAllTargets): a joint targeted inference also erases its joint targets
+      static_cast< gum::MarginalTargetedInference<double>* >(self)->eraseAllTargets();
     }
 SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_MonteCarloSampling_Sg__addAllTargets(gum::LoopySamplingInference< double,gum::MonteCarloSampling > *self){
       self->gum::MarginalTargetedInference<double>::addAllTargets();
@@ -9045,7 +9071,8 @@ SWIGINTERN gum::Size gum_LoopyBeliefPropagation_Sl_double_Sg__nbrSoftEvidence(gu
     return self->gum::MarginalTargetedInference<double>::nbrSoftEvidence();
   }
 SWIGINTERN void gum_LoopyBeliefPropagation_Sl_double_Sg__eraseAllTargets(gum::LoopyBeliefPropagation< double > *self){
-      self->gum::MarginalTargetedInference<double>::eraseAllTargets();
+      // virtual call (not gum::MarginalTargetedInference<double>::eraseAllTargets): a joint targeted inference also erases its joint targets
+      static_cast< gum::MarginalTargetedInference<double>* >(self)->eraseAllTargets();
     }
 SWIGINTERN void gum_LoopyBeliefPropagation_Sl_double_Sg__addAllTargets(gum::LoopyBeliefPropagation< double > *self){
       self->gum::MarginalTargetedInference<double>::addAllTargets();
@@ -104683,18 +104710,17 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_VariableElimination_evidenceJointImpact(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_VariableElimination_evidenceJointImpact__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::VariableElimination< double > *arg1 = 0 ;
   PyObject *arg2 = 0 ;
   PyObject *arg3 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
-  PyObject *swig_obj[3] ;
   gum::Tensor< double > result;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "VariableElimination_evidenceJointImpact", 3, 3, swig_obj)) SWIG_fail;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__VariableEliminationT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "VariableElimination_evidenceJointImpact" "', argument " "1"" of type '" "gum::VariableElimination< double > *""'"); 
@@ -104704,7 +104730,7 @@ SWIGINTERN PyObject *_wrap_VariableElimination_evidenceJointImpact(PyObject *sel
   arg3 = swig_obj[2];
   {
     try {
-      result = gum_VariableElimination_Sl_double_Sg__evidenceJointImpact(arg1,arg2,arg3);
+      result = gum_VariableElimination_Sl_double_Sg__evidenceJointImpact__SWIG_0(arg1,arg2,arg3);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -104985,42 +105011,6 @@ SWIGINTERN PyObject *_wrap_VariableElimination_posterior__SWIG_1(PyObject *self,
 fail:
   if (SWIG_IsNewObj(res2)) delete arg2;
   return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_VariableElimination_posterior(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[3] = {
-    0
-  };
-  
-  if (!(argc = SWIG_Python_UnpackTuple(args, "VariableElimination_posterior", 0, 2, argv))) SWIG_fail;
-  --argc;
-  if (argc == 2) {
-    int _v = 0;
-    {
-      {
-        int res = SWIG_AsVal_size_t(argv[1], NULL);
-        _v = SWIG_CheckState(res);
-      }
-    }
-    if (!_v) goto check_1;
-    return _wrap_VariableElimination_posterior__SWIG_0(self, argc, argv);
-  }
-check_1:
-  
-  if (argc == 2) {
-    PyObject *retobj = _wrap_VariableElimination_posterior__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  
-fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'VariableElimination_posterior'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    gum::VariableElimination< double >::posterior(gum::NodeId const)\n"
-    "    gum::VariableElimination< double >::posterior(std::string const &)\n");
-  return 0;
 }
 
 
@@ -107183,6 +107173,326 @@ SWIGINTERN PyObject *_wrap_VariableElimination_BN(PyObject *self, PyObject *args
   return resultobj;
 fail:
   return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_VariableElimination_posterior__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::VariableElimination< double > *arg1 = 0 ;
+  std::string arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::Tensor< double > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__VariableEliminationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "VariableElimination_posterior" "', argument " "1"" of type '" "gum::VariableElimination< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::VariableElimination< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    int res = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res) || !ptr) {
+      SWIG_exception_fail(SWIG_ArgError((ptr ? res : SWIG_TypeError)), "in method '" "VariableElimination_posterior" "', argument " "2"" of type '" "std::string const""'"); 
+    }
+    arg2 = *ptr;
+    if (SWIG_IsNewObj(res)) delete ptr;
+  }
+  {
+    try {
+      result = gum_VariableElimination_Sl_double_Sg__posterior__SWIG_2(arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::Tensor< double >(result)), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_VariableElimination_posterior(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "VariableElimination_posterior", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_VariableElimination_posterior__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_VariableElimination_posterior__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  if (argc == 2) {
+    PyObject *retobj = _wrap_VariableElimination_posterior__SWIG_2(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'VariableElimination_posterior'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::VariableElimination< double >::posterior(gum::NodeId const)\n"
+    "    gum::VariableElimination< double >::posterior(std::string const &)\n"
+    "    gum::VariableElimination< double >::posterior(std::string const)\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_VariableElimination_eraseAllJointTargets(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::VariableElimination< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__VariableEliminationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "VariableElimination_eraseAllJointTargets" "', argument " "1"" of type '" "gum::VariableElimination< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::VariableElimination< double > * >(argp1);
+  {
+    try {
+      gum_VariableElimination_Sl_double_Sg__eraseAllJointTargets(arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_VariableElimination_eraseAllMarginalTargets(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::VariableElimination< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__VariableEliminationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "VariableElimination_eraseAllMarginalTargets" "', argument " "1"" of type '" "gum::VariableElimination< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::VariableElimination< double > * >(argp1);
+  {
+    try {
+      gum_VariableElimination_Sl_double_Sg__eraseAllMarginalTargets(arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_VariableElimination_nbrJointTargets(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::VariableElimination< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  gum::Size result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__VariableEliminationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "VariableElimination_nbrJointTargets" "', argument " "1"" of type '" "gum::VariableElimination< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::VariableElimination< double > * >(argp1);
+  {
+    try {
+      result = gum_VariableElimination_Sl_double_Sg__nbrJointTargets(arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_size_t(static_cast< size_t >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_VariableElimination_evidenceJointImpact__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::VariableElimination< double > *arg1 = 0 ;
+  std::vector< std::string,std::allocator< std::string > > *arg2 = 0 ;
+  std::vector< std::string,std::allocator< std::string > > *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  std::vector< std::string > _tmp_vs2 ;
+  std::vector< std::string > _tmp_vs3 ;
+  gum::Tensor< double > result;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__VariableEliminationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "VariableElimination_evidenceJointImpact" "', argument " "1"" of type '" "gum::VariableElimination< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::VariableElimination< double > * >(argp1);
+  {
+    if (!PySequence_Check(swig_obj[1]) || PyUnicode_Check(swig_obj[1])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of strings");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[1]);
+    _tmp_vs2.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[1], _i);
+      if (!_item) SWIG_fail;
+      if (!PyAgrumHelper::isStringPyObject(_item)) {
+        // a non-string item would be read as "" (misleading NotFound "<>" later)
+        PyErr_Format(PyExc_TypeError,
+          "expected a sequence of strings (item %zd is not a string)",
+          _i);
+        Py_DECREF(_item);
+        SWIG_fail;
+      }
+      _tmp_vs2.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      Py_DECREF(_item);
+    }
+    arg2 = &_tmp_vs2;
+  }
+  {
+    if (!PySequence_Check(swig_obj[2]) || PyUnicode_Check(swig_obj[2])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of strings");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[2]);
+    _tmp_vs3.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[2], _i);
+      if (!_item) SWIG_fail;
+      if (!PyAgrumHelper::isStringPyObject(_item)) {
+        // a non-string item would be read as "" (misleading NotFound "<>" later)
+        PyErr_Format(PyExc_TypeError,
+          "expected a sequence of strings (item %zd is not a string)",
+          _i);
+        Py_DECREF(_item);
+        SWIG_fail;
+      }
+      _tmp_vs3.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      Py_DECREF(_item);
+    }
+    arg3 = &_tmp_vs3;
+  }
+  {
+    try {
+      result = gum_VariableElimination_Sl_double_Sg__evidenceJointImpact__SWIG_1(arg1,(std::vector< std::string,std::allocator< std::string > > const &)*arg2,(std::vector< std::string,std::allocator< std::string > > const &)*arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::Tensor< double >(result)), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_VariableElimination_evidenceJointImpact(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[4] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "VariableElimination_evidenceJointImpact", 0, 3, argv))) SWIG_fail;
+  --argc;
+  if (argc == 3) {
+    int _v = 0;
+    {
+      {
+        // Accept only sequences whose first element is a string.
+        // This lets PyObject* %extend dispatchers handle int-element sequences.
+        _v = 0;
+        if (PySequence_Check(argv[1]) && !PyUnicode_Check(argv[1])) {
+          Py_ssize_t _tc_sz = PySequence_Size(argv[1]);
+          if (_tc_sz == 0) {
+            _v = 1;  // empty sequence: accept
+          } else {
+            PyObject* _tc_first = PySequence_GetItem(argv[1], 0);
+            if (_tc_first) {
+              _v = PyUnicode_Check(_tc_first) ? 1 : 0;
+              Py_DECREF(_tc_first);
+            }
+          }
+        }
+      }
+    }
+    if (!_v) goto check_1;
+    {
+      {
+        // Accept only sequences whose first element is a string.
+        // This lets PyObject* %extend dispatchers handle int-element sequences.
+        _v = 0;
+        if (PySequence_Check(argv[2]) && !PyUnicode_Check(argv[2])) {
+          Py_ssize_t _tc_sz = PySequence_Size(argv[2]);
+          if (_tc_sz == 0) {
+            _v = 1;  // empty sequence: accept
+          } else {
+            PyObject* _tc_first = PySequence_GetItem(argv[2], 0);
+            if (_tc_first) {
+              _v = PyUnicode_Check(_tc_first) ? 1 : 0;
+              Py_DECREF(_tc_first);
+            }
+          }
+        }
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_VariableElimination_evidenceJointImpact__SWIG_1(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 3) {
+    PyObject *retobj = _wrap_VariableElimination_evidenceJointImpact__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'VariableElimination_evidenceJointImpact'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::VariableElimination< double >::evidenceJointImpact(PyObject *,PyObject *)\n"
+    "    gum::VariableElimination< double >::evidenceJointImpact(std::vector< std::string,std::allocator< std::string > > const &,std::vector< std::string,std::allocator< std::string > > const &)\n");
+  return 0;
 }
 
 
@@ -170381,28 +170691,6 @@ static PyMethodDef SwigMethods[] = {
 		"    the joint mutual information\n"
 		"\n"
 		""},
-	 { "VariableElimination_evidenceJointImpact", _wrap_VariableElimination_evidenceJointImpact, METH_VARARGS, "\n"
-		"\n"
-		"Create a `pyagrum.Tensor` for P(joint targets|evs) (for all instanciation of targets and evs)\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"targets : list of int|str\n"
-		"  a list of node Ids or node names\n"
-		"evs : set\n"
-		"  a set of nodes ids or names.\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"pyagrum.Tensor\n"
-		"  a Tensor for P(target|evs)\n"
-		"\n"
-		"Raises\n"
-		"------\n"
-		"pyagrum.IncompatibleEvidence\n"
-		"  If some evidene entered into the Bayes net are incompatible (their joint proba = 0)\n"
-		"\n"
-		""},
 	 { "VariableElimination_jointPosterior", _wrap_VariableElimination_jointPosterior, METH_VARARGS, "\n"
 		"\n"
 		"Compute the joint posterior of a set of nodes.\n"
@@ -170494,28 +170782,6 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"In a Junction tree propagation scheme, for instance, the heavy computations are those of the messages sent in the JT.\n"
 		"This is precisely what makeInference should compute. Later, the computations of the posteriors can be done 'lightly' by multiplying and projecting those messages.\n"
-		"\n"
-		""},
-	 { "VariableElimination_posterior", _wrap_VariableElimination_posterior, METH_VARARGS, "\n"
-		"\n"
-		"Computes and returns the posterior of a node.\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"var : int\n"
-		"  the node Id of the node for which we need a posterior probability\n"
-		"nodeName : str\n"
-		"  the node name of the node for which we need a posterior probability\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"pyagrum.Tensor\n"
-		"  a const ref to the posterior probability of the node\n"
-		"\n"
-		"Raises\n"
-		"------\n"
-		"pyagrum.UndefinedElement\n"
-		"  If an element of nodes is not in targets\n"
 		"\n"
 		""},
 	 { "VariableElimination_addEvidence", _wrap_VariableElimination_addEvidence, METH_VARARGS, "\n"
@@ -170797,6 +171063,68 @@ static PyMethodDef SwigMethods[] = {
 		"------\n"
 		"  pyagrum.UndefinedElement\n"
 		"    If no Bayes net has been assigned to the inference.\n"
+		"\n"
+		""},
+	 { "VariableElimination_posterior", _wrap_VariableElimination_posterior, METH_VARARGS, "\n"
+		"\n"
+		"Computes and returns the posterior of a node.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"var : int\n"
+		"  the node Id of the node for which we need a posterior probability\n"
+		"nodeName : str\n"
+		"  the node name of the node for which we need a posterior probability\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"pyagrum.Tensor\n"
+		"  a const ref to the posterior probability of the node\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.UndefinedElement\n"
+		"  If an element of nodes is not in targets\n"
+		"\n"
+		""},
+	 { "VariableElimination_eraseAllJointTargets", _wrap_VariableElimination_eraseAllJointTargets, METH_O, "\n"
+		"\n"
+		"Clear all previously defined joint targets.\n"
+		"\n"
+		""},
+	 { "VariableElimination_eraseAllMarginalTargets", _wrap_VariableElimination_eraseAllMarginalTargets, METH_O, "\n"
+		"\n"
+		"Clear all the previously defined marginal targets.\n"
+		"\n"
+		""},
+	 { "VariableElimination_nbrJointTargets", _wrap_VariableElimination_nbrJointTargets, METH_O, "\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"int\n"
+		"  the number of joint targets\n"
+		"\n"
+		""},
+	 { "VariableElimination_evidenceJointImpact", _wrap_VariableElimination_evidenceJointImpact, METH_VARARGS, "\n"
+		"\n"
+		"Create a `pyagrum.Tensor` for P(joint targets|evs) (for all instanciation of targets and evs)\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"targets : list of int|str\n"
+		"  a list of node Ids or node names\n"
+		"evs : set\n"
+		"  a set of nodes ids or names.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"pyagrum.Tensor\n"
+		"  a Tensor for P(target|evs)\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.IncompatibleEvidence\n"
+		"  If some evidene entered into the Bayes net are incompatible (their joint proba = 0)\n"
 		"\n"
 		""},
 	 { "VariableElimination_setNumberOfThreads", _wrap_VariableElimination_setNumberOfThreads, METH_VARARGS, "\n"
