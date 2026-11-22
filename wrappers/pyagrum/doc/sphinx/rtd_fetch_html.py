@@ -1,0 +1,78 @@
+"""Read the Docs build (see .readthedocs.yml): instead of running sphinx, gets the HTML built by the build_doc job of
+the GitLab CI for the ref being built (the tag for a release, master for latest) and puts it where Read the Docs
+serves it.
+
+The job is the latest successful build_doc job of the ref, whatever the status of its pipeline: the endpoint
+jobs/artifacts/<ref>/download only looks at the latest *successful pipeline*, which is still running when the rtd_build
+job of the CI triggers this build, and never comes if any other job fails or is canceled.
+
+GITLAB_TOKEN (environment variable of the Read the Docs project, private): a GitLab token reading the pipelines, the
+jobs and the job artifacts of aGrUM, needed as long as they are not public (Settings > CI/CD > General pipelines >
+Public pipelines).
+"""
+
+import io
+import json
+import os
+import shutil
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+import zipfile
+
+API = "https://gitlab.com/api/v4/projects/agrumery%2FaGrUM"
+JOB = "build_doc"
+HTML = "build/pyAgrum/release/wrappers/pyagrum/docs"  # in the artifact of build_doc (sphinx RTDDIR)
+PIPELINES = 20  # latest pipelines of the ref searched for a successful build_doc
+
+
+def fail(message: str):
+  print(message, file=sys.stderr)
+  sys.exit(1)
+
+
+def get(path: str) -> bytes:
+  request = urllib.request.Request(API + path)
+  token = os.environ.get("GITLAB_TOKEN")
+  if token:
+    request.add_header("PRIVATE-TOKEN", token)
+  try:
+    with urllib.request.urlopen(request) as response:  # follows the redirect of the artifacts to their storage
+      return response.read()
+  except urllib.error.HTTPError as error:
+    if error.code in (401, 403):
+      fail(f"HTTP {error.code} on {path}: access denied (GITLAB_TOKEN missing, invalid or lacking a permission).")
+    fail(f"HTTP {error.code} on {path}")
+
+
+def latestJob(ref: str) -> dict:
+  query = urllib.parse.urlencode({"ref": ref, "order_by": "id", "sort": "desc", "per_page": PIPELINES})
+  for pipeline in json.loads(get(f"/pipelines?{query}")):
+    for job in json.loads(get(f"/pipelines/{pipeline['id']}/jobs?scope[]=success&per_page=100")):
+      if job["name"] == JOB:
+        return job
+  # On a new tag, Read the Docs starts before build_doc is done: the rtd_build job of the CI triggers this build again
+  # once build_doc succeeded.
+  fail(f"No successful {JOB} job in the latest {PIPELINES} pipelines of '{ref}' (yet).")
+
+
+def main():
+  ref = os.environ["READTHEDOCS_GIT_IDENTIFIER"]
+  output = os.path.join(os.environ["READTHEDOCS_OUTPUT"], "html")
+
+  job = latestJob(ref)
+  print(f"Serving the HTML of {job['web_url']} (commit {job['commit']['short_id']} of '{ref}')")
+
+  with zipfile.ZipFile(io.BytesIO(get(f"/jobs/{job['id']}/artifacts"))) as archive:
+    archive.extractall("artifact")
+  html = os.path.join("artifact", HTML)
+  if not os.path.isfile(os.path.join(html, "index.html")):
+    fail(f"No {HTML}/index.html in the artifact of {job['web_url']}")
+
+  shutil.copytree(html, output, dirs_exist_ok=True)
+  print(f"HTML copied to {output}")
+
+
+if __name__ == "__main__":
+  main()

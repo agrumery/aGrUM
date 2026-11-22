@@ -7,7 +7,8 @@ version: 2
 
 # Read the Docs does not build the documentation: the sphinx build exceeds its
 # time limit. It serves the HTML built by the build_doc job of the GitLab CI,
-# downloaded from the artifacts of the same ref (tag or branch). The rtd_build
+# downloaded from the latest successful build_doc job of the same ref (tag or
+# branch). The rtd_build
 # job of the CI triggers the Read the Docs build once build_doc is done.
 # Needs the private environment variable GITLAB_TOKEN in the Read the Docs
 # project while the job artifacts of aGrUM are not public (see the script).
@@ -16,4 +17,4 @@ build:
   tools:
     python: "3.11"
   commands:
-    - bash wrappers/pyagrum/doc/sphinx/rtd_fetch_html.sh
+    - python wrappers/pyagrum/doc/sphinx/rtd_fetch_html.py
