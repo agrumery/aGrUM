@@ -5,25 +5,15 @@
 # Required
 version: 2
 
-# Build documentation in the docs/ directory with Sphinx
-sphinx:
-  configuration: wrappers/pyagrum/doc/sphinx/conf.py
-
-# Build documentation with MkDocs
-#mkdocs:
-#  configuration: mkdocs.yml
-
-# Optionally build your docs in additional formats such as PDF
-# formats:
-#   - pdf
-#   - epub
-
+# Read the Docs does not build the documentation: the sphinx build exceeds its
+# time limit. It serves the HTML built by the build_doc job of the GitLab CI,
+# downloaded from the artifacts of the same ref (tag or branch). The rtd_build
+# job of the CI triggers the Read the Docs build once build_doc is done.
+# Needs the private environment variable GITLAB_TOKEN in the Read the Docs
+# project while the job artifacts of aGrUM are not public (see the script).
 build:
   os: ubuntu-22.04
   tools:
     python: "3.11"
-
-# Optionally set the version of Python and requirements required to build your docs
-python:
-  install:
-    - requirements: wrappers/pyagrum/doc/sphinx/requirements.txt
+  commands:
+    - bash wrappers/pyagrum/doc/sphinx/rtd_fetch_html.sh

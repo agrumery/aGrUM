@@ -681,6 +681,36 @@ build_doc:
   script:
     - bash $BUILD_DOC
 
+# Read the Docs does not run sphinx (too long for its time limit): it serves the
+# HTML of build_doc (see .readthedocs.yml). Its webhook build starts at the push,
+# before build_doc is done, so this job triggers it again once the artifact
+# exists: the tag and stable for a release, latest for master.
+# Needs RTD_TOKEN (masked, protected): an API token of a maintainer of the
+# pyagrum project on readthedocs.org.
+rtd_build:
+  image: agrumery/ubuntu
+  stage: deploy
+  needs: [build_doc]
+  tags: ["docker", "linux"]
+  rules:
+    - if: '$WHEELS_ONLY == "true"'
+      when: never
+    - if: '$CI_COMMIT_TAG && $CI_PROJECT_PATH == "agrumery/aGrUM"'
+      variables:
+        RTD_VERSIONS: "$CI_COMMIT_TAG stable"
+    - if: '$CI_COMMIT_BRANCH == "master" && $CI_PROJECT_PATH == "agrumery/aGrUM" && $CI_PIPELINE_SOURCE != "merge_request_event"'
+      variables:
+        RTD_VERSIONS: "latest"
+  script:
+    - apt-get update -qq && apt-get install -y -qq curl
+    - |
+      for version in $RTD_VERSIONS; do
+        echo "Triggering the Read the Docs build of '$version'"
+        curl --fail --show-error -X POST -H "Authorization: Token ${RTD_TOKEN}" "https://readthedocs.org/api/v3/projects/pyagrum/versions/${version}/builds/"
+        echo
+      done
+  retry: 1
+
 ################################################################################
 #                                  DEPLOY                                      #
 ################################################################################
