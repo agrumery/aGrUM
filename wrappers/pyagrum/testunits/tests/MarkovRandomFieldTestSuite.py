@@ -405,6 +405,32 @@ class MarkovRandomFieldTestCase(pyAgrumTestCase):
     with self.assertRaises(gum.InvalidArgument):
       gum.saveMRF(gum.fastMRF("A--B"), "model.foo")
 
+  def testInferenceMaxMemoryInMegabytes(self):
+    # the limit is checked only when the cliques contain more than 10^6 values in all:
+    # factors {X(i-2), X(i-1), Xi} with 10 values, 1100 cliques of 10^3 values
+    n = 1100
+    mrf = gum.MarkovRandomField()
+    for i in range(n):
+      mrf.add(gum.RangeVariable(f"X{i}", "", 0, 9))
+    for i in range(2, n):
+      mrf.addFactor([i - 2, i - 1, i]).fillWith(0.1)  # the partition function stays finite
+    evidence = {f"X{i}": 1 for i in range(0, n, 50)}
+
+    ie = gum.ShaferShenoyMRFInference(mrf)
+    self.assertEqual(ie.maxMemory(), 0.0)
+    ie.setMaxMemory(0.001)  # a float, in megabytes
+    self.assertEqual(ie.maxMemory(), 0.001)
+    ie.setEvidence(evidence)
+    with self.assertRaises(MemoryError):
+      ie.makeInference()
+      ie.posterior("X1")
+
+    ie = gum.ShaferShenoyMRFInference(mrf)
+    ie.setMaxMemory(64)
+    ie.setEvidence(evidence)
+    ie.makeInference()
+    self.assertAlmostEqual(ie.posterior("X1").sum(), 1.0)
+
 
 ts = unittest.TestSuite()
 addTests(ts, MarkovRandomFieldTestCase)

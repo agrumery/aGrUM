@@ -21641,18 +21641,37 @@ class LazyPropagation(object):
         """
         return _pyagrumcpp.LazyPropagation_isGumNumberOfThreadsOverriden(self)
 
-    def setMaxMemory(self, gigabytes: int) -> None:
+    def setMaxMemory(self, megabytes: float) -> None:
         r"""
 
-        sets an upper bound on the memory consumption admissible
+        Sets an upper bound on the memory used by the inference.
+
+        The bound applies to the tables computed during the inference (a rough estimate based on their sizes). If the
+        inference needs more, it raises ``MemoryError``.
+
+        The bound is checked only for large models: when the cliques of the junction tree contain more than 10^6 values
+        in all. A smaller inference needs less than about 8 megabytes for its cliques and is performed without checking it.
 
         Parameters
         ----------
-        gigabytes: float
-          this upper bound in gigabytes.
+        megabytes : float
+          the upper bound in megabytes (1 megabyte = 1024*1024 bytes). 0 (the default) means no limit.
 
         """
-        return _pyagrumcpp.LazyPropagation_setMaxMemory(self, gigabytes)
+        return _pyagrumcpp.LazyPropagation_setMaxMemory(self, megabytes)
+
+    def maxMemory(self) -> float:
+        r"""
+
+        Gives the upper bound on the memory used by the inference (see method setMaxMemory).
+
+        Returns
+        -------
+        float
+          the upper bound in megabytes. 0 means no limit.
+
+        """
+        return _pyagrumcpp.LazyPropagation_maxMemory(self)
 
 # Register LazyPropagation in _pyagrumcpp:
 _pyagrumcpp.LazyPropagation_swigregister(LazyPropagation)
@@ -22521,18 +22540,37 @@ class ShaferShenoyInference(object):
         """
         return _pyagrumcpp.ShaferShenoyInference_isGumNumberOfThreadsOverriden(self)
 
-    def setMaxMemory(self, gigabytes: int) -> None:
+    def setMaxMemory(self, megabytes: float) -> None:
         r"""
 
-        sets an upper bound on the memory consumption admissible
+        Sets an upper bound on the memory used by the inference.
+
+        The bound applies to the tables computed during the inference (a rough estimate based on their sizes). If the
+        inference needs more, it raises ``MemoryError``.
+
+        The bound is checked only for large models: when the cliques of the junction tree contain more than 10^6 values
+        in all. A smaller inference needs less than about 8 megabytes for its cliques and is performed without checking it.
 
         Parameters
         ----------
-        gigabytes: float
-          this upper bound in gigabytes.
+        megabytes : float
+          the upper bound in megabytes (1 megabyte = 1024*1024 bytes). 0 (the default) means no limit.
 
         """
-        return _pyagrumcpp.ShaferShenoyInference_setMaxMemory(self, gigabytes)
+        return _pyagrumcpp.ShaferShenoyInference_setMaxMemory(self, megabytes)
+
+    def maxMemory(self) -> float:
+        r"""
+
+        Gives the upper bound on the memory used by the inference (see method setMaxMemory).
+
+        Returns
+        -------
+        float
+          the upper bound in megabytes. 0 means no limit.
+
+        """
+        return _pyagrumcpp.ShaferShenoyInference_maxMemory(self)
 
 # Register ShaferShenoyInference in _pyagrumcpp:
 _pyagrumcpp.ShaferShenoyInference_swigregister(ShaferShenoyInference)
@@ -23383,18 +23421,37 @@ class VariableElimination(object):
         """
         return _pyagrumcpp.VariableElimination_isGumNumberOfThreadsOverriden(self)
 
-    def setMaxMemory(self, gigabytes: int) -> None:
+    def setMaxMemory(self, megabytes: float) -> None:
         r"""
 
-        sets an upper bound on the memory consumption admissible
+        Sets an upper bound on the memory used by the inference.
+
+        The bound applies to the tables computed during the inference (a rough estimate based on their sizes). If the
+        inference needs more, it raises ``MemoryError``.
+
+        The bound is checked only for large models: when the cliques of the junction tree contain more than 10^6 values
+        in all. A smaller inference needs less than about 8 megabytes for its cliques and is performed without checking it.
 
         Parameters
         ----------
-        gigabytes: float
-          this upper bound in gigabytes.
+        megabytes : float
+          the upper bound in megabytes (1 megabyte = 1024*1024 bytes). 0 (the default) means no limit.
 
         """
-        return _pyagrumcpp.VariableElimination_setMaxMemory(self, gigabytes)
+        return _pyagrumcpp.VariableElimination_setMaxMemory(self, megabytes)
+
+    def maxMemory(self) -> float:
+        r"""
+
+        Gives the upper bound on the memory used by the inference (see method setMaxMemory).
+
+        Returns
+        -------
+        float
+          the upper bound in megabytes. 0 means no limit.
+
+        """
+        return _pyagrumcpp.VariableElimination_maxMemory(self)
 
 # Register VariableElimination in _pyagrumcpp:
 _pyagrumcpp.VariableElimination_swigregister(VariableElimination)

@@ -237,6 +237,36 @@ class JTInferenceTestCase(pyAgrumTestCase):
     self.assertEqual(ie.jointTargets(), [])
     self.assertEqual(ie.nbrJointTargets(), 0)
 
+  def testMaxMemoryInMegabytes(self):
+    # the limit is checked only when the cliques contain more than 10^6 values in all:
+    # X(i-2) -> Xi <- X(i-1) with 10 values, cliques of 10^3 values (VariableElimination keeps only a part of them
+    # for a query: 2200 nodes)
+    n = 2200
+    bn = gum.BayesNet()
+    for i in range(n):
+      bn.add(gum.RangeVariable(f"X{i}", "", 0, 9))
+    for i in range(1, n):
+      bn.addArc(i - 1, i)
+      if i >= 2:
+        bn.addArc(i - 2, i)
+    bn.generateCPTs()
+    evidence = {f"X{i}": 1 for i in range(0, n, 50)}
+
+    ie = self._getInference(bn)
+    self.assertEqual(ie.maxMemory(), 0.0)
+    ie.setMaxMemory(0.001)  # a float, in megabytes
+    self.assertEqual(ie.maxMemory(), 0.001)
+    ie.setEvidence(evidence)
+    with self.assertRaises(MemoryError):
+      ie.makeInference()
+      ie.posterior("X1")
+
+    ie = self._getInference(bn)
+    ie.setMaxMemory(64)
+    ie.setEvidence(evidence)
+    ie.makeInference()
+    self.assertAlmostEqual(ie.posterior("X1").sum(), 1.0)
+
 
 class LazyPropagationTestCase(JTInferenceTestCase):
   def _getInference(self, bn):

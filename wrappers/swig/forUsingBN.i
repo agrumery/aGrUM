@@ -195,8 +195,11 @@ ADD_JOINT_INFERENCE_API(gum::VariableElimination<double>)
   bool isGumNumberOfThreadsOverriden () {
     return self->isGumNumberOfThreadsOverriden();
   }
-  void setMaxMemory (int gigabytes) {
-    self->setMaxMemory(gigabytes);
+  void setMaxMemory (double megabytes) {
+    self->setMaxMemory(megabytes);
+  }
+  double maxMemory () const {
+    return self->maxMemory();
   }
 }
 %enddef

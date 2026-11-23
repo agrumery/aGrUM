@@ -119,6 +119,10 @@ namespace gum {
      * @param megabytes the number of megabytes that can be used for the
      * execution of the schedule. If this number is equal to 0, then no
      * memory limit is applied.
+     * @warning the limit is checked only by the schedulers. LazyPropagation,
+     * ShaferShenoyInference, VariableElimination and ShaferShenoyMRFInference
+     * use schedules only when the sum of the domain sizes of the cliques of
+     * their junction tree exceeds 10^6: below, the limit is not checked.
      */
     void setMaxMemory(double megabytes);
 

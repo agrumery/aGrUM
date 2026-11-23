@@ -73,6 +73,10 @@ static void SetPythonizeAgrumException() {
     // nothing to do: the Python exception is already set
   } catch (std::bad_cast&) {
     PyErr_SetString(PyExc_RuntimeError, "C++ Bad Cast");
+  } catch (std::bad_alloc&) {
+    // also thrown by the inferences when the memory limit given by setMaxMemory() is exceeded
+    PyErr_SetString(PyExc_MemoryError,
+                    "not enough memory (or the limit given by setMaxMemory() is exceeded)");
   } catch (gum::SyntaxError& e) {
     PyErr_SetString(PyExc_SyntaxError, e.errorContent().c_str());
     PyErr_SyntaxLocationEx(e.filename().c_str(),

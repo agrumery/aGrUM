@@ -26,6 +26,11 @@
       (the probability of the second label was always used).
     - Bug fixes: `hasEvidence()` without argument (does at least one node have evidence?), documented but missing in all
       the inferences, is available, also in `CLGVariableElimination`.
+    - Bug fixes: `setMaxMemory()` of `LazyPropagation`, `ShaferShenoyInference`, `VariableElimination` and
+      `ShaferShenoyMRFInference` takes a number of megabytes, possibly a float (an int was required, and documented as
+      gigabytes while used as megabytes); `maxMemory()` gives it. Exceeding the limit, or the memory of the computer,
+      raises `MemoryError` (it raised a generic `Exception`). The limit is checked only for large models (more than
+      10^6 values in the cliques of the junction tree).
     - `KTBNAdaptiveLearner` documents the methods shared with `KTBNLearner` (structural constraints, algorithms,
       scores, corrections); `KTBNInference.addObservations` and `FastSyntax` are documented.
     - Deprecations: `KTBNModality` and `PythonLoadListener`, internal helpers exposed by mistake, are deprecated after

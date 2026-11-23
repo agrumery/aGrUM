@@ -4687,8 +4687,11 @@ SWIGINTERNINLINE PyObject*
 SWIGINTERN bool gum_ShaferShenoyMRFInference_Sl_double_Sg__isGumNumberOfThreadsOverriden(gum::ShaferShenoyMRFInference< double > *self){
     return self->isGumNumberOfThreadsOverriden();
   }
-SWIGINTERN void gum_ShaferShenoyMRFInference_Sl_double_Sg__setMaxMemory(gum::ShaferShenoyMRFInference< double > *self,int gigabytes){
-    self->setMaxMemory(gigabytes);
+SWIGINTERN void gum_ShaferShenoyMRFInference_Sl_double_Sg__setMaxMemory(gum::ShaferShenoyMRFInference< double > *self,double megabytes){
+    self->setMaxMemory(megabytes);
+  }
+SWIGINTERN double gum_ShaferShenoyMRFInference_Sl_double_Sg__maxMemory(gum::ShaferShenoyMRFInference< double > const *self){
+    return self->maxMemory();
   }
 SWIGINTERN void gum_ShaferShenoyMRFInference_Sl_double_Sg__makeInference(gum::ShaferShenoyMRFInference< double > *self){
     self->gum::MarginalTargetedMRFInference<double>::makeInference();
@@ -10804,10 +10807,10 @@ fail:
 SWIGINTERN PyObject *_wrap_ShaferShenoyMRFInference_setMaxMemory(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::ShaferShenoyMRFInference< double > *arg1 = 0 ;
-  int arg2 ;
+  double arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
-  int val2 ;
+  double val2 ;
   int ecode2 = 0 ;
   PyObject *swig_obj[2] ;
   
@@ -10818,11 +10821,11 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyMRFInference_setMaxMemory(PyObject *self,
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "ShaferShenoyMRFInference_setMaxMemory" "', argument " "1"" of type '" "gum::ShaferShenoyMRFInference< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::ShaferShenoyMRFInference< double > * >(argp1);
-  ecode2 = SWIG_AsVal_int(swig_obj[1], &val2);
+  ecode2 = SWIG_AsVal_double(swig_obj[1], &val2);
   if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "ShaferShenoyMRFInference_setMaxMemory" "', argument " "2"" of type '" "int""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "ShaferShenoyMRFInference_setMaxMemory" "', argument " "2"" of type '" "double""'");
   } 
-  arg2 = static_cast< int >(val2);
+  arg2 = static_cast< double >(val2);
   {
     try {
       gum_ShaferShenoyMRFInference_Sl_double_Sg__setMaxMemory(arg1,arg2);
@@ -10832,6 +10835,37 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyMRFInference_setMaxMemory(PyObject *self,
     }
   }
   resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_ShaferShenoyMRFInference_maxMemory(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::ShaferShenoyMRFInference< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  double result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__ShaferShenoyMRFInferenceT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "ShaferShenoyMRFInference_maxMemory" "', argument " "1"" of type '" "gum::ShaferShenoyMRFInference< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::ShaferShenoyMRFInference< double > * >(argp1);
+  {
+    try {
+      result = (double)gum_ShaferShenoyMRFInference_Sl_double_Sg__maxMemory((gum::ShaferShenoyMRFInference< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_double(static_cast< double >(result));
   return resultobj;
 fail:
   return NULL;
@@ -14467,12 +14501,28 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "ShaferShenoyMRFInference_setMaxMemory", _wrap_ShaferShenoyMRFInference_setMaxMemory, METH_VARARGS, "\n"
 		"\n"
-		"sets an upper bound on the memory consumption admissible\n"
+		"Sets an upper bound on the memory used by the inference.\n"
+		"\n"
+		"The bound applies to the tables computed during the inference (a rough estimate based on their sizes). If the\n"
+		"inference needs more, it raises ``MemoryError``.\n"
+		"\n"
+		"The bound is checked only for large models: when the cliques of the junction tree contain more than 10^6 values\n"
+		"in all. A smaller inference needs less than about 8 megabytes for its cliques and is performed without checking it.\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"gigabytes: float\n"
-		"  this upper bound in gigabytes.\n"
+		"megabytes : float\n"
+		"  the upper bound in megabytes (1 megabyte = 1024*1024 bytes). 0 (the default) means no limit.\n"
+		"\n"
+		""},
+	 { "ShaferShenoyMRFInference_maxMemory", _wrap_ShaferShenoyMRFInference_maxMemory, METH_O, "\n"
+		"\n"
+		"Gives the upper bound on the memory used by the inference (see method setMaxMemory).\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"float\n"
+		"  the upper bound in megabytes. 0 means no limit.\n"
 		"\n"
 		""},
 	 { "ShaferShenoyMRFInference_makeInference", _wrap_ShaferShenoyMRFInference_makeInference, METH_O, "\n"

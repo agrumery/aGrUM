@@ -766,12 +766,28 @@ bool
 
 %feature("docstring") gum::classname::setMaxMemory
 "
-sets an upper bound on the memory consumption admissible
+Sets an upper bound on the memory used by the inference.
+
+The bound applies to the tables computed during the inference (a rough estimate based on their sizes). If the
+inference needs more, it raises ``MemoryError``.
+
+The bound is checked only for large models: when the cliques of the junction tree contain more than 10^6 values
+in all. A smaller inference needs less than about 8 megabytes for its cliques and is performed without checking it.
 
 Parameters
 ----------
-gigabytes: float
-  this upper bound in gigabytes.
+megabytes : float
+  the upper bound in megabytes (1 megabyte = 1024*1024 bytes). 0 (the default) means no limit.
+"
+
+%feature("docstring") gum::classname::maxMemory
+"
+Gives the upper bound on the memory used by the inference (see method setMaxMemory).
+
+Returns
+-------
+float
+  the upper bound in megabytes. 0 means no limit.
 "
 
 %enddef
