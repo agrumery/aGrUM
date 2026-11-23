@@ -427,13 +427,17 @@ The no-forgetting assumption means that each decision node has access to all var
 
 Parameters
 ----------
-ids : list[int]
-    the list of decision node ids
+nodes : list[int | str]
+    every decision node (id or name), in the order of the decisions
 
 Raises
 ------
-pyagrum.InvalidArgument
-    if a given id is not a decision node
+pyagrum.NotFound
+    if a node is not in the influence diagram
+pyagrum.GumTypeError
+    if a node is not a decision node
+pyagrum.SizeError
+    if some decision nodes are missing
 "
 
 %feature("docstring") gum::ShaferShenoyLIMIDInference::clear

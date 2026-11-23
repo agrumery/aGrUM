@@ -1215,26 +1215,6 @@ class ShaferShenoyLIMIDInference(object):
         """
         return _idcpp.ShaferShenoyLIMIDInference_clear(self)
 
-    def addNoForgettingAssumption(self, *args) -> None:
-        r"""
-
-        Add a no-forgetting assumption for a list of decision variables.
-
-        The no-forgetting assumption means that each decision node has access to all variables observed before it in the decision order.
-
-        Parameters
-        ----------
-        ids : list[int]
-            the list of decision node ids
-
-        Raises
-        ------
-        pyagrum.InvalidArgument
-            if a given id is not a decision node
-
-        """
-        return _idcpp.ShaferShenoyLIMIDInference_addNoForgettingAssumption(self, *args)
-
     def hasNoForgettingAssumption(self) -> bool:
         r"""
 
@@ -1380,6 +1360,30 @@ class ShaferShenoyLIMIDInference(object):
 
         """
         return _idcpp.ShaferShenoyLIMIDInference_MEU(self)
+
+    def addNoForgettingAssumption(self, nodes: object) -> None:
+        r"""
+
+        Add a no-forgetting assumption for a list of decision variables.
+
+        The no-forgetting assumption means that each decision node has access to all variables observed before it in the decision order.
+
+        Parameters
+        ----------
+        nodes : list[int | str]
+            every decision node (id or name), in the order of the decisions
+
+        Raises
+        ------
+        pyagrum.NotFound
+            if a node is not in the influence diagram
+        pyagrum.GumTypeError
+            if a node is not a decision node
+        pyagrum.SizeError
+            if some decision nodes are missing
+
+        """
+        return _idcpp.ShaferShenoyLIMIDInference_addNoForgettingAssumption(self, nodes)
 
     def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[pyagrum.Tensor]) -> None:
         """

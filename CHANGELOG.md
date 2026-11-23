@@ -31,6 +31,8 @@
       gigabytes while used as megabytes); `maxMemory()` gives it. Exceeding the limit, or the memory of the computer,
       raises `MemoryError` (it raised a generic `Exception`). The limit is checked only for large models (more than
       10^6 values in the cliques of the junction tree).
+    - Bug fixes: `ShaferShenoyLIMIDInference.addNoForgettingAssumption()` takes the decision nodes as ids, names or
+      both (a list of ids raised `TypeError`).
     - `KTBNAdaptiveLearner` documents the methods shared with `KTBNLearner` (structural constraints, algorithms,
       scores, corrections); `KTBNInference.addObservations` and `FastSyntax` are documented.
     - Deprecations: `KTBNModality` and `PythonLoadListener`, internal helpers exposed by mistake, are deprecated after

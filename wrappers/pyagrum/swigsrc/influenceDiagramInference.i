@@ -105,6 +105,18 @@ def updateEvidence(self, evidces: dict[typing.Any, typing.Any] | list[pyagrum.Te
             self.addEvidence(k,v)
 %}
 
+// a single method taking a list of names and/or ids (in the order of the decisions)
+%ignore gum::classname<double>::addNoForgettingAssumption(const std::vector< NodeId >& ids);
+%ignore gum::classname<double>::addNoForgettingAssumption(const std::vector< std::string >& names);
+%extend gum::classname<double> {
+    void addNoForgettingAssumption(PyObject* nodes) {
+      std::vector< std::string > order;
+      PyAgrumHelper::populateStrVectorFromPySequenceOfIntOrString(order,
+                                                                 nodes,
+                                                                 self->influenceDiagram().variableNodeMap());
+      self->addNoForgettingAssumption(order);
+    }
+}
 // these void class extensions are rewritten by "shadow" declarations
 %extend gum::classname<double> {
     void setEvidence(PyObject *evidces) {}

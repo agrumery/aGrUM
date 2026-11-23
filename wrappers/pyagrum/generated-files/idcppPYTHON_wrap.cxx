@@ -3792,10 +3792,9 @@ namespace Swig {
 #define SWIGTYPE_p_second_type swig_types[58]
 #define SWIGTYPE_p_size_type swig_types[59]
 #define SWIGTYPE_p_std__size_t swig_types[60]
-#define SWIGTYPE_p_std__vectorT_std__size_t_std__allocatorT_std__size_t_t_t swig_types[61]
-#define SWIGTYPE_p_value_type swig_types[62]
-static swig_type_info *swig_types[64];
-static swig_module_info swig_module = {swig_types, 63, 0, 0, 0, 0};
+#define SWIGTYPE_p_value_type swig_types[61]
+static swig_type_info *swig_types[63];
+static swig_module_info swig_module = {swig_types, 62, 0, 0, 0, 0};
 #define SWIG_TypeQuery(name) SWIG_TypeQueryModule(&swig_module, &swig_module, name)
 #define SWIG_MangledTypeQuery(name) SWIG_MangledTypeQueryModule(&swig_module, &swig_module, name)
 
@@ -4487,6 +4486,13 @@ SWIGINTERN std::string gum_InfluenceDiagram_Sl_double_Sg____repr__(gum::Influenc
    return s.str();
   }
 SWIGINTERN std::string gum_InfluenceDiagram_Sl_double_Sg____str__(gum::InfluenceDiagram< double > const *self){ return self->toString();}
+SWIGINTERN void gum_ShaferShenoyLIMIDInference_Sl_double_Sg__addNoForgettingAssumption(gum::ShaferShenoyLIMIDInference< double > *self,PyObject *nodes){
+      std::vector< std::string > order;
+      PyAgrumHelper::populateStrVectorFromPySequenceOfIntOrString(order,
+                                                                 nodes,
+                                                                 self->influenceDiagram().variableNodeMap());
+      self->addNoForgettingAssumption(order);
+    }
 SWIGINTERN void gum_ShaferShenoyLIMIDInference_Sl_double_Sg__setEvidence(gum::ShaferShenoyLIMIDInference< double > *self,PyObject *evidces){}
 SWIGINTERN void gum_ShaferShenoyLIMIDInference_Sl_double_Sg__updateEvidence(gum::ShaferShenoyLIMIDInference< double > *self,PyObject *evidces){}
 SWIGINTERN gum::NodeSet const &gum_ShaferShenoyLIMIDInference_Sl_double_Sg__hardEvidenceNodes(gum::ShaferShenoyLIMIDInference< double > *self){
@@ -9778,132 +9784,6 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_ShaferShenoyLIMIDInference_addNoForgettingAssumption__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::ShaferShenoyLIMIDInference< double > *arg1 = 0 ;
-  std::vector< gum::NodeId,std::allocator< gum::NodeId > > *arg2 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  void *argp2 = 0 ;
-  int res2 = 0 ;
-  
-  (void)self;
-  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__ShaferShenoyLIMIDInferenceT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "ShaferShenoyLIMIDInference_addNoForgettingAssumption" "', argument " "1"" of type '" "gum::ShaferShenoyLIMIDInference< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::ShaferShenoyLIMIDInference< double > * >(argp1);
-  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_std__vectorT_std__size_t_std__allocatorT_std__size_t_t_t,  0  | 0);
-  if (!SWIG_IsOK(res2)) {
-    SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "ShaferShenoyLIMIDInference_addNoForgettingAssumption" "', argument " "2"" of type '" "std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &""'"); 
-  }
-  if (!argp2) {
-    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "ShaferShenoyLIMIDInference_addNoForgettingAssumption" "', argument " "2"" of type '" "std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &""'"); 
-  }
-  arg2 = reinterpret_cast< std::vector< gum::NodeId,std::allocator< gum::NodeId > > * >(argp2);
-  {
-    try {
-      (arg1)->addNoForgettingAssumption((std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &)*arg2);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_ShaferShenoyLIMIDInference_addNoForgettingAssumption__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::ShaferShenoyLIMIDInference< double > *arg1 = 0 ;
-  std::vector< std::string,std::allocator< std::string > > *arg2 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  std::vector< std::string > _tmp_vs2 ;
-  
-  (void)self;
-  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__ShaferShenoyLIMIDInferenceT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "ShaferShenoyLIMIDInference_addNoForgettingAssumption" "', argument " "1"" of type '" "gum::ShaferShenoyLIMIDInference< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::ShaferShenoyLIMIDInference< double > * >(argp1);
-  {
-    if (!PySequence_Check(swig_obj[1]) || PyUnicode_Check(swig_obj[1])) {
-      PyErr_SetString(PyExc_TypeError, "expected a sequence of strings");
-      SWIG_fail;
-    }
-    Py_ssize_t _n = PySequence_Size(swig_obj[1]);
-    _tmp_vs2.reserve(static_cast<std::size_t>(_n));
-    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
-      PyObject* _item = PySequence_GetItem(swig_obj[1], _i);
-      if (!_item) SWIG_fail;
-      if (!PyAgrumHelper::isStringPyObject(_item)) {
-        // a non-string item would be read as "" (misleading NotFound "<>" later)
-        PyErr_Format(PyExc_TypeError,
-          "expected a sequence of strings (item %zd is not a string)",
-          _i);
-        Py_DECREF(_item);
-        SWIG_fail;
-      }
-      _tmp_vs2.push_back(PyAgrumHelper::stringFromPyObject(_item));
-      Py_DECREF(_item);
-    }
-    arg2 = &_tmp_vs2;
-  }
-  {
-    try {
-      (arg1)->addNoForgettingAssumption((std::vector< std::string,std::allocator< std::string > > const &)*arg2);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_ShaferShenoyLIMIDInference_addNoForgettingAssumption(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[3] = {
-    0
-  };
-  
-  if (!(argc = SWIG_Python_UnpackTuple(args, "ShaferShenoyLIMIDInference_addNoForgettingAssumption", 0, 2, argv))) SWIG_fail;
-  --argc;
-  if (argc == 2) {
-    int _v = 0;
-    {
-      int res = SWIG_ConvertPtr(argv[1], 0, SWIGTYPE_p_std__vectorT_std__size_t_std__allocatorT_std__size_t_t_t, SWIG_POINTER_NO_NULL | 0);
-      _v = SWIG_CheckState(res);
-    }
-    if (!_v) goto check_1;
-    return _wrap_ShaferShenoyLIMIDInference_addNoForgettingAssumption__SWIG_0(self, argc, argv);
-  }
-check_1:
-  
-  if (argc == 2) {
-    PyObject *retobj = _wrap_ShaferShenoyLIMIDInference_addNoForgettingAssumption__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  
-fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'ShaferShenoyLIMIDInference_addNoForgettingAssumption'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    gum::ShaferShenoyLIMIDInference< double >::addNoForgettingAssumption(std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &)\n"
-    "    gum::ShaferShenoyLIMIDInference< double >::addNoForgettingAssumption(std::vector< std::string,std::allocator< std::string > > const &)\n");
-  return 0;
-}
-
-
 SWIGINTERN PyObject *_wrap_ShaferShenoyLIMIDInference_hasNoForgettingAssumption(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::ShaferShenoyLIMIDInference< double > *arg1 = 0 ;
@@ -10616,6 +10496,37 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyLIMIDInference_MEU(PyObject *self, PyObje
     resultobj=PyAgrumHelper::PyDictFromPairMeanVar(result) ;
     if (!resultobj) SWIG_fail;
   }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_ShaferShenoyLIMIDInference_addNoForgettingAssumption(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::ShaferShenoyLIMIDInference< double > *arg1 = 0 ;
+  PyObject *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[2] ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "ShaferShenoyLIMIDInference_addNoForgettingAssumption", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__ShaferShenoyLIMIDInferenceT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "ShaferShenoyLIMIDInference_addNoForgettingAssumption" "', argument " "1"" of type '" "gum::ShaferShenoyLIMIDInference< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::ShaferShenoyLIMIDInference< double > * >(argp1);
+  arg2 = swig_obj[1];
+  {
+    try {
+      gum_ShaferShenoyLIMIDInference_Sl_double_Sg__addNoForgettingAssumption(arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
   return resultobj;
 fail:
   return NULL;
@@ -13310,23 +13221,6 @@ static PyMethodDef SwigMethods[] = {
 		"Clear all evidence and reset the inference engine to its initial state.\n"
 		"\n"
 		""},
-	 { "ShaferShenoyLIMIDInference_addNoForgettingAssumption", _wrap_ShaferShenoyLIMIDInference_addNoForgettingAssumption, METH_VARARGS, "\n"
-		"\n"
-		"Add a no-forgetting assumption for a list of decision variables.\n"
-		"\n"
-		"The no-forgetting assumption means that each decision node has access to all variables observed before it in the decision order.\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"ids : list[int]\n"
-		"    the list of decision node ids\n"
-		"\n"
-		"Raises\n"
-		"------\n"
-		"pyagrum.InvalidArgument\n"
-		"    if a given id is not a decision node\n"
-		"\n"
-		""},
 	 { "ShaferShenoyLIMIDInference_hasNoForgettingAssumption", _wrap_ShaferShenoyLIMIDInference_hasNoForgettingAssumption, METH_O, "\n"
 		"\n"
 		"Check whether a no-forgetting order has been given by `pyagrum.ShaferShenoyLIMIDInference.addNoForgettingAssumption`.\n"
@@ -13444,6 +13338,27 @@ static PyMethodDef SwigMethods[] = {
 		"------\n"
 		"pyagrum.OperationNotAllowed\n"
 		"    If no inference have yet been made\n"
+		"\n"
+		""},
+	 { "ShaferShenoyLIMIDInference_addNoForgettingAssumption", _wrap_ShaferShenoyLIMIDInference_addNoForgettingAssumption, METH_VARARGS, "\n"
+		"\n"
+		"Add a no-forgetting assumption for a list of decision variables.\n"
+		"\n"
+		"The no-forgetting assumption means that each decision node has access to all variables observed before it in the decision order.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"nodes : list[int | str]\n"
+		"    every decision node (id or name), in the order of the decisions\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    if a node is not in the influence diagram\n"
+		"pyagrum.GumTypeError\n"
+		"    if a node is not a decision node\n"
+		"pyagrum.SizeError\n"
+		"    if some decision nodes are missing\n"
 		"\n"
 		""},
 	 { "ShaferShenoyLIMIDInference_setEvidence", _wrap_ShaferShenoyLIMIDInference_setEvidence, METH_VARARGS, NULL},
@@ -13831,7 +13746,6 @@ static swig_type_info _swigt__p_node_iterator_safe = {"_p_node_iterator_safe", "
 static swig_type_info _swigt__p_second_type = {"_p_second_type", "second_type *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_size_type = {"_p_size_type", "size_type *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_std__size_t = {"_p_std__size_t", "gum::Idx *|gum::NodeId *|gum::Size *|std::size_t *", 0, 0, (void*)0, 0};
-static swig_type_info _swigt__p_std__vectorT_std__size_t_std__allocatorT_std__size_t_t_t = {"_p_std__vectorT_std__size_t_std__allocatorT_std__size_t_t_t", "std::vector< gum::NodeId,std::allocator< gum::NodeId > > *|std::vector< std::size_t,std::allocator< std::size_t > > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_value_type = {"_p_value_type", "value_type *", 0, 0, (void*)0, 0};
 
 static swig_type_info *swig_type_initial[] = {
@@ -13896,7 +13810,6 @@ static swig_type_info *swig_type_initial[] = {
   &_swigt__p_second_type,
   &_swigt__p_size_type,
   &_swigt__p_std__size_t,
-  &_swigt__p_std__vectorT_std__size_t_std__allocatorT_std__size_t_t_t,
   &_swigt__p_value_type,
 };
 
@@ -13961,7 +13874,6 @@ static swig_cast_info _swigc__p_node_iterator_safe[] = {  {&_swigt__p_node_itera
 static swig_cast_info _swigc__p_second_type[] = {  {&_swigt__p_second_type, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_size_type[] = {  {&_swigt__p_size_type, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_std__size_t[] = {  {&_swigt__p_std__size_t, 0, 0, 0},{0, 0, 0, 0}};
-static swig_cast_info _swigc__p_std__vectorT_std__size_t_std__allocatorT_std__size_t_t_t[] = {  {&_swigt__p_std__vectorT_std__size_t_std__allocatorT_std__size_t_t_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_value_type[] = {  {&_swigt__p_value_type, 0, 0, 0},{0, 0, 0, 0}};
 
 static swig_cast_info *swig_cast_initial[] = {
@@ -14026,7 +13938,6 @@ static swig_cast_info *swig_cast_initial[] = {
   _swigc__p_second_type,
   _swigc__p_size_type,
   _swigc__p_std__size_t,
-  _swigc__p_std__vectorT_std__size_t_std__allocatorT_std__size_t_t_t,
   _swigc__p_value_type,
 };
 

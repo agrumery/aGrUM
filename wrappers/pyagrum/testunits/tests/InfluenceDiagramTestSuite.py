@@ -282,6 +282,32 @@ class InfluenceDiagramTestCase(pyAgrumTestCase):
     ie = gum.ShaferShenoyLIMIDInference(id_)
     self.assertEqual(ie.reversePartialOrder(), [{id_.idFromName("d2")}, {id_.idFromName("d1")}])
 
+  def testNoForgettingAssumptionWithNamesOrIds(self):
+    diag = gum.fastID("A->*D1->$U<-*D2<-B")
+    d1, d2 = diag.idFromName("D1"), diag.idFromName("D2")
+    for order in (["D1", "D2"], [d1, d2], [d1, "D2"], (d1, d2)):
+      ie = gum.ShaferShenoyLIMIDInference(diag)
+      self.assertFalse(ie.isSolvable())
+      ie.addNoForgettingAssumption(order)
+      self.assertTrue(ie.hasNoForgettingAssumption())
+      self.assertTrue(ie.isSolvable())
+      self.assertEqual(ie.reversePartialOrder(), [{d2}, {d1}])
+
+    ie = gum.ShaferShenoyLIMIDInference(diag)
+    ie.addNoForgettingAssumption([d2, "D1"])
+    self.assertEqual(ie.reversePartialOrder(), [{d1}, {d2}])
+
+    ie = gum.ShaferShenoyLIMIDInference(diag)
+    with self.assertRaises(gum.GumTypeError):
+      ie.addNoForgettingAssumption(["A", "D2"])
+    with self.assertRaises(gum.SizeError):
+      ie.addNoForgettingAssumption([d1])
+    with self.assertRaises(gum.NotFound):
+      ie.addNoForgettingAssumption([d1, 99])
+    with self.assertRaises(gum.NotFound):
+      ie.addNoForgettingAssumption(["D1", "Z"])
+    self.assertFalse(ie.hasNoForgettingAssumption())
+
   def testNamesFromIds(self):
     id_ = gum.fastID("*D->$U<-C")
     self.assertEqual(id_.namesFromIds(id_.parents("U")), {"D", "C"})
