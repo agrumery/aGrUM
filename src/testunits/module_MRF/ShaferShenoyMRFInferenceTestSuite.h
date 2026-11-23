@@ -80,6 +80,30 @@ namespace gum_tests {
       joint.normalize();
       return joint.sumOut({&mn.variable("C")});
     }
+
+    // chain of factors {X(i-2), X(i-1), Xi} over n variables with 10 values. Each factor is filled
+    // with value, or randomly if value < 0. With uniform factors, the partition function is
+    // 10^n * value^(n-2) and every configuration has the same probability
+    static gum::MarkovRandomField< double > chain(gum::Size n, double value) {
+      gum::MarkovRandomField< double > mn;
+      for (gum::Idx i = 0; i < n; ++i)
+        mn.add(gum::RangeVariable("X" + std::to_string(i), "", 0, 9));
+      for (gum::Idx i = 2; i < n; ++i) {
+        const auto& factor = mn.addFactor(gum::NodeSet{i - 2, i - 1, i});
+        if (value >= 0) factor.fillWith(value);
+        else factor.random();
+      }
+      return mn;
+    }
+
+    // the same MRF with every factor multiplied by k
+    static gum::MarkovRandomField< double > scaled(const gum::MarkovRandomField< double >& mn,
+                                                   double                                  k) {
+      gum::MarkovRandomField< double > res(mn);
+      for (const auto& [nodes, factor]: res.factors())
+        factor->scale(k);
+      return res;
+    }
   };
 
   GUM_TEST(Constructor) {
@@ -555,5 +579,49 @@ namespace gum_tests {
     fresh.invalidateTensors();
     fresh.makeInference();
     GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(ie.posterior("A"), fresh.posterior("A"), epsilon);
+  }
+
+  // the mass carried by the messages grows (or decreases) exponentially with the number of
+  // factors: the inference must neither overflow (NaN) nor underflow (IncompatibleEvidence).
+  // n = 400: direct computations; n = 1100: more than 10^6 values in the cliques, schedules
+  GUM_TEST(NoOverflowNorUnderflowOfTheMessages) {
+    for (const gum::Size n: {gum::Size(400), gum::Size(1100)}) {
+      for (const double value: {1.0, 0.01}) {   // Z = 10^n * value^(n-2)
+        const auto mn = ShaferShenoyMRFInferenceTestSuite::chain(n, value);
+        gum::ShaferShenoyMRFInference< double > ie(&mn);
+        ie.addEvidence("X0", 1);
+        ie.addEvidence("X" + std::to_string(n / 2), 2);
+        ie.addEvidence("X" + std::to_string(n - 1), 3);
+        GUM_CHECK_ASSERT_THROWS_NOTHING(ie.makeInference());
+        for (const auto& name: {std::string("X1"), "X" + std::to_string(n / 2 + 1)}) {
+          const auto& posterior = ie.posterior(name);
+          for (gum::Instantiation inst(posterior); !inst.end(); ++inst)
+            CHECK_EQ(posterior.get(inst), doctest::Approx(0.1));
+        }
+        // all the configurations have the same probability: P(e) = 0.1^3
+        CHECK_EQ(ie.evidenceProbability(), doctest::Approx(1e-3));
+      }
+    }
+  }
+
+  // multiplying all the factors by a constant changes neither the posteriors nor P(e)
+  GUM_TEST(InferenceDoesNotDependOnTheScaleOfTheFactors) {
+    const auto mn = ShaferShenoyMRFInferenceTestSuite::chain(400, -1.0);
+    for (const double k: {4.0, 0.25}) {
+      const auto mnk = ShaferShenoyMRFInferenceTestSuite::scaled(mn, k);
+      gum::ShaferShenoyMRFInference< double > ie(&mn);
+      gum::ShaferShenoyMRFInference< double > iek(&mnk);
+      for (auto* engine: {&ie, &iek}) {
+        engine->addEvidence("X0", 1);
+        engine->addEvidence("X200", 2);
+        engine->makeInference();
+      }
+      for (const auto& name: {"X1", "X100", "X399"})
+        GUM_CHECK_TENSOR_ALMOST_EQUALS_DELTA(ie.posterior(name), iek.posterior(name), 1e-9);
+      const double pe = ie.evidenceProbability();
+      CHECK(pe > 0.0);
+      CHECK(pe <= 1.0);
+      CHECK_EQ(iek.evidenceProbability(), doctest::Approx(pe));
+    }
   }
 }   // namespace gum_tests

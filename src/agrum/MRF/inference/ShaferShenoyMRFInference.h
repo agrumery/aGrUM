@@ -72,6 +72,12 @@ namespace gum {
   INLINE static Tensor< GUM_SCALAR > SSNewMNprojTensor(const Tensor< GUM_SCALAR >& t1,
                                                        const gum::VariableSet&     del_vars);
 
+  // the function used to project the tables of the messages: SSNewMNprojTensor followed by a
+  // multiplication by a power of 2 (exact in floating point) that brings the maximum into [0.5,1)
+  template < GUM_Numeric GUM_SCALAR >
+  static Tensor< GUM_SCALAR > SSNewMNprojScaledTensor(const Tensor< GUM_SCALAR >& t1,
+                                                      const gum::VariableSet&     del_vars);
+
   /**
    * @class ShaferShenoyMRFInference ShaferShenoyMRFInference.h
    * <agrum/MRF/inference/ShaferShenoyMRFInference.h>
@@ -240,11 +246,20 @@ namespace gum {
 
 
     private:
-    /// returns the unnormalized mass Z(e) of the evidence (the partition function without evidence)
-    GUM_SCALAR _evidenceMass_();
+    /** @brief returns the natural logarithm of the unnormalized mass Z(e) of the evidence (the
+     * partition function without evidence)
+     *
+     * The messages are scaled (see SSNewMNprojScaledTensor), hence Z(e) is computed from the
+     * calibrated junction tree, whatever the scale of the messages: for each clique c and each
+     * separator s, B_c is the mass of the product of the tensor of c with the messages it receives
+     * and M_s the mass of the product of the two messages through s. Then
+     * ln Z(e) = sum_c ln B_c - sum_s ln M_s + sum ln(constants), since the product of these
+     * clique tables divided by the product of these separator tables is the product of the factors.
+     * @throw IncompatibleEvidence if Z(e) = 0 */
+    GUM_SCALAR _logEvidenceMass_();
 
-    /// the partition function Z of the MRF (cache for evidenceProbability)
-    std::optional< GUM_SCALAR > _partition_function_;
+    /// the natural logarithm of the partition function Z of the MRF (cache for evidenceProbability)
+    std::optional< GUM_SCALAR > _log_partition_function_;
 
     using _TensorSet_           = Set< const Tensor< GUM_SCALAR >* >;
     using _ScheduleMultiDimSet_ = Set< const IScheduleMultiDim* >;
@@ -438,17 +453,27 @@ namespace gum {
     void _computeJoinTreeRoots_();
 
     /** @brief removes variables del_vars from a list of tensors and
-     * returns the resulting list using schedules */
-    const IScheduleMultiDim* _marginalizeOut_(Schedule&             schedule,
-                                              _ScheduleMultiDimSet_ pot_list,
-                                              gum::VariableSet&     del_vars,
-                                              gum::VariableSet&     kept_vars);
+     * returns the resulting list using schedules
+     *
+     * proj is the projection: SSNewMNprojScaledTensor for the messages, _projection_op_
+     * otherwise */
+    const IScheduleMultiDim* _marginalizeOut_(
+        Schedule&             schedule,
+        _ScheduleMultiDimSet_ pot_list,
+        gum::VariableSet&     del_vars,
+        gum::VariableSet&     kept_vars,
+        Tensor< GUM_SCALAR > (*proj)(const Tensor< GUM_SCALAR >&, const gum::VariableSet&));
 
     /** @brief removes variables del_vars from a list of tensors and
-     * returns the resulting list directly without schedules */
-    const IScheduleMultiDim* _marginalizeOut_(_ScheduleMultiDimSet_& pot_list,
-                                              gum::VariableSet&      del_vars,
-                                              gum::VariableSet&      kept_vars);
+     * returns the resulting list directly without schedules
+     *
+     * proj is the projection: SSNewMNprojScaledTensor for the messages, _projection_op_
+     * otherwise */
+    const IScheduleMultiDim* _marginalizeOut_(
+        _ScheduleMultiDimSet_& pot_list,
+        gum::VariableSet&      del_vars,
+        gum::VariableSet&      kept_vars,
+        Tensor< GUM_SCALAR > (*proj)(const Tensor< GUM_SCALAR >&, const gum::VariableSet&));
 
     /// creates the message sent by clique from_id to clique to_id using schedules
     void _produceMessage_(Schedule& schedule, NodeId from_id, NodeId to_id);

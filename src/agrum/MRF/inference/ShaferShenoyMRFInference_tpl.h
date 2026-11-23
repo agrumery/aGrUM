@@ -53,6 +53,8 @@
 #include <agrum/MRF/inference/ShaferShenoyMRFInference.h>   // to ease IDE parser
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 #  include <algorithm>
+#  include <cmath>
+#  include <vector>
 
 #  include <agrum/base/graphs/algorithms/binaryJoinTreeConverterDefault.h>
 #  include <agrum/base/multidim/instantiation.h>
@@ -1251,7 +1253,8 @@ namespace gum {
       Schedule&                       schedule,
       Set< const IScheduleMultiDim* > pot_list,
       gum::VariableSet&               del_vars,
-      gum::VariableSet&               kept_vars) {
+      gum::VariableSet&               kept_vars,
+      Tensor< GUM_SCALAR > (*proj)(const Tensor< GUM_SCALAR >&, const gum::VariableSet&)) {
     // let's guarantee that all the tensors to be combined and projected
     // belong to the schedule
     for (const auto pot: pot_list) {
@@ -1261,7 +1264,7 @@ namespace gum {
     // create a combine and project operator that will perform the
     // marginalization
     MultiDimCombineAndProjectDefault< Tensor< GUM_SCALAR > > combine_and_project(_combination_op_,
-                                                                                 _projection_op_);
+                                                                                 proj);
     _ScheduleMultiDimSet_ new_pot_list = combine_and_project.schedule(schedule, pot_list, del_vars);
 
     // combine all the remaining tensors in order to create only one resulting tensor
@@ -1275,7 +1278,8 @@ namespace gum {
   const IScheduleMultiDim* ShaferShenoyMRFInference< GUM_SCALAR >::_marginalizeOut_(
       Set< const IScheduleMultiDim* >& pot_list,
       gum::VariableSet&                del_vars,
-      gum::VariableSet&                kept_vars) {
+      gum::VariableSet&                kept_vars,
+      Tensor< GUM_SCALAR > (*proj)(const Tensor< GUM_SCALAR >&, const gum::VariableSet&)) {
     _TensorSet_ xpot_list(pot_list.size());
     for (auto pot: pot_list)
       xpot_list.insert(
@@ -1284,7 +1288,7 @@ namespace gum {
     // create a combine and project operator that will perform the
     // marginalization
     MultiDimCombineAndProjectDefault< Tensor< GUM_SCALAR > > combine_and_project(_combination_op_,
-                                                                                 _projection_op_);
+                                                                                 proj);
     _TensorSet_ xnew_pot_list = combine_and_project.execute(xpot_list, del_vars);
 
     // combine all the remaining tensors in order to create only one resulting tensor
@@ -1347,8 +1351,13 @@ namespace gum {
     }
 
     // pot_list now contains all the tensors to multiply and marginalize
-    // => combine the messages
-    const IScheduleMultiDim* new_pot = _marginalizeOut_(schedule, pot_list, del_vars, kept_vars);
+    // => combine the messages. The message is scaled: its mass grows or decreases exponentially
+    // with the number of factors, it would overflow or underflow otherwise
+    const IScheduleMultiDim* new_pot = _marginalizeOut_(schedule,
+                                                        pot_list,
+                                                        del_vars,
+                                                        kept_vars,
+                                                        SSNewMNprojScaledTensor< GUM_SCALAR >);
 
     // keep track of the newly created tensor
     const Arc arc(from_id, to_id);
@@ -1397,8 +1406,10 @@ namespace gum {
     }
 
     // pot_list now contains all the tensors to multiply and marginalize
-    // => combine the messages
-    const IScheduleMultiDim* new_pot = _marginalizeOut_(pot_list, del_vars, kept_vars);
+    // => combine the messages. The message is scaled: its mass grows or decreases exponentially
+    // with the number of factors, it would overflow or underflow otherwise
+    const IScheduleMultiDim* new_pot
+        = _marginalizeOut_(pot_list, del_vars, kept_vars, SSNewMNprojScaledTensor< GUM_SCALAR >);
 
     // keep track of the newly created tensor
     const Arc arc(from_id, to_id);
@@ -1414,7 +1425,7 @@ namespace gum {
   template < GUM_Numeric GUM_SCALAR >
   void ShaferShenoyMRFInference< GUM_SCALAR >::onModelChanged_(const GraphicalModel* mn) {
     JointTargetedMRFInference< GUM_SCALAR >::onModelChanged_(mn);
-    _partition_function_.reset();
+    _log_partition_function_.reset();
   }
 
   /// fired by invalidateTensors()
@@ -1422,7 +1433,7 @@ namespace gum {
   void ShaferShenoyMRFInference< GUM_SCALAR >::onTensorsChanged_() {
     // the products of the clique tensors, the factors projected on hard evidence, the messages,
     // the constants and the partition function are computed from the former values of the factors
-    _partition_function_.reset();
+    _log_partition_function_.reset();
     _are_tensors_outdated_ = true;
     this->setOutdatedStructureState_();
   }
@@ -1527,7 +1538,7 @@ namespace gum {
     // => combine the messages
     auto resulting_pot = const_cast< ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(
         static_cast< const ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(
-            _marginalizeOut_(schedule, pot_list, del_vars, kept_vars)));
+            _marginalizeOut_(schedule, pot_list, del_vars, kept_vars, _projection_op_)));
     Tensor< GUM_SCALAR >* joint = nullptr;
 
     scheduler.execute(schedule);
@@ -1600,7 +1611,7 @@ namespace gum {
     // => combine the messages
     auto resulting_pot = const_cast< ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(
         static_cast< const ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(
-            _marginalizeOut_(pot_list, del_vars, kept_vars)));
+            _marginalizeOut_(pot_list, del_vars, kept_vars, _projection_op_)));
     Tensor< GUM_SCALAR >* joint = nullptr;
 
     // if pot already existed, create a copy, so that we can put it into
@@ -1789,7 +1800,8 @@ namespace gum {
 
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
-    const IScheduleMultiDim* new_pot = _marginalizeOut_(schedule, pot_list, del_vars, kept_vars);
+    const IScheduleMultiDim* new_pot
+        = _marginalizeOut_(schedule, pot_list, del_vars, kept_vars, _projection_op_);
     scheduler.execute(schedule);
     ScheduleMultiDim< Tensor< GUM_SCALAR > >* resulting_pot
         = const_cast< ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(
@@ -1943,7 +1955,8 @@ namespace gum {
 
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
-    const IScheduleMultiDim* new_pot = _marginalizeOut_(pot_list, del_vars, kept_vars);
+    const IScheduleMultiDim* new_pot
+        = _marginalizeOut_(pot_list, del_vars, kept_vars, _projection_op_);
     ScheduleMultiDim< Tensor< GUM_SCALAR > >* resulting_pot
         = const_cast< ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(
             static_cast< const ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(new_pot));
@@ -2032,38 +2045,79 @@ namespace gum {
     // P(e) = Z(e) / Z where Z is the partition function, i.e., the mass without evidence
     if (!this->hasEvidence()) return GUM_SCALAR(1);
 
-    // Z depends neither on the evidence nor on the targets
-    if (!_partition_function_) {
+    // Z depends neither on the evidence nor on the targets. Z(e) and Z are computed as logarithms:
+    // they may be out of the range of GUM_SCALAR while P(e) is not
+    if (!_log_partition_function_) {
       ShaferShenoyMRFInference< GUM_SCALAR > no_evidence(&this->MRF());
-      _partition_function_ = no_evidence._evidenceMass_();
+      _log_partition_function_ = no_evidence._logEvidenceMass_();
     }
-    return _evidenceMass_() / *_partition_function_;
+    return std::exp(_logEvidenceMass_() - *_log_partition_function_);
   }
 
   template < GUM_Numeric GUM_SCALAR >
-  GUM_SCALAR ShaferShenoyMRFInference< GUM_SCALAR >::_evidenceMass_() {
-    // perform inference in each connected component
+  GUM_SCALAR ShaferShenoyMRFInference< GUM_SCALAR >::_logEvidenceMass_() {
     this->makeInference();
 
-    // for each connected component, select a variable X and compute the
-    // joint probability of X and evidence e. Then marginalize-out X to get
-    // p(e) in this connected component. Finally, multiply all the p(e) that
-    // we got and the elements in   _constants_. The result is the probability
-    // of evidence
+    // the identity of the calibrated junction tree needs the messages in both directions on
+    // every edge: collect toward every clique
+    if (_use_schedules_) {
+      Schedule schedule;
+      for (const auto clique: *_JT_)
+        _collectMessage_(schedule, clique, clique);
+      this->scheduler().execute(schedule);
+    } else {
+      for (const auto clique: *_JT_)
+        _collectMessage_(clique, clique);
+    }
 
-    GUM_SCALAR prob_ev = 1;
-    for (const auto root: _roots_) {
-      // get a node in the clique
-      NodeId                node = *(_JT_->clique(root).begin());
-      Tensor< GUM_SCALAR >* tmp  = unnormalizedJointPosterior_(node);
-      prob_ev *= tmp->sum();
-      delete tmp;
+    const auto& mn = this->MRF();
+
+    // the natural logarithm of the mass of the product of some tensors over the variables of
+    // nodes: a variable of nodes that belongs to no tensor contributes its domain size. The tables
+    // of a clique are small: their product is faster than an elimination variable by variable
+    // (measured)
+    const auto log_mass_of = [&mn](const std::vector< const IScheduleMultiDim* >& pots,
+                                   const NodeSet&                                 nodes) {
+      Tensor< GUM_SCALAR > product;
+      for (const auto pot: pots) {
+        if (pot == nullptr) continue;
+        product = product
+                * static_cast< const ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(pot)->multiDim();
+      }
+      GUM_SCALAR log_mass = std::log(product.sum());
+      for (const auto node: nodes) {
+        const auto& var = mn.variable(node);
+        if (!product.contains(var)) log_mass += std::log(GUM_SCALAR(var.domainSize()));
+      }
+      return log_mass;
+    };
+
+    // ln Z(e) = sum_c ln B_c - sum_s ln M_s + sum ln(constants), see the documentation of
+    // _logEvidenceMass_
+    GUM_SCALAR log_mass = 0;
+    for (const auto clique: *_JT_) {
+      std::vector< const IScheduleMultiDim* > pots{_clique_ss_tensor_[clique]};
+      for (const auto other: _JT_->neighbours(clique))
+        pots.push_back(_separator_tensors_[Arc(other, clique)]);
+      const GUM_SCALAR log_clique_mass = log_mass_of(pots, _JT_->clique(clique));
+      if (std::isinf(log_clique_mass) && (log_clique_mass < 0)) {
+        GUM_ERROR(IncompatibleEvidence,
+                  "some evidence entered into the Markov "
+                  "net are incompatible (their joint proba = 0)");
+      }
+      log_mass += log_clique_mass;
+    }
+    for (const auto& edge: _JT_->edges()) {
+      const NodeId a = edge.first();
+      const NodeId b = edge.second();
+      log_mass -= log_mass_of({_separator_tensors_[Arc(a, b)], _separator_tensors_[Arc(b, a)]},
+                              _JT_->separator(a, b));
     }
 
     for (const auto& projected_cpt: _constants_)
-      prob_ev *= projected_cpt.second;
+      log_mass += std::log(projected_cpt.second);
 
-    return prob_ev;
+    return log_mass;
   }
 
   template < GUM_Numeric GUM_SCALAR >
@@ -2107,6 +2161,24 @@ namespace gum {
   static Tensor< GUM_SCALAR > SSNewMNprojTensor(const Tensor< GUM_SCALAR >& t1,
                                                 const gum::VariableSet&     del_vars) {
     return t1.sumOut(del_vars);
+  }
+
+  // the function used to project the tables of the messages
+  template < GUM_Numeric GUM_SCALAR >
+  static Tensor< GUM_SCALAR > SSNewMNprojScaledTensor(const Tensor< GUM_SCALAR >& t1,
+                                                      const gum::VariableSet&     del_vars) {
+    auto res = t1.sumOut(del_vars);
+
+    // multiply by 2^-e where max = m.2^e with m in [0.5,1): exact in floating point, hence the
+    // posteriors are the same as without scaling, unless the masses overflow or underflow.
+    // A null or non-finite table is kept as is
+    const GUM_SCALAR max = res.max();
+    if ((max > GUM_SCALAR(0)) && std::isfinite(max)) {
+      int exponent;
+      std::frexp(max, &exponent);
+      if (exponent != 0) res.scale(std::ldexp(GUM_SCALAR(1), -exponent));
+    }
+    return res;
   }
 
   template < GUM_Numeric GUM_SCALAR >

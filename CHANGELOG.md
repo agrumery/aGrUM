@@ -55,6 +55,11 @@
       `ExactBNdistance` gives exactly 0 for identical BNs (`bhattacharya` and `jsd` gave rounding residues, possibly
       negative); `bhattacharya` is more precise for close BNs. `Tensor::entropy()`, hence `H` of an observed node, and
       `MCBNDistance` and `GibbsBNdistance` of identical BNs give 0 instead of -0.
+      `ShaferShenoyMRFInference` gave NaN posteriors (or raised `IncompatibleEvidence` without any evidence) for an
+      MRF with a few hundred factors: the mass carried by the messages overflowed or underflowed. The messages are
+      scaled by powers of 2 (exact, the posteriors are unchanged otherwise) and `evidenceProbability()` is computed
+      from the logarithms of the masses of the cliques and separators of the calibrated junction tree.
+      `evidenceProbability()` is slower: it computes the mass of every clique and separator.
     - `LoopySamplingInference::makeInference_()` is protected, as in the other inferences: use `makeInference()`.
 
 ## Changelog for 3.4.0

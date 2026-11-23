@@ -431,6 +431,23 @@ class MarkovRandomFieldTestCase(pyAgrumTestCase):
     ie.makeInference()
     self.assertAlmostEqual(ie.posterior("X1").sum(), 1.0)
 
+  def testInferenceWithoutOverflowNorUnderflow(self):
+    # the partition function is 10^n * c^(n-2): out of the range of floats for n=400, c=1 or c=0.01
+    n = 400
+    for c in [1.0, 0.01]:
+      mrf = gum.MarkovRandomField()
+      for i in range(n):
+        mrf.add(gum.RangeVariable(f"X{i}", "", 0, 9))
+      for i in range(2, n):
+        mrf.addFactor([i - 2, i - 1, i]).fillWith(c)
+      ie = gum.ShaferShenoyMRFInference(mrf)
+      ie.setEvidence({"X0": 1, "X399": 3})
+      ie.makeInference()
+      for name in ["X1", "X200"]:
+        for p in ie.posterior(name).tolist():
+          self.assertAlmostEqual(p, 0.1)
+      self.assertAlmostEqual(ie.evidenceProbability(), 0.01)  # every configuration has the same probability
+
 
 ts = unittest.TestSuite()
 addTests(ts, MarkovRandomFieldTestCase)
