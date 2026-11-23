@@ -20,7 +20,10 @@
       integer classes) and the columns of `predict_proba` follow `classes_` (wrong order for numerical strings such as
       "9" and "10"). `fromTrainedModel` without `variableList` uses the order of the variables in the Bayesian network,
       as documented (the order was arbitrary and changed between two runs). Unpickling a classifier with float classes
-      raises `ValueError` (its predictions were wrong).
+      raises `ValueError` (its predictions were wrong). `fromTrainedModel` with `targetModality` on a target with more
+      than 2 labels gives a binary classifier, as documented (2 columns in `predict_proba`, `threshold` used, classes
+      False and True). Hence the ROC and PR curves of `pyagrum.lib.bn2roc` on such a target are those of the given label
+      (the probability of the second label was always used).
     - `KTBNAdaptiveLearner` documents the methods shared with `KTBNLearner` (structural constraints, algorithms,
       scores, corrections); `KTBNInference.addObservations` and `FastSyntax` are documented.
     - Deprecations: `KTBNModality` and `PythonLoadListener`, internal helpers exposed by mistake, are deprecated after

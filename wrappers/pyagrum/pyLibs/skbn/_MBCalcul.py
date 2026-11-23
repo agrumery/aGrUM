@@ -217,26 +217,18 @@ def _calcul_proba_for_binary_class(row, label1, labels, Inst, dictName, MarkovBl
       continue
     Inst.chgVal(n, str(row[dictName.get(n)]))
 
-  # probability of Positive value
-  Inst.chgVal(target, str(label1))
-  res1 = MarkovBlanket.cpt(target).get(Inst)
+  children = MarkovBlanket.children(target)
 
-  # probability of Negative value
-  res2 = 0.0
-  for label0 in labels:
-    Inst.chgVal(target, str(label0))
-    res2 += MarkovBlanket.cpt(target).get(Inst)
+  def weight(label):
+    # P(label | parents) times the likelihood of the children
+    Inst.chgVal(target, str(label))
+    res = MarkovBlanket.cpt(target).get(Inst)
+    for n in children:
+      res *= MarkovBlanket.cpt(n).get(Inst)
+    return res
 
-  # probability for all the children
-  for n in MarkovBlanket.children(target):
-    Inst.chgVal(target, str(label1))
-    res1 = res1 * (MarkovBlanket.cpt(n).get(Inst))
-
-    tmp = 0.0
-    for label0 in labels:
-      Inst.chgVal(target, str(label0))
-      tmp += MarkovBlanket.cpt(n).get(Inst)
-    res2 = res2 * tmp
+  res1 = weight(label1)
+  res2 = sum(weight(label0) for label0 in labels)
 
   # normalize to have probabilities
 

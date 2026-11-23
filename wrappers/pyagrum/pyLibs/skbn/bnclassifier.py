@@ -596,7 +596,8 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     targetModality : str
         If this is a binary classifier we have to specify which modality we are looking at if the target
         attribute has more than 2 possible values
-        if !="", a binary classifier is created.
+        if !="", a binary classifier is created (targetModality against all the other modalities). If the target has
+        more than 2 modalities, its classes are False and True (True for targetModality), whatever dtype.
         if =="", a classifier is created that can be non-binary depending on the number of modalities
         for targetAttribute. If binary, the second one is taken as targetModality.
     copy : bool
@@ -668,6 +669,10 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
       self.classes_ = raw_classes.astype(dtype)
     except (ValueError, TypeError):
       raise ValueError(f"Impossible de convertir les classes en {dtype}: les labels du BN sont {raw_classes.tolist()}.")
+
+    # targetModality against all the other modalities: binary classifier
+    if self.label_ != "" and len(self.classes_) > 2:
+      self.classes_ = numpy.array([False, True])
 
     self.targetType_ = self.classes_.dtype
 

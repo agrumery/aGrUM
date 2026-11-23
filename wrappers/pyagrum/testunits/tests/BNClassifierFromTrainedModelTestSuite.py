@@ -38,13 +38,20 @@
 #                                                                          #
 ############################################################################
 
+import itertools
+import os
+import pickle
+import tempfile
 import unittest
 
 import numpy as np
+import pandas as pd
 import sklearn.datasets
+import sklearn.metrics
 
 import pyagrum as gum
 from pyagrum import skbn
+from pyagrum.lib import bn2roc
 
 from .pyAgrumTestSuite import addTests, pyAgrumTestCase
 
@@ -210,6 +217,70 @@ class BNClassifierFromTrainedModelTestCase(pyAgrumTestCase):
     clf = skbn.createBNClassifier()
     clf.fromTrainedModel(bn, "y")
     self.assertEqual(clf.variableNameIndexDictionary_, {name: i for i, name in enumerate(names)})
+
+  def _checkModality(self, struct):
+    gum.initRandom(3)
+    bn = gum.fastBN(struct)
+    features = [bn.variable(i).name() for i in sorted(bn.nodes()) if bn.variable(i).name() != "Y"]
+    rows = list(itertools.product(*[bn.variable(n).labels() for n in features]))
+    X = pd.DataFrame(rows, columns=features)
+
+    ie = gum.LazyPropagation(bn)
+    posteriors = []
+    for row in rows:
+      ie.setEvidence(dict(zip(features, row)))
+      ie.makeInference()
+      posteriors.append(ie.posterior("Y").tolist())
+
+    for i, label in enumerate(bn.variable("Y").labels()):
+      exact = np.array([p[i] for p in posteriors])
+      clf = skbn.createBNClassifier()
+      clf.fromTrainedModel(bn, "Y", targetModality=label)
+      self.assertEqual(len(clf.classes_), 2)
+      self.assertTrue(np.allclose(clf.predict_proba(X)[:, 1], exact))
+      self.assertEqual(clf.predict(X).tolist(), (np.round(exact, 10) >= 0.5).tolist())
+
+      for clf2 in (clf, pickle.loads(pickle.dumps(clf))):
+        self.assertTrue(np.allclose(clf2.predict_proba(X)[:, 1], exact))
+
+      # the threshold is used
+      for threshold in (0.1, 0.9):
+        clf.fromTrainedModel(bn, "Y", targetModality=label, threshold=threshold)
+        self.assertEqual(clf.predict(X).tolist(), (np.round(exact, 10) >= threshold).tolist())
+
+  def testFtmModalityOfABinaryTarget(self):
+    self._checkModality("A[3]->Y[2]->B[3];Y->C;A->C")
+
+  def testFtmModalityOfAMulticlassTarget(self):
+    self._checkModality("Y[3]->A;Y->B;Y->C")
+    self._checkModality("A[3]->Y[4]->B[3];Y->C;A->C")
+
+  def testFtmModalityOfAMulticlassTargetClasses(self):
+    bn = gum.fastBN("A->Y[3]->B")
+    for dtype in (str, int):
+      clf = skbn.createBNClassifier()
+      clf.fromTrainedModel(bn, "Y", targetModality="2", dtype=dtype)
+      self.assertEqual(clf.classes_.tolist(), [False, True])
+
+  def testRocOfAMulticlassTarget(self):
+    gum.initRandom(3)
+    bn = gum.fastBN("Y[3]->A[4];Y->B[4];Y->C[4]")
+    bn.cpt("Y").fillWith(1).normalize()
+    with tempfile.TemporaryDirectory() as folder:
+      csvfile = os.path.join(folder, "roc.csv")
+      gum.generateSample(bn, 1000, csvfile, show_progress=False)
+      df = pd.read_csv(csvfile, dtype=str)
+      ie = gum.LazyPropagation(bn)
+      posteriors = []
+      for row in df.drop(columns="Y").to_dict("records"):
+        ie.setEvidence(row)
+        ie.makeInference()
+        posteriors.append(ie.posterior("Y").tolist())
+      for i, label in enumerate(bn.variable("Y").labels()):
+        points = np.array(bn2roc.getROCpoints(bn, csvfile, target="Y", label=label))
+        auc = sklearn.metrics.auc(points[:, 0], points[:, 1])
+        exact = sklearn.metrics.roc_auc_score(df["Y"] == label, np.array(posteriors)[:, i])
+        self.assertAlmostEqual(auc, exact, delta=1e-2)
 
 
 ts = unittest.TestSuite()
