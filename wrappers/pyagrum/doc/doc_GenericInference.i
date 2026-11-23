@@ -633,13 +633,15 @@ _nbr : int
 
 %feature("docstring") gum::classname::currentPosterior
 "
-Computes and returns the current posterior of a node.
+Returns the current estimation of the posterior of a node (for instance during the inference, in a listener). It is
+the evidence for an observed node. Unlike ``posterior``, this method does not start the inference and accepts a node
+which is not a target.
 
 Parameters
 ----------
-var : int
+id : int
   the node Id of the node for which we need a posterior probability
-nodeName : str
+name : str
   the node name of the node for which we need a posterior probability
 
 Returns
@@ -649,8 +651,8 @@ pyagrum.Tensor
 
 Raises
 ------
-UndefinedElement
-  If an element of nodes is not in targets
+pyagrum.NotFound
+  If the node does not belong to the Bayesian network, or if no estimation exists yet (inference not started)
 "
 
 %feature("docstring") gum::classname::setVirtualLBPSize

@@ -93,6 +93,9 @@ namespace gum {
 
     /// Computes and returns the actual estimation of the posterior of a node.
     /**
+     * Unlike posterior(), this method does not start the inference and accepts a node which is not
+     * a target. The result is the evidence for an observed node.
+     *
      * @returns a const ref to the posterior probability of the node.
      * @param id the node for which we need a posterior probability
      *
@@ -100,14 +103,17 @@ namespace gum {
      * In order to ensure that the tensor may still exist even if the Inference
      * object is destroyed, the user has to copy it explicitly.
      *
-     * @throw UndefinedElement if node is not in the set of targets.
-     * @throw NotFound if node is not in the BN.
+     * @throw NotFound if node is not in the BN, or if no estimation exists yet (inference not
+     * started).
      */
     const Tensor< GUM_SCALAR >& currentPosterior(NodeId id);
 
     /// Computes and returns the actual estimation of the posterior of a node by
     /// its name.
     /**
+     * Unlike posterior(), this method does not start the inference and accepts a node which is not
+     * a target. The result is the evidence for an observed node.
+     *
      * @returns a const ref to the posterior probability of the node referred by
      * name.
      * @param name the name of the node for which we need a posterior probability
@@ -116,9 +122,8 @@ namespace gum {
      * In order to ensure that the tensor may still exist even if the Inference
      * object is destroyed, the user has to copy it explicitly.
      *
-     * @throw UndefinedElement if node corresponding to name is not in the set of
-     * targets.
-     * @throw NotFound if node corresponding to name is not in the BN.
+     * @throw NotFound if node corresponding to name is not in the BN, or if no estimation exists
+     * yet (inference not started).
      */
     const Tensor< GUM_SCALAR >& currentPosterior(std::string_view name);
     /// @}

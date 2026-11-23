@@ -326,6 +326,24 @@ class TestIncompatibleEvidence(pyAgrumTestCase):
       gum.config.pop()
 
 
+class TestCurrentPosterior(pyAgrumTestCase):
+  def testObservedNode(self):
+    for name in ("GibbsSampling", "MonteCarloSampling", "WeightedSampling", "ImportanceSampling"):
+      for engine in (name, "Loopy" + name):
+        with self.subTest(engine=engine):
+          bn = gum.fastBN("A->B->C")
+          ie = getattr(gum, engine)(bn)
+          ie.setMaxIter(500)
+          ie.setEvidence({"A": 1})
+          self.assertEqual(ie.currentPosterior("A").tolist(), [0.0, 1.0])  # nothing is sampled yet
+          with self.assertRaises(gum.NotFound):
+            ie.currentPosterior("B")
+          ie.makeInference()
+          for node in ("A", 0, "B", 2):
+            self.assertEqual(ie.currentPosterior(node).tolist(), ie.posterior(node).tolist())
+          self.assertEqual(ie.currentPosterior("A").tolist(), [0.0, 1.0])
+
+
 class TestChangedParameters(pyAgrumTestCase):
   def testChangedParameterInvalidatesTheInference(self):
     # setMaxIter after an inference used to be ignored by the next makeInference
@@ -357,4 +375,5 @@ ts = unittest.TestSuite()
 addTests(ts, TestDictFeature)
 addTests(ts, TestInferenceResults)
 addTests(ts, TestIncompatibleEvidence)
+addTests(ts, TestCurrentPosterior)
 addTests(ts, TestChangedParameters)

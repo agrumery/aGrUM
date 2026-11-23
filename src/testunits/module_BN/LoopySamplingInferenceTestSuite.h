@@ -48,9 +48,13 @@
 #include <agrum/base/multidim/implementations/multiDimArray.h>
 #include <agrum/base/variables/labelizedVariable.h>
 #include <agrum/BN/BayesNet.h>
+#include <agrum/BN/inference/GibbsSampling.h>
+#include <agrum/BN/inference/importanceSampling.h>
 #include <agrum/BN/inference/lazyPropagation.h>
 #include <agrum/BN/inference/loopyBeliefPropagation.h>
 #include <agrum/BN/inference/loopySamplingInference.h>
+#include <agrum/BN/inference/MonteCarloSampling.h>
+#include <agrum/BN/inference/weightedSampling.h>
 #include <agrum/BN/io/BIF/BIFReader.h>
 
 #include <gumtest/AgrumApproximationUtils.h>
@@ -92,6 +96,45 @@ namespace gum_tests {
     public:
     // namespace gum_tests
   };
+
+  // the current posterior of an observed node is its evidence, as given by posterior()
+  template < typename ENGINE >
+  void checkCurrentPosterior() {
+    auto       bn = gum::BayesNet< double >::fastPrototype("a->b->c");
+    const auto a  = bn.idFromName("a");
+    const auto b  = bn.idFromName("b");
+
+    ENGINE inf(&bn);
+    inf.setMaxIter(500);
+    inf.addEvidence(a, 1);
+
+    // nothing is sampled yet
+    CHECK_EQ(inf.currentPosterior(a), inf.posterior(a));
+    CHECK_THROWS_AS(inf.currentPosterior(b), const gum::NotFound&);
+
+    inf.makeInference();
+    CHECK_EQ(inf.currentPosterior(a), inf.posterior(a));
+    CHECK_EQ(inf.currentPosterior("a"), inf.posterior("a"));
+    CHECK_EQ(inf.currentPosterior("a").get(gum::Instantiation(inf.currentPosterior("a"))), 0.0);
+    CHECK_EQ(inf.currentPosterior(b), inf.posterior(b));
+    CHECK_THROWS_AS(inf.currentPosterior("z"), const gum::NotFound&);
+
+    // another value observed
+    inf.chgEvidence(a, 0);
+    CHECK_EQ(inf.currentPosterior(a), inf.posterior(a));
+    CHECK_EQ(inf.currentPosterior("a").get(gum::Instantiation(inf.currentPosterior("a"))), 1.0);
+  }
+
+  GUM_TEST(CurrentPosteriorOfAnObservedNode) {
+    checkCurrentPosterior< gum::GibbsSampling< double > >();
+    checkCurrentPosterior< gum::MonteCarloSampling< double > >();
+    checkCurrentPosterior< gum::WeightedSampling< double > >();
+    checkCurrentPosterior< gum::ImportanceSampling< double > >();
+    checkCurrentPosterior< gum::LoopySamplingInference< double, gum::GibbsSampling > >();
+    checkCurrentPosterior< gum::LoopySamplingInference< double, gum::MonteCarloSampling > >();
+    checkCurrentPosterior< gum::LoopySamplingInference< double, gum::WeightedSampling > >();
+    checkCurrentPosterior< gum::LoopySamplingInference< double, gum::ImportanceSampling > >();
+  }
 
   GUM_TEST(HybridBinaryTreeWithoutEvidence) {
     auto bn = gum::BayesNet< double >::fastPrototype("a->d->f;b->d->g;b->e->h;c->e;i->j->h");

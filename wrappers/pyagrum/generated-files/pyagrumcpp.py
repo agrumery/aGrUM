@@ -24309,13 +24309,15 @@ class GibbsSampling(object):
     def currentPosterior(self, *args) -> "pyagrum.Tensor":
         r"""
 
-        Computes and returns the current posterior of a node.
+        Returns the current estimation of the posterior of a node (for instance during the inference, in a listener). It is
+        the evidence for an observed node. Unlike ``posterior``, this method does not start the inference and accepts a node
+        which is not a target.
 
         Parameters
         ----------
-        var : int
+        id : int
           the node Id of the node for which we need a posterior probability
-        nodeName : str
+        name : str
           the node name of the node for which we need a posterior probability
 
         Returns
@@ -24325,8 +24327,8 @@ class GibbsSampling(object):
 
         Raises
         ------
-        UndefinedElement
-          If an element of nodes is not in targets
+        pyagrum.NotFound
+          If the node does not belong to the Bayesian network, or if no estimation exists yet (inference not started)
 
         """
         return _pyagrumcpp.GibbsSampling_currentPosterior(self, *args)
@@ -25263,13 +25265,15 @@ class ImportanceSampling(object):
     def currentPosterior(self, *args) -> "pyagrum.Tensor":
         r"""
 
-        Computes and returns the current posterior of a node.
+        Returns the current estimation of the posterior of a node (for instance during the inference, in a listener). It is
+        the evidence for an observed node. Unlike ``posterior``, this method does not start the inference and accepts a node
+        which is not a target.
 
         Parameters
         ----------
-        var : int
+        id : int
           the node Id of the node for which we need a posterior probability
-        nodeName : str
+        name : str
           the node name of the node for which we need a posterior probability
 
         Returns
@@ -25279,8 +25283,8 @@ class ImportanceSampling(object):
 
         Raises
         ------
-        UndefinedElement
-          If an element of nodes is not in targets
+        pyagrum.NotFound
+          If the node does not belong to the Bayesian network, or if no estimation exists yet (inference not started)
 
         """
         return _pyagrumcpp.ImportanceSampling_currentPosterior(self, *args)
@@ -26173,13 +26177,15 @@ class WeightedSampling(object):
     def currentPosterior(self, *args) -> "pyagrum.Tensor":
         r"""
 
-        Computes and returns the current posterior of a node.
+        Returns the current estimation of the posterior of a node (for instance during the inference, in a listener). It is
+        the evidence for an observed node. Unlike ``posterior``, this method does not start the inference and accepts a node
+        which is not a target.
 
         Parameters
         ----------
-        var : int
+        id : int
           the node Id of the node for which we need a posterior probability
-        nodeName : str
+        name : str
           the node name of the node for which we need a posterior probability
 
         Returns
@@ -26189,8 +26195,8 @@ class WeightedSampling(object):
 
         Raises
         ------
-        UndefinedElement
-          If an element of nodes is not in targets
+        pyagrum.NotFound
+          If the node does not belong to the Bayesian network, or if no estimation exists yet (inference not started)
 
         """
         return _pyagrumcpp.WeightedSampling_currentPosterior(self, *args)
@@ -27083,13 +27089,15 @@ class MonteCarloSampling(object):
     def currentPosterior(self, *args) -> "pyagrum.Tensor":
         r"""
 
-        Computes and returns the current posterior of a node.
+        Returns the current estimation of the posterior of a node (for instance during the inference, in a listener). It is
+        the evidence for an observed node. Unlike ``posterior``, this method does not start the inference and accepts a node
+        which is not a target.
 
         Parameters
         ----------
-        var : int
+        id : int
           the node Id of the node for which we need a posterior probability
-        nodeName : str
+        name : str
           the node name of the node for which we need a posterior probability
 
         Returns
@@ -27099,8 +27107,8 @@ class MonteCarloSampling(object):
 
         Raises
         ------
-        UndefinedElement
-          If an element of nodes is not in targets
+        pyagrum.NotFound
+          If the node does not belong to the Bayesian network, or if no estimation exists yet (inference not started)
 
         """
         return _pyagrumcpp.MonteCarloSampling_currentPosterior(self, *args)
@@ -28012,13 +28020,15 @@ class LoopyImportanceSampling(ImportanceSampling):
     def currentPosterior(self, *args) -> "pyagrum.Tensor":
         r"""
 
-        Computes and returns the current posterior of a node.
+        Returns the current estimation of the posterior of a node (for instance during the inference, in a listener). It is
+        the evidence for an observed node. Unlike ``posterior``, this method does not start the inference and accepts a node
+        which is not a target.
 
         Parameters
         ----------
-        var : int
+        id : int
           the node Id of the node for which we need a posterior probability
-        nodeName : str
+        name : str
           the node name of the node for which we need a posterior probability
 
         Returns
@@ -28028,8 +28038,8 @@ class LoopyImportanceSampling(ImportanceSampling):
 
         Raises
         ------
-        UndefinedElement
-          If an element of nodes is not in targets
+        pyagrum.NotFound
+          If the node does not belong to the Bayesian network, or if no estimation exists yet (inference not started)
 
         """
         return _pyagrumcpp.LoopyImportanceSampling_currentPosterior(self, *args)
@@ -28941,13 +28951,15 @@ class LoopyWeightedSampling(WeightedSampling):
     def currentPosterior(self, *args) -> "pyagrum.Tensor":
         r"""
 
-        Computes and returns the current posterior of a node.
+        Returns the current estimation of the posterior of a node (for instance during the inference, in a listener). It is
+        the evidence for an observed node. Unlike ``posterior``, this method does not start the inference and accepts a node
+        which is not a target.
 
         Parameters
         ----------
-        var : int
+        id : int
           the node Id of the node for which we need a posterior probability
-        nodeName : str
+        name : str
           the node name of the node for which we need a posterior probability
 
         Returns
@@ -28957,8 +28969,8 @@ class LoopyWeightedSampling(WeightedSampling):
 
         Raises
         ------
-        UndefinedElement
-          If an element of nodes is not in targets
+        pyagrum.NotFound
+          If the node does not belong to the Bayesian network, or if no estimation exists yet (inference not started)
 
         """
         return _pyagrumcpp.LoopyWeightedSampling_currentPosterior(self, *args)
@@ -29870,13 +29882,15 @@ class LoopyGibbsSampling(GibbsSampling):
     def currentPosterior(self, *args) -> "pyagrum.Tensor":
         r"""
 
-        Computes and returns the current posterior of a node.
+        Returns the current estimation of the posterior of a node (for instance during the inference, in a listener). It is
+        the evidence for an observed node. Unlike ``posterior``, this method does not start the inference and accepts a node
+        which is not a target.
 
         Parameters
         ----------
-        var : int
+        id : int
           the node Id of the node for which we need a posterior probability
-        nodeName : str
+        name : str
           the node name of the node for which we need a posterior probability
 
         Returns
@@ -29886,8 +29900,8 @@ class LoopyGibbsSampling(GibbsSampling):
 
         Raises
         ------
-        UndefinedElement
-          If an element of nodes is not in targets
+        pyagrum.NotFound
+          If the node does not belong to the Bayesian network, or if no estimation exists yet (inference not started)
 
         """
         return _pyagrumcpp.LoopyGibbsSampling_currentPosterior(self, *args)
@@ -30865,13 +30879,15 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
     def currentPosterior(self, *args) -> "pyagrum.Tensor":
         r"""
 
-        Computes and returns the current posterior of a node.
+        Returns the current estimation of the posterior of a node (for instance during the inference, in a listener). It is
+        the evidence for an observed node. Unlike ``posterior``, this method does not start the inference and accepts a node
+        which is not a target.
 
         Parameters
         ----------
-        var : int
+        id : int
           the node Id of the node for which we need a posterior probability
-        nodeName : str
+        name : str
           the node name of the node for which we need a posterior probability
 
         Returns
@@ -30881,8 +30897,8 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
 
         Raises
         ------
-        UndefinedElement
-          If an element of nodes is not in targets
+        pyagrum.NotFound
+          If the node does not belong to the Bayesian network, or if no estimation exists yet (inference not started)
 
         """
         return _pyagrumcpp.LoopyMonteCarloSampling_currentPosterior(self, *args)

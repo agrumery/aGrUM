@@ -108,6 +108,9 @@ namespace gum {
 
   template < GUM_Numeric GUM_SCALAR >
   const Tensor< GUM_SCALAR >& SamplingInference< GUM_SCALAR >::currentPosterior(NodeId id) {
+    // an observed node is not sampled: its posterior is its evidence (as in posterior)
+    if (this->hardEvidenceNodes().contains(id)) { return *(this->evidence()[id]); }
+
     return _estimator_.posterior(this->BN().variable(id));
   }
 
