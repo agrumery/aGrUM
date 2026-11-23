@@ -608,6 +608,10 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
         A list of strings. variableList[i] is the name of the variable that has the index i. We use this information
         when calling predict to know which column corresponds to which variable.
         If this list is set to none, then we use the order in which the variables were added to the network.
+    dtype : type
+        The type of the classes: str (default), int, numpy.int32 or numpy.int64. With str, ``predict`` gives strings
+        even if the labels of the target are numbers: use an integer type to compare them with integers (for instance
+        in ``score``). If targetModality is given and dtype is str, ``predict`` gives booleans (True for targetModality).
     """
 
     self.fromModel_ = True
@@ -644,7 +648,9 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
         self.variableNameIndexDictionary_[name] = i
 
     else:
-      non_target_names = [n for n in bn.names() if n != self.target_]
+      # bn.names() is a set: its order is not the one of the variables in the Bayesian network
+      names = [bn.variable(i).name() for i in sorted(bn.nodes())]
+      non_target_names = [n for n in names if n != self.target_]
       self.variableNameIndexDictionary_ = {name: i for i, name in enumerate(non_target_names)}
 
     if targetModality != "":
@@ -763,19 +769,26 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     else:
       returned_list = self._nary_predict(X, dictName)
 
-    returned_list = numpy.array(returned_list)
     if not self.fromModel_:
-      if self.targetType_ == "bool":
-        returned_list = returned_list == "True"
-      elif numpy.issubdtype(self.targetType_, numpy.number):
-        returned_list = returned_list.astype("float")
+      indices = {label: i for i, label in enumerate(self._labelsOfClasses())}
+      returned_list = self.classes_[[indices[label] for label in returned_list]]
     else:
+      returned_list = numpy.array(returned_list)
       if numpy.issubdtype(self.targetType_, numpy.number):
         returned_list = returned_list.astype(self.targetType_)
       elif self.label_ != "":
         returned_list = returned_list == self.label_
 
     return returned_list
+
+  def _labelsOfClasses(self) -> list[str]:
+    """
+    Returns the labels of the target variable in the order of ``classes_`` (for a fitted classifier): the labels of the
+    variable may be in another order (the classes "10" and "9" are sorted as strings, the labels as numbers).
+    """
+    if self.bn_.variable(self.target_).varType() in (gum.VarType_RANGE, gum.VarType_INTEGER):
+      return [str(int(c)) for c in self.classes_]
+    return [str(c) for c in self.classes_]
 
   @property
   def _other_labels(self) -> list[str]:
@@ -898,7 +911,16 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
           _calcul_proba_for_nary_class(x, local_inst, dictName, self.MarkovBlanket_, self.target_).tolist()
         )
 
-    return numpy.array(returned_list)
+    probas = numpy.array(returned_list)
+    if not self.fromModel_:
+      # the columns follow classes_
+      if len(self.classes_) == 2:
+        columns = self._other_labels + [self.label_]
+      else:
+        columns = list(self.bn_.variable(self.target_).labels())
+      probas = probas[:, [columns.index(label) for label in self._labelsOfClasses()]]
+
+    return probas
 
   # ------------------ BNClassifier compatible from pyagrum to sklearn ---------------------
 
@@ -1094,6 +1116,15 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
 
     self.classes_ = state["classes"]
     self.n_features_in_ = state["n_features_in"]
+
+    # the labels of the target may be changed when the Bayesian network is read again ("1.0" becomes "1")
+    if not self.fromModel_:
+      labels = self.bn_.variable(self.target_).labels()
+      if self.label_ not in labels or set(labels) != set(self._labelsOfClasses()):
+        raise ValueError(
+          f"The classifier cannot be restored: the labels of '{self.target_}' are {list(labels)} instead of "
+          f"{self._labelsOfClasses()}. Use integer, boolean or string classes."
+        )
 
     return self
 

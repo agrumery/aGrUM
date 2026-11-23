@@ -118,6 +118,24 @@ class BNClassifierPickleTestCase(pyAgrumTestCase):
     self.assertTrue(hasattr(clf3, "classes_"))
     self.assertTrue(np.array_equal(clf2.classes_, clf3.classes_))
 
+  def testPickleNeverChangesThePredictions(self):
+    X = np.random.default_rng(0).integers(0, 3, (300, 3))
+    for classes in ((5, 10), (-1, 1), (False, True), ("9", "10"), ("no", "yes")):
+      y = np.where(X[:, 0] > 0, classes[1], classes[0])
+      clf = skbn.createBNClassifier(learningMethod="NaiveBayes").fit(X, y)
+      clf2 = pickle.loads(pickle.dumps(clf))
+      self.assertEqual(clf2.predict(X).tolist(), y.tolist())
+      self.assertTrue(np.allclose(clf.predict_proba(X), clf2.predict_proba(X)))
+
+    # the labels "0.0" and "1.0" are read again as "0" and "1": refused, or exactly restored
+    y = (X[:, 0] > 0).astype(float)
+    data = pickle.dumps(skbn.createBNClassifier(learningMethod="NaiveBayes").fit(X, y))
+    try:
+      clf2 = pickle.loads(data)
+    except ValueError:
+      return
+    self.assertEqual(clf2.predict(X).tolist(), y.tolist())
+
   def testPickleNotFitted(self):
     clf = skbn.createBNClassifier(learningMethod="TAN", usePR=True)
     for clf2 in (pickle.loads(pickle.dumps(clf)), copy.deepcopy(clf), sklearn.base.clone(clf)):

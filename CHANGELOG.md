@@ -16,6 +16,11 @@
       the joint targets too. `VariableElimination` gets `eraseAllJointTargets()`, `eraseAllMarginalTargets()` and
       `nbrJointTargets()`, like the other exact inferences. The documentation of `addJointTarget()` is corrected
       (a set of ids or names; the marginal targets are not changed).
+    - Bug fixes: `BNClassifier`: after `fit`, `predict` gives classes of the type of `classes_` (it gave floats for
+      integer classes) and the columns of `predict_proba` follow `classes_` (wrong order for numerical strings such as
+      "9" and "10"). `fromTrainedModel` without `variableList` uses the order of the variables in the Bayesian network,
+      as documented (the order was arbitrary and changed between two runs). Unpickling a classifier with float classes
+      raises `ValueError` (its predictions were wrong).
     - `KTBNAdaptiveLearner` documents the methods shared with `KTBNLearner` (structural constraints, algorithms,
       scores, corrections); `KTBNInference.addObservations` and `FastSyntax` are documented.
     - Deprecations: `KTBNModality` and `PythonLoadListener`, internal helpers exposed by mistake, are deprecated after

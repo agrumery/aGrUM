@@ -43,6 +43,7 @@ import unittest
 import numpy as np
 import sklearn.datasets
 
+import pyagrum as gum
 from pyagrum import skbn
 
 from .pyAgrumTestSuite import addTests, pyAgrumTestCase
@@ -199,6 +200,16 @@ class BNClassifierFromTrainedModelTestCase(pyAgrumTestCase):
     clf2 = skbn.createBNClassifier()
     with self.assertRaises(ValueError):
       clf2.fromTrainedModel(clf.bn_, clf.target_, dtype=list)
+
+  def testFtmDefaultOrderOfTheColumns(self):
+    # names chosen so that the order of a set of names almost never is the order of the variables
+    names = [f"v{i}" for i in (7, 3, 11, 1, 9, 5, 2, 10, 4, 8, 6, 0)]
+    bn = gum.BayesNet()
+    for name in names[:5] + ["y"] + names[5:]:
+      bn.add(gum.LabelizedVariable(name, name, 2))
+    clf = skbn.createBNClassifier()
+    clf.fromTrainedModel(bn, "y")
+    self.assertEqual(clf.variableNameIndexDictionary_, {name: i for i, name in enumerate(names)})
 
 
 ts = unittest.TestSuite()

@@ -138,6 +138,33 @@ class BNClassifierPredictTestCase(pyAgrumTestCase):
     proba = clf.predict_proba(X)
     self.assertTrue(np.all(proba >= 0.0) and np.all(proba <= 1.0))
 
+  def _checkClasses(self, y):
+    X = np.random.default_rng(0).integers(0, 3, (300, 3))
+    target = y(X[:, 0])
+    clf = skbn.createBNClassifier(learningMethod="NaiveBayes").fit(X, target)
+    preds = clf.predict(X)
+    self.assertEqual(preds.dtype, clf.classes_.dtype)
+    self.assertEqual(preds.tolist(), target.tolist())
+    self.assertEqual(clf.score(X, target), 1.0)
+    # the columns of predict_proba follow classes_
+    self.assertEqual(clf.classes_[np.argmax(clf.predict_proba(X), axis=1)].tolist(), preds.tolist())
+
+  def testPredictKeepsTheTypeOfTheClasses(self):
+    self._checkClasses(lambda v: v)
+    self._checkClasses(lambda v: v.astype(np.int32))
+    self._checkClasses(lambda v: np.where(v > 0, 1, -1))
+    self._checkClasses(lambda v: np.where(v > 0, 10, 5))
+    self._checkClasses(lambda v: v > 0)
+    self._checkClasses(lambda v: (v > 0).astype(float))
+    self._checkClasses(lambda v: np.where(v > 0, "yes", "no"))
+    self._checkClasses(lambda v: np.where(v > 0, "yes", "no").astype(object))
+
+  def testPredictProbaFollowsClassesForNumericalStrings(self):
+    # sorted as strings in classes_, as numbers in the labels of the target
+    self._checkClasses(lambda v: np.where(v > 0, "10", "9"))
+    self._checkClasses(lambda v: np.where(v > 0, "9", "10"))
+    self._checkClasses(lambda v: np.array(["9", "10", "11"])[v])
+
 
 ts = unittest.TestSuite()
 addTests(ts, BNClassifierPredictTestCase)
