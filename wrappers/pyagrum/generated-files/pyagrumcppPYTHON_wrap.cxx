@@ -122925,36 +122925,6 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_LoopyImportanceSampling_makeInference_(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::LoopySamplingInference< double,gum::ImportanceSampling > *arg1 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[1] ;
-  
-  (void)self;
-  if (!args) SWIG_fail;
-  swig_obj[0] = args;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__LoopySamplingInferenceT_double_gum__ImportanceSampling_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "LoopyImportanceSampling_makeInference_" "', argument " "1"" of type '" "gum::LoopySamplingInference< double,gum::ImportanceSampling > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::LoopySamplingInference< double,gum::ImportanceSampling > * >(argp1);
-  {
-    try {
-      (arg1)->makeInference_();
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
 SWIGINTERN PyObject *_wrap_LoopyImportanceSampling_setVirtualLBPSize(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::LoopySamplingInference< double,gum::ImportanceSampling > *arg1 = 0 ;
@@ -126742,36 +126712,6 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_LoopyWeightedSampling_makeInference_(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::LoopySamplingInference< double,gum::WeightedSampling > *arg1 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[1] ;
-  
-  (void)self;
-  if (!args) SWIG_fail;
-  swig_obj[0] = args;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__LoopySamplingInferenceT_double_gum__WeightedSampling_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "LoopyWeightedSampling_makeInference_" "', argument " "1"" of type '" "gum::LoopySamplingInference< double,gum::WeightedSampling > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::LoopySamplingInference< double,gum::WeightedSampling > * >(argp1);
-  {
-    try {
-      (arg1)->makeInference_();
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
 SWIGINTERN PyObject *_wrap_LoopyWeightedSampling_setVirtualLBPSize(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::LoopySamplingInference< double,gum::WeightedSampling > *arg1 = 0 ;
@@ -130547,36 +130487,6 @@ SWIGINTERN PyObject *_wrap_delete_LoopyGibbsSampling(PyObject *self, PyObject *a
   {
     try {
       delete arg1;
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_LoopyGibbsSampling_makeInference_(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::LoopySamplingInference< double,gum::GibbsSampling > *arg1 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[1] ;
-  
-  (void)self;
-  if (!args) SWIG_fail;
-  swig_obj[0] = args;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__LoopySamplingInferenceT_double_gum__GibbsSampling_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "LoopyGibbsSampling_makeInference_" "', argument " "1"" of type '" "gum::LoopySamplingInference< double,gum::GibbsSampling > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::LoopySamplingInference< double,gum::GibbsSampling > * >(argp1);
-  {
-    try {
-      (arg1)->makeInference_();
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -134568,36 +134478,6 @@ SWIGINTERN PyObject *_wrap_delete_LoopyMonteCarloSampling(PyObject *self, PyObje
   {
     try {
       delete arg1;
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_LoopyMonteCarloSampling_makeInference_(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::LoopySamplingInference< double,gum::MonteCarloSampling > *arg1 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[1] ;
-  
-  (void)self;
-  if (!args) SWIG_fail;
-  swig_obj[0] = args;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__LoopySamplingInferenceT_double_gum__MonteCarloSampling_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "LoopyMonteCarloSampling_makeInference_" "', argument " "1"" of type '" "gum::LoopySamplingInference< double,gum::MonteCarloSampling > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::LoopySamplingInference< double,gum::MonteCarloSampling > * >(argp1);
-  {
-    try {
-      (arg1)->makeInference_();
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -174196,13 +174076,6 @@ static PyMethodDef SwigMethods[] = {
 	 { "MonteCarloSampling_swiginit", MonteCarloSampling_swiginit, METH_VARARGS, NULL},
 	 { "new_LoopyImportanceSampling", _wrap_new_LoopyImportanceSampling, METH_O, NULL},
 	 { "delete_LoopyImportanceSampling", _wrap_delete_LoopyImportanceSampling, METH_O, NULL},
-	 { "LoopyImportanceSampling_makeInference_", _wrap_LoopyImportanceSampling_makeInference_, METH_O, "\n"
-		"\n"
-		"Internal implementation of the loopy sampling inference.\n"
-		"\n"
-		"This protected virtual method performs the actual sampling-based inference loop.\n"
-		"\n"
-		""},
 	 { "LoopyImportanceSampling_setVirtualLBPSize", _wrap_LoopyImportanceSampling_setVirtualLBPSize, METH_VARARGS, "\n"
 		"\n"
 		"Parameters\n"
@@ -174839,13 +174712,6 @@ static PyMethodDef SwigMethods[] = {
 	 { "LoopyImportanceSampling_swiginit", LoopyImportanceSampling_swiginit, METH_VARARGS, NULL},
 	 { "new_LoopyWeightedSampling", _wrap_new_LoopyWeightedSampling, METH_O, NULL},
 	 { "delete_LoopyWeightedSampling", _wrap_delete_LoopyWeightedSampling, METH_O, NULL},
-	 { "LoopyWeightedSampling_makeInference_", _wrap_LoopyWeightedSampling_makeInference_, METH_O, "\n"
-		"\n"
-		"Internal implementation of the loopy sampling inference.\n"
-		"\n"
-		"This protected virtual method performs the actual sampling-based inference loop.\n"
-		"\n"
-		""},
 	 { "LoopyWeightedSampling_setVirtualLBPSize", _wrap_LoopyWeightedSampling_setVirtualLBPSize, METH_VARARGS, "\n"
 		"\n"
 		"Parameters\n"
@@ -175482,13 +175348,6 @@ static PyMethodDef SwigMethods[] = {
 	 { "LoopyWeightedSampling_swiginit", LoopyWeightedSampling_swiginit, METH_VARARGS, NULL},
 	 { "new_LoopyGibbsSampling", _wrap_new_LoopyGibbsSampling, METH_O, NULL},
 	 { "delete_LoopyGibbsSampling", _wrap_delete_LoopyGibbsSampling, METH_O, NULL},
-	 { "LoopyGibbsSampling_makeInference_", _wrap_LoopyGibbsSampling_makeInference_, METH_O, "\n"
-		"\n"
-		"Internal implementation of the loopy sampling inference.\n"
-		"\n"
-		"This protected virtual method performs the actual sampling-based inference loop.\n"
-		"\n"
-		""},
 	 { "LoopyGibbsSampling_setVirtualLBPSize", _wrap_LoopyGibbsSampling_setVirtualLBPSize, METH_VARARGS, "\n"
 		"\n"
 		"Parameters\n"
@@ -176173,13 +176032,6 @@ static PyMethodDef SwigMethods[] = {
 	 { "LoopyGibbsSampling_swiginit", LoopyGibbsSampling_swiginit, METH_VARARGS, NULL},
 	 { "new_LoopyMonteCarloSampling", _wrap_new_LoopyMonteCarloSampling, METH_O, NULL},
 	 { "delete_LoopyMonteCarloSampling", _wrap_delete_LoopyMonteCarloSampling, METH_O, NULL},
-	 { "LoopyMonteCarloSampling_makeInference_", _wrap_LoopyMonteCarloSampling_makeInference_, METH_O, "\n"
-		"\n"
-		"Internal implementation of the loopy sampling inference.\n"
-		"\n"
-		"This protected virtual method performs the actual sampling-based inference loop.\n"
-		"\n"
-		""},
 	 { "LoopyMonteCarloSampling_setVirtualLBPSize", _wrap_LoopyMonteCarloSampling_setVirtualLBPSize, METH_VARARGS, "\n"
 		"\n"
 		"Parameters\n"

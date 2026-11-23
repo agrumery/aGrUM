@@ -85,10 +85,6 @@ namespace gum {
      */
     ~LoopySamplingInference() override;
 
-    /// makes the inference by generating samples w.r.t the mother class' sampling
-    /// method after initalizing  estimators with loopy belief propagation
-    void makeInference_() override;
-
     void setVirtualLBPSize(GUM_SCALAR vlbpsize);
 
     /// @return the size of the virtual sample given by the loopy belief propagation (by default,
@@ -96,6 +92,10 @@ namespace gum {
     GUM_SCALAR virtualLBPSize() const;
 
     protected:
+    /// makes the inference by generating samples w.r.t the mother class' sampling
+    /// method after initializing the estimators with loopy belief propagation
+    void makeInference_() override;
+
     GUM_SCALAR virtualLBPSize_;
   };
 

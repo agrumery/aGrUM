@@ -29,7 +29,9 @@
     - `KTBNAdaptiveLearner` documents the methods shared with `KTBNLearner` (structural constraints, algorithms,
       scores, corrections); `KTBNInference.addObservations` and `FastSyntax` are documented.
     - Deprecations: `KTBNModality` and `PythonLoadListener`, internal helpers exposed by mistake, are deprecated after
-      3.4.0 (give a modality as an int or a str; give the functions to the loading functions).
+      3.4.0 (give a modality as an int or a str; give the functions to the loading functions). `makeInference_()` of the
+      `Loopy*Sampling` classes, exposed by mistake, is deprecated after 3.4.0: it calls `makeInference()` (it raised
+      `DuplicateElement` after an inference).
 
 - aGrUM
 
@@ -45,6 +47,7 @@
       the supports of the two BNs overlap: the error is now 1/(number of iterations) until such a sample is drawn.
       `currentPosterior` of the sampling inferences gives the evidence for an observed node, as `posterior` does (it
       raised `NotFound`).
+    - `LoopySamplingInference::makeInference_()` is protected, as in the other inferences: use `makeInference()`.
 
 ## Changelog for 3.4.0
 

@@ -6,6 +6,6 @@ bn.cpt("B")[:] = [[0.9, 0.1], [0.3, 0.7]]
 gum.initRandom(42)
 ie = gum.LoopyGibbsSampling(bn)
 ie.setEpsilon(1e-2)
-ie.makeInference_()  # internal step of the inference: use makeInference() instead
+ie.makeInference_()  # deprecated: use makeInference() instead
 abs(ie.posterior("B")[1] - 0.58) < 0.05  # sampling: close to the exact 0.58
 # True

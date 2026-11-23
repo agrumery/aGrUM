@@ -27138,16 +27138,6 @@ class LoopyImportanceSampling(ImportanceSampling):
 
     __swig_destroy__ = _pyagrumcpp.delete_LoopyImportanceSampling
 
-    def makeInference_(self) -> None:
-        r"""
-
-        Internal implementation of the loopy sampling inference.
-
-        This protected virtual method performs the actual sampling-based inference loop.
-
-        """
-        return _pyagrumcpp.LoopyImportanceSampling_makeInference_(self)
-
     def setVirtualLBPSize(self, vlbpsize: float) -> None:
         r"""
 
@@ -27323,6 +27313,20 @@ class LoopyImportanceSampling(ImportanceSampling):
 
         """
         return _pyagrumcpp.LoopyImportanceSampling_evidenceImpact(self, target, evs)
+
+    def makeInference_(self) -> None:
+      """
+      Performs the inference: use ``makeInference`` instead.
+
+      Warnings
+      --------
+      Deprecated after 3.4.0: internal step of the inference, use ``makeInference`` instead.
+      """
+      import warnings
+
+      warnings.warn("makeInference_ is deprecated after 3.4.0, use makeInference instead", DeprecationWarning, stacklevel=2)
+      self.makeInference()
+
 
     def setVerbosity(self, v: bool) -> None:
         r"""
@@ -28069,16 +28073,6 @@ class LoopyWeightedSampling(WeightedSampling):
 
     __swig_destroy__ = _pyagrumcpp.delete_LoopyWeightedSampling
 
-    def makeInference_(self) -> None:
-        r"""
-
-        Internal implementation of the loopy sampling inference.
-
-        This protected virtual method performs the actual sampling-based inference loop.
-
-        """
-        return _pyagrumcpp.LoopyWeightedSampling_makeInference_(self)
-
     def setVirtualLBPSize(self, vlbpsize: float) -> None:
         r"""
 
@@ -28254,6 +28248,20 @@ class LoopyWeightedSampling(WeightedSampling):
 
         """
         return _pyagrumcpp.LoopyWeightedSampling_evidenceImpact(self, target, evs)
+
+    def makeInference_(self) -> None:
+      """
+      Performs the inference: use ``makeInference`` instead.
+
+      Warnings
+      --------
+      Deprecated after 3.4.0: internal step of the inference, use ``makeInference`` instead.
+      """
+      import warnings
+
+      warnings.warn("makeInference_ is deprecated after 3.4.0, use makeInference instead", DeprecationWarning, stacklevel=2)
+      self.makeInference()
+
 
     def setVerbosity(self, v: bool) -> None:
         r"""
@@ -29000,16 +29008,6 @@ class LoopyGibbsSampling(GibbsSampling):
 
     __swig_destroy__ = _pyagrumcpp.delete_LoopyGibbsSampling
 
-    def makeInference_(self) -> None:
-        r"""
-
-        Internal implementation of the loopy sampling inference.
-
-        This protected virtual method performs the actual sampling-based inference loop.
-
-        """
-        return _pyagrumcpp.LoopyGibbsSampling_makeInference_(self)
-
     def setVirtualLBPSize(self, vlbpsize: float) -> None:
         r"""
 
@@ -29185,6 +29183,20 @@ class LoopyGibbsSampling(GibbsSampling):
 
         """
         return _pyagrumcpp.LoopyGibbsSampling_evidenceImpact(self, target, evs)
+
+    def makeInference_(self) -> None:
+      """
+      Performs the inference: use ``makeInference`` instead.
+
+      Warnings
+      --------
+      Deprecated after 3.4.0: internal step of the inference, use ``makeInference`` instead.
+      """
+      import warnings
+
+      warnings.warn("makeInference_ is deprecated after 3.4.0, use makeInference instead", DeprecationWarning, stacklevel=2)
+      self.makeInference()
+
 
     def setVerbosity(self, v: bool) -> None:
         r"""
@@ -29997,16 +30009,6 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
 
     __swig_destroy__ = _pyagrumcpp.delete_LoopyMonteCarloSampling
 
-    def makeInference_(self) -> None:
-        r"""
-
-        Internal implementation of the loopy sampling inference.
-
-        This protected virtual method performs the actual sampling-based inference loop.
-
-        """
-        return _pyagrumcpp.LoopyMonteCarloSampling_makeInference_(self)
-
     def setVirtualLBPSize(self, vlbpsize: float) -> None:
         r"""
 
@@ -30182,6 +30184,20 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
 
         """
         return _pyagrumcpp.LoopyMonteCarloSampling_evidenceImpact(self, target, evs)
+
+    def makeInference_(self) -> None:
+      """
+      Performs the inference: use ``makeInference`` instead.
+
+      Warnings
+      --------
+      Deprecated after 3.4.0: internal step of the inference, use ``makeInference`` instead.
+      """
+      import warnings
+
+      warnings.warn("makeInference_ is deprecated after 3.4.0, use makeInference instead", DeprecationWarning, stacklevel=2)
+      self.makeInference()
+
 
     def setVerbosity(self, v: bool) -> None:
         r"""

@@ -344,6 +344,26 @@ class TestCurrentPosterior(pyAgrumTestCase):
           self.assertEqual(ie.currentPosterior("A").tolist(), [0.0, 1.0])
 
 
+class TestLoopyMakeInference(pyAgrumTestCase):
+  def testDeprecatedMakeInference_(self):
+    # transitory: to be removed with makeInference_ (deprecated after 3.4.0)
+    for name in ("Gibbs", "MonteCarlo", "Weighted", "Importance"):
+      with self.subTest(engine=name):
+        cls = getattr(gum, f"Loopy{name}Sampling")
+        if not hasattr(cls, "makeInference_"):
+          self.skipTest("the deprecated makeInference_ has been removed")
+        bn = gum.fastBN("A->B->C")
+        ie = cls(bn)
+        ie.setMaxIter(500)
+        with self.assertWarnsRegex(DeprecationWarning, "deprecated after 3.4.0"):
+          ie.makeInference_()
+        expected = ie.posterior("B").tolist()
+        # it raised DuplicateElement after an inference
+        with self.assertWarns(DeprecationWarning):
+          ie.makeInference_()
+        self.assertEqual(ie.posterior("B").tolist(), expected)
+
+
 class TestChangedParameters(pyAgrumTestCase):
   def testChangedParameterInvalidatesTheInference(self):
     # setMaxIter after an inference used to be ignored by the next makeInference
@@ -376,4 +396,5 @@ addTests(ts, TestDictFeature)
 addTests(ts, TestInferenceResults)
 addTests(ts, TestIncompatibleEvidence)
 addTests(ts, TestCurrentPosterior)
+addTests(ts, TestLoopyMakeInference)
 addTests(ts, TestChangedParameters)

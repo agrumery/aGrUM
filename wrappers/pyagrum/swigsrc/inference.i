@@ -189,6 +189,30 @@ IMPROVE_INFERENCE_API(LoopySamplingInference<double,gum::ImportanceSampling>)
 IMPROVE_INFERENCE_API(LoopySamplingInference<double,gum::WeightedSampling>)
 IMPROVE_INFERENCE_API(LoopySamplingInference<double,gum::MonteCarloSampling>)
 
+// makeInference_ (protected in C++) was exposed by mistake until 3.4.0
+%define DEPRECATED_MAKE_INFERENCE_(classname...)
+%extend gum::classname {
+%pythoncode {
+def makeInference_(self) -> None:
+  """
+  Performs the inference: use ``makeInference`` instead.
+
+  Warnings
+  --------
+  Deprecated after 3.4.0: internal step of the inference, use ``makeInference`` instead.
+  """
+  import warnings
+
+  warnings.warn("makeInference_ is deprecated after 3.4.0, use makeInference instead", DeprecationWarning, stacklevel=2)
+  self.makeInference()
+}
+}
+%enddef
+DEPRECATED_MAKE_INFERENCE_(LoopySamplingInference<double,gum::GibbsSampling>)
+DEPRECATED_MAKE_INFERENCE_(LoopySamplingInference<double,gum::ImportanceSampling>)
+DEPRECATED_MAKE_INFERENCE_(LoopySamplingInference<double,gum::WeightedSampling>)
+DEPRECATED_MAKE_INFERENCE_(LoopySamplingInference<double,gum::MonteCarloSampling>)
+
 %define IMPROVE_JOINT_INFERENCE_API(classname)
 %ignore classname::evidenceJointImpact(const NodeSet& target, const NodeSet& evs);
 %ignore classname::jointMutualInformation(const NodeSet &targets);
