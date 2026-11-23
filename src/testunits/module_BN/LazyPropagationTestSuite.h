@@ -2099,6 +2099,30 @@ namespace gum_tests {
     } catch (gum::Exception& e) { GUM_SHOWERROR(e); }
   }
 
+  GUM_TEST(MPEWithTargets) {
+    auto bn = gum::BayesNet< double >::fastPrototype("A->B->C;A->D->C;D->E");
+    for (const auto node: bn.internalDag())
+      bn.cpt(node).random().normalizeAsCPT();
+
+    gum::LazyPropagation< double > ref(&bn);
+    const auto                     expected = ref.mpeLog2Posterior();
+
+    // the MPE does not depend on the targets declared by the user
+    gum::LazyPropagation< double > ie(&bn);
+    ie.addTarget(bn.idFromName("A"));
+    ie.addJointTarget(bn.nodeset({"B", "C"}));
+    const auto mpe = ie.mpeLog2Posterior();
+    CHECK_EQ(mpe.first.nbrDim(), bn.size());
+    CHECK_EQ(mpe.first, expected.first);
+    CHECK_EQ(mpe.second, doctest::Approx(expected.second).epsilon(GUM_SMALL_ERROR));
+
+    // and the targets of the user are restored, without the ones used for the MPE
+    CHECK(ie.isInTargetMode());
+    CHECK_EQ(ie.targets(), gum::NodeSet{bn.idFromName("A")});
+    CHECK_EQ(ie.jointTargets(), gum::Set< gum::NodeSet >{bn.nodeset({"B", "C"})});
+    CHECK_NOTHROW(ie.posterior(bn.idFromName("A")));
+  }
+
   GUM_TEST(NonRegressionBugJoinTarget) {
     auto bn = gum::BayesNet< double >::fastPrototype(
         "X02->X03->X11<-X08->X09->X10<-X07<-X05->X09<-X04<-X00;X03->X04;X01->X10;X05->X06");

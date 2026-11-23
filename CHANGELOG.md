@@ -16,6 +16,12 @@
       the joint targets too. `VariableElimination` gets `eraseAllJointTargets()`, `eraseAllMarginalTargets()` and
       `nbrJointTargets()`, like the other exact inferences.
 
+- aGrUM
+
+    - Bug fixes: `LazyPropagation::mpe()` and `mpeLog2Posterior()` returned an empty instantiation (and
+      `mpeLog2Posterior()` raised `InvalidArgument`) as soon as a target was declared; the targets of the user are
+      restored exactly afterwards (also if an exception is raised).
+
 ## Changelog for 3.4.0
 
 - pyAgrum

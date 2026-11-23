@@ -2540,14 +2540,12 @@ namespace gum {
     bool projection_op_changed = old_projection_op != new_projection_op;
     if (projection_op_changed) { this->_setProjectionFunction_(new_projection_op); }
 
-    // make all nodes as targets and remove all the target sets
-    const auto     in_target_mode = this->isInTargetMode();
-    NodeSet        old_targets;
-    Set< NodeSet > old_joint_targets;
-    if (in_target_mode) {
-      old_targets       = this->targets();
-      old_joint_targets = this->jointTargets();
+    // make all nodes targets and remove all the target sets: the targets of the user are
+    // restored by the guard (also if an exception is raised)
+    const typename GraphicalModelInference< GUM_SCALAR >::StateGuard_ guard(*this);
+    if (this->isInTargetMode()) {
       this->eraseAllTargets();
+      this->addAllTargets();
     }
 
     // perform inference in each connected component
@@ -2603,16 +2601,6 @@ namespace gum {
 
     // if we changed the projection operator, put back the old one
     if (projection_op_changed) { this->_setProjectionFunction_(old_projection_op); }
-
-    // if, prior to the MPE request, we had targets, get them back
-    if (in_target_mode) {
-      for (const auto node: old_targets) {
-        this->addTarget(node);
-      }
-      for (const auto& set: old_joint_targets) {
-        this->addJointTarget(set);
-      }
-    }
 
     // return the MPE instantiation as well as its probability
     return instantiations;
