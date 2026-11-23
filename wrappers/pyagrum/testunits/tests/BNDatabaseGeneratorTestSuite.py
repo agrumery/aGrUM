@@ -100,6 +100,11 @@ class BNDatabaseGeneratorTestCase(pyAgrumTestCase):
 
     ns1, ns2, ns3 = nbsamples
 
+    jointe = gum.Tensor().fillWith(1)
+    for i in bn.nodes():
+      jointe *= bn.cpt(i)
+    entropy = jointe.entropy()
+
     isOK = False
     for i in range(self.nbLoopForApproximatedTest):
       try:
@@ -108,20 +113,15 @@ class BNDatabaseGeneratorTestCase(pyAgrumTestCase):
         self.assertAlmostEqual(ns1 / ns2, ll1 / ll2, delta=0.1)
         self.assertAlmostEqual(ns3 / ns2, ll3 / ll2, delta=0.1)
         self.assertAlmostEqual(ns1 / ns3, ll1 / ll3, delta=0.1)
+
+        self.assertAlmostEqual(entropy, -ll1 / ns1, delta=0.5)
+        self.assertAlmostEqual(entropy, -ll2 / ns2, delta=0.2)
+        self.assertAlmostEqual(entropy, -ll3 / ns3, delta=0.1)
         isOK = True
         break
       except AssertionError:
         pass
     self.assertEqual(isOK, True, " Error in loop for Approximated tests")
-
-    jointe = gum.Tensor().fillWith(1)
-    for i in bn.nodes():
-      jointe *= bn.cpt(i)
-    entropy = jointe.entropy()
-
-    self.assertAlmostEqual(entropy, -ll1 / ns1, delta=0.5)
-    self.assertAlmostEqual(entropy, -ll2 / ns2, delta=0.2)
-    self.assertAlmostEqual(entropy, -ll3 / ns3, delta=0.1)
 
 
 ts = unittest.TestSuite()
