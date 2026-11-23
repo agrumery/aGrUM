@@ -14,13 +14,16 @@
       crashed (segmentation fault). An `Instantiation` built on a `Tensor` keeps it alive.
     - Bug fixes: `eraseAllTargets()` of `LazyPropagation`, `ShaferShenoyInference` and `VariableElimination` erases
       the joint targets too. `VariableElimination` gets `eraseAllJointTargets()`, `eraseAllMarginalTargets()` and
-      `nbrJointTargets()`, like the other exact inferences.
+      `nbrJointTargets()`, like the other exact inferences. The documentation of `addJointTarget()` is corrected
+      (a set of ids or names; the marginal targets are not changed).
 
 - aGrUM
 
     - Bug fixes: `LazyPropagation::mpe()` and `mpeLog2Posterior()` returned an empty instantiation (and
       `mpeLog2Posterior()` raised `InvalidArgument`) as soon as a target was declared; the targets of the user are
       restored exactly afterwards (also if an exception is raised).
+      `ShaferShenoyMRFInference::addJointTarget` ignored a set included in a factor or a clique: it is listed by
+      `jointTargets()` and `isJointTarget()`, as in a Bayesian network.
 
 ## Changelog for 3.4.0
 

@@ -139,8 +139,10 @@ namespace gum {
       }
     }
 
-    if (isExactJointComputable_(joint_target)) return;
-    if (!superForJointComputable_(joint_target).empty()) return;
+    // check that the joint_target set does not contain the new target (a target computable
+    // from a factor or a clique is listed anyway, as in a Bayesian network: jointPosterior
+    // uses this shortcut)
+    if (_joint_targets_.contains(joint_target)) return;
 
     // check if joint_target is a subset of an already existing target
     for (const auto& target: _joint_targets_) {

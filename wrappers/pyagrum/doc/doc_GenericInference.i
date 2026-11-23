@@ -136,17 +136,23 @@ Raises
 
 %feature("docstring") gum::classname::addJointTarget
 "
-Add a list of nodes as a new joint target. As a collateral effect, every node is added as a marginal target.
+Add a set of nodes as a new joint target.
+
+The joint posterior of these nodes, and of any subset of them, is then given by ``jointPosterior``. A set
+included in an existing joint target is not added (its posterior is computed from that joint target), and a set
+including existing joint targets replaces them. The marginal targets are not changed.
 
 Parameters
 ----------
-list
-  a list of names of nodes
+targets : set[int | str]
+  the ids or the names of the nodes
 
 Raises
 ------
+pyagrum.InvalidArgument
+  If the argument is not a set
 pyagrum.UndefinedElement
-  If some node(s) do not belong to the Bayesian network
+  If some node(s) do not belong to the model
 "
 
 %feature("docstring") gum::classname::addTarget

@@ -395,6 +395,29 @@ namespace gum_tests {
     }
   }
 
+  GUM_TEST(DeclaredJointTargetsAreListed) {
+    // a joint target included in a factor (or in a clique) is listed as in a Bayesian network
+    auto mn = gum::MarkovRandomField< double >::fastPrototype("A--B;B--C;C--D");
+    gum::ShaferShenoyMRFInference< double > ie(&mn);
+    ie.addTarget(mn.idFromName("D"));
+    ie.addJointTarget(mn.nodeset({"A", "B"}));
+    CHECK(ie.isJointTarget(mn.nodeset({"A", "B"})));
+    CHECK_EQ(ie.nbrJointTargets(), static_cast< gum::Size >(1));
+    CHECK_EQ(ie.jointTargets(), gum::Set< gum::NodeSet >{mn.nodeset({"A", "B"})});
+    gum::Tensor< double > joint;
+    for (const auto& [nodes, factor]: mn.factors())
+      joint *= *factor;
+    const auto expected = joint.normalize().sumIn({&mn.variable("A"), &mn.variable("B")});
+    GUM_CHECK_TENSOR_ALMOST_EQUALS(ie.jointPosterior(mn.nodeset({"A", "B"})), expected);
+
+    // a subset of a joint target is not listed (it is computed from the joint target)
+    ie.addJointTarget(mn.nodeset({"A"}));
+    CHECK_EQ(ie.nbrJointTargets(), static_cast< gum::Size >(1));
+
+    ie.eraseJointTarget(mn.nodeset({"A", "B"}));
+    CHECK_EQ(ie.nbrJointTargets(), static_cast< gum::Size >(0));
+  }
+
   GUM_TEST(IrrelevantSoftEvidence) {
     auto                  mn = gum::MarkovRandomField< double >::fastPrototype("A--B--C;D--C--E");
     gum::Tensor< double > psoft;
