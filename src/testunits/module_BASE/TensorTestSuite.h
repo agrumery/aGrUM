@@ -465,6 +465,9 @@ namespace gum_tests {
     CHECK_EQ(p.fillWith({0, 1}).entropy(), 0.0);
     CHECK_EQ(p.fillWith({1, 0}).entropy(), 0.0);
     CHECK_EQ(p.fillWith({0.5, 0.5}).entropy(), 1.0);
+    // no -0.0
+    CHECK(!std::signbit(p.fillWith({0, 1}).entropy()));
+    CHECK(!std::signbit(p.fillWith({1, 0}).entropy()));
   }
 
   GUM_TEST(ReorganizeTensor) {

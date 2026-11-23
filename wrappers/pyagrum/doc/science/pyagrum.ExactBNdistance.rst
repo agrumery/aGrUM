@@ -37,3 +37,25 @@ sampling. ``compute()`` returns:
 
   It is symmetric and always finite (:math:`M > 0` wherever :math:`P > 0` or :math:`Q > 0`), hence a safer choice than
   the Kullback-Leibler divergences when the supports differ.
+
+**Numerical forms.** The computations use forms whose terms are exactly 0 when :math:`p = q`, so that all the values are
+exactly 0 for two identical networks, with :math:`m = (p + q)/2`:
+
+.. math::
+
+   KL(P \| Q) = \sum_{x:\, p, q > 0} p \left(\log_2 p - \log_2 q\right), \qquad
+   JS(P, Q) = \frac{1}{2} \sum_x \left( p \left(\log_2 p - \log_2 m\right) + q \left(\log_2 q - \log_2 m\right) \right)
+
+(a null probability gives a null term), and, since :math:`\rho = 1 - H^2/2` when :math:`P` and :math:`Q` sum to 1,
+
+.. math::
+
+   B(P, Q) = \begin{cases}
+      -\ln\left(1 - H^2/2\right) & \text{if } H^2 < 1, \\
+      -\ln \rho & \text{otherwise.}
+   \end{cases}
+
+The first form of :math:`B` is precise for close networks, where :math:`\rho` is rounded to a value near 1: it is
+computed with ``log1p`` (:math:`\ln(1 + u)` for a small :math:`u`), which keeps the digits of a small :math:`H^2` that
+:math:`\ln(1 - H^2/2)` would lose. The second one is precise for distant networks, where :math:`1 - H^2/2` loses its
+digits. A negative rounding residue is replaced by 0.

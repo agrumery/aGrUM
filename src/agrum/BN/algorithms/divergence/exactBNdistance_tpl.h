@@ -119,13 +119,27 @@ namespace gum {
         }
       }
       if (pmid != (GUM_SCALAR)0.0) {
-        jsd_ += pp * lpp + pq * lpq
-              - (pp + pq) * lpmid;   // pp* log2(pp / pmid) + pq * log2(pq / pmid);
+        // pp* log2(pp / pmid) + pq * log2(pq / pmid): exactly 0 if pp=pq
+        jsd_ += pp * (lpp - lpmid) + pq * (lpq - lpmid);
       }
     }
     jsd_ /= 2.0;
-    hellinger_    = std::sqrt(hellinger_);
-    bhattacharya_ = -std::log(bhattacharya_);
+
+    // B = -ln(rho) with rho = sum sqrt(p.q) = 1 - H^2/2. The form in H^2 is exactly 0 for identical
+    // BNs and precise for close ones; the form in rho is precise for far ones (infinite if rho=0)
+    const GUM_SCALAR rho     = bhattacharya_;
+    const GUM_SCALAR halfSqH = hellinger_ / 2;
+    if (halfSqH < (GUM_SCALAR)0.5) {
+      bhattacharya_ = (GUM_SCALAR)0.0 - std::log1p(-halfSqH);
+    } else {
+      bhattacharya_ = (GUM_SCALAR)0.0 - std::log(rho);
+    }
+    hellinger_ = std::sqrt(hellinger_);
+
+    // these quantities are not negative: no negative rounding residue (a NaN is kept)
+    for (GUM_SCALAR* x: {&klPQ_, &klQP_, &bhattacharya_, &jsd_})
+      if (*x <= (GUM_SCALAR)0.0) *x = (GUM_SCALAR)0.0;
+
     // a configuration with p>0 and q=0 makes KL(P||Q) infinite (and symmetrically for KL(Q||P))
     if (errorPQ_ > 0) klPQ_ = std::numeric_limits< GUM_SCALAR >::infinity();
     if (errorQP_ > 0) klQP_ = std::numeric_limits< GUM_SCALAR >::infinity();

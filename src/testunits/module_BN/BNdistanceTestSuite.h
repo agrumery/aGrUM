@@ -580,6 +580,66 @@ namespace gum_tests {
     check(gibbs, [&gibbs] { gibbs.compute(); });
   }
 
+  GUM_TEST(DistancesBetweenIdenticalBNsAreExactlyZero) {
+    const auto checkZero = [](double x) {
+      CHECK_EQ(x, 0.0);
+      CHECK(!std::signbit(x));   // no -0.0
+    };
+    const auto check = [&checkZero](auto& kl) {
+      checkZero(kl.klPQ());
+      checkZero(kl.klQP());
+      checkZero(kl.hellinger());
+      checkZero(kl.bhattacharya());
+      checkZero(kl.jsd());
+    };
+
+    for (const auto& structure: {"A", "A->B", "A->B->C", "A[3]->B[4]->C;A->C"}) {
+      for (int i = 0; i < 10; ++i) {
+        const auto                    p = gum::BayesNet< double >::fastPrototype(structure);
+        const gum::BayesNet< double > q(p);
+
+        gum::ExactBNdistance< double > exact(p, q);
+        check(exact);
+
+        gum::MCBNDistance< double > mc(p, q);
+        mc.setMaxIter(400);
+        check(mc);
+
+        gum::GibbsBNdistance< double > gibbs(p, q);
+        gibbs.setBurnIn(0);
+        gibbs.setMaxIter(400);
+        check(gibbs);
+      }
+    }
+  }
+
+  GUM_TEST(ExactDistancesBetweenCloseOrFarBNs) {
+    auto p = gum::BayesNet< double >::fastPrototype("A");
+    auto q = gum::BayesNet< double >::fastPrototype("A");
+
+    // close BNs: the main terms, in eps^2, are far below the rounding of rho
+    const double eps = 1e-9;
+    p.cpt("A").fillWith({0.5, 0.5});
+    q.cpt("A").fillWith({0.5 + eps, 0.5 - eps});
+    gum::ExactBNdistance< double > close(p, q);
+    CHECK_EQ(close.bhattacharya() / (eps * eps / 2), doctest::Approx(1.0).epsilon(1e-5));
+
+    // far BNs: rho = 2 * sqrt(d * (1-d))
+    const double d = 1e-12;
+    p.cpt("A").fillWith({1 - d, d});
+    q.cpt("A").fillWith({d, 1 - d});
+    gum::ExactBNdistance< double > far(p, q);
+    CHECK_EQ(far.bhattacharya(), doctest::Approx(-std::log(2 * std::sqrt(d * (1 - d)))));
+
+    // disjoint supports
+    p.cpt("A").fillWith({1.0, 0.0});
+    q.cpt("A").fillWith({0.0, 1.0});
+    gum::ExactBNdistance< double > disjoint(p, q);
+    CHECK(std::isinf(disjoint.bhattacharya()));
+    CHECK_GT(disjoint.bhattacharya(), 0.0);
+    CHECK_EQ(disjoint.jsd(), doctest::Approx(1.0));
+  }
+
   GUM_TEST(NotLazyComputeTakesChangedBNsIntoAccount) {
     gum::BayesNet< double > netP;
     {

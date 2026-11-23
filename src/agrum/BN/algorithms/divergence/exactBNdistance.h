@@ -65,7 +65,20 @@ namespace gum {
    * ExactBNdistance allows as well to compute in the same time the Hellinger
    *distance
    *(\f$
-   *\sqrt{\sum_i (\sqrt{p_i}-\sqrt{q_i})^2}\f$) (Hellinger, 1909; Kokolakis and Nanopoulos, 2001).
+   *\sqrt{\sum_i (\sqrt{p_i}-\sqrt{q_i})^2}\f$) (Hellinger, 1909; Kokolakis and Nanopoulos, 2001),
+   * the Bhattacharyya distance and the Jensen-Shannon divergence.
+   *
+   * The quantities are computed in forms which are exactly 0 for identical BNs:
+   *  - Bhattacharyya: \f$ B = -\ln(1 - H^2/2) \f$ with \f$ H^2 = \sum_i (\sqrt{p_i}-\sqrt{q_i})^2
+   * \f$ if \f$ H^2 < 1 \f$, and \f$ B = -\ln \rho \f$ with \f$ \rho = \sum_i \sqrt{p_i q_i} \f$
+   * otherwise (the two forms are equal, since \f$ \rho = 1 - H^2/2 \f$ for normalized BNs; the
+   * first one is precise for close BNs, the second one for far BNs);
+   *  - Jensen-Shannon: \f$ \frac{1}{2} \sum_i (a_i + b_i) \f$ with \f$ m_i = (p_i + q_i)/2 \f$,
+   * \f$ a_i = p_i (\log_2 p_i - \log_2 m_i) \f$ and \f$ b_i = q_i (\log_2 q_i - \log_2 m_i) \f$
+   * (a null probability gives a null term);
+   *  - Kullback-Leibler: \f$ \sum_i p_i (\log_2 p_i - \log_2 q_i) \f$ (and symmetrically).
+   *
+   * A negative rounding residue is replaced by 0.
    *
    * It may happen that P*ln(P/Q) is not computable (Q=0 and P!=0). In such a
    *case, KL

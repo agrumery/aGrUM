@@ -47,6 +47,9 @@
       the supports of the two BNs overlap: the error is now 1/(number of iterations) until such a sample is drawn.
       `currentPosterior` of the sampling inferences gives the evidence for an observed node, as `posterior` does (it
       raised `NotFound`).
+      `ExactBNdistance` gives exactly 0 for identical BNs (`bhattacharya` and `jsd` gave rounding residues, possibly
+      negative); `bhattacharya` is more precise for close BNs. `Tensor::entropy()`, hence `H` of an observed node, and
+      `MCBNDistance` and `GibbsBNdistance` of identical BNs give 0 instead of -0.
     - `LoopySamplingInference::makeInference_()` is protected, as in the other inferences: use `makeInference()`.
 
 ## Changelog for 3.4.0

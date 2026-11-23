@@ -183,9 +183,10 @@ namespace gum {
       }
     } while (continueApproximationScheme(error));
 
-    klPQ_ = -klPQ_ / (nbrIterations());
-    klQP_ = -klQP_ / (nbrIterations());
-    jsd_  = -0.5 * jsd_ / (nbrIterations());
+    // 0 - x instead of -x: no -0.0 for identical BNs
+    klPQ_ = (GUM_SCALAR)0.0 - klPQ_ / (nbrIterations());
+    klQP_ = (GUM_SCALAR)0.0 - klQP_ / (nbrIterations());
+    jsd_  = (GUM_SCALAR)0.0 - (GUM_SCALAR)0.5 * jsd_ / (nbrIterations());
     // the configurations where p=0 are never drawn. If p has a null parameter, their part of the
     // divergence, Q(p=0)/2, is estimated with Q(p=0) = 1 - E_P[q/p]; otherwise Q(p=0) = 0 exactly
     if (this->pHasNullParameter_()) jsd_ += 0.5 * ((GUM_SCALAR)1.0 - sumRatio / nbrIterations());
@@ -195,7 +196,7 @@ namespace gum {
     // (never drawn)
     const GUM_SCALAR rho = bhattacharya_ / nbrIterations();
     hellinger_           = std::sqrt(std::max((GUM_SCALAR)0.0, (GUM_SCALAR)2.0 - 2 * rho));
-    bhattacharya_        = -std::log(rho);
+    bhattacharya_        = (GUM_SCALAR)0.0 - std::log(rho);
     // a sample with p>0 and q=0 proves that KL(P||Q) is infinite
     if (errorPQ_ > 0) klPQ_ = std::numeric_limits< GUM_SCALAR >::infinity();
   }

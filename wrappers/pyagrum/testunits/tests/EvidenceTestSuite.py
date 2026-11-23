@@ -104,6 +104,13 @@ class TestEvidence(pyAgrumTestCase):
     self.assertEqual(gpot.evGt(vC, 7.0).tolist(), [0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
     self.assertEqual(gpot.evGt(vC, 20.0).tolist(), [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0])
 
+  def testEntropyOfAnObservedNode(self):
+    bn = gum.fastBN("A->B->C")
+    for engine in (gum.LazyPropagation, gum.ShaferShenoyInference, gum.VariableElimination, gum.GibbsSampling):
+      ie = engine(bn)
+      ie.setEvidence({"A": 1})
+      self.assertEqual(str(ie.H("A")), "0.0")  # not -0.0
+
   def testEvidencePredicatesByIdAndByName(self):
     bn = gum.fastBN("A->B->C")
     mrf = gum.fastMRF("A--B;B--C")

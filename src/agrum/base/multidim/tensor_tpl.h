@@ -282,7 +282,8 @@ namespace gum {
   // entropy of this
   template < GUM_Numeric GUM_SCALAR >
   GUM_SCALAR Tensor< GUM_SCALAR >::entropy() const {
-    return -this->expectedValue([this](const gum::Instantiation& i) -> GUM_SCALAR {
+    // 0 - x instead of -x: no -0.0 for a deterministic distribution
+    return GUM_SCALAR(0) - this->expectedValue([this](const gum::Instantiation& i) -> GUM_SCALAR {
       return GUM_SCALAR(GUM_LOG2_OR_0(this->get(i)));
     });
   }
