@@ -456,6 +456,56 @@ namespace gum_tests {
     check(pFull, pFull);   // same BN: the estimate stays in [0,1] (no negative noise)
   }
 
+  GUM_TEST(SampledDistancesWithoutOverlapInTheFirstPeriod) {
+    auto p = gum::BayesNet< double >::fastPrototype("A");
+    auto q = gum::BayesNet< double >::fastPrototype("A");
+    q.cpt("A").fillWith({0.0, 1.0});
+
+    const auto check = [&p, &q](auto& algo, double epsilon) {
+      algo.setEpsilon(epsilon);
+      algo.disableMinEpsilonRate();
+      algo.setMaxIter(1000000);
+      algo.compute();
+      CHECK_EQ(algo.stateApproximationScheme(),
+               gum::IApproximationSchemeConfiguration::ApproximationSchemeSTATE::Epsilon);
+    };
+
+    // disjoint supports: no sample contributes, the epsilon criterion stops after 1/epsilon samples
+    p.cpt("A").fillWith({1.0, 0.0});
+    {
+      gum::MCBNDistance< double > mc(p, q);
+      check(mc, 1e-4);
+      CHECK_GE(mc.nbrIterations(), static_cast< gum::Size >(10000));
+      CHECK_LE(mc.nbrIterations(), static_cast< gum::Size >(20000));
+      CHECK_EQ(mc.errorPQ(), mc.nbrIterations());
+      CHECK(std::isinf(mc.klPQ()));
+      CHECK(std::isinf(mc.bhattacharya()));
+      CHECK_EQ(mc.jsd(), doctest::Approx(1.0));
+
+      gum::GibbsBNdistance< double > gibbs(p, q);
+      check(gibbs, 1e-4);
+      CHECK_GE(gibbs.nbrIterations(), static_cast< gum::Size >(10000));
+      CHECK_LE(gibbs.nbrIterations(), static_cast< gum::Size >(20000));
+      CHECK(std::isinf(gibbs.klPQ()));
+      CHECK(std::isinf(gibbs.bhattacharya()));
+      CHECK_EQ(gibbs.jsd(), doctest::Approx(1.0));
+    }
+
+    // rare overlap: the first period often has no sample with q>0 (probability 0.997^200 = 0.55),
+    // but the computation goes on until it finds one (0.997^10000 = 9e-14: no random failure)
+    p.cpt("A").fillWith({0.997, 0.003});
+    for (int i = 0; i < 10; ++i) {
+      gum::MCBNDistance< double > mc(p, q);
+      check(mc, 1e-4);
+      CHECK(std::isfinite(mc.bhattacharya()));
+
+      gum::GibbsBNdistance< double > gibbs(p, q);
+      gibbs.setBurnIn(0);   // first check after one period, as for mc
+      check(gibbs, 1e-4);
+      CHECK(std::isfinite(gibbs.bhattacharya()));
+    }
+  }
+
   GUM_TEST(GibbsDistanceFollowsDeterministicNodes) {
     // B is a copy of A in P: the Gibbs chain on P must move A and B together, else it keeps the
     // configuration of its first sample

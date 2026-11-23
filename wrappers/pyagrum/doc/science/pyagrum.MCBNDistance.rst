@@ -35,5 +35,9 @@ null (otherwise :math:`Q(p=0) = 0` exactly), and :math:`\widehat{JS}` is kept in
 **Stopping criterion.** After each sample with :math:`q_k > 0`, the error is the change of :math:`\widehat{KL}(P\|Q)`
 caused by this sample. The sampling stops when this error, checked every ``periodSize`` (200) samples, is below
 ``epsilon`` (:math:`10^{-5}`), when its relative change between two checks is below ``minEpsilonRate``
-(:math:`10^{-10}`), or at the limit of iterations (:math:`10^7`) or of time. It is a criterion on the stability of
+(:math:`10^{-10}`), or at the limit of iterations (:math:`10^7`) or of time. As long as no sample has :math:`q_k > 0`,
+the error is :math:`1/N`, the order of magnitude of the largest mass that :math:`P` may plausibly give to the support of
+:math:`Q`. ``bhattacharya`` is :math:`+\infty` if and only if the sampling ends without any such sample: the supports are
+disjoint, or their overlap is too rare to be observed (or, in very large networks, joint probabilities are rounded to
+0). It is a criterion on the stability of
 :math:`\widehat{KL}(P\|Q)` only, not a confidence bound: the other quantities may be less precise.

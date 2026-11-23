@@ -79,7 +79,10 @@ namespace gum {
    *
    * @warning : convergence and stop criteria are designed w.r.t the main
    *computation
-   *: KL(P||Q). The 3 others have no guarantee.
+   *: KL(P||Q). The 3 others have no guarantee. As long as no sample has Q>0, the error is
+   * 1/nbrIterations(). bhattacharya() is +infinity if and only if no sample has P>0 and Q>0, as
+   * computed: disjoint supports, an overlap too rare to be observed, or joint probabilities rounded
+   * to 0 (underflow in very large networks).
    *
    * snippets :
    * @code

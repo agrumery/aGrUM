@@ -122,7 +122,8 @@ namespace gum {
     delta = ratio = error = (GUM_SCALAR)-1;
     GUM_SCALAR oldPQ      = 0.0;
     GUM_SCALAR pp, pq, pmid;
-    GUM_SCALAR sumRatio = 0.0;   // sum of q/p over the samples: estimates Q(p > 0)
+    GUM_SCALAR sumRatio = 0.0;     // sum of q/p over the samples: estimates Q(p > 0)
+    bool       overlap  = false;   // true as soon as a sample contributes to klPQ_
 
     // the rate criterion is checked only after a sample which contributes to klPQ_ (if the user
     // enabled it)
@@ -170,10 +171,15 @@ namespace gum {
       }
 
       if (contributes) {
+        overlap = true;
         // delta is used as a temporary variable
         delta = klPQ_ / nbrIterations();
         error = (GUM_SCALAR)std::abs(delta - oldPQ);
         oldPQ = delta;
+      } else if (!overlap) {
+        // no sample with q>0 yet: the mass of P on the support of Q is at most of the order of 1/n.
+        // With disjoint supports, the epsilon criterion still stops the computation
+        error = (GUM_SCALAR)1.0 / nbrIterations();
       }
     } while (continueApproximationScheme(error));
 

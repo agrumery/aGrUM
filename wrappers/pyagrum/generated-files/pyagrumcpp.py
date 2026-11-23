@@ -31805,6 +31805,10 @@ class GibbsBNdistance(ApproximationScheme):
     Class representing a Gibbs-Approximated computation of divergence and distance between BNs
 
 
+    If ``bhattacharya`` is ``+inf``, no sample drawn from P had a positive probability in Q, and conversely: the supports
+    are disjoint, or their overlap is too rare to be observed. (In very large networks, joint probabilities may also be
+    rounded to 0.)
+
     GibbsBNdistance(P,Q) -> GibbsBNdistance
         Parameters:
             - **P** (`pyagrum.BayesNet`) -- a Bayesian network
@@ -32248,6 +32252,10 @@ class MCBNDistance(ApproximationScheme):
     Class representing a Monte-Carlo-approximated computation of divergence and distance between BNs
 
     Unlike GibbsBNdistance, each sample is drawn independently (forward sampling in topological order), so there is no Markov chain and no burn-in to configure.
+
+    If ``bhattacharya`` is ``+inf``, no sample drawn from P had a positive probability in Q, and conversely: the supports
+    are disjoint, or their overlap is too rare to be observed. (In very large networks, joint probabilities may also be
+    rounded to 0.)
 
     MCBNDistance(P,Q) -> MCBNDistance
         Parameters:

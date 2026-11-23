@@ -31,6 +31,8 @@
       `BNLearner::EMenableEpsilon()` (resp. `EMenableMinEpsilonRate()`) disables the other EM stopping criterion, as
       documented and as `EMsetEpsilon()` (resp. `EMsetMinEpsilonRate()`) does: EM checks only one of them, and with
       both enabled the log-likelihood difference criterion was compared to the log-likelihood itself.
+      `MCBNDistance` and `GibbsBNdistance` stopped on epsilon at the first check if no sample had `Q>0` yet, even if
+      the supports of the two BNs overlap: the error is now 1/(number of iterations) until such a sample is drawn.
 
 ## Changelog for 3.4.0
 
