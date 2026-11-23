@@ -1561,17 +1561,19 @@ class ShaferShenoyLIMIDInference(object):
     def hasEvidence(self, *args) -> bool:
         r"""
 
+        Indicates whether a node has received evidence or, without argument, whether at least one node has.
+
         Parameters
         ----------
-        id : int
+        id : int, optional
           a node Id
-        nodeName : str
+        nodeName : str, optional
           a node name
 
         Returns
         -------
         bool
-          True if some node(s) (or the one in parameters) have received evidence
+          True if the node (or at least one node, without argument) has received evidence
 
         Raises
         ------

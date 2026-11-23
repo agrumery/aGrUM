@@ -21253,17 +21253,19 @@ class LazyPropagation(object):
     def hasEvidence(self, *args) -> bool:
         r"""
 
+        Indicates whether a node has received evidence or, without argument, whether at least one node has.
+
         Parameters
         ----------
-        id : int
+        id : int, optional
           a node Id
-        nodeName : str
+        nodeName : str, optional
           a node name
 
         Returns
         -------
         bool
-          True if some node(s) (or the one in parameters) have received evidence
+          True if the node (or at least one node, without argument) has received evidence
 
         Raises
         ------
@@ -22131,17 +22133,19 @@ class ShaferShenoyInference(object):
     def hasEvidence(self, *args) -> bool:
         r"""
 
+        Indicates whether a node has received evidence or, without argument, whether at least one node has.
+
         Parameters
         ----------
-        id : int
+        id : int, optional
           a node Id
-        nodeName : str
+        nodeName : str, optional
           a node name
 
         Returns
         -------
         bool
-          True if some node(s) (or the one in parameters) have received evidence
+          True if the node (or at least one node, without argument) has received evidence
 
         Raises
         ------
@@ -22991,17 +22995,19 @@ class VariableElimination(object):
     def hasEvidence(self, *args) -> bool:
         r"""
 
+        Indicates whether a node has received evidence or, without argument, whether at least one node has.
+
         Parameters
         ----------
-        id : int
+        id : int, optional
           a node Id
-        nodeName : str
+        nodeName : str, optional
           a node name
 
         Returns
         -------
         bool
-          True if some node(s) (or the one in parameters) have received evidence
+          True if the node (or at least one node, without argument) has received evidence
 
         Raises
         ------
@@ -24029,17 +24035,19 @@ class GibbsSampling(object):
     def hasEvidence(self, *args) -> bool:
         r"""
 
+        Indicates whether a node has received evidence or, without argument, whether at least one node has.
+
         Parameters
         ----------
-        id : int
+        id : int, optional
           a node Id
-        nodeName : str
+        nodeName : str, optional
           a node name
 
         Returns
         -------
         bool
-          True if some node(s) (or the one in parameters) have received evidence
+          True if the node (or at least one node, without argument) has received evidence
 
         Raises
         ------
@@ -24981,17 +24989,19 @@ class ImportanceSampling(object):
     def hasEvidence(self, *args) -> bool:
         r"""
 
+        Indicates whether a node has received evidence or, without argument, whether at least one node has.
+
         Parameters
         ----------
-        id : int
+        id : int, optional
           a node Id
-        nodeName : str
+        nodeName : str, optional
           a node name
 
         Returns
         -------
         bool
-          True if some node(s) (or the one in parameters) have received evidence
+          True if the node (or at least one node, without argument) has received evidence
 
         Raises
         ------
@@ -25889,17 +25899,19 @@ class WeightedSampling(object):
     def hasEvidence(self, *args) -> bool:
         r"""
 
+        Indicates whether a node has received evidence or, without argument, whether at least one node has.
+
         Parameters
         ----------
-        id : int
+        id : int, optional
           a node Id
-        nodeName : str
+        nodeName : str, optional
           a node name
 
         Returns
         -------
         bool
-          True if some node(s) (or the one in parameters) have received evidence
+          True if the node (or at least one node, without argument) has received evidence
 
         Raises
         ------
@@ -26797,17 +26809,19 @@ class MonteCarloSampling(object):
     def hasEvidence(self, *args) -> bool:
         r"""
 
+        Indicates whether a node has received evidence or, without argument, whether at least one node has.
+
         Parameters
         ----------
-        id : int
+        id : int, optional
           a node Id
-        nodeName : str
+        nodeName : str, optional
           a node name
 
         Returns
         -------
         bool
-          True if some node(s) (or the one in parameters) have received evidence
+          True if the node (or at least one node, without argument) has received evidence
 
         Raises
         ------
@@ -27724,17 +27738,19 @@ class LoopyImportanceSampling(ImportanceSampling):
     def hasEvidence(self, *args) -> bool:
         r"""
 
+        Indicates whether a node has received evidence or, without argument, whether at least one node has.
+
         Parameters
         ----------
-        id : int
+        id : int, optional
           a node Id
-        nodeName : str
+        nodeName : str, optional
           a node name
 
         Returns
         -------
         bool
-          True if some node(s) (or the one in parameters) have received evidence
+          True if the node (or at least one node, without argument) has received evidence
 
         Raises
         ------
@@ -28651,17 +28667,19 @@ class LoopyWeightedSampling(WeightedSampling):
     def hasEvidence(self, *args) -> bool:
         r"""
 
+        Indicates whether a node has received evidence or, without argument, whether at least one node has.
+
         Parameters
         ----------
-        id : int
+        id : int, optional
           a node Id
-        nodeName : str
+        nodeName : str, optional
           a node name
 
         Returns
         -------
         bool
-          True if some node(s) (or the one in parameters) have received evidence
+          True if the node (or at least one node, without argument) has received evidence
 
         Raises
         ------
@@ -29578,17 +29596,19 @@ class LoopyGibbsSampling(GibbsSampling):
     def hasEvidence(self, *args) -> bool:
         r"""
 
+        Indicates whether a node has received evidence or, without argument, whether at least one node has.
+
         Parameters
         ----------
-        id : int
+        id : int, optional
           a node Id
-        nodeName : str
+        nodeName : str, optional
           a node name
 
         Returns
         -------
         bool
-          True if some node(s) (or the one in parameters) have received evidence
+          True if the node (or at least one node, without argument) has received evidence
 
         Raises
         ------
@@ -30571,17 +30591,19 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
     def hasEvidence(self, *args) -> bool:
         r"""
 
+        Indicates whether a node has received evidence or, without argument, whether at least one node has.
+
         Parameters
         ----------
-        id : int
+        id : int, optional
           a node Id
-        nodeName : str
+        nodeName : str, optional
           a node name
 
         Returns
         -------
         bool
-          True if some node(s) (or the one in parameters) have received evidence
+          True if the node (or at least one node, without argument) has received evidence
 
         Raises
         ------
@@ -31466,17 +31488,19 @@ class LoopyBeliefPropagation(object):
     def hasEvidence(self, *args) -> bool:
         r"""
 
+        Indicates whether a node has received evidence or, without argument, whether at least one node has.
+
         Parameters
         ----------
-        id : int
+        id : int, optional
           a node Id
-        nodeName : str
+        nodeName : str, optional
           a node name
 
         Returns
         -------
         bool
-          True if some node(s) (or the one in parameters) have received evidence
+          True if the node (or at least one node, without argument) has received evidence
 
         Raises
         ------

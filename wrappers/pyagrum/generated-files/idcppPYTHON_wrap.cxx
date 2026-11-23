@@ -4546,10 +4546,13 @@ SWIGINTERN void gum_ShaferShenoyLIMIDInference_Sl_double_Sg__chgEvidence__SWIG_5
 SWIGINTERN void gum_ShaferShenoyLIMIDInference_Sl_double_Sg__chgEvidence__SWIG_6(gum::ShaferShenoyLIMIDInference< double > *self,std::string const &nodeName,std::vector< double,std::allocator< double > > const &vals){
     self->gum::ShaferShenoyLIMIDInference<double >::chgEvidence(nodeName,vals);
   }
-SWIGINTERN bool gum_ShaferShenoyLIMIDInference_Sl_double_Sg__hasEvidence__SWIG_0(gum::ShaferShenoyLIMIDInference< double > const *self,gum::NodeId const id){
+SWIGINTERN bool gum_ShaferShenoyLIMIDInference_Sl_double_Sg__hasEvidence__SWIG_0(gum::ShaferShenoyLIMIDInference< double > const *self){
+    return self->gum::ShaferShenoyLIMIDInference<double >::hasEvidence();
+  }
+SWIGINTERN bool gum_ShaferShenoyLIMIDInference_Sl_double_Sg__hasEvidence__SWIG_1(gum::ShaferShenoyLIMIDInference< double > const *self,gum::NodeId const id){
     return self->gum::ShaferShenoyLIMIDInference<double >::hasEvidence(id);
   }
-SWIGINTERN bool gum_ShaferShenoyLIMIDInference_Sl_double_Sg__hasEvidence__SWIG_1(gum::ShaferShenoyLIMIDInference< double > const *self,std::string const &nodeName){
+SWIGINTERN bool gum_ShaferShenoyLIMIDInference_Sl_double_Sg__hasEvidence__SWIG_2(gum::ShaferShenoyLIMIDInference< double > const *self,std::string const &nodeName){
     return self->gum::ShaferShenoyLIMIDInference<double >::hasEvidence(nodeName);
   }
 SWIGINTERN void gum_ShaferShenoyLIMIDInference_Sl_double_Sg__eraseAllEvidence(gum::ShaferShenoyLIMIDInference< double > *self){
@@ -11876,6 +11879,35 @@ fail:
 SWIGINTERN PyObject *_wrap_ShaferShenoyLIMIDInference_hasEvidence__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::ShaferShenoyLIMIDInference< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__ShaferShenoyLIMIDInferenceT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "ShaferShenoyLIMIDInference_hasEvidence" "', argument " "1"" of type '" "gum::ShaferShenoyLIMIDInference< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::ShaferShenoyLIMIDInference< double > * >(argp1);
+  {
+    try {
+      result = (bool)gum_ShaferShenoyLIMIDInference_Sl_double_Sg__hasEvidence__SWIG_0((gum::ShaferShenoyLIMIDInference< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_ShaferShenoyLIMIDInference_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::ShaferShenoyLIMIDInference< double > *arg1 = 0 ;
   gum::NodeId arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
@@ -11897,7 +11929,7 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyLIMIDInference_hasEvidence__SWIG_0(PyObje
   arg2 = static_cast< gum::NodeId >(val2);
   {
     try {
-      result = (bool)gum_ShaferShenoyLIMIDInference_Sl_double_Sg__hasEvidence__SWIG_0((gum::ShaferShenoyLIMIDInference< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+      result = (bool)gum_ShaferShenoyLIMIDInference_Sl_double_Sg__hasEvidence__SWIG_1((gum::ShaferShenoyLIMIDInference< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -11910,7 +11942,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_ShaferShenoyLIMIDInference_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_ShaferShenoyLIMIDInference_hasEvidence__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::ShaferShenoyLIMIDInference< double > *arg1 = 0 ;
   std::string *arg2 = 0 ;
@@ -11939,7 +11971,7 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyLIMIDInference_hasEvidence__SWIG_1(PyObje
   }
   {
     try {
-      result = (bool)gum_ShaferShenoyLIMIDInference_Sl_double_Sg__hasEvidence__SWIG_1((gum::ShaferShenoyLIMIDInference< double > const *)arg1,(std::string const &)*arg2);
+      result = (bool)gum_ShaferShenoyLIMIDInference_Sl_double_Sg__hasEvidence__SWIG_2((gum::ShaferShenoyLIMIDInference< double > const *)arg1,(std::string const &)*arg2);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -11962,6 +11994,11 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyLIMIDInference_hasEvidence(PyObject *self
   
   if (!(argc = SWIG_Python_UnpackTuple(args, "ShaferShenoyLIMIDInference_hasEvidence", 0, 2, argv))) SWIG_fail;
   --argc;
+  if (argc == 1) {
+    PyObject *retobj = _wrap_ShaferShenoyLIMIDInference_hasEvidence__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
   if (argc == 2) {
     int _v = 0;
     {
@@ -11970,13 +12007,13 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyLIMIDInference_hasEvidence(PyObject *self
         _v = SWIG_CheckState(res);
       }
     }
-    if (!_v) goto check_1;
-    return _wrap_ShaferShenoyLIMIDInference_hasEvidence__SWIG_0(self, argc, argv);
+    if (!_v) goto check_2;
+    return _wrap_ShaferShenoyLIMIDInference_hasEvidence__SWIG_1(self, argc, argv);
   }
-check_1:
+check_2:
   
   if (argc == 2) {
-    PyObject *retobj = _wrap_ShaferShenoyLIMIDInference_hasEvidence__SWIG_1(self, argc, argv);
+    PyObject *retobj = _wrap_ShaferShenoyLIMIDInference_hasEvidence__SWIG_2(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -11984,6 +12021,7 @@ check_1:
 fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'ShaferShenoyLIMIDInference_hasEvidence'.\n"
     "  Possible C/C++ prototypes are:\n"
+    "    gum::ShaferShenoyLIMIDInference< double >::hasEvidence() const\n"
     "    gum::ShaferShenoyLIMIDInference< double >::hasEvidence(gum::NodeId const) const\n"
     "    gum::ShaferShenoyLIMIDInference< double >::hasEvidence(std::string const &) const\n");
   return 0;
@@ -13512,17 +13550,19 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "ShaferShenoyLIMIDInference_hasEvidence", _wrap_ShaferShenoyLIMIDInference_hasEvidence, METH_VARARGS, "\n"
 		"\n"
+		"Indicates whether a node has received evidence or, without argument, whether at least one node has.\n"
+		"\n"
 		"Parameters\n"
 		"----------\n"
-		"id : int\n"
+		"id : int, optional\n"
 		"  a node Id\n"
-		"nodeName : str\n"
+		"nodeName : str, optional\n"
 		"  a node name\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"bool\n"
-		"  True if some node(s) (or the one in parameters) have received evidence\n"
+		"  True if the node (or at least one node, without argument) has received evidence\n"
 		"\n"
 		"Raises\n"
 		"------\n"

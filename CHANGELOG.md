@@ -24,6 +24,8 @@
       than 2 labels gives a binary classifier, as documented (2 columns in `predict_proba`, `threshold` used, classes
       False and True). Hence the ROC and PR curves of `pyagrum.lib.bn2roc` on such a target are those of the given label
       (the probability of the second label was always used).
+    - Bug fixes: `hasEvidence()` without argument (does at least one node have evidence?), documented but missing in all
+      the inferences, is available, also in `CLGVariableElimination`.
     - `KTBNAdaptiveLearner` documents the methods shared with `KTBNLearner` (structural constraints, algorithms,
       scores, corrections); `KTBNInference.addObservations` and `FastSyntax` are documented.
     - Deprecations: `KTBNModality` and `PythonLoadListener`, internal helpers exposed by mistake, are deprecated after

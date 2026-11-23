@@ -70,20 +70,22 @@ class CLGVariableElimination:
     """
     self._evidence.update(evidence)
 
-  def hasEvidence(self, variable: str) -> bool:
+  def hasEvidence(self, variable: str | None = None) -> bool:
     """
-    Check if a variable has an evidence.
+    Check if a variable has an evidence or, without argument, if at least one variable has.
 
     Parameters
     ----------
-    variable : str
+    variable : str, optional
       The variable name.
 
     Returns
     -------
     bool
-      True if the variable has an evidence, False otherwise.
+      True if the variable (or at least one variable, without argument) has an evidence, False otherwise.
     """
+    if variable is None:
+      return len(self._evidence) > 0
     return variable in self._evidence
 
   def eraseEvidence(self, variable: str) -> None:

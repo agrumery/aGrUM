@@ -116,7 +116,9 @@ class TestEvidence(pyAgrumTestCase):
     ):
       with self.subTest(inference=type(ie).__name__):
         idA, idB = model.idFromName("A"), model.idFromName("B")
+        self.assertFalse(ie.hasEvidence())
         ie.addEvidence("A", 0)
+        self.assertTrue(ie.hasEvidence())
         ie.addEvidence("B", [0.3, 0.7])
         for node, hard, soft in ((idA, True, False), ("A", True, False), (idB, False, True), ("B", False, True)):
           self.assertTrue(ie.hasEvidence(node))
@@ -124,6 +126,8 @@ class TestEvidence(pyAgrumTestCase):
           self.assertEqual(ie.hasSoftEvidence(node), soft)
         with self.assertRaises(gum.NotFound):
           ie.hasHardEvidence("Z")
+        ie.eraseAllEvidence()
+        self.assertFalse(ie.hasEvidence())
 
 
 ts = unittest.TestSuite()

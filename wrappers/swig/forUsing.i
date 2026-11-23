@@ -312,6 +312,9 @@ ADD_MULTIDIMDECORATOR_API(gum::Tensor<double>)
     self->baseclassname::chgEvidence(nodeName,vals);
   }
 
+  bool hasEvidence() const {
+    return self->baseclassname::hasEvidence();
+  }
   bool hasEvidence( const NodeId id ) const {
     return self->baseclassname::hasEvidence(id);
   }

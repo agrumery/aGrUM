@@ -180,8 +180,10 @@ class CLGInferenceTestCase(pyAgrumTestCase):
     ie = CLGVariableElimination(clg)
     ie.updateEvidence({"Y": 1.0})
     self.assertTrue(ie.hasEvidence("Y"))
+    self.assertTrue(ie.hasEvidence())
     ie.eraseEvidence("Y")
     self.assertFalse(ie.hasEvidence("Y"))
+    self.assertFalse(ie.hasEvidence())
     self.assertEqual(ie.nbrEvidence(), 0)
 
   def test_eraseAllEvidence(self):

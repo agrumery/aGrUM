@@ -12,3 +12,5 @@ ie.hasEvidence("C")
 # True
 ie.hasEvidence("A")
 # False
+ie.hasEvidence()  # at least one variable
+# True

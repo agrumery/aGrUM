@@ -6976,10 +6976,13 @@ SWIGINTERN void gum_LazyPropagation_Sl_double_Sg__chgEvidence__SWIG_5(gum::LazyP
 SWIGINTERN void gum_LazyPropagation_Sl_double_Sg__chgEvidence__SWIG_6(gum::LazyPropagation< double > *self,std::string const &nodeName,std::vector< double,std::allocator< double > > const &vals){
     self->gum::MarginalTargetedInference<double>::chgEvidence(nodeName,vals);
   }
-SWIGINTERN bool gum_LazyPropagation_Sl_double_Sg__hasEvidence__SWIG_0(gum::LazyPropagation< double > const *self,gum::NodeId const id){
+SWIGINTERN bool gum_LazyPropagation_Sl_double_Sg__hasEvidence__SWIG_0(gum::LazyPropagation< double > const *self){
+    return self->gum::MarginalTargetedInference<double>::hasEvidence();
+  }
+SWIGINTERN bool gum_LazyPropagation_Sl_double_Sg__hasEvidence__SWIG_1(gum::LazyPropagation< double > const *self,gum::NodeId const id){
     return self->gum::MarginalTargetedInference<double>::hasEvidence(id);
   }
-SWIGINTERN bool gum_LazyPropagation_Sl_double_Sg__hasEvidence__SWIG_1(gum::LazyPropagation< double > const *self,std::string const &nodeName){
+SWIGINTERN bool gum_LazyPropagation_Sl_double_Sg__hasEvidence__SWIG_2(gum::LazyPropagation< double > const *self,std::string const &nodeName){
     return self->gum::MarginalTargetedInference<double>::hasEvidence(nodeName);
   }
 SWIGINTERN void gum_LazyPropagation_Sl_double_Sg__eraseAllEvidence(gum::LazyPropagation< double > *self){
@@ -7194,10 +7197,13 @@ SWIGINTERN void gum_ShaferShenoyInference_Sl_double_Sg__chgEvidence__SWIG_5(gum:
 SWIGINTERN void gum_ShaferShenoyInference_Sl_double_Sg__chgEvidence__SWIG_6(gum::ShaferShenoyInference< double > *self,std::string const &nodeName,std::vector< double,std::allocator< double > > const &vals){
     self->gum::MarginalTargetedInference<double>::chgEvidence(nodeName,vals);
   }
-SWIGINTERN bool gum_ShaferShenoyInference_Sl_double_Sg__hasEvidence__SWIG_0(gum::ShaferShenoyInference< double > const *self,gum::NodeId const id){
+SWIGINTERN bool gum_ShaferShenoyInference_Sl_double_Sg__hasEvidence__SWIG_0(gum::ShaferShenoyInference< double > const *self){
+    return self->gum::MarginalTargetedInference<double>::hasEvidence();
+  }
+SWIGINTERN bool gum_ShaferShenoyInference_Sl_double_Sg__hasEvidence__SWIG_1(gum::ShaferShenoyInference< double > const *self,gum::NodeId const id){
     return self->gum::MarginalTargetedInference<double>::hasEvidence(id);
   }
-SWIGINTERN bool gum_ShaferShenoyInference_Sl_double_Sg__hasEvidence__SWIG_1(gum::ShaferShenoyInference< double > const *self,std::string const &nodeName){
+SWIGINTERN bool gum_ShaferShenoyInference_Sl_double_Sg__hasEvidence__SWIG_2(gum::ShaferShenoyInference< double > const *self,std::string const &nodeName){
     return self->gum::MarginalTargetedInference<double>::hasEvidence(nodeName);
   }
 SWIGINTERN void gum_ShaferShenoyInference_Sl_double_Sg__eraseAllEvidence(gum::ShaferShenoyInference< double > *self){
@@ -7412,10 +7418,13 @@ SWIGINTERN void gum_VariableElimination_Sl_double_Sg__chgEvidence__SWIG_5(gum::V
 SWIGINTERN void gum_VariableElimination_Sl_double_Sg__chgEvidence__SWIG_6(gum::VariableElimination< double > *self,std::string const &nodeName,std::vector< double,std::allocator< double > > const &vals){
     self->gum::MarginalTargetedInference<double>::chgEvidence(nodeName,vals);
   }
-SWIGINTERN bool gum_VariableElimination_Sl_double_Sg__hasEvidence__SWIG_0(gum::VariableElimination< double > const *self,gum::NodeId const id){
+SWIGINTERN bool gum_VariableElimination_Sl_double_Sg__hasEvidence__SWIG_0(gum::VariableElimination< double > const *self){
+    return self->gum::MarginalTargetedInference<double>::hasEvidence();
+  }
+SWIGINTERN bool gum_VariableElimination_Sl_double_Sg__hasEvidence__SWIG_1(gum::VariableElimination< double > const *self,gum::NodeId const id){
     return self->gum::MarginalTargetedInference<double>::hasEvidence(id);
   }
-SWIGINTERN bool gum_VariableElimination_Sl_double_Sg__hasEvidence__SWIG_1(gum::VariableElimination< double > const *self,std::string const &nodeName){
+SWIGINTERN bool gum_VariableElimination_Sl_double_Sg__hasEvidence__SWIG_2(gum::VariableElimination< double > const *self,std::string const &nodeName){
     return self->gum::MarginalTargetedInference<double>::hasEvidence(nodeName);
   }
 SWIGINTERN void gum_VariableElimination_Sl_double_Sg__eraseAllEvidence(gum::VariableElimination< double > *self){
@@ -7613,10 +7622,13 @@ SWIGINTERN void gum_GibbsSampling_Sl_double_Sg__chgEvidence__SWIG_5(gum::GibbsSa
 SWIGINTERN void gum_GibbsSampling_Sl_double_Sg__chgEvidence__SWIG_6(gum::GibbsSampling< double > *self,std::string const &nodeName,std::vector< double,std::allocator< double > > const &vals){
     self->gum::MarginalTargetedInference<double>::chgEvidence(nodeName,vals);
   }
-SWIGINTERN bool gum_GibbsSampling_Sl_double_Sg__hasEvidence__SWIG_0(gum::GibbsSampling< double > const *self,gum::NodeId const id){
+SWIGINTERN bool gum_GibbsSampling_Sl_double_Sg__hasEvidence__SWIG_0(gum::GibbsSampling< double > const *self){
+    return self->gum::MarginalTargetedInference<double>::hasEvidence();
+  }
+SWIGINTERN bool gum_GibbsSampling_Sl_double_Sg__hasEvidence__SWIG_1(gum::GibbsSampling< double > const *self,gum::NodeId const id){
     return self->gum::MarginalTargetedInference<double>::hasEvidence(id);
   }
-SWIGINTERN bool gum_GibbsSampling_Sl_double_Sg__hasEvidence__SWIG_1(gum::GibbsSampling< double > const *self,std::string const &nodeName){
+SWIGINTERN bool gum_GibbsSampling_Sl_double_Sg__hasEvidence__SWIG_2(gum::GibbsSampling< double > const *self,std::string const &nodeName){
     return self->gum::MarginalTargetedInference<double>::hasEvidence(nodeName);
   }
 SWIGINTERN void gum_GibbsSampling_Sl_double_Sg__eraseAllEvidence(gum::GibbsSampling< double > *self){
@@ -7793,10 +7805,13 @@ SWIGINTERN void gum_ImportanceSampling_Sl_double_Sg__chgEvidence__SWIG_5(gum::Im
 SWIGINTERN void gum_ImportanceSampling_Sl_double_Sg__chgEvidence__SWIG_6(gum::ImportanceSampling< double > *self,std::string const &nodeName,std::vector< double,std::allocator< double > > const &vals){
     self->gum::MarginalTargetedInference<double>::chgEvidence(nodeName,vals);
   }
-SWIGINTERN bool gum_ImportanceSampling_Sl_double_Sg__hasEvidence__SWIG_0(gum::ImportanceSampling< double > const *self,gum::NodeId const id){
+SWIGINTERN bool gum_ImportanceSampling_Sl_double_Sg__hasEvidence__SWIG_0(gum::ImportanceSampling< double > const *self){
+    return self->gum::MarginalTargetedInference<double>::hasEvidence();
+  }
+SWIGINTERN bool gum_ImportanceSampling_Sl_double_Sg__hasEvidence__SWIG_1(gum::ImportanceSampling< double > const *self,gum::NodeId const id){
     return self->gum::MarginalTargetedInference<double>::hasEvidence(id);
   }
-SWIGINTERN bool gum_ImportanceSampling_Sl_double_Sg__hasEvidence__SWIG_1(gum::ImportanceSampling< double > const *self,std::string const &nodeName){
+SWIGINTERN bool gum_ImportanceSampling_Sl_double_Sg__hasEvidence__SWIG_2(gum::ImportanceSampling< double > const *self,std::string const &nodeName){
     return self->gum::MarginalTargetedInference<double>::hasEvidence(nodeName);
   }
 SWIGINTERN void gum_ImportanceSampling_Sl_double_Sg__eraseAllEvidence(gum::ImportanceSampling< double > *self){
@@ -7969,10 +7984,13 @@ SWIGINTERN void gum_WeightedSampling_Sl_double_Sg__chgEvidence__SWIG_5(gum::Weig
 SWIGINTERN void gum_WeightedSampling_Sl_double_Sg__chgEvidence__SWIG_6(gum::WeightedSampling< double > *self,std::string const &nodeName,std::vector< double,std::allocator< double > > const &vals){
     self->gum::MarginalTargetedInference<double>::chgEvidence(nodeName,vals);
   }
-SWIGINTERN bool gum_WeightedSampling_Sl_double_Sg__hasEvidence__SWIG_0(gum::WeightedSampling< double > const *self,gum::NodeId const id){
+SWIGINTERN bool gum_WeightedSampling_Sl_double_Sg__hasEvidence__SWIG_0(gum::WeightedSampling< double > const *self){
+    return self->gum::MarginalTargetedInference<double>::hasEvidence();
+  }
+SWIGINTERN bool gum_WeightedSampling_Sl_double_Sg__hasEvidence__SWIG_1(gum::WeightedSampling< double > const *self,gum::NodeId const id){
     return self->gum::MarginalTargetedInference<double>::hasEvidence(id);
   }
-SWIGINTERN bool gum_WeightedSampling_Sl_double_Sg__hasEvidence__SWIG_1(gum::WeightedSampling< double > const *self,std::string const &nodeName){
+SWIGINTERN bool gum_WeightedSampling_Sl_double_Sg__hasEvidence__SWIG_2(gum::WeightedSampling< double > const *self,std::string const &nodeName){
     return self->gum::MarginalTargetedInference<double>::hasEvidence(nodeName);
   }
 SWIGINTERN void gum_WeightedSampling_Sl_double_Sg__eraseAllEvidence(gum::WeightedSampling< double > *self){
@@ -8145,10 +8163,13 @@ SWIGINTERN void gum_MonteCarloSampling_Sl_double_Sg__chgEvidence__SWIG_5(gum::Mo
 SWIGINTERN void gum_MonteCarloSampling_Sl_double_Sg__chgEvidence__SWIG_6(gum::MonteCarloSampling< double > *self,std::string const &nodeName,std::vector< double,std::allocator< double > > const &vals){
     self->gum::MarginalTargetedInference<double>::chgEvidence(nodeName,vals);
   }
-SWIGINTERN bool gum_MonteCarloSampling_Sl_double_Sg__hasEvidence__SWIG_0(gum::MonteCarloSampling< double > const *self,gum::NodeId const id){
+SWIGINTERN bool gum_MonteCarloSampling_Sl_double_Sg__hasEvidence__SWIG_0(gum::MonteCarloSampling< double > const *self){
+    return self->gum::MarginalTargetedInference<double>::hasEvidence();
+  }
+SWIGINTERN bool gum_MonteCarloSampling_Sl_double_Sg__hasEvidence__SWIG_1(gum::MonteCarloSampling< double > const *self,gum::NodeId const id){
     return self->gum::MarginalTargetedInference<double>::hasEvidence(id);
   }
-SWIGINTERN bool gum_MonteCarloSampling_Sl_double_Sg__hasEvidence__SWIG_1(gum::MonteCarloSampling< double > const *self,std::string const &nodeName){
+SWIGINTERN bool gum_MonteCarloSampling_Sl_double_Sg__hasEvidence__SWIG_2(gum::MonteCarloSampling< double > const *self,std::string const &nodeName){
     return self->gum::MarginalTargetedInference<double>::hasEvidence(nodeName);
   }
 SWIGINTERN void gum_MonteCarloSampling_Sl_double_Sg__eraseAllEvidence(gum::MonteCarloSampling< double > *self){
@@ -8321,10 +8342,13 @@ SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_ImportanceSampling_S
 SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_ImportanceSampling_Sg__chgEvidence__SWIG_6(gum::LoopySamplingInference< double,gum::ImportanceSampling > *self,std::string const &nodeName,std::vector< double,std::allocator< double > > const &vals){
     self->gum::MarginalTargetedInference<double>::chgEvidence(nodeName,vals);
   }
-SWIGINTERN bool gum_LoopySamplingInference_Sl_double_Sc_gum_ImportanceSampling_Sg__hasEvidence__SWIG_0(gum::LoopySamplingInference< double,gum::ImportanceSampling > const *self,gum::NodeId const id){
+SWIGINTERN bool gum_LoopySamplingInference_Sl_double_Sc_gum_ImportanceSampling_Sg__hasEvidence__SWIG_0(gum::LoopySamplingInference< double,gum::ImportanceSampling > const *self){
+    return self->gum::MarginalTargetedInference<double>::hasEvidence();
+  }
+SWIGINTERN bool gum_LoopySamplingInference_Sl_double_Sc_gum_ImportanceSampling_Sg__hasEvidence__SWIG_1(gum::LoopySamplingInference< double,gum::ImportanceSampling > const *self,gum::NodeId const id){
     return self->gum::MarginalTargetedInference<double>::hasEvidence(id);
   }
-SWIGINTERN bool gum_LoopySamplingInference_Sl_double_Sc_gum_ImportanceSampling_Sg__hasEvidence__SWIG_1(gum::LoopySamplingInference< double,gum::ImportanceSampling > const *self,std::string const &nodeName){
+SWIGINTERN bool gum_LoopySamplingInference_Sl_double_Sc_gum_ImportanceSampling_Sg__hasEvidence__SWIG_2(gum::LoopySamplingInference< double,gum::ImportanceSampling > const *self,std::string const &nodeName){
     return self->gum::MarginalTargetedInference<double>::hasEvidence(nodeName);
   }
 SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_ImportanceSampling_Sg__eraseAllEvidence(gum::LoopySamplingInference< double,gum::ImportanceSampling > *self){
@@ -8497,10 +8521,13 @@ SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_WeightedSampling_Sg_
 SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_WeightedSampling_Sg__chgEvidence__SWIG_6(gum::LoopySamplingInference< double,gum::WeightedSampling > *self,std::string const &nodeName,std::vector< double,std::allocator< double > > const &vals){
     self->gum::MarginalTargetedInference<double>::chgEvidence(nodeName,vals);
   }
-SWIGINTERN bool gum_LoopySamplingInference_Sl_double_Sc_gum_WeightedSampling_Sg__hasEvidence__SWIG_0(gum::LoopySamplingInference< double,gum::WeightedSampling > const *self,gum::NodeId const id){
+SWIGINTERN bool gum_LoopySamplingInference_Sl_double_Sc_gum_WeightedSampling_Sg__hasEvidence__SWIG_0(gum::LoopySamplingInference< double,gum::WeightedSampling > const *self){
+    return self->gum::MarginalTargetedInference<double>::hasEvidence();
+  }
+SWIGINTERN bool gum_LoopySamplingInference_Sl_double_Sc_gum_WeightedSampling_Sg__hasEvidence__SWIG_1(gum::LoopySamplingInference< double,gum::WeightedSampling > const *self,gum::NodeId const id){
     return self->gum::MarginalTargetedInference<double>::hasEvidence(id);
   }
-SWIGINTERN bool gum_LoopySamplingInference_Sl_double_Sc_gum_WeightedSampling_Sg__hasEvidence__SWIG_1(gum::LoopySamplingInference< double,gum::WeightedSampling > const *self,std::string const &nodeName){
+SWIGINTERN bool gum_LoopySamplingInference_Sl_double_Sc_gum_WeightedSampling_Sg__hasEvidence__SWIG_2(gum::LoopySamplingInference< double,gum::WeightedSampling > const *self,std::string const &nodeName){
     return self->gum::MarginalTargetedInference<double>::hasEvidence(nodeName);
   }
 SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_WeightedSampling_Sg__eraseAllEvidence(gum::LoopySamplingInference< double,gum::WeightedSampling > *self){
@@ -8673,10 +8700,13 @@ SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_GibbsSampling_Sg__ch
 SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_GibbsSampling_Sg__chgEvidence__SWIG_6(gum::LoopySamplingInference< double,gum::GibbsSampling > *self,std::string const &nodeName,std::vector< double,std::allocator< double > > const &vals){
     self->gum::MarginalTargetedInference<double>::chgEvidence(nodeName,vals);
   }
-SWIGINTERN bool gum_LoopySamplingInference_Sl_double_Sc_gum_GibbsSampling_Sg__hasEvidence__SWIG_0(gum::LoopySamplingInference< double,gum::GibbsSampling > const *self,gum::NodeId const id){
+SWIGINTERN bool gum_LoopySamplingInference_Sl_double_Sc_gum_GibbsSampling_Sg__hasEvidence__SWIG_0(gum::LoopySamplingInference< double,gum::GibbsSampling > const *self){
+    return self->gum::MarginalTargetedInference<double>::hasEvidence();
+  }
+SWIGINTERN bool gum_LoopySamplingInference_Sl_double_Sc_gum_GibbsSampling_Sg__hasEvidence__SWIG_1(gum::LoopySamplingInference< double,gum::GibbsSampling > const *self,gum::NodeId const id){
     return self->gum::MarginalTargetedInference<double>::hasEvidence(id);
   }
-SWIGINTERN bool gum_LoopySamplingInference_Sl_double_Sc_gum_GibbsSampling_Sg__hasEvidence__SWIG_1(gum::LoopySamplingInference< double,gum::GibbsSampling > const *self,std::string const &nodeName){
+SWIGINTERN bool gum_LoopySamplingInference_Sl_double_Sc_gum_GibbsSampling_Sg__hasEvidence__SWIG_2(gum::LoopySamplingInference< double,gum::GibbsSampling > const *self,std::string const &nodeName){
     return self->gum::MarginalTargetedInference<double>::hasEvidence(nodeName);
   }
 SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_GibbsSampling_Sg__eraseAllEvidence(gum::LoopySamplingInference< double,gum::GibbsSampling > *self){
@@ -8855,10 +8885,13 @@ SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_MonteCarloSampling_S
 SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_MonteCarloSampling_Sg__chgEvidence__SWIG_6(gum::LoopySamplingInference< double,gum::MonteCarloSampling > *self,std::string const &nodeName,std::vector< double,std::allocator< double > > const &vals){
     self->gum::MarginalTargetedInference<double>::chgEvidence(nodeName,vals);
   }
-SWIGINTERN bool gum_LoopySamplingInference_Sl_double_Sc_gum_MonteCarloSampling_Sg__hasEvidence__SWIG_0(gum::LoopySamplingInference< double,gum::MonteCarloSampling > const *self,gum::NodeId const id){
+SWIGINTERN bool gum_LoopySamplingInference_Sl_double_Sc_gum_MonteCarloSampling_Sg__hasEvidence__SWIG_0(gum::LoopySamplingInference< double,gum::MonteCarloSampling > const *self){
+    return self->gum::MarginalTargetedInference<double>::hasEvidence();
+  }
+SWIGINTERN bool gum_LoopySamplingInference_Sl_double_Sc_gum_MonteCarloSampling_Sg__hasEvidence__SWIG_1(gum::LoopySamplingInference< double,gum::MonteCarloSampling > const *self,gum::NodeId const id){
     return self->gum::MarginalTargetedInference<double>::hasEvidence(id);
   }
-SWIGINTERN bool gum_LoopySamplingInference_Sl_double_Sc_gum_MonteCarloSampling_Sg__hasEvidence__SWIG_1(gum::LoopySamplingInference< double,gum::MonteCarloSampling > const *self,std::string const &nodeName){
+SWIGINTERN bool gum_LoopySamplingInference_Sl_double_Sc_gum_MonteCarloSampling_Sg__hasEvidence__SWIG_2(gum::LoopySamplingInference< double,gum::MonteCarloSampling > const *self,std::string const &nodeName){
     return self->gum::MarginalTargetedInference<double>::hasEvidence(nodeName);
   }
 SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_MonteCarloSampling_Sg__eraseAllEvidence(gum::LoopySamplingInference< double,gum::MonteCarloSampling > *self){
@@ -9031,10 +9064,13 @@ SWIGINTERN void gum_LoopyBeliefPropagation_Sl_double_Sg__chgEvidence__SWIG_5(gum
 SWIGINTERN void gum_LoopyBeliefPropagation_Sl_double_Sg__chgEvidence__SWIG_6(gum::LoopyBeliefPropagation< double > *self,std::string const &nodeName,std::vector< double,std::allocator< double > > const &vals){
     self->gum::MarginalTargetedInference<double>::chgEvidence(nodeName,vals);
   }
-SWIGINTERN bool gum_LoopyBeliefPropagation_Sl_double_Sg__hasEvidence__SWIG_0(gum::LoopyBeliefPropagation< double > const *self,gum::NodeId const id){
+SWIGINTERN bool gum_LoopyBeliefPropagation_Sl_double_Sg__hasEvidence__SWIG_0(gum::LoopyBeliefPropagation< double > const *self){
+    return self->gum::MarginalTargetedInference<double>::hasEvidence();
+  }
+SWIGINTERN bool gum_LoopyBeliefPropagation_Sl_double_Sg__hasEvidence__SWIG_1(gum::LoopyBeliefPropagation< double > const *self,gum::NodeId const id){
     return self->gum::MarginalTargetedInference<double>::hasEvidence(id);
   }
-SWIGINTERN bool gum_LoopyBeliefPropagation_Sl_double_Sg__hasEvidence__SWIG_1(gum::LoopyBeliefPropagation< double > const *self,std::string const &nodeName){
+SWIGINTERN bool gum_LoopyBeliefPropagation_Sl_double_Sg__hasEvidence__SWIG_2(gum::LoopyBeliefPropagation< double > const *self,std::string const &nodeName){
     return self->gum::MarginalTargetedInference<double>::hasEvidence(nodeName);
   }
 SWIGINTERN void gum_LoopyBeliefPropagation_Sl_double_Sg__eraseAllEvidence(gum::LoopyBeliefPropagation< double > *self){
@@ -98800,6 +98836,35 @@ fail:
 SWIGINTERN PyObject *_wrap_LazyPropagation_hasEvidence__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::LazyPropagation< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__LazyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "LazyPropagation_hasEvidence" "', argument " "1"" of type '" "gum::LazyPropagation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::LazyPropagation< double > * >(argp1);
+  {
+    try {
+      result = (bool)gum_LazyPropagation_Sl_double_Sg__hasEvidence__SWIG_0((gum::LazyPropagation< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_LazyPropagation_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::LazyPropagation< double > *arg1 = 0 ;
   gum::NodeId arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
@@ -98821,7 +98886,7 @@ SWIGINTERN PyObject *_wrap_LazyPropagation_hasEvidence__SWIG_0(PyObject *self, P
   arg2 = static_cast< gum::NodeId >(val2);
   {
     try {
-      result = (bool)gum_LazyPropagation_Sl_double_Sg__hasEvidence__SWIG_0((gum::LazyPropagation< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+      result = (bool)gum_LazyPropagation_Sl_double_Sg__hasEvidence__SWIG_1((gum::LazyPropagation< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -98834,7 +98899,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_LazyPropagation_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_LazyPropagation_hasEvidence__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::LazyPropagation< double > *arg1 = 0 ;
   std::string *arg2 = 0 ;
@@ -98863,7 +98928,7 @@ SWIGINTERN PyObject *_wrap_LazyPropagation_hasEvidence__SWIG_1(PyObject *self, P
   }
   {
     try {
-      result = (bool)gum_LazyPropagation_Sl_double_Sg__hasEvidence__SWIG_1((gum::LazyPropagation< double > const *)arg1,(std::string const &)*arg2);
+      result = (bool)gum_LazyPropagation_Sl_double_Sg__hasEvidence__SWIG_2((gum::LazyPropagation< double > const *)arg1,(std::string const &)*arg2);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -98886,6 +98951,11 @@ SWIGINTERN PyObject *_wrap_LazyPropagation_hasEvidence(PyObject *self, PyObject 
   
   if (!(argc = SWIG_Python_UnpackTuple(args, "LazyPropagation_hasEvidence", 0, 2, argv))) SWIG_fail;
   --argc;
+  if (argc == 1) {
+    PyObject *retobj = _wrap_LazyPropagation_hasEvidence__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
   if (argc == 2) {
     int _v = 0;
     {
@@ -98894,13 +98964,13 @@ SWIGINTERN PyObject *_wrap_LazyPropagation_hasEvidence(PyObject *self, PyObject 
         _v = SWIG_CheckState(res);
       }
     }
-    if (!_v) goto check_1;
-    return _wrap_LazyPropagation_hasEvidence__SWIG_0(self, argc, argv);
+    if (!_v) goto check_2;
+    return _wrap_LazyPropagation_hasEvidence__SWIG_1(self, argc, argv);
   }
-check_1:
+check_2:
   
   if (argc == 2) {
-    PyObject *retobj = _wrap_LazyPropagation_hasEvidence__SWIG_1(self, argc, argv);
+    PyObject *retobj = _wrap_LazyPropagation_hasEvidence__SWIG_2(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -98908,6 +98978,7 @@ check_1:
 fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'LazyPropagation_hasEvidence'.\n"
     "  Possible C/C++ prototypes are:\n"
+    "    gum::LazyPropagation< double >::hasEvidence() const\n"
     "    gum::LazyPropagation< double >::hasEvidence(gum::NodeId const) const\n"
     "    gum::LazyPropagation< double >::hasEvidence(std::string const &) const\n");
   return 0;
@@ -102441,6 +102512,35 @@ fail:
 SWIGINTERN PyObject *_wrap_ShaferShenoyInference_hasEvidence__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::ShaferShenoyInference< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__ShaferShenoyInferenceT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "ShaferShenoyInference_hasEvidence" "', argument " "1"" of type '" "gum::ShaferShenoyInference< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::ShaferShenoyInference< double > * >(argp1);
+  {
+    try {
+      result = (bool)gum_ShaferShenoyInference_Sl_double_Sg__hasEvidence__SWIG_0((gum::ShaferShenoyInference< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_ShaferShenoyInference_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::ShaferShenoyInference< double > *arg1 = 0 ;
   gum::NodeId arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
@@ -102462,7 +102562,7 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyInference_hasEvidence__SWIG_0(PyObject *s
   arg2 = static_cast< gum::NodeId >(val2);
   {
     try {
-      result = (bool)gum_ShaferShenoyInference_Sl_double_Sg__hasEvidence__SWIG_0((gum::ShaferShenoyInference< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+      result = (bool)gum_ShaferShenoyInference_Sl_double_Sg__hasEvidence__SWIG_1((gum::ShaferShenoyInference< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -102475,7 +102575,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_ShaferShenoyInference_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_ShaferShenoyInference_hasEvidence__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::ShaferShenoyInference< double > *arg1 = 0 ;
   std::string *arg2 = 0 ;
@@ -102504,7 +102604,7 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyInference_hasEvidence__SWIG_1(PyObject *s
   }
   {
     try {
-      result = (bool)gum_ShaferShenoyInference_Sl_double_Sg__hasEvidence__SWIG_1((gum::ShaferShenoyInference< double > const *)arg1,(std::string const &)*arg2);
+      result = (bool)gum_ShaferShenoyInference_Sl_double_Sg__hasEvidence__SWIG_2((gum::ShaferShenoyInference< double > const *)arg1,(std::string const &)*arg2);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -102527,6 +102627,11 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyInference_hasEvidence(PyObject *self, PyO
   
   if (!(argc = SWIG_Python_UnpackTuple(args, "ShaferShenoyInference_hasEvidence", 0, 2, argv))) SWIG_fail;
   --argc;
+  if (argc == 1) {
+    PyObject *retobj = _wrap_ShaferShenoyInference_hasEvidence__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
   if (argc == 2) {
     int _v = 0;
     {
@@ -102535,13 +102640,13 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyInference_hasEvidence(PyObject *self, PyO
         _v = SWIG_CheckState(res);
       }
     }
-    if (!_v) goto check_1;
-    return _wrap_ShaferShenoyInference_hasEvidence__SWIG_0(self, argc, argv);
+    if (!_v) goto check_2;
+    return _wrap_ShaferShenoyInference_hasEvidence__SWIG_1(self, argc, argv);
   }
-check_1:
+check_2:
   
   if (argc == 2) {
-    PyObject *retobj = _wrap_ShaferShenoyInference_hasEvidence__SWIG_1(self, argc, argv);
+    PyObject *retobj = _wrap_ShaferShenoyInference_hasEvidence__SWIG_2(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -102549,6 +102654,7 @@ check_1:
 fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'ShaferShenoyInference_hasEvidence'.\n"
     "  Possible C/C++ prototypes are:\n"
+    "    gum::ShaferShenoyInference< double >::hasEvidence() const\n"
     "    gum::ShaferShenoyInference< double >::hasEvidence(gum::NodeId const) const\n"
     "    gum::ShaferShenoyInference< double >::hasEvidence(std::string const &) const\n");
   return 0;
@@ -105965,6 +106071,35 @@ fail:
 SWIGINTERN PyObject *_wrap_VariableElimination_hasEvidence__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::VariableElimination< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__VariableEliminationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "VariableElimination_hasEvidence" "', argument " "1"" of type '" "gum::VariableElimination< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::VariableElimination< double > * >(argp1);
+  {
+    try {
+      result = (bool)gum_VariableElimination_Sl_double_Sg__hasEvidence__SWIG_0((gum::VariableElimination< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_VariableElimination_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::VariableElimination< double > *arg1 = 0 ;
   gum::NodeId arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
@@ -105986,7 +106121,7 @@ SWIGINTERN PyObject *_wrap_VariableElimination_hasEvidence__SWIG_0(PyObject *sel
   arg2 = static_cast< gum::NodeId >(val2);
   {
     try {
-      result = (bool)gum_VariableElimination_Sl_double_Sg__hasEvidence__SWIG_0((gum::VariableElimination< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+      result = (bool)gum_VariableElimination_Sl_double_Sg__hasEvidence__SWIG_1((gum::VariableElimination< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -105999,7 +106134,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_VariableElimination_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_VariableElimination_hasEvidence__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::VariableElimination< double > *arg1 = 0 ;
   std::string *arg2 = 0 ;
@@ -106028,7 +106163,7 @@ SWIGINTERN PyObject *_wrap_VariableElimination_hasEvidence__SWIG_1(PyObject *sel
   }
   {
     try {
-      result = (bool)gum_VariableElimination_Sl_double_Sg__hasEvidence__SWIG_1((gum::VariableElimination< double > const *)arg1,(std::string const &)*arg2);
+      result = (bool)gum_VariableElimination_Sl_double_Sg__hasEvidence__SWIG_2((gum::VariableElimination< double > const *)arg1,(std::string const &)*arg2);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -106051,6 +106186,11 @@ SWIGINTERN PyObject *_wrap_VariableElimination_hasEvidence(PyObject *self, PyObj
   
   if (!(argc = SWIG_Python_UnpackTuple(args, "VariableElimination_hasEvidence", 0, 2, argv))) SWIG_fail;
   --argc;
+  if (argc == 1) {
+    PyObject *retobj = _wrap_VariableElimination_hasEvidence__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
   if (argc == 2) {
     int _v = 0;
     {
@@ -106059,13 +106199,13 @@ SWIGINTERN PyObject *_wrap_VariableElimination_hasEvidence(PyObject *self, PyObj
         _v = SWIG_CheckState(res);
       }
     }
-    if (!_v) goto check_1;
-    return _wrap_VariableElimination_hasEvidence__SWIG_0(self, argc, argv);
+    if (!_v) goto check_2;
+    return _wrap_VariableElimination_hasEvidence__SWIG_1(self, argc, argv);
   }
-check_1:
+check_2:
   
   if (argc == 2) {
-    PyObject *retobj = _wrap_VariableElimination_hasEvidence__SWIG_1(self, argc, argv);
+    PyObject *retobj = _wrap_VariableElimination_hasEvidence__SWIG_2(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -106073,6 +106213,7 @@ check_1:
 fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'VariableElimination_hasEvidence'.\n"
     "  Possible C/C++ prototypes are:\n"
+    "    gum::VariableElimination< double >::hasEvidence() const\n"
     "    gum::VariableElimination< double >::hasEvidence(gum::NodeId const) const\n"
     "    gum::VariableElimination< double >::hasEvidence(std::string const &) const\n");
   return 0;
@@ -110038,6 +110179,35 @@ fail:
 SWIGINTERN PyObject *_wrap_GibbsSampling_hasEvidence__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::GibbsSampling< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__GibbsSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "GibbsSampling_hasEvidence" "', argument " "1"" of type '" "gum::GibbsSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::GibbsSampling< double > * >(argp1);
+  {
+    try {
+      result = (bool)gum_GibbsSampling_Sl_double_Sg__hasEvidence__SWIG_0((gum::GibbsSampling< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_GibbsSampling_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::GibbsSampling< double > *arg1 = 0 ;
   gum::NodeId arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
@@ -110059,7 +110229,7 @@ SWIGINTERN PyObject *_wrap_GibbsSampling_hasEvidence__SWIG_0(PyObject *self, Py_
   arg2 = static_cast< gum::NodeId >(val2);
   {
     try {
-      result = (bool)gum_GibbsSampling_Sl_double_Sg__hasEvidence__SWIG_0((gum::GibbsSampling< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+      result = (bool)gum_GibbsSampling_Sl_double_Sg__hasEvidence__SWIG_1((gum::GibbsSampling< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -110072,7 +110242,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_GibbsSampling_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_GibbsSampling_hasEvidence__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::GibbsSampling< double > *arg1 = 0 ;
   std::string *arg2 = 0 ;
@@ -110101,7 +110271,7 @@ SWIGINTERN PyObject *_wrap_GibbsSampling_hasEvidence__SWIG_1(PyObject *self, Py_
   }
   {
     try {
-      result = (bool)gum_GibbsSampling_Sl_double_Sg__hasEvidence__SWIG_1((gum::GibbsSampling< double > const *)arg1,(std::string const &)*arg2);
+      result = (bool)gum_GibbsSampling_Sl_double_Sg__hasEvidence__SWIG_2((gum::GibbsSampling< double > const *)arg1,(std::string const &)*arg2);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -110124,6 +110294,11 @@ SWIGINTERN PyObject *_wrap_GibbsSampling_hasEvidence(PyObject *self, PyObject *a
   
   if (!(argc = SWIG_Python_UnpackTuple(args, "GibbsSampling_hasEvidence", 0, 2, argv))) SWIG_fail;
   --argc;
+  if (argc == 1) {
+    PyObject *retobj = _wrap_GibbsSampling_hasEvidence__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
   if (argc == 2) {
     int _v = 0;
     {
@@ -110132,13 +110307,13 @@ SWIGINTERN PyObject *_wrap_GibbsSampling_hasEvidence(PyObject *self, PyObject *a
         _v = SWIG_CheckState(res);
       }
     }
-    if (!_v) goto check_1;
-    return _wrap_GibbsSampling_hasEvidence__SWIG_0(self, argc, argv);
+    if (!_v) goto check_2;
+    return _wrap_GibbsSampling_hasEvidence__SWIG_1(self, argc, argv);
   }
-check_1:
+check_2:
   
   if (argc == 2) {
-    PyObject *retobj = _wrap_GibbsSampling_hasEvidence__SWIG_1(self, argc, argv);
+    PyObject *retobj = _wrap_GibbsSampling_hasEvidence__SWIG_2(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -110146,6 +110321,7 @@ check_1:
 fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'GibbsSampling_hasEvidence'.\n"
     "  Possible C/C++ prototypes are:\n"
+    "    gum::GibbsSampling< double >::hasEvidence() const\n"
     "    gum::GibbsSampling< double >::hasEvidence(gum::NodeId const) const\n"
     "    gum::GibbsSampling< double >::hasEvidence(std::string const &) const\n");
   return 0;
@@ -113858,6 +114034,35 @@ fail:
 SWIGINTERN PyObject *_wrap_ImportanceSampling_hasEvidence__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::ImportanceSampling< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__ImportanceSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "ImportanceSampling_hasEvidence" "', argument " "1"" of type '" "gum::ImportanceSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::ImportanceSampling< double > * >(argp1);
+  {
+    try {
+      result = (bool)gum_ImportanceSampling_Sl_double_Sg__hasEvidence__SWIG_0((gum::ImportanceSampling< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_ImportanceSampling_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::ImportanceSampling< double > *arg1 = 0 ;
   gum::NodeId arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
@@ -113879,7 +114084,7 @@ SWIGINTERN PyObject *_wrap_ImportanceSampling_hasEvidence__SWIG_0(PyObject *self
   arg2 = static_cast< gum::NodeId >(val2);
   {
     try {
-      result = (bool)gum_ImportanceSampling_Sl_double_Sg__hasEvidence__SWIG_0((gum::ImportanceSampling< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+      result = (bool)gum_ImportanceSampling_Sl_double_Sg__hasEvidence__SWIG_1((gum::ImportanceSampling< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -113892,7 +114097,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_ImportanceSampling_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_ImportanceSampling_hasEvidence__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::ImportanceSampling< double > *arg1 = 0 ;
   std::string *arg2 = 0 ;
@@ -113921,7 +114126,7 @@ SWIGINTERN PyObject *_wrap_ImportanceSampling_hasEvidence__SWIG_1(PyObject *self
   }
   {
     try {
-      result = (bool)gum_ImportanceSampling_Sl_double_Sg__hasEvidence__SWIG_1((gum::ImportanceSampling< double > const *)arg1,(std::string const &)*arg2);
+      result = (bool)gum_ImportanceSampling_Sl_double_Sg__hasEvidence__SWIG_2((gum::ImportanceSampling< double > const *)arg1,(std::string const &)*arg2);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -113944,6 +114149,11 @@ SWIGINTERN PyObject *_wrap_ImportanceSampling_hasEvidence(PyObject *self, PyObje
   
   if (!(argc = SWIG_Python_UnpackTuple(args, "ImportanceSampling_hasEvidence", 0, 2, argv))) SWIG_fail;
   --argc;
+  if (argc == 1) {
+    PyObject *retobj = _wrap_ImportanceSampling_hasEvidence__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
   if (argc == 2) {
     int _v = 0;
     {
@@ -113952,13 +114162,13 @@ SWIGINTERN PyObject *_wrap_ImportanceSampling_hasEvidence(PyObject *self, PyObje
         _v = SWIG_CheckState(res);
       }
     }
-    if (!_v) goto check_1;
-    return _wrap_ImportanceSampling_hasEvidence__SWIG_0(self, argc, argv);
+    if (!_v) goto check_2;
+    return _wrap_ImportanceSampling_hasEvidence__SWIG_1(self, argc, argv);
   }
-check_1:
+check_2:
   
   if (argc == 2) {
-    PyObject *retobj = _wrap_ImportanceSampling_hasEvidence__SWIG_1(self, argc, argv);
+    PyObject *retobj = _wrap_ImportanceSampling_hasEvidence__SWIG_2(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -113966,6 +114176,7 @@ check_1:
 fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'ImportanceSampling_hasEvidence'.\n"
     "  Possible C/C++ prototypes are:\n"
+    "    gum::ImportanceSampling< double >::hasEvidence() const\n"
     "    gum::ImportanceSampling< double >::hasEvidence(gum::NodeId const) const\n"
     "    gum::ImportanceSampling< double >::hasEvidence(std::string const &) const\n");
   return 0;
@@ -117542,6 +117753,35 @@ fail:
 SWIGINTERN PyObject *_wrap_WeightedSampling_hasEvidence__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::WeightedSampling< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__WeightedSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "WeightedSampling_hasEvidence" "', argument " "1"" of type '" "gum::WeightedSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::WeightedSampling< double > * >(argp1);
+  {
+    try {
+      result = (bool)gum_WeightedSampling_Sl_double_Sg__hasEvidence__SWIG_0((gum::WeightedSampling< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_WeightedSampling_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::WeightedSampling< double > *arg1 = 0 ;
   gum::NodeId arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
@@ -117563,7 +117803,7 @@ SWIGINTERN PyObject *_wrap_WeightedSampling_hasEvidence__SWIG_0(PyObject *self, 
   arg2 = static_cast< gum::NodeId >(val2);
   {
     try {
-      result = (bool)gum_WeightedSampling_Sl_double_Sg__hasEvidence__SWIG_0((gum::WeightedSampling< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+      result = (bool)gum_WeightedSampling_Sl_double_Sg__hasEvidence__SWIG_1((gum::WeightedSampling< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -117576,7 +117816,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_WeightedSampling_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_WeightedSampling_hasEvidence__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::WeightedSampling< double > *arg1 = 0 ;
   std::string *arg2 = 0 ;
@@ -117605,7 +117845,7 @@ SWIGINTERN PyObject *_wrap_WeightedSampling_hasEvidence__SWIG_1(PyObject *self, 
   }
   {
     try {
-      result = (bool)gum_WeightedSampling_Sl_double_Sg__hasEvidence__SWIG_1((gum::WeightedSampling< double > const *)arg1,(std::string const &)*arg2);
+      result = (bool)gum_WeightedSampling_Sl_double_Sg__hasEvidence__SWIG_2((gum::WeightedSampling< double > const *)arg1,(std::string const &)*arg2);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -117628,6 +117868,11 @@ SWIGINTERN PyObject *_wrap_WeightedSampling_hasEvidence(PyObject *self, PyObject
   
   if (!(argc = SWIG_Python_UnpackTuple(args, "WeightedSampling_hasEvidence", 0, 2, argv))) SWIG_fail;
   --argc;
+  if (argc == 1) {
+    PyObject *retobj = _wrap_WeightedSampling_hasEvidence__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
   if (argc == 2) {
     int _v = 0;
     {
@@ -117636,13 +117881,13 @@ SWIGINTERN PyObject *_wrap_WeightedSampling_hasEvidence(PyObject *self, PyObject
         _v = SWIG_CheckState(res);
       }
     }
-    if (!_v) goto check_1;
-    return _wrap_WeightedSampling_hasEvidence__SWIG_0(self, argc, argv);
+    if (!_v) goto check_2;
+    return _wrap_WeightedSampling_hasEvidence__SWIG_1(self, argc, argv);
   }
-check_1:
+check_2:
   
   if (argc == 2) {
-    PyObject *retobj = _wrap_WeightedSampling_hasEvidence__SWIG_1(self, argc, argv);
+    PyObject *retobj = _wrap_WeightedSampling_hasEvidence__SWIG_2(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -117650,6 +117895,7 @@ check_1:
 fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'WeightedSampling_hasEvidence'.\n"
     "  Possible C/C++ prototypes are:\n"
+    "    gum::WeightedSampling< double >::hasEvidence() const\n"
     "    gum::WeightedSampling< double >::hasEvidence(gum::NodeId const) const\n"
     "    gum::WeightedSampling< double >::hasEvidence(std::string const &) const\n");
   return 0;
@@ -121226,6 +121472,35 @@ fail:
 SWIGINTERN PyObject *_wrap_MonteCarloSampling_hasEvidence__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::MonteCarloSampling< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__MonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "MonteCarloSampling_hasEvidence" "', argument " "1"" of type '" "gum::MonteCarloSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::MonteCarloSampling< double > * >(argp1);
+  {
+    try {
+      result = (bool)gum_MonteCarloSampling_Sl_double_Sg__hasEvidence__SWIG_0((gum::MonteCarloSampling< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_MonteCarloSampling_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::MonteCarloSampling< double > *arg1 = 0 ;
   gum::NodeId arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
@@ -121247,7 +121522,7 @@ SWIGINTERN PyObject *_wrap_MonteCarloSampling_hasEvidence__SWIG_0(PyObject *self
   arg2 = static_cast< gum::NodeId >(val2);
   {
     try {
-      result = (bool)gum_MonteCarloSampling_Sl_double_Sg__hasEvidence__SWIG_0((gum::MonteCarloSampling< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+      result = (bool)gum_MonteCarloSampling_Sl_double_Sg__hasEvidence__SWIG_1((gum::MonteCarloSampling< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -121260,7 +121535,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_MonteCarloSampling_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_MonteCarloSampling_hasEvidence__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::MonteCarloSampling< double > *arg1 = 0 ;
   std::string *arg2 = 0 ;
@@ -121289,7 +121564,7 @@ SWIGINTERN PyObject *_wrap_MonteCarloSampling_hasEvidence__SWIG_1(PyObject *self
   }
   {
     try {
-      result = (bool)gum_MonteCarloSampling_Sl_double_Sg__hasEvidence__SWIG_1((gum::MonteCarloSampling< double > const *)arg1,(std::string const &)*arg2);
+      result = (bool)gum_MonteCarloSampling_Sl_double_Sg__hasEvidence__SWIG_2((gum::MonteCarloSampling< double > const *)arg1,(std::string const &)*arg2);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -121312,6 +121587,11 @@ SWIGINTERN PyObject *_wrap_MonteCarloSampling_hasEvidence(PyObject *self, PyObje
   
   if (!(argc = SWIG_Python_UnpackTuple(args, "MonteCarloSampling_hasEvidence", 0, 2, argv))) SWIG_fail;
   --argc;
+  if (argc == 1) {
+    PyObject *retobj = _wrap_MonteCarloSampling_hasEvidence__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
   if (argc == 2) {
     int _v = 0;
     {
@@ -121320,13 +121600,13 @@ SWIGINTERN PyObject *_wrap_MonteCarloSampling_hasEvidence(PyObject *self, PyObje
         _v = SWIG_CheckState(res);
       }
     }
-    if (!_v) goto check_1;
-    return _wrap_MonteCarloSampling_hasEvidence__SWIG_0(self, argc, argv);
+    if (!_v) goto check_2;
+    return _wrap_MonteCarloSampling_hasEvidence__SWIG_1(self, argc, argv);
   }
-check_1:
+check_2:
   
   if (argc == 2) {
-    PyObject *retobj = _wrap_MonteCarloSampling_hasEvidence__SWIG_1(self, argc, argv);
+    PyObject *retobj = _wrap_MonteCarloSampling_hasEvidence__SWIG_2(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -121334,6 +121614,7 @@ check_1:
 fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'MonteCarloSampling_hasEvidence'.\n"
     "  Possible C/C++ prototypes are:\n"
+    "    gum::MonteCarloSampling< double >::hasEvidence() const\n"
     "    gum::MonteCarloSampling< double >::hasEvidence(gum::NodeId const) const\n"
     "    gum::MonteCarloSampling< double >::hasEvidence(std::string const &) const\n");
   return 0;
@@ -125008,6 +125289,35 @@ fail:
 SWIGINTERN PyObject *_wrap_LoopyImportanceSampling_hasEvidence__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::LoopySamplingInference< double,gum::ImportanceSampling > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__LoopySamplingInferenceT_double_gum__ImportanceSampling_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "LoopyImportanceSampling_hasEvidence" "', argument " "1"" of type '" "gum::LoopySamplingInference< double,gum::ImportanceSampling > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::LoopySamplingInference< double,gum::ImportanceSampling > * >(argp1);
+  {
+    try {
+      result = (bool)gum_LoopySamplingInference_Sl_double_Sc_gum_ImportanceSampling_Sg__hasEvidence__SWIG_0((gum::LoopySamplingInference< double,gum::ImportanceSampling > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_LoopyImportanceSampling_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::LoopySamplingInference< double,gum::ImportanceSampling > *arg1 = 0 ;
   gum::NodeId arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
@@ -125029,7 +125339,7 @@ SWIGINTERN PyObject *_wrap_LoopyImportanceSampling_hasEvidence__SWIG_0(PyObject 
   arg2 = static_cast< gum::NodeId >(val2);
   {
     try {
-      result = (bool)gum_LoopySamplingInference_Sl_double_Sc_gum_ImportanceSampling_Sg__hasEvidence__SWIG_0((gum::LoopySamplingInference< double,gum::ImportanceSampling > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+      result = (bool)gum_LoopySamplingInference_Sl_double_Sc_gum_ImportanceSampling_Sg__hasEvidence__SWIG_1((gum::LoopySamplingInference< double,gum::ImportanceSampling > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -125042,7 +125352,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_LoopyImportanceSampling_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_LoopyImportanceSampling_hasEvidence__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::LoopySamplingInference< double,gum::ImportanceSampling > *arg1 = 0 ;
   std::string *arg2 = 0 ;
@@ -125071,7 +125381,7 @@ SWIGINTERN PyObject *_wrap_LoopyImportanceSampling_hasEvidence__SWIG_1(PyObject 
   }
   {
     try {
-      result = (bool)gum_LoopySamplingInference_Sl_double_Sc_gum_ImportanceSampling_Sg__hasEvidence__SWIG_1((gum::LoopySamplingInference< double,gum::ImportanceSampling > const *)arg1,(std::string const &)*arg2);
+      result = (bool)gum_LoopySamplingInference_Sl_double_Sc_gum_ImportanceSampling_Sg__hasEvidence__SWIG_2((gum::LoopySamplingInference< double,gum::ImportanceSampling > const *)arg1,(std::string const &)*arg2);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -125094,6 +125404,11 @@ SWIGINTERN PyObject *_wrap_LoopyImportanceSampling_hasEvidence(PyObject *self, P
   
   if (!(argc = SWIG_Python_UnpackTuple(args, "LoopyImportanceSampling_hasEvidence", 0, 2, argv))) SWIG_fail;
   --argc;
+  if (argc == 1) {
+    PyObject *retobj = _wrap_LoopyImportanceSampling_hasEvidence__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
   if (argc == 2) {
     int _v = 0;
     {
@@ -125102,13 +125417,13 @@ SWIGINTERN PyObject *_wrap_LoopyImportanceSampling_hasEvidence(PyObject *self, P
         _v = SWIG_CheckState(res);
       }
     }
-    if (!_v) goto check_1;
-    return _wrap_LoopyImportanceSampling_hasEvidence__SWIG_0(self, argc, argv);
+    if (!_v) goto check_2;
+    return _wrap_LoopyImportanceSampling_hasEvidence__SWIG_1(self, argc, argv);
   }
-check_1:
+check_2:
   
   if (argc == 2) {
-    PyObject *retobj = _wrap_LoopyImportanceSampling_hasEvidence__SWIG_1(self, argc, argv);
+    PyObject *retobj = _wrap_LoopyImportanceSampling_hasEvidence__SWIG_2(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -125116,6 +125431,7 @@ check_1:
 fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'LoopyImportanceSampling_hasEvidence'.\n"
     "  Possible C/C++ prototypes are:\n"
+    "    gum::LoopySamplingInference< double,gum::ImportanceSampling >::hasEvidence() const\n"
     "    gum::LoopySamplingInference< double,gum::ImportanceSampling >::hasEvidence(gum::NodeId const) const\n"
     "    gum::LoopySamplingInference< double,gum::ImportanceSampling >::hasEvidence(std::string const &) const\n");
   return 0;
@@ -128790,6 +129106,35 @@ fail:
 SWIGINTERN PyObject *_wrap_LoopyWeightedSampling_hasEvidence__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::LoopySamplingInference< double,gum::WeightedSampling > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__LoopySamplingInferenceT_double_gum__WeightedSampling_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "LoopyWeightedSampling_hasEvidence" "', argument " "1"" of type '" "gum::LoopySamplingInference< double,gum::WeightedSampling > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::LoopySamplingInference< double,gum::WeightedSampling > * >(argp1);
+  {
+    try {
+      result = (bool)gum_LoopySamplingInference_Sl_double_Sc_gum_WeightedSampling_Sg__hasEvidence__SWIG_0((gum::LoopySamplingInference< double,gum::WeightedSampling > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_LoopyWeightedSampling_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::LoopySamplingInference< double,gum::WeightedSampling > *arg1 = 0 ;
   gum::NodeId arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
@@ -128811,7 +129156,7 @@ SWIGINTERN PyObject *_wrap_LoopyWeightedSampling_hasEvidence__SWIG_0(PyObject *s
   arg2 = static_cast< gum::NodeId >(val2);
   {
     try {
-      result = (bool)gum_LoopySamplingInference_Sl_double_Sc_gum_WeightedSampling_Sg__hasEvidence__SWIG_0((gum::LoopySamplingInference< double,gum::WeightedSampling > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+      result = (bool)gum_LoopySamplingInference_Sl_double_Sc_gum_WeightedSampling_Sg__hasEvidence__SWIG_1((gum::LoopySamplingInference< double,gum::WeightedSampling > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -128824,7 +129169,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_LoopyWeightedSampling_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_LoopyWeightedSampling_hasEvidence__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::LoopySamplingInference< double,gum::WeightedSampling > *arg1 = 0 ;
   std::string *arg2 = 0 ;
@@ -128853,7 +129198,7 @@ SWIGINTERN PyObject *_wrap_LoopyWeightedSampling_hasEvidence__SWIG_1(PyObject *s
   }
   {
     try {
-      result = (bool)gum_LoopySamplingInference_Sl_double_Sc_gum_WeightedSampling_Sg__hasEvidence__SWIG_1((gum::LoopySamplingInference< double,gum::WeightedSampling > const *)arg1,(std::string const &)*arg2);
+      result = (bool)gum_LoopySamplingInference_Sl_double_Sc_gum_WeightedSampling_Sg__hasEvidence__SWIG_2((gum::LoopySamplingInference< double,gum::WeightedSampling > const *)arg1,(std::string const &)*arg2);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -128876,6 +129221,11 @@ SWIGINTERN PyObject *_wrap_LoopyWeightedSampling_hasEvidence(PyObject *self, PyO
   
   if (!(argc = SWIG_Python_UnpackTuple(args, "LoopyWeightedSampling_hasEvidence", 0, 2, argv))) SWIG_fail;
   --argc;
+  if (argc == 1) {
+    PyObject *retobj = _wrap_LoopyWeightedSampling_hasEvidence__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
   if (argc == 2) {
     int _v = 0;
     {
@@ -128884,13 +129234,13 @@ SWIGINTERN PyObject *_wrap_LoopyWeightedSampling_hasEvidence(PyObject *self, PyO
         _v = SWIG_CheckState(res);
       }
     }
-    if (!_v) goto check_1;
-    return _wrap_LoopyWeightedSampling_hasEvidence__SWIG_0(self, argc, argv);
+    if (!_v) goto check_2;
+    return _wrap_LoopyWeightedSampling_hasEvidence__SWIG_1(self, argc, argv);
   }
-check_1:
+check_2:
   
   if (argc == 2) {
-    PyObject *retobj = _wrap_LoopyWeightedSampling_hasEvidence__SWIG_1(self, argc, argv);
+    PyObject *retobj = _wrap_LoopyWeightedSampling_hasEvidence__SWIG_2(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -128898,6 +129248,7 @@ check_1:
 fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'LoopyWeightedSampling_hasEvidence'.\n"
     "  Possible C/C++ prototypes are:\n"
+    "    gum::LoopySamplingInference< double,gum::WeightedSampling >::hasEvidence() const\n"
     "    gum::LoopySamplingInference< double,gum::WeightedSampling >::hasEvidence(gum::NodeId const) const\n"
     "    gum::LoopySamplingInference< double,gum::WeightedSampling >::hasEvidence(std::string const &) const\n");
   return 0;
@@ -132572,6 +132923,35 @@ fail:
 SWIGINTERN PyObject *_wrap_LoopyGibbsSampling_hasEvidence__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::LoopySamplingInference< double,gum::GibbsSampling > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__LoopySamplingInferenceT_double_gum__GibbsSampling_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "LoopyGibbsSampling_hasEvidence" "', argument " "1"" of type '" "gum::LoopySamplingInference< double,gum::GibbsSampling > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::LoopySamplingInference< double,gum::GibbsSampling > * >(argp1);
+  {
+    try {
+      result = (bool)gum_LoopySamplingInference_Sl_double_Sc_gum_GibbsSampling_Sg__hasEvidence__SWIG_0((gum::LoopySamplingInference< double,gum::GibbsSampling > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_LoopyGibbsSampling_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::LoopySamplingInference< double,gum::GibbsSampling > *arg1 = 0 ;
   gum::NodeId arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
@@ -132593,7 +132973,7 @@ SWIGINTERN PyObject *_wrap_LoopyGibbsSampling_hasEvidence__SWIG_0(PyObject *self
   arg2 = static_cast< gum::NodeId >(val2);
   {
     try {
-      result = (bool)gum_LoopySamplingInference_Sl_double_Sc_gum_GibbsSampling_Sg__hasEvidence__SWIG_0((gum::LoopySamplingInference< double,gum::GibbsSampling > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+      result = (bool)gum_LoopySamplingInference_Sl_double_Sc_gum_GibbsSampling_Sg__hasEvidence__SWIG_1((gum::LoopySamplingInference< double,gum::GibbsSampling > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -132606,7 +132986,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_LoopyGibbsSampling_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_LoopyGibbsSampling_hasEvidence__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::LoopySamplingInference< double,gum::GibbsSampling > *arg1 = 0 ;
   std::string *arg2 = 0 ;
@@ -132635,7 +133015,7 @@ SWIGINTERN PyObject *_wrap_LoopyGibbsSampling_hasEvidence__SWIG_1(PyObject *self
   }
   {
     try {
-      result = (bool)gum_LoopySamplingInference_Sl_double_Sc_gum_GibbsSampling_Sg__hasEvidence__SWIG_1((gum::LoopySamplingInference< double,gum::GibbsSampling > const *)arg1,(std::string const &)*arg2);
+      result = (bool)gum_LoopySamplingInference_Sl_double_Sc_gum_GibbsSampling_Sg__hasEvidence__SWIG_2((gum::LoopySamplingInference< double,gum::GibbsSampling > const *)arg1,(std::string const &)*arg2);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -132658,6 +133038,11 @@ SWIGINTERN PyObject *_wrap_LoopyGibbsSampling_hasEvidence(PyObject *self, PyObje
   
   if (!(argc = SWIG_Python_UnpackTuple(args, "LoopyGibbsSampling_hasEvidence", 0, 2, argv))) SWIG_fail;
   --argc;
+  if (argc == 1) {
+    PyObject *retobj = _wrap_LoopyGibbsSampling_hasEvidence__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
   if (argc == 2) {
     int _v = 0;
     {
@@ -132666,13 +133051,13 @@ SWIGINTERN PyObject *_wrap_LoopyGibbsSampling_hasEvidence(PyObject *self, PyObje
         _v = SWIG_CheckState(res);
       }
     }
-    if (!_v) goto check_1;
-    return _wrap_LoopyGibbsSampling_hasEvidence__SWIG_0(self, argc, argv);
+    if (!_v) goto check_2;
+    return _wrap_LoopyGibbsSampling_hasEvidence__SWIG_1(self, argc, argv);
   }
-check_1:
+check_2:
   
   if (argc == 2) {
-    PyObject *retobj = _wrap_LoopyGibbsSampling_hasEvidence__SWIG_1(self, argc, argv);
+    PyObject *retobj = _wrap_LoopyGibbsSampling_hasEvidence__SWIG_2(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -132680,6 +133065,7 @@ check_1:
 fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'LoopyGibbsSampling_hasEvidence'.\n"
     "  Possible C/C++ prototypes are:\n"
+    "    gum::LoopySamplingInference< double,gum::GibbsSampling >::hasEvidence() const\n"
     "    gum::LoopySamplingInference< double,gum::GibbsSampling >::hasEvidence(gum::NodeId const) const\n"
     "    gum::LoopySamplingInference< double,gum::GibbsSampling >::hasEvidence(std::string const &) const\n");
   return 0;
@@ -136558,6 +136944,35 @@ fail:
 SWIGINTERN PyObject *_wrap_LoopyMonteCarloSampling_hasEvidence__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::LoopySamplingInference< double,gum::MonteCarloSampling > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__LoopySamplingInferenceT_double_gum__MonteCarloSampling_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "LoopyMonteCarloSampling_hasEvidence" "', argument " "1"" of type '" "gum::LoopySamplingInference< double,gum::MonteCarloSampling > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::LoopySamplingInference< double,gum::MonteCarloSampling > * >(argp1);
+  {
+    try {
+      result = (bool)gum_LoopySamplingInference_Sl_double_Sc_gum_MonteCarloSampling_Sg__hasEvidence__SWIG_0((gum::LoopySamplingInference< double,gum::MonteCarloSampling > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_LoopyMonteCarloSampling_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::LoopySamplingInference< double,gum::MonteCarloSampling > *arg1 = 0 ;
   gum::NodeId arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
@@ -136579,7 +136994,7 @@ SWIGINTERN PyObject *_wrap_LoopyMonteCarloSampling_hasEvidence__SWIG_0(PyObject 
   arg2 = static_cast< gum::NodeId >(val2);
   {
     try {
-      result = (bool)gum_LoopySamplingInference_Sl_double_Sc_gum_MonteCarloSampling_Sg__hasEvidence__SWIG_0((gum::LoopySamplingInference< double,gum::MonteCarloSampling > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+      result = (bool)gum_LoopySamplingInference_Sl_double_Sc_gum_MonteCarloSampling_Sg__hasEvidence__SWIG_1((gum::LoopySamplingInference< double,gum::MonteCarloSampling > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -136592,7 +137007,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_LoopyMonteCarloSampling_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_LoopyMonteCarloSampling_hasEvidence__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::LoopySamplingInference< double,gum::MonteCarloSampling > *arg1 = 0 ;
   std::string *arg2 = 0 ;
@@ -136621,7 +137036,7 @@ SWIGINTERN PyObject *_wrap_LoopyMonteCarloSampling_hasEvidence__SWIG_1(PyObject 
   }
   {
     try {
-      result = (bool)gum_LoopySamplingInference_Sl_double_Sc_gum_MonteCarloSampling_Sg__hasEvidence__SWIG_1((gum::LoopySamplingInference< double,gum::MonteCarloSampling > const *)arg1,(std::string const &)*arg2);
+      result = (bool)gum_LoopySamplingInference_Sl_double_Sc_gum_MonteCarloSampling_Sg__hasEvidence__SWIG_2((gum::LoopySamplingInference< double,gum::MonteCarloSampling > const *)arg1,(std::string const &)*arg2);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -136644,6 +137059,11 @@ SWIGINTERN PyObject *_wrap_LoopyMonteCarloSampling_hasEvidence(PyObject *self, P
   
   if (!(argc = SWIG_Python_UnpackTuple(args, "LoopyMonteCarloSampling_hasEvidence", 0, 2, argv))) SWIG_fail;
   --argc;
+  if (argc == 1) {
+    PyObject *retobj = _wrap_LoopyMonteCarloSampling_hasEvidence__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
   if (argc == 2) {
     int _v = 0;
     {
@@ -136652,13 +137072,13 @@ SWIGINTERN PyObject *_wrap_LoopyMonteCarloSampling_hasEvidence(PyObject *self, P
         _v = SWIG_CheckState(res);
       }
     }
-    if (!_v) goto check_1;
-    return _wrap_LoopyMonteCarloSampling_hasEvidence__SWIG_0(self, argc, argv);
+    if (!_v) goto check_2;
+    return _wrap_LoopyMonteCarloSampling_hasEvidence__SWIG_1(self, argc, argv);
   }
-check_1:
+check_2:
   
   if (argc == 2) {
-    PyObject *retobj = _wrap_LoopyMonteCarloSampling_hasEvidence__SWIG_1(self, argc, argv);
+    PyObject *retobj = _wrap_LoopyMonteCarloSampling_hasEvidence__SWIG_2(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -136666,6 +137086,7 @@ check_1:
 fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'LoopyMonteCarloSampling_hasEvidence'.\n"
     "  Possible C/C++ prototypes are:\n"
+    "    gum::LoopySamplingInference< double,gum::MonteCarloSampling >::hasEvidence() const\n"
     "    gum::LoopySamplingInference< double,gum::MonteCarloSampling >::hasEvidence(gum::NodeId const) const\n"
     "    gum::LoopySamplingInference< double,gum::MonteCarloSampling >::hasEvidence(std::string const &) const\n");
   return 0;
@@ -140242,6 +140663,35 @@ fail:
 SWIGINTERN PyObject *_wrap_LoopyBeliefPropagation_hasEvidence__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::LoopyBeliefPropagation< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__LoopyBeliefPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "LoopyBeliefPropagation_hasEvidence" "', argument " "1"" of type '" "gum::LoopyBeliefPropagation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::LoopyBeliefPropagation< double > * >(argp1);
+  {
+    try {
+      result = (bool)gum_LoopyBeliefPropagation_Sl_double_Sg__hasEvidence__SWIG_0((gum::LoopyBeliefPropagation< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_LoopyBeliefPropagation_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::LoopyBeliefPropagation< double > *arg1 = 0 ;
   gum::NodeId arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
@@ -140263,7 +140713,7 @@ SWIGINTERN PyObject *_wrap_LoopyBeliefPropagation_hasEvidence__SWIG_0(PyObject *
   arg2 = static_cast< gum::NodeId >(val2);
   {
     try {
-      result = (bool)gum_LoopyBeliefPropagation_Sl_double_Sg__hasEvidence__SWIG_0((gum::LoopyBeliefPropagation< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+      result = (bool)gum_LoopyBeliefPropagation_Sl_double_Sg__hasEvidence__SWIG_1((gum::LoopyBeliefPropagation< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -140276,7 +140726,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_LoopyBeliefPropagation_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_LoopyBeliefPropagation_hasEvidence__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::LoopyBeliefPropagation< double > *arg1 = 0 ;
   std::string *arg2 = 0 ;
@@ -140305,7 +140755,7 @@ SWIGINTERN PyObject *_wrap_LoopyBeliefPropagation_hasEvidence__SWIG_1(PyObject *
   }
   {
     try {
-      result = (bool)gum_LoopyBeliefPropagation_Sl_double_Sg__hasEvidence__SWIG_1((gum::LoopyBeliefPropagation< double > const *)arg1,(std::string const &)*arg2);
+      result = (bool)gum_LoopyBeliefPropagation_Sl_double_Sg__hasEvidence__SWIG_2((gum::LoopyBeliefPropagation< double > const *)arg1,(std::string const &)*arg2);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -140328,6 +140778,11 @@ SWIGINTERN PyObject *_wrap_LoopyBeliefPropagation_hasEvidence(PyObject *self, Py
   
   if (!(argc = SWIG_Python_UnpackTuple(args, "LoopyBeliefPropagation_hasEvidence", 0, 2, argv))) SWIG_fail;
   --argc;
+  if (argc == 1) {
+    PyObject *retobj = _wrap_LoopyBeliefPropagation_hasEvidence__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
   if (argc == 2) {
     int _v = 0;
     {
@@ -140336,13 +140791,13 @@ SWIGINTERN PyObject *_wrap_LoopyBeliefPropagation_hasEvidence(PyObject *self, Py
         _v = SWIG_CheckState(res);
       }
     }
-    if (!_v) goto check_1;
-    return _wrap_LoopyBeliefPropagation_hasEvidence__SWIG_0(self, argc, argv);
+    if (!_v) goto check_2;
+    return _wrap_LoopyBeliefPropagation_hasEvidence__SWIG_1(self, argc, argv);
   }
-check_1:
+check_2:
   
   if (argc == 2) {
-    PyObject *retobj = _wrap_LoopyBeliefPropagation_hasEvidence__SWIG_1(self, argc, argv);
+    PyObject *retobj = _wrap_LoopyBeliefPropagation_hasEvidence__SWIG_2(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -140350,6 +140805,7 @@ check_1:
 fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'LoopyBeliefPropagation_hasEvidence'.\n"
     "  Possible C/C++ prototypes are:\n"
+    "    gum::LoopyBeliefPropagation< double >::hasEvidence() const\n"
     "    gum::LoopyBeliefPropagation< double >::hasEvidence(gum::NodeId const) const\n"
     "    gum::LoopyBeliefPropagation< double >::hasEvidence(std::string const &) const\n");
   return 0;
@@ -169640,17 +170096,19 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "LazyPropagation_hasEvidence", _wrap_LazyPropagation_hasEvidence, METH_VARARGS, "\n"
 		"\n"
+		"Indicates whether a node has received evidence or, without argument, whether at least one node has.\n"
+		"\n"
 		"Parameters\n"
 		"----------\n"
-		"id : int\n"
+		"id : int, optional\n"
 		"  a node Id\n"
-		"nodeName : str\n"
+		"nodeName : str, optional\n"
 		"  a node name\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"bool\n"
-		"  True if some node(s) (or the one in parameters) have received evidence\n"
+		"  True if the node (or at least one node, without argument) has received evidence\n"
 		"\n"
 		"Raises\n"
 		"------\n"
@@ -170268,17 +170726,19 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "ShaferShenoyInference_hasEvidence", _wrap_ShaferShenoyInference_hasEvidence, METH_VARARGS, "\n"
 		"\n"
+		"Indicates whether a node has received evidence or, without argument, whether at least one node has.\n"
+		"\n"
 		"Parameters\n"
 		"----------\n"
-		"id : int\n"
+		"id : int, optional\n"
 		"  a node Id\n"
-		"nodeName : str\n"
+		"nodeName : str, optional\n"
 		"  a node name\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"bool\n"
-		"  True if some node(s) (or the one in parameters) have received evidence\n"
+		"  True if the node (or at least one node, without argument) has received evidence\n"
 		"\n"
 		"Raises\n"
 		"------\n"
@@ -170880,17 +171340,19 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "VariableElimination_hasEvidence", _wrap_VariableElimination_hasEvidence, METH_VARARGS, "\n"
 		"\n"
+		"Indicates whether a node has received evidence or, without argument, whether at least one node has.\n"
+		"\n"
 		"Parameters\n"
 		"----------\n"
-		"id : int\n"
+		"id : int, optional\n"
 		"  a node Id\n"
-		"nodeName : str\n"
+		"nodeName : str, optional\n"
 		"  a node name\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"bool\n"
-		"  True if some node(s) (or the one in parameters) have received evidence\n"
+		"  True if the node (or at least one node, without argument) has received evidence\n"
 		"\n"
 		"Raises\n"
 		"------\n"
@@ -171593,17 +172055,19 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "GibbsSampling_hasEvidence", _wrap_GibbsSampling_hasEvidence, METH_VARARGS, "\n"
 		"\n"
+		"Indicates whether a node has received evidence or, without argument, whether at least one node has.\n"
+		"\n"
 		"Parameters\n"
 		"----------\n"
-		"id : int\n"
+		"id : int, optional\n"
 		"  a node Id\n"
-		"nodeName : str\n"
+		"nodeName : str, optional\n"
 		"  a node name\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"bool\n"
-		"  True if some node(s) (or the one in parameters) have received evidence\n"
+		"  True if the node (or at least one node, without argument) has received evidence\n"
 		"\n"
 		"Raises\n"
 		"------\n"
@@ -172241,17 +172705,19 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "ImportanceSampling_hasEvidence", _wrap_ImportanceSampling_hasEvidence, METH_VARARGS, "\n"
 		"\n"
+		"Indicates whether a node has received evidence or, without argument, whether at least one node has.\n"
+		"\n"
 		"Parameters\n"
 		"----------\n"
-		"id : int\n"
+		"id : int, optional\n"
 		"  a node Id\n"
-		"nodeName : str\n"
+		"nodeName : str, optional\n"
 		"  a node name\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"bool\n"
-		"  True if some node(s) (or the one in parameters) have received evidence\n"
+		"  True if the node (or at least one node, without argument) has received evidence\n"
 		"\n"
 		"Raises\n"
 		"------\n"
@@ -172857,17 +173323,19 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "WeightedSampling_hasEvidence", _wrap_WeightedSampling_hasEvidence, METH_VARARGS, "\n"
 		"\n"
+		"Indicates whether a node has received evidence or, without argument, whether at least one node has.\n"
+		"\n"
 		"Parameters\n"
 		"----------\n"
-		"id : int\n"
+		"id : int, optional\n"
 		"  a node Id\n"
-		"nodeName : str\n"
+		"nodeName : str, optional\n"
 		"  a node name\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"bool\n"
-		"  True if some node(s) (or the one in parameters) have received evidence\n"
+		"  True if the node (or at least one node, without argument) has received evidence\n"
 		"\n"
 		"Raises\n"
 		"------\n"
@@ -173473,17 +173941,19 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "MonteCarloSampling_hasEvidence", _wrap_MonteCarloSampling_hasEvidence, METH_VARARGS, "\n"
 		"\n"
+		"Indicates whether a node has received evidence or, without argument, whether at least one node has.\n"
+		"\n"
 		"Parameters\n"
 		"----------\n"
-		"id : int\n"
+		"id : int, optional\n"
 		"  a node Id\n"
-		"nodeName : str\n"
+		"nodeName : str, optional\n"
 		"  a node name\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"bool\n"
-		"  True if some node(s) (or the one in parameters) have received evidence\n"
+		"  True if the node (or at least one node, without argument) has received evidence\n"
 		"\n"
 		"Raises\n"
 		"------\n"
@@ -174112,17 +174582,19 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "LoopyImportanceSampling_hasEvidence", _wrap_LoopyImportanceSampling_hasEvidence, METH_VARARGS, "\n"
 		"\n"
+		"Indicates whether a node has received evidence or, without argument, whether at least one node has.\n"
+		"\n"
 		"Parameters\n"
 		"----------\n"
-		"id : int\n"
+		"id : int, optional\n"
 		"  a node Id\n"
-		"nodeName : str\n"
+		"nodeName : str, optional\n"
 		"  a node name\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"bool\n"
-		"  True if some node(s) (or the one in parameters) have received evidence\n"
+		"  True if the node (or at least one node, without argument) has received evidence\n"
 		"\n"
 		"Raises\n"
 		"------\n"
@@ -174751,17 +175223,19 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "LoopyWeightedSampling_hasEvidence", _wrap_LoopyWeightedSampling_hasEvidence, METH_VARARGS, "\n"
 		"\n"
+		"Indicates whether a node has received evidence or, without argument, whether at least one node has.\n"
+		"\n"
 		"Parameters\n"
 		"----------\n"
-		"id : int\n"
+		"id : int, optional\n"
 		"  a node Id\n"
-		"nodeName : str\n"
+		"nodeName : str, optional\n"
 		"  a node name\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"bool\n"
-		"  True if some node(s) (or the one in parameters) have received evidence\n"
+		"  True if the node (or at least one node, without argument) has received evidence\n"
 		"\n"
 		"Raises\n"
 		"------\n"
@@ -175390,17 +175864,19 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "LoopyGibbsSampling_hasEvidence", _wrap_LoopyGibbsSampling_hasEvidence, METH_VARARGS, "\n"
 		"\n"
+		"Indicates whether a node has received evidence or, without argument, whether at least one node has.\n"
+		"\n"
 		"Parameters\n"
 		"----------\n"
-		"id : int\n"
+		"id : int, optional\n"
 		"  a node Id\n"
-		"nodeName : str\n"
+		"nodeName : str, optional\n"
 		"  a node name\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"bool\n"
-		"  True if some node(s) (or the one in parameters) have received evidence\n"
+		"  True if the node (or at least one node, without argument) has received evidence\n"
 		"\n"
 		"Raises\n"
 		"------\n"
@@ -176077,17 +176553,19 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "LoopyMonteCarloSampling_hasEvidence", _wrap_LoopyMonteCarloSampling_hasEvidence, METH_VARARGS, "\n"
 		"\n"
+		"Indicates whether a node has received evidence or, without argument, whether at least one node has.\n"
+		"\n"
 		"Parameters\n"
 		"----------\n"
-		"id : int\n"
+		"id : int, optional\n"
 		"  a node Id\n"
-		"nodeName : str\n"
+		"nodeName : str, optional\n"
 		"  a node name\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"bool\n"
-		"  True if some node(s) (or the one in parameters) have received evidence\n"
+		"  True if the node (or at least one node, without argument) has received evidence\n"
 		"\n"
 		"Raises\n"
 		"------\n"
@@ -176693,17 +177171,19 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "LoopyBeliefPropagation_hasEvidence", _wrap_LoopyBeliefPropagation_hasEvidence, METH_VARARGS, "\n"
 		"\n"
+		"Indicates whether a node has received evidence or, without argument, whether at least one node has.\n"
+		"\n"
 		"Parameters\n"
 		"----------\n"
-		"id : int\n"
+		"id : int, optional\n"
 		"  a node Id\n"
-		"nodeName : str\n"
+		"nodeName : str, optional\n"
 		"  a node name\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"bool\n"
-		"  True if some node(s) (or the one in parameters) have received evidence\n"
+		"  True if the node (or at least one node, without argument) has received evidence\n"
 		"\n"
 		"Raises\n"
 		"------\n"
