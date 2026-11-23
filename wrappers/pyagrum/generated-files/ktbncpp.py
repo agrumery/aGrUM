@@ -63,6 +63,24 @@ import weakref
 
 import pyagrum.pyagrumcpp
 class KTBNModality(object):
+    r"""
+
+    A modality of a variable of a k-TBN, given by its label.
+
+    The methods of `pyagrum.ktbn.KTBN` and `pyagrum.ktbn.KTBNInference` take a modality as an int (index) or a
+    str (label) directly: a KTBNModality is only needed to resolve a label against a given variable.
+
+    Parameters
+    ----------
+    modality : str
+        the label of the modality
+
+    Warnings
+    --------
+    KTBNModality is deprecated after 3.4.0 (an internal helper of aGrUM): give the modality as an int or a str.
+
+    """
+
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
@@ -70,6 +88,27 @@ class KTBNModality(object):
         _ktbncpp.KTBNModality_swiginit(self, _ktbncpp.new_KTBNModality(*args))
 
     def toIndex(self, var: "pyagrum.DiscreteVariable") -> int:
+        r"""
+
+        The index of the label of this modality in a variable.
+
+        Parameters
+        ----------
+        var : pyagrum.DiscreteVariable
+            the variable in which the modality is resolved
+
+        Returns
+        -------
+        int
+            the index of the modality in var
+
+        Raises
+        ------
+        pyagrum.OutOfBounds or pyagrum.NotFound
+            if the label is not a modality of var (which one depends on the type of var: OutOfBounds for a
+            `pyagrum.LabelizedVariable`)
+
+        """
         return _ktbncpp.KTBNModality_toIndex(self, var)
     isLabel = property(_ktbncpp.KTBNModality_isLabel_get, _ktbncpp.KTBNModality_isLabel_set)
     index = property(_ktbncpp.KTBNModality_index_get, _ktbncpp.KTBNModality_index_set)
@@ -1522,6 +1561,28 @@ class KTBNInference(object):
         return _ktbncpp.KTBNInference_addObservation(self, *args)
 
     def addObservations(self, *args) -> None:
+        r"""
+
+        Record several hard observations at once (batch form of `pyagrum.ktbn.KTBNInference.addObservation`).
+        All the entries are validated before anything is recorded: on an error, no observation is recorded.
+        Recorded only; applied at `pyagrum.ktbn.KTBNInference.makeInference`.
+
+        Parameters
+        ----------
+        observations : dict
+            one entry per hard observation: the node (its engine name, or a (base, slice) tuple) -> the observed
+            modality (index or label)
+
+        Raises
+        ------
+        pyagrum.NotFound
+            if a node is unknown, or a label is not a modality of its node
+        pyagrum.OutOfBounds
+            if an index is out of the domain of its node
+        pyagrum.InvalidArgument
+            if a slice is negative
+
+        """
         return _ktbncpp.KTBNInference_addObservations(self, *args)
 
     def _posteriorsAsList(self, base: str) -> list["pyagrum.Tensor"]:
@@ -1788,8 +1849,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_useScoreAIC(self)
@@ -1801,8 +1862,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_useScoreBD(self)
@@ -1814,8 +1875,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_useScoreBDeu(self)
@@ -1827,8 +1888,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_useScoreBIC(self)
@@ -1840,8 +1901,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_useScoreLog2Likelihood(self)
@@ -1873,8 +1934,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_useGreedyHillClimbing(self)
@@ -1886,8 +1947,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_useExtendedGreedyHillClimbing(self)
@@ -1902,8 +1963,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_useMIIC(self)
@@ -1915,8 +1976,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_useGreedyThickThinning(self)
@@ -1930,8 +1991,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_usePC(self)
@@ -1945,8 +2006,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_useFCI(self)
@@ -1958,8 +2019,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_useNMLCorrection(self)
@@ -1971,8 +2032,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_useMDLCorrection(self)
@@ -1984,8 +2045,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_useNoCorrection(self)
@@ -2023,8 +2084,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_addForbiddenArc(self, *args)
@@ -2036,8 +2097,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_eraseForbiddenArc(self, *args)
@@ -2059,8 +2120,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_addMandatoryArc(self, *args)
@@ -2072,8 +2133,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_eraseMandatoryArc(self, *args)
@@ -2091,8 +2152,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         Raises
         ------
@@ -2109,8 +2170,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_eraseForbiddenIntraSliceArc(self, tailBase, headBase)
@@ -2128,8 +2189,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_addForbiddenArcAllSlices(self, tailBase, headBase)
@@ -2141,8 +2202,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_eraseForbiddenArcAllSlices(self, tailBase, headBase)
@@ -2163,8 +2224,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_addNoParentNode(self, *args)
@@ -2176,8 +2237,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_eraseNoParentNode(self, *args)
@@ -2198,8 +2259,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_addNoChildrenNode(self, *args)
@@ -2211,8 +2272,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_eraseNoChildrenNode(self, *args)
@@ -2235,8 +2296,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_addPossibleEdge(self, *args)
@@ -2248,8 +2309,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_erasePossibleEdge(self, *args)
@@ -2266,8 +2327,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_allowArcAdditions(self, allow)
@@ -2284,8 +2345,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_allowArcDeletions(self, allow)
@@ -2302,8 +2363,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_allowArcReversals(self, allow)
@@ -2320,8 +2381,8 @@ class KTBNLearner(object):
 
         Returns
         -------
-        pyagrum.ktbn.KTBNLearner
-            self, for chaining
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_setMaxIndegree(self, max_indegree)
@@ -2816,66 +2877,275 @@ class KTBNAdaptiveLearner(object):
         return _ktbncpp.KTBNAdaptiveLearner_state(self)
 
     def useScoreAIC(self) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Use the AIC score for structure learning.
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_useScoreAIC(self)
 
     def useScoreBD(self) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Use the BD score for structure learning.
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_useScoreBD(self)
 
     def useScoreBDeu(self) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Use the BDeu score for structure learning.
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_useScoreBDeu(self)
 
     def useScoreBIC(self) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Use the BIC score for structure learning.
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_useScoreBIC(self)
 
     def useScoreLog2Likelihood(self) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Use the raw log2-likelihood score for structure learning.
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_useScoreLog2Likelihood(self)
 
     def useScorefNML(self) -> None:
+        r"""
+
+        Use the fNML score for structure learning.
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_useScorefNML(self)
 
     def useGreedyHillClimbing(self) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Use greedy hill-climbing for structure search.
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_useGreedyHillClimbing(self)
 
     def useExtendedGreedyHillClimbing(self) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Use greedy hill-climbing extended with arc-reversal moves.
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_useExtendedGreedyHillClimbing(self)
 
     def _useLocalSearchWithTabuList(self, *args) -> "pyagrum.KTBNAdaptiveLearner":
         return _ktbncpp.KTBNAdaptiveLearner__useLocalSearchWithTabuList(self, *args)
 
     def useMIIC(self) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Use the constraint-based MIIC algorithm for structure search.
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_useMIIC(self)
 
     def useGreedyThickThinning(self) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Use greedy thick-thinning for structure search.
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_useGreedyThickThinning(self)
 
     def usePC(self) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Use the constraint-based PC algorithm for structure search.
+
+        The significance threshold is the key ``alpha`` of the section ``learning`` of the configuration.
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_usePC(self)
 
     def useFCI(self) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Use the constraint-based FCI algorithm for structure search.
+
+        The significance threshold is the key ``alpha`` of the section ``learning`` of the configuration.
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_useFCI(self)
 
     def useNMLCorrection(self) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Use the NML correction for MIIC's independence tests.
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_useNMLCorrection(self)
 
     def useMDLCorrection(self) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Use the MDL correction for MIIC's independence tests.
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_useMDLCorrection(self)
 
     def useNoCorrection(self) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Disable correction for MIIC's independence tests.
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_useNoCorrection(self)
 
     def _useSmoothingPrior(self, *args) -> "pyagrum.KTBNAdaptiveLearner":
         return _ktbncpp.KTBNAdaptiveLearner__useSmoothingPrior(self, *args)
 
     def addForbiddenArc(self, *args) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Forbid an arc from ever appearing in the learned structure.
+
+        Parameters
+        ----------
+        tailNode, headNode : str
+            engine names (e.g. ``"X[1]"``, ``"C"``) of the two endpoints
+        tailBase, headBase : str
+            alternatively, base names of the two endpoints (used together with the
+            slices below)
+        tailSlice, headSlice : int
+            slices of the endpoints (:attr:`pyagrum.ktbn.KTBN.ATEMPORAL` for static)
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_addForbiddenArc(self, *args)
 
     def eraseForbiddenArc(self, *args) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Undo a previous :func:`addForbiddenArc`, same arguments.
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_eraseForbiddenArc(self, *args)
 
     def addMandatoryArc(self, *args) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Force an arc to be part of the learned structure.
+
+        Parameters
+        ----------
+        tailNode, headNode : str
+            engine names of the two endpoints
+        tailBase, headBase : str
+            alternatively, base names of the two endpoints (used together with the
+            slices below)
+        tailSlice, headSlice : int
+            slices of the endpoints (:attr:`pyagrum.ktbn.KTBN.ATEMPORAL` for static)
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_addMandatoryArc(self, *args)
 
     def eraseMandatoryArc(self, *args) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Undo a previous :func:`addMandatoryArc`, same arguments.
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_eraseMandatoryArc(self, *args)
 
     def addForbiddenKernelArc(self, tailBase: str, lag: int, headBase: str) -> "pyagrum.KTBNAdaptiveLearner":
@@ -2951,45 +3221,251 @@ class KTBNAdaptiveLearner(object):
         return _ktbncpp.KTBNAdaptiveLearner_eraseMandatoryKernelArc(self, tailBase, lag, headBase)
 
     def addForbiddenIntraSliceArc(self, tailBase: str, headBase: str) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Forbid tailBase -> headBase at every intra-slice position (i.e. for every slice
+        t, tailBase[t] -> headBase[t]).
+
+        Parameters
+        ----------
+        tailBase, headBase : str
+            base names of the two temporal variables
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        Raises
+        ------
+        pyagrum.InvalidArgument
+            if either endpoint is unknown or atemporal
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_addForbiddenIntraSliceArc(self, tailBase, headBase)
 
     def eraseForbiddenIntraSliceArc(self, tailBase: str, headBase: str) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Undo a previous :func:`addForbiddenIntraSliceArc`, same arguments.
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_eraseForbiddenIntraSliceArc(self, tailBase, headBase)
 
     def addForbiddenArcAllSlices(self, tailBase: str, headBase: str) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Forbid tailBase -> headBase at every causally-possible slice pair (every lag):
+        tailBase can never be an ancestor of headBase in the learned k-TBN.
+
+        Parameters
+        ----------
+        tailBase, headBase : str
+            base names of the two variables
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_addForbiddenArcAllSlices(self, tailBase, headBase)
 
     def eraseForbiddenArcAllSlices(self, tailBase: str, headBase: str) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Undo a previous :func:`addForbiddenArcAllSlices`, same arguments.
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_eraseForbiddenArcAllSlices(self, tailBase, headBase)
 
     def addNoParentNode(self, *args) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Declare a node as a root (forbid it from having any parent).
+
+        Parameters
+        ----------
+        base : str
+            base name of the node (used together with slice)
+        slice : int
+            slice of the node (:attr:`pyagrum.ktbn.KTBN.ATEMPORAL` for a static node)
+        name : str
+            alternatively, the node's engine name (e.g. ``"X[2]"``, ``"C"``)
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_addNoParentNode(self, *args)
 
     def eraseNoParentNode(self, *args) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Undo a previous :func:`addNoParentNode`, same arguments.
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_eraseNoParentNode(self, *args)
 
     def addNoChildrenNode(self, *args) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Declare a node as a leaf (forbid it from having any child).
+
+        Parameters
+        ----------
+        base : str
+            base name of the node (used together with slice)
+        slice : int
+            slice of the node (:attr:`pyagrum.ktbn.KTBN.ATEMPORAL` for a static node)
+        name : str
+            alternatively, the node's engine name
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_addNoChildrenNode(self, *args)
 
     def eraseNoChildrenNode(self, *args) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Undo a previous :func:`addNoChildrenNode`, same arguments.
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_eraseNoChildrenNode(self, *args)
 
     def addPossibleEdge(self, *args) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Add a candidate edge for MIIC: once at least one edge has been listed, only
+        explicitly listed edges are explored by the structure search.
+
+        Parameters
+        ----------
+        tail, head : str
+            engine names of the two endpoints
+        tailBase, headBase : str
+            alternatively, base names of the two endpoints (used together with the
+            slices below)
+        tailSlice, headSlice : int
+            slices of the endpoints
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_addPossibleEdge(self, *args)
 
     def erasePossibleEdge(self, *args) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Undo a previous :func:`addPossibleEdge`, same arguments.
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_erasePossibleEdge(self, *args)
 
     def allowArcAdditions(self, allow: bool=True) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Allow or forbid arc additions during structure search.
+
+        Parameters
+        ----------
+        allow : bool
+            whether to allow arc additions (default True)
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_allowArcAdditions(self, allow)
 
     def allowArcDeletions(self, allow: bool=True) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Allow or forbid arc deletions during structure search.
+
+        Parameters
+        ----------
+        allow : bool
+            whether to allow arc deletions (default True)
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_allowArcDeletions(self, allow)
 
     def allowArcReversals(self, allow: bool=True) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Allow or forbid arc reversals during structure search.
+
+        Parameters
+        ----------
+        allow : bool
+            whether to allow arc reversals (default True)
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_allowArcReversals(self, allow)
 
     def setMaxIndegree(self, max_indegree: int) -> "pyagrum.KTBNAdaptiveLearner":
+        r"""
+
+        Cap the number of parents of any single node.
+
+        Parameters
+        ----------
+        max_indegree : int
+            the maximum in-degree
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
+
+        """
         return _ktbncpp.KTBNAdaptiveLearner_setMaxIndegree(self, max_indegree)
 
     def useSmoothingPrior(self, weight: float | None = None) -> "pyagrum.ktbn.KTBNAdaptiveLearner":
@@ -3048,6 +3524,24 @@ class KTBNAdaptiveLearner(object):
 
 # Register KTBNAdaptiveLearner in _ktbncpp:
 _ktbncpp.KTBNAdaptiveLearner_swigregister(KTBNAdaptiveLearner)
+
+_KTBNModality_swiginit = KTBNModality.__init__
+
+
+def _KTBNModality_init(self, *args):
+  import warnings
+
+  warnings.warn(
+    "KTBNModality is deprecated after 3.4.0 (an internal helper of aGrUM): give the modality as an int or a str",
+    DeprecationWarning,
+    stacklevel=2,
+  )
+  _KTBNModality_swiginit(self, *args)
+
+
+_KTBNModality_init.__doc__ = _KTBNModality_swiginit.__doc__
+KTBNModality.__init__ = _KTBNModality_init
+
 
 def availableKTBNExts() -> str:
   """ Give the list of all formats known by pyAgrum to save a k-TBN.

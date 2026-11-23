@@ -40,6 +40,44 @@
 
 
 
+%feature("docstring") gum::KTBNModality
+"
+A modality of a variable of a k-TBN, given by its label.
+
+The methods of `pyagrum.ktbn.KTBN` and `pyagrum.ktbn.KTBNInference` take a modality as an int (index) or a
+str (label) directly: a KTBNModality is only needed to resolve a label against a given variable.
+
+Parameters
+----------
+modality : str
+    the label of the modality
+
+Warnings
+--------
+KTBNModality is deprecated after 3.4.0 (an internal helper of aGrUM): give the modality as an int or a str.
+"
+
+%feature("docstring") gum::KTBNModality::toIndex
+"
+The index of the label of this modality in a variable.
+
+Parameters
+----------
+var : pyagrum.DiscreteVariable
+    the variable in which the modality is resolved
+
+Returns
+-------
+int
+    the index of the modality in var
+
+Raises
+------
+pyagrum.OutOfBounds or pyagrum.NotFound
+    if the label is not a modality of var (which one depends on the type of var: OutOfBounds for a
+    `pyagrum.LabelizedVariable`)
+"
+
 %feature("docstring") gum::KTBN
 "
 KTBN represents a k-order dynamic Bayesian network (k-TBN): a compact template of

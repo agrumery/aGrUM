@@ -39,6 +39,7 @@
 ############################################################################
 
 import unittest
+import warnings
 
 import pyagrum.ktbn as gum
 
@@ -84,6 +85,15 @@ class KTBNConstructionTestCase(pyAgrumTestCase):
     b.eraseArc("X", 0, "X", 1)
     self.assertFalse(b.existsArc("X", 0, "X", 1))
     self.assertTrue(a.existsArc("X", 0, "X", 1))
+
+  def testKTBNModalityIsDeprecated(self):
+    # deprecated after 3.4.0: the methods take a modality as an int or a str, KTBNModality is internal
+    with self.assertWarns(DeprecationWarning):
+      gum.KTBNModality("a")
+    model = gum.KTBN.fromBN(gum.fastBN("X0->X1"))
+    with warnings.catch_warnings():
+      warnings.simplefilter("error", DeprecationWarning)
+      model.fillCPT("X", 1, {("X", 0): "1"}, [0.2, 0.8])
 
   def testFromBN(self):
     # k=2 round-trip: fromBN must recover temporal/atemporal classification and k

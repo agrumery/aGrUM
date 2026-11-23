@@ -148,6 +148,26 @@ static int _pyagrum_import_numpy(void) {
 // internal copy (std::vector of listeners), not for Python
 %ignore PythonLoadListener::PythonLoadListener(const PythonLoadListener&);
 %include "extensions/PythonLoadListener.h"
+%pythoncode %{
+_PythonLoadListener_swiginit = PythonLoadListener.__init__
+
+
+def _PythonLoadListener_init(self, *args):
+  # the loading functions create their PythonLoadListener in C++: only a creation from Python warns
+  import warnings
+
+  warnings.warn(
+    "PythonLoadListener is deprecated after 3.4.0 (an internal helper of pyAgrum): give the functions to the loading "
+    "functions instead",
+    DeprecationWarning,
+    stacklevel=2,
+  )
+  _PythonLoadListener_swiginit(self, *args)
+
+
+_PythonLoadListener_init.__doc__ = _PythonLoadListener_swiginit.__doc__
+PythonLoadListener.__init__ = _PythonLoadListener_init
+%}
 %include "extensions/PythonApproximationListener.h"
 %pythoncode %{
 _PythonApproximationListener_swiginit = PythonApproximationListener.__init__

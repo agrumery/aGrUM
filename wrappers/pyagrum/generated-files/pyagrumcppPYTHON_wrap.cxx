@@ -166440,13 +166440,14 @@ static PyMethodDef SwigMethods[] = {
 	 { "PythonMRFListener_swiginit", PythonMRFListener_swiginit, METH_VARARGS, NULL},
 	 { "PythonLoadListener_whenLoading", _wrap_PythonLoadListener_whenLoading, METH_VARARGS, "\n"
 		"\n"
-		"Callback invoked during loading to report progress.\n"
+		"Callback invoked during loading to report progress: calls the function set by\n"
+		"`pyagrum.PythonLoadListener.setPythonListener` with the percentage.\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"filename : str\n"
-		"    the file being loaded\n"
-		"pct : int\n"
+		"buffer : object\n"
+		"    the sender of the signal (not used)\n"
+		"percent : int\n"
 		"    the current loading progress percentage\n"
 		"\n"
 		""},
@@ -166465,7 +166466,22 @@ static PyMethodDef SwigMethods[] = {
 		"    If l is not callable.\n"
 		"\n"
 		""},
-	 { "new_PythonLoadListener", _wrap_new_PythonLoadListener, METH_NOARGS, NULL},
+	 { "new_PythonLoadListener", _wrap_new_PythonLoadListener, METH_NOARGS, "\n"
+		"\n"
+		"Listener for the progress of the loading of a file: the function set on the listener is called with the\n"
+		"percentage of the file already read.\n"
+		"\n"
+		"Notes\n"
+		"-----\n"
+		"    The loading functions (`pyagrum.loadBN`, `pyagrum.BayesNet.loadBIF`...) create these listeners from the\n"
+		"    listeners given to them: a function, or a list of functions, called with one int (the progress in %).\n"
+		"\n"
+		"Warnings\n"
+		"--------\n"
+		"PythonLoadListener is deprecated after 3.4.0 (an internal helper of pyAgrum): give the functions to the loading\n"
+		"functions instead.\n"
+		"\n"
+		""},
 	 { "delete_PythonLoadListener", _wrap_delete_PythonLoadListener, METH_O, NULL},
 	 { "PythonLoadListener_swigregister", PythonLoadListener_swigregister, METH_O, NULL},
 	 { "PythonLoadListener_swiginit", PythonLoadListener_swiginit, METH_VARARGS, NULL},

@@ -81,6 +81,10 @@ import enum as _enum
 class FastSyntax(_enum.IntEnum):
   """
   The fast syntaxes: the kinds of objects that a fast description can build (see `pyagrum.checkFastSyntax`).
+
+  The members are the graphs (``UndiGraph``, ``DiGraph``, ``MixedGraph``, ``MarkedGraph``) and the graphical models
+  (``BayesNet``, ``InfluenceDiagram``, ``MarkovRandomField``). `pyagrum.FastSyntaxCheck.validSyntaxes` gives the
+  syntaxes for which a description is valid.
   """
 
   # the values of the C++ enumeration gum::FastSyntax

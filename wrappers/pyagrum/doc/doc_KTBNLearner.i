@@ -125,61 +125,6 @@ pyagrum.ktbn.KTBN
     a new k-TBN with structure's arcs and freshly learned CPTs
 "
 
-%feature("docstring") gum::learning::KTBNLearner::useScoreAIC
-"
-Use the AIC score for structure learning.
-
-Returns
--------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
-"
-
-%feature("docstring") gum::learning::KTBNLearner::useScoreBD
-"
-Use the BD score for structure learning.
-
-Returns
--------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
-"
-
-%feature("docstring") gum::learning::KTBNLearner::useScoreBDeu
-"
-Use the BDeu score for structure learning.
-
-Returns
--------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
-"
-
-%feature("docstring") gum::learning::KTBNLearner::useScoreBIC
-"
-Use the BIC score for structure learning.
-
-Returns
--------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
-"
-
-%feature("docstring") gum::learning::KTBNLearner::useScoreLog2Likelihood
-"
-Use the raw log2-likelihood score for structure learning.
-
-Returns
--------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
-"
-
-%feature("docstring") gum::learning::KTBNLearner::useScorefNML
-"
-Use the fNML score for structure learning.
-"
-
 %feature("docstring") gum::learning::KTBNLearner::checkScorePriorCompatibility
 "
 Returns
@@ -187,100 +132,6 @@ Returns
 str
     a warning message if the current score and prior are incompatible, an
     empty string otherwise
-"
-
-%feature("docstring") gum::learning::KTBNLearner::useGreedyHillClimbing
-"
-Use greedy hill-climbing for structure search.
-
-Returns
--------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
-"
-
-%feature("docstring") gum::learning::KTBNLearner::useExtendedGreedyHillClimbing
-"
-Use greedy hill-climbing extended with arc-reversal moves.
-
-Returns
--------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
-"
-
-%feature("docstring") gum::learning::KTBNLearner::useMIIC
-"
-Use the constraint-based MIIC algorithm for structure search.
-
-Returns
--------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
-"
-
-%feature("docstring") gum::learning::KTBNLearner::useGreedyThickThinning
-"
-Use greedy thick-thinning for structure search.
-
-Returns
--------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
-"
-
-%feature("docstring") gum::learning::KTBNLearner::usePC
-"
-Use the constraint-based PC algorithm for structure search.
-
-The significance threshold is the key ``alpha`` of the section ``learning`` of the configuration.
-
-Returns
--------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
-"
-
-%feature("docstring") gum::learning::KTBNLearner::useFCI
-"
-Use the constraint-based FCI algorithm for structure search.
-
-The significance threshold is the key ``alpha`` of the section ``learning`` of the configuration.
-
-Returns
--------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
-"
-
-%feature("docstring") gum::learning::KTBNLearner::useNMLCorrection
-"
-Use the NML correction for MIIC's independence tests.
-
-Returns
--------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
-"
-
-%feature("docstring") gum::learning::KTBNLearner::useMDLCorrection
-"
-Use the MDL correction for MIIC's independence tests.
-
-Returns
--------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
-"
-
-%feature("docstring") gum::learning::KTBNLearner::useNoCorrection
-"
-Disable correction for MIIC's independence tests.
-
-Returns
--------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
 "
 
 %feature("docstring") gum::learning::KTBNLearner::latentVariables
@@ -293,7 +144,159 @@ tuple[tuple[str, str]]
     algorithm is not MIIC
 "
 
-%feature("docstring") gum::learning::KTBNLearner::addForbiddenArc
+// docstrings of the methods of IKTBNLearner, shared by KTBNLearner and KTBNAdaptiveLearner
+%define ADD_KTBNLEARNER_COMMON_DOC(classname)
+
+%feature("docstring") gum::learning::classname::useScoreAIC
+"
+Use the AIC score for structure learning.
+
+Returns
+-------
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
+"
+
+%feature("docstring") gum::learning::classname::useScoreBD
+"
+Use the BD score for structure learning.
+
+Returns
+-------
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
+"
+
+%feature("docstring") gum::learning::classname::useScoreBDeu
+"
+Use the BDeu score for structure learning.
+
+Returns
+-------
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
+"
+
+%feature("docstring") gum::learning::classname::useScoreBIC
+"
+Use the BIC score for structure learning.
+
+Returns
+-------
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
+"
+
+%feature("docstring") gum::learning::classname::useScoreLog2Likelihood
+"
+Use the raw log2-likelihood score for structure learning.
+
+Returns
+-------
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
+"
+
+%feature("docstring") gum::learning::classname::useScorefNML
+"
+Use the fNML score for structure learning.
+"
+
+%feature("docstring") gum::learning::classname::useGreedyHillClimbing
+"
+Use greedy hill-climbing for structure search.
+
+Returns
+-------
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
+"
+
+%feature("docstring") gum::learning::classname::useExtendedGreedyHillClimbing
+"
+Use greedy hill-climbing extended with arc-reversal moves.
+
+Returns
+-------
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
+"
+
+%feature("docstring") gum::learning::classname::useMIIC
+"
+Use the constraint-based MIIC algorithm for structure search.
+
+Returns
+-------
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
+"
+
+%feature("docstring") gum::learning::classname::useGreedyThickThinning
+"
+Use greedy thick-thinning for structure search.
+
+Returns
+-------
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
+"
+
+%feature("docstring") gum::learning::classname::usePC
+"
+Use the constraint-based PC algorithm for structure search.
+
+The significance threshold is the key ``alpha`` of the section ``learning`` of the configuration.
+
+Returns
+-------
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
+"
+
+%feature("docstring") gum::learning::classname::useFCI
+"
+Use the constraint-based FCI algorithm for structure search.
+
+The significance threshold is the key ``alpha`` of the section ``learning`` of the configuration.
+
+Returns
+-------
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
+"
+
+%feature("docstring") gum::learning::classname::useNMLCorrection
+"
+Use the NML correction for MIIC's independence tests.
+
+Returns
+-------
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
+"
+
+%feature("docstring") gum::learning::classname::useMDLCorrection
+"
+Use the MDL correction for MIIC's independence tests.
+
+Returns
+-------
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
+"
+
+%feature("docstring") gum::learning::classname::useNoCorrection
+"
+Disable correction for MIIC's independence tests.
+
+Returns
+-------
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
+"
+
+%feature("docstring") gum::learning::classname::addForbiddenArc
 "
 Forbid an arc from ever appearing in the learned structure.
 
@@ -309,21 +312,21 @@ tailSlice, headSlice : int
 
 Returns
 -------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
 "
 
-%feature("docstring") gum::learning::KTBNLearner::eraseForbiddenArc
+%feature("docstring") gum::learning::classname::eraseForbiddenArc
 "
 Undo a previous :func:`addForbiddenArc`, same arguments.
 
 Returns
 -------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
 "
 
-%feature("docstring") gum::learning::KTBNLearner::addMandatoryArc
+%feature("docstring") gum::learning::classname::addMandatoryArc
 "
 Force an arc to be part of the learned structure.
 
@@ -339,21 +342,21 @@ tailSlice, headSlice : int
 
 Returns
 -------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
 "
 
-%feature("docstring") gum::learning::KTBNLearner::eraseMandatoryArc
+%feature("docstring") gum::learning::classname::eraseMandatoryArc
 "
 Undo a previous :func:`addMandatoryArc`, same arguments.
 
 Returns
 -------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
 "
 
-%feature("docstring") gum::learning::KTBNLearner::addForbiddenIntraSliceArc
+%feature("docstring") gum::learning::classname::addForbiddenIntraSliceArc
 "
 Forbid tailBase -> headBase at every intra-slice position (i.e. for every slice
 t, tailBase[t] -> headBase[t]).
@@ -365,8 +368,8 @@ tailBase, headBase : str
 
 Returns
 -------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
 
 Raises
 ------
@@ -374,17 +377,17 @@ pyagrum.InvalidArgument
     if either endpoint is unknown or atemporal
 "
 
-%feature("docstring") gum::learning::KTBNLearner::eraseForbiddenIntraSliceArc
+%feature("docstring") gum::learning::classname::eraseForbiddenIntraSliceArc
 "
 Undo a previous :func:`addForbiddenIntraSliceArc`, same arguments.
 
 Returns
 -------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
 "
 
-%feature("docstring") gum::learning::KTBNLearner::addForbiddenArcAllSlices
+%feature("docstring") gum::learning::classname::addForbiddenArcAllSlices
 "
 Forbid tailBase -> headBase at every causally-possible slice pair (every lag):
 tailBase can never be an ancestor of headBase in the learned k-TBN.
@@ -396,21 +399,21 @@ tailBase, headBase : str
 
 Returns
 -------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
 "
 
-%feature("docstring") gum::learning::KTBNLearner::eraseForbiddenArcAllSlices
+%feature("docstring") gum::learning::classname::eraseForbiddenArcAllSlices
 "
 Undo a previous :func:`addForbiddenArcAllSlices`, same arguments.
 
 Returns
 -------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
 "
 
-%feature("docstring") gum::learning::KTBNLearner::addNoParentNode
+%feature("docstring") gum::learning::classname::addNoParentNode
 "
 Declare a node as a root (forbid it from having any parent).
 
@@ -425,21 +428,21 @@ name : str
 
 Returns
 -------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
 "
 
-%feature("docstring") gum::learning::KTBNLearner::eraseNoParentNode
+%feature("docstring") gum::learning::classname::eraseNoParentNode
 "
 Undo a previous :func:`addNoParentNode`, same arguments.
 
 Returns
 -------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
 "
 
-%feature("docstring") gum::learning::KTBNLearner::addNoChildrenNode
+%feature("docstring") gum::learning::classname::addNoChildrenNode
 "
 Declare a node as a leaf (forbid it from having any child).
 
@@ -454,21 +457,21 @@ name : str
 
 Returns
 -------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
 "
 
-%feature("docstring") gum::learning::KTBNLearner::eraseNoChildrenNode
+%feature("docstring") gum::learning::classname::eraseNoChildrenNode
 "
 Undo a previous :func:`addNoChildrenNode`, same arguments.
 
 Returns
 -------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
 "
 
-%feature("docstring") gum::learning::KTBNLearner::addPossibleEdge
+%feature("docstring") gum::learning::classname::addPossibleEdge
 "
 Add a candidate edge for MIIC: once at least one edge has been listed, only
 explicitly listed edges are explored by the structure search.
@@ -485,21 +488,21 @@ tailSlice, headSlice : int
 
 Returns
 -------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
 "
 
-%feature("docstring") gum::learning::KTBNLearner::erasePossibleEdge
+%feature("docstring") gum::learning::classname::erasePossibleEdge
 "
 Undo a previous :func:`addPossibleEdge`, same arguments.
 
 Returns
 -------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
 "
 
-%feature("docstring") gum::learning::KTBNLearner::allowArcAdditions
+%feature("docstring") gum::learning::classname::allowArcAdditions
 "
 Allow or forbid arc additions during structure search.
 
@@ -510,11 +513,11 @@ allow : bool
 
 Returns
 -------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
 "
 
-%feature("docstring") gum::learning::KTBNLearner::allowArcDeletions
+%feature("docstring") gum::learning::classname::allowArcDeletions
 "
 Allow or forbid arc deletions during structure search.
 
@@ -525,11 +528,11 @@ allow : bool
 
 Returns
 -------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
 "
 
-%feature("docstring") gum::learning::KTBNLearner::allowArcReversals
+%feature("docstring") gum::learning::classname::allowArcReversals
 "
 Allow or forbid arc reversals during structure search.
 
@@ -540,11 +543,11 @@ allow : bool
 
 Returns
 -------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
 "
 
-%feature("docstring") gum::learning::KTBNLearner::setMaxIndegree
+%feature("docstring") gum::learning::classname::setMaxIndegree
 "
 Cap the number of parents of any single node.
 
@@ -555,9 +558,13 @@ max_indegree : int
 
 Returns
 -------
-pyagrum.ktbn.KTBNLearner
-    self, for chaining
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
 "
+%enddef
+
+ADD_KTBNLEARNER_COMMON_DOC(KTBNLearner)
+ADD_KTBNLEARNER_COMMON_DOC(KTBNAdaptiveLearner)
 
 %feature("docstring") gum::learning::KTBNLearner::k
 "

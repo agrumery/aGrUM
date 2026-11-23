@@ -51,8 +51,8 @@
 //     KTBNModality>&, const std::vector<double>&)
 //   - fillCPT(node_name, const std::map<std::variant<std::string,
 //     std::pair<std::string,int>>, KTBNModality>&, const std::vector<double>&)
-// KTBNModality (implicit int-or-str) is never exposed to Python: both
-// dispatchers below build it from a plain Python dict {key: int_or_str},
+// KTBNModality (implicit int-or-str) is not needed in Python (its proxy class is deprecated after 3.4.0,
+// see the end of this file): both dispatchers below build it from a plain Python dict {key: int_or_str},
 // via the shared helpers in extensions/helpersKTBN.h. `distribution` is left
 // as a plain `const std::vector<double>&` -- gum_typemaps.i already maps a
 // Python sequence[float] to it, no dispatch needed there.
@@ -70,3 +70,25 @@
     self->fillCPT(node_name, m, distribution);
   }
 }
+
+// KTBNModality is an internal helper (the methods take a modality as an int or a str): its proxy class,
+// exposed in 3.4.0, is deprecated after 3.4.0. The C++ code never creates it from Python: only a creation
+// from Python warns.
+%pythoncode %{
+_KTBNModality_swiginit = KTBNModality.__init__
+
+
+def _KTBNModality_init(self, *args):
+  import warnings
+
+  warnings.warn(
+    "KTBNModality is deprecated after 3.4.0 (an internal helper of aGrUM): give the modality as an int or a str",
+    DeprecationWarning,
+    stacklevel=2,
+  )
+  _KTBNModality_swiginit(self, *args)
+
+
+_KTBNModality_init.__doc__ = _KTBNModality_swiginit.__doc__
+KTBNModality.__init__ = _KTBNModality_init
+%}

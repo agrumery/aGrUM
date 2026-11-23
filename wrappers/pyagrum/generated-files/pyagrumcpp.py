@@ -451,6 +451,10 @@ import enum as _enum
 class FastSyntax(_enum.IntEnum):
   """
   The fast syntaxes: the kinds of objects that a fast description can build (see `pyagrum.checkFastSyntax`).
+
+  The members are the graphs (``UndiGraph``, ``DiGraph``, ``MixedGraph``, ``MarkedGraph``) and the graphical models
+  (``BayesNet``, ``InfluenceDiagram``, ``MarkovRandomField``). `pyagrum.FastSyntaxCheck.validSyntaxes` gives the
+  syntaxes for which a description is valid.
   """
 
 # the values of the C++ enumeration pyagrum.FastSyntax
@@ -16502,19 +16506,37 @@ class PythonMRFListener(object):
 # Register PythonMRFListener in _pyagrumcpp:
 _pyagrumcpp.PythonMRFListener_swigregister(PythonMRFListener)
 class PythonLoadListener(object):
+    r"""
+
+    Listener for the progress of the loading of a file: the function set on the listener is called with the
+    percentage of the file already read.
+
+    Notes
+    -----
+        The loading functions (`pyagrum.loadBN`, `pyagrum.BayesNet.loadBIF`...) create these listeners from the
+        listeners given to them: a function, or a list of functions, called with one int (the progress in %).
+
+    Warnings
+    --------
+    PythonLoadListener is deprecated after 3.4.0 (an internal helper of pyAgrum): give the functions to the loading
+    functions instead.
+
+    """
+
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
     def whenLoading(self, buffer: object, percent: int) -> None:
         r"""
 
-        Callback invoked during loading to report progress.
+        Callback invoked during loading to report progress: calls the function set by
+        `pyagrum.PythonLoadListener.setPythonListener` with the percentage.
 
         Parameters
         ----------
-        filename : str
-            the file being loaded
-        pct : int
+        buffer : object
+            the sender of the signal (not used)
+        percent : int
             the current loading progress percentage
 
         """
@@ -16539,6 +16561,22 @@ class PythonLoadListener(object):
         return _pyagrumcpp.PythonLoadListener_setPythonListener(self, l)
 
     def __init__(self):
+        r"""
+
+        Listener for the progress of the loading of a file: the function set on the listener is called with the
+        percentage of the file already read.
+
+        Notes
+        -----
+            The loading functions (`pyagrum.loadBN`, `pyagrum.BayesNet.loadBIF`...) create these listeners from the
+            listeners given to them: a function, or a list of functions, called with one int (the progress in %).
+
+        Warnings
+        --------
+        PythonLoadListener is deprecated after 3.4.0 (an internal helper of pyAgrum): give the functions to the loading
+        functions instead.
+
+        """
         _pyagrumcpp.PythonLoadListener_swiginit(self, _pyagrumcpp.new_PythonLoadListener())
     __swig_destroy__ = _pyagrumcpp.delete_PythonLoadListener
 
@@ -16547,6 +16585,26 @@ _pyagrumcpp.PythonLoadListener_swigregister(PythonLoadListener)
 
 def _fillLoadListeners_(py_listener: list[object], l: object) -> int:
     return _pyagrumcpp._fillLoadListeners_(py_listener, l)
+
+_PythonLoadListener_swiginit = PythonLoadListener.__init__
+
+
+def _PythonLoadListener_init(self, *args):
+# the loading functions create their PythonLoadListener in C++: only a creation from Python warns
+  import warnings
+
+  warnings.warn(
+    "PythonLoadListener is deprecated after 3.4.0 (an internal helper of pyAgrum): give the functions to the loading "
+    "functions instead",
+    DeprecationWarning,
+    stacklevel=2,
+  )
+  _PythonLoadListener_swiginit(self, *args)
+
+
+_PythonLoadListener_init.__doc__ = _PythonLoadListener_swiginit.__doc__
+PythonLoadListener.__init__ = _PythonLoadListener_init
+
 class PythonApproximationListener(object):
     r"""
 

@@ -129,7 +129,7 @@ class PyAgrumDocCoverage:
 
     return "'PyObject *'" in msg
 
-  def _check_function_oc(self, name: str, func: str):
+  def _check_function_oc(self, name: str, func: types.FunctionType):
     res = "check"
     is_meth = name.count(".") > 1
 
@@ -166,7 +166,7 @@ class PyAgrumDocCoverage:
     if self._verbose:
       notif(_prefix(name) + name + " : " + res)
 
-  def _check_class_doc(self, name: str, clas: str):
+  def _check_class_doc(self, name: str, clas: type):
     res = "check"
     self.nb_class += 1
 
@@ -184,11 +184,9 @@ class PyAgrumDocCoverage:
       notif(_prefix(name) + name + " : " + res)
 
   @staticmethod
-  def _ignored_class(clas: str) -> bool:
-    if gumPath not in sys.path:
-      sys.path.insert(0, gumPath)
-
-    return clas in {cls.__name__ for cls in gum.GumException.__subclasses__()}
+  def _ignored_class(clas: type) -> bool:
+    # the exceptions (GumException and all its descendants, not only its children)
+    return issubclass(clas, gum.GumException)
 
   def _traversal(self, entities: Iterable[str], container: str):
     if gumPath not in sys.path:
@@ -200,8 +198,8 @@ class PyAgrumDocCoverage:
         instance_entity = eval(complete_entity_name)
         if type(instance_entity) is types.FunctionType:
           self._check_function_oc(complete_entity_name, instance_entity)
-        elif inspect.isclass(instance_entity) and not self._ignored_class(instance_entity.__name__):
-          self._check_class_doc(complete_entity_name, instance_entity.__name__)
+        elif inspect.isclass(instance_entity) and not self._ignored_class(instance_entity):
+          self._check_class_doc(complete_entity_name, instance_entity)
           self._traversal(dir(instance_entity), complete_entity_name)
 
   def check_missing_doc(self):
@@ -222,7 +220,8 @@ class PyAgrumDocCoverage:
     self.partial_doc_func = []
     self.partial_doc_meth = []
 
-    self._traversal(dir(gum), "gum")
+    # the names loaded lazily from the split submodules (MRF, CN, ID, CM, PRM, KTBN) are not in dir(gum)
+    self._traversal(sorted(set(dir(gum)) | set(gum._LAZY_SUBMODULE_ATTRS)), "gum")
 
     pc = 1.0 - (len(self.undoc_class) + len(self.partial_doc_class)) / (1.0 * self.nb_class)
     pm = 1.0 - (len(self.undoc_meth) + len(self.partial_doc_meth)) / (1.0 * self.nb_meth)

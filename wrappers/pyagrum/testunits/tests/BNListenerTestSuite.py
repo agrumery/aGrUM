@@ -42,6 +42,7 @@ import os
 import sys
 import tempfile
 import unittest
+import warnings
 
 import pyagrum as gum
 
@@ -215,6 +216,14 @@ class TestListenerCallbacks(pyAgrumTestCase):
   @staticmethod
   def _raise(*args):
     raise ValueError("raised by the callback")
+
+  def testPythonLoadListenerIsDeprecated(self):
+    # deprecated after 3.4.0: only a creation from Python warns, not the listeners of the loading functions
+    with self.assertWarns(DeprecationWarning):
+      gum.PythonLoadListener()
+    with warnings.catch_warnings():
+      warnings.simplefilter("error", DeprecationWarning)
+      gum.loadBN(self.agrumSrcDir("alarm.bif"), listeners=[lambda pct: None])
 
   def testRaisingStructureCallback(self):
     bn = gum.BayesNet()

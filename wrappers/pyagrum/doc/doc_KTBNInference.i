@@ -170,6 +170,28 @@ pyagrum.InvalidArgument
     entry, or is all zeros
 "
 
+%feature("docstring") gum::KTBNInference::addObservations
+"
+Record several hard observations at once (batch form of `pyagrum.ktbn.KTBNInference.addObservation`).
+All the entries are validated before anything is recorded: on an error, no observation is recorded.
+Recorded only; applied at `pyagrum.ktbn.KTBNInference.makeInference`.
+
+Parameters
+----------
+observations : dict
+    one entry per hard observation: the node (its engine name, or a (base, slice) tuple) -> the observed
+    modality (index or label)
+
+Raises
+------
+pyagrum.NotFound
+    if a node is unknown, or a label is not a modality of its node
+pyagrum.OutOfBounds
+    if an index is out of the domain of its node
+pyagrum.InvalidArgument
+    if a slice is negative
+"
+
 %feature("docstring") gum::KTBNInference::eraseObservation
 "
 Remove a recorded observation (silent no-op if absent).

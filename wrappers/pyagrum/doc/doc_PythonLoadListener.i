@@ -44,6 +44,22 @@
 
 
 
+%feature("docstring") PythonLoadListener
+"
+Listener for the progress of the loading of a file: the function set on the listener is called with the
+percentage of the file already read.
+
+Notes
+-----
+    The loading functions (`pyagrum.loadBN`, `pyagrum.BayesNet.loadBIF`...) create these listeners from the
+    listeners given to them: a function, or a list of functions, called with one int (the progress in %).
+
+Warnings
+--------
+PythonLoadListener is deprecated after 3.4.0 (an internal helper of pyAgrum): give the functions to the loading
+functions instead.
+"
+
 %feature("docstring") PythonLoadListener::setPythonListener
 "
 Set the function called with the loading progress.
@@ -60,12 +76,13 @@ pyagrum.InvalidArgument
 "
 %feature("docstring") PythonLoadListener::whenLoading
 "
-Callback invoked during loading to report progress.
+Callback invoked during loading to report progress: calls the function set by
+`pyagrum.PythonLoadListener.setPythonListener` with the percentage.
 
 Parameters
 ----------
-filename : str
-    the file being loaded
-pct : int
+buffer : object
+    the sender of the signal (not used)
+percent : int
     the current loading progress percentage
 "

@@ -16,6 +16,10 @@
       the joint targets too. `VariableElimination` gets `eraseAllJointTargets()`, `eraseAllMarginalTargets()` and
       `nbrJointTargets()`, like the other exact inferences. The documentation of `addJointTarget()` is corrected
       (a set of ids or names; the marginal targets are not changed).
+    - `KTBNAdaptiveLearner` documents the methods shared with `KTBNLearner` (structural constraints, algorithms,
+      scores, corrections); `KTBNInference.addObservations` and `FastSyntax` are documented.
+    - Deprecations: `KTBNModality` and `PythonLoadListener`, internal helpers exposed by mistake, are deprecated after
+      3.4.0 (give a modality as an int or a str; give the functions to the loading functions).
 
 - aGrUM
 
