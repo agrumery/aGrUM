@@ -1263,7 +1263,7 @@ pyagrum.OutOfBounds
 
 Warnings
 --------
-Setting this stopping criterion disables the min log-likelihod difference criterion
+Setting this stopping criterion disables the min log-likelihood difference criterion
 (if this one was enabled).
 "
 
@@ -1292,7 +1292,7 @@ pyagrum.BNLearner
 
 Warnings
 --------
-Setting this stopping criterion disables the min log-likelihod difference criterion.
+Setting this stopping criterion disables the min log-likelihood difference criterion.
 "
 
 

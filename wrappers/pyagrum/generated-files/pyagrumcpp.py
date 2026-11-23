@@ -33153,7 +33153,7 @@ class BNLearner(object):
 
         Warnings
         --------
-        Setting this stopping criterion disables the min log-likelihod difference criterion
+        Setting this stopping criterion disables the min log-likelihood difference criterion
         (if this one was enabled).
 
         """
@@ -33186,7 +33186,7 @@ class BNLearner(object):
 
         Warnings
         --------
-        Setting this stopping criterion disables the min log-likelihod difference criterion.
+        Setting this stopping criterion disables the min log-likelihood difference criterion.
 
         """
         return _pyagrumcpp.BNLearner_EMenableMinEpsilonRate(self)

@@ -24,6 +24,9 @@
       restored exactly afterwards (also if an exception is raised).
       `ShaferShenoyMRFInference::addJointTarget` ignored a set included in a factor or a clique: it is listed by
       `jointTargets()` and `isJointTarget()`, as in a Bayesian network.
+      `BNLearner::EMenableEpsilon()` (resp. `EMenableMinEpsilonRate()`) disables the other EM stopping criterion, as
+      documented and as `EMsetEpsilon()` (resp. `EMsetMinEpsilonRate()`) does: EM checks only one of them, and with
+      both enabled the log-likelihood difference criterion was compared to the log-likelihood itself.
 
 ## Changelog for 3.4.0
 

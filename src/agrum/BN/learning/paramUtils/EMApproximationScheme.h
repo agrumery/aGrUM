@@ -105,6 +105,20 @@ namespace gum {
        * @throw OutOfBounds if rate<0
        */
       void setMinEpsilonRate(double rate) override;
+
+      /**
+       * @brief enables the min diff criterion
+       * @warning enabling this stopping criterion disables the min rate criterion (if it was
+       * enabled): the EM loop of DAG2BNLearner checks only one of them
+       */
+      void enableEpsilon() override;
+
+      /**
+       * @brief enables the min rate criterion
+       * @warning enabling this stopping criterion disables the min diff criterion (if it was
+       * enabled): the EM loop of DAG2BNLearner checks only one of them
+       */
+      void enableMinEpsilonRate() override;
     };
 
   }   // namespace learning

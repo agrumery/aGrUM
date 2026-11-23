@@ -177809,7 +177809,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Warnings\n"
 		"--------\n"
-		"Setting this stopping criterion disables the min log-likelihod difference criterion\n"
+		"Setting this stopping criterion disables the min log-likelihood difference criterion\n"
 		"(if this one was enabled).\n"
 		"\n"
 		""},
@@ -177836,7 +177836,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Warnings\n"
 		"--------\n"
-		"Setting this stopping criterion disables the min log-likelihod difference criterion.\n"
+		"Setting this stopping criterion disables the min log-likelihood difference criterion.\n"
 		"\n"
 		""},
 	 { "BNLearner_EMsetMaxIter", _wrap_BNLearner_EMsetMaxIter, METH_VARARGS, "\n"

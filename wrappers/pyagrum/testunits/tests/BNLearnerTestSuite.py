@@ -423,6 +423,20 @@ class BNLearnerCSVTestCase(pyAgrumTestCase):
 
         self.assertListsAlmostEqual(cpt1.tolist(), cpt2.tolist(), delta=delta * 1.3)
 
+  def testEMStoppingCriteriaAreExclusive(self):
+    # EM checks either the log-likelihood difference or its evolution rate, never both
+    learner = gum.BNLearner(self.agrumSrcDir("asia3.csv"))
+    self.assertTrue(learner.EMisEnabledMinEpsilonRate())
+    self.assertFalse(learner.EMisEnabledEpsilon())
+
+    learner.EMenableEpsilon()
+    self.assertTrue(learner.EMisEnabledEpsilon())
+    self.assertFalse(learner.EMisEnabledMinEpsilonRate())
+
+    learner.EMenableMinEpsilonRate()
+    self.assertTrue(learner.EMisEnabledMinEpsilonRate())
+    self.assertFalse(learner.EMisEnabledEpsilon())
+
   def test_chi2(self):
     learner = gum.BNLearner(self.agrumSrcDir("asia3.csv"))
 

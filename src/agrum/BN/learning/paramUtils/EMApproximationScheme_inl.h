@@ -65,6 +65,16 @@ namespace gum {
       ApproximationScheme::disableEpsilon();
     }
 
+    INLINE void EMApproximationScheme::enableEpsilon() {
+      ApproximationScheme::enableEpsilon();
+      ApproximationScheme::disableMinEpsilonRate();
+    }
+
+    INLINE void EMApproximationScheme::enableMinEpsilonRate() {
+      ApproximationScheme::enableMinEpsilonRate();
+      ApproximationScheme::disableEpsilon();
+    }
+
   }   // namespace learning
 
 }   // namespace gum

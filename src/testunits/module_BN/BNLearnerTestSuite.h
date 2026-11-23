@@ -1514,6 +1514,35 @@ namespace gum_tests {
     CHECK_THROWS_AS(learner.EM(), const gum::NotFound&);
   }
 
+  GUM_TEST(_EMStoppingCriteriaAreExclusive) {
+    // EM checks either the log-likelihood difference or its evolution rate, never both: enabling
+    // one of them disables the other, as setting its value does
+    gum::learning::BNLearner< double > learner(GET_RESSOURCES_PATH("csv/asia3.csv"));
+    CHECK(learner.EMisEnabledMinEpsilonRate());
+    CHECK(!learner.EMisEnabledEpsilon());
+
+    learner.EMenableEpsilon();
+    CHECK(learner.EMisEnabledEpsilon());
+    CHECK(!learner.EMisEnabledMinEpsilonRate());
+
+    learner.EMenableMinEpsilonRate();
+    CHECK(learner.EMisEnabledMinEpsilonRate());
+    CHECK(!learner.EMisEnabledEpsilon());
+
+    learner.EMsetEpsilon(1e-3);
+    CHECK(learner.EMisEnabledEpsilon());
+    CHECK(!learner.EMisEnabledMinEpsilonRate());
+
+    learner.EMsetMinEpsilonRate(1e-3);
+    CHECK(learner.EMisEnabledMinEpsilonRate());
+    CHECK(!learner.EMisEnabledEpsilon());
+
+    // disabling does not enable the other one
+    learner.EMdisableMinEpsilonRate();
+    CHECK(!learner.EMisEnabledMinEpsilonRate());
+    CHECK(!learner.EMisEnabledEpsilon());
+  }
+
   GUM_TEST(_EM2) {
     gum::learning::BNLearner< double > learner(GET_RESSOURCES_PATH("csv/EM.csv"),
                                                std::vector< std::string >{"?"});
