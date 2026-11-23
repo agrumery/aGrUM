@@ -150,7 +150,8 @@ class TestCtbnIndependence(pyAgrumTestCase):
         countRep2 += 1
       if test.testIndep("A", "B", []):
         countRep3 += 1
-      if test.testIndep("C", "A", []):
+      # C depends on A through B: C is independent of A only knowing B
+      if test.testIndep("C", "A", ["B"]):
         countRep4 += 1
 
     self.assertGreaterEqual(countRep1, minRep)
@@ -182,7 +183,11 @@ class TestCtbnIndependence(pyAgrumTestCase):
     countRep1 = 0
     countRep2 = 0
     countRep3 = 0
-    nbRep = 3
+    countRep4 = 0
+    countRep5 = 0
+    # without Z, the effect of X on Y is masked (rates 1 or 25 for x0, 10 or 8 for x1): the marginal test misses
+    # it for about 1 trajectory out of 5, hence 10 trajectories at most
+    nbRep = 10
     minRep = 1
     for i in range(nbRep):
       ie.writeTrajectoryCSV(self.agrumSrcDir("trajectory_indep_4.csv"), n=1, timeHorizon=150, burnIn=500)
@@ -191,16 +196,28 @@ class TestCtbnIndependence(pyAgrumTestCase):
       if countRep1 < minRep:
         if test.testIndep("X", "Z", []):
           countRep1 += 1
+      # each parent of Y knowing the other one
       if countRep2 < minRep:
-        if not test.testIndep("Y", "X", []):
+        if not test.testIndep("Y", "X", ["Z"]):
           countRep2 += 1
       if countRep3 < minRep:
-        if not test.testIndep("Y", "Z", []):
+        if not test.testIndep("Y", "Z", ["X"]):
           countRep3 += 1
+      # each parent of Y alone
+      if countRep4 < minRep:
+        if not test.testIndep("Y", "X", []):
+          countRep4 += 1
+      if countRep5 < minRep:
+        if not test.testIndep("Y", "Z", []):
+          countRep5 += 1
+      if min(countRep1, countRep2, countRep3, countRep4, countRep5) >= minRep:
+        break
 
     self.assertGreaterEqual(countRep1, minRep)
     self.assertGreaterEqual(countRep2, minRep)
     self.assertGreaterEqual(countRep3, minRep)
+    self.assertGreaterEqual(countRep4, minRep)
+    self.assertGreaterEqual(countRep5, minRep)
 
   def testDegreesOfFreedomAreTheTotalCounts(self):
     # The degrees of freedom of the F test are the transition counts over all the trajectories (Bregoli et al.
