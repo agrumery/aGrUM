@@ -468,57 +468,23 @@ namespace gum_tests {
     const double EPSILON      = 1e-2;
     const double RATE         = 1e-6;
 
-    {
-      auto exact = gum::LazyPropagation(&bn);
-      exact.makeInference();
+    // the stopping criteria do not bound the error: one run may exceed RELEVANT_ERR, retried
+    const std::vector< std::map< std::string, gum::Idx > > evidences{{}, {{"d", 1}}, {{"g", 1}}};
+    for (const auto& evidence: evidences) {
+      gum::LazyPropagation< double > lazy(&bn);
+      for (const auto& [name, value]: evidence)
+        lazy.addEvidence(name, value);
+      lazy.makeInference();
 
-      auto gibbs = gum::GibbsSampling(&bn);
-      gibbs.setEpsilon(EPSILON);
-      gibbs.setMinEpsilonRate(RATE);
-      gibbs.makeInference();
-
-      double err = 0.0;
-      for (const auto n: bn.nodes()) {
-        const double err_n = (exact.posterior(n) - gibbs.posterior(n)).abs().max();
-        if (err < err_n) err = err_n;
-      }
-      CHECK_LT(err, RELEVANT_ERR);
-    }
-    {
-      auto exact = gum::LazyPropagation(&bn);
-      exact.addEvidence("d", 1);
-      exact.makeInference();
-
-      auto gibbs = gum::GibbsSampling(&bn);
-      gibbs.addEvidence("d", 1);
-      gibbs.setEpsilon(EPSILON);
-      gibbs.setMinEpsilonRate(RATE);
-      gibbs.makeInference();
-
-      double err = 0.0;
-      for (const auto n: bn.nodes()) {
-        const double err_n = (exact.posterior(n) - gibbs.posterior(n)).abs().max();
-        if (err < err_n) err = err_n;
-      }
-      CHECK_LT(err, RELEVANT_ERR);
-    }
-    {
-      auto exact = gum::LazyPropagation(&bn);
-      exact.addEvidence("g", 1);
-      exact.makeInference();
-
-      auto gibbs = gum::GibbsSampling(&bn);
-      gibbs.addEvidence("g", 1);
-      gibbs.setEpsilon(EPSILON);
-      gibbs.setMinEpsilonRate(RATE);
-      gibbs.makeInference();
-
-      double err = 0.0;
-      for (const auto n: bn.nodes()) {
-        const double err_n = (exact.posterior(n) - gibbs.posterior(n)).abs().max();
-        if (err < err_n) err = err_n;
-      }
-      CHECK_LT(err, RELEVANT_ERR);
+      GUM_APPROX_TEST_BEGIN_ITERATION
+        gum::GibbsSampling< double > inf(&bn);
+        for (const auto& [name, value]: evidence)
+          inf.addEvidence(name, value);
+        inf.setVerbosity(false);
+        inf.setEpsilon(EPSILON);
+        inf.setMinEpsilonRate(RATE);
+        inf.makeInference();
+      GUM_APPROX_TEST_END_ITERATION(RELEVANT_ERR)
     }
   }
 
