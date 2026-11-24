@@ -375,4 +375,13 @@ namespace gum_tests {
     CHECK_EQ(dot.find("tooltip"), std::string::npos);
   }
 
+  GUM_TEST(AncestorsAndDescendantsByName) {
+    const auto                bn = gum::BayesNet< double >::fastPrototype("A->C<-B;C->D");
+    const gum::EssentialGraph eg(bn);
+    CHECK_EQ(eg.ancestors("D"), eg.ancestors(bn.idFromName("D")));
+    CHECK_EQ(eg.ancestors("D").size(), gum::Size(3));
+    CHECK_EQ(eg.descendants("A"), eg.descendants(bn.idFromName("A")));
+    CHECK_THROWS_AS(eg.ancestors("Z"), const gum::NotFound&);
+    CHECK_THROWS_AS(eg.descendants("Z"), const gum::NotFound&);
+  }
 }   // namespace gum_tests

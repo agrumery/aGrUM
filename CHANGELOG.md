@@ -31,6 +31,10 @@
       gigabytes while used as megabytes); `maxMemory()` gives it. Exceeding the limit, or the memory of the computer,
       raises `MemoryError` (it raised a generic `Exception`). The limit is checked only for large models (more than
       10^6 values in the cliques of the junction tree).
+    - Bug fixes: the nodes can be given by their names, as documented: `BNLearner.useK2()` (ids, names or both),
+      `DAG.minimalCondSet()`, `InfluenceDiagram.isIndependent()` and `minimalCondSet()` (ids, names or both, as in a
+      Bayesian network), `qBNMC.getProbability()` and `multiQubitRotation()`, `Instantiation.reorder()` (a list of
+      variables, names or both; what is not in the instantiation is ignored).
     - Bug fixes: `ShaferShenoyLIMIDInference.addNoForgettingAssumption()` takes the decision nodes as ids, names or
       both (a list of ids raised `TypeError`).
     - `KTBNAdaptiveLearner` documents the methods shared with `KTBNLearner` (structural constraints, algorithms,
@@ -77,6 +81,11 @@
       after an inference (the junction tree was kept). Its documentation describes what it does: the d-separation
       analysis that removes the nodes useless for the targets before the inference.
     - Bug fixes: `ShaferShenoyLIMIDInference< float >` compiles (some computations were done with `double`).
+    - `ancestors` and `descendants` of `DiGraph` (and `DAG`, `MixedGraph`, `PDAG`), `EssentialGraph` and `MarkovBlanket`,
+      `parents` and `children` of `MarkovBlanket`, take the name of a node (`NotFound` if no node has this name).
+      `Instantiation::reorder` takes the names of the variables.
+    - Bug fixes: for a node of the Bayesian network which is not installed in a `BayesNetFragment`, `isInstalledNode` and
+      `existsArc` by name give false (they raised `NotFound`), and `exists` by name gives false (it gave true).
     - `LoopySamplingInference::makeInference_()` is protected, as in the other inferences: use `makeInference()`.
 
 ## Changelog for 3.4.0

@@ -90,8 +90,16 @@ namespace gum {
     /// wrapping @ref DAG::parents(id)
     const NodeSet& parents(NodeId id) const;
 
+    /// wrapping @ref DAG::parents for the node with the given name
+    /// @throws NotFound if no node of the Markov blanket has this name
+    const NodeSet& parents(std::string_view name) const;
+
     /// wrapping @ref DAG::children(id)
     const NodeSet& children(NodeId id) const;
+
+    /// wrapping @ref DAG::children for the node with the given name
+    /// @throws NotFound if no node of the Markov blanket has this name
+    const NodeSet& children(std::string_view name) const;
 
     /// wrapping @ref DAG::parents(ids)
     NodeSet parents(const NodeSet& ids) const;
@@ -102,8 +110,16 @@ namespace gum {
     /// wrapping @ref DAG::descendants(id)
     NodeSet descendants(NodeId id) const;
 
+    /// wrapping @ref DAG::descendants for the node with the given name
+    /// @throws NotFound if no node of the Markov blanket has this name
+    NodeSet descendants(std::string_view name) const;
+
     /// wrapping @ref DAG::ancestors(id)
     NodeSet ancestors(NodeId id) const;
+
+    /// wrapping @ref DAG::ancestors for the node with the given name
+    /// @throws NotFound if no node of the Markov blanket has this name
+    NodeSet ancestors(std::string_view name) const;
 
     /// wrapping @ref DAG::sizeArcs()
     Size sizeArcs() const;

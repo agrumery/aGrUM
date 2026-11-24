@@ -358,13 +358,18 @@ give the set of nodeid of ancestors of a node
 
 Parameters
 ----------
-norid : str|int
+norid : int | str
   the name or the id of the node
 
 Returns
 -------
 set
   the set of ids of the ancestors of node ``norid``.
+
+Raises
+------
+pyagrum.NotFound
+  if no node has this name (a graph may have no names)
 "
 
 %feature("docstring") gum::DAG::descendants
@@ -373,13 +378,18 @@ give the set of nodeid of descendants of a node
 
 Parameters
 ----------
-norid : str|int
+norid : int | str
   the name or the id of the node
 
 Returns
 -------
 set
   the set of ids of the descendants of node ``norid``.
+
+Raises
+------
+pyagrum.NotFound
+  if no node has this name (a graph may have no names)
 "
 
 %feature("docstring") gum::DAG::moralGraph
@@ -411,9 +421,9 @@ Return a minimal conditioning set of a target given source nodes in the DAG.
 
 Parameters
 ----------
-target : int | str | list[int|str]
+target : int | str | list[int | str]
     the target node id(s) or name(s)
-soids : list[int|str]
+soids : list[int | str]
     the list of source node ids or names
 
 Returns

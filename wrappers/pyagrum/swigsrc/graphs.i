@@ -485,12 +485,29 @@ ADD_METHOD_TO_GRAPH_ONLY_CLASS(gum::MarkedGraph); // and PAG
   gum::NodeSet ancestors(gum::NodeId id) const {
     return self->ancestors(id);
   };
+  gum::NodeSet descendants(std::string_view name) const {
+    return self->descendants(name);
+  };
+  gum::NodeSet ancestors(std::string_view name) const {
+    return self->ancestors(name);
+  };
 };
 %enddef
 ADD_DI_METHOD_TO_GRAPHCLASS(gum::DiGraph);
 ADD_DI_METHOD_TO_GRAPHCLASS(gum::DAG);
 ADD_DI_METHOD_TO_GRAPHCLASS(gum::MixedGraph);
 ADD_DI_METHOD_TO_GRAPHCLASS(gum::PDAG);
+
+%ignore gum::DAG::minimalCondSet(NodeId, const NodeSet&) const;
+%ignore gum::DAG::minimalCondSet(const NodeSet&, const NodeSet&) const;
+%extend gum::DAG {
+  gum::NodeSet minimalCondSet(PyObject* target, PyObject* soids) const {
+    gum::NodeSet targets, sources;
+    PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(targets, target, *self);
+    PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sources, soids, *self);
+    return self->minimalCondSet(targets, sources);
+  }
+}
 
 %define ADD_UNDI_METHOD_TO_GRAPHCLASS(classname)
 %extend classname {

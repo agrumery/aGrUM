@@ -84,26 +84,36 @@ str
 "
 Parameters
 ----------
-id :
-    The id of the child node
+norid : int | str
+    the id or the name of the child node
 
 Returns
 -------
 Set
     the set of the parents ids.
+
+Raises
+------
+pyagrum.NotFound
+    if no node of the Markov blanket has this name
 "
 
 %feature("docstring") gum::MarkovBlanket::children
 "
 Parameters
 ----------
-id : int
-  the id of the parent
+norid : int | str
+  the id or the name of the parent
 
 Returns
 -------
 Set
     the set of all the children
+
+Raises
+------
+pyagrum.NotFound
+    if no node of the Markov blanket has this name
 "
 
 %feature("docstring") gum::MarkovBlanket::sizeArcs
@@ -165,13 +175,18 @@ give the set of nodeid of ancestors of a node
 
 Parameters
 ----------
-norid : str|int
+norid : int | str
   the name or the id of the node
 
 Returns
 -------
 set
   the set of ids of the ancestors of node ``norid``.
+
+Raises
+------
+pyagrum.NotFound
+  if no node has this name (a graph may have no names)
 "
 
 %feature("docstring") gum::MarkovBlanket::descendants
@@ -180,11 +195,16 @@ give the set of nodeid of descendants of a node
 
 Parameters
 ----------
-norid : str|int
+norid : int | str
   the name or the id of the node
 
 Returns
 -------
 set
   the set of ids of the descendants of node ``norid``.
+
+Raises
+------
+pyagrum.NotFound
+  if no node has this name (a graph may have no names)
 "

@@ -273,7 +273,17 @@ class BNLearnerCSVTestCase(pyAgrumTestCase):
     with self.assertRaises(TypeError):
       learner.useK2("AB")
     with self.assertRaises(TypeError):
-      learner.useK2([SMOKING])
+      learner.useK2([1.5])
+    with self.assertRaises(gum.MissingVariableInDatabase):
+      learner.useK2([SMOKING, "unknown"])
+
+  def test_useK2_with_names(self):
+    names = gum.BNLearner(self.agrumSrcDir("asia3.csv")).names()
+    byName = gum.BNLearner(self.agrumSrcDir("asia3.csv")).useK2(list(names)).learnDAG()
+    learner = gum.BNLearner(self.agrumSrcDir("asia3.csv"))
+    byId = learner.useK2([learner.idFromName(names[0]), *names[1:]]).learnDAG()
+    self.assertEqual(byName.arcs(), byId.arcs())
+    self.assertEqual(byName.arcs(), learner.useK2([learner.idFromName(n) for n in names]).learnDAG().arcs())
 
   def test_totalOrder_with_names(self):
     learner = gum.BNLearner(self.agrumSrcDir("asia3.csv"))

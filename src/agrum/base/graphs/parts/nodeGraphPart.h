@@ -50,6 +50,7 @@
 #include <algorithm>
 #include <memory>
 #include <optional>
+#include <string_view>
 #include <utility>
 
 #include <agrum/agrum.h>
@@ -452,6 +453,10 @@ namespace gum {
 
     /// returns the id of the node with the given name, or std::nullopt
     std::optional< NodeId > idFromName(const std::string& name) const;
+
+    /// returns the id of the node with the given name
+    /// @throws NotFound if no node has this name
+    NodeId checkedIdFromName(std::string_view name) const;
 
     /// sets the name of node id
     /// @throws DuplicateElement if name is already used by another node

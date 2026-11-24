@@ -700,4 +700,40 @@ namespace gum_tests {
       roots.insert(root);
     CHECK_EQ(roots.size(), static_cast< gum::Size >(3));
   }
+
+  GUM_TEST(NodesNotInstalledByName) {
+    const auto                      bn = gum::BayesNet< double >::fastPrototype("A->B->C");
+    gum::BayesNetFragment< double > frag(bn);
+    frag.installNode("A");
+    CHECK(frag.isInstalledNode("A"));
+    CHECK(!frag.isInstalledNode("B"));
+    CHECK_THROWS_AS(frag.isInstalledNode("Z"), const gum::NotFound&);
+    CHECK(frag.exists("A"));
+    CHECK(!frag.exists("B"));
+    CHECK(!frag.exists("Z"));
+    CHECK(!frag.existsArc("A", "B"));
+    CHECK(!frag.existsArc("B", "C"));
+    CHECK_THROWS_AS(frag.existsArc("A", "Z"), const gum::NotFound&);
+    frag.installNode("B");
+    CHECK(frag.existsArc("A", "B"));
+    CHECK(bn.exists("B"));
+    CHECK(!bn.exists("Z"));
+    CHECK_THROWS_AS(bn.existsArc("A", "Z"), const gum::NotFound&);
+  }
+
+  GUM_TEST(ReorderAnInstantiationByNames) {
+    const auto bn    = gum::BayesNet< double >::fastPrototype("A->B->C");
+    auto       I     = bn.completeInstantiation();
+    const auto names = [&I] {
+      std::vector< std::string > res;
+      for (const auto var: I.variablesSequence())
+        res.push_back(var->name());
+      return res;
+    };
+    I.chgVal("C", 1);
+    I.reorder(std::vector< std::string >{"C", "Z", "A"});   // Z is ignored
+    CHECK_EQ(names(), std::vector< std::string >{"C", "A", "B"});
+    CHECK_EQ(I.val(bn.variable("C")), gum::Idx(1));
+    CHECK_THROWS_AS(I.reorder(std::vector< std::string >{"A", "A"}), const gum::DuplicateElement&);
+  }
 }   // namespace gum_tests

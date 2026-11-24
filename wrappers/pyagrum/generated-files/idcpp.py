@@ -886,6 +886,55 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         """
         return _idcpp.InfluenceDiagram_moralizedAncestralGraph(self, nodes)
 
+    def minimalCondSet(self, *args) -> set[int]:
+        r"""
+
+        Return a minimal conditioning set of a target node (or set of nodes) given a set of source nodes in the DAG model.
+
+        A minimal conditioning set is a subset of the source nodes that d-separates the targets from the remaining sources.
+
+        Parameters
+        ----------
+        target : int | str | list[int | str]
+            the target node id(s) or name(s)
+        soids : list[int | str]
+            the list of source node ids or names
+
+        Returns
+        -------
+        set[int]
+            the minimal conditioning set (as node ids)
+
+        """
+        return _idcpp.InfluenceDiagram_minimalCondSet(self, *args)
+
+    def isIndependent(self, *args) -> bool:
+        r"""
+
+        check if nodes X and nodes Y are independent given nodes Z
+
+        Parameters
+        ----------
+        X : str|int|list of str|int
+              a list of of nodeIds or names
+        Y : str|int|list of str|int
+              a list of of nodeIds or names
+        Z : str|int|list of str|int
+              a list of of nodeIds or names
+
+        Raises
+        ------
+        InvalidArgument
+          if X and Y share variables
+
+        Returns
+        -------
+        bool
+          True if X and Y are independent given Z in the model
+
+        """
+        return _idcpp.InfluenceDiagram_isIndependent(self, *args)
+
     def loadGUM(self, name: str, binary: object=None) -> None:
         r"""
 

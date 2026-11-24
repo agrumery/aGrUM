@@ -164,6 +164,15 @@ class TestEssentialGraph(pyAgrumTestCase):
     self.assertTrue(cp.contains(bn.dag()))
     self.assertEqual(cp.nameFromId(bn.idFromName("d")), "d")
 
+  def testAncestorsAndDescendantsByName(self):
+    bn = gum.fastBN("A->C<-B;C->D")
+    eg = gum.EssentialGraph(bn)
+    for name in "ABCD":
+      self.assertEqual(eg.ancestors(name), eg.ancestors(bn.idFromName(name)))
+      self.assertEqual(eg.descendants(name), eg.descendants(bn.idFromName(name)))
+    with self.assertRaises(gum.NotFound):
+      eg.ancestors("Z")
+
 
 ts = unittest.TestSuite()
 addTests(ts, TestEssentialGraph)

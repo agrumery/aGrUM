@@ -53,7 +53,36 @@
 %ignore gum::Instantiation::synchronizeWithMaster;
 %ignore gum::Instantiation::valFromPtr;
 
+%ignore gum::Instantiation::reorder(const Sequence< const DiscreteVariable* >&);
+%ignore gum::Instantiation::reorder(const std::vector< std::string >&);
+
 %extend gum::Instantiation {
+  // variables, names or both; as in C++, what is not in the instantiation is ignored
+  void reorder(PyObject* v) {
+    gum::Sequence< const gum::DiscreteVariable* > order;
+
+    PyAgrumHelper::PyOwnedRef iter(PyObject_GetIter(v));
+    if (iter.get() == NULL) throw PythonErrorAlreadySet();
+    while (PyObject* next = PyIter_Next(iter.get())) {
+      PyAgrumHelper::PyOwnedRef item(next);
+      void* ptr = nullptr;
+      if (SWIG_IsOK(SWIG_ConvertPtr(item.get(), &ptr, $descriptor(gum::DiscreteVariable*), 0)) && ptr != nullptr) {
+        order.insert(reinterpret_cast< const gum::DiscreteVariable* >(ptr));
+        continue;
+      }
+      PyErr_Clear();
+      const std::string name = PyAgrumHelper::stringFromPyObject(item.get());
+      if (name == "") {
+        PyErr_SetString(PyExc_TypeError, "arg must be a list of variables or names");
+        throw PythonErrorAlreadySet();
+      }
+      for (const auto var: self->variablesSequence())
+        if (var->name() == name) order.insert(var);
+    }
+    if (PyErr_Occurred()) throw PythonErrorAlreadySet();   // the iteration raised
+    self->reorder(order);
+  }
+
   void setMutable() {
     self->forgetMaster();
   }

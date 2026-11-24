@@ -163,13 +163,18 @@
     const Py_ssize_t size = PyList_Size(l);
     for (Py_ssize_t i = 0; i < size; i++) {
       PyObject* row = PyList_GetItem(l, i);   // borrowed
-      if (PyLong_Check(row) == 0) {
-        PyErr_SetString(PyExc_TypeError, "arg must be a list of int");
+      if (PyLong_Check(row) != 0) {
+        const long id = PyLong_AsLong(row);
+        if (id == -1 && PyErr_Occurred()) throw PythonErrorAlreadySet();
+        v.push_back(gum::NodeId(id));
+        continue;
+      }
+      const std::string name = PyAgrumHelper::stringFromPyObject(row);
+      if (name == "") {
+        PyErr_SetString(PyExc_TypeError, "arg must be a list of int or string");
         throw PythonErrorAlreadySet();
       }
-      const long id = PyLong_AsLong(row);
-      if (id == -1 && PyErr_Occurred()) throw PythonErrorAlreadySet();
-      v.push_back(gum::NodeId(id));
+      v.push_back($self->idFromName(name));
     }
 
     $self->useK2(v);

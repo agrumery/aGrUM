@@ -179,4 +179,18 @@ namespace gum_tests {
     CHECK_NE(given.find("fillcolor=\"burlywood\", fontcolor=\"black\""), std::string::npos);
   }
 
+  GUM_TEST(NodesByName) {
+    const auto               bn = gum::BayesNet< double >::fastPrototype("A->B->C;A->C;D->C;E->A");
+    const gum::MarkovBlanket mb(bn, "B");
+    const auto               c = bn.idFromName("C");
+    const auto               b = bn.idFromName("B");
+    CHECK_EQ(mb.parents("C"), mb.parents(c));
+    CHECK_EQ(mb.children("B"), mb.children(b));
+    CHECK_EQ(mb.ancestors("C"), mb.ancestors(c));
+    CHECK_EQ(mb.descendants("B"), mb.descendants(b));
+    CHECK_THROWS_AS(mb.parents("E"), const gum::NotFound&);   // not in the Markov blanket
+    CHECK_THROWS_AS(mb.children("Z"), const gum::NotFound&);
+    CHECK_THROWS_AS(mb.ancestors("Z"), const gum::NotFound&);
+    CHECK_THROWS_AS(mb.descendants("Z"), const gum::NotFound&);
+  }
 }   // namespace gum_tests

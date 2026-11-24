@@ -133,6 +133,26 @@ class TestInstantiation(pyAgrumTestCase):
     self.assertEqual(p, 119)
     self.assertEqual(str(i), "<a:froid|b:4|c:1|d:1|e:1>")
 
+  def testReorderWithAList(self):
+    bn = gum.fastBN("A->B->C;D")
+    inst = bn.completeInstantiation()
+
+    def order(v):
+      inst.reorder(v)
+      return [x.name() for x in inst.variablesSequence()]
+
+    self.assertEqual(order(["C", "unknown", "A"]), ["C", "A", "B", "D"])  # an unknown name is ignored
+    self.assertEqual(order([bn.variable("D"), bn.variable("B")])[:2], ["D", "B"])
+    self.assertEqual(order((bn.variable("B"), "C"))[:2], ["B", "C"])
+    other = gum.fastBN("X->Y")
+    self.assertEqual(order([other.variable("X"), "A"])[:1], ["A"])  # as a variable of another model
+    with self.assertRaises(gum.DuplicateElement):
+      inst.reorder(["A", "A"])
+    with self.assertRaises(TypeError):
+      inst.reorder([1])
+    with self.assertRaises(TypeError):
+      inst.reorder(3)
+
 
 ts = unittest.TestSuite()
 addTests(ts, TestInstantiation)

@@ -387,7 +387,7 @@ namespace gum {
 
   template < GUM_Numeric GUM_SCALAR >
   bool BayesNetFragment< GUM_SCALAR >::isInstalledNode(std::string_view name) const {
-    return isInstalledNode(idFromName(name));
+    return isInstalledNode(_bn_.idFromName(name));
   }
 
   template < GUM_Numeric GUM_SCALAR >

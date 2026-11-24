@@ -1155,6 +1155,37 @@ class TestGraph(pyAgrumTestCase):
         with self.assertRaises(gum.NotFound):
           g.namesFromIds(7)
 
+  def testAncestorsAndDescendantsByName(self):
+    for cls in (gum.DiGraph, gum.DAG, gum.MixedGraph, gum.PDAG):
+      with self.subTest(cls=cls.__name__):
+        g = cls()
+        g.addNodes(3)
+        g.addArc(0, 1)
+        g.addArc(1, 2)
+        with self.assertRaises(gum.NotFound):
+          g.ancestors("C")  # no name at all
+        for i, name in enumerate("ABC"):
+          g.setName(i, name)
+        self.assertEqual(g.ancestors("C"), {0, 1})
+        self.assertEqual(g.descendants("A"), {1, 2})
+        self.assertEqual(g.ancestors(2), {0, 1})
+        with self.assertRaises(gum.NotFound):
+          g.descendants("Z")
+
+  def testMinimalCondSetByName(self):
+    bn = gum.fastBN("A->B->C;A->C;D->C")
+    dag = bn.dag()
+    expected = {bn.idFromName(n) for n in "ABD"}
+    ids = sorted(expected)
+    for target in ("C", bn.idFromName("C"), ["C"], {bn.idFromName("C")}):
+      self.assertEqual(dag.minimalCondSet(target, ["A", "B", "D"]), expected)
+      self.assertEqual(dag.minimalCondSet(target, ids), expected)
+      self.assertEqual(dag.minimalCondSet(target, ["A", *ids[1:]]), expected)
+    with self.assertRaises(gum.NotFound):
+      dag.minimalCondSet("Z", ["A"])
+    with self.assertRaises(gum.NotFound):
+      dag.minimalCondSet("C", ["Z"])
+
 
 ts = unittest.TestSuite()
 addTests(ts, TestGraph)

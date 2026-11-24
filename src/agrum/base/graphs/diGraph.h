@@ -256,8 +256,16 @@ namespace gum {
     /// returns the set of all ancestors of id (nodes from which id is reachable)
     NodeSet ancestors(NodeId id) const;
 
+    /// returns the set of all ancestors of the node with the given name
+    /// @throws NotFound if no node has this name
+    NodeSet ancestors(std::string_view name) const;
+
     /// returns the set of all descendants of id (nodes reachable from id)
     NodeSet descendants(NodeId id) const;
+
+    /// returns the set of all descendants of the node with the given name
+    /// @throws NotFound if no node has this name
+    NodeSet descendants(std::string_view name) const;
 
     /// returns { id } ∪ parents(id)
     NodeSet family(NodeId id) const;

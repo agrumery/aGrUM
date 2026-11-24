@@ -323,6 +323,17 @@ class InfluenceDiagramTestCase(pyAgrumTestCase):
     with self.assertRaises(gum.InvalidArgument):
       gum.saveID(gum.fastID("A->*D->$U"), "model.foo")
 
+  def testIndependenceByIdOrName(self):
+    diag = gum.fastID("A->*D->$U;A->U")
+    a, d, u = (diag.idFromName(n) for n in "ADU")
+    self.assertFalse(diag.isIndependent("A", "U", "D"))
+    self.assertFalse(diag.isIndependent(a, ["U"], [d]))
+    self.assertFalse(diag.isIndependent("A", "D"))
+    self.assertEqual(diag.minimalCondSet("U", [a, "D"]), {a, d})
+    self.assertEqual(diag.minimalCondSet(u, ["A", "D"]), {a, d})
+    with self.assertRaises(gum.NotFound):
+      diag.isIndependent("A", "Z", "D")
+
 
 ts = unittest.TestSuite()
 addTests(ts, InfluenceDiagramTestCase)

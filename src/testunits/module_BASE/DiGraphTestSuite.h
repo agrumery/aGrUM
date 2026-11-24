@@ -557,4 +557,19 @@ namespace gum_tests {
     CHECK(dot.find("1 -> 2") != std::string::npos);
   }
 
+  GUM_TEST(AncestorsAndDescendantsByName) {
+    gum::DiGraph g;
+    g.addNodes(3);
+    g.addArc(0, 1);
+    g.addArc(1, 2);
+    CHECK_THROWS_AS(g.ancestors("gamma"), const gum::NotFound&);   // no name at all
+    g.setName(0, "alpha");
+    g.setName(2, "gamma");
+    CHECK_EQ(g.ancestors("gamma"), g.ancestors(2));
+    CHECK_EQ(g.descendants("alpha"), g.descendants(0));
+    CHECK_THROWS_AS(g.ancestors("1"), const gum::NotFound&);   // not a name
+    CHECK_THROWS_AS(g.descendants("beta"), const gum::NotFound&);
+    CHECK_EQ(g.checkedIdFromName("gamma"), gum::NodeId(2));
+    CHECK_THROWS_AS(g.checkedIdFromName("beta"), const gum::NotFound&);
+  }
 }   // namespace gum_tests

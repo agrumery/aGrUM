@@ -127,6 +127,7 @@ namespace gum {
      * @param tail the nodeId (or the name) of the tail in tail->head
      * @param head the nodeId (or the name) of the head in tail->head
      * @return true if the arc exists
+     * @throws NotFound if a name is not the name of a variable of the model
      */
     bool existsArc(const NodeId tail, const NodeId head) const;
     bool existsArc(std::string_view nametail, std::string_view namehead) const;

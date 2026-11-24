@@ -61,6 +61,14 @@ namespace gum {
 
   INLINE NodeSet EssentialGraph::ancestors(NodeId id) const { return graph_.ancestors(id); }
 
+  INLINE NodeSet EssentialGraph::descendants(std::string_view name) const {
+    return graph_.descendants(name);
+  }
+
+  INLINE NodeSet EssentialGraph::ancestors(std::string_view name) const {
+    return graph_.ancestors(name);
+  }
+
   INLINE Size EssentialGraph::sizeNodes() const { return graph_.sizeNodes(); }
 
   INLINE PDAG EssentialGraph::pdag() const { return PDAG(graph_); }

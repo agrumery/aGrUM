@@ -77,7 +77,9 @@ namespace gum {
   }
 
   INLINE bool DAGmodel::existsArc(std::string_view nametail, std::string_view namehead) const {
-    return existsArc(idFromName(nametail), idFromName(namehead));
+    // the names of the model: in a fragment, idFromName only knows the installed nodes
+    const auto& names = variableNodeMap();
+    return existsArc(names.idFromName(nametail), names.idFromName(namehead));
   }
 
   INLINE void DAGmodel::_checkNodeExists_(NodeId id) const {
@@ -141,7 +143,9 @@ namespace gum {
   INLINE bool DAGmodel::exists(NodeId node) const { return dag_.exists(node); }
 
   INLINE bool DAGmodel::exists(std::string_view name) const {
-    return variableNodeMap().exists(name);
+    // in a fragment, the model has names of nodes which are not installed
+    const auto& names = variableNodeMap();
+    return names.exists(name) && exists(names.idFromName(name));
   }
 
   INLINE const NodeGraphPart& DAGmodel::nodes() const {

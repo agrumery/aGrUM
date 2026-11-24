@@ -372,10 +372,18 @@ namespace PyAgrumHelper {
     }
   }
 
-  gum::NodeId nodeIdFromNameOrIndex(PyObject* n, const gum::VariableNodeMap& map) {
+  /// the id of the node named name; NotFound if there is none. NAMES: a VariableNodeMap or a graph
+  template < typename NAMES >
+  gum::NodeId nodeIdFromName(const std::string& name, const NAMES& names) {
+    if constexpr (requires { names.checkedIdFromName(name); }) return names.checkedIdFromName(name);
+    else return names.idFromName(name);
+  }
+
+  template < typename NAMES >
+  gum::NodeId nodeIdFromNameOrIndex(PyObject* n, const NAMES& names) {
     const std::string name = PyAgrumHelper::stringFromPyObject(n);
     if (name != "") {
-      return map.idFromName(name);
+      return nodeIdFromName(name, names);
     } else if (PyLong_Check(n)) {
       return gum::NodeId(PyLong_AsLong(n));
     } else {
@@ -478,13 +486,14 @@ namespace PyAgrumHelper {
     }
   }
 
-  void populateNodeSetFromPySequenceOfIntOrString(gum::NodeSet&               nodeset,
-                                                  PyObject*                   seq,
-                                                  const gum::VariableNodeMap& map) {
+  template < typename NAMES >
+  void populateNodeSetFromPySequenceOfIntOrString(gum::NodeSet& nodeset,
+                                                  PyObject*     seq,
+                                                  const NAMES&  names) {
     // if seq is just a string
     const std::string name = PyAgrumHelper::stringFromPyObject(seq);
     if (name != "") {
-      nodeset.insert(map.idFromName(name));
+      nodeset.insert(nodeIdFromName(name, names));
       return;
     }
 
@@ -499,7 +508,7 @@ namespace PyAgrumHelper {
     if (iter.get() != NULL) {
       while (PyObject* next = PyIter_Next(iter.get())) {
         PyOwnedRef item(next);
-        nodeset.insert(nodeIdFromNameOrIndex(item.get(), map));
+        nodeset.insert(nodeIdFromNameOrIndex(item.get(), names));
       }
       if (PyErr_Occurred()) throw PythonErrorAlreadySet();   // the iteration raised
     } else {

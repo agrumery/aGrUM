@@ -170,6 +170,12 @@ namespace gum {
     return std::nullopt;
   }
 
+  NodeId NodeGraphPart::checkedIdFromName(std::string_view name) const {
+    const auto id = idFromName(std::string(name));
+    if (!id) GUM_ERROR(NotFound, "no node named '" << name << "' in the graph")
+    return *id;
+  }
+
   void NodeGraphPart::setName(NodeId id, const std::string& name) {
     if (!existsNode(id)) GUM_ERROR(InvalidNode, "node " << id << " does not exist")
     if (_names_) {

@@ -1110,6 +1110,17 @@ namespace gum {
      */
     void reorder(const Instantiation& i);
 
+    /**
+     * @brief Reorder vars of this instantiation giving the order of their names.
+     *
+     * The names which are not the name of a variable of *this are ignored.
+     *
+     * @param names The new order of the variables for this Instantiation.
+     * @throw OperationNotAllowed if slave instantiation
+     * @throw DuplicateElement if the name of a variable of *this appears twice
+     */
+    void reorder(const std::vector< std::string >& names);
+
     /// @}
 
     protected:

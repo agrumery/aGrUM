@@ -145,8 +145,18 @@ Check if a node is in the fragment
 
 Parameters
 ----------
-n : int, str
+n : int | str
     the id or the name of the variable.
+
+Returns
+-------
+bool
+    True if the node is installed in the fragment
+
+Raises
+------
+pyagrum.NotFound
+    if the name is not the name of a variable of the Bayesian network
 "
 
 %feature("docstring") gum::BayesNetFragment::uninstallCPT

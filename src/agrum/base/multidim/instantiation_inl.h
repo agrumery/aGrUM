@@ -273,6 +273,14 @@ namespace gum {
   // reorder vars in *this
   INLINE void Instantiation::reorder(const Instantiation& i) { reorder(i.variablesSequence()); }
 
+  INLINE void Instantiation::reorder(const std::vector< std::string >& names) {
+    Sequence< const DiscreteVariable* > order;
+    for (const auto& name: names)
+      for (const auto var: _vars_)
+        if (var->name() == name) order.insert(var);
+    reorder(order);
+  }
+
   // put the (0,0,...) first value in the Instantiation for the variables in i
   INLINE void Instantiation::setFirstIn(const Instantiation& i) {
     _overflow_ = false;

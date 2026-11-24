@@ -538,8 +538,13 @@ Indicate to use the K2 algorithm (which needs a total ordering of the variables)
 
 Parameters
 ----------
-order : list[int or str]
-      sequences of (ids or name)
+order : list[int | str]
+      the ids or the names of the variables
+
+Raises
+------
+pyagrum.MissingVariableInDatabase
+  if a name is not a variable of the database
 "
 
 

@@ -67,6 +67,22 @@ namespace gum {
 
   INLINE NodeSet MarkovBlanket::ancestors(NodeId id) const { return _mb_.ancestors(id); }
 
+  INLINE const NodeSet& MarkovBlanket::parents(std::string_view name) const {
+    return _mb_.parents(_mb_.checkedIdFromName(name));
+  }
+
+  INLINE const NodeSet& MarkovBlanket::children(std::string_view name) const {
+    return _mb_.children(_mb_.checkedIdFromName(name));
+  }
+
+  INLINE NodeSet MarkovBlanket::descendants(std::string_view name) const {
+    return _mb_.descendants(name);
+  }
+
+  INLINE NodeSet MarkovBlanket::ancestors(std::string_view name) const {
+    return _mb_.ancestors(name);
+  }
+
   INLINE Size MarkovBlanket::sizeArcs() const { return _mb_.sizeArcs(); }
 
   INLINE const ArcSet& MarkovBlanket::arcs() const { return _mb_.arcs(); }

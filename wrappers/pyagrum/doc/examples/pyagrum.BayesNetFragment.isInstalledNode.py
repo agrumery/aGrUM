@@ -5,5 +5,5 @@ fragment = gum.BayesNetFragment(bn)
 fragment.installAscendants("C")  # A, B, C, D
 fragment.isInstalledNode("C")
 # True
-fragment.isInstalledNode(bn.idFromName("E"))
+fragment.isInstalledNode("E")
 # False

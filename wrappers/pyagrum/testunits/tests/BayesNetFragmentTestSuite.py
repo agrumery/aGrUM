@@ -302,6 +302,21 @@ class BayesNetFragmentTestCase(pyAgrumTestCase):
     self.assertNotEqual(cc[frag.idFromName("A")], cc[frag.idFromName("C")])
     self.assertNotEqual(cc[frag.idFromName("A")], cc[frag.idFromName("E")])
 
+  def testNodesNotInstalledByName(self):
+    bn = gum.fastBN("A->B->C")
+    frag = gum.BayesNetFragment(bn)
+    frag.installNode("A")
+    self.assertTrue(frag.isInstalledNode("A"))
+    self.assertFalse(frag.isInstalledNode("B"))
+    self.assertTrue(frag.exists("A"))
+    self.assertFalse(frag.exists("B"))
+    self.assertFalse(frag.exists("Z"))
+    self.assertFalse(frag.existsArc("A", "B"))
+    with self.assertRaises(gum.NotFound):
+      frag.isInstalledNode("Z")
+    with self.assertRaises(gum.NotFound):
+      frag.existsArc("A", "Z")
+
 
 ts = unittest.TestSuite()
 addTests(ts, BayesNetFragmentTestCase)

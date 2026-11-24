@@ -322,8 +322,14 @@ Parameters
 ----------
 i : pyagrum.Instantiation
   The sequence of variables with which to reorder this Instantiation.
-v : list
-    The new order of variables for this Instantiation.
+v : list[pyagrum.DiscreteVariable | str]
+    The new order of variables (or names) for this Instantiation. The variables and names which are not in this
+    Instantiation are ignored.
+
+Raises
+------
+pyagrum.DuplicateElement
+  if a variable is given twice
 "
 
 %feature("docstring") gum::Instantiation::setFirst

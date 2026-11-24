@@ -135,8 +135,16 @@ namespace gum {
     /// the descendants of a node (see PDAG::descendants)
     NodeSet descendants(NodeId id) const;
 
+    /// the descendants of the node with the given name
+    /** @throw NotFound if no node has this name */
+    NodeSet descendants(std::string_view name) const;
+
     /// the ancestors of a node (see PDAG::ancestors)
     NodeSet ancestors(NodeId id) const;
+
+    /// the ancestors of the node with the given name
+    /** @throw NotFound if no node has this name */
+    NodeSet ancestors(std::string_view name) const;
 
     /// the number of nodes
     Size sizeNodes() const;

@@ -5,5 +5,5 @@ fragment = gum.BayesNetFragment(bn)
 fragment.installAscendants("C")  # A, B, C, D
 fragment.existsArc("B", "C")
 # True
-fragment.existsArc(bn.idFromName("C"), bn.idFromName("E"))  # E is not installed
+fragment.existsArc("C", "E")  # E is not installed
 # False

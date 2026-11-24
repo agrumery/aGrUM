@@ -257,6 +257,8 @@ class qBNMC:
     """
     if param_nodes is None:
       param_nodes = {}
+    if isinstance(node, str):
+      node = self.bn.idFromName(node)
 
     if verbose > 0:
       print(f"\ngetProbability: node={node}, qb_id={qb_id}, param_nodes={param_nodes}")

@@ -120,6 +120,14 @@ namespace gum {
 
   INLINE NodeSet DiGraph::descendants(NodeId id) const { return graph::descendants(*this, id); }
 
+  INLINE NodeSet DiGraph::ancestors(std::string_view name) const {
+    return ancestors(checkedIdFromName(name));
+  }
+
+  INLINE NodeSet DiGraph::descendants(std::string_view name) const {
+    return descendants(checkedIdFromName(name));
+  }
+
   INLINE NodeSet DiGraph::family(NodeId id) const { return graph::family(*this, id); }
 
   INLINE NodeSet DiGraph::family(const NodeSet& ids) const { return graph::family(*this, ids); }

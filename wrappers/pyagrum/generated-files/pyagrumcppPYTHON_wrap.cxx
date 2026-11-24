@@ -5238,6 +5238,12 @@ SWIGINTERN gum::NodeSet gum_DiGraph_descendants__SWIG_1(gum::DiGraph const *self
 SWIGINTERN gum::NodeSet gum_DiGraph_ancestors__SWIG_1(gum::DiGraph const *self,gum::NodeId id){
     return self->ancestors(id);
   }
+SWIGINTERN gum::NodeSet gum_DiGraph_descendants__SWIG_2(gum::DiGraph const *self,std::string_view name){
+    return self->descendants(name);
+  }
+SWIGINTERN gum::NodeSet gum_DiGraph_ancestors__SWIG_2(gum::DiGraph const *self,std::string_view name){
+    return self->ancestors(name);
+  }
 SWIGINTERN std::string gum_DiGraph__saveGUMstring__SWIG_0(gum::DiGraph const *self,int indent=gum::defaultJgumIndent()){
     return gum::graphToGUMString(*self, indent);
   }
@@ -5305,11 +5311,23 @@ SWIGINTERN gum::NodeSet gum_DAG_parents(gum::DAG const *self,gum::NodeId id){
 SWIGINTERN gum::NodeSet gum_DAG_children(gum::DAG const *self,gum::NodeId id){
     return self->children(id);
   }
-SWIGINTERN gum::NodeSet gum_DAG_descendants(gum::DAG const *self,gum::NodeId id){
+SWIGINTERN gum::NodeSet gum_DAG_descendants__SWIG_0(gum::DAG const *self,gum::NodeId id){
     return self->descendants(id);
   }
-SWIGINTERN gum::NodeSet gum_DAG_ancestors(gum::DAG const *self,gum::NodeId id){
+SWIGINTERN gum::NodeSet gum_DAG_ancestors__SWIG_0(gum::DAG const *self,gum::NodeId id){
     return self->ancestors(id);
+  }
+SWIGINTERN gum::NodeSet gum_DAG_descendants__SWIG_1(gum::DAG const *self,std::string_view name){
+    return self->descendants(name);
+  }
+SWIGINTERN gum::NodeSet gum_DAG_ancestors__SWIG_1(gum::DAG const *self,std::string_view name){
+    return self->ancestors(name);
+  }
+SWIGINTERN gum::NodeSet gum_DAG_minimalCondSet(gum::DAG const *self,PyObject *target,PyObject *soids){
+    gum::NodeSet targets, sources;
+    PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(targets, target, *self);
+    PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sources, soids, *self);
+    return self->minimalCondSet(targets, sources);
   }
 SWIGINTERN std::string gum_DAG__saveGUMstring__SWIG_0(gum::DAG const *self,int indent=gum::defaultJgumIndent()){
     return gum::graphToGUMString(*self, indent);
@@ -5356,11 +5374,17 @@ SWIGINTERN gum::NodeSet gum_MixedGraph_parents(gum::MixedGraph const *self,gum::
 SWIGINTERN gum::NodeSet gum_MixedGraph_children(gum::MixedGraph const *self,gum::NodeId id){
     return self->children(id);
   }
-SWIGINTERN gum::NodeSet gum_MixedGraph_descendants(gum::MixedGraph const *self,gum::NodeId id){
+SWIGINTERN gum::NodeSet gum_MixedGraph_descendants__SWIG_0(gum::MixedGraph const *self,gum::NodeId id){
     return self->descendants(id);
   }
-SWIGINTERN gum::NodeSet gum_MixedGraph_ancestors(gum::MixedGraph const *self,gum::NodeId id){
+SWIGINTERN gum::NodeSet gum_MixedGraph_ancestors__SWIG_0(gum::MixedGraph const *self,gum::NodeId id){
     return self->ancestors(id);
+  }
+SWIGINTERN gum::NodeSet gum_MixedGraph_descendants__SWIG_1(gum::MixedGraph const *self,std::string_view name){
+    return self->descendants(name);
+  }
+SWIGINTERN gum::NodeSet gum_MixedGraph_ancestors__SWIG_1(gum::MixedGraph const *self,std::string_view name){
+    return self->ancestors(name);
   }
 SWIGINTERN gum::EdgeSet gum_MixedGraph_edges(gum::MixedGraph const *self){ // add for the sub-classes (including MixedGraph)
     return self->edges();
@@ -5469,11 +5493,17 @@ SWIGINTERN gum::NodeSet gum_PDAG_parents(gum::PDAG const *self,gum::NodeId id){
 SWIGINTERN gum::NodeSet gum_PDAG_children(gum::PDAG const *self,gum::NodeId id){
     return self->children(id);
   }
-SWIGINTERN gum::NodeSet gum_PDAG_descendants(gum::PDAG const *self,gum::NodeId id){
+SWIGINTERN gum::NodeSet gum_PDAG_descendants__SWIG_0(gum::PDAG const *self,gum::NodeId id){
     return self->descendants(id);
   }
-SWIGINTERN gum::NodeSet gum_PDAG_ancestors(gum::PDAG const *self,gum::NodeId id){
+SWIGINTERN gum::NodeSet gum_PDAG_ancestors__SWIG_0(gum::PDAG const *self,gum::NodeId id){
     return self->ancestors(id);
+  }
+SWIGINTERN gum::NodeSet gum_PDAG_descendants__SWIG_1(gum::PDAG const *self,std::string_view name){
+    return self->descendants(name);
+  }
+SWIGINTERN gum::NodeSet gum_PDAG_ancestors__SWIG_1(gum::PDAG const *self,std::string_view name){
+    return self->ancestors(name);
   }
 SWIGINTERN gum::EdgeSet gum_PDAG_edges(gum::PDAG const *self){ // add for the sub-classes (including MixedGraph)
     return self->edges();
@@ -5761,6 +5791,30 @@ SWIGINTERN std::string gum_Instantiation___repr__(gum::Instantiation const *self
    return s.str();
   }
 SWIGINTERN std::string gum_Instantiation___str__(gum::Instantiation const *self){ return self->toString();}
+SWIGINTERN void gum_Instantiation_reorder__SWIG_1(gum::Instantiation *self,PyObject *v){
+    gum::Sequence< const gum::DiscreteVariable* > order;
+
+    PyAgrumHelper::PyOwnedRef iter(PyObject_GetIter(v));
+    if (iter.get() == NULL) throw PythonErrorAlreadySet();
+    while (PyObject* next = PyIter_Next(iter.get())) {
+      PyAgrumHelper::PyOwnedRef item(next);
+      void* ptr = nullptr;
+      if (SWIG_IsOK(SWIG_ConvertPtr(item.get(), &ptr, SWIGTYPE_p_gum__DiscreteVariable, 0)) && ptr != nullptr) {
+        order.insert(reinterpret_cast< const gum::DiscreteVariable* >(ptr));
+        continue;
+      }
+      PyErr_Clear();
+      const std::string name = PyAgrumHelper::stringFromPyObject(item.get());
+      if (name == "") {
+        PyErr_SetString(PyExc_TypeError, "arg must be a list of variables or names");
+        throw PythonErrorAlreadySet();
+      }
+      for (const auto var: self->variablesSequence())
+        if (var->name() == name) order.insert(var);
+    }
+    if (PyErr_Occurred()) throw PythonErrorAlreadySet();   // the iteration raised
+    self->reorder(order);
+  }
 SWIGINTERN void gum_Instantiation_setMutable(gum::Instantiation *self){
     self->forgetMaster();
   }
@@ -6498,10 +6552,10 @@ SWIGINTERN gum::NodeGraphPart const &gum_MarkovBlanket_nodes(gum::MarkovBlanket 
 SWIGINTERN gum::ArcSet gum_MarkovBlanket_arcs(gum::MarkovBlanket const *self){ // add for the sub-classes (including MixedGraph and PDAG)
     return self->arcs();
   }
-SWIGINTERN gum::NodeSet gum_MarkovBlanket_parents(gum::MarkovBlanket const *self,gum::NodeId id){
+SWIGINTERN gum::NodeSet gum_MarkovBlanket_parents__SWIG_0(gum::MarkovBlanket const *self,gum::NodeId id){
     return self->parents(id);
   }
-SWIGINTERN gum::NodeSet gum_MarkovBlanket_children(gum::MarkovBlanket const *self,gum::NodeId id){
+SWIGINTERN gum::NodeSet gum_MarkovBlanket_children__SWIG_0(gum::MarkovBlanket const *self,gum::NodeId id){
     return self->children(id);
   }
 SWIGINTERN gum::NodeSet gum_MarkovBlanket_descendants__SWIG_1(gum::MarkovBlanket const *self,gum::NodeId id){
@@ -6510,6 +6564,14 @@ SWIGINTERN gum::NodeSet gum_MarkovBlanket_descendants__SWIG_1(gum::MarkovBlanket
 SWIGINTERN gum::NodeSet gum_MarkovBlanket_ancestors__SWIG_1(gum::MarkovBlanket const *self,gum::NodeId id){
     return self->ancestors(id);
   }
+SWIGINTERN gum::NodeSet gum_MarkovBlanket_descendants__SWIG_2(gum::MarkovBlanket const *self,std::string_view name){
+    return self->descendants(name);
+  }
+SWIGINTERN gum::NodeSet gum_MarkovBlanket_ancestors__SWIG_2(gum::MarkovBlanket const *self,std::string_view name){
+    return self->ancestors(name);
+  }
+SWIGINTERN gum::NodeSet gum_MarkovBlanket_parents__SWIG_1(gum::MarkovBlanket const *self,std::string_view name){ return self->parents(name); }
+SWIGINTERN gum::NodeSet gum_MarkovBlanket_children__SWIG_1(gum::MarkovBlanket const *self,std::string_view name){ return self->children(name); }
 SWIGINTERN PyObject *gum_MarkovBlanket_namesFromIds(gum::MarkovBlanket const *self,PyObject *ids){ return PyAgrumHelper::namesFromIds(self->dag(), ids); }
 SWIGINTERN PyObject *gum_MarkovBlanket_idsFromNames(gum::MarkovBlanket const *self,PyObject *names){ return PyAgrumHelper::idsFromNames(self->dag(), names); }
 SWIGINTERN void gum_StructuralMetrics_compare__SWIG_3(gum::StructuralMetrics *self,gum::BayesNet< double > const &ref,gum::BayesNet< double > const &test){
@@ -6518,6 +6580,21 @@ SWIGINTERN void gum_StructuralMetrics_compare__SWIG_3(gum::StructuralMetrics *se
 SWIGINTERN double gum_StructuralMetrics_sid__SWIG_1(gum::StructuralMetrics const *self,gum::BayesNet< double > const &ref,gum::BayesNet< double > const &test){
     return self->sid< double, double >(ref, test);
   }
+SWIGINTERN gum::Set< std::string > gum_IBayesNet_Sl_double_Sg__names(gum::IBayesNet< double > const *self){
+     gum::Set<std::string> res;
+     for ( auto node : self->nodes()) res.insert(self->variable(node).name());
+     return res;
+  }
+SWIGINTERN gum::NodeGraphPart const &gum_IBayesNet_Sl_double_Sg__nodes(gum::IBayesNet< double > const *self){
+    return self->nodes();
+  }
+SWIGINTERN PyObject *gum_IBayesNet_Sl_double_Sg__namesFromIds(gum::IBayesNet< double > const *self,PyObject *ids){ return PyAgrumHelper::namesFromIds(*self, ids); }
+SWIGINTERN PyObject *gum_IBayesNet_Sl_double_Sg__idsFromNames(gum::IBayesNet< double > const *self,PyObject *names){ return PyAgrumHelper::idsFromNames(*self, names); }
+SWIGINTERN gum::UndiGraph gum_IBayesNet_Sl_double_Sg__moralizedAncestralGraph(gum::IBayesNet< double > *self,PyObject *nodes){
+     gum::NodeSet sonodes;
+     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sonodes,nodes,self->variableNodeMap());
+     return self->moralizedAncestralGraph(sonodes);
+   }
 SWIGINTERN gum::NodeSet gum_IBayesNet_Sl_double_Sg__minimalCondSet__SWIG_0(gum::IBayesNet< double > const *self,gum::NodeId target,PyObject *list){
     gum::NodeSet soids;
     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(soids,list,self->variableNodeMap());
@@ -6544,27 +6621,27 @@ SWIGINTERN bool gum_IBayesNet_Sl_double_Sg__isIndependent__SWIG_1(gum::IBayesNet
     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(ny,Y,self->variableNodeMap());
     return self->isIndependent(nx,ny,nz);
   }
-SWIGINTERN gum::Set< std::string > gum_IBayesNet_Sl_double_Sg__names(gum::IBayesNet< double > const *self){
-     gum::Set<std::string> res;
-     for ( auto node : self->nodes()) res.insert(self->variable(node).name());
-     return res;
-  }
-SWIGINTERN gum::NodeGraphPart const &gum_IBayesNet_Sl_double_Sg__nodes(gum::IBayesNet< double > const *self){
-    return self->nodes();
-  }
-SWIGINTERN PyObject *gum_IBayesNet_Sl_double_Sg__namesFromIds(gum::IBayesNet< double > const *self,PyObject *ids){ return PyAgrumHelper::namesFromIds(*self, ids); }
-SWIGINTERN PyObject *gum_IBayesNet_Sl_double_Sg__idsFromNames(gum::IBayesNet< double > const *self,PyObject *names){ return PyAgrumHelper::idsFromNames(*self, names); }
-SWIGINTERN gum::UndiGraph gum_IBayesNet_Sl_double_Sg__moralizedAncestralGraph(gum::IBayesNet< double > *self,PyObject *nodes){
-     gum::NodeSet sonodes;
-     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sonodes,nodes,self->variableNodeMap());
-     return self->moralizedAncestralGraph(sonodes);
-   }
 SWIGINTERN std::string gum_IBayesNet_Sl_double_Sg____repr__(gum::IBayesNet< double > const *self){
    std::stringstream s;
    s<<"(pyagrum.IBayesNet@"<<std::hex<<self<<") "<<self->toString();
    return s.str();
   }
 SWIGINTERN std::string gum_IBayesNet_Sl_double_Sg____str__(gum::IBayesNet< double > const *self){ return self->toString();}
+SWIGINTERN gum::Set< std::string > gum_BayesNet_Sl_double_Sg__names(gum::BayesNet< double > const *self){
+     gum::Set<std::string> res;
+     for ( auto node : self->nodes()) res.insert(self->variable(node).name());
+     return res;
+  }
+SWIGINTERN gum::NodeGraphPart const &gum_BayesNet_Sl_double_Sg__nodes(gum::BayesNet< double > const *self){
+    return self->nodes();
+  }
+SWIGINTERN PyObject *gum_BayesNet_Sl_double_Sg__namesFromIds(gum::BayesNet< double > const *self,PyObject *ids){ return PyAgrumHelper::namesFromIds(*self, ids); }
+SWIGINTERN PyObject *gum_BayesNet_Sl_double_Sg__idsFromNames(gum::BayesNet< double > const *self,PyObject *names){ return PyAgrumHelper::idsFromNames(*self, names); }
+SWIGINTERN gum::UndiGraph gum_BayesNet_Sl_double_Sg__moralizedAncestralGraph(gum::BayesNet< double > *self,PyObject *nodes){
+     gum::NodeSet sonodes;
+     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sonodes,nodes,self->variableNodeMap());
+     return self->moralizedAncestralGraph(sonodes);
+   }
 SWIGINTERN gum::NodeSet gum_BayesNet_Sl_double_Sg__minimalCondSet__SWIG_0(gum::BayesNet< double > const *self,gum::NodeId target,PyObject *list){
     gum::NodeSet soids;
     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(soids,list,self->variableNodeMap());
@@ -6591,21 +6668,6 @@ SWIGINTERN bool gum_BayesNet_Sl_double_Sg__isIndependent__SWIG_1(gum::BayesNet< 
     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(ny,Y,self->variableNodeMap());
     return self->isIndependent(nx,ny,nz);
   }
-SWIGINTERN gum::Set< std::string > gum_BayesNet_Sl_double_Sg__names(gum::BayesNet< double > const *self){
-     gum::Set<std::string> res;
-     for ( auto node : self->nodes()) res.insert(self->variable(node).name());
-     return res;
-  }
-SWIGINTERN gum::NodeGraphPart const &gum_BayesNet_Sl_double_Sg__nodes(gum::BayesNet< double > const *self){
-    return self->nodes();
-  }
-SWIGINTERN PyObject *gum_BayesNet_Sl_double_Sg__namesFromIds(gum::BayesNet< double > const *self,PyObject *ids){ return PyAgrumHelper::namesFromIds(*self, ids); }
-SWIGINTERN PyObject *gum_BayesNet_Sl_double_Sg__idsFromNames(gum::BayesNet< double > const *self,PyObject *names){ return PyAgrumHelper::idsFromNames(*self, names); }
-SWIGINTERN gum::UndiGraph gum_BayesNet_Sl_double_Sg__moralizedAncestralGraph(gum::BayesNet< double > *self,PyObject *nodes){
-     gum::NodeSet sonodes;
-     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sonodes,nodes,self->variableNodeMap());
-     return self->moralizedAncestralGraph(sonodes);
-   }
 SWIGINTERN void gum_BayesNet_Sl_double_Sg__loadGUM__SWIG_0(gum::BayesNet< double > *self,std::string name,PyObject *l=nullptr,PyObject *binary=nullptr){
       std::stringstream stream;
       try {
@@ -6818,6 +6880,21 @@ SWIGINTERN std::string gum_BayesNet_Sl_double_Sg____repr__(gum::BayesNet< double
    return s.str();
   }
 SWIGINTERN std::string gum_BayesNet_Sl_double_Sg____str__(gum::BayesNet< double > const *self){ return self->toString();}
+SWIGINTERN gum::Set< std::string > gum_BayesNetFragment_Sl_double_Sg__names(gum::BayesNetFragment< double > const *self){
+     gum::Set<std::string> res;
+     for ( auto node : self->nodes()) res.insert(self->variable(node).name());
+     return res;
+  }
+SWIGINTERN gum::NodeGraphPart const &gum_BayesNetFragment_Sl_double_Sg__nodes(gum::BayesNetFragment< double > const *self){
+    return self->nodes();
+  }
+SWIGINTERN PyObject *gum_BayesNetFragment_Sl_double_Sg__namesFromIds(gum::BayesNetFragment< double > const *self,PyObject *ids){ return PyAgrumHelper::namesFromIds(*self, ids); }
+SWIGINTERN PyObject *gum_BayesNetFragment_Sl_double_Sg__idsFromNames(gum::BayesNetFragment< double > const *self,PyObject *names){ return PyAgrumHelper::idsFromNames(*self, names); }
+SWIGINTERN gum::UndiGraph gum_BayesNetFragment_Sl_double_Sg__moralizedAncestralGraph(gum::BayesNetFragment< double > *self,PyObject *nodes){
+     gum::NodeSet sonodes;
+     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sonodes,nodes,self->variableNodeMap());
+     return self->moralizedAncestralGraph(sonodes);
+   }
 SWIGINTERN gum::NodeSet gum_BayesNetFragment_Sl_double_Sg__minimalCondSet__SWIG_0(gum::BayesNetFragment< double > const *self,gum::NodeId target,PyObject *list){
     gum::NodeSet soids;
     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(soids,list,self->variableNodeMap());
@@ -6844,21 +6921,6 @@ SWIGINTERN bool gum_BayesNetFragment_Sl_double_Sg__isIndependent__SWIG_1(gum::Ba
     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(ny,Y,self->variableNodeMap());
     return self->isIndependent(nx,ny,nz);
   }
-SWIGINTERN gum::Set< std::string > gum_BayesNetFragment_Sl_double_Sg__names(gum::BayesNetFragment< double > const *self){
-     gum::Set<std::string> res;
-     for ( auto node : self->nodes()) res.insert(self->variable(node).name());
-     return res;
-  }
-SWIGINTERN gum::NodeGraphPart const &gum_BayesNetFragment_Sl_double_Sg__nodes(gum::BayesNetFragment< double > const *self){
-    return self->nodes();
-  }
-SWIGINTERN PyObject *gum_BayesNetFragment_Sl_double_Sg__namesFromIds(gum::BayesNetFragment< double > const *self,PyObject *ids){ return PyAgrumHelper::namesFromIds(*self, ids); }
-SWIGINTERN PyObject *gum_BayesNetFragment_Sl_double_Sg__idsFromNames(gum::BayesNetFragment< double > const *self,PyObject *names){ return PyAgrumHelper::idsFromNames(*self, names); }
-SWIGINTERN gum::UndiGraph gum_BayesNetFragment_Sl_double_Sg__moralizedAncestralGraph(gum::BayesNetFragment< double > *self,PyObject *nodes){
-     gum::NodeSet sonodes;
-     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sonodes,nodes,self->variableNodeMap());
-     return self->moralizedAncestralGraph(sonodes);
-   }
 SWIGINTERN void gum_LazyPropagation_Sl_double_Sg__setEvidence(gum::LazyPropagation< double > *self,PyObject *evidces){}
 SWIGINTERN void gum_LazyPropagation_Sl_double_Sg__updateEvidence(gum::LazyPropagation< double > *self,PyObject *evidces){}
 SWIGINTERN void gum_LazyPropagation_Sl_double_Sg__setTargets(gum::LazyPropagation< double > *self,PyObject *targets){}
@@ -9335,13 +9397,18 @@ SWIGINTERN gum::learning::BNLearner< double > &gum_learning_BNLearner_Sl_double_
     const Py_ssize_t size = PyList_Size(l);
     for (Py_ssize_t i = 0; i < size; i++) {
       PyObject* row = PyList_GetItem(l, i);   // borrowed
-      if (PyLong_Check(row) == 0) {
-        PyErr_SetString(PyExc_TypeError, "arg must be a list of int");
+      if (PyLong_Check(row) != 0) {
+        const long id = PyLong_AsLong(row);
+        if (id == -1 && PyErr_Occurred()) throw PythonErrorAlreadySet();
+        v.push_back(gum::NodeId(id));
+        continue;
+      }
+      const std::string name = PyAgrumHelper::stringFromPyObject(row);
+      if (name == "") {
+        PyErr_SetString(PyExc_TypeError, "arg must be a list of int or string");
         throw PythonErrorAlreadySet();
       }
-      const long id = PyLong_AsLong(row);
-      if (id == -1 && PyErr_Occurred()) throw PythonErrorAlreadySet();
-      v.push_back(gum::NodeId(id));
+      v.push_back(self->idFromName(name));
     }
 
     self->useK2(v);
@@ -37340,34 +37407,6 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_DiGraph_descendants(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[3] = {
-    0
-  };
-  
-  if (!(argc = SWIG_Python_UnpackTuple(args, "DiGraph_descendants", 0, 2, argv))) SWIG_fail;
-  --argc;
-  if (argc == 2) {
-    PyObject *retobj = _wrap_DiGraph_descendants__SWIG_0(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  if (argc == 2) {
-    PyObject *retobj = _wrap_DiGraph_descendants__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  
-fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'DiGraph_descendants'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    gum::DiGraph::descendants(gum::NodeId) const\n"
-    "    gum::DiGraph::descendants(gum::NodeId) const\n");
-  return 0;
-}
-
-
 SWIGINTERN PyObject *_wrap_DiGraph_ancestors__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::DiGraph *arg1 = 0 ;
@@ -37408,6 +37447,174 @@ fail:
 }
 
 
+SWIGINTERN PyObject *_wrap_DiGraph_descendants__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::DiGraph *arg1 = 0 ;
+  std::string_view arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  SwigValueWrapper< gum::Set< std::size_t > > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__DiGraph, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "DiGraph_descendants" "', argument " "1"" of type '" "gum::DiGraph const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::DiGraph * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    try {
+      result = gum_DiGraph_descendants__SWIG_2((gum::DiGraph const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
+    if (!resultobj) SWIG_fail;
+  }
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_DiGraph_descendants(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "DiGraph_descendants", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_DiGraph_descendants__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
+    return _wrap_DiGraph_descendants__SWIG_1(self, argc, argv);
+  }
+check_2:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_DiGraph_descendants__SWIG_2(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'DiGraph_descendants'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::DiGraph::descendants(gum::NodeId) const\n"
+    "    gum::DiGraph::descendants(gum::NodeId) const\n"
+    "    gum::DiGraph::descendants(std::string_view) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_DiGraph_ancestors__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::DiGraph *arg1 = 0 ;
+  std::string_view arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  SwigValueWrapper< gum::Set< std::size_t > > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__DiGraph, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "DiGraph_ancestors" "', argument " "1"" of type '" "gum::DiGraph const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::DiGraph * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    try {
+      result = gum_DiGraph_ancestors__SWIG_2((gum::DiGraph const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
+    if (!resultobj) SWIG_fail;
+  }
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
 SWIGINTERN PyObject *_wrap_DiGraph_ancestors(PyObject *self, PyObject *args) {
   Py_ssize_t argc;
   PyObject *argv[3] = {
@@ -37417,12 +37624,33 @@ SWIGINTERN PyObject *_wrap_DiGraph_ancestors(PyObject *self, PyObject *args) {
   if (!(argc = SWIG_Python_UnpackTuple(args, "DiGraph_ancestors", 0, 2, argv))) SWIG_fail;
   --argc;
   if (argc == 2) {
-    PyObject *retobj = _wrap_DiGraph_ancestors__SWIG_0(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_DiGraph_ancestors__SWIG_0(self, argc, argv);
   }
+check_1:
+  
   if (argc == 2) {
-    PyObject *retobj = _wrap_DiGraph_ancestors__SWIG_1(self, argc, argv);
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
+    return _wrap_DiGraph_ancestors__SWIG_1(self, argc, argv);
+  }
+check_2:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_DiGraph_ancestors__SWIG_2(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -37431,7 +37659,8 @@ fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'DiGraph_ancestors'.\n"
     "  Possible C/C++ prototypes are:\n"
     "    gum::DiGraph::ancestors(gum::NodeId) const\n"
-    "    gum::DiGraph::ancestors(gum::NodeId) const\n");
+    "    gum::DiGraph::ancestors(gum::NodeId) const\n"
+    "    gum::DiGraph::ancestors(std::string_view) const\n");
   return 0;
 }
 
@@ -38660,193 +38889,6 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_DAG_minimalCondSet__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::DAG *arg1 = 0 ;
-  gum::NodeId arg2 ;
-  gum::NodeSet *arg3 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  size_t val2 ;
-  int ecode2 = 0 ;
-  gum::NodeSet _ns_temp3 ;
-  SwigValueWrapper< gum::Set< std::size_t > > result;
-  
-  (void)self;
-  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__DAG, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "DAG_minimalCondSet" "', argument " "1"" of type '" "gum::DAG const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::DAG * >(argp1);
-  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "DAG_minimalCondSet" "', argument " "2"" of type '" "gum::NodeId""'");
-  } 
-  arg2 = static_cast< gum::NodeId >(val2);
-  {
-    PyObject* _iter = PyObject_GetIter(swig_obj[2]);
-    if (!_iter) {
-      PyErr_SetString(PyExc_TypeError, "expected an iterable of int (node IDs)");
-      SWIG_fail;
-    }
-    PyObject* _item;
-    while ((_item = PyIter_Next(_iter)) != nullptr) {
-      long _val = PyLong_AsLong(_item);
-      Py_DECREF(_item);
-      if (_val == -1 && PyErr_Occurred()) {
-        Py_DECREF(_iter); SWIG_fail; 
-      }
-      _ns_temp3.insert(static_cast< gum::NodeId >(_val));
-    }
-    Py_DECREF(_iter);
-    if (PyErr_Occurred()) SWIG_fail;
-    arg3 = &_ns_temp3;
-  }
-  {
-    try {
-      result = ((gum::DAG const *)arg1)->minimalCondSet(SWIG_STD_MOVE(*(&arg2)),(gum::NodeSet const &)*arg3);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  {
-    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
-    if (!resultobj) SWIG_fail;
-  }
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_DAG_minimalCondSet__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::DAG *arg1 = 0 ;
-  gum::NodeSet *arg2 = 0 ;
-  gum::NodeSet *arg3 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  gum::NodeSet _ns_temp2 ;
-  gum::NodeSet _ns_temp3 ;
-  SwigValueWrapper< gum::Set< std::size_t > > result;
-  
-  (void)self;
-  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__DAG, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "DAG_minimalCondSet" "', argument " "1"" of type '" "gum::DAG const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::DAG * >(argp1);
-  {
-    PyObject* _iter = PyObject_GetIter(swig_obj[1]);
-    if (!_iter) {
-      PyErr_SetString(PyExc_TypeError, "expected an iterable of int (node IDs)");
-      SWIG_fail;
-    }
-    PyObject* _item;
-    while ((_item = PyIter_Next(_iter)) != nullptr) {
-      long _val = PyLong_AsLong(_item);
-      Py_DECREF(_item);
-      if (_val == -1 && PyErr_Occurred()) {
-        Py_DECREF(_iter); SWIG_fail; 
-      }
-      _ns_temp2.insert(static_cast< gum::NodeId >(_val));
-    }
-    Py_DECREF(_iter);
-    if (PyErr_Occurred()) SWIG_fail;
-    arg2 = &_ns_temp2;
-  }
-  {
-    PyObject* _iter = PyObject_GetIter(swig_obj[2]);
-    if (!_iter) {
-      PyErr_SetString(PyExc_TypeError, "expected an iterable of int (node IDs)");
-      SWIG_fail;
-    }
-    PyObject* _item;
-    while ((_item = PyIter_Next(_iter)) != nullptr) {
-      long _val = PyLong_AsLong(_item);
-      Py_DECREF(_item);
-      if (_val == -1 && PyErr_Occurred()) {
-        Py_DECREF(_iter); SWIG_fail; 
-      }
-      _ns_temp3.insert(static_cast< gum::NodeId >(_val));
-    }
-    Py_DECREF(_iter);
-    if (PyErr_Occurred()) SWIG_fail;
-    arg3 = &_ns_temp3;
-  }
-  {
-    try {
-      result = ((gum::DAG const *)arg1)->minimalCondSet((gum::NodeSet const &)*arg2,(gum::NodeSet const &)*arg3);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  {
-    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
-    if (!resultobj) SWIG_fail;
-  }
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_DAG_minimalCondSet(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[4] = {
-    0
-  };
-  
-  if (!(argc = SWIG_Python_UnpackTuple(args, "DAG_minimalCondSet", 0, 3, argv))) SWIG_fail;
-  --argc;
-  if (argc == 3) {
-    int _v = 0;
-    {
-      {
-        if (PySet_Check(argv[1]) || PyFrozenSet_Check(argv[1])) {
-          _v = 1;
-          PyObject* _tc_iter = PyObject_GetIter(argv[1]);
-          if (_tc_iter) {
-            PyObject* _tc_item;
-            while (_v && (_tc_item = PyIter_Next(_tc_iter)) != nullptr) {
-              if (PyUnicode_Check(_tc_item)) {
-                _v = 0; 
-              }
-              Py_DECREF(_tc_item);
-            }
-            Py_DECREF(_tc_iter);
-          }
-        } else {
-          _v = 0;
-        }
-      }
-    }
-    if (!_v) goto check_1;
-    PyObject *retobj = _wrap_DAG_minimalCondSet__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-check_1:
-  
-  if (argc == 3) {
-    PyObject *retobj = _wrap_DAG_minimalCondSet__SWIG_0(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  
-fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'DAG_minimalCondSet'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    gum::DAG::minimalCondSet(gum::NodeId,gum::NodeSet const &) const\n"
-    "    gum::DAG::minimalCondSet(gum::NodeSet const &,gum::NodeSet const &) const\n");
-  return 0;
-}
-
-
 SWIGINTERN PyObject *_wrap_DAG___repr__(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::DAG *arg1 = 0 ;
@@ -39160,7 +39202,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_DAG_descendants(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_DAG_descendants__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::DAG *arg1 = 0 ;
   gum::NodeId arg2 ;
@@ -39168,11 +39210,10 @@ SWIGINTERN PyObject *_wrap_DAG_descendants(PyObject *self, PyObject *args) {
   int res1 = 0 ;
   size_t val2 ;
   int ecode2 = 0 ;
-  PyObject *swig_obj[2] ;
   SwigValueWrapper< gum::Set< std::size_t > > result;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "DAG_descendants", 2, 2, swig_obj)) SWIG_fail;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__DAG, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "DAG_descendants" "', argument " "1"" of type '" "gum::DAG const *""'"); 
@@ -39185,7 +39226,7 @@ SWIGINTERN PyObject *_wrap_DAG_descendants(PyObject *self, PyObject *args) {
   arg2 = static_cast< gum::NodeId >(val2);
   {
     try {
-      result = gum_DAG_descendants((gum::DAG const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+      result = gum_DAG_descendants__SWIG_0((gum::DAG const *)arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -39201,7 +39242,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_DAG_ancestors(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_DAG_ancestors__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::DAG *arg1 = 0 ;
   gum::NodeId arg2 ;
@@ -39209,11 +39250,10 @@ SWIGINTERN PyObject *_wrap_DAG_ancestors(PyObject *self, PyObject *args) {
   int res1 = 0 ;
   size_t val2 ;
   int ecode2 = 0 ;
-  PyObject *swig_obj[2] ;
   SwigValueWrapper< gum::Set< std::size_t > > result;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "DAG_ancestors", 2, 2, swig_obj)) SWIG_fail;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__DAG, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "DAG_ancestors" "', argument " "1"" of type '" "gum::DAG const *""'"); 
@@ -39226,7 +39266,234 @@ SWIGINTERN PyObject *_wrap_DAG_ancestors(PyObject *self, PyObject *args) {
   arg2 = static_cast< gum::NodeId >(val2);
   {
     try {
-      result = gum_DAG_ancestors((gum::DAG const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+      result = gum_DAG_ancestors__SWIG_0((gum::DAG const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
+    if (!resultobj) SWIG_fail;
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_DAG_descendants__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::DAG *arg1 = 0 ;
+  std::string_view arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  SwigValueWrapper< gum::Set< std::size_t > > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__DAG, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "DAG_descendants" "', argument " "1"" of type '" "gum::DAG const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::DAG * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    try {
+      result = gum_DAG_descendants__SWIG_1((gum::DAG const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
+    if (!resultobj) SWIG_fail;
+  }
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_DAG_descendants(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "DAG_descendants", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_DAG_descendants__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_DAG_descendants__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'DAG_descendants'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::DAG::descendants(gum::NodeId) const\n"
+    "    gum::DAG::descendants(std::string_view) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_DAG_ancestors__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::DAG *arg1 = 0 ;
+  std::string_view arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  SwigValueWrapper< gum::Set< std::size_t > > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__DAG, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "DAG_ancestors" "', argument " "1"" of type '" "gum::DAG const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::DAG * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    try {
+      result = gum_DAG_ancestors__SWIG_1((gum::DAG const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
+    if (!resultobj) SWIG_fail;
+  }
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_DAG_ancestors(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "DAG_ancestors", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_DAG_ancestors__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_DAG_ancestors__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'DAG_ancestors'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::DAG::ancestors(gum::NodeId) const\n"
+    "    gum::DAG::ancestors(std::string_view) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_DAG_minimalCondSet(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::DAG *arg1 = 0 ;
+  PyObject *arg2 = 0 ;
+  PyObject *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[3] ;
+  SwigValueWrapper< gum::Set< std::size_t > > result;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "DAG_minimalCondSet", 3, 3, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__DAG, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "DAG_minimalCondSet" "', argument " "1"" of type '" "gum::DAG const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::DAG * >(argp1);
+  arg2 = swig_obj[1];
+  arg3 = swig_obj[2];
+  {
+    try {
+      result = gum_DAG_minimalCondSet((gum::DAG const *)arg1,arg2,arg3);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -40940,7 +41207,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_MixedGraph_descendants(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_MixedGraph_descendants__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::MixedGraph *arg1 = 0 ;
   gum::NodeId arg2 ;
@@ -40948,11 +41215,10 @@ SWIGINTERN PyObject *_wrap_MixedGraph_descendants(PyObject *self, PyObject *args
   int res1 = 0 ;
   size_t val2 ;
   int ecode2 = 0 ;
-  PyObject *swig_obj[2] ;
   SwigValueWrapper< gum::Set< std::size_t > > result;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "MixedGraph_descendants", 2, 2, swig_obj)) SWIG_fail;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__MixedGraph, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "MixedGraph_descendants" "', argument " "1"" of type '" "gum::MixedGraph const *""'"); 
@@ -40965,7 +41231,7 @@ SWIGINTERN PyObject *_wrap_MixedGraph_descendants(PyObject *self, PyObject *args
   arg2 = static_cast< gum::NodeId >(val2);
   {
     try {
-      result = gum_MixedGraph_descendants((gum::MixedGraph const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+      result = gum_MixedGraph_descendants__SWIG_0((gum::MixedGraph const *)arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -40981,7 +41247,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_MixedGraph_ancestors(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_MixedGraph_ancestors__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::MixedGraph *arg1 = 0 ;
   gum::NodeId arg2 ;
@@ -40989,11 +41255,10 @@ SWIGINTERN PyObject *_wrap_MixedGraph_ancestors(PyObject *self, PyObject *args) 
   int res1 = 0 ;
   size_t val2 ;
   int ecode2 = 0 ;
-  PyObject *swig_obj[2] ;
   SwigValueWrapper< gum::Set< std::size_t > > result;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "MixedGraph_ancestors", 2, 2, swig_obj)) SWIG_fail;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__MixedGraph, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "MixedGraph_ancestors" "', argument " "1"" of type '" "gum::MixedGraph const *""'"); 
@@ -41006,7 +41271,7 @@ SWIGINTERN PyObject *_wrap_MixedGraph_ancestors(PyObject *self, PyObject *args) 
   arg2 = static_cast< gum::NodeId >(val2);
   {
     try {
-      result = gum_MixedGraph_ancestors((gum::MixedGraph const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+      result = gum_MixedGraph_ancestors__SWIG_0((gum::MixedGraph const *)arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -41019,6 +41284,196 @@ SWIGINTERN PyObject *_wrap_MixedGraph_ancestors(PyObject *self, PyObject *args) 
   return resultobj;
 fail:
   return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_MixedGraph_descendants__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::MixedGraph *arg1 = 0 ;
+  std::string_view arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  SwigValueWrapper< gum::Set< std::size_t > > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__MixedGraph, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "MixedGraph_descendants" "', argument " "1"" of type '" "gum::MixedGraph const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::MixedGraph * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    try {
+      result = gum_MixedGraph_descendants__SWIG_1((gum::MixedGraph const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
+    if (!resultobj) SWIG_fail;
+  }
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_MixedGraph_descendants(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "MixedGraph_descendants", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_MixedGraph_descendants__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_MixedGraph_descendants__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'MixedGraph_descendants'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::MixedGraph::descendants(gum::NodeId) const\n"
+    "    gum::MixedGraph::descendants(std::string_view) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_MixedGraph_ancestors__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::MixedGraph *arg1 = 0 ;
+  std::string_view arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  SwigValueWrapper< gum::Set< std::size_t > > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__MixedGraph, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "MixedGraph_ancestors" "', argument " "1"" of type '" "gum::MixedGraph const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::MixedGraph * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    try {
+      result = gum_MixedGraph_ancestors__SWIG_1((gum::MixedGraph const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
+    if (!resultobj) SWIG_fail;
+  }
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_MixedGraph_ancestors(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "MixedGraph_ancestors", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_MixedGraph_ancestors__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_MixedGraph_ancestors__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'MixedGraph_ancestors'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::MixedGraph::ancestors(gum::NodeId) const\n"
+    "    gum::MixedGraph::ancestors(std::string_view) const\n");
+  return 0;
 }
 
 
@@ -43251,7 +43706,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_PDAG_descendants(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_PDAG_descendants__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::PDAG *arg1 = 0 ;
   gum::NodeId arg2 ;
@@ -43259,11 +43714,10 @@ SWIGINTERN PyObject *_wrap_PDAG_descendants(PyObject *self, PyObject *args) {
   int res1 = 0 ;
   size_t val2 ;
   int ecode2 = 0 ;
-  PyObject *swig_obj[2] ;
   SwigValueWrapper< gum::Set< std::size_t > > result;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "PDAG_descendants", 2, 2, swig_obj)) SWIG_fail;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__PDAG, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "PDAG_descendants" "', argument " "1"" of type '" "gum::PDAG const *""'"); 
@@ -43276,7 +43730,7 @@ SWIGINTERN PyObject *_wrap_PDAG_descendants(PyObject *self, PyObject *args) {
   arg2 = static_cast< gum::NodeId >(val2);
   {
     try {
-      result = gum_PDAG_descendants((gum::PDAG const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+      result = gum_PDAG_descendants__SWIG_0((gum::PDAG const *)arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -43292,7 +43746,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_PDAG_ancestors(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_PDAG_ancestors__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::PDAG *arg1 = 0 ;
   gum::NodeId arg2 ;
@@ -43300,11 +43754,10 @@ SWIGINTERN PyObject *_wrap_PDAG_ancestors(PyObject *self, PyObject *args) {
   int res1 = 0 ;
   size_t val2 ;
   int ecode2 = 0 ;
-  PyObject *swig_obj[2] ;
   SwigValueWrapper< gum::Set< std::size_t > > result;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "PDAG_ancestors", 2, 2, swig_obj)) SWIG_fail;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__PDAG, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "PDAG_ancestors" "', argument " "1"" of type '" "gum::PDAG const *""'"); 
@@ -43317,7 +43770,7 @@ SWIGINTERN PyObject *_wrap_PDAG_ancestors(PyObject *self, PyObject *args) {
   arg2 = static_cast< gum::NodeId >(val2);
   {
     try {
-      result = gum_PDAG_ancestors((gum::PDAG const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+      result = gum_PDAG_ancestors__SWIG_0((gum::PDAG const *)arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -43330,6 +43783,196 @@ SWIGINTERN PyObject *_wrap_PDAG_ancestors(PyObject *self, PyObject *args) {
   return resultobj;
 fail:
   return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_PDAG_descendants__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::PDAG *arg1 = 0 ;
+  std::string_view arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  SwigValueWrapper< gum::Set< std::size_t > > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__PDAG, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "PDAG_descendants" "', argument " "1"" of type '" "gum::PDAG const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::PDAG * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    try {
+      result = gum_PDAG_descendants__SWIG_1((gum::PDAG const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
+    if (!resultobj) SWIG_fail;
+  }
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_PDAG_descendants(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "PDAG_descendants", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_PDAG_descendants__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_PDAG_descendants__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'PDAG_descendants'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::PDAG::descendants(gum::NodeId) const\n"
+    "    gum::PDAG::descendants(std::string_view) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_PDAG_ancestors__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::PDAG *arg1 = 0 ;
+  std::string_view arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  SwigValueWrapper< gum::Set< std::size_t > > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__PDAG, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "PDAG_ancestors" "', argument " "1"" of type '" "gum::PDAG const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::PDAG * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    try {
+      result = gum_PDAG_ancestors__SWIG_1((gum::PDAG const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
+    if (!resultobj) SWIG_fail;
+  }
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_PDAG_ancestors(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "PDAG_ancestors", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_PDAG_ancestors__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_PDAG_ancestors__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'PDAG_ancestors'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::PDAG::ancestors(gum::NodeId) const\n"
+    "    gum::PDAG::ancestors(std::string_view) const\n");
+  return 0;
 }
 
 
@@ -63867,45 +64510,6 @@ fail:
 SWIGINTERN PyObject *_wrap_Instantiation_reorder__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::Instantiation *arg1 = 0 ;
-  gum::Sequence< gum::DiscreteVariable const * > *arg2 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  void *argp2 = 0 ;
-  int res2 = 0 ;
-  
-  (void)self;
-  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__Instantiation, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Instantiation_reorder" "', argument " "1"" of type '" "gum::Instantiation *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::Instantiation * >(argp1);
-  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_gum__SequenceT_gum__DiscreteVariable_const_p_t,  0  | 0);
-  if (!SWIG_IsOK(res2)) {
-    SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "Instantiation_reorder" "', argument " "2"" of type '" "gum::Sequence< gum::DiscreteVariable const * > const &""'"); 
-  }
-  if (!argp2) {
-    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "Instantiation_reorder" "', argument " "2"" of type '" "gum::Sequence< gum::DiscreteVariable const * > const &""'"); 
-  }
-  arg2 = reinterpret_cast< gum::Sequence< gum::DiscreteVariable const * > * >(argp2);
-  {
-    try {
-      (arg1)->reorder((gum::Sequence< gum::DiscreteVariable const * > const &)*arg2);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_Instantiation_reorder__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::Instantiation *arg1 = 0 ;
   gum::Instantiation *arg2 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
@@ -63939,40 +64543,6 @@ SWIGINTERN PyObject *_wrap_Instantiation_reorder__SWIG_1(PyObject *self, Py_ssiz
   return resultobj;
 fail:
   return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_Instantiation_reorder(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[3] = {
-    0
-  };
-  
-  if (!(argc = SWIG_Python_UnpackTuple(args, "Instantiation_reorder", 0, 2, argv))) SWIG_fail;
-  --argc;
-  if (argc == 2) {
-    int _v = 0;
-    {
-      int res = SWIG_ConvertPtr(argv[1], 0, SWIGTYPE_p_gum__SequenceT_gum__DiscreteVariable_const_p_t, SWIG_POINTER_NO_NULL | 0);
-      _v = SWIG_CheckState(res);
-    }
-    if (!_v) goto check_1;
-    return _wrap_Instantiation_reorder__SWIG_0(self, argc, argv);
-  }
-check_1:
-  
-  if (argc == 2) {
-    PyObject *retobj = _wrap_Instantiation_reorder__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  
-fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'Instantiation_reorder'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    gum::Instantiation::reorder(gum::Sequence< gum::DiscreteVariable const * > const &)\n"
-    "    gum::Instantiation::reorder(gum::Instantiation const &)\n");
-  return 0;
 }
 
 
@@ -64035,6 +64605,70 @@ SWIGINTERN PyObject *_wrap_Instantiation___str__(PyObject *self, PyObject *args)
   return resultobj;
 fail:
   return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_Instantiation_reorder__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::Instantiation *arg1 = 0 ;
+  PyObject *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__Instantiation, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Instantiation_reorder" "', argument " "1"" of type '" "gum::Instantiation *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::Instantiation * >(argp1);
+  arg2 = swig_obj[1];
+  {
+    try {
+      gum_Instantiation_reorder__SWIG_1(arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_Instantiation_reorder(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "Instantiation_reorder", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      int res = SWIG_ConvertPtr(argv[1], 0, SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_NO_NULL | 0);
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_1;
+    return _wrap_Instantiation_reorder__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_Instantiation_reorder__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'Instantiation_reorder'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::Instantiation::reorder(gum::Instantiation const &)\n"
+    "    gum::Instantiation::reorder(PyObject *)\n");
+  return 0;
 }
 
 
@@ -83625,7 +84259,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_EssentialGraph_descendants(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_EssentialGraph_descendants__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::EssentialGraph *arg1 = 0 ;
   gum::NodeId arg2 ;
@@ -83633,11 +84267,10 @@ SWIGINTERN PyObject *_wrap_EssentialGraph_descendants(PyObject *self, PyObject *
   int res1 = 0 ;
   size_t val2 ;
   int ecode2 = 0 ;
-  PyObject *swig_obj[2] ;
   SwigValueWrapper< gum::Set< std::size_t > > result;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "EssentialGraph_descendants", 2, 2, swig_obj)) SWIG_fail;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__EssentialGraph, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "EssentialGraph_descendants" "', argument " "1"" of type '" "gum::EssentialGraph const *""'"); 
@@ -83666,7 +84299,102 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_EssentialGraph_ancestors(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_EssentialGraph_descendants__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::EssentialGraph *arg1 = 0 ;
+  std::string_view arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  SwigValueWrapper< gum::Set< std::size_t > > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__EssentialGraph, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "EssentialGraph_descendants" "', argument " "1"" of type '" "gum::EssentialGraph const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::EssentialGraph * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    try {
+      result = ((gum::EssentialGraph const *)arg1)->descendants(SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
+    if (!resultobj) SWIG_fail;
+  }
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_EssentialGraph_descendants(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "EssentialGraph_descendants", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_EssentialGraph_descendants__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_EssentialGraph_descendants__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'EssentialGraph_descendants'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::EssentialGraph::descendants(gum::NodeId) const\n"
+    "    gum::EssentialGraph::descendants(std::string_view) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_EssentialGraph_ancestors__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::EssentialGraph *arg1 = 0 ;
   gum::NodeId arg2 ;
@@ -83674,11 +84402,10 @@ SWIGINTERN PyObject *_wrap_EssentialGraph_ancestors(PyObject *self, PyObject *ar
   int res1 = 0 ;
   size_t val2 ;
   int ecode2 = 0 ;
-  PyObject *swig_obj[2] ;
   SwigValueWrapper< gum::Set< std::size_t > > result;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "EssentialGraph_ancestors", 2, 2, swig_obj)) SWIG_fail;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__EssentialGraph, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "EssentialGraph_ancestors" "', argument " "1"" of type '" "gum::EssentialGraph const *""'"); 
@@ -83704,6 +84431,101 @@ SWIGINTERN PyObject *_wrap_EssentialGraph_ancestors(PyObject *self, PyObject *ar
   return resultobj;
 fail:
   return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_EssentialGraph_ancestors__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::EssentialGraph *arg1 = 0 ;
+  std::string_view arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  SwigValueWrapper< gum::Set< std::size_t > > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__EssentialGraph, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "EssentialGraph_ancestors" "', argument " "1"" of type '" "gum::EssentialGraph const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::EssentialGraph * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    try {
+      result = ((gum::EssentialGraph const *)arg1)->ancestors(SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
+    if (!resultobj) SWIG_fail;
+  }
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_EssentialGraph_ancestors(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "EssentialGraph_ancestors", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_EssentialGraph_ancestors__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_EssentialGraph_ancestors__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'EssentialGraph_ancestors'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::EssentialGraph::ancestors(gum::NodeId) const\n"
+    "    gum::EssentialGraph::ancestors(std::string_view) const\n");
+  return 0;
 }
 
 
@@ -85250,7 +86072,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_MarkovBlanket_parents(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_MarkovBlanket_parents__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::MarkovBlanket *arg1 = 0 ;
   gum::NodeId arg2 ;
@@ -85258,11 +86080,10 @@ SWIGINTERN PyObject *_wrap_MarkovBlanket_parents(PyObject *self, PyObject *args)
   int res1 = 0 ;
   size_t val2 ;
   int ecode2 = 0 ;
-  PyObject *swig_obj[2] ;
   SwigValueWrapper< gum::Set< std::size_t > > result;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "MarkovBlanket_parents", 2, 2, swig_obj)) SWIG_fail;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__MarkovBlanket, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "MarkovBlanket_parents" "', argument " "1"" of type '" "gum::MarkovBlanket const *""'"); 
@@ -85275,7 +86096,7 @@ SWIGINTERN PyObject *_wrap_MarkovBlanket_parents(PyObject *self, PyObject *args)
   arg2 = static_cast< gum::NodeId >(val2);
   {
     try {
-      result = gum_MarkovBlanket_parents((gum::MarkovBlanket const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+      result = gum_MarkovBlanket_parents__SWIG_0((gum::MarkovBlanket const *)arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -85291,7 +86112,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_MarkovBlanket_children(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_MarkovBlanket_children__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::MarkovBlanket *arg1 = 0 ;
   gum::NodeId arg2 ;
@@ -85299,11 +86120,10 @@ SWIGINTERN PyObject *_wrap_MarkovBlanket_children(PyObject *self, PyObject *args
   int res1 = 0 ;
   size_t val2 ;
   int ecode2 = 0 ;
-  PyObject *swig_obj[2] ;
   SwigValueWrapper< gum::Set< std::size_t > > result;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "MarkovBlanket_children", 2, 2, swig_obj)) SWIG_fail;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__MarkovBlanket, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "MarkovBlanket_children" "', argument " "1"" of type '" "gum::MarkovBlanket const *""'"); 
@@ -85316,7 +86136,7 @@ SWIGINTERN PyObject *_wrap_MarkovBlanket_children(PyObject *self, PyObject *args
   arg2 = static_cast< gum::NodeId >(val2);
   {
     try {
-      result = gum_MarkovBlanket_children((gum::MarkovBlanket const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+      result = gum_MarkovBlanket_children__SWIG_0((gum::MarkovBlanket const *)arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -85372,34 +86192,6 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_MarkovBlanket_descendants(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[3] = {
-    0
-  };
-  
-  if (!(argc = SWIG_Python_UnpackTuple(args, "MarkovBlanket_descendants", 0, 2, argv))) SWIG_fail;
-  --argc;
-  if (argc == 2) {
-    PyObject *retobj = _wrap_MarkovBlanket_descendants__SWIG_0(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  if (argc == 2) {
-    PyObject *retobj = _wrap_MarkovBlanket_descendants__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  
-fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'MarkovBlanket_descendants'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    gum::MarkovBlanket::descendants(gum::NodeId) const\n"
-    "    gum::MarkovBlanket::descendants(gum::NodeId) const\n");
-  return 0;
-}
-
-
 SWIGINTERN PyObject *_wrap_MarkovBlanket_ancestors__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::MarkovBlanket *arg1 = 0 ;
@@ -85440,6 +86232,174 @@ fail:
 }
 
 
+SWIGINTERN PyObject *_wrap_MarkovBlanket_descendants__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::MarkovBlanket *arg1 = 0 ;
+  std::string_view arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  SwigValueWrapper< gum::Set< std::size_t > > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__MarkovBlanket, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "MarkovBlanket_descendants" "', argument " "1"" of type '" "gum::MarkovBlanket const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::MarkovBlanket * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    try {
+      result = gum_MarkovBlanket_descendants__SWIG_2((gum::MarkovBlanket const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
+    if (!resultobj) SWIG_fail;
+  }
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_MarkovBlanket_descendants(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "MarkovBlanket_descendants", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_MarkovBlanket_descendants__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
+    return _wrap_MarkovBlanket_descendants__SWIG_1(self, argc, argv);
+  }
+check_2:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_MarkovBlanket_descendants__SWIG_2(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'MarkovBlanket_descendants'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::MarkovBlanket::descendants(gum::NodeId) const\n"
+    "    gum::MarkovBlanket::descendants(gum::NodeId) const\n"
+    "    gum::MarkovBlanket::descendants(std::string_view) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_MarkovBlanket_ancestors__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::MarkovBlanket *arg1 = 0 ;
+  std::string_view arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  SwigValueWrapper< gum::Set< std::size_t > > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__MarkovBlanket, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "MarkovBlanket_ancestors" "', argument " "1"" of type '" "gum::MarkovBlanket const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::MarkovBlanket * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    try {
+      result = gum_MarkovBlanket_ancestors__SWIG_2((gum::MarkovBlanket const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
+    if (!resultobj) SWIG_fail;
+  }
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
 SWIGINTERN PyObject *_wrap_MarkovBlanket_ancestors(PyObject *self, PyObject *args) {
   Py_ssize_t argc;
   PyObject *argv[3] = {
@@ -85449,12 +86409,33 @@ SWIGINTERN PyObject *_wrap_MarkovBlanket_ancestors(PyObject *self, PyObject *arg
   if (!(argc = SWIG_Python_UnpackTuple(args, "MarkovBlanket_ancestors", 0, 2, argv))) SWIG_fail;
   --argc;
   if (argc == 2) {
-    PyObject *retobj = _wrap_MarkovBlanket_ancestors__SWIG_0(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_MarkovBlanket_ancestors__SWIG_0(self, argc, argv);
   }
+check_1:
+  
   if (argc == 2) {
-    PyObject *retobj = _wrap_MarkovBlanket_ancestors__SWIG_1(self, argc, argv);
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
+    return _wrap_MarkovBlanket_ancestors__SWIG_1(self, argc, argv);
+  }
+check_2:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_MarkovBlanket_ancestors__SWIG_2(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -85463,7 +86444,198 @@ fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'MarkovBlanket_ancestors'.\n"
     "  Possible C/C++ prototypes are:\n"
     "    gum::MarkovBlanket::ancestors(gum::NodeId) const\n"
-    "    gum::MarkovBlanket::ancestors(gum::NodeId) const\n");
+    "    gum::MarkovBlanket::ancestors(gum::NodeId) const\n"
+    "    gum::MarkovBlanket::ancestors(std::string_view) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_MarkovBlanket_parents__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::MarkovBlanket *arg1 = 0 ;
+  std::string_view arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  SwigValueWrapper< gum::Set< std::size_t > > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__MarkovBlanket, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "MarkovBlanket_parents" "', argument " "1"" of type '" "gum::MarkovBlanket const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::MarkovBlanket * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    try {
+      result = gum_MarkovBlanket_parents__SWIG_1((gum::MarkovBlanket const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
+    if (!resultobj) SWIG_fail;
+  }
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_MarkovBlanket_parents(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "MarkovBlanket_parents", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_MarkovBlanket_parents__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_MarkovBlanket_parents__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'MarkovBlanket_parents'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::MarkovBlanket::parents(gum::NodeId) const\n"
+    "    gum::MarkovBlanket::parents(std::string_view) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_MarkovBlanket_children__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::MarkovBlanket *arg1 = 0 ;
+  std::string_view arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  SwigValueWrapper< gum::Set< std::size_t > > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__MarkovBlanket, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "MarkovBlanket_children" "', argument " "1"" of type '" "gum::MarkovBlanket const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::MarkovBlanket * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    try {
+      result = gum_MarkovBlanket_children__SWIG_1((gum::MarkovBlanket const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
+    if (!resultobj) SWIG_fail;
+  }
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_MarkovBlanket_children(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "MarkovBlanket_children", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_MarkovBlanket_children__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_MarkovBlanket_children__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'MarkovBlanket_children'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::MarkovBlanket::children(gum::NodeId) const\n"
+    "    gum::MarkovBlanket::children(std::string_view) const\n");
   return 0;
 }
 
@@ -87339,6 +88511,172 @@ fail:
 }
 
 
+SWIGINTERN PyObject *_wrap_IBayesNet_names(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::IBayesNet< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  SwigValueWrapper< gum::Set< std::string > > result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__IBayesNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "IBayesNet_names" "', argument " "1"" of type '" "gum::IBayesNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::IBayesNet< double > * >(argp1);
+  {
+    try {
+      result = gum_IBayesNet_Sl_double_Sg__names((gum::IBayesNet< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PySetFromStringSet(result);
+    if (!resultobj) SWIG_fail;
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_IBayesNet_nodes(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::IBayesNet< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  gum::NodeGraphPart *result = 0 ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__IBayesNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "IBayesNet_nodes" "', argument " "1"" of type '" "gum::IBayesNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::IBayesNet< double > * >(argp1);
+  {
+    try {
+      result = (gum::NodeGraphPart *) &gum_IBayesNet_Sl_double_Sg__nodes((gum::IBayesNet< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PySetFromNodeSet(*result);
+    if (!resultobj) SWIG_fail;
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_IBayesNet_namesFromIds(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::IBayesNet< double > *arg1 = 0 ;
+  PyObject *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[2] ;
+  PyObject *result = 0 ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "IBayesNet_namesFromIds", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__IBayesNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "IBayesNet_namesFromIds" "', argument " "1"" of type '" "gum::IBayesNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::IBayesNet< double > * >(argp1);
+  arg2 = swig_obj[1];
+  {
+    try {
+      result = (PyObject *)gum_IBayesNet_Sl_double_Sg__namesFromIds((gum::IBayesNet< double > const *)arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = result;
+  if (!resultobj) SWIG_fail;
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_IBayesNet_idsFromNames(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::IBayesNet< double > *arg1 = 0 ;
+  PyObject *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[2] ;
+  PyObject *result = 0 ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "IBayesNet_idsFromNames", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__IBayesNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "IBayesNet_idsFromNames" "', argument " "1"" of type '" "gum::IBayesNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::IBayesNet< double > * >(argp1);
+  arg2 = swig_obj[1];
+  {
+    try {
+      result = (PyObject *)gum_IBayesNet_Sl_double_Sg__idsFromNames((gum::IBayesNet< double > const *)arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = result;
+  if (!resultobj) SWIG_fail;
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_IBayesNet_moralizedAncestralGraph(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::IBayesNet< double > *arg1 = 0 ;
+  PyObject *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[2] ;
+  gum::UndiGraph result;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "IBayesNet_moralizedAncestralGraph", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__IBayesNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "IBayesNet_moralizedAncestralGraph" "', argument " "1"" of type '" "gum::IBayesNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::IBayesNet< double > * >(argp1);
+  arg2 = swig_obj[1];
+  {
+    try {
+      result = gum_IBayesNet_Sl_double_Sg__moralizedAncestralGraph(arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::UndiGraph(result)), SWIGTYPE_p_gum__UndiGraph, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
 SWIGINTERN PyObject *_wrap_IBayesNet_minimalCondSet__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::IBayesNet< double > *arg1 = 0 ;
@@ -87548,172 +88886,6 @@ fail:
     "    gum::IBayesNet< double >::isIndependent(PyObject *,PyObject *,PyObject *)\n"
     "    gum::IBayesNet< double >::isIndependent(PyObject *,PyObject *)\n");
   return 0;
-}
-
-
-SWIGINTERN PyObject *_wrap_IBayesNet_names(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::IBayesNet< double > *arg1 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[1] ;
-  SwigValueWrapper< gum::Set< std::string > > result;
-  
-  (void)self;
-  if (!args) SWIG_fail;
-  swig_obj[0] = args;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__IBayesNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "IBayesNet_names" "', argument " "1"" of type '" "gum::IBayesNet< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::IBayesNet< double > * >(argp1);
-  {
-    try {
-      result = gum_IBayesNet_Sl_double_Sg__names((gum::IBayesNet< double > const *)arg1);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  {
-    resultobj = PyAgrumHelper::PySetFromStringSet(result);
-    if (!resultobj) SWIG_fail;
-  }
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_IBayesNet_nodes(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::IBayesNet< double > *arg1 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[1] ;
-  gum::NodeGraphPart *result = 0 ;
-  
-  (void)self;
-  if (!args) SWIG_fail;
-  swig_obj[0] = args;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__IBayesNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "IBayesNet_nodes" "', argument " "1"" of type '" "gum::IBayesNet< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::IBayesNet< double > * >(argp1);
-  {
-    try {
-      result = (gum::NodeGraphPart *) &gum_IBayesNet_Sl_double_Sg__nodes((gum::IBayesNet< double > const *)arg1);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  {
-    resultobj = PyAgrumHelper::PySetFromNodeSet(*result);
-    if (!resultobj) SWIG_fail;
-  }
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_IBayesNet_namesFromIds(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::IBayesNet< double > *arg1 = 0 ;
-  PyObject *arg2 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[2] ;
-  PyObject *result = 0 ;
-  
-  (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "IBayesNet_namesFromIds", 2, 2, swig_obj)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__IBayesNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "IBayesNet_namesFromIds" "', argument " "1"" of type '" "gum::IBayesNet< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::IBayesNet< double > * >(argp1);
-  arg2 = swig_obj[1];
-  {
-    try {
-      result = (PyObject *)gum_IBayesNet_Sl_double_Sg__namesFromIds((gum::IBayesNet< double > const *)arg1,arg2);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = result;
-  if (!resultobj) SWIG_fail;
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_IBayesNet_idsFromNames(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::IBayesNet< double > *arg1 = 0 ;
-  PyObject *arg2 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[2] ;
-  PyObject *result = 0 ;
-  
-  (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "IBayesNet_idsFromNames", 2, 2, swig_obj)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__IBayesNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "IBayesNet_idsFromNames" "', argument " "1"" of type '" "gum::IBayesNet< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::IBayesNet< double > * >(argp1);
-  arg2 = swig_obj[1];
-  {
-    try {
-      result = (PyObject *)gum_IBayesNet_Sl_double_Sg__idsFromNames((gum::IBayesNet< double > const *)arg1,arg2);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = result;
-  if (!resultobj) SWIG_fail;
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_IBayesNet_moralizedAncestralGraph(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::IBayesNet< double > *arg1 = 0 ;
-  PyObject *arg2 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[2] ;
-  gum::UndiGraph result;
-  
-  (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "IBayesNet_moralizedAncestralGraph", 2, 2, swig_obj)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__IBayesNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "IBayesNet_moralizedAncestralGraph" "', argument " "1"" of type '" "gum::IBayesNet< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::IBayesNet< double > * >(argp1);
-  arg2 = swig_obj[1];
-  {
-    try {
-      result = gum_IBayesNet_Sl_double_Sg__moralizedAncestralGraph(arg1,arg2);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_NewPointerObj((new gum::UndiGraph(result)), SWIGTYPE_p_gum__UndiGraph, SWIG_POINTER_OWN |  0 );
-  return resultobj;
-fail:
-  return NULL;
 }
 
 
@@ -92093,6 +93265,172 @@ fail:
 }
 
 
+SWIGINTERN PyObject *_wrap_BayesNet_names(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::BayesNet< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  SwigValueWrapper< gum::Set< std::string > > result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNet_names" "', argument " "1"" of type '" "gum::BayesNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::BayesNet< double > * >(argp1);
+  {
+    try {
+      result = gum_BayesNet_Sl_double_Sg__names((gum::BayesNet< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PySetFromStringSet(result);
+    if (!resultobj) SWIG_fail;
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_BayesNet_nodes(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::BayesNet< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  gum::NodeGraphPart *result = 0 ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNet_nodes" "', argument " "1"" of type '" "gum::BayesNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::BayesNet< double > * >(argp1);
+  {
+    try {
+      result = (gum::NodeGraphPart *) &gum_BayesNet_Sl_double_Sg__nodes((gum::BayesNet< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PySetFromNodeSet(*result);
+    if (!resultobj) SWIG_fail;
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_BayesNet_namesFromIds(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::BayesNet< double > *arg1 = 0 ;
+  PyObject *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[2] ;
+  PyObject *result = 0 ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "BayesNet_namesFromIds", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNet_namesFromIds" "', argument " "1"" of type '" "gum::BayesNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::BayesNet< double > * >(argp1);
+  arg2 = swig_obj[1];
+  {
+    try {
+      result = (PyObject *)gum_BayesNet_Sl_double_Sg__namesFromIds((gum::BayesNet< double > const *)arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = result;
+  if (!resultobj) SWIG_fail;
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_BayesNet_idsFromNames(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::BayesNet< double > *arg1 = 0 ;
+  PyObject *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[2] ;
+  PyObject *result = 0 ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "BayesNet_idsFromNames", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNet_idsFromNames" "', argument " "1"" of type '" "gum::BayesNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::BayesNet< double > * >(argp1);
+  arg2 = swig_obj[1];
+  {
+    try {
+      result = (PyObject *)gum_BayesNet_Sl_double_Sg__idsFromNames((gum::BayesNet< double > const *)arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = result;
+  if (!resultobj) SWIG_fail;
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_BayesNet_moralizedAncestralGraph(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::BayesNet< double > *arg1 = 0 ;
+  PyObject *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[2] ;
+  gum::UndiGraph result;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "BayesNet_moralizedAncestralGraph", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNet_moralizedAncestralGraph" "', argument " "1"" of type '" "gum::BayesNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::BayesNet< double > * >(argp1);
+  arg2 = swig_obj[1];
+  {
+    try {
+      result = gum_BayesNet_Sl_double_Sg__moralizedAncestralGraph(arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::UndiGraph(result)), SWIGTYPE_p_gum__UndiGraph, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
 SWIGINTERN PyObject *_wrap_BayesNet_minimalCondSet__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::BayesNet< double > *arg1 = 0 ;
@@ -92302,172 +93640,6 @@ fail:
     "    gum::BayesNet< double >::isIndependent(PyObject *,PyObject *,PyObject *)\n"
     "    gum::BayesNet< double >::isIndependent(PyObject *,PyObject *)\n");
   return 0;
-}
-
-
-SWIGINTERN PyObject *_wrap_BayesNet_names(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::BayesNet< double > *arg1 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[1] ;
-  SwigValueWrapper< gum::Set< std::string > > result;
-  
-  (void)self;
-  if (!args) SWIG_fail;
-  swig_obj[0] = args;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNet_names" "', argument " "1"" of type '" "gum::BayesNet< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::BayesNet< double > * >(argp1);
-  {
-    try {
-      result = gum_BayesNet_Sl_double_Sg__names((gum::BayesNet< double > const *)arg1);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  {
-    resultobj = PyAgrumHelper::PySetFromStringSet(result);
-    if (!resultobj) SWIG_fail;
-  }
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_BayesNet_nodes(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::BayesNet< double > *arg1 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[1] ;
-  gum::NodeGraphPart *result = 0 ;
-  
-  (void)self;
-  if (!args) SWIG_fail;
-  swig_obj[0] = args;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNet_nodes" "', argument " "1"" of type '" "gum::BayesNet< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::BayesNet< double > * >(argp1);
-  {
-    try {
-      result = (gum::NodeGraphPart *) &gum_BayesNet_Sl_double_Sg__nodes((gum::BayesNet< double > const *)arg1);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  {
-    resultobj = PyAgrumHelper::PySetFromNodeSet(*result);
-    if (!resultobj) SWIG_fail;
-  }
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_BayesNet_namesFromIds(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::BayesNet< double > *arg1 = 0 ;
-  PyObject *arg2 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[2] ;
-  PyObject *result = 0 ;
-  
-  (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "BayesNet_namesFromIds", 2, 2, swig_obj)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNet_namesFromIds" "', argument " "1"" of type '" "gum::BayesNet< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::BayesNet< double > * >(argp1);
-  arg2 = swig_obj[1];
-  {
-    try {
-      result = (PyObject *)gum_BayesNet_Sl_double_Sg__namesFromIds((gum::BayesNet< double > const *)arg1,arg2);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = result;
-  if (!resultobj) SWIG_fail;
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_BayesNet_idsFromNames(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::BayesNet< double > *arg1 = 0 ;
-  PyObject *arg2 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[2] ;
-  PyObject *result = 0 ;
-  
-  (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "BayesNet_idsFromNames", 2, 2, swig_obj)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNet_idsFromNames" "', argument " "1"" of type '" "gum::BayesNet< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::BayesNet< double > * >(argp1);
-  arg2 = swig_obj[1];
-  {
-    try {
-      result = (PyObject *)gum_BayesNet_Sl_double_Sg__idsFromNames((gum::BayesNet< double > const *)arg1,arg2);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = result;
-  if (!resultobj) SWIG_fail;
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_BayesNet_moralizedAncestralGraph(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::BayesNet< double > *arg1 = 0 ;
-  PyObject *arg2 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[2] ;
-  gum::UndiGraph result;
-  
-  (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "BayesNet_moralizedAncestralGraph", 2, 2, swig_obj)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNet_moralizedAncestralGraph" "', argument " "1"" of type '" "gum::BayesNet< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::BayesNet< double > * >(argp1);
-  arg2 = swig_obj[1];
-  {
-    try {
-      result = gum_BayesNet_Sl_double_Sg__moralizedAncestralGraph(arg1,arg2);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_NewPointerObj((new gum::UndiGraph(result)), SWIGTYPE_p_gum__UndiGraph, SWIG_POINTER_OWN |  0 );
-  return resultobj;
-fail:
-  return NULL;
 }
 
 
@@ -96400,6 +97572,172 @@ fail:
 }
 
 
+SWIGINTERN PyObject *_wrap_BayesNetFragment_names(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::BayesNetFragment< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  SwigValueWrapper< gum::Set< std::string > > result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetFragmentT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNetFragment_names" "', argument " "1"" of type '" "gum::BayesNetFragment< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::BayesNetFragment< double > * >(argp1);
+  {
+    try {
+      result = gum_BayesNetFragment_Sl_double_Sg__names((gum::BayesNetFragment< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PySetFromStringSet(result);
+    if (!resultobj) SWIG_fail;
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_BayesNetFragment_nodes(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::BayesNetFragment< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  gum::NodeGraphPart *result = 0 ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetFragmentT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNetFragment_nodes" "', argument " "1"" of type '" "gum::BayesNetFragment< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::BayesNetFragment< double > * >(argp1);
+  {
+    try {
+      result = (gum::NodeGraphPart *) &gum_BayesNetFragment_Sl_double_Sg__nodes((gum::BayesNetFragment< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PySetFromNodeSet(*result);
+    if (!resultobj) SWIG_fail;
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_BayesNetFragment_namesFromIds(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::BayesNetFragment< double > *arg1 = 0 ;
+  PyObject *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[2] ;
+  PyObject *result = 0 ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "BayesNetFragment_namesFromIds", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetFragmentT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNetFragment_namesFromIds" "', argument " "1"" of type '" "gum::BayesNetFragment< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::BayesNetFragment< double > * >(argp1);
+  arg2 = swig_obj[1];
+  {
+    try {
+      result = (PyObject *)gum_BayesNetFragment_Sl_double_Sg__namesFromIds((gum::BayesNetFragment< double > const *)arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = result;
+  if (!resultobj) SWIG_fail;
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_BayesNetFragment_idsFromNames(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::BayesNetFragment< double > *arg1 = 0 ;
+  PyObject *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[2] ;
+  PyObject *result = 0 ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "BayesNetFragment_idsFromNames", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetFragmentT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNetFragment_idsFromNames" "', argument " "1"" of type '" "gum::BayesNetFragment< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::BayesNetFragment< double > * >(argp1);
+  arg2 = swig_obj[1];
+  {
+    try {
+      result = (PyObject *)gum_BayesNetFragment_Sl_double_Sg__idsFromNames((gum::BayesNetFragment< double > const *)arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = result;
+  if (!resultobj) SWIG_fail;
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_BayesNetFragment_moralizedAncestralGraph(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::BayesNetFragment< double > *arg1 = 0 ;
+  PyObject *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[2] ;
+  gum::UndiGraph result;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "BayesNetFragment_moralizedAncestralGraph", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetFragmentT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNetFragment_moralizedAncestralGraph" "', argument " "1"" of type '" "gum::BayesNetFragment< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::BayesNetFragment< double > * >(argp1);
+  arg2 = swig_obj[1];
+  {
+    try {
+      result = gum_BayesNetFragment_Sl_double_Sg__moralizedAncestralGraph(arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::UndiGraph(result)), SWIGTYPE_p_gum__UndiGraph, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
 SWIGINTERN PyObject *_wrap_BayesNetFragment_minimalCondSet__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::BayesNetFragment< double > *arg1 = 0 ;
@@ -96609,172 +97947,6 @@ fail:
     "    gum::BayesNetFragment< double >::isIndependent(PyObject *,PyObject *,PyObject *)\n"
     "    gum::BayesNetFragment< double >::isIndependent(PyObject *,PyObject *)\n");
   return 0;
-}
-
-
-SWIGINTERN PyObject *_wrap_BayesNetFragment_names(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::BayesNetFragment< double > *arg1 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[1] ;
-  SwigValueWrapper< gum::Set< std::string > > result;
-  
-  (void)self;
-  if (!args) SWIG_fail;
-  swig_obj[0] = args;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetFragmentT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNetFragment_names" "', argument " "1"" of type '" "gum::BayesNetFragment< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::BayesNetFragment< double > * >(argp1);
-  {
-    try {
-      result = gum_BayesNetFragment_Sl_double_Sg__names((gum::BayesNetFragment< double > const *)arg1);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  {
-    resultobj = PyAgrumHelper::PySetFromStringSet(result);
-    if (!resultobj) SWIG_fail;
-  }
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_BayesNetFragment_nodes(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::BayesNetFragment< double > *arg1 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[1] ;
-  gum::NodeGraphPart *result = 0 ;
-  
-  (void)self;
-  if (!args) SWIG_fail;
-  swig_obj[0] = args;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetFragmentT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNetFragment_nodes" "', argument " "1"" of type '" "gum::BayesNetFragment< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::BayesNetFragment< double > * >(argp1);
-  {
-    try {
-      result = (gum::NodeGraphPart *) &gum_BayesNetFragment_Sl_double_Sg__nodes((gum::BayesNetFragment< double > const *)arg1);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  {
-    resultobj = PyAgrumHelper::PySetFromNodeSet(*result);
-    if (!resultobj) SWIG_fail;
-  }
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_BayesNetFragment_namesFromIds(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::BayesNetFragment< double > *arg1 = 0 ;
-  PyObject *arg2 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[2] ;
-  PyObject *result = 0 ;
-  
-  (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "BayesNetFragment_namesFromIds", 2, 2, swig_obj)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetFragmentT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNetFragment_namesFromIds" "', argument " "1"" of type '" "gum::BayesNetFragment< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::BayesNetFragment< double > * >(argp1);
-  arg2 = swig_obj[1];
-  {
-    try {
-      result = (PyObject *)gum_BayesNetFragment_Sl_double_Sg__namesFromIds((gum::BayesNetFragment< double > const *)arg1,arg2);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = result;
-  if (!resultobj) SWIG_fail;
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_BayesNetFragment_idsFromNames(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::BayesNetFragment< double > *arg1 = 0 ;
-  PyObject *arg2 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[2] ;
-  PyObject *result = 0 ;
-  
-  (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "BayesNetFragment_idsFromNames", 2, 2, swig_obj)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetFragmentT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNetFragment_idsFromNames" "', argument " "1"" of type '" "gum::BayesNetFragment< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::BayesNetFragment< double > * >(argp1);
-  arg2 = swig_obj[1];
-  {
-    try {
-      result = (PyObject *)gum_BayesNetFragment_Sl_double_Sg__idsFromNames((gum::BayesNetFragment< double > const *)arg1,arg2);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = result;
-  if (!resultobj) SWIG_fail;
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_BayesNetFragment_moralizedAncestralGraph(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::BayesNetFragment< double > *arg1 = 0 ;
-  PyObject *arg2 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[2] ;
-  gum::UndiGraph result;
-  
-  (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "BayesNetFragment_moralizedAncestralGraph", 2, 2, swig_obj)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetFragmentT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNetFragment_moralizedAncestralGraph" "', argument " "1"" of type '" "gum::BayesNetFragment< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::BayesNetFragment< double > * >(argp1);
-  arg2 = swig_obj[1];
-  {
-    try {
-      result = gum_BayesNetFragment_Sl_double_Sg__moralizedAncestralGraph(arg1,arg2);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_NewPointerObj((new gum::UndiGraph(result)), SWIGTYPE_p_gum__UndiGraph, SWIG_POINTER_OWN |  0 );
-  return resultobj;
-fail:
-  return NULL;
 }
 
 
@@ -159831,13 +161003,18 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"norid : str|int\n"
+		"norid : int | str\n"
 		"  the name or the id of the node\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"set\n"
 		"  the set of ids of the descendants of node ``norid``.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"  if no node has this name (a graph may have no names)\n"
 		"\n"
 		"See Also\n"
 		"--------\n"
@@ -159850,13 +161027,18 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"norid : str|int\n"
+		"norid : int | str\n"
 		"  the name or the id of the node\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"set\n"
 		"  the set of ids of the ancestors of node ``norid``.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"  if no node has this name (a graph may have no names)\n"
 		"\n"
 		"See Also\n"
 		"--------\n"
@@ -160033,23 +161215,6 @@ static PyMethodDef SwigMethods[] = {
 		"  the moralized ancestral graph of the nodes from the DAG.\n"
 		"\n"
 		""},
-	 { "DAG_minimalCondSet", _wrap_DAG_minimalCondSet, METH_VARARGS, "\n"
-		"\n"
-		"Return a minimal conditioning set of a target given source nodes in the DAG.\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"target : int | str | list[int|str]\n"
-		"    the target node id(s) or name(s)\n"
-		"soids : list[int|str]\n"
-		"    the list of source node ids or names\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"set[int]\n"
-		"    the minimal conditioning set (as node ids)\n"
-		"\n"
-		""},
 	 { "DAG___repr__", _wrap_DAG___repr__, METH_O, NULL},
 	 { "DAG___str__", _wrap_DAG___str__, METH_O, NULL},
 	 { "DAG_dSeparation", _wrap_DAG_dSeparation, METH_VARARGS, "\n"
@@ -160138,13 +161303,18 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"norid : str|int\n"
+		"norid : int | str\n"
 		"  the name or the id of the node\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"set\n"
 		"  the set of ids of the descendants of node ``norid``.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"  if no node has this name (a graph may have no names)\n"
 		"\n"
 		""},
 	 { "DAG_ancestors", _wrap_DAG_ancestors, METH_VARARGS, "\n"
@@ -160153,13 +161323,35 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"norid : str|int\n"
+		"norid : int | str\n"
 		"  the name or the id of the node\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"set\n"
 		"  the set of ids of the ancestors of node ``norid``.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"  if no node has this name (a graph may have no names)\n"
+		"\n"
+		""},
+	 { "DAG_minimalCondSet", _wrap_DAG_minimalCondSet, METH_VARARGS, "\n"
+		"\n"
+		"Return a minimal conditioning set of a target given source nodes in the DAG.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"target : int | str | list[int | str]\n"
+		"    the target node id(s) or name(s)\n"
+		"soids : list[int | str]\n"
+		"    the list of source node ids or names\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"set[int]\n"
+		"    the minimal conditioning set (as node ids)\n"
 		"\n"
 		""},
 	 { "DAG__saveGUMstring", _wrap_DAG__saveGUMstring, METH_VARARGS, NULL},
@@ -160408,13 +161600,18 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"norid : str|int\n"
+		"norid : int | str\n"
 		"  the name or the id of the node\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"set\n"
 		"  the set of ids of the descendants of node ``norid``.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"  if no node has this name (a graph may have no names)\n"
 		"\n"
 		""},
 	 { "MixedGraph_ancestors", _wrap_MixedGraph_ancestors, METH_VARARGS, "\n"
@@ -160423,13 +161620,18 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"norid : str|int\n"
+		"norid : int | str\n"
 		"  the name or the id of the node\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"set\n"
 		"  the set of ids of the ancestors of node ``norid``.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"  if no node has this name (a graph may have no names)\n"
 		"\n"
 		""},
 	 { "MixedGraph_edges", _wrap_MixedGraph_edges, METH_O, "\n"
@@ -160777,13 +161979,18 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"norid : str|int\n"
+		"norid : int | str\n"
 		"  the name or the id of the node\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"set\n"
 		"  the set of ids of the descendants of node ``norid``.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"  if no node has this name (a graph may have no names)\n"
 		"\n"
 		""},
 	 { "PDAG_ancestors", _wrap_PDAG_ancestors, METH_VARARGS, "\n"
@@ -160792,13 +161999,18 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"norid : str|int\n"
+		"norid : int | str\n"
 		"  the name or the id of the node\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"set\n"
 		"  the set of ids of the ancestors of node ``norid``.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"  if no node has this name (a graph may have no names)\n"
 		"\n"
 		""},
 	 { "PDAG_edges", _wrap_PDAG_edges, METH_O, "\n"
@@ -163913,6 +165125,8 @@ static PyMethodDef SwigMethods[] = {
 		"  the hamming distance of this instantiation.\n"
 		"\n"
 		""},
+	 { "Instantiation___repr__", _wrap_Instantiation___repr__, METH_O, NULL},
+	 { "Instantiation___str__", _wrap_Instantiation___str__, METH_O, NULL},
 	 { "Instantiation_reorder", _wrap_Instantiation_reorder, METH_VARARGS, "\n"
 		"\n"
 		"Reorder vars of this instantiation giving the order in v (or i).\n"
@@ -163921,12 +165135,16 @@ static PyMethodDef SwigMethods[] = {
 		"----------\n"
 		"i : pyagrum.Instantiation\n"
 		"  The sequence of variables with which to reorder this Instantiation.\n"
-		"v : list\n"
-		"    The new order of variables for this Instantiation.\n"
+		"v : list[pyagrum.DiscreteVariable | str]\n"
+		"    The new order of variables (or names) for this Instantiation. The variables and names which are not in this\n"
+		"    Instantiation are ignored.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.DuplicateElement\n"
+		"  if a variable is given twice\n"
 		"\n"
 		""},
-	 { "Instantiation___repr__", _wrap_Instantiation___repr__, METH_O, NULL},
-	 { "Instantiation___str__", _wrap_Instantiation___str__, METH_O, NULL},
 	 { "Instantiation_setMutable", _wrap_Instantiation_setMutable, METH_O, "\n"
 		"\n"
 		"Detach this Instantiation from its master, making it independently mutable.\n"
@@ -164583,9 +165801,9 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"target : int | str | list[int|str]\n"
+		"target : int | str | list[int | str]\n"
 		"    the target node id(s) or name(s)\n"
-		"soids : list[int|str]\n"
+		"soids : list[int | str]\n"
 		"    the list of source node ids or names\n"
 		"\n"
 		"Returns\n"
@@ -167207,13 +168425,18 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"norid : str|int\n"
+		"norid : int | str\n"
 		"  the name or the id of the node\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"set\n"
 		"  the set of ids of the descendants of node ``norid``.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"  if no node has this name (a graph may have no names)\n"
 		"\n"
 		""},
 	 { "EssentialGraph_ancestors", _wrap_EssentialGraph_ancestors, METH_VARARGS, "\n"
@@ -167222,13 +168445,18 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"norid : str|int\n"
+		"norid : int | str\n"
 		"  the name or the id of the node\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"set\n"
 		"  the set of ids of the ancestors of node ``norid``.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"  if no node has this name (a graph may have no names)\n"
 		"\n"
 		""},
 	 { "EssentialGraph_sizeNodes", _wrap_EssentialGraph_sizeNodes, METH_O, "\n"
@@ -167355,45 +168583,24 @@ static PyMethodDef SwigMethods[] = {
 		"    the list of the arcs\n"
 		"\n"
 		""},
-	 { "MarkovBlanket_parents", _wrap_MarkovBlanket_parents, METH_VARARGS, "\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"id :\n"
-		"    The id of the child node\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"Set\n"
-		"    the set of the parents ids.\n"
-		"\n"
-		""},
-	 { "MarkovBlanket_children", _wrap_MarkovBlanket_children, METH_VARARGS, "\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"id : int\n"
-		"  the id of the parent\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"Set\n"
-		"    the set of all the children\n"
-		"\n"
-		""},
 	 { "MarkovBlanket_descendants", _wrap_MarkovBlanket_descendants, METH_VARARGS, "\n"
 		"\n"
 		"give the set of nodeid of descendants of a node\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"norid : str|int\n"
+		"norid : int | str\n"
 		"  the name or the id of the node\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"set\n"
 		"  the set of ids of the descendants of node ``norid``.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"  if no node has this name (a graph may have no names)\n"
 		"\n"
 		""},
 	 { "MarkovBlanket_ancestors", _wrap_MarkovBlanket_ancestors, METH_VARARGS, "\n"
@@ -167402,13 +168609,54 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"norid : str|int\n"
+		"norid : int | str\n"
 		"  the name or the id of the node\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"set\n"
 		"  the set of ids of the ancestors of node ``norid``.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"  if no node has this name (a graph may have no names)\n"
+		"\n"
+		""},
+	 { "MarkovBlanket_parents", _wrap_MarkovBlanket_parents, METH_VARARGS, "\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"norid : int | str\n"
+		"    the id or the name of the child node\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"Set\n"
+		"    the set of the parents ids.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    if no node of the Markov blanket has this name\n"
+		"\n"
+		""},
+	 { "MarkovBlanket_children", _wrap_MarkovBlanket_children, METH_VARARGS, "\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"norid : int | str\n"
+		"  the id or the name of the parent\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"Set\n"
+		"    the set of all the children\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    if no node of the Markov blanket has this name\n"
 		"\n"
 		""},
 	 { "MarkovBlanket_namesFromIds", _wrap_MarkovBlanket_namesFromIds, METH_VARARGS, "\n"
@@ -167951,49 +169199,6 @@ static PyMethodDef SwigMethods[] = {
 		"  the memory footprint in bytes of the Bayesian network\n"
 		"\n"
 		""},
-	 { "IBayesNet_minimalCondSet", _wrap_IBayesNet_minimalCondSet, METH_VARARGS, "\n"
-		"\n"
-		"Returns, given one or many targets and a list of variables, the minimal set of those needed to calculate the target/targets.\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"target : int\n"
-		"    The id of the target\n"
-		"targets : list of int\n"
-		"    The ids of the targets\n"
-		"list : list of int\n"
-		"    The list of available variables\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"set\n"
-		"    The minimal set of variables\n"
-		"\n"
-		""},
-	 { "IBayesNet_isIndependent", _wrap_IBayesNet_isIndependent, METH_VARARGS, "\n"
-		"\n"
-		"check if nodes X and nodes Y are independent given nodes Z\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"X : str|int|list of str|int\n"
-		"      a list of of nodeIds or names\n"
-		"Y : str|int|list of str|int\n"
-		"      a list of of nodeIds or names\n"
-		"Z : str|int|list of str|int\n"
-		"      a list of of nodeIds or names\n"
-		"\n"
-		"Raises\n"
-		"------\n"
-		"InvalidArgument\n"
-		"  if X and Y share variables\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"bool\n"
-		"  True if X and Y are independent given Z in the model\n"
-		"\n"
-		""},
 	 { "IBayesNet_names", _wrap_IBayesNet_names, METH_O, "\n"
 		"\n"
 		"Set of names of variables in the model\n"
@@ -168083,6 +169288,49 @@ static PyMethodDef SwigMethods[] = {
 		"-------\n"
 		"gum.UndiGraph\n"
 		"  the moralized ancestral graph of the nodes\n"
+		"\n"
+		""},
+	 { "IBayesNet_minimalCondSet", _wrap_IBayesNet_minimalCondSet, METH_VARARGS, "\n"
+		"\n"
+		"Returns, given one or many targets and a list of variables, the minimal set of those needed to calculate the target/targets.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"target : int\n"
+		"    The id of the target\n"
+		"targets : list of int\n"
+		"    The ids of the targets\n"
+		"list : list of int\n"
+		"    The list of available variables\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"set\n"
+		"    The minimal set of variables\n"
+		"\n"
+		""},
+	 { "IBayesNet_isIndependent", _wrap_IBayesNet_isIndependent, METH_VARARGS, "\n"
+		"\n"
+		"check if nodes X and nodes Y are independent given nodes Z\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"X : str|int|list of str|int\n"
+		"      a list of of nodeIds or names\n"
+		"Y : str|int|list of str|int\n"
+		"      a list of of nodeIds or names\n"
+		"Z : str|int|list of str|int\n"
+		"      a list of of nodeIds or names\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"InvalidArgument\n"
+		"  if X and Y share variables\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"bool\n"
+		"  True if X and Y are independent given Z in the model\n"
 		"\n"
 		""},
 	 { "IBayesNet___repr__", _wrap_IBayesNet___repr__, METH_O, NULL},
@@ -168827,49 +170075,6 @@ static PyMethodDef SwigMethods[] = {
 		"    if no variable with this name exists in the model\n"
 		"\n"
 		""},
-	 { "BayesNet_minimalCondSet", _wrap_BayesNet_minimalCondSet, METH_VARARGS, "\n"
-		"\n"
-		"Returns, given one or many targets and a list of variables, the minimal set of those needed to calculate the target/targets.\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"target : int\n"
-		"    The id of the target\n"
-		"targets : list of int\n"
-		"    The ids of the targets\n"
-		"list : list of int\n"
-		"    The list of available variables\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"set\n"
-		"    The minimal set of variables\n"
-		"\n"
-		""},
-	 { "BayesNet_isIndependent", _wrap_BayesNet_isIndependent, METH_VARARGS, "\n"
-		"\n"
-		"check if nodes X and nodes Y are independent given nodes Z\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"X : str|int|list of str|int\n"
-		"      a list of of nodeIds or names\n"
-		"Y : str|int|list of str|int\n"
-		"      a list of of nodeIds or names\n"
-		"Z : str|int|list of str|int\n"
-		"      a list of of nodeIds or names\n"
-		"\n"
-		"Raises\n"
-		"------\n"
-		"InvalidArgument\n"
-		"  if X and Y share variables\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"bool\n"
-		"  True if X and Y are independent given Z in the model\n"
-		"\n"
-		""},
 	 { "BayesNet_names", _wrap_BayesNet_names, METH_O, "\n"
 		"\n"
 		"Set of names of variables in the model\n"
@@ -168959,6 +170164,49 @@ static PyMethodDef SwigMethods[] = {
 		"-------\n"
 		"gum.UndiGraph\n"
 		"  the moralized ancestral graph of the nodes\n"
+		"\n"
+		""},
+	 { "BayesNet_minimalCondSet", _wrap_BayesNet_minimalCondSet, METH_VARARGS, "\n"
+		"\n"
+		"Returns, given one or many targets and a list of variables, the minimal set of those needed to calculate the target/targets.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"target : int\n"
+		"    The id of the target\n"
+		"targets : list of int\n"
+		"    The ids of the targets\n"
+		"list : list of int\n"
+		"    The list of available variables\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"set\n"
+		"    The minimal set of variables\n"
+		"\n"
+		""},
+	 { "BayesNet_isIndependent", _wrap_BayesNet_isIndependent, METH_VARARGS, "\n"
+		"\n"
+		"check if nodes X and nodes Y are independent given nodes Z\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"X : str|int|list of str|int\n"
+		"      a list of of nodeIds or names\n"
+		"Y : str|int|list of str|int\n"
+		"      a list of of nodeIds or names\n"
+		"Z : str|int|list of str|int\n"
+		"      a list of of nodeIds or names\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"InvalidArgument\n"
+		"  if X and Y share variables\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"bool\n"
+		"  True if X and Y are independent given Z in the model\n"
 		"\n"
 		""},
 	 { "BayesNet_loadGUM", _wrap_BayesNet_loadGUM, METH_VARARGS, "\n"
@@ -169441,8 +170689,18 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"n : int, str\n"
+		"n : int | str\n"
 		"    the id or the name of the variable.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"bool\n"
+		"    True if the node is installed in the fragment\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    if the name is not the name of a variable of the Bayesian network\n"
 		"\n"
 		""},
 	 { "BayesNetFragment_installNode", _wrap_BayesNetFragment_installNode, METH_VARARGS, "\n"
@@ -169579,49 +170837,6 @@ static PyMethodDef SwigMethods[] = {
 		"    a constant reference to the dag of this BayesNet.\n"
 		"\n"
 		""},
-	 { "BayesNetFragment_minimalCondSet", _wrap_BayesNetFragment_minimalCondSet, METH_VARARGS, "\n"
-		"\n"
-		"Returns, given one or many targets and a list of variables, the minimal set of those needed to calculate the target/targets.\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"target : int\n"
-		"    The id of the target\n"
-		"targets : list of int\n"
-		"    The ids of the targets\n"
-		"list : list of int\n"
-		"    The list of available variables\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"set\n"
-		"    The minimal set of variables\n"
-		"\n"
-		""},
-	 { "BayesNetFragment_isIndependent", _wrap_BayesNetFragment_isIndependent, METH_VARARGS, "\n"
-		"\n"
-		"check if nodes X and nodes Y are independent given nodes Z\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"X : str|int|list of str|int\n"
-		"      a list of of nodeIds or names\n"
-		"Y : str|int|list of str|int\n"
-		"      a list of of nodeIds or names\n"
-		"Z : str|int|list of str|int\n"
-		"      a list of of nodeIds or names\n"
-		"\n"
-		"Raises\n"
-		"------\n"
-		"InvalidArgument\n"
-		"  if X and Y share variables\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"bool\n"
-		"  True if X and Y are independent given Z in the model\n"
-		"\n"
-		""},
 	 { "BayesNetFragment_names", _wrap_BayesNetFragment_names, METH_O, "\n"
 		"\n"
 		"Set of names of variables in the model\n"
@@ -169711,6 +170926,49 @@ static PyMethodDef SwigMethods[] = {
 		"-------\n"
 		"gum.UndiGraph\n"
 		"  the moralized ancestral graph of the nodes\n"
+		"\n"
+		""},
+	 { "BayesNetFragment_minimalCondSet", _wrap_BayesNetFragment_minimalCondSet, METH_VARARGS, "\n"
+		"\n"
+		"Returns, given one or many targets and a list of variables, the minimal set of those needed to calculate the target/targets.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"target : int\n"
+		"    The id of the target\n"
+		"targets : list of int\n"
+		"    The ids of the targets\n"
+		"list : list of int\n"
+		"    The list of available variables\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"set\n"
+		"    The minimal set of variables\n"
+		"\n"
+		""},
+	 { "BayesNetFragment_isIndependent", _wrap_BayesNetFragment_isIndependent, METH_VARARGS, "\n"
+		"\n"
+		"check if nodes X and nodes Y are independent given nodes Z\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"X : str|int|list of str|int\n"
+		"      a list of of nodeIds or names\n"
+		"Y : str|int|list of str|int\n"
+		"      a list of of nodeIds or names\n"
+		"Z : str|int|list of str|int\n"
+		"      a list of of nodeIds or names\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"InvalidArgument\n"
+		"  if X and Y share variables\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"bool\n"
+		"  True if X and Y are independent given Z in the model\n"
 		"\n"
 		""},
 	 { "BayesNetFragment_swigregister", BayesNetFragment_swigregister, METH_O, NULL},
@@ -179267,8 +180525,13 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"order : list[int or str]\n"
-		"      sequences of (ids or name)\n"
+		"order : list[int | str]\n"
+		"      the ids or the names of the variables\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.MissingVariableInDatabase\n"
+		"  if a name is not a variable of the database\n"
 		"\n"
 		""},
 	 { "BNLearner_latentVariables", _wrap_BNLearner_latentVariables, METH_O, "\n"

@@ -79,6 +79,16 @@ class TestMarkovBlanket(pyAgrumTestCase):
       _ = gum.MarkovBlanket(bn, "C", 0)
     self.assertEqual(len(gum.MarkovBlanket(bn, "C", 1).nodes()), 5)
 
+  def testNodesByName(self):
+    bn = gum.fastBN("A->B->C;A->C;D->C;E->A")
+    mb = gum.MarkovBlanket(bn, "B")
+    for name in "ABCD":
+      for method in ("parents", "children", "ancestors", "descendants"):
+        self.assertEqual(getattr(mb, method)(name), getattr(mb, method)(bn.idFromName(name)))
+    for method in ("parents", "children", "ancestors", "descendants"):
+      with self.assertRaises(gum.NotFound):
+        getattr(mb, method)("E")  # not in the Markov blanket
+
 
 ts = unittest.TestSuite()
 addTests(ts, TestMarkovBlanket)

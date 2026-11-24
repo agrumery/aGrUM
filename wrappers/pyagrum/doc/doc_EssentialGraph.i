@@ -146,13 +146,18 @@ give the set of nodeid of ancestors of a node
 
 Parameters
 ----------
-norid : str|int
+norid : int | str
   the name or the id of the node
 
 Returns
 -------
 set
   the set of ids of the ancestors of node ``norid``.
+
+Raises
+------
+pyagrum.NotFound
+  if no node has this name (a graph may have no names)
 "
 
 %feature("docstring") gum::EssentialGraph::descendants
@@ -161,11 +166,16 @@ give the set of nodeid of descendants of a node
 
 Parameters
 ----------
-norid : str|int
+norid : int | str
   the name or the id of the node
 
 Returns
 -------
 set
   the set of ids of the descendants of node ``norid``.
+
+Raises
+------
+pyagrum.NotFound
+  if no node has this name (a graph may have no names)
 "

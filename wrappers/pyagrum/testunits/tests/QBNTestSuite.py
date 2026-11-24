@@ -268,6 +268,15 @@ class QBNMCTestCase(pyAgrumTestCase):
     qbn.getBinarizedParameters = reversedOrder
     self._assertMarginalsClose(self, bn, qbn.runBN(shots=8000), 0.05)
 
+  def test_getProbability_by_name(self):
+    bn = gum.fastBN("A->B")
+    qbn = qBNMC(bn)
+    qb = qbn.n_qb_map[bn.idFromName("B")][0]
+    byName = qbn.getProbability(1, "B", qb, {}, {"A": 0})
+    self.assertEqual(byName, qbn.getProbability(1, bn.idFromName("B"), qb, {}, {"A": 0}))
+    with self.assertRaises(gum.NotFound):
+      qbn.getProbability(1, "Z", qb, {}, {"A": 0})
+
 
 class QBNRejectionTestCase(pyAgrumTestCase):
   def _make_simple(self):

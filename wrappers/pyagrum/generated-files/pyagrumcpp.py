@@ -5304,13 +5304,18 @@ class DiGraph(object):
 
         Parameters
         ----------
-        norid : str|int
+        norid : int | str
           the name or the id of the node
 
         Returns
         -------
         set
           the set of ids of the descendants of node ``norid``.
+
+        Raises
+        ------
+        pyagrum.NotFound
+          if no node has this name (a graph may have no names)
 
         See Also
         --------
@@ -5326,13 +5331,18 @@ class DiGraph(object):
 
         Parameters
         ----------
-        norid : str|int
+        norid : int | str
           the name or the id of the node
 
         Returns
         -------
         set
           the set of ids of the ancestors of node ``norid``.
+
+        Raises
+        ------
+        pyagrum.NotFound
+          if no node has this name (a graph may have no names)
 
         See Also
         --------
@@ -5636,26 +5646,6 @@ class DAG(DiGraph):
         """
         return _pyagrumcpp.DAG_moralizedAncestralGraph(self, nodes)
 
-    def minimalCondSet(self, *args) -> set[int]:
-        r"""
-
-        Return a minimal conditioning set of a target given source nodes in the DAG.
-
-        Parameters
-        ----------
-        target : int | str | list[int|str]
-            the target node id(s) or name(s)
-        soids : list[int|str]
-            the list of source node ids or names
-
-        Returns
-        -------
-        set[int]
-            the minimal conditioning set (as node ids)
-
-        """
-        return _pyagrumcpp.DAG_minimalCondSet(self, *args)
-
     def __repr__(self) -> str:
         return _pyagrumcpp.DAG___repr__(self)
 
@@ -5770,14 +5760,14 @@ class DAG(DiGraph):
         """
         return _pyagrumcpp.DAG_children(self, id)
 
-    def descendants(self, id: int) -> set[int]:
+    def descendants(self, *args) -> set[int]:
         r"""
 
         give the set of nodeid of descendants of a node
 
         Parameters
         ----------
-        norid : str|int
+        norid : int | str
           the name or the id of the node
 
         Returns
@@ -5785,17 +5775,22 @@ class DAG(DiGraph):
         set
           the set of ids of the descendants of node ``norid``.
 
-        """
-        return _pyagrumcpp.DAG_descendants(self, id)
+        Raises
+        ------
+        pyagrum.NotFound
+          if no node has this name (a graph may have no names)
 
-    def ancestors(self, id: int) -> set[int]:
+        """
+        return _pyagrumcpp.DAG_descendants(self, *args)
+
+    def ancestors(self, *args) -> set[int]:
         r"""
 
         give the set of nodeid of ancestors of a node
 
         Parameters
         ----------
-        norid : str|int
+        norid : int | str
           the name or the id of the node
 
         Returns
@@ -5803,8 +5798,33 @@ class DAG(DiGraph):
         set
           the set of ids of the ancestors of node ``norid``.
 
+        Raises
+        ------
+        pyagrum.NotFound
+          if no node has this name (a graph may have no names)
+
         """
-        return _pyagrumcpp.DAG_ancestors(self, id)
+        return _pyagrumcpp.DAG_ancestors(self, *args)
+
+    def minimalCondSet(self, target: object, soids: object) -> set[int]:
+        r"""
+
+        Return a minimal conditioning set of a target given source nodes in the DAG.
+
+        Parameters
+        ----------
+        target : int | str | list[int | str]
+            the target node id(s) or name(s)
+        soids : list[int | str]
+            the list of source node ids or names
+
+        Returns
+        -------
+        set[int]
+            the minimal conditioning set (as node ids)
+
+        """
+        return _pyagrumcpp.DAG_minimalCondSet(self, target, soids)
 
     def _saveGUMstring(self, *args) -> str:
         return _pyagrumcpp.DAG__saveGUMstring(self, *args)
@@ -6195,14 +6215,14 @@ class MixedGraph(UndiGraph, DiGraph):
         """
         return _pyagrumcpp.MixedGraph_children(self, id)
 
-    def descendants(self, id: int) -> set[int]:
+    def descendants(self, *args) -> set[int]:
         r"""
 
         give the set of nodeid of descendants of a node
 
         Parameters
         ----------
-        norid : str|int
+        norid : int | str
           the name or the id of the node
 
         Returns
@@ -6210,17 +6230,22 @@ class MixedGraph(UndiGraph, DiGraph):
         set
           the set of ids of the descendants of node ``norid``.
 
-        """
-        return _pyagrumcpp.MixedGraph_descendants(self, id)
+        Raises
+        ------
+        pyagrum.NotFound
+          if no node has this name (a graph may have no names)
 
-    def ancestors(self, id: int) -> set[int]:
+        """
+        return _pyagrumcpp.MixedGraph_descendants(self, *args)
+
+    def ancestors(self, *args) -> set[int]:
         r"""
 
         give the set of nodeid of ancestors of a node
 
         Parameters
         ----------
-        norid : str|int
+        norid : int | str
           the name or the id of the node
 
         Returns
@@ -6228,8 +6253,13 @@ class MixedGraph(UndiGraph, DiGraph):
         set
           the set of ids of the ancestors of node ``norid``.
 
+        Raises
+        ------
+        pyagrum.NotFound
+          if no node has this name (a graph may have no names)
+
         """
-        return _pyagrumcpp.MixedGraph_ancestors(self, id)
+        return _pyagrumcpp.MixedGraph_ancestors(self, *args)
 
     def edges(self) -> set[tuple[int,int]]:
         r"""
@@ -6863,14 +6893,14 @@ class PDAG(MixedGraph):
         """
         return _pyagrumcpp.PDAG_children(self, id)
 
-    def descendants(self, id: int) -> set[int]:
+    def descendants(self, *args) -> set[int]:
         r"""
 
         give the set of nodeid of descendants of a node
 
         Parameters
         ----------
-        norid : str|int
+        norid : int | str
           the name or the id of the node
 
         Returns
@@ -6878,17 +6908,22 @@ class PDAG(MixedGraph):
         set
           the set of ids of the descendants of node ``norid``.
 
-        """
-        return _pyagrumcpp.PDAG_descendants(self, id)
+        Raises
+        ------
+        pyagrum.NotFound
+          if no node has this name (a graph may have no names)
 
-    def ancestors(self, id: int) -> set[int]:
+        """
+        return _pyagrumcpp.PDAG_descendants(self, *args)
+
+    def ancestors(self, *args) -> set[int]:
         r"""
 
         give the set of nodeid of ancestors of a node
 
         Parameters
         ----------
-        norid : str|int
+        norid : int | str
           the name or the id of the node
 
         Returns
@@ -6896,8 +6931,13 @@ class PDAG(MixedGraph):
         set
           the set of ids of the ancestors of node ``norid``.
 
+        Raises
+        ------
+        pyagrum.NotFound
+          if no node has this name (a graph may have no names)
+
         """
-        return _pyagrumcpp.PDAG_ancestors(self, id)
+        return _pyagrumcpp.PDAG_ancestors(self, *args)
 
     def edges(self) -> set[tuple[int,int]]:
         r"""
@@ -11952,6 +11992,12 @@ class Instantiation(object):
         """
         return _pyagrumcpp.Instantiation_hamming(self)
 
+    def __repr__(self) -> str:
+        return _pyagrumcpp.Instantiation___repr__(self)
+
+    def __str__(self) -> str:
+        return _pyagrumcpp.Instantiation___str__(self)
+
     def reorder(self, *args) -> None:
         r"""
 
@@ -11961,17 +12007,17 @@ class Instantiation(object):
         ----------
         i : pyagrum.Instantiation
           The sequence of variables with which to reorder this Instantiation.
-        v : list
-            The new order of variables for this Instantiation.
+        v : list[pyagrum.DiscreteVariable | str]
+            The new order of variables (or names) for this Instantiation. The variables and names which are not in this
+            Instantiation are ignored.
+
+        Raises
+        ------
+        pyagrum.DuplicateElement
+          if a variable is given twice
 
         """
         return _pyagrumcpp.Instantiation_reorder(self, *args)
-
-    def __repr__(self) -> str:
-        return _pyagrumcpp.Instantiation___repr__(self)
-
-    def __str__(self) -> str:
-        return _pyagrumcpp.Instantiation___str__(self)
 
     def setMutable(self) -> None:
         r"""
@@ -12892,9 +12938,9 @@ class DAGmodel(DiscreteGraphicalModel):
 
         Parameters
         ----------
-        target : int | str | list[int|str]
+        target : int | str | list[int | str]
             the target node id(s) or name(s)
-        soids : list[int|str]
+        soids : list[int | str]
             the list of source node ids or names
 
         Returns
@@ -17134,14 +17180,14 @@ class EssentialGraph(CPDAG):
         """
         return _pyagrumcpp.EssentialGraph_children(self, *args)
 
-    def descendants(self, id: int) -> set[int]:
+    def descendants(self, *args) -> set[int]:
         r"""
 
         give the set of nodeid of descendants of a node
 
         Parameters
         ----------
-        norid : str|int
+        norid : int | str
           the name or the id of the node
 
         Returns
@@ -17149,17 +17195,22 @@ class EssentialGraph(CPDAG):
         set
           the set of ids of the descendants of node ``norid``.
 
-        """
-        return _pyagrumcpp.EssentialGraph_descendants(self, id)
+        Raises
+        ------
+        pyagrum.NotFound
+          if no node has this name (a graph may have no names)
 
-    def ancestors(self, id: int) -> set[int]:
+        """
+        return _pyagrumcpp.EssentialGraph_descendants(self, *args)
+
+    def ancestors(self, *args) -> set[int]:
         r"""
 
         give the set of nodeid of ancestors of a node
 
         Parameters
         ----------
-        norid : str|int
+        norid : int | str
           the name or the id of the node
 
         Returns
@@ -17167,8 +17218,13 @@ class EssentialGraph(CPDAG):
         set
           the set of ids of the ancestors of node ``norid``.
 
+        Raises
+        ------
+        pyagrum.NotFound
+          if no node has this name (a graph may have no names)
+
         """
-        return _pyagrumcpp.EssentialGraph_ancestors(self, id)
+        return _pyagrumcpp.EssentialGraph_ancestors(self, *args)
 
     def sizeNodes(self) -> int:
         r"""
@@ -17452,38 +17508,6 @@ class MarkovBlanket(object):
         """
         return _pyagrumcpp.MarkovBlanket_arcs(self)
 
-    def parents(self, id: int) -> set[int]:
-        r"""
-
-        Parameters
-        ----------
-        id :
-            The id of the child node
-
-        Returns
-        -------
-        Set
-            the set of the parents ids.
-
-        """
-        return _pyagrumcpp.MarkovBlanket_parents(self, id)
-
-    def children(self, id: int) -> set[int]:
-        r"""
-
-        Parameters
-        ----------
-        id : int
-          the id of the parent
-
-        Returns
-        -------
-        Set
-            the set of all the children
-
-        """
-        return _pyagrumcpp.MarkovBlanket_children(self, id)
-
     def descendants(self, *args) -> set[int]:
         r"""
 
@@ -17491,13 +17515,18 @@ class MarkovBlanket(object):
 
         Parameters
         ----------
-        norid : str|int
+        norid : int | str
           the name or the id of the node
 
         Returns
         -------
         set
           the set of ids of the descendants of node ``norid``.
+
+        Raises
+        ------
+        pyagrum.NotFound
+          if no node has this name (a graph may have no names)
 
         """
         return _pyagrumcpp.MarkovBlanket_descendants(self, *args)
@@ -17509,7 +17538,7 @@ class MarkovBlanket(object):
 
         Parameters
         ----------
-        norid : str|int
+        norid : int | str
           the name or the id of the node
 
         Returns
@@ -17517,8 +17546,55 @@ class MarkovBlanket(object):
         set
           the set of ids of the ancestors of node ``norid``.
 
+        Raises
+        ------
+        pyagrum.NotFound
+          if no node has this name (a graph may have no names)
+
         """
         return _pyagrumcpp.MarkovBlanket_ancestors(self, *args)
+
+    def parents(self, *args) -> set[int]:
+        r"""
+
+        Parameters
+        ----------
+        norid : int | str
+            the id or the name of the child node
+
+        Returns
+        -------
+        Set
+            the set of the parents ids.
+
+        Raises
+        ------
+        pyagrum.NotFound
+            if no node of the Markov blanket has this name
+
+        """
+        return _pyagrumcpp.MarkovBlanket_parents(self, *args)
+
+    def children(self, *args) -> set[int]:
+        r"""
+
+        Parameters
+        ----------
+        norid : int | str
+          the id or the name of the parent
+
+        Returns
+        -------
+        Set
+            the set of all the children
+
+        Raises
+        ------
+        pyagrum.NotFound
+            if no node of the Markov blanket has this name
+
+        """
+        return _pyagrumcpp.MarkovBlanket_children(self, *args)
 
     def namesFromIds(self, ids: object) -> object:
         r"""
@@ -18205,55 +18281,6 @@ class IBayesNet(DAGmodel):
         """
         return _pyagrumcpp.IBayesNet_memoryFootprint(self)
 
-    def minimalCondSet(self, *args) -> set[int]:
-        r"""
-
-        Returns, given one or many targets and a list of variables, the minimal set of those needed to calculate the target/targets.
-
-        Parameters
-        ----------
-        target : int
-            The id of the target
-        targets : list of int
-            The ids of the targets
-        list : list of int
-            The list of available variables
-
-        Returns
-        -------
-        set
-            The minimal set of variables
-
-        """
-        return _pyagrumcpp.IBayesNet_minimalCondSet(self, *args)
-
-    def isIndependent(self, *args) -> bool:
-        r"""
-
-        check if nodes X and nodes Y are independent given nodes Z
-
-        Parameters
-        ----------
-        X : str|int|list of str|int
-              a list of of nodeIds or names
-        Y : str|int|list of str|int
-              a list of of nodeIds or names
-        Z : str|int|list of str|int
-              a list of of nodeIds or names
-
-        Raises
-        ------
-        InvalidArgument
-          if X and Y share variables
-
-        Returns
-        -------
-        bool
-          True if X and Y are independent given Z in the model
-
-        """
-        return _pyagrumcpp.IBayesNet_isIndependent(self, *args)
-
     def names(self) -> set[str]:
         r"""
 
@@ -18443,6 +18470,55 @@ class IBayesNet(DAGmodel):
 
         """
         return _pyagrumcpp.IBayesNet_moralizedAncestralGraph(self, nodes)
+
+    def minimalCondSet(self, *args) -> set[int]:
+        r"""
+
+        Returns, given one or many targets and a list of variables, the minimal set of those needed to calculate the target/targets.
+
+        Parameters
+        ----------
+        target : int
+            The id of the target
+        targets : list of int
+            The ids of the targets
+        list : list of int
+            The list of available variables
+
+        Returns
+        -------
+        set
+            The minimal set of variables
+
+        """
+        return _pyagrumcpp.IBayesNet_minimalCondSet(self, *args)
+
+    def isIndependent(self, *args) -> bool:
+        r"""
+
+        check if nodes X and nodes Y are independent given nodes Z
+
+        Parameters
+        ----------
+        X : str|int|list of str|int
+              a list of of nodeIds or names
+        Y : str|int|list of str|int
+              a list of of nodeIds or names
+        Z : str|int|list of str|int
+              a list of of nodeIds or names
+
+        Raises
+        ------
+        InvalidArgument
+          if X and Y share variables
+
+        Returns
+        -------
+        bool
+          True if X and Y are independent given Z in the model
+
+        """
+        return _pyagrumcpp.IBayesNet_isIndependent(self, *args)
 
     def __repr__(self) -> str:
         return _pyagrumcpp.IBayesNet___repr__(self)
@@ -19333,55 +19409,6 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_variableFromName(self, name)
 
-    def minimalCondSet(self, *args) -> set[int]:
-        r"""
-
-        Returns, given one or many targets and a list of variables, the minimal set of those needed to calculate the target/targets.
-
-        Parameters
-        ----------
-        target : int
-            The id of the target
-        targets : list of int
-            The ids of the targets
-        list : list of int
-            The list of available variables
-
-        Returns
-        -------
-        set
-            The minimal set of variables
-
-        """
-        return _pyagrumcpp.BayesNet_minimalCondSet(self, *args)
-
-    def isIndependent(self, *args) -> bool:
-        r"""
-
-        check if nodes X and nodes Y are independent given nodes Z
-
-        Parameters
-        ----------
-        X : str|int|list of str|int
-              a list of of nodeIds or names
-        Y : str|int|list of str|int
-              a list of of nodeIds or names
-        Z : str|int|list of str|int
-              a list of of nodeIds or names
-
-        Raises
-        ------
-        InvalidArgument
-          if X and Y share variables
-
-        Returns
-        -------
-        bool
-          True if X and Y are independent given Z in the model
-
-        """
-        return _pyagrumcpp.BayesNet_isIndependent(self, *args)
-
     def names(self) -> set[str]:
         r"""
 
@@ -19571,6 +19598,55 @@ class BayesNet(IBayesNet):
 
         """
         return _pyagrumcpp.BayesNet_moralizedAncestralGraph(self, nodes)
+
+    def minimalCondSet(self, *args) -> set[int]:
+        r"""
+
+        Returns, given one or many targets and a list of variables, the minimal set of those needed to calculate the target/targets.
+
+        Parameters
+        ----------
+        target : int
+            The id of the target
+        targets : list of int
+            The ids of the targets
+        list : list of int
+            The list of available variables
+
+        Returns
+        -------
+        set
+            The minimal set of variables
+
+        """
+        return _pyagrumcpp.BayesNet_minimalCondSet(self, *args)
+
+    def isIndependent(self, *args) -> bool:
+        r"""
+
+        check if nodes X and nodes Y are independent given nodes Z
+
+        Parameters
+        ----------
+        X : str|int|list of str|int
+              a list of of nodeIds or names
+        Y : str|int|list of str|int
+              a list of of nodeIds or names
+        Z : str|int|list of str|int
+              a list of of nodeIds or names
+
+        Raises
+        ------
+        InvalidArgument
+          if X and Y share variables
+
+        Returns
+        -------
+        bool
+          True if X and Y are independent given Z in the model
+
+        """
+        return _pyagrumcpp.BayesNet_isIndependent(self, *args)
 
     def addVariables(self,listFastVariables,default_nbr_mod=2):
        """
@@ -20304,8 +20380,18 @@ class BayesNetFragment(IBayesNet, ):
 
         Parameters
         ----------
-        n : int, str
+        n : int | str
             the id or the name of the variable.
+
+        Returns
+        -------
+        bool
+            True if the node is installed in the fragment
+
+        Raises
+        ------
+        pyagrum.NotFound
+            if the name is not the name of a variable of the Bayesian network
 
         """
         return _pyagrumcpp.BayesNetFragment_isInstalledNode(self, *args)
@@ -20477,55 +20563,6 @@ class BayesNetFragment(IBayesNet, ):
 
         return val
 
-
-    def minimalCondSet(self, *args) -> set[int]:
-        r"""
-
-        Returns, given one or many targets and a list of variables, the minimal set of those needed to calculate the target/targets.
-
-        Parameters
-        ----------
-        target : int
-            The id of the target
-        targets : list of int
-            The ids of the targets
-        list : list of int
-            The list of available variables
-
-        Returns
-        -------
-        set
-            The minimal set of variables
-
-        """
-        return _pyagrumcpp.BayesNetFragment_minimalCondSet(self, *args)
-
-    def isIndependent(self, *args) -> bool:
-        r"""
-
-        check if nodes X and nodes Y are independent given nodes Z
-
-        Parameters
-        ----------
-        X : str|int|list of str|int
-              a list of of nodeIds or names
-        Y : str|int|list of str|int
-              a list of of nodeIds or names
-        Z : str|int|list of str|int
-              a list of of nodeIds or names
-
-        Raises
-        ------
-        InvalidArgument
-          if X and Y share variables
-
-        Returns
-        -------
-        bool
-          True if X and Y are independent given Z in the model
-
-        """
-        return _pyagrumcpp.BayesNetFragment_isIndependent(self, *args)
 
     def names(self) -> set[str]:
         r"""
@@ -20716,6 +20753,55 @@ class BayesNetFragment(IBayesNet, ):
 
         """
         return _pyagrumcpp.BayesNetFragment_moralizedAncestralGraph(self, nodes)
+
+    def minimalCondSet(self, *args) -> set[int]:
+        r"""
+
+        Returns, given one or many targets and a list of variables, the minimal set of those needed to calculate the target/targets.
+
+        Parameters
+        ----------
+        target : int
+            The id of the target
+        targets : list of int
+            The ids of the targets
+        list : list of int
+            The list of available variables
+
+        Returns
+        -------
+        set
+            The minimal set of variables
+
+        """
+        return _pyagrumcpp.BayesNetFragment_minimalCondSet(self, *args)
+
+    def isIndependent(self, *args) -> bool:
+        r"""
+
+        check if nodes X and nodes Y are independent given nodes Z
+
+        Parameters
+        ----------
+        X : str|int|list of str|int
+              a list of of nodeIds or names
+        Y : str|int|list of str|int
+              a list of of nodeIds or names
+        Z : str|int|list of str|int
+              a list of of nodeIds or names
+
+        Raises
+        ------
+        InvalidArgument
+          if X and Y share variables
+
+        Returns
+        -------
+        bool
+          True if X and Y are independent given Z in the model
+
+        """
+        return _pyagrumcpp.BayesNetFragment_isIndependent(self, *args)
 
     def addStructureListener(self,whenNodeAdded=None,whenNodeDeleted=None,whenArcAdded=None,whenArcDeleted=None):
         """
@@ -34542,8 +34628,13 @@ class BNLearner(object):
 
         Parameters
         ----------
-        order : list[int or str]
-              sequences of (ids or name)
+        order : list[int | str]
+              the ids or the names of the variables
+
+        Raises
+        ------
+        pyagrum.MissingVariableInDatabase
+          if a name is not a variable of the database
 
         """
         return _pyagrumcpp.BNLearner_useK2(self, l)

@@ -403,9 +403,9 @@ A minimal conditioning set is a subset of the source nodes that d-separates the 
 
 Parameters
 ----------
-target : int | str | list[int|str]
+target : int | str | list[int | str]
     the target node id(s) or name(s)
-soids : list[int|str]
+soids : list[int | str]
     the list of source node ids or names
 
 Returns
