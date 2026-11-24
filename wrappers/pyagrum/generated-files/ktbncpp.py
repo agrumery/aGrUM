@@ -1907,10 +1907,15 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_useScoreLog2Likelihood(self)
 
-    def useScorefNML(self) -> None:
+    def useScorefNML(self) -> "pyagrum.KTBNLearner":
         r"""
 
         Use the fNML score for structure learning.
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNLearner_useScorefNML(self)
@@ -2941,10 +2946,15 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_useScoreLog2Likelihood(self)
 
-    def useScorefNML(self) -> None:
+    def useScorefNML(self) -> "pyagrum.KTBNAdaptiveLearner":
         r"""
 
         Use the fNML score for structure learning.
+
+        Returns
+        -------
+        pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+            the learner itself, for chaining
 
         """
         return _ktbncpp.KTBNAdaptiveLearner_useScorefNML(self)

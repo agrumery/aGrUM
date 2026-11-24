@@ -88,14 +88,14 @@ pyagrum.InvalidDirectedCycle
 Parameters
 ----------
 node1 : int
-    the id form which the path begins
+    the id from which the path begins
 node2 : int
-    the id to witch the path ends
+    the id to which the path ends
 
 Returns
 -------
-List
-     a path from node1 to node2, using edges and/or arcs (following the direction of the arcs). If no path is found, the returned list is empty.
+list[int] or None
+     a path from node1 to node2, using edges and/or arcs (following the direction of the arcs), or None if no path exists.
 "
 
 %feature("docstring") gum::PDAG::mixedUnorientedPath
@@ -109,8 +109,8 @@ node2 : int
 
 Returns
 -------
-List
-     a path from node1 to node2, using edges and/or arcs (not necessarily following the direction of the arcs). If no path is found, the list is empty.
+list[int] or None
+     a path from node1 to node2, using edges and/or arcs (not necessarily following the direction of the arcs), or None if no path exists.
 
 "
 

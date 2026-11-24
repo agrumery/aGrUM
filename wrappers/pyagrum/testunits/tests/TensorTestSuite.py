@@ -1608,6 +1608,20 @@ class TestDisplayConfiguration(pyAgrumTestCase):
       gum.config.pop()
     self.assertIn("more line(s)", str(p))
 
+  def testProjectionsTakeAnyIterableOfNames(self):
+    p = gum.fastBN("A->B;C->B").cpt("B")
+    for method in ("sumIn", "sumOut", "maxIn", "maxOut", "minIn", "minOut", "prodIn", "prodOut"):
+      f = getattr(p, method)
+      expected = f(["A", "C"])
+      self.assertEqual(f(("A", "C")), expected)
+      self.assertEqual(f({"A", "C"}), expected)
+      self.assertEqual(f(n for n in "AC"), expected)
+      self.assertEqual(f("A"), f(["A"]))
+      for wrong in (3, [3], ("A", 3)):
+        with self.assertRaises(gum.InvalidArgument):
+          f(wrong)
+    self.assertEqual(p.sumIn(p.names), p)
+
 
 ts = unittest.TestSuite()
 addTests(ts, TestInsertions)

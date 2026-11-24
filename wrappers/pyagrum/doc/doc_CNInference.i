@@ -115,8 +115,8 @@ varName : str
 
 Returns
 -------
-list
-    a constant reference to this node upper marginals.
+pyagrum.Tensor
+    a tensor over the variable, with the upper bound of the probability of each of its values (after ``makeInference``).
 
 Raises
 ------
@@ -137,8 +137,8 @@ varName : str
 
 Returns
 -------
-list
-    a constant reference to this node lower marginals.
+pyagrum.Tensor
+    a tensor over the variable, with the lower bound of the probability of each of its values (after ``makeInference``).
 
 Raises
 ------

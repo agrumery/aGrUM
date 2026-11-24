@@ -2778,4 +2778,22 @@ namespace gum_tests {
           < 1e-5);
   }
 
+  GUM_TEST(RepeatedVariablesInTheStatistics) {
+    gum::learning::BNLearner< double > learner(GET_RESSOURCES_PATH("csv/asia3.csv"));
+    using Ids = std::vector< gum::NodeId >;
+
+    CHECK_EQ(learner.mutualInformation(0, 1, Ids{2, 2}), learner.mutualInformation(0, 1, Ids{2}));
+    CHECK_EQ(learner.correctedMutualInformation(0, 1, Ids{2, 2}),
+             learner.correctedMutualInformation(0, 1, Ids{2}));
+    CHECK_EQ(learner.chi2(0, 1, Ids{2, 2}), learner.chi2(0, 1, Ids{2}));
+    CHECK_EQ(learner.G2(0, 1, Ids{2, 2}), learner.G2(0, 1, Ids{2}));
+    CHECK_EQ(learner.logLikelihood(Ids{0}, Ids{2, 2}), learner.logLikelihood(Ids{0}, Ids{2}));
+
+    CHECK_THROWS_AS(learner.mutualInformation(0, 0), const gum::DuplicateElement&);
+    CHECK_THROWS_AS(learner.mutualInformation(0, 1, Ids{1}), const gum::DuplicateElement&);
+    CHECK_THROWS_AS(learner.correctedMutualInformation(0, 0), const gum::DuplicateElement&);
+    CHECK_THROWS_AS(learner.chi2(0, 0), const gum::DuplicateElement&);
+    CHECK_THROWS_AS(learner.G2(0, 1, Ids{2, 0}), const gum::DuplicateElement&);
+    CHECK_THROWS_AS(learner.logLikelihood(Ids{0, 0}), const gum::DuplicateElement&);
+  }
 } /* namespace gum_tests */

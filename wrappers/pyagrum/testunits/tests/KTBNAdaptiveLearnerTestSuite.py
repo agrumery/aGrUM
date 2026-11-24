@@ -271,7 +271,7 @@ class KTBNAdaptiveLearnerTestCase(pyAgrumTestCase):
     self.assertEqual(self._stateValue(l, "Structure score"), "BD")
     l.useScoreLog2Likelihood()
     self.assertEqual(self._stateValue(l, "Structure score"), "Log2Likelihood")
-    l.useScorefNML()  # void return, not chainable
+    self.assertIs(l.useScorefNML(), l)
     self.assertEqual(self._stateValue(l, "Structure score"), "fNML")
 
     l.useExtendedGreedyHillClimbing()

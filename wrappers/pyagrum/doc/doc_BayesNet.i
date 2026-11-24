@@ -544,12 +544,8 @@ pyagrum.NotFound
 
 %feature("docstring") gum::BayesNet::endTopologyTransformation
 "
-Terminates a sequence of insertions/deletions of arcs by adjusting all CPTs dimensions.
-End Multiple Change for all CPTs.
-
-Returns
--------
-pyagrum.BayesNet
+Ends a sequence of insertions/deletions of arcs started with `pyagrum.BayesNet.beginTopologyTransformation`: the
+dimensions of all the CPTs are adjusted.
 "
 
 %feature("docstring") gum::BayesNet::clear
@@ -933,8 +929,8 @@ rounding problem rather than an error in the parameters.
 
 Returns
 -------
-list of str
-  list of found issues
+tuple of str
+  the issues found (empty if the Bayesian network is consistent)
 "
 
 %feature("docstring") gum::IBayesNet::memoryFootprint

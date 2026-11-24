@@ -13885,12 +13885,8 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "MarkovRandomField_endTopologyTransformation", _wrap_MarkovRandomField_endTopologyTransformation, METH_O, "\n"
 		"\n"
-		"Terminates a sequence of insertions/deletions of arcs by adjusting all CPTs dimensions.\n"
-		"End Multiple Change for all CPTs.\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"pyagrum.MarkovRandomField\n"
+		"Ends a sequence of insertions/deletions of factors started with\n"
+		"`pyagrum.MarkovRandomField.beginTopologyTransformation`.\n"
 		"\n"
 		""},
 	 { "MarkovRandomField_graph", _wrap_MarkovRandomField_graph, METH_O, "\n"

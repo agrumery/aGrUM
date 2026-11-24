@@ -308,7 +308,7 @@ Projection using ``max`` as operation.
 
 Parameters
 ----------
-varnames : set
+varnames : str or iterable of str
   the set of vars to keep
 
 Returns
@@ -323,7 +323,7 @@ Projection using ``max`` as operation.
 
 Parameters
 ----------
-varnames : set
+varnames : str or iterable of str
   the set of vars to eliminate
 
 Returns
@@ -343,7 +343,7 @@ Projection using ``min`` as operation.
 
 Parameters
 ----------
-varnames : set
+varnames : str or iterable of str
   the set of vars to keep
 
 Returns
@@ -358,7 +358,7 @@ Projection using ``min`` as operation.
 
 Parameters
 ----------
-varnames : set
+varnames : str or iterable of str
   the set of vars to eliminate
 
 Returns
@@ -377,7 +377,7 @@ Projection using multiplication as operation.
 
 Parameters
 ----------
-varnames : set
+varnames : str or iterable of str
   the set of vars to keep
 
 Returns
@@ -392,7 +392,7 @@ Projection using multiplication as operation.
 
 Parameters
 ----------
-varnames : set
+varnames : str or iterable of str
   the set of vars to eliminate
 
 Returns
@@ -412,7 +412,7 @@ Projection using sum as operation.
 
 Parameters
 ----------
-varnames : set
+varnames : str or iterable of str
   the set of vars to keep
 
 Returns
@@ -427,7 +427,7 @@ Projection using sum as operation.
 
 Parameters
 ----------
-varnames : set
+varnames : str or iterable of str
   the set of vars to eliminate
 
 Returns

@@ -652,12 +652,12 @@ if len(args)>1:
         """
         Returns
         -------
-        list
-            a list containing the name of each variables in the tensor
+        tuple[str]
+            the names of the variables of the tensor, in the order of ``variable(i)``
 
         Warnings
         --------
-            listed in the reverse order of the enumeration order of the variables.
+            ``p.names`` and the axes of ``p[:]`` list the variables in reverse order
         """
         return tuple([self.variable(i).name() for i in range(self.nbrDim())])
 
@@ -666,8 +666,8 @@ if len(args)>1:
         """
         Returns
         -------
-        list
-            a list containing the dimensions of each variables in the tensor
+        tuple[int]
+            the domain sizes of the variables of the tensor, in the order of ``variable(i)``
 
         Warnings
         --------

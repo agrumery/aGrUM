@@ -180,7 +180,7 @@ class JunctionTreeGenerator(object):
     def eliminationOrder(self, *args) -> list[int]:
         r"""
 
-        Computes the elimination for its parameters. If the first parameter is a graph, the heurisitcs assume that all the node have the same domain size (2). If given, the heuristic takes into account the partial order for its elimination order.
+        Computes an elimination order for its parameters. If the first parameter is a graph, the heuristics assume that all the node have the same domain size (2). If given, the heuristic takes into account the partial order for its elimination order.
 
         Parameters
         ----------
@@ -198,8 +198,8 @@ class JunctionTreeGenerator(object):
 
         Returns
         -------
-        pyagrum.CliqueGraph
-            the current elimination order.
+        list of int
+            the node ids, in their order of elimination
 
         """
         return _pyagrumcpp.JunctionTreeGenerator_eliminationOrder(self, *args)
@@ -2686,16 +2686,20 @@ class DiscreteVariable(Variable):
     def asLabelizedVar(self) -> "pyagrum.LabelizedVariable":
         r"""
 
-        Tries to cast the variable as a `pyagrum.LabelizedVariable`.
+        Returns a copy of the variable as a `pyagrum.LabelizedVariable`.
 
-        Raises
-        ------
-        pyagrum.OperationNotAllowed if this is not possible
+        No conversion is done: the variable must already be a `pyagrum.LabelizedVariable`. Changing the copy does not change the
+        original variable.
 
         Returns
         -------
         pyagrum.LabelizedVariable
-          the variable as a `pyagrum.LabelizedVariable`
+          a copy of the variable
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+          if the variable is not a `pyagrum.LabelizedVariable`
 
         """
         return _pyagrumcpp.DiscreteVariable_asLabelizedVar(self)
@@ -2703,16 +2707,20 @@ class DiscreteVariable(Variable):
     def asRangeVar(self) -> "pyagrum.RangeVariable":
         r"""
 
-        Tries to cast the variable as a `pyagrum.RangeVariable`.
+        Returns a copy of the variable as a `pyagrum.RangeVariable`.
 
-        Raises
-        ------
-        pyagrum.OperationNotAllowed if this is not possible
+        No conversion is done: the variable must already be a `pyagrum.RangeVariable`. Changing the copy does not change the
+        original variable.
 
         Returns
         -------
         pyagrum.RangeVariable
-          the variable as a `pyagrum.RangeVariable`
+          a copy of the variable
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+          if the variable is not a `pyagrum.RangeVariable`
 
         """
         return _pyagrumcpp.DiscreteVariable_asRangeVar(self)
@@ -2720,16 +2728,20 @@ class DiscreteVariable(Variable):
     def asIntegerVar(self) -> "pyagrum.IntegerVariable":
         r"""
 
-        Tries to cast the variable as a `pyagrum.IntegerVariable`.
+        Returns a copy of the variable as a `pyagrum.IntegerVariable`.
 
-        Raises
-        ------
-        pyagrum.OperationNotAllowed if this is not possible
+        No conversion is done: the variable must already be a `pyagrum.IntegerVariable`. Changing the copy does not change the
+        original variable.
 
         Returns
         -------
         pyagrum.IntegerVariable
-          the variable as a `pyagrum.IntegerVariable`
+          a copy of the variable
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+          if the variable is not a `pyagrum.IntegerVariable`
 
         """
         return _pyagrumcpp.DiscreteVariable_asIntegerVar(self)
@@ -2737,16 +2749,20 @@ class DiscreteVariable(Variable):
     def asNumericalDiscreteVar(self) -> "pyagrum.NumericalDiscreteVariable":
         r"""
 
-        Tries to cast the variable as a `pyagrum.NumericalDiscreteVariable`.
+        Returns a copy of the variable as a `pyagrum.NumericalDiscreteVariable`.
 
-        Raises
-        ------
-        pyagrum.OperationNotAllowed if this is not possible
+        No conversion is done: the variable must already be a `pyagrum.NumericalDiscreteVariable`. Changing the copy does not change the
+        original variable.
 
         Returns
         -------
         pyagrum.NumericalDiscreteVariable
-          the variable as a `pyagrum.NumericalDiscreteVariable`
+          a copy of the variable
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+          if the variable is not a `pyagrum.NumericalDiscreteVariable`
 
         """
         return _pyagrumcpp.DiscreteVariable_asNumericalDiscreteVar(self)
@@ -2754,16 +2770,20 @@ class DiscreteVariable(Variable):
     def asDiscretizedVar(self) -> "pyagrum.DiscretizedVariable":
         r"""
 
-        Tries to cast the variable as a `pyagrum.DiscretizedVariable`.
+        Returns a copy of the variable as a `pyagrum.DiscretizedVariable`.
 
-        Raises
-        ------
-        pyagrum.OperationNotAllowed if this is not possible
+        No conversion is done: the variable must already be a `pyagrum.DiscretizedVariable`. Changing the copy does not change the
+        original variable.
 
         Returns
         -------
         pyagrum.DiscretizedVariable
-          the variable as a `pyagrum.DiscretizedVariable`
+          a copy of the variable
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+          if the variable is not a `pyagrum.DiscretizedVariable`
 
         """
         return _pyagrumcpp.DiscreteVariable_asDiscretizedVar(self)
@@ -6312,14 +6332,14 @@ class MixedGraph(UndiGraph, DiGraph):
         Parameters
         ----------
         node1 : int
-            the id form which the path begins
+            the id from which the path begins
         node2 : int
-            the id to witch the path ends
+            the id to which the path ends
 
         Returns
         -------
-        List
-             a path from node1 to node2, using edges and/or arcs (following the direction of the arcs). If no path is found, the returned list is empty.
+        list[int] or None
+             a path from node1 to node2, using edges and/or arcs (following the direction of the arcs), or None if no path exists.
 
         """
         return _pyagrumcpp.MixedGraph_mixedOrientedPath(self, node1, node2)
@@ -6336,8 +6356,8 @@ class MixedGraph(UndiGraph, DiGraph):
 
         Returns
         -------
-        List
-             a path from node1 to node2, using edges and/or arcs (not necessarily following the direction of the arcs). If no path is found, the list is empty.
+        list[int] or None
+             a path from node1 to node2, using edges and/or arcs (not necessarily following the direction of the arcs), or None if no path exists.
 
 
         """
@@ -6990,14 +7010,14 @@ class PDAG(MixedGraph):
         Parameters
         ----------
         node1 : int
-            the id form which the path begins
+            the id from which the path begins
         node2 : int
-            the id to witch the path ends
+            the id to which the path ends
 
         Returns
         -------
-        List
-             a path from node1 to node2, using edges and/or arcs (following the direction of the arcs). If no path is found, the returned list is empty.
+        list[int] or None
+             a path from node1 to node2, using edges and/or arcs (following the direction of the arcs), or None if no path exists.
 
         """
         return _pyagrumcpp.PDAG_mixedOrientedPath(self, node1, node2)
@@ -7014,8 +7034,8 @@ class PDAG(MixedGraph):
 
         Returns
         -------
-        List
-             a path from node1 to node2, using edges and/or arcs (not necessarily following the direction of the arcs). If no path is found, the list is empty.
+        list[int] or None
+             a path from node1 to node2, using edges and/or arcs (not necessarily following the direction of the arcs), or None if no path exists.
 
 
         """
@@ -15140,7 +15160,7 @@ class Tensor(object):
 
         Parameters
         ----------
-        varnames : set
+        varnames : str or iterable of str
           the set of vars to eliminate
 
         Returns
@@ -15163,7 +15183,7 @@ class Tensor(object):
 
         Parameters
         ----------
-        varnames : set
+        varnames : str or iterable of str
           the set of vars to eliminate
 
         Returns
@@ -15186,7 +15206,7 @@ class Tensor(object):
 
         Parameters
         ----------
-        varnames : set
+        varnames : str or iterable of str
           the set of vars to eliminate
 
         Returns
@@ -15209,7 +15229,7 @@ class Tensor(object):
 
         Parameters
         ----------
-        varnames : set
+        varnames : str or iterable of str
           the set of vars to eliminate
 
         Returns
@@ -15231,7 +15251,7 @@ class Tensor(object):
 
         Parameters
         ----------
-        varnames : set
+        varnames : str or iterable of str
           the set of vars to keep
 
         Returns
@@ -15249,7 +15269,7 @@ class Tensor(object):
 
         Parameters
         ----------
-        varnames : set
+        varnames : str or iterable of str
           the set of vars to keep
 
         Returns
@@ -15267,7 +15287,7 @@ class Tensor(object):
 
         Parameters
         ----------
-        varnames : set
+        varnames : str or iterable of str
           the set of vars to keep
 
         Returns
@@ -15285,7 +15305,7 @@ class Tensor(object):
 
         Parameters
         ----------
-        varnames : set
+        varnames : str or iterable of str
           the set of vars to keep
 
         Returns
@@ -15781,12 +15801,12 @@ class Tensor(object):
         """
         Returns
         -------
-        list
-            a list containing the name of each variables in the tensor
+        tuple[str]
+            the names of the variables of the tensor, in the order of ``variable(i)``
 
         Warnings
         --------
-            listed in the reverse order of the enumeration order of the variables.
+            ``p.names`` and the axes of ``p[:]`` list the variables in reverse order
         """
         return tuple([self.variable(i).name() for i in range(self.nbrDim())])
 
@@ -15795,8 +15815,8 @@ class Tensor(object):
         """
         Returns
         -------
-        list
-            a list containing the dimensions of each variables in the tensor
+        tuple[int]
+            the domain sizes of the variables of the tensor, in the order of ``variable(i)``
 
         Warnings
         --------
@@ -18076,8 +18096,8 @@ class IBayesNet(DAGmodel):
 
         Returns
         -------
-        list of str
-          list of found issues
+        tuple of str
+          the issues found (empty if the Bayesian network is consistent)
 
         """
         return _pyagrumcpp.IBayesNet_check(self)
@@ -18770,12 +18790,8 @@ class BayesNet(IBayesNet):
     def endTopologyTransformation(self) -> None:
         r"""
 
-        Terminates a sequence of insertions/deletions of arcs by adjusting all CPTs dimensions.
-        End Multiple Change for all CPTs.
-
-        Returns
-        -------
-        pyagrum.BayesNet
+        Ends a sequence of insertions/deletions of arcs started with `pyagrum.BayesNet.beginTopologyTransformation`: the
+        dimensions of all the CPTs are adjusted.
 
         """
         return _pyagrumcpp.BayesNet_endTopologyTransformation(self)
@@ -34546,69 +34562,11 @@ class BNLearner(object):
     def __str__(self) -> str:
         return _pyagrumcpp.BNLearner___str__(self)
 
-    def chi2(self, *args) -> tuple[float, float]:
-        r"""
+    def _chi2(self, var1: str, var2: str, knw: tuple[str, ...]) -> tuple[float, float]:
+        return _pyagrumcpp.BNLearner__chi2(self, var1, var2, knw)
 
-        chi2 computes the chi2 statistic and p-value of two variables conditionally to a
-        list of other variables.
-
-        The variables correspond to columns in the database and are specified as the
-        names of these columns in the database. The list of variables in the conditioning
-        set can be empty. In this case, no need to specify it.
-
-        Usage:
-          * ``chi2(name1, name2, knowing=[])``
-
-        Parameters
-        ----------
-        name1: str
-                the name of a variable/column in the database
-
-        name2 : str
-                the name/column of another variable
-
-        knowing : list of str
-                the list of the column names of the conditioning variables
-
-        Returns
-        -------
-        tuple
-                the chi2 statistics and the associated p-value as a Tuple
-
-        """
-        return _pyagrumcpp.BNLearner_chi2(self, *args)
-
-    def G2(self, *args) -> tuple[float, float]:
-        r"""
-
-        G2 computes the G2 statistic and p-value of two variables conditionally to a
-        list of other variables.
-
-        The variables correspond to columns in the database and are specified as the
-        names of these columns in the database. The list of variables in the conditioning
-        set can be empty. In this case, no need to specify it.
-
-        Usage:
-          * ``G2(name1, name2, knowing=[])``
-
-        Parameters
-        ----------
-        name1: str
-                the name of a variable/column in the database
-
-        name2 : str
-                the name/column of another variable
-
-        knowing : list of str
-                the list of the column names of the conditioning variables
-
-        Returns
-        -------
-        tuple
-                the G2 statistics and the corresponding p-value as a Tuple
-
-        """
-        return _pyagrumcpp.BNLearner_G2(self, *args)
+    def _G2(self, var1: str, var2: str, knw: tuple[str, ...]) -> tuple[float, float]:
+        return _pyagrumcpp.BNLearner__G2(self, var1, var2, knw)
 
     def _EM_warning(self) -> bool:
         return _pyagrumcpp.BNLearner__EM_warning(self)
@@ -34948,6 +34906,160 @@ class BNLearner(object):
       else:
         self._useLocalSearchWithTabuList(tabu_size, nb_decrease)
       return self
+
+
+    def _columnNames(self, columns):
+      return [self.nameFromId(c) if isinstance(c, int) else c for c in (columns or [])]
+
+    def chi2(self, col1: int | str, col2: int | str, knowing: list[int | str] | None = None) -> tuple[float, float]:
+      """
+      Compute the chi2 statistic and p-value of two columns of the database, given a list of other columns.
+
+      A small p-value rejects the independence of the two columns given ``knowing``.
+
+      Parameters
+      ----------
+      col1 : int | str
+        the id or the name of the first column
+      col2 : int | str
+        the id or the name of the second column
+      knowing : list[int | str], optional
+        the ids or the names of the conditioning columns (a repetition is ignored)
+
+      Returns
+      -------
+      tuple[float, float]
+        the chi2 statistic and the associated p-value
+
+      Raises
+      ------
+      pyagrum.MissingVariableInDatabase
+        if a name is not a column of the database
+      pyagrum.DuplicateElement
+        if ``col1`` is ``col2``, or if one of them is in ``knowing``
+      """
+      return self._chi2(*self._columnNames([col1, col2]), self._columnNames(knowing))
+
+    def G2(self, col1: int | str, col2: int | str, knowing: list[int | str] | None = None) -> tuple[float, float]:
+      """
+      Compute the G2 statistic and p-value of two columns of the database, given a list of other columns.
+
+      A small p-value rejects the independence of the two columns given ``knowing``.
+
+      Parameters
+      ----------
+      col1 : int | str
+        the id or the name of the first column
+      col2 : int | str
+        the id or the name of the second column
+      knowing : list[int | str], optional
+        the ids or the names of the conditioning columns (a repetition is ignored)
+
+      Returns
+      -------
+      tuple[float, float]
+        the G2 statistic and the associated p-value
+
+      Raises
+      ------
+      pyagrum.MissingVariableInDatabase
+        if a name is not a column of the database
+      pyagrum.DuplicateElement
+        if ``col1`` is ``col2``, or if one of them is in ``knowing``
+      """
+      return self._G2(*self._columnNames([col1, col2]), self._columnNames(knowing))
+
+    def logLikelihood(self, cols: list[int | str], knowing: list[int | str] | None = None) -> float:
+      """
+      Compute the log-likelihood of some columns of the database, given a list of other columns.
+
+      Parameters
+      ----------
+      cols : list[int | str]
+        the ids or the names of the columns of interest
+      knowing : list[int | str], optional
+        the ids or the names of the conditioning columns (a repetition is ignored)
+
+      Returns
+      -------
+      float
+        the log-likelihood (base 2)
+
+      Raises
+      ------
+      pyagrum.MissingVariableInDatabase
+        if a name is not a column of the database
+      pyagrum.DuplicateElement
+        if a column is given twice in ``cols``, or both in ``cols`` and ``knowing``
+      """
+      return self._logLikelihood(self._columnNames(cols), self._columnNames(knowing))
+
+    def mutualInformation(self, col1: int | str, col2: int | str, knowing: list[int | str] | None = None) -> float:
+      """
+      Compute the (log2) mutual information between two columns, given a list of other columns.
+
+      Warnings
+      --------
+      This function gives the 'raw' mutual information. If you want a version taking into account correction and prior, use
+      `pyagrum.BNLearner.correctedMutualInformation`
+
+      Parameters
+      ----------
+      col1 : int | str
+        the id or the name of the first column
+      col2 : int | str
+        the id or the name of the second column
+      knowing : list[int | str], optional
+        the ids or the names of the conditioning columns (a repetition is ignored)
+
+      Returns
+      -------
+      float
+        the log2 mutual information
+
+      Raises
+      ------
+      pyagrum.MissingVariableInDatabase
+        if a name is not a column of the database
+      pyagrum.DuplicateElement
+        if ``col1`` is ``col2``, or if one of them is in ``knowing``
+      """
+      return self._mutualInformation(*self._columnNames([col1, col2]), self._columnNames(knowing))
+
+    def correctedMutualInformation(self, col1: int | str, col2: int | str, knowing: list[int | str] | None = None) -> float:
+      """
+      Compute the corrected (log2) mutual information between two columns, given a list of other columns.
+
+      The correction is the one chosen with ``useMDLCorrection``, ``useNMLCorrection`` or ``useNoCorrection``.
+
+      Warnings
+      --------
+      This function takes into account correction and prior. If you want the 'raw' mutual information, use
+      `pyagrum.BNLearner.mutualInformation`
+
+      Parameters
+      ----------
+      col1 : int | str
+        the id or the name of the first column
+      col2 : int | str
+        the id or the name of the second column
+      knowing : list[int | str], optional
+        the ids or the names of the conditioning columns (a repetition is ignored)
+
+      Returns
+      -------
+      float
+        the corrected log2 mutual information (possibly negative, because of the correction)
+
+      Raises
+      ------
+      pyagrum.MissingVariableInDatabase
+        if a name is not a column of the database
+      pyagrum.DuplicateElement
+        if ``col1`` is ``col2``, or if one of them is in ``knowing``
+      """
+      return self._correctedMutualInformation(*self._columnNames([col1, col2]), self._columnNames(knowing))
+
 
 
     def setVerbosity(self, v: bool) -> None:
@@ -35523,27 +35635,8 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_hasMissingValues(self)
 
-    def logLikelihood(self, *args) -> float:
-        r"""
-
-        logLikelihood computes the log-likelihood for the columns in vars, given the columns in the list knowing (optional)
-
-
-        Parameters
-        ----------
-        vars: list of str
-                the name of the columns of interest
-
-        knowing : list of str
-                the (optional) list of names of conditioning columns
-
-        Returns
-        -------
-        float
-                the log-likelihood (base 2)
-
-        """
-        return _pyagrumcpp.BNLearner_logLikelihood(self, *args)
+    def _logLikelihood(self, *args) -> float:
+        return _pyagrumcpp.BNLearner__logLikelihood(self, *args)
 
     def score(self, *args) -> float:
         r"""
@@ -35566,64 +35659,11 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_score(self, *args)
 
-    def mutualInformation(self, *args) -> float:
-        r"""
+    def _mutualInformation(self, *args) -> float:
+        return _pyagrumcpp.BNLearner__mutualInformation(self, *args)
 
-        computes the (log2) mutual information between two columns, given a list of other columns.
-
-        Warnings
-        --------
-        This function gives the 'raw' mutual information. If you want a version taking into account correction and prior, use
-        `pyagrum.BNLearner.correctedMutualInformation`
-
-        Parameters
-        ----------
-        name1: str
-                the name of the first column
-
-        name2 : str
-                the name of the second column
-
-        knowing : list of str
-                the list of names of conditioning columns
-
-        Returns
-        -------
-        float
-          the log2 mutual information
-
-        """
-        return _pyagrumcpp.BNLearner_mutualInformation(self, *args)
-
-    def correctedMutualInformation(self, *args) -> float:
-        r"""
-
-        computes the mutual information between two columns, given a list of other columns (log2).
-
-        Warnings
-        --------
-        This function takes into account correction and prior. If you want the 'raw' mutual information, use
-        `pyagrum.BNLearner.mutualInformation`
-
-
-        Parameters
-        ----------
-        name1: str
-                the name of the first column
-
-        name2 : str
-                the name of the second column
-
-        knowing : list of str
-                the list of names of conditioning columns
-
-        Returns
-        -------
-        tuple
-                the G2 statistic and the associated p-value as a Tuple
-
-        """
-        return _pyagrumcpp.BNLearner_correctedMutualInformation(self, *args)
+    def _correctedMutualInformation(self, *args) -> float:
+        return _pyagrumcpp.BNLearner__correctedMutualInformation(self, *args)
 
     def rawPseudoCount(self, *args) -> tuple[float, ...]:
         r"""

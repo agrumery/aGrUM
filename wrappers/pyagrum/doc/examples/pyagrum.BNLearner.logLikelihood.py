@@ -5,5 +5,5 @@ with open("data.csv", "w") as f:  # C is mostly "A or B"
 learner = gum.BNLearner("data.csv")
 round(learner.logLikelihood(["A"]), 4)
 # -180.0
-round(learner.logLikelihood(["C"], ["A", "B"]), 4)
+round(learner.logLikelihood(["C"], knowing=["A", "B"]), 4)
 # -90.5865

@@ -139,12 +139,8 @@ pyagrum.NotFound
 
 %feature("docstring") gum::MarkovRandomField::endTopologyTransformation
 "
-Terminates a sequence of insertions/deletions of arcs by adjusting all CPTs dimensions.
-End Multiple Change for all CPTs.
-
-Returns
--------
-pyagrum.MarkovRandomField
+Ends a sequence of insertions/deletions of factors started with
+`pyagrum.MarkovRandomField.beginTopologyTransformation`.
 "
 
 %feature("docstring") gum::MarkovRandomField::clear

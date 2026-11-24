@@ -706,8 +706,7 @@ namespace gum_tests {
     CHECK_EQ(_stateValue_(l.useScoreBDeu(), "Score"), "BDeu");
     CHECK_EQ(_stateValue_(l.useScoreBIC(), "Score"), "BIC");
     CHECK_EQ(_stateValue_(l.useScoreLog2Likelihood(), "Score"), "Log2Likelihood");
-    l.useScorefNML();   // the only non-chaining score setter
-    CHECK_EQ(_stateValue_(l, "Score"), "fNML");
+    CHECK_EQ(_stateValue_(l.useScorefNML(), "Score"), "fNML");
 
     // BIC without a prior is compatible; BDeu + smoothing carries an implicit
     // prior of its own and must raise a warning

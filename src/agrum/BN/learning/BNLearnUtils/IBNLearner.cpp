@@ -1278,12 +1278,35 @@ namespace gum::learning {
     return std::pair< std::size_t, std::size_t >(unfold_deb, unfold_end);
   }
 
+  std::vector< NodeId > IBNLearner::distinctKnowing_(const std::vector< NodeId >& vars,
+                                                     const std::vector< NodeId >& knowing) const {
+    NodeSet seen;
+    for (const auto id: vars) {
+      if (seen.contains(id))
+        GUM_ERROR(DuplicateElement, "column '" << nameFromId(id) << "' is given twice")
+      seen.insert(id);
+    }
+
+    std::vector< NodeId > res;
+    NodeSet               known;
+    for (const auto id: knowing) {
+      if (seen.contains(id))
+        GUM_ERROR(DuplicateElement,
+                  "column '" << nameFromId(id) << "' is also in the conditioning set")
+      if (known.contains(id)) continue;
+      known.insert(id);
+      res.push_back(id);
+    }
+    return res;
+  }
+
   std::pair< double, double >
       IBNLearner::chi2(const NodeId id1, const NodeId id2, const std::vector< NodeId >& knowing) {
+    const auto conditioning = distinctKnowing_({id1, id2}, knowing);
     createPrior_();
     gum::learning::IndepTestChi2 chi2score(scoreDatabase_.parser(), *prior_, databaseRanges());
 
-    return chi2score.statistics(id1, id2, knowing);
+    return chi2score.statistics(id1, id2, conditioning);
   }
 
   std::pair< double, double > IBNLearner::chi2(std::string_view                  name1,
@@ -1299,9 +1322,10 @@ namespace gum::learning {
 
   std::pair< double, double >
       IBNLearner::G2(const NodeId id1, const NodeId id2, const std::vector< NodeId >& knowing) {
+    const auto conditioning = distinctKnowing_({id1, id2}, knowing);
     createPrior_();
     gum::learning::IndepTestG2 g2score(scoreDatabase_.parser(), *prior_, databaseRanges());
-    return g2score.statistics(id1, id2, knowing);
+    return g2score.statistics(id1, id2, conditioning);
   }
 
   std::pair< double, double > IBNLearner::G2(std::string_view                  name1,
@@ -1317,16 +1341,17 @@ namespace gum::learning {
 
   double IBNLearner::logLikelihood(const std::vector< NodeId >& vars,
                                    const std::vector< NodeId >& knowing) {
+    const auto conditioning = distinctKnowing_(vars, knowing);
     createPrior_();
     gum::learning::ScoreLog2Likelihood ll2score(scoreDatabase_.parser(), *prior_, databaseRanges());
 
     std::vector< NodeId > total(vars);
-    total.insert(total.end(), knowing.begin(), knowing.end());
+    total.insert(total.end(), conditioning.begin(), conditioning.end());
     double LLtotal = ll2score.score(IdCondSet(total, false, true));
-    if (knowing.size() == (Size)0) {
+    if (conditioning.empty()) {
       return LLtotal;
     } else {
-      double LLknw = ll2score.score(IdCondSet(knowing, false, true));
+      double LLknw = ll2score.score(IdCondSet(conditioning, false, true));
       return LLtotal - LLknw;
     }
   }
@@ -1347,6 +1372,7 @@ namespace gum::learning {
   double IBNLearner::correctedMutualInformation(const NodeId                 id1,
                                                 const NodeId                 id2,
                                                 const std::vector< NodeId >& knowing) {
+    const auto conditioning = distinctKnowing_({id1, id2}, knowing);
     createPrior_();
     gum::learning::CorrectedMutualInformation cmi(scoreDatabase_.parser(),
                                                   *prior_,
@@ -1365,8 +1391,8 @@ namespace gum::learning {
                   "The BNLearner's corrected mutual information class does "
                       << "not implement yet this correction : " << int(kmodeMiic_))
     }
-    if (knowing.size() == (Size)0) return cmi.score(id1, id2) / scoreDatabase_.weight();
-    else return cmi.score(id1, id2, knowing) / scoreDatabase_.weight();
+    if (conditioning.empty()) return cmi.score(id1, id2) / scoreDatabase_.weight();
+    else return cmi.score(id1, id2, conditioning) / scoreDatabase_.weight();
   }
 
   double IBNLearner::correctedMutualInformation(std::string_view                  var1,
@@ -1384,12 +1410,13 @@ namespace gum::learning {
   double IBNLearner::mutualInformation(const NodeId                 id1,
                                        const NodeId                 id2,
                                        const std::vector< NodeId >& knowing) {
+    const auto conditioning = distinctKnowing_({id1, id2}, knowing);
     const auto prior = NoPrior(scoreDatabase_.databaseTable(), scoreDatabase_.nodeId2Columns());
     gum::learning::CorrectedMutualInformation cmi(scoreDatabase_.parser(), prior, databaseRanges());
     cmi.useNoCorr();
 
-    if (knowing.size() == (Size)0) return cmi.score(id1, id2) / scoreDatabase_.weight();
-    else return cmi.score(id1, id2, knowing) / scoreDatabase_.weight();
+    if (conditioning.empty()) return cmi.score(id1, id2) / scoreDatabase_.weight();
+    else return cmi.score(id1, id2, conditioning) / scoreDatabase_.weight();
   }
 
   double IBNLearner::mutualInformation(std::string_view                  var1,

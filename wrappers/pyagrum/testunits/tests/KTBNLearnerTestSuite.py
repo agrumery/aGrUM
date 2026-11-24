@@ -356,7 +356,7 @@ class KTBNLearnerTestCase(pyAgrumTestCase):
     self.assertEqual(self._stateValue(l.useScoreBDeu(), "Score"), "BDeu")
     self.assertEqual(self._stateValue(l.useScoreBIC(), "Score"), "BIC")
     self.assertEqual(self._stateValue(l.useScoreLog2Likelihood(), "Score"), "Log2Likelihood")
-    l.useScorefNML()
+    self.assertIs(l.useScorefNML(), l)
     self.assertEqual(self._stateValue(l, "Score"), "fNML")
 
     l.useScoreBIC()

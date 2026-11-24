@@ -71,6 +71,29 @@
 
 namespace PyAgrumHelper {
 
+  // owns a new reference and releases it at scope exit, including when a GUM_ERROR is thrown
+  class PyOwnedRef {
+    public:
+    explicit PyOwnedRef(PyObject* obj) : obj_(obj) {}
+
+    ~PyOwnedRef() { Py_XDECREF(obj_); }
+
+    PyOwnedRef(const PyOwnedRef&)            = delete;
+    PyOwnedRef& operator=(const PyOwnedRef&) = delete;
+
+    PyObject* get() const { return obj_; }
+
+    /// gives the reference back to the caller
+    PyObject* release() {
+      PyObject* obj = obj_;
+      obj_          = nullptr;
+      return obj;
+    }
+
+    private:
+    PyObject* obj_;
+  };
+
   /// the format of a GUM file (gum::isBinaryGUMFile): binary is None (or absent) or a bool
   bool isBinaryGUMFile(const std::string& path, PyObject* binary) {
     if (binary == nullptr || binary == Py_None) return gum::isBinaryGUMFile(path);
@@ -99,22 +122,23 @@ namespace PyAgrumHelper {
                              gum::Set< const gum::DiscreteVariable* >& s,
                              PyObject*                                 varnames) {
     gum::Set< std::string > names;
-    if (PyList_Check(varnames)) {
-      const Py_ssize_t siz = PyList_Size(varnames);
-      for (Py_ssize_t i = 0; i < siz; i++) {
-        std::string name = stringFromPyObject(PyList_GetItem(varnames, i));
-
-        if (name == "") GUM_ERROR(gum::InvalidArgument, "Argument is not a list of string")
-
+    const std::string       single = stringFromPyObject(varnames);
+    if (single != "") {
+      names << single;
+    } else {   // any iterable of names
+      PyOwnedRef iter(PyObject_GetIter(varnames));
+      if (iter.get() == NULL) {
+        PyErr_Clear();
+        GUM_ERROR(gum::InvalidArgument, "Argument is neither a string nor an iterable of strings")
+      }
+      while (PyObject* next = PyIter_Next(iter.get())) {
+        PyOwnedRef        item(next);
+        const std::string name = stringFromPyObject(item.get());
+        if (name == "")
+          GUM_ERROR(gum::InvalidArgument, "An element of the argument is not a string")
         names << name;
       }
-    } else {
-      std::string name = stringFromPyObject(varnames);
-      if (name == "") {
-        GUM_ERROR(gum::InvalidArgument, "Argument is not a list or a string")
-      } else {
-        names << name;
-      }
+      if (PyErr_Occurred()) throw PythonErrorAlreadySet();   // the iteration raised
     }
 
     for (const auto v: pot->variablesSequence())
@@ -122,29 +146,6 @@ namespace PyAgrumHelper {
 
     if (s.size() == 0) GUM_ERROR(gum::InvalidArgument, "No relevant dimension in the argument")
   }
-
-  // owns a new reference and releases it at scope exit, including when a GUM_ERROR is thrown
-  class PyOwnedRef {
-    public:
-    explicit PyOwnedRef(PyObject* obj) : obj_(obj) {}
-
-    ~PyOwnedRef() { Py_XDECREF(obj_); }
-
-    PyOwnedRef(const PyOwnedRef&)            = delete;
-    PyOwnedRef& operator=(const PyOwnedRef&) = delete;
-
-    PyObject* get() const { return obj_; }
-
-    /// gives the reference back to the caller
-    PyObject* release() {
-      PyObject* obj = obj_;
-      obj_          = nullptr;
-      return obj;
-    }
-
-    private:
-    PyObject* obj_;
-  };
 
   // ---- building Python objects -------------------------------------------------
   // Every function building a Python object returns a new reference, or nullptr with the Python

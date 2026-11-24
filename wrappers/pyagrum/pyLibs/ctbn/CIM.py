@@ -180,8 +180,8 @@ class CIM:
     """
     Returns
     -------
-    list[str]
-        A list containing the name of each variable in the CIM.
+    tuple[str]
+        The names of the variables in the CIM.
     """
     # return self._pot.varNames
     return self._pot.names

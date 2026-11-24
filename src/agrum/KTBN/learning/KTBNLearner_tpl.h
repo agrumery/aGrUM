@@ -348,8 +348,9 @@ namespace gum::learning {
   }
 
   template < GUM_Numeric GUM_SCALAR >
-  void KTBNLearner< GUM_SCALAR >::useScorefNML() {
+  KTBNLearner< GUM_SCALAR >& KTBNLearner< GUM_SCALAR >::useScorefNML() {
     _forEachLearner_([](BNLearner< GUM_SCALAR >& l) { l.useScorefNML(); });
+    return *this;
   }
 
   template < GUM_Numeric GUM_SCALAR >

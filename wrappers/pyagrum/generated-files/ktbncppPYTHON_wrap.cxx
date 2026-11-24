@@ -15997,6 +15997,7 @@ SWIGINTERN PyObject *_wrap_KTBNLearner_useScorefNML(PyObject *self, PyObject *ar
   void *argp1 = 0 ;
   int res1 = 0 ;
   PyObject *swig_obj[1] ;
+  gum::learning::KTBNLearner< double > *result = 0 ;
   
   (void)self;
   if (!args) SWIG_fail;
@@ -16008,13 +16009,22 @@ SWIGINTERN PyObject *_wrap_KTBNLearner_useScorefNML(PyObject *self, PyObject *ar
   arg1 = reinterpret_cast< gum::learning::KTBNLearner< double > * >(argp1);
   {
     try {
-      (arg1)->useScorefNML();
+      result = (gum::learning::KTBNLearner< double > *) &(arg1)->useScorefNML();
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
     }
   }
-  resultobj = SWIG_Py_Void();
+  {
+    if (std::is_same_v< std::remove_cv_t< gum::learning::KTBNLearner< double > >, std::remove_cv_t< std::remove_pointer_t< decltype(arg1) > > >
+      && static_cast< const void* >(result) == static_cast< const void* >(arg1)) {
+      resultobj = swig_obj[0];
+      Py_INCREF(resultobj);
+    } else {
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__KTBNLearnerT_double_t, 0);
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+    }
+  }
   return resultobj;
 fail:
   return NULL;
@@ -22070,6 +22080,7 @@ SWIGINTERN PyObject *_wrap_KTBNAdaptiveLearner_useScorefNML(PyObject *self, PyOb
   void *argp1 = 0 ;
   int res1 = 0 ;
   PyObject *swig_obj[1] ;
+  gum::learning::KTBNAdaptiveLearner< double > *result = 0 ;
   
   (void)self;
   if (!args) SWIG_fail;
@@ -22081,13 +22092,22 @@ SWIGINTERN PyObject *_wrap_KTBNAdaptiveLearner_useScorefNML(PyObject *self, PyOb
   arg1 = reinterpret_cast< gum::learning::KTBNAdaptiveLearner< double > * >(argp1);
   {
     try {
-      (arg1)->useScorefNML();
+      result = (gum::learning::KTBNAdaptiveLearner< double > *) &(arg1)->useScorefNML();
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
     }
   }
-  resultobj = SWIG_Py_Void();
+  {
+    if (std::is_same_v< std::remove_cv_t< gum::learning::KTBNAdaptiveLearner< double > >, std::remove_cv_t< std::remove_pointer_t< decltype(arg1) > > >
+      && static_cast< const void* >(result) == static_cast< const void* >(arg1)) {
+      resultobj = swig_obj[0];
+      Py_INCREF(resultobj);
+    } else {
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__KTBNAdaptiveLearnerT_double_t, 0);
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+    }
+  }
   return resultobj;
 fail:
   return NULL;
@@ -27260,6 +27280,11 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Use the fNML score for structure learning.\n"
 		"\n"
+		"Returns\n"
+		"-------\n"
+		"pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner\n"
+		"    the learner itself, for chaining\n"
+		"\n"
 		""},
 	 { "KTBNLearner_checkScorePriorCompatibility", _wrap_KTBNLearner_checkScorePriorCompatibility, METH_O, "\n"
 		"\n"
@@ -27999,6 +28024,11 @@ static PyMethodDef SwigMethods[] = {
 	 { "KTBNAdaptiveLearner_useScorefNML", _wrap_KTBNAdaptiveLearner_useScorefNML, METH_O, "\n"
 		"\n"
 		"Use the fNML score for structure learning.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner\n"
+		"    the learner itself, for chaining\n"
 		"\n"
 		""},
 	 { "KTBNAdaptiveLearner_useGreedyHillClimbing", _wrap_KTBNAdaptiveLearner_useGreedyHillClimbing, METH_O, "\n"

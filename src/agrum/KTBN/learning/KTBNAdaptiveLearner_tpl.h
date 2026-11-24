@@ -544,8 +544,9 @@ namespace gum::learning {
   }
 
   template < GUM_Numeric GUM_SCALAR >
-  void KTBNAdaptiveLearner< GUM_SCALAR >::useScorefNML() {
+  KTBNAdaptiveLearner< GUM_SCALAR >& KTBNAdaptiveLearner< GUM_SCALAR >::useScorefNML() {
     _score_ = IBNLearner::ScoreType::fNML;
+    return *this;
   }
 
   // =========================================================================

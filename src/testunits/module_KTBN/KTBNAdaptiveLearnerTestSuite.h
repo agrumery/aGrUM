@@ -334,8 +334,7 @@ namespace gum_tests {
     // Structure-learning configuration (score / algorithm / correction / prior / knobs)
     // ========================================================================
 
-    // setters record into state(), nothing applies until learnKTBN(); useScorefNML()
-    // returns void, so it's the one non-chainable setter
+    // setters record into state(), nothing applies until learnKTBN()
 
     // ========================================================================
     // Constraint recording (they do not apply until learnKTBN)
@@ -524,8 +523,7 @@ namespace gum_tests {
     CHECK_EQ(_stateValue_(l, "Structure score"), "BD");
     l.useScoreLog2Likelihood();
     CHECK_EQ(_stateValue_(l, "Structure score"), "Log2Likelihood");
-    l.useScorefNML();   // void return, so not chainable
-    CHECK_EQ(_stateValue_(l, "Structure score"), "fNML");
+    CHECK_EQ(_stateValue_(l.useScorefNML(), "Structure score"), "fNML");
 
     // algorithm branches, each replacing the previous
     l.useExtendedGreedyHillClimbing();

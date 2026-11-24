@@ -373,7 +373,7 @@ namespace gum {
       /// @deprecated deprecated after 3.3.2: ScoreMDL is ScoreBIC, use useScoreBIC()
       [[deprecated("KTBNAdaptiveLearner::useScoreMDL is deprecated after 3.3.2, use useScoreBIC")]]
       KTBNAdaptiveLearner< GUM_SCALAR >& useScoreMDL() override;
-      void                               useScorefNML() override;
+      KTBNAdaptiveLearner< GUM_SCALAR >& useScorefNML() override;
 
       /// @}
       // #######################################################################

@@ -212,72 +212,92 @@ bool
 
 %feature("docstring") gum::DiscreteVariable::asLabelizedVar
 "
-Tries to cast the variable as a `pyagrum.LabelizedVariable`.
+Returns a copy of the variable as a `pyagrum.LabelizedVariable`.
 
-Raises
-------
-gum.OperationNotAllowed if this is not possible
+No conversion is done: the variable must already be a `pyagrum.LabelizedVariable`. Changing the copy does not change the
+original variable.
 
 Returns
 -------
 pyagrum.LabelizedVariable
-  the variable as a `pyagrum.LabelizedVariable`
+  a copy of the variable
+
+Raises
+------
+pyagrum.OperationNotAllowed
+  if the variable is not a `pyagrum.LabelizedVariable`
 "
 
 %feature("docstring") gum::DiscreteVariable::asRangeVar
 "
-Tries to cast the variable as a `pyagrum.RangeVariable`.
+Returns a copy of the variable as a `pyagrum.RangeVariable`.
 
-Raises
-------
-gum.OperationNotAllowed if this is not possible
+No conversion is done: the variable must already be a `pyagrum.RangeVariable`. Changing the copy does not change the
+original variable.
 
 Returns
 -------
 pyagrum.RangeVariable
-  the variable as a `pyagrum.RangeVariable`
+  a copy of the variable
+
+Raises
+------
+pyagrum.OperationNotAllowed
+  if the variable is not a `pyagrum.RangeVariable`
 "
 
 %feature("docstring") gum::DiscreteVariable::asIntegerVar
 "
-Tries to cast the variable as a `pyagrum.IntegerVariable`.
+Returns a copy of the variable as a `pyagrum.IntegerVariable`.
 
-Raises
-------
-gum.OperationNotAllowed if this is not possible
+No conversion is done: the variable must already be a `pyagrum.IntegerVariable`. Changing the copy does not change the
+original variable.
 
 Returns
 -------
 pyagrum.IntegerVariable
-  the variable as a `pyagrum.IntegerVariable`
+  a copy of the variable
+
+Raises
+------
+pyagrum.OperationNotAllowed
+  if the variable is not a `pyagrum.IntegerVariable`
 "
 
 %feature("docstring") gum::DiscreteVariable::asNumericalDiscreteVar
 "
-Tries to cast the variable as a `pyagrum.NumericalDiscreteVariable`.
+Returns a copy of the variable as a `pyagrum.NumericalDiscreteVariable`.
 
-Raises
-------
-gum.OperationNotAllowed if this is not possible
+No conversion is done: the variable must already be a `pyagrum.NumericalDiscreteVariable`. Changing the copy does not change the
+original variable.
 
 Returns
 -------
 pyagrum.NumericalDiscreteVariable
-  the variable as a `pyagrum.NumericalDiscreteVariable`
+  a copy of the variable
+
+Raises
+------
+pyagrum.OperationNotAllowed
+  if the variable is not a `pyagrum.NumericalDiscreteVariable`
 "
 
 %feature("docstring") gum::DiscreteVariable::asDiscretizedVar
 "
-Tries to cast the variable as a `pyagrum.DiscretizedVariable`.
+Returns a copy of the variable as a `pyagrum.DiscretizedVariable`.
 
-Raises
-------
-gum.OperationNotAllowed if this is not possible
+No conversion is done: the variable must already be a `pyagrum.DiscretizedVariable`. Changing the copy does not change the
+original variable.
 
 Returns
 -------
 pyagrum.DiscretizedVariable
-  the variable as a `pyagrum.DiscretizedVariable`
+  a copy of the variable
+
+Raises
+------
+pyagrum.OperationNotAllowed
+  if the variable is not a `pyagrum.DiscretizedVariable`
 "
 
 %feature("docstring") gum::DiscreteVariable::closestIndex

@@ -6,6 +6,6 @@ learner = gum.BNLearner("data.csv")
 stat, pvalue = learner.G2("A", "B")
 round(stat, 4), round(pvalue, 4)
 # (0.0, 1.0)
-stat, pvalue = learner.G2("A", "B", ["C"])  # A and B are dependent given C
+stat, pvalue = learner.G2("A", "B", knowing=["C"])  # A and B are dependent given C
 round(stat, 4), round(pvalue, 4)
 # (27.9536, 0.0)

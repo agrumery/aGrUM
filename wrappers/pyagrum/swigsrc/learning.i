@@ -94,13 +94,21 @@
         return self
 %}
 
+// the public functions (with the named argument knowing) are defined in %pythoncode
+%rename(_logLikelihood) gum::learning::BNLearner< double >::logLikelihood;
+%rename(_logLikelihood) gum::learning::IBNLearner::logLikelihood;
+%rename(_mutualInformation) gum::learning::BNLearner< double >::mutualInformation;
+%rename(_correctedMutualInformation) gum::learning::BNLearner< double >::correctedMutualInformation;
+%rename(_mutualInformation) gum::learning::IBNLearner::mutualInformation;
+%rename(_correctedMutualInformation) gum::learning::IBNLearner::correctedMutualInformation;
+
 %extend gum::learning::BNLearner< double > {
-  PyAgrumTupleFF *chi2(const std::string& var1,const std::string& var2,const std::vector<std::string>& knw={}) {
+  PyAgrumTupleFF *_chi2(const std::string& var1,const std::string& var2,const std::vector<std::string>& knw) {
     std::pair<double,double> res=$self->chi2(var1,var2,knw);
     return Py_BuildValue("(dd)",res.first,res.second);
   }
 
-  PyAgrumTupleFF *G2(const std::string& var1,const std::string& var2,const std::vector<std::string>& knw={}) {
+  PyAgrumTupleFF *_G2(const std::string& var1,const std::string& var2,const std::vector<std::string>& knw) {
     std::pair<double,double> res=$self->G2(var1,var2,knw);
     return Py_BuildValue("(dd)",res.first,res.second);
   }
@@ -483,3 +491,160 @@ WARN_IF_MAX_INDEGREE_EXCEEDED(gum::learning::BNLearner<double>::learnBN);
       import warnings
       warnings.warn("\nthe learnParameters's EM algorithm has completed prematurely due to a likelihood divergence\n", UserWarning)
 %}
+
+%extend gum::learning::BNLearner< double > {
+%pythoncode {
+def _columnNames(self, columns):
+  return [self.nameFromId(c) if isinstance(c, int) else c for c in (columns or [])]
+
+def chi2(self, col1: int | str, col2: int | str, knowing: list[int | str] | None = None) -> tuple[float, float]:
+  """
+  Compute the chi2 statistic and p-value of two columns of the database, given a list of other columns.
+
+  A small p-value rejects the independence of the two columns given ``knowing``.
+
+  Parameters
+  ----------
+  col1 : int | str
+    the id or the name of the first column
+  col2 : int | str
+    the id or the name of the second column
+  knowing : list[int | str], optional
+    the ids or the names of the conditioning columns (a repetition is ignored)
+
+  Returns
+  -------
+  tuple[float, float]
+    the chi2 statistic and the associated p-value
+
+  Raises
+  ------
+  pyagrum.MissingVariableInDatabase
+    if a name is not a column of the database
+  pyagrum.DuplicateElement
+    if ``col1`` is ``col2``, or if one of them is in ``knowing``
+  """
+  return self._chi2(*self._columnNames([col1, col2]), self._columnNames(knowing))
+
+def G2(self, col1: int | str, col2: int | str, knowing: list[int | str] | None = None) -> tuple[float, float]:
+  """
+  Compute the G2 statistic and p-value of two columns of the database, given a list of other columns.
+
+  A small p-value rejects the independence of the two columns given ``knowing``.
+
+  Parameters
+  ----------
+  col1 : int | str
+    the id or the name of the first column
+  col2 : int | str
+    the id or the name of the second column
+  knowing : list[int | str], optional
+    the ids or the names of the conditioning columns (a repetition is ignored)
+
+  Returns
+  -------
+  tuple[float, float]
+    the G2 statistic and the associated p-value
+
+  Raises
+  ------
+  pyagrum.MissingVariableInDatabase
+    if a name is not a column of the database
+  pyagrum.DuplicateElement
+    if ``col1`` is ``col2``, or if one of them is in ``knowing``
+  """
+  return self._G2(*self._columnNames([col1, col2]), self._columnNames(knowing))
+
+def logLikelihood(self, cols: list[int | str], knowing: list[int | str] | None = None) -> float:
+  """
+  Compute the log-likelihood of some columns of the database, given a list of other columns.
+
+  Parameters
+  ----------
+  cols : list[int | str]
+    the ids or the names of the columns of interest
+  knowing : list[int | str], optional
+    the ids or the names of the conditioning columns (a repetition is ignored)
+
+  Returns
+  -------
+  float
+    the log-likelihood (base 2)
+
+  Raises
+  ------
+  pyagrum.MissingVariableInDatabase
+    if a name is not a column of the database
+  pyagrum.DuplicateElement
+    if a column is given twice in ``cols``, or both in ``cols`` and ``knowing``
+  """
+  return self._logLikelihood(self._columnNames(cols), self._columnNames(knowing))
+
+def mutualInformation(self, col1: int | str, col2: int | str, knowing: list[int | str] | None = None) -> float:
+  """
+  Compute the (log2) mutual information between two columns, given a list of other columns.
+
+  Warnings
+  --------
+  This function gives the 'raw' mutual information. If you want a version taking into account correction and prior, use
+  `pyagrum.BNLearner.correctedMutualInformation`
+
+  Parameters
+  ----------
+  col1 : int | str
+    the id or the name of the first column
+  col2 : int | str
+    the id or the name of the second column
+  knowing : list[int | str], optional
+    the ids or the names of the conditioning columns (a repetition is ignored)
+
+  Returns
+  -------
+  float
+    the log2 mutual information
+
+  Raises
+  ------
+  pyagrum.MissingVariableInDatabase
+    if a name is not a column of the database
+  pyagrum.DuplicateElement
+    if ``col1`` is ``col2``, or if one of them is in ``knowing``
+  """
+  return self._mutualInformation(*self._columnNames([col1, col2]), self._columnNames(knowing))
+
+def correctedMutualInformation(self, col1: int | str, col2: int | str, knowing: list[int | str] | None = None) -> float:
+  """
+  Compute the corrected (log2) mutual information between two columns, given a list of other columns.
+
+  The correction is the one chosen with ``useMDLCorrection``, ``useNMLCorrection`` or ``useNoCorrection``.
+
+  Warnings
+  --------
+  This function takes into account correction and prior. If you want the 'raw' mutual information, use
+  `pyagrum.BNLearner.mutualInformation`
+
+  Parameters
+  ----------
+  col1 : int | str
+    the id or the name of the first column
+  col2 : int | str
+    the id or the name of the second column
+  knowing : list[int | str], optional
+    the ids or the names of the conditioning columns (a repetition is ignored)
+
+  Returns
+  -------
+  float
+    the corrected log2 mutual information (possibly negative, because of the correction)
+
+  Raises
+  ------
+  pyagrum.MissingVariableInDatabase
+    if a name is not a column of the database
+  pyagrum.DuplicateElement
+    if ``col1`` is ``col2``, or if one of them is in ``knowing``
+  """
+  return self._correctedMutualInformation(*self._columnNames([col1, col2]), self._columnNames(knowing))
+
+}
+}

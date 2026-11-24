@@ -200,6 +200,11 @@ pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
 %feature("docstring") gum::learning::classname::useScorefNML
 "
 Use the fNML score for structure learning.
+
+Returns
+-------
+pyagrum.ktbn.KTBNLearner or pyagrum.ktbn.KTBNAdaptiveLearner
+    the learner itself, for chaining
 "
 
 %feature("docstring") gum::learning::classname::useGreedyHillClimbing

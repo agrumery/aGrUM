@@ -484,6 +484,7 @@ namespace gum::learning {
      * @param id2 second variable
      * @param knowing list of observed variables
      * @return a std::pair<double,double>
+     * @throw DuplicateElement if a variable is given twice (a repetition in knowing is ignored)
      */
     std::pair< double, double >
         chi2(NodeId id1, NodeId id2, const std::vector< NodeId >& knowing = {});
@@ -504,6 +505,7 @@ namespace gum::learning {
      * @param id2 second variable
      * @param knowing list of observed variables
      * @return a std::pair<double,double>
+     * @throw DuplicateElement if a variable is given twice (a repetition in knowing is ignored)
      */
     std::pair< double, double >
         G2(NodeId id1, NodeId id2, const std::vector< NodeId >& knowing = {});
@@ -524,6 +526,7 @@ namespace gum::learning {
      * @param vars a vector of NodeIds
      * @param knowing an optional vector of conditioning NodeIds
      * @return the log2-likelihood (base 2, as ScoreLog2Likelihood)
+     * @throw DuplicateElement if a variable is given twice (a repetition in knowing is ignored)
      */
     double logLikelihood(const std::vector< NodeId >& vars,
                          const std::vector< NodeId >& knowing = {});
@@ -548,6 +551,7 @@ namespace gum::learning {
      * @param id2 nodeId
      * @param knowing an optional vector of conditioning NodeIds
      * @return a double
+     * @throw DuplicateElement if a variable is given twice (a repetition in knowing is ignored)
      */
     double mutualInformation(NodeId id1, NodeId id2, const std::vector< NodeId >& knowing = {});
 
@@ -578,6 +582,7 @@ namespace gum::learning {
      * @param id2 nodeId
      * @param knowing an optional vector of conditioning NodeIds
      * @return a double
+     * @throw DuplicateElement if a variable is given twice (a repetition in knowing is ignored)
      */
     double correctedMutualInformation(NodeId                       id1,
                                       NodeId                       id2,
@@ -1196,6 +1201,11 @@ namespace gum::learning {
     /// @}
 
     protected:
+    /// returns knowing without its repetitions
+    /// @throw DuplicateElement if a variable appears twice in vars, or both in vars and knowing
+    std::vector< NodeId > distinctKnowing_(const std::vector< NodeId >& vars,
+                                           const std::vector< NodeId >& knowing) const;
+
     PAG  learnPAG_();
     PDAG learnPDAG_();
 

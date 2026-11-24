@@ -287,7 +287,7 @@ namespace gum {
       /// @deprecated deprecated after 3.3.2: ScoreMDL is ScoreBIC, use useScoreBIC()
       [[deprecated("KTBNLearner::useScoreMDL is deprecated after 3.3.2, use useScoreBIC")]]
       KTBNLearner< GUM_SCALAR >& useScoreMDL() override;
-      void                       useScorefNML() override;
+      KTBNLearner< GUM_SCALAR >& useScorefNML() override;
 
       /// @brief Returns a warning string if the current score and prior are incompatible,
       /// empty string otherwise.

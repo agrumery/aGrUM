@@ -43,6 +43,10 @@
     - Bug fixes: `BayesNet.contextualize()` and `Counterfactual()` take named arguments, optional for
       `contextualize()`, whose dicts accept node ids as documented. `Counterfactual()` takes `on` and `whatif` as ids,
       names or both, also with a `profile`. `CliqueGraph.eraseEdge(n1, n2)`, as documented, besides an `Edge`.
+    - Bug fixes: `mutualInformation()`, `correctedMutualInformation()`, `chi2()`, `G2()` and `logLikelihood()` of `BNLearner`
+      take the named argument `knowing`, and ids, names or both. The projections of `Tensor` (`sumIn`, `sumOut`, `maxOut`...) take any iterable of names (a list
+      was required, so that `p.sumIn(q.names)` failed). `useScorefNML()` of `KTBNLearner` and `KTBNAdaptiveLearner`
+      returns the learner (it returned None).
     - `KTBNAdaptiveLearner` documents the methods shared with `KTBNLearner` (structural constraints, algorithms,
       scores, corrections); `KTBNInference.addObservations` and `FastSyntax` are documented.
     - Deprecations: `KTBNModality` and `PythonLoadListener`, internal helpers exposed by mistake, are deprecated after
@@ -92,6 +96,9 @@
       `Instantiation::reorder` takes the names of the variables.
     - Bug fixes: for a node of the Bayesian network which is not installed in a `BayesNetFragment`, `isInstalledNode` and
       `existsArc` by name give false (they raised `NotFound`), and `exists` by name gives false (it gave true).
+    - Bug fixes: `chi2`, `G2`, `mutualInformation`, `correctedMutualInformation` and `logLikelihood` of `BNLearner` name the
+      column given twice in `DuplicateElement`, and ignore the repetitions in the conditioning set.
+      `useScorefNML()` of the KTBN learners returns the learner, as the other `useXXX`.
     - `LoopySamplingInference::makeInference_()` is protected, as in the other inferences: use `makeInference()`.
 
 ## Changelog for 3.4.0

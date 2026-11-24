@@ -9336,11 +9336,11 @@ SWIGINTERN std::string gum_learning_BNLearner_Sl_double_Sg____repr__(gum::learni
    return s.str();
   }
 SWIGINTERN std::string gum_learning_BNLearner_Sl_double_Sg____str__(gum::learning::BNLearner< double > const *self){ return self->toString();}
-SWIGINTERN PyAgrumTupleFF *gum_learning_BNLearner_Sl_double_Sg__chi2__SWIG_0(gum::learning::BNLearner< double > *self,std::string const &var1,std::string const &var2,std::vector< std::string,std::allocator< std::string > > const &knw={}){
+SWIGINTERN PyAgrumTupleFF *gum_learning_BNLearner_Sl_double_Sg___chi2(gum::learning::BNLearner< double > *self,std::string const &var1,std::string const &var2,std::vector< std::string,std::allocator< std::string > > const &knw){
     std::pair<double,double> res=self->chi2(var1,var2,knw);
     return Py_BuildValue("(dd)",res.first,res.second);
   }
-SWIGINTERN PyAgrumTupleFF *gum_learning_BNLearner_Sl_double_Sg__G2__SWIG_0(gum::learning::BNLearner< double > *self,std::string const &var1,std::string const &var2,std::vector< std::string,std::allocator< std::string > > const &knw={}){
+SWIGINTERN PyAgrumTupleFF *gum_learning_BNLearner_Sl_double_Sg___G2(gum::learning::BNLearner< double > *self,std::string const &var1,std::string const &var2,std::vector< std::string,std::allocator< std::string > > const &knw){
     std::pair<double,double> res=self->G2(var1,var2,knw);
     return Py_BuildValue("(dd)",res.first,res.second);
   }
@@ -154103,7 +154103,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_BNLearner_chi2__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_BNLearner__chi2(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::learning::BNLearner< double > *arg1 = 0 ;
   std::string *arg2 = 0 ;
@@ -154114,23 +154114,24 @@ SWIGINTERN PyObject *_wrap_BNLearner_chi2__SWIG_0(PyObject *self, Py_ssize_t nob
   int res2 = SWIG_OLDOBJ ;
   int res3 = SWIG_OLDOBJ ;
   std::vector< std::string > _tmp_vs4 ;
+  PyObject *swig_obj[4] ;
   PyAgrumTupleFF *result = 0 ;
   
   (void)self;
-  if ((nobjs < 4) || (nobjs > 4)) SWIG_fail;
+  if (!SWIG_Python_UnpackTuple(args, "BNLearner__chi2", 4, 4, swig_obj)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner_chi2" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner__chi2" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::learning::BNLearner< double > * >(argp1);
   {
     std::string *ptr = (std::string *)0;
     res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
     if (!SWIG_IsOK(res2)) {
-      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "BNLearner_chi2" "', argument " "2"" of type '" "std::string const &""'"); 
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "BNLearner__chi2" "', argument " "2"" of type '" "std::string const &""'"); 
     }
     if (!ptr) {
-      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BNLearner_chi2" "', argument " "2"" of type '" "std::string const &""'"); 
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BNLearner__chi2" "', argument " "2"" of type '" "std::string const &""'"); 
     }
     arg2 = ptr;
   }
@@ -154138,10 +154139,10 @@ SWIGINTERN PyObject *_wrap_BNLearner_chi2__SWIG_0(PyObject *self, Py_ssize_t nob
     std::string *ptr = (std::string *)0;
     res3 = SWIG_AsPtr_std_string(swig_obj[2], &ptr);
     if (!SWIG_IsOK(res3)) {
-      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "BNLearner_chi2" "', argument " "3"" of type '" "std::string const &""'"); 
+      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "BNLearner__chi2" "', argument " "3"" of type '" "std::string const &""'"); 
     }
     if (!ptr) {
-      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BNLearner_chi2" "', argument " "3"" of type '" "std::string const &""'"); 
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BNLearner__chi2" "', argument " "3"" of type '" "std::string const &""'"); 
     }
     arg3 = ptr;
   }
@@ -154170,7 +154171,7 @@ SWIGINTERN PyObject *_wrap_BNLearner_chi2__SWIG_0(PyObject *self, Py_ssize_t nob
   }
   {
     try {
-      result = (PyAgrumTupleFF *)gum_learning_BNLearner_Sl_double_Sg__chi2__SWIG_0(arg1,(std::string const &)*arg2,(std::string const &)*arg3,(std::vector< std::string,std::allocator< std::string > > const &)*arg4);
+      result = (PyAgrumTupleFF *)gum_learning_BNLearner_Sl_double_Sg___chi2(arg1,(std::string const &)*arg2,(std::string const &)*arg3,(std::vector< std::string,std::allocator< std::string > > const &)*arg4);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -154188,95 +154189,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_BNLearner_chi2__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::learning::BNLearner< double > *arg1 = 0 ;
-  std::string *arg2 = 0 ;
-  std::string *arg3 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  int res2 = SWIG_OLDOBJ ;
-  int res3 = SWIG_OLDOBJ ;
-  PyAgrumTupleFF *result = 0 ;
-  
-  (void)self;
-  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner_chi2" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::learning::BNLearner< double > * >(argp1);
-  {
-    std::string *ptr = (std::string *)0;
-    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
-    if (!SWIG_IsOK(res2)) {
-      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "BNLearner_chi2" "', argument " "2"" of type '" "std::string const &""'"); 
-    }
-    if (!ptr) {
-      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BNLearner_chi2" "', argument " "2"" of type '" "std::string const &""'"); 
-    }
-    arg2 = ptr;
-  }
-  {
-    std::string *ptr = (std::string *)0;
-    res3 = SWIG_AsPtr_std_string(swig_obj[2], &ptr);
-    if (!SWIG_IsOK(res3)) {
-      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "BNLearner_chi2" "', argument " "3"" of type '" "std::string const &""'"); 
-    }
-    if (!ptr) {
-      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BNLearner_chi2" "', argument " "3"" of type '" "std::string const &""'"); 
-    }
-    arg3 = ptr;
-  }
-  {
-    try {
-      result = (PyAgrumTupleFF *)gum_learning_BNLearner_Sl_double_Sg__chi2__SWIG_0(arg1,(std::string const &)*arg2,(std::string const &)*arg3);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = result;
-  if (!resultobj) SWIG_fail;
-  if (SWIG_IsNewObj(res2)) delete arg2;
-  if (SWIG_IsNewObj(res3)) delete arg3;
-  return resultobj;
-fail:
-  if (SWIG_IsNewObj(res2)) delete arg2;
-  if (SWIG_IsNewObj(res3)) delete arg3;
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_BNLearner_chi2(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[5] = {
-    0
-  };
-  
-  if (!(argc = SWIG_Python_UnpackTuple(args, "BNLearner_chi2", 0, 4, argv))) SWIG_fail;
-  --argc;
-  if (argc == 3) {
-    PyObject *retobj = _wrap_BNLearner_chi2__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  if (argc == 4) {
-    PyObject *retobj = _wrap_BNLearner_chi2__SWIG_0(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  
-fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'BNLearner_chi2'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    gum::learning::BNLearner< double >::chi2(std::string const &,std::string const &,std::vector< std::string,std::allocator< std::string > > const &)\n"
-    "    gum::learning::BNLearner< double >::chi2(std::string const &,std::string const &)\n");
-  return 0;
-}
-
-
-SWIGINTERN PyObject *_wrap_BNLearner_G2__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_BNLearner__G2(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::learning::BNLearner< double > *arg1 = 0 ;
   std::string *arg2 = 0 ;
@@ -154287,23 +154200,24 @@ SWIGINTERN PyObject *_wrap_BNLearner_G2__SWIG_0(PyObject *self, Py_ssize_t nobjs
   int res2 = SWIG_OLDOBJ ;
   int res3 = SWIG_OLDOBJ ;
   std::vector< std::string > _tmp_vs4 ;
+  PyObject *swig_obj[4] ;
   PyAgrumTupleFF *result = 0 ;
   
   (void)self;
-  if ((nobjs < 4) || (nobjs > 4)) SWIG_fail;
+  if (!SWIG_Python_UnpackTuple(args, "BNLearner__G2", 4, 4, swig_obj)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner_G2" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner__G2" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::learning::BNLearner< double > * >(argp1);
   {
     std::string *ptr = (std::string *)0;
     res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
     if (!SWIG_IsOK(res2)) {
-      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "BNLearner_G2" "', argument " "2"" of type '" "std::string const &""'"); 
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "BNLearner__G2" "', argument " "2"" of type '" "std::string const &""'"); 
     }
     if (!ptr) {
-      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BNLearner_G2" "', argument " "2"" of type '" "std::string const &""'"); 
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BNLearner__G2" "', argument " "2"" of type '" "std::string const &""'"); 
     }
     arg2 = ptr;
   }
@@ -154311,10 +154225,10 @@ SWIGINTERN PyObject *_wrap_BNLearner_G2__SWIG_0(PyObject *self, Py_ssize_t nobjs
     std::string *ptr = (std::string *)0;
     res3 = SWIG_AsPtr_std_string(swig_obj[2], &ptr);
     if (!SWIG_IsOK(res3)) {
-      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "BNLearner_G2" "', argument " "3"" of type '" "std::string const &""'"); 
+      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "BNLearner__G2" "', argument " "3"" of type '" "std::string const &""'"); 
     }
     if (!ptr) {
-      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BNLearner_G2" "', argument " "3"" of type '" "std::string const &""'"); 
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BNLearner__G2" "', argument " "3"" of type '" "std::string const &""'"); 
     }
     arg3 = ptr;
   }
@@ -154343,7 +154257,7 @@ SWIGINTERN PyObject *_wrap_BNLearner_G2__SWIG_0(PyObject *self, Py_ssize_t nobjs
   }
   {
     try {
-      result = (PyAgrumTupleFF *)gum_learning_BNLearner_Sl_double_Sg__G2__SWIG_0(arg1,(std::string const &)*arg2,(std::string const &)*arg3,(std::vector< std::string,std::allocator< std::string > > const &)*arg4);
+      result = (PyAgrumTupleFF *)gum_learning_BNLearner_Sl_double_Sg___G2(arg1,(std::string const &)*arg2,(std::string const &)*arg3,(std::vector< std::string,std::allocator< std::string > > const &)*arg4);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -154358,94 +154272,6 @@ fail:
   if (SWIG_IsNewObj(res2)) delete arg2;
   if (SWIG_IsNewObj(res3)) delete arg3;
   return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_BNLearner_G2__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::learning::BNLearner< double > *arg1 = 0 ;
-  std::string *arg2 = 0 ;
-  std::string *arg3 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  int res2 = SWIG_OLDOBJ ;
-  int res3 = SWIG_OLDOBJ ;
-  PyAgrumTupleFF *result = 0 ;
-  
-  (void)self;
-  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner_G2" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::learning::BNLearner< double > * >(argp1);
-  {
-    std::string *ptr = (std::string *)0;
-    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
-    if (!SWIG_IsOK(res2)) {
-      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "BNLearner_G2" "', argument " "2"" of type '" "std::string const &""'"); 
-    }
-    if (!ptr) {
-      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BNLearner_G2" "', argument " "2"" of type '" "std::string const &""'"); 
-    }
-    arg2 = ptr;
-  }
-  {
-    std::string *ptr = (std::string *)0;
-    res3 = SWIG_AsPtr_std_string(swig_obj[2], &ptr);
-    if (!SWIG_IsOK(res3)) {
-      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "BNLearner_G2" "', argument " "3"" of type '" "std::string const &""'"); 
-    }
-    if (!ptr) {
-      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BNLearner_G2" "', argument " "3"" of type '" "std::string const &""'"); 
-    }
-    arg3 = ptr;
-  }
-  {
-    try {
-      result = (PyAgrumTupleFF *)gum_learning_BNLearner_Sl_double_Sg__G2__SWIG_0(arg1,(std::string const &)*arg2,(std::string const &)*arg3);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = result;
-  if (!resultobj) SWIG_fail;
-  if (SWIG_IsNewObj(res2)) delete arg2;
-  if (SWIG_IsNewObj(res3)) delete arg3;
-  return resultobj;
-fail:
-  if (SWIG_IsNewObj(res2)) delete arg2;
-  if (SWIG_IsNewObj(res3)) delete arg3;
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_BNLearner_G2(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[5] = {
-    0
-  };
-  
-  if (!(argc = SWIG_Python_UnpackTuple(args, "BNLearner_G2", 0, 4, argv))) SWIG_fail;
-  --argc;
-  if (argc == 3) {
-    PyObject *retobj = _wrap_BNLearner_G2__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  if (argc == 4) {
-    PyObject *retobj = _wrap_BNLearner_G2__SWIG_0(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  
-fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'BNLearner_G2'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    gum::learning::BNLearner< double >::G2(std::string const &,std::string const &,std::vector< std::string,std::allocator< std::string > > const &)\n"
-    "    gum::learning::BNLearner< double >::G2(std::string const &,std::string const &)\n");
-  return 0;
 }
 
 
@@ -156140,7 +155966,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_BNLearner_logLikelihood__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_BNLearner__logLikelihood__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::learning::BNLearner< double > *arg1 = 0 ;
   std::vector< gum::NodeId,std::allocator< gum::NodeId > > *arg2 = 0 ;
@@ -156157,23 +155983,23 @@ SWIGINTERN PyObject *_wrap_BNLearner_logLikelihood__SWIG_0(PyObject *self, Py_ss
   if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner_logLikelihood" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner__logLikelihood" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::learning::BNLearner< double > * >(argp1);
   res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_std__vectorT_std__size_t_std__allocatorT_std__size_t_t_t,  0  | 0);
   if (!SWIG_IsOK(res2)) {
-    SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "BNLearner_logLikelihood" "', argument " "2"" of type '" "std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "BNLearner__logLikelihood" "', argument " "2"" of type '" "std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &""'"); 
   }
   if (!argp2) {
-    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BNLearner_logLikelihood" "', argument " "2"" of type '" "std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &""'"); 
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BNLearner__logLikelihood" "', argument " "2"" of type '" "std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &""'"); 
   }
   arg2 = reinterpret_cast< std::vector< gum::NodeId,std::allocator< gum::NodeId > > * >(argp2);
   res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_std__vectorT_std__size_t_std__allocatorT_std__size_t_t_t,  0  | 0);
   if (!SWIG_IsOK(res3)) {
-    SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "BNLearner_logLikelihood" "', argument " "3"" of type '" "std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "BNLearner__logLikelihood" "', argument " "3"" of type '" "std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &""'"); 
   }
   if (!argp3) {
-    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BNLearner_logLikelihood" "', argument " "3"" of type '" "std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &""'"); 
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BNLearner__logLikelihood" "', argument " "3"" of type '" "std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &""'"); 
   }
   arg3 = reinterpret_cast< std::vector< gum::NodeId,std::allocator< gum::NodeId > > * >(argp3);
   {
@@ -156191,7 +156017,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_BNLearner_logLikelihood__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_BNLearner__logLikelihood__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::learning::BNLearner< double > *arg1 = 0 ;
   std::vector< gum::NodeId,std::allocator< gum::NodeId > > *arg2 = 0 ;
@@ -156205,15 +156031,15 @@ SWIGINTERN PyObject *_wrap_BNLearner_logLikelihood__SWIG_1(PyObject *self, Py_ss
   if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner_logLikelihood" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner__logLikelihood" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::learning::BNLearner< double > * >(argp1);
   res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_std__vectorT_std__size_t_std__allocatorT_std__size_t_t_t,  0  | 0);
   if (!SWIG_IsOK(res2)) {
-    SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "BNLearner_logLikelihood" "', argument " "2"" of type '" "std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "BNLearner__logLikelihood" "', argument " "2"" of type '" "std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &""'"); 
   }
   if (!argp2) {
-    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BNLearner_logLikelihood" "', argument " "2"" of type '" "std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &""'"); 
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BNLearner__logLikelihood" "', argument " "2"" of type '" "std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &""'"); 
   }
   arg2 = reinterpret_cast< std::vector< gum::NodeId,std::allocator< gum::NodeId > > * >(argp2);
   {
@@ -156231,7 +156057,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_BNLearner_logLikelihood__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_BNLearner__logLikelihood__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::learning::BNLearner< double > *arg1 = 0 ;
   std::vector< std::string,std::allocator< std::string > > *arg2 = 0 ;
@@ -156246,7 +156072,7 @@ SWIGINTERN PyObject *_wrap_BNLearner_logLikelihood__SWIG_2(PyObject *self, Py_ss
   if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner_logLikelihood" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner__logLikelihood" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::learning::BNLearner< double > * >(argp1);
   {
@@ -156310,7 +156136,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_BNLearner_logLikelihood__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_BNLearner__logLikelihood__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::learning::BNLearner< double > *arg1 = 0 ;
   std::vector< std::string,std::allocator< std::string > > *arg2 = 0 ;
@@ -156323,7 +156149,7 @@ SWIGINTERN PyObject *_wrap_BNLearner_logLikelihood__SWIG_3(PyObject *self, Py_ss
   if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner_logLikelihood" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner__logLikelihood" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::learning::BNLearner< double > * >(argp1);
   {
@@ -156364,13 +156190,13 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_BNLearner_logLikelihood(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_BNLearner__logLikelihood(PyObject *self, PyObject *args) {
   Py_ssize_t argc;
   PyObject *argv[4] = {
     0
   };
   
-  if (!(argc = SWIG_Python_UnpackTuple(args, "BNLearner_logLikelihood", 0, 3, argv))) SWIG_fail;
+  if (!(argc = SWIG_Python_UnpackTuple(args, "BNLearner__logLikelihood", 0, 3, argv))) SWIG_fail;
   --argc;
   if (argc == 2) {
     int _v = 0;
@@ -156379,12 +156205,12 @@ SWIGINTERN PyObject *_wrap_BNLearner_logLikelihood(PyObject *self, PyObject *arg
       _v = SWIG_CheckState(res);
     }
     if (!_v) goto check_1;
-    return _wrap_BNLearner_logLikelihood__SWIG_1(self, argc, argv);
+    return _wrap_BNLearner__logLikelihood__SWIG_1(self, argc, argv);
   }
 check_1:
   
   if (argc == 2) {
-    PyObject *retobj = _wrap_BNLearner_logLikelihood__SWIG_3(self, argc, argv);
+    PyObject *retobj = _wrap_BNLearner__logLikelihood__SWIG_3(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -156400,18 +156226,18 @@ check_1:
       _v = SWIG_CheckState(res);
     }
     if (!_v) goto check_3;
-    return _wrap_BNLearner_logLikelihood__SWIG_0(self, argc, argv);
+    return _wrap_BNLearner__logLikelihood__SWIG_0(self, argc, argv);
   }
 check_3:
   
   if (argc == 3) {
-    PyObject *retobj = _wrap_BNLearner_logLikelihood__SWIG_2(self, argc, argv);
+    PyObject *retobj = _wrap_BNLearner__logLikelihood__SWIG_2(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
   
 fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'BNLearner_logLikelihood'.\n"
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'BNLearner__logLikelihood'.\n"
     "  Possible C/C++ prototypes are:\n"
     "    gum::learning::BNLearner< double >::logLikelihood(std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &,std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &)\n"
     "    gum::learning::BNLearner< double >::logLikelihood(std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &)\n"
@@ -156704,7 +156530,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_BNLearner_mutualInformation__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_BNLearner__mutualInformation__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::learning::BNLearner< double > *arg1 = 0 ;
   gum::NodeId arg2 ;
@@ -156724,25 +156550,25 @@ SWIGINTERN PyObject *_wrap_BNLearner_mutualInformation__SWIG_0(PyObject *self, P
   if ((nobjs < 4) || (nobjs > 4)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner_mutualInformation" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner__mutualInformation" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::learning::BNLearner< double > * >(argp1);
   ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
   if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "BNLearner_mutualInformation" "', argument " "2"" of type '" "gum::NodeId""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "BNLearner__mutualInformation" "', argument " "2"" of type '" "gum::NodeId""'");
   } 
   arg2 = static_cast< gum::NodeId >(val2);
   ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
   if (!SWIG_IsOK(ecode3)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "BNLearner_mutualInformation" "', argument " "3"" of type '" "gum::NodeId""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "BNLearner__mutualInformation" "', argument " "3"" of type '" "gum::NodeId""'");
   } 
   arg3 = static_cast< gum::NodeId >(val3);
   res4 = SWIG_ConvertPtr(swig_obj[3], &argp4, SWIGTYPE_p_std__vectorT_std__size_t_std__allocatorT_std__size_t_t_t,  0  | 0);
   if (!SWIG_IsOK(res4)) {
-    SWIG_exception_fail(SWIG_ArgError(res4), "in method '" "BNLearner_mutualInformation" "', argument " "4"" of type '" "std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res4), "in method '" "BNLearner__mutualInformation" "', argument " "4"" of type '" "std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &""'"); 
   }
   if (!argp4) {
-    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BNLearner_mutualInformation" "', argument " "4"" of type '" "std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &""'"); 
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BNLearner__mutualInformation" "', argument " "4"" of type '" "std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &""'"); 
   }
   arg4 = reinterpret_cast< std::vector< gum::NodeId,std::allocator< gum::NodeId > > * >(argp4);
   {
@@ -156760,7 +156586,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_BNLearner_mutualInformation__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_BNLearner__mutualInformation__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::learning::BNLearner< double > *arg1 = 0 ;
   gum::NodeId arg2 ;
@@ -156777,17 +156603,17 @@ SWIGINTERN PyObject *_wrap_BNLearner_mutualInformation__SWIG_1(PyObject *self, P
   if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner_mutualInformation" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner__mutualInformation" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::learning::BNLearner< double > * >(argp1);
   ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
   if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "BNLearner_mutualInformation" "', argument " "2"" of type '" "gum::NodeId""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "BNLearner__mutualInformation" "', argument " "2"" of type '" "gum::NodeId""'");
   } 
   arg2 = static_cast< gum::NodeId >(val2);
   ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
   if (!SWIG_IsOK(ecode3)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "BNLearner_mutualInformation" "', argument " "3"" of type '" "gum::NodeId""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "BNLearner__mutualInformation" "', argument " "3"" of type '" "gum::NodeId""'");
   } 
   arg3 = static_cast< gum::NodeId >(val3);
   {
@@ -156805,7 +156631,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_BNLearner_mutualInformation__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_BNLearner__mutualInformation__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::learning::BNLearner< double > *arg1 = 0 ;
   std::string_view arg2 ;
@@ -156822,7 +156648,7 @@ SWIGINTERN PyObject *_wrap_BNLearner_mutualInformation__SWIG_2(PyObject *self, P
   if ((nobjs < 4) || (nobjs > 4)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner_mutualInformation" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner__mutualInformation" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::learning::BNLearner< double > * >(argp1);
   {
@@ -156913,7 +156739,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_BNLearner_mutualInformation__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_BNLearner__mutualInformation__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::learning::BNLearner< double > *arg1 = 0 ;
   std::string_view arg2 ;
@@ -156928,7 +156754,7 @@ SWIGINTERN PyObject *_wrap_BNLearner_mutualInformation__SWIG_3(PyObject *self, P
   if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner_mutualInformation" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner__mutualInformation" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::learning::BNLearner< double > * >(argp1);
   {
@@ -156996,13 +156822,13 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_BNLearner_mutualInformation(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_BNLearner__mutualInformation(PyObject *self, PyObject *args) {
   Py_ssize_t argc;
   PyObject *argv[5] = {
     0
   };
   
-  if (!(argc = SWIG_Python_UnpackTuple(args, "BNLearner_mutualInformation", 0, 4, argv))) SWIG_fail;
+  if (!(argc = SWIG_Python_UnpackTuple(args, "BNLearner__mutualInformation", 0, 4, argv))) SWIG_fail;
   --argc;
   if (argc == 3) {
     int _v = 0;
@@ -157020,12 +156846,12 @@ SWIGINTERN PyObject *_wrap_BNLearner_mutualInformation(PyObject *self, PyObject 
       }
     }
     if (!_v) goto check_1;
-    return _wrap_BNLearner_mutualInformation__SWIG_1(self, argc, argv);
+    return _wrap_BNLearner__mutualInformation__SWIG_1(self, argc, argv);
   }
 check_1:
   
   if (argc == 3) {
-    PyObject *retobj = _wrap_BNLearner_mutualInformation__SWIG_3(self, argc, argv);
+    PyObject *retobj = _wrap_BNLearner__mutualInformation__SWIG_3(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -157050,18 +156876,18 @@ check_1:
       _v = SWIG_CheckState(res);
     }
     if (!_v) goto check_3;
-    return _wrap_BNLearner_mutualInformation__SWIG_0(self, argc, argv);
+    return _wrap_BNLearner__mutualInformation__SWIG_0(self, argc, argv);
   }
 check_3:
   
   if (argc == 4) {
-    PyObject *retobj = _wrap_BNLearner_mutualInformation__SWIG_2(self, argc, argv);
+    PyObject *retobj = _wrap_BNLearner__mutualInformation__SWIG_2(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
   
 fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'BNLearner_mutualInformation'.\n"
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'BNLearner__mutualInformation'.\n"
     "  Possible C/C++ prototypes are:\n"
     "    gum::learning::BNLearner< double >::mutualInformation(gum::NodeId,gum::NodeId,std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &)\n"
     "    gum::learning::BNLearner< double >::mutualInformation(gum::NodeId,gum::NodeId)\n"
@@ -157071,7 +156897,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_BNLearner_correctedMutualInformation__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_BNLearner__correctedMutualInformation__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::learning::BNLearner< double > *arg1 = 0 ;
   gum::NodeId arg2 ;
@@ -157091,25 +156917,25 @@ SWIGINTERN PyObject *_wrap_BNLearner_correctedMutualInformation__SWIG_0(PyObject
   if ((nobjs < 4) || (nobjs > 4)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner_correctedMutualInformation" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner__correctedMutualInformation" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::learning::BNLearner< double > * >(argp1);
   ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
   if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "BNLearner_correctedMutualInformation" "', argument " "2"" of type '" "gum::NodeId""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "BNLearner__correctedMutualInformation" "', argument " "2"" of type '" "gum::NodeId""'");
   } 
   arg2 = static_cast< gum::NodeId >(val2);
   ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
   if (!SWIG_IsOK(ecode3)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "BNLearner_correctedMutualInformation" "', argument " "3"" of type '" "gum::NodeId""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "BNLearner__correctedMutualInformation" "', argument " "3"" of type '" "gum::NodeId""'");
   } 
   arg3 = static_cast< gum::NodeId >(val3);
   res4 = SWIG_ConvertPtr(swig_obj[3], &argp4, SWIGTYPE_p_std__vectorT_std__size_t_std__allocatorT_std__size_t_t_t,  0  | 0);
   if (!SWIG_IsOK(res4)) {
-    SWIG_exception_fail(SWIG_ArgError(res4), "in method '" "BNLearner_correctedMutualInformation" "', argument " "4"" of type '" "std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res4), "in method '" "BNLearner__correctedMutualInformation" "', argument " "4"" of type '" "std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &""'"); 
   }
   if (!argp4) {
-    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BNLearner_correctedMutualInformation" "', argument " "4"" of type '" "std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &""'"); 
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BNLearner__correctedMutualInformation" "', argument " "4"" of type '" "std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &""'"); 
   }
   arg4 = reinterpret_cast< std::vector< gum::NodeId,std::allocator< gum::NodeId > > * >(argp4);
   {
@@ -157127,7 +156953,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_BNLearner_correctedMutualInformation__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_BNLearner__correctedMutualInformation__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::learning::BNLearner< double > *arg1 = 0 ;
   gum::NodeId arg2 ;
@@ -157144,17 +156970,17 @@ SWIGINTERN PyObject *_wrap_BNLearner_correctedMutualInformation__SWIG_1(PyObject
   if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner_correctedMutualInformation" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner__correctedMutualInformation" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::learning::BNLearner< double > * >(argp1);
   ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
   if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "BNLearner_correctedMutualInformation" "', argument " "2"" of type '" "gum::NodeId""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "BNLearner__correctedMutualInformation" "', argument " "2"" of type '" "gum::NodeId""'");
   } 
   arg2 = static_cast< gum::NodeId >(val2);
   ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
   if (!SWIG_IsOK(ecode3)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "BNLearner_correctedMutualInformation" "', argument " "3"" of type '" "gum::NodeId""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "BNLearner__correctedMutualInformation" "', argument " "3"" of type '" "gum::NodeId""'");
   } 
   arg3 = static_cast< gum::NodeId >(val3);
   {
@@ -157172,7 +156998,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_BNLearner_correctedMutualInformation__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_BNLearner__correctedMutualInformation__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::learning::BNLearner< double > *arg1 = 0 ;
   std::string_view arg2 ;
@@ -157189,7 +157015,7 @@ SWIGINTERN PyObject *_wrap_BNLearner_correctedMutualInformation__SWIG_2(PyObject
   if ((nobjs < 4) || (nobjs > 4)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner_correctedMutualInformation" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner__correctedMutualInformation" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::learning::BNLearner< double > * >(argp1);
   {
@@ -157280,7 +157106,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_BNLearner_correctedMutualInformation__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_BNLearner__correctedMutualInformation__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::learning::BNLearner< double > *arg1 = 0 ;
   std::string_view arg2 ;
@@ -157295,7 +157121,7 @@ SWIGINTERN PyObject *_wrap_BNLearner_correctedMutualInformation__SWIG_3(PyObject
   if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner_correctedMutualInformation" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner__correctedMutualInformation" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::learning::BNLearner< double > * >(argp1);
   {
@@ -157363,13 +157189,13 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_BNLearner_correctedMutualInformation(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_BNLearner__correctedMutualInformation(PyObject *self, PyObject *args) {
   Py_ssize_t argc;
   PyObject *argv[5] = {
     0
   };
   
-  if (!(argc = SWIG_Python_UnpackTuple(args, "BNLearner_correctedMutualInformation", 0, 4, argv))) SWIG_fail;
+  if (!(argc = SWIG_Python_UnpackTuple(args, "BNLearner__correctedMutualInformation", 0, 4, argv))) SWIG_fail;
   --argc;
   if (argc == 3) {
     int _v = 0;
@@ -157387,12 +157213,12 @@ SWIGINTERN PyObject *_wrap_BNLearner_correctedMutualInformation(PyObject *self, 
       }
     }
     if (!_v) goto check_1;
-    return _wrap_BNLearner_correctedMutualInformation__SWIG_1(self, argc, argv);
+    return _wrap_BNLearner__correctedMutualInformation__SWIG_1(self, argc, argv);
   }
 check_1:
   
   if (argc == 3) {
-    PyObject *retobj = _wrap_BNLearner_correctedMutualInformation__SWIG_3(self, argc, argv);
+    PyObject *retobj = _wrap_BNLearner__correctedMutualInformation__SWIG_3(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -157417,18 +157243,18 @@ check_1:
       _v = SWIG_CheckState(res);
     }
     if (!_v) goto check_3;
-    return _wrap_BNLearner_correctedMutualInformation__SWIG_0(self, argc, argv);
+    return _wrap_BNLearner__correctedMutualInformation__SWIG_0(self, argc, argv);
   }
 check_3:
   
   if (argc == 4) {
-    PyObject *retobj = _wrap_BNLearner_correctedMutualInformation__SWIG_2(self, argc, argv);
+    PyObject *retobj = _wrap_BNLearner__correctedMutualInformation__SWIG_2(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
   
 fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'BNLearner_correctedMutualInformation'.\n"
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'BNLearner__correctedMutualInformation'.\n"
     "  Possible C/C++ prototypes are:\n"
     "    gum::learning::BNLearner< double >::correctedMutualInformation(gum::NodeId,gum::NodeId,std::vector< gum::NodeId,std::allocator< gum::NodeId > > const &)\n"
     "    gum::learning::BNLearner< double >::correctedMutualInformation(gum::NodeId,gum::NodeId)\n"
@@ -158356,7 +158182,7 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "JunctionTreeGenerator_eliminationOrder", _wrap_JunctionTreeGenerator_eliminationOrder, METH_VARARGS, "\n"
 		"\n"
-		"Computes the elimination for its parameters. If the first parameter is a graph, the heurisitcs assume that all the node have the same domain size (2). If given, the heuristic takes into account the partial order for its elimination order.\n"
+		"Computes an elimination order for its parameters. If the first parameter is a graph, the heuristics assume that all the node have the same domain size (2). If given, the heuristic takes into account the partial order for its elimination order.\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
@@ -158374,8 +158200,8 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Returns\n"
 		"-------\n"
-		"pyagrum.CliqueGraph\n"
-		"    the current elimination order.\n"
+		"list of int\n"
+		"    the node ids, in their order of elimination\n"
 		"\n"
 		""},
 	 { "JunctionTreeGenerator_binaryJoinTree", _wrap_JunctionTreeGenerator_binaryJoinTree, METH_VARARGS, "\n"
@@ -159358,72 +159184,92 @@ static PyMethodDef SwigMethods[] = {
 	 { "DiscreteVariable___str__", _wrap_DiscreteVariable___str__, METH_O, NULL},
 	 { "DiscreteVariable_asLabelizedVar", _wrap_DiscreteVariable_asLabelizedVar, METH_O, "\n"
 		"\n"
-		"Tries to cast the variable as a `pyagrum.LabelizedVariable`.\n"
+		"Returns a copy of the variable as a `pyagrum.LabelizedVariable`.\n"
 		"\n"
-		"Raises\n"
-		"------\n"
-		"gum.OperationNotAllowed if this is not possible\n"
+		"No conversion is done: the variable must already be a `pyagrum.LabelizedVariable`. Changing the copy does not change the\n"
+		"original variable.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"pyagrum.LabelizedVariable\n"
-		"  the variable as a `pyagrum.LabelizedVariable`\n"
+		"  a copy of the variable\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"  if the variable is not a `pyagrum.LabelizedVariable`\n"
 		"\n"
 		""},
 	 { "DiscreteVariable_asRangeVar", _wrap_DiscreteVariable_asRangeVar, METH_O, "\n"
 		"\n"
-		"Tries to cast the variable as a `pyagrum.RangeVariable`.\n"
+		"Returns a copy of the variable as a `pyagrum.RangeVariable`.\n"
 		"\n"
-		"Raises\n"
-		"------\n"
-		"gum.OperationNotAllowed if this is not possible\n"
+		"No conversion is done: the variable must already be a `pyagrum.RangeVariable`. Changing the copy does not change the\n"
+		"original variable.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"pyagrum.RangeVariable\n"
-		"  the variable as a `pyagrum.RangeVariable`\n"
+		"  a copy of the variable\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"  if the variable is not a `pyagrum.RangeVariable`\n"
 		"\n"
 		""},
 	 { "DiscreteVariable_asIntegerVar", _wrap_DiscreteVariable_asIntegerVar, METH_O, "\n"
 		"\n"
-		"Tries to cast the variable as a `pyagrum.IntegerVariable`.\n"
+		"Returns a copy of the variable as a `pyagrum.IntegerVariable`.\n"
 		"\n"
-		"Raises\n"
-		"------\n"
-		"gum.OperationNotAllowed if this is not possible\n"
+		"No conversion is done: the variable must already be a `pyagrum.IntegerVariable`. Changing the copy does not change the\n"
+		"original variable.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"pyagrum.IntegerVariable\n"
-		"  the variable as a `pyagrum.IntegerVariable`\n"
+		"  a copy of the variable\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"  if the variable is not a `pyagrum.IntegerVariable`\n"
 		"\n"
 		""},
 	 { "DiscreteVariable_asNumericalDiscreteVar", _wrap_DiscreteVariable_asNumericalDiscreteVar, METH_O, "\n"
 		"\n"
-		"Tries to cast the variable as a `pyagrum.NumericalDiscreteVariable`.\n"
+		"Returns a copy of the variable as a `pyagrum.NumericalDiscreteVariable`.\n"
 		"\n"
-		"Raises\n"
-		"------\n"
-		"gum.OperationNotAllowed if this is not possible\n"
+		"No conversion is done: the variable must already be a `pyagrum.NumericalDiscreteVariable`. Changing the copy does not change the\n"
+		"original variable.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"pyagrum.NumericalDiscreteVariable\n"
-		"  the variable as a `pyagrum.NumericalDiscreteVariable`\n"
+		"  a copy of the variable\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"  if the variable is not a `pyagrum.NumericalDiscreteVariable`\n"
 		"\n"
 		""},
 	 { "DiscreteVariable_asDiscretizedVar", _wrap_DiscreteVariable_asDiscretizedVar, METH_O, "\n"
 		"\n"
-		"Tries to cast the variable as a `pyagrum.DiscretizedVariable`.\n"
+		"Returns a copy of the variable as a `pyagrum.DiscretizedVariable`.\n"
 		"\n"
-		"Raises\n"
-		"------\n"
-		"gum.OperationNotAllowed if this is not possible\n"
+		"No conversion is done: the variable must already be a `pyagrum.DiscretizedVariable`. Changing the copy does not change the\n"
+		"original variable.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"pyagrum.DiscretizedVariable\n"
-		"  the variable as a `pyagrum.DiscretizedVariable`\n"
+		"  a copy of the variable\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"  if the variable is not a `pyagrum.DiscretizedVariable`\n"
 		"\n"
 		""},
 	 { "DiscreteVariable_swigregister", DiscreteVariable_swigregister, METH_O, NULL},
@@ -161749,14 +161595,14 @@ static PyMethodDef SwigMethods[] = {
 		"Parameters\n"
 		"----------\n"
 		"node1 : int\n"
-		"    the id form which the path begins\n"
+		"    the id from which the path begins\n"
 		"node2 : int\n"
-		"    the id to witch the path ends\n"
+		"    the id to which the path ends\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
-		"List\n"
-		"     a path from node1 to node2, using edges and/or arcs (following the direction of the arcs). If no path is found, the returned list is empty.\n"
+		"list[int] or None\n"
+		"     a path from node1 to node2, using edges and/or arcs (following the direction of the arcs), or None if no path exists.\n"
 		"\n"
 		""},
 	 { "MixedGraph_mixedUnorientedPath", _wrap_MixedGraph_mixedUnorientedPath, METH_VARARGS, "\n"
@@ -161770,8 +161616,8 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Returns\n"
 		"-------\n"
-		"List\n"
-		"     a path from node1 to node2, using edges and/or arcs (not necessarily following the direction of the arcs). If no path is found, the list is empty.\n"
+		"list[int] or None\n"
+		"     a path from node1 to node2, using edges and/or arcs (not necessarily following the direction of the arcs), or None if no path exists.\n"
 		"\n"
 		"\n"
 		""},
@@ -162128,14 +161974,14 @@ static PyMethodDef SwigMethods[] = {
 		"Parameters\n"
 		"----------\n"
 		"node1 : int\n"
-		"    the id form which the path begins\n"
+		"    the id from which the path begins\n"
 		"node2 : int\n"
-		"    the id to witch the path ends\n"
+		"    the id to which the path ends\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
-		"List\n"
-		"     a path from node1 to node2, using edges and/or arcs (following the direction of the arcs). If no path is found, the returned list is empty.\n"
+		"list[int] or None\n"
+		"     a path from node1 to node2, using edges and/or arcs (following the direction of the arcs), or None if no path exists.\n"
 		"\n"
 		""},
 	 { "PDAG_mixedUnorientedPath", _wrap_PDAG_mixedUnorientedPath, METH_VARARGS, "\n"
@@ -162149,8 +161995,8 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Returns\n"
 		"-------\n"
-		"List\n"
-		"     a path from node1 to node2, using edges and/or arcs (not necessarily following the direction of the arcs). If no path is found, the list is empty.\n"
+		"list[int] or None\n"
+		"     a path from node1 to node2, using edges and/or arcs (not necessarily following the direction of the arcs), or None if no path exists.\n"
 		"\n"
 		"\n"
 		""},
@@ -167514,7 +167360,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"varnames : set\n"
+		"varnames : str or iterable of str\n"
 		"  the set of vars to eliminate\n"
 		"\n"
 		"Returns\n"
@@ -167534,7 +167380,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"varnames : set\n"
+		"varnames : str or iterable of str\n"
 		"  the set of vars to eliminate\n"
 		"\n"
 		"Returns\n"
@@ -167554,7 +167400,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"varnames : set\n"
+		"varnames : str or iterable of str\n"
 		"  the set of vars to eliminate\n"
 		"\n"
 		"Returns\n"
@@ -167574,7 +167420,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"varnames : set\n"
+		"varnames : str or iterable of str\n"
 		"  the set of vars to eliminate\n"
 		"\n"
 		"Returns\n"
@@ -167593,7 +167439,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"varnames : set\n"
+		"varnames : str or iterable of str\n"
 		"  the set of vars to keep\n"
 		"\n"
 		"Returns\n"
@@ -167608,7 +167454,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"varnames : set\n"
+		"varnames : str or iterable of str\n"
 		"  the set of vars to keep\n"
 		"\n"
 		"Returns\n"
@@ -167623,7 +167469,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"varnames : set\n"
+		"varnames : str or iterable of str\n"
 		"  the set of vars to keep\n"
 		"\n"
 		"Returns\n"
@@ -167638,7 +167484,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"varnames : set\n"
+		"varnames : str or iterable of str\n"
 		"  the set of vars to keep\n"
 		"\n"
 		"Returns\n"
@@ -169108,8 +168954,8 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Returns\n"
 		"-------\n"
-		"list of str\n"
-		"  list of found issues\n"
+		"tuple of str\n"
+		"  the issues found (empty if the Bayesian network is consistent)\n"
 		"\n"
 		""},
 	 { "IBayesNet___eq__", _wrap_IBayesNet___eq__, METH_VARARGS, NULL},
@@ -169599,12 +169445,8 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "BayesNet_endTopologyTransformation", _wrap_BayesNet_endTopologyTransformation, METH_O, "\n"
 		"\n"
-		"Terminates a sequence of insertions/deletions of arcs by adjusting all CPTs dimensions.\n"
-		"End Multiple Change for all CPTs.\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"pyagrum.BayesNet\n"
+		"Ends a sequence of insertions/deletions of arcs started with `pyagrum.BayesNet.beginTopologyTransformation`: the\n"
+		"dimensions of all the CPTs are adjusted.\n"
 		"\n"
 		""},
 	 { "BayesNet_reverseArc", _wrap_BayesNet_reverseArc, METH_VARARGS, "\n"
@@ -180503,64 +180345,8 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "BNLearner___repr__", _wrap_BNLearner___repr__, METH_O, NULL},
 	 { "BNLearner___str__", _wrap_BNLearner___str__, METH_O, NULL},
-	 { "BNLearner_chi2", _wrap_BNLearner_chi2, METH_VARARGS, "\n"
-		"\n"
-		"chi2 computes the chi2 statistic and p-value of two variables conditionally to a\n"
-		"list of other variables.\n"
-		"\n"
-		"The variables correspond to columns in the database and are specified as the\n"
-		"names of these columns in the database. The list of variables in the conditioning\n"
-		"set can be empty. In this case, no need to specify it.\n"
-		"\n"
-		"Usage:\n"
-		"  * ``chi2(name1, name2, knowing=[])``\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"name1: str\n"
-		"        the name of a variable/column in the database\n"
-		"\n"
-		"name2 : str\n"
-		"        the name/column of another variable\n"
-		"\n"
-		"knowing : list of str\n"
-		"        the list of the column names of the conditioning variables\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"tuple\n"
-		"        the chi2 statistics and the associated p-value as a Tuple\n"
-		"\n"
-		""},
-	 { "BNLearner_G2", _wrap_BNLearner_G2, METH_VARARGS, "\n"
-		"\n"
-		"G2 computes the G2 statistic and p-value of two variables conditionally to a\n"
-		"list of other variables.\n"
-		"\n"
-		"The variables correspond to columns in the database and are specified as the\n"
-		"names of these columns in the database. The list of variables in the conditioning\n"
-		"set can be empty. In this case, no need to specify it.\n"
-		"\n"
-		"Usage:\n"
-		"  * ``G2(name1, name2, knowing=[])``\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"name1: str\n"
-		"        the name of a variable/column in the database\n"
-		"\n"
-		"name2 : str\n"
-		"        the name/column of another variable\n"
-		"\n"
-		"knowing : list of str\n"
-		"        the list of the column names of the conditioning variables\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"tuple\n"
-		"        the G2 statistics and the corresponding p-value as a Tuple\n"
-		"\n"
-		""},
+	 { "BNLearner__chi2", _wrap_BNLearner__chi2, METH_VARARGS, NULL},
+	 { "BNLearner__G2", _wrap_BNLearner__G2, METH_VARARGS, NULL},
 	 { "BNLearner__EM_warning", _wrap_BNLearner__EM_warning, METH_O, NULL},
 	 { "BNLearner_setSliceOrder", _wrap_BNLearner_setSliceOrder, METH_VARARGS, "\n"
 		"\n"
@@ -181057,25 +180843,7 @@ static PyMethodDef SwigMethods[] = {
 		"    True if there are some missing values in the database.\n"
 		"\n"
 		""},
-	 { "BNLearner_logLikelihood", _wrap_BNLearner_logLikelihood, METH_VARARGS, "\n"
-		"\n"
-		"logLikelihood computes the log-likelihood for the columns in vars, given the columns in the list knowing (optional)\n"
-		"\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"vars: list of str\n"
-		"        the name of the columns of interest\n"
-		"\n"
-		"knowing : list of str\n"
-		"        the (optional) list of names of conditioning columns\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"float\n"
-		"        the log-likelihood (base 2)\n"
-		"\n"
-		""},
+	 { "BNLearner__logLikelihood", _wrap_BNLearner__logLikelihood, METH_VARARGS, NULL},
 	 { "BNLearner_score", _wrap_BNLearner_score, METH_VARARGS, "\n"
 		"\n"
 		"Returns the value of the score currently in use by the BNLearner of a variable given a set of other variables\n"
@@ -181094,59 +180862,8 @@ static PyMethodDef SwigMethods[] = {
 		"    the value of the score\n"
 		"\n"
 		""},
-	 { "BNLearner_mutualInformation", _wrap_BNLearner_mutualInformation, METH_VARARGS, "\n"
-		"\n"
-		"computes the (log2) mutual information between two columns, given a list of other columns.\n"
-		"\n"
-		"Warnings\n"
-		"--------\n"
-		"This function gives the 'raw' mutual information. If you want a version taking into account correction and prior, use\n"
-		"`pyagrum.BNLearner.correctedMutualInformation`\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"name1: str\n"
-		"        the name of the first column\n"
-		"\n"
-		"name2 : str\n"
-		"        the name of the second column\n"
-		"\n"
-		"knowing : list of str\n"
-		"        the list of names of conditioning columns\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"float\n"
-		"  the log2 mutual information\n"
-		"\n"
-		""},
-	 { "BNLearner_correctedMutualInformation", _wrap_BNLearner_correctedMutualInformation, METH_VARARGS, "\n"
-		"\n"
-		"computes the mutual information between two columns, given a list of other columns (log2).\n"
-		"\n"
-		"Warnings\n"
-		"--------\n"
-		"This function takes into account correction and prior. If you want the 'raw' mutual information, use\n"
-		"`pyagrum.BNLearner.mutualInformation`\n"
-		"\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"name1: str\n"
-		"        the name of the first column\n"
-		"\n"
-		"name2 : str\n"
-		"        the name of the second column\n"
-		"\n"
-		"knowing : list of str\n"
-		"        the list of names of conditioning columns\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"tuple\n"
-		"        the G2 statistic and the associated p-value as a Tuple\n"
-		"\n"
-		""},
+	 { "BNLearner__mutualInformation", _wrap_BNLearner__mutualInformation, METH_VARARGS, NULL},
+	 { "BNLearner__correctedMutualInformation", _wrap_BNLearner__correctedMutualInformation, METH_VARARGS, NULL},
 	 { "BNLearner_rawPseudoCount", _wrap_BNLearner_rawPseudoCount, METH_VARARGS, "\n"
 		"\n"
 		"computes the pseudoCount (taking priors into account) of the list of variables as a list of floats.\n"

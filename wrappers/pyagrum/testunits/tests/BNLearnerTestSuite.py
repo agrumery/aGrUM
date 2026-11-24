@@ -285,6 +285,33 @@ class BNLearnerCSVTestCase(pyAgrumTestCase):
     self.assertEqual(byName.arcs(), byId.arcs())
     self.assertEqual(byName.arcs(), learner.useK2([learner.idFromName(n) for n in names]).learnDAG().arcs())
 
+  def test_mutualInformation_arguments(self):
+    learner = gum.BNLearner(self.agrumSrcDir("asia3.csv"))
+    a, b, c = learner.names()[:3]
+    for f in (learner.mutualInformation, learner.correctedMutualInformation):
+      expected = f(a, b, [c])
+      self.assertEqual(f(a, b, knowing=[c]), expected)
+      self.assertEqual(f(a, b, [c, c]), expected)
+      self.assertEqual(f(learner.idFromName(a), b, knowing=[learner.idFromName(c)]), expected)
+      self.assertEqual(f(a, b), f(a, b, knowing=[]))
+      with self.assertRaises(gum.MissingVariableInDatabase):
+        f(a, "unknown")
+    for f in (learner.mutualInformation, learner.correctedMutualInformation, learner.chi2, learner.G2):
+      self.assertEqual(f(a, b, [c, c]), f(a, b, [c]))
+      self.assertEqual(f(a, b, knowing=[c]), f(a, b, [c]))
+      self.assertEqual(f(col1=a, col2=b, knowing=[c]), f(a, b, [c]))
+      self.assertEqual(f(learner.idFromName(a), b, [learner.idFromName(c)]), f(a, b, [c]))
+      for args in ((a, a), (a, a, [b]), (a, b, [a]), (a, b, [c, b])):
+        with self.assertRaisesRegex(gum.DuplicateElement, "column '"):
+          f(*args)
+    expected = learner.logLikelihood([a], [b])
+    self.assertEqual(learner.logLikelihood([a], [b, b]), expected)
+    self.assertEqual(learner.logLikelihood(cols=[a], knowing=[b]), expected)
+    self.assertEqual(learner.logLikelihood([learner.idFromName(a)], [learner.idFromName(b)]), expected)
+    for args in (([a, a],), ([a], [a])):
+      with self.assertRaisesRegex(gum.DuplicateElement, "column '"):
+        learner.logLikelihood(*args)
+
   def test_totalOrder_with_names(self):
     learner = gum.BNLearner(self.agrumSrcDir("asia3.csv"))
     learner.setTotalOrder(

@@ -638,12 +638,8 @@ class MarkovRandomField(IMarkovRandomField):
     def endTopologyTransformation(self) -> None:
         r"""
 
-        Terminates a sequence of insertions/deletions of arcs by adjusting all CPTs dimensions.
-        End Multiple Change for all CPTs.
-
-        Returns
-        -------
-        pyagrum.MarkovRandomField
+        Ends a sequence of insertions/deletions of factors started with
+        `pyagrum.MarkovRandomField.beginTopologyTransformation`.
 
         """
         return _mrfcpp.MarkovRandomField_endTopologyTransformation(self)
