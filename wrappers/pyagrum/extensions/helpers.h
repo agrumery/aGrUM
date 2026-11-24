@@ -347,10 +347,14 @@ namespace PyAgrumHelper {
     PyObject*  value;
     Py_ssize_t pos = 0;
     while (PyDict_Next(dict, &pos, &key, &value)) {
-      std::string name = stringFromPyObject(key);
-      if (name == "") { GUM_ERROR(gum::InvalidArgument, "A key is not a string"); }
+      // a key is the name or the id of a node
+      const std::string name = stringFromPyObject(key);
+      if (name == "" && !PyLong_Check(key)) {
+        GUM_ERROR(gum::InvalidArgument, "A key is neither a node name nor a node id");
+      }
 
-      const auto& variable = map->variable(name);
+      const auto& variable
+          = (name != "") ? map->variable(name) : map->variable(gum::NodeId(PyLong_AsLong(key)));
 
       std::string label = stringFromPyObject(value);
       gum::Idx    v;
@@ -364,7 +368,8 @@ namespace PyAgrumHelper {
       }
 
       if (v >= variable.domainSize()) {
-        GUM_ERROR(gum::InvalidArgument, "The value " << v << " is not in the domain of " << name);
+        GUM_ERROR(gum::InvalidArgument,
+                  "The value " << v << " is not in the domain of " << variable.name());
       }
 
       inst.add(variable);

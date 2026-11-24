@@ -178,6 +178,8 @@ ADD_BN_STRUCTURE_LISTENER(gum::BayesNetFragment);
 // and default indent to None: the library then uses pyagrum.config["core","jgumIndent"]
 // (see gum::defaultJgumIndent()), while an explicit indent is always used as is.
 %rename(_saveGUM) gum::BayesNet::saveGUM;
+// the public contextualize (with named arguments) is defined in %pythoncode
+%rename(_contextualize) gum::BayesNet::contextualize;
 %rename(_saveGUMstring) gum::BayesNet::saveGUMstring;
 
 %extend gum::BayesNet {
@@ -410,7 +412,35 @@ ADD_BN_STRUCTURE_LISTENER(gum::BayesNetFragment);
     }
   };
 
+  // contextualize: both arguments may also be Instantiations, the missing one is of the same type
   %pythoncode {
+def contextualize(self, observations: dict | None = None, interventions: dict | None = None) -> "pyagrum.BayesNet":
+  """
+  Return a new Bayesian network conditioned on observations and interventions.
+
+  Parameters
+  ----------
+  observations : dict, optional
+    a dict mapping variable names (str) or ids (int) to observed values (str or int)
+  interventions : dict, optional
+    a dict mapping variable names (str) or ids (int) to intervened values (str or int)
+
+  Returns
+  -------
+  pyagrum.BayesNet
+    a new BayesNet representing the interventional/observational distribution
+
+  Raises
+  ------
+  pyagrum.InvalidArgument
+    if arguments are not dicts
+  """
+  if observations is None:
+    observations = Instantiation() if isinstance(interventions, Instantiation) else {}
+  if interventions is None:
+    interventions = Instantiation() if isinstance(observations, Instantiation) else {}
+  return self._contextualize(observations, interventions)
+
 def __getstate__(self):
     return self.saveGUMstring()
 

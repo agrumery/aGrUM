@@ -383,6 +383,39 @@ class TestCausalModel(pyAgrumTestCase):
     with self.assertRaises(gum.NotFound):
       cm.idsFromNames("Z")
 
+  def testWrongArgumentTypesRaise(self):
+    # these calls terminated Python (exception of C++ in the conversion of the arguments)
+    cm = gum.CausalModel(gum.fastBN("A->B->C"))
+    for call in (
+      lambda: gum.causalImpact(cm, on=[1], doing="A"),
+      lambda: gum.CausalImpact(cm, on=[1], doing=["A"]),
+      lambda: gum.causalImpact(cm, on="C", doing="A", values={"A": 1.5}),
+      lambda: gum.causalImpact(cm, on="C", doing="A", values={1: "a"}),
+      lambda: gum.counterfactual(cm, profile={"B": 1.5}, on="C", whatif="A"),
+      lambda: gum.counterfactual(cm, profile={}, on=[1], whatif="A"),
+      lambda: gum.counterfactualModel(cm, whatif=[0]),
+      lambda: gum.Counterfactual(cm, ["C"], ["A"], {"B": 1.5}),
+    ):
+      with self.assertRaises(gum.InvalidArgument):
+        call()
+
+  def testCounterfactualWithNamedArguments(self):
+    bn = gum.fastBN("A->B->C")
+    cm = gum.CausalModel(bn)
+    expected = gum.Counterfactual(cm, {"C"}, {"A"}, {"B": "1"}, {"A": "0"}).value()
+    a, c = bn.idFromName("A"), bn.idFromName("C")
+    for cf in (
+      gum.Counterfactual(cm, on={"C"}, whatif={"A"}, profile={"B": "1"}, values={"A": "0"}),
+      gum.Counterfactual(cm=cm, on="C", whatif="A", profile={"B": "1"}, values={"A": "0"}),
+      gum.Counterfactual(cm, {c}, {a}, {"B": "1"}, {"A": "0"}),
+      gum.Counterfactual(cm, c, a, {"B": "1"}, {"A": "0"}),
+      gum.Counterfactual(cm, [c], ["A"], profile={"B": "1"}, values={"A": "0"}),
+    ):
+      self.assertEqual(cf.value(), expected)
+    self.assertEqual(gum.Counterfactual(cm, {c}, {a}).value(), gum.Counterfactual(cm, {"C"}, {"A"}, None, None).value())
+    with self.assertRaises(gum.NotFound):
+      gum.Counterfactual(cm, {99}, {"A"})
+
 
 ts = unittest.TestSuite()
 addTests(ts, TestCausalModel)

@@ -11000,21 +11000,6 @@ class CliqueGraph(UndiGraph):
         """
         return _pyagrumcpp.CliqueGraph_addEdge(self, first, second)
 
-    def eraseEdge(self, edge: "pyagrum.Edge") -> None:
-        r"""
-
-        Erase the edge between n1 and n2.
-
-        Parameters
-        ----------
-        n1 : int
-          the id of the tail node
-        n2 : int
-          the id of the head node
-
-        """
-        return _pyagrumcpp.CliqueGraph_eraseEdge(self, edge)
-
     def clearEdges(self) -> None:
         r"""
 
@@ -11206,6 +11191,21 @@ class CliqueGraph(UndiGraph):
 
     def __eq__(self, _from: "CliqueGraph") -> bool:
         return _pyagrumcpp.CliqueGraph___eq__(self, _from)
+
+    def eraseEdge(self, *args) -> None:
+        r"""
+
+        Erase the edge between n1 and n2.
+
+        Parameters
+        ----------
+        n1 : int
+          the id of the tail node
+        n2 : int
+          the id of the head node
+
+        """
+        return _pyagrumcpp.CliqueGraph_eraseEdge(self, *args)
 
     def clique(self, clique: int) -> set[int]:
         r"""
@@ -20048,30 +20048,35 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_saveUAI(self, *args)
 
-    def contextualize(self, *args) -> "pyagrum.BayesNet":
-        r"""
+    def _contextualize(self, *args) -> "pyagrum.BayesNet":
+        return _pyagrumcpp.BayesNet__contextualize(self, *args)
 
-        Return a new Bayesian network conditioned on observations and interventions.
+    def contextualize(self, observations: dict | None = None, interventions: dict | None = None) -> "pyagrum.BayesNet":
+      """
+      Return a new Bayesian network conditioned on observations and interventions.
 
-        Parameters
-        ----------
-        observations : dict
-            a dict mapping variable names (str) or ids (int) to observed values (str or int)
-        interventions : dict
-            a dict mapping variable names (str) or ids (int) to intervened values (str or int)
+      Parameters
+      ----------
+      observations : dict, optional
+        a dict mapping variable names (str) or ids (int) to observed values (str or int)
+      interventions : dict, optional
+        a dict mapping variable names (str) or ids (int) to intervened values (str or int)
 
-        Returns
-        -------
-        pyagrum.BayesNet
-            a new BayesNet representing the interventional/observational distribution
+      Returns
+      -------
+      pyagrum.BayesNet
+        a new BayesNet representing the interventional/observational distribution
 
-        Raises
-        ------
-        pyagrum.InvalidArgument
-            if arguments are not dicts
-
-        """
-        return _pyagrumcpp.BayesNet_contextualize(self, *args)
+      Raises
+      ------
+      pyagrum.InvalidArgument
+        if arguments are not dicts
+      """
+      if observations is None:
+        observations = Instantiation() if isinstance(interventions, Instantiation) else {}
+      if interventions is None:
+        interventions = Instantiation() if isinstance(observations, Instantiation) else {}
+      return self._contextualize(observations, interventions)
 
     def __getstate__(self):
         return self.saveGUMstring()

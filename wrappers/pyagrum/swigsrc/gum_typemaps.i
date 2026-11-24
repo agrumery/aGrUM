@@ -486,14 +486,25 @@ typedef PyObject PyAgrumDict;
   if (!$result) SWIG_fail;
 }
 
+// the conversions of the arguments are not in the try block of %exception (exceptions.i): an exception of C++ would
+// terminate Python
+%define POPULATE_FROM_PYOBJECT(call)
+  try {
+    call;
+  } catch (...) {
+    SetPythonizeAgrumException();
+    SWIG_fail;
+  }
+%enddef
+
 // Conversion Python set[str] vers C++ gum::Set<std::string>
 %typemap(in) gum::Set<std::string> (gum::Set<std::string> temp) {
-  PyAgrumHelper::populateStringSetFromPySequence(temp, $input);
+  POPULATE_FROM_PYOBJECT(PyAgrumHelper::populateStringSetFromPySequence(temp, $input))
   $1 = temp;
 }
 
 %typemap(in) const gum::Set<std::string>& (gum::Set<std::string> temp) {
-  PyAgrumHelper::populateStringSetFromPySequence(temp, $input);
+  POPULATE_FROM_PYOBJECT(PyAgrumHelper::populateStringSetFromPySequence(temp, $input))
   $1 = &temp;
 }
 
@@ -506,12 +517,12 @@ typedef PyObject PyAgrumDict;
 // Both gum:: and non-qualified forms are needed: SWIG sometimes drops the namespace
 // prefix when resolving types declared inside the gum namespace.
 %typemap(in) gum::HashTable<std::string, std::string> (gum::HashTable<std::string, std::string> temp) {
-  PyAgrumHelper::populateHashTableStrStrFromPyDict(temp, $input);
+  POPULATE_FROM_PYOBJECT(PyAgrumHelper::populateHashTableStrStrFromPyDict(temp, $input))
   $1 = temp;
 }
 
 %typemap(in) const gum::HashTable<std::string, std::string>& (gum::HashTable<std::string, std::string> temp) {
-  PyAgrumHelper::populateHashTableStrStrFromPyDict(temp, $input);
+  POPULATE_FROM_PYOBJECT(PyAgrumHelper::populateHashTableStrStrFromPyDict(temp, $input))
   $1 = &temp;
 }
 

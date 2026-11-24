@@ -630,6 +630,10 @@ ADD_MIXED_METHOD_TO_GRAPHCLASS(gum::PDAG);
 
 
 %extend gum::CliqueGraph {
+  void eraseEdge(const gum::NodeId n1, const gum::NodeId n2) {
+    self->eraseEdge(gum::Edge(n1, n2));
+  };
+
   gum::NodeSet clique(const gum::NodeId clique) const {
     return self->clique(clique);
   };

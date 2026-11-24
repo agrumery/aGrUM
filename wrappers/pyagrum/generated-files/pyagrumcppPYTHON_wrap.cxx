@@ -5773,6 +5773,9 @@ SWIGINTERN std::string gum_FastSyntaxCheck___repr__(gum::FastSyntaxCheck const *
 #include <agrum/base/graphs/algorithms/orientation.h>
 #include <agrum/base/graphs/algorithms/separationCriteria.h>
 
+SWIGINTERN void gum_CliqueGraph_eraseEdge__SWIG_1(gum::CliqueGraph *self,gum::NodeId const n1,gum::NodeId const n2){
+    self->eraseEdge(gum::Edge(n1, n2));
+  }
 SWIGINTERN gum::NodeSet gum_CliqueGraph_clique(gum::CliqueGraph const *self,gum::NodeId const clique){
     return self->clique(clique);
   }
@@ -60317,7 +60320,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_CliqueGraph_eraseEdge(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_CliqueGraph_eraseEdge__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::CliqueGraph *arg1 = 0 ;
   gum::Edge *arg2 = 0 ;
@@ -60325,10 +60328,9 @@ SWIGINTERN PyObject *_wrap_CliqueGraph_eraseEdge(PyObject *self, PyObject *args)
   int res1 = 0 ;
   void *argp2 = 0 ;
   int res2 = 0 ;
-  PyObject *swig_obj[2] ;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "CliqueGraph_eraseEdge", 2, 2, swig_obj)) SWIG_fail;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__CliqueGraph, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CliqueGraph_eraseEdge" "', argument " "1"" of type '" "gum::CliqueGraph *""'"); 
@@ -61307,6 +61309,78 @@ fail:
   PyErr_Clear();
   SWIG_Py_INCREF(Py_NotImplemented);
   return Py_NotImplemented;
+}
+
+
+SWIGINTERN PyObject *_wrap_CliqueGraph_eraseEdge__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::CliqueGraph *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  gum::NodeId arg3 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__CliqueGraph, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CliqueGraph_eraseEdge" "', argument " "1"" of type '" "gum::CliqueGraph *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::CliqueGraph * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CliqueGraph_eraseEdge" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CliqueGraph_eraseEdge" "', argument " "3"" of type '" "gum::NodeId""'");
+  } 
+  arg3 = static_cast< gum::NodeId >(val3);
+  {
+    try {
+      gum_CliqueGraph_eraseEdge__SWIG_1(arg1,SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CliqueGraph_eraseEdge(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[4] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CliqueGraph_eraseEdge", 0, 3, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CliqueGraph_eraseEdge__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  if (argc == 3) {
+    PyObject *retobj = _wrap_CliqueGraph_eraseEdge__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CliqueGraph_eraseEdge'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::CliqueGraph::eraseEdge(gum::Edge const &)\n"
+    "    gum::CliqueGraph::eraseEdge(gum::NodeId const,gum::NodeId const)\n");
+  return 0;
 }
 
 
@@ -92835,7 +92909,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_BayesNet_contextualize__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_BayesNet__contextualize__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::BayesNet< double > *arg1 = 0 ;
   gum::Instantiation *arg2 = 0 ;
@@ -92852,23 +92926,23 @@ SWIGINTERN PyObject *_wrap_BayesNet_contextualize__SWIG_0(PyObject *self, Py_ssi
   if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNet_contextualize" "', argument " "1"" of type '" "gum::BayesNet< double > const *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNet__contextualize" "', argument " "1"" of type '" "gum::BayesNet< double > const *""'"); 
   }
   arg1 = reinterpret_cast< gum::BayesNet< double > * >(argp1);
   res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_gum__Instantiation,  0  | 0);
   if (!SWIG_IsOK(res2)) {
-    SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "BayesNet_contextualize" "', argument " "2"" of type '" "gum::Instantiation const &""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "BayesNet__contextualize" "', argument " "2"" of type '" "gum::Instantiation const &""'"); 
   }
   if (!argp2) {
-    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BayesNet_contextualize" "', argument " "2"" of type '" "gum::Instantiation const &""'"); 
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BayesNet__contextualize" "', argument " "2"" of type '" "gum::Instantiation const &""'"); 
   }
   arg2 = reinterpret_cast< gum::Instantiation * >(argp2);
   res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_gum__Instantiation,  0  | 0);
   if (!SWIG_IsOK(res3)) {
-    SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "BayesNet_contextualize" "', argument " "3"" of type '" "gum::Instantiation const &""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "BayesNet__contextualize" "', argument " "3"" of type '" "gum::Instantiation const &""'"); 
   }
   if (!argp3) {
-    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BayesNet_contextualize" "', argument " "3"" of type '" "gum::Instantiation const &""'"); 
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BayesNet__contextualize" "', argument " "3"" of type '" "gum::Instantiation const &""'"); 
   }
   arg3 = reinterpret_cast< gum::Instantiation * >(argp3);
   {
@@ -95415,7 +95489,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_BayesNet_contextualize__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_BayesNet__contextualize__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::BayesNet< double > *arg1 = 0 ;
   PyObject *arg2 = 0 ;
@@ -95428,7 +95502,7 @@ SWIGINTERN PyObject *_wrap_BayesNet_contextualize__SWIG_1(PyObject *self, Py_ssi
   if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNet_contextualize" "', argument " "1"" of type '" "gum::BayesNet< double > *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNet__contextualize" "', argument " "1"" of type '" "gum::BayesNet< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::BayesNet< double > * >(argp1);
   arg2 = swig_obj[1];
@@ -95448,13 +95522,13 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_BayesNet_contextualize(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_BayesNet__contextualize(PyObject *self, PyObject *args) {
   Py_ssize_t argc;
   PyObject *argv[4] = {
     0
   };
   
-  if (!(argc = SWIG_Python_UnpackTuple(args, "BayesNet_contextualize", 0, 3, argv))) SWIG_fail;
+  if (!(argc = SWIG_Python_UnpackTuple(args, "BayesNet__contextualize", 0, 3, argv))) SWIG_fail;
   --argc;
   if (argc == 3) {
     int _v = 0;
@@ -95468,18 +95542,18 @@ SWIGINTERN PyObject *_wrap_BayesNet_contextualize(PyObject *self, PyObject *args
       _v = SWIG_CheckState(res);
     }
     if (!_v) goto check_1;
-    return _wrap_BayesNet_contextualize__SWIG_0(self, argc, argv);
+    return _wrap_BayesNet__contextualize__SWIG_0(self, argc, argv);
   }
 check_1:
   
   if (argc == 3) {
-    PyObject *retobj = _wrap_BayesNet_contextualize__SWIG_1(self, argc, argv);
+    PyObject *retobj = _wrap_BayesNet__contextualize__SWIG_1(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
   
 fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'BayesNet_contextualize'.\n"
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'BayesNet__contextualize'.\n"
     "  Possible C/C++ prototypes are:\n"
     "    gum::BayesNet< double >::contextualize(gum::Instantiation const &,gum::Instantiation const &) const\n"
     "    gum::BayesNet< double >::contextualize(PyObject *,PyObject *)\n");
@@ -164427,18 +164501,6 @@ static PyMethodDef SwigMethods[] = {
 		"    If n1 or n2 does not belong to the graph nodes.\n"
 		"\n"
 		""},
-	 { "CliqueGraph_eraseEdge", _wrap_CliqueGraph_eraseEdge, METH_VARARGS, "\n"
-		"\n"
-		"Erase the edge between n1 and n2.\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"n1 : int\n"
-		"  the id of the tail node\n"
-		"n2 : int\n"
-		"  the id of the head node\n"
-		"\n"
-		""},
 	 { "CliqueGraph_clearEdges", _wrap_CliqueGraph_clearEdges, METH_O, "\n"
 		"\n"
 		"Remove all edges and their separators\n"
@@ -164591,6 +164653,18 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "CliqueGraph___map_str__", _wrap_CliqueGraph___map_str__, METH_VARARGS, NULL},
 	 { "CliqueGraph___eq__", _wrap_CliqueGraph___eq__, METH_VARARGS, NULL},
+	 { "CliqueGraph_eraseEdge", _wrap_CliqueGraph_eraseEdge, METH_VARARGS, "\n"
+		"\n"
+		"Erase the edge between n1 and n2.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"n1 : int\n"
+		"  the id of the tail node\n"
+		"n2 : int\n"
+		"  the id of the head node\n"
+		"\n"
+		""},
 	 { "CliqueGraph_clique", _wrap_CliqueGraph_clique, METH_VARARGS, "\n"
 		"\n"
 		"Parameters\n"
@@ -170487,28 +170561,7 @@ static PyMethodDef SwigMethods[] = {
 		"        if true, syntax errors are corrected when saving the file. If false, they throw a FatalError.\n"
 		"\n"
 		""},
-	 { "BayesNet_contextualize", _wrap_BayesNet_contextualize, METH_VARARGS, "\n"
-		"\n"
-		"Return a new Bayesian network conditioned on observations and interventions.\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"observations : dict\n"
-		"    a dict mapping variable names (str) or ids (int) to observed values (str or int)\n"
-		"interventions : dict\n"
-		"    a dict mapping variable names (str) or ids (int) to intervened values (str or int)\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"pyagrum.BayesNet\n"
-		"    a new BayesNet representing the interventional/observational distribution\n"
-		"\n"
-		"Raises\n"
-		"------\n"
-		"pyagrum.InvalidArgument\n"
-		"    if arguments are not dicts\n"
-		"\n"
-		""},
+	 { "BayesNet__contextualize", _wrap_BayesNet__contextualize, METH_VARARGS, NULL},
 	 { "BayesNet___repr__", _wrap_BayesNet___repr__, METH_O, NULL},
 	 { "BayesNet___str__", _wrap_BayesNet___str__, METH_O, NULL},
 	 { "BayesNet_swigregister", BayesNet_swigregister, METH_O, NULL},

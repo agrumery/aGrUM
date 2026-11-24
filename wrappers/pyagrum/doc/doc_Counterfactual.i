@@ -63,12 +63,12 @@ instead of constructing a Counterfactual object directly.
 A causal model with latent variables is refused (`pyagrum.InvalidArgument`):
 their distributions, needed for the abduction, are unknown.
 
-Counterfactual(cm, on, whatif, profile={}, values={}) -> Counterfactual
+Counterfactual(cm, on, whatif, profile=None, values=None) -> Counterfactual
     Parameters:
         - **cm** (`pyagrum.CausalModel`) -- the causal model.
-        - **on** (*set of str or set of int*) -- target variables of the
+        - **on** (*int | str | set[int | str]*) -- target variables of the
           counterfactual query.
-        - **whatif** (*set of str or set of int*) -- variables whose values
+        - **whatif** (*int | str | set[int | str]*) -- variables whose values
           are changed in the counterfactual scenario.
         - **profile** (*dict of str → str*) -- the factual observation,
           given as ``{variable_name: value_name}``. Default is empty.

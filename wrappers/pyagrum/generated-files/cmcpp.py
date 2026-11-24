@@ -1515,12 +1515,12 @@ class Counterfactual(object):
     A causal model with latent variables is refused (`pyagrum.InvalidArgument`):
     their distributions, needed for the abduction, are unknown.
 
-    Counterfactual(cm, on, whatif, profile={}, values={}) -> Counterfactual
+    Counterfactual(cm, on, whatif, profile=None, values=None) -> Counterfactual
         Parameters:
             - **cm** (`pyagrum.CausalModel`) -- the causal model.
-            - **on** (*set of str or set of int*) -- target variables of the
+            - **on** (*int | str | set[int | str]*) -- target variables of the
               counterfactual query.
-            - **whatif** (*set of str or set of int*) -- variables whose values
+            - **whatif** (*int | str | set[int | str]*) -- variables whose values
               are changed in the counterfactual scenario.
             - **profile** (*dict of str → str*) -- the factual observation,
               given as ``{variable_name: value_name}``. Default is empty.
@@ -1534,11 +1534,16 @@ class Counterfactual(object):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
-    def __init__(self, *args):
-        _cmcpp.Counterfactual_swiginit(self, _cmcpp.new_Counterfactual(*args))
+    def __init__(self, cm, on, whatif, profile=None, values=None):
+        def names(nodes):
+            if isinstance(nodes, (str, int)):
+                nodes = {nodes}
+            return {cm.observationalBN().variable(n).name() if isinstance(n, int) else n for n in nodes}
 
-        self._model = args[0]
-
+        _cmcpp.Counterfactual_swiginit(self, _cmcpp.new_Counterfactual(cm, names(on), names(whatif),
+                                       profile if profile is not None else {},
+                                       values if values is not None else {}))
+        self._model = cm
 
 
 

@@ -58,8 +58,19 @@
 // CausalModel, CausalImpact and Counterfactual return references to objects they own, and
 // CausalImpact and Counterfactual reference the model given to their constructor: the
 // Python objects keep these models alive (gum.CausalModel(bn).observationalBN() is safe).
-%pythonappend gum::Counterfactual<double>::Counterfactual %{
-  self._model = args[0]
+// Counterfactual constructor: named arguments. The ids of on and whatif are converted to names, the profile and the
+// values being given by names.
+%feature("shadow") gum::Counterfactual::Counterfactual %{
+    def __init__(self, cm, on, whatif, profile=None, values=None):
+        def names(nodes):
+            if isinstance(nodes, (str, int)):
+                nodes = {nodes}
+            return {cm.observationalBN().variable(n).name() if isinstance(n, int) else n for n in nodes}
+
+        _cmcpp.Counterfactual_swiginit(self, $action(cm, names(on), names(whatif),
+                                       profile if profile is not None else {},
+                                       values if values is not None else {}))
+        self._model = cm
 %}
 
 // DoorCriteria's two static methods are renamed the same way, so the

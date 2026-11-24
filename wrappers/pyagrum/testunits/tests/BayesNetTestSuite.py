@@ -1027,6 +1027,29 @@ class TestGraphicalConcepts(BayesNetTestCase):
     with self.assertRaises(gum.NotFound):
       mb.idsFromNames("E")
 
+  def testContextualizeWithNamedArguments(self):
+    bn = gum.fastBN("A->B->C")
+    expected = bn.contextualize({"A": 1}, {"C": 0})
+    for other in (
+      bn.contextualize(observations={"A": 1}, interventions={"C": 0}),
+      bn.contextualize(interventions={"C": 0}, observations={"A": 1}),
+      bn.contextualize({bn.idFromName("A"): 1}, {bn.idFromName("C"): "0"}),
+    ):
+      self.assertEqual(other, expected)
+    self.assertEqual(bn.contextualize({"A": 1}), bn.contextualize({"A": 1}, {}))
+    self.assertEqual(bn.contextualize(interventions={"C": 0}), bn.contextualize({}, {"C": 0}))
+    self.assertEqual(bn.contextualize(), bn.contextualize({}, {}))
+    inst = gum.Instantiation()
+    inst.add(bn.variable("A"))
+    inst.chgVal("A", 1)
+    self.assertEqual(bn.contextualize(inst), bn.contextualize({"A": 1}))
+    with self.assertRaises(gum.NotFound):
+      bn.contextualize({"Z": 1})
+    with self.assertRaises(gum.NotFound):
+      bn.contextualize({99: 1})
+    with self.assertRaises(gum.InvalidArgument):
+      bn.contextualize({1.5: 1})
+
 
 ts = unittest.TestSuite()
 addTests(ts, TestConstructors)

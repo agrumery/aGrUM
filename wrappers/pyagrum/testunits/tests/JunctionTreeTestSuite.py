@@ -121,6 +121,17 @@ class JunctionTreeGeneratorTestCase(pyAgrumTestCase):
     self.assertEqual(bjt.size(), 1)
     self.assertEqual(bjt.clique(0), {0, 1})
 
+  def testEraseEdgeOfACliqueGraph(self):
+    for byEdge in (False, True):
+      cg = gum.CliqueGraph()
+      c1, c2 = cg.addNode({0, 1}), cg.addNode({1, 2})
+      cg.addEdge(c1, c2)
+      if byEdge:
+        cg.eraseEdge(gum.Edge(c1, c2))
+      else:
+        cg.eraseEdge(c1, c2)
+      self.assertEqual(cg.sizeEdges(), 0)
+
 
 ts = unittest.TestSuite()
 addTests(ts, TopologyFeatureTestCase)

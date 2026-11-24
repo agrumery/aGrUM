@@ -6682,19 +6682,47 @@ SWIGINTERN PyObject *_wrap__causalImpact__SWIG_0(PyObject *self, Py_ssize_t nobj
   }
   arg1 = reinterpret_cast< gum::CausalModel< double > * >(argp1);
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg2 = &temp2;
   }
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg3 = &temp3;
   }
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp4, swig_obj[3]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp4, swig_obj[3]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg4 = &temp4;
   }
   {
-    PyAgrumHelper::populateHashTableStrStrFromPyDict(temp5, swig_obj[4]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateHashTableStrStrFromPyDict(temp5, swig_obj[4]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg5 = &temp5;
   }
   {
@@ -6749,15 +6777,36 @@ SWIGINTERN PyObject *_wrap__causalImpact__SWIG_1(PyObject *self, Py_ssize_t nobj
   }
   arg1 = reinterpret_cast< gum::CausalModel< double > * >(argp1);
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg2 = &temp2;
   }
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg3 = &temp3;
   }
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp4, swig_obj[3]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp4, swig_obj[3]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg4 = &temp4;
   }
   {
@@ -6810,11 +6859,25 @@ SWIGINTERN PyObject *_wrap__causalImpact__SWIG_2(PyObject *self, Py_ssize_t nobj
   }
   arg1 = reinterpret_cast< gum::CausalModel< double > * >(argp1);
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg2 = &temp2;
   }
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg3 = &temp3;
   }
   {
@@ -11061,15 +11124,36 @@ SWIGINTERN PyObject *_wrap_new_CausalImpact__SWIG_0(PyObject *self, Py_ssize_t n
   }
   arg1 = reinterpret_cast< gum::CausalModel< double > * >(argp1);
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg2 = &temp2;
   }
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg3 = &temp3;
   }
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp4, swig_obj[3]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp4, swig_obj[3]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg4 = &temp4;
   }
   ecode5 = SWIG_AsVal_bool(swig_obj[4], &val5);
@@ -11116,15 +11200,36 @@ SWIGINTERN PyObject *_wrap_new_CausalImpact__SWIG_1(PyObject *self, Py_ssize_t n
   }
   arg1 = reinterpret_cast< gum::CausalModel< double > * >(argp1);
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg2 = &temp2;
   }
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg3 = &temp3;
   }
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp4, swig_obj[3]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp4, swig_obj[3]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg4 = &temp4;
   }
   {
@@ -11164,11 +11269,25 @@ SWIGINTERN PyObject *_wrap_new_CausalImpact__SWIG_2(PyObject *self, Py_ssize_t n
   }
   arg1 = reinterpret_cast< gum::CausalModel< double > * >(argp1);
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg2 = &temp2;
   }
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg3 = &temp3;
   }
   {
@@ -11870,19 +11989,47 @@ SWIGINTERN PyObject *_wrap_new_Counterfactual__SWIG_0(PyObject *self, Py_ssize_t
   }
   arg1 = reinterpret_cast< gum::CausalModel< double > * >(argp1);
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg2 = &temp2;
   }
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg3 = &temp3;
   }
   {
-    PyAgrumHelper::populateHashTableStrStrFromPyDict(temp4, swig_obj[3]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateHashTableStrStrFromPyDict(temp4, swig_obj[3]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg4 = &temp4;
   }
   {
-    PyAgrumHelper::populateHashTableStrStrFromPyDict(temp5, swig_obj[4]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateHashTableStrStrFromPyDict(temp5, swig_obj[4]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg5 = &temp5;
   }
   {
@@ -11924,15 +12071,36 @@ SWIGINTERN PyObject *_wrap_new_Counterfactual__SWIG_1(PyObject *self, Py_ssize_t
   }
   arg1 = reinterpret_cast< gum::CausalModel< double > * >(argp1);
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg2 = &temp2;
   }
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg3 = &temp3;
   }
   {
-    PyAgrumHelper::populateHashTableStrStrFromPyDict(temp4, swig_obj[3]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateHashTableStrStrFromPyDict(temp4, swig_obj[3]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg4 = &temp4;
   }
   {
@@ -11972,11 +12140,25 @@ SWIGINTERN PyObject *_wrap_new_Counterfactual__SWIG_2(PyObject *self, Py_ssize_t
   }
   arg1 = reinterpret_cast< gum::CausalModel< double > * >(argp1);
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg2 = &temp2;
   }
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg3 = &temp3;
   }
   {
@@ -12821,7 +13003,14 @@ SWIGINTERN PyObject *_wrap_Counterfactual__twinNetwork(PyObject *self, PyObject 
   }
   arg1 = reinterpret_cast< gum::CausalModel< double > * >(argp1);
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg2 = &temp2;
   }
   {
@@ -12906,19 +13095,47 @@ SWIGINTERN PyObject *_wrap__counterfactual__SWIG_0(PyObject *self, Py_ssize_t no
   }
   arg1 = reinterpret_cast< gum::CausalModel< double > * >(argp1);
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg2 = &temp2;
   }
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg3 = &temp3;
   }
   {
-    PyAgrumHelper::populateHashTableStrStrFromPyDict(temp4, swig_obj[3]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateHashTableStrStrFromPyDict(temp4, swig_obj[3]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg4 = &temp4;
   }
   {
-    PyAgrumHelper::populateHashTableStrStrFromPyDict(temp5, swig_obj[4]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateHashTableStrStrFromPyDict(temp5, swig_obj[4]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg5 = &temp5;
   }
   {
@@ -12960,15 +13177,36 @@ SWIGINTERN PyObject *_wrap__counterfactual__SWIG_1(PyObject *self, Py_ssize_t no
   }
   arg1 = reinterpret_cast< gum::CausalModel< double > * >(argp1);
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg2 = &temp2;
   }
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg3 = &temp3;
   }
   {
-    PyAgrumHelper::populateHashTableStrStrFromPyDict(temp4, swig_obj[3]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateHashTableStrStrFromPyDict(temp4, swig_obj[3]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg4 = &temp4;
   }
   {
@@ -13008,11 +13246,25 @@ SWIGINTERN PyObject *_wrap__counterfactual__SWIG_2(PyObject *self, Py_ssize_t no
   }
   arg1 = reinterpret_cast< gum::CausalModel< double > * >(argp1);
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg2 = &temp2;
   }
   {
-    PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,491,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
     arg3 = &temp3;
   }
   {

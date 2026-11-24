@@ -37,6 +37,12 @@
       variables, names or both; what is not in the instantiation is ignored).
     - Bug fixes: `ShaferShenoyLIMIDInference.addNoForgettingAssumption()` takes the decision nodes as ids, names or
       both (a list of ids raised `TypeError`).
+    - Bug fixes: an argument of a wrong type (a node id instead of a name, a float as a value...) given to
+      `causalImpact`, `CausalImpact`, `counterfactual`, `counterfactualModel` or `Counterfactual` raises
+      `InvalidArgument` (it terminated Python).
+    - Bug fixes: `BayesNet.contextualize()` and `Counterfactual()` take named arguments, optional for
+      `contextualize()`, whose dicts accept node ids as documented. `Counterfactual()` takes `on` and `whatif` as ids,
+      names or both, also with a `profile`. `CliqueGraph.eraseEdge(n1, n2)`, as documented, besides an `Edge`.
     - `KTBNAdaptiveLearner` documents the methods shared with `KTBNLearner` (structural constraints, algorithms,
       scores, corrections); `KTBNInference.addObservations` and `FastSyntax` are documented.
     - Deprecations: `KTBNModality` and `PythonLoadListener`, internal helpers exposed by mistake, are deprecated after
