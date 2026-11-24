@@ -54,6 +54,8 @@
       the backdoor learners raise a `ValueError` that points to it (both estimators were refused).
       `useUnknownAdjustment()` forgets the covariates, the instrument, the mediators and the fitted estimator, and
       `useIVAdjustment()` the mediators. The constraints are documented in a table.
+    - Bug fixes: `str` of a `ctbn.CIM` gives its tensor only, without any address; its `repr` starts with
+      `(pyagrum.ctbn.CIM@0x...)`, as the other classes do (both named the internal `Tensor`).
     - `KTBNAdaptiveLearner` documents the methods shared with `KTBNLearner` (structural constraints, algorithms,
       scores, corrections); `KTBNInference.addObservations` and `FastSyntax` are documented.
     - Deprecations: `KTBNModality` and `PythonLoadListener`, internal helpers exposed by mistake, are deprecated after

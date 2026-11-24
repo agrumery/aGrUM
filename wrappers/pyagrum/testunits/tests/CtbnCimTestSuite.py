@@ -190,6 +190,14 @@ class TestCtbnCIM(pyAgrumTestCase):
     with self.assertRaises(ValueError):
       ctbn.CIM("X").fromMatrix([[-1, 1, 0], [2, -2, 0]])
 
+  def testStrAndRepr(self):
+    ctbn = ct.CTBN()
+    ctbn.add(gum.LabelizedVariable("X", "X", 2))
+    ctbn.CIM("X").fromMatrix([[-1, 1], [2, -2]])
+    for cim in [ctbn.CIM("X"), ct.CIM()]:
+      self.assertEqual(str(cim), str(cim.asTensor()))
+      self.assertEqual(repr(cim), f"(pyagrum.ctbn.CIM@{hex(id(cim))}) {cim}")
+
 
 ts = unittest.TestSuite()
 addTests(ts, TestCtbnCIM)

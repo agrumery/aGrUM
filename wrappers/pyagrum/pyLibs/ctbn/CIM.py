@@ -85,10 +85,10 @@ class CIM:
     return self.amalgamate(cimY)
 
   def __repr__(self):
-    return self._pot.__repr__()
+    return f"(pyagrum.ctbn.CIM@{hex(id(self))}) {self}"
 
   def __str__(self):
-    return self.__repr__()
+    return str(self._pot)
 
   def add(self, v: pyagrum.DiscreteVariable) -> "CIM":
     """
