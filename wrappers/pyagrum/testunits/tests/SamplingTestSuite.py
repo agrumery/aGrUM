@@ -391,6 +391,24 @@ class TestChangedParameters(pyAgrumTestCase):
         self.assertEqual(ie.nbrIterations(), 10 * period)
 
 
+class TestMaxIter(pyAgrumTestCase):
+  def testMaxIterIsNotRoundedToThePeriod(self):
+    # maxIter was checked only at the start of a period: 1200 iterations for maxIter=1000 and periodSize=300
+    bn = gum.fastBN("a->b->c->d")
+    for name in ("MonteCarloSampling", "WeightedSampling", "ImportanceSampling", "GibbsSampling", "LoopyGibbsSampling"):
+      with self.subTest(engine=name):
+        ie = getattr(gum, name)(bn)
+        if hasattr(ie, "setBurnIn"):
+          ie.setBurnIn(0)
+        # (almost) only maxIter stops the scheme
+        ie.setEpsilon(1e-300)
+        ie.setMinEpsilonRate(1e-300)
+        ie.setPeriodSize(300)
+        ie.setMaxIter(1000)
+        ie.makeInference()
+        self.assertEqual(ie.nbrIterations(), 1000)
+
+
 ts = unittest.TestSuite()
 addTests(ts, TestDictFeature)
 addTests(ts, TestInferenceResults)
@@ -398,3 +416,4 @@ addTests(ts, TestIncompatibleEvidence)
 addTests(ts, TestCurrentPosterior)
 addTests(ts, TestLoopyMakeInference)
 addTests(ts, TestChangedParameters)
+addTests(ts, TestMaxIter)

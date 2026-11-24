@@ -128,19 +128,21 @@ namespace gum {
       }
     }
 
+    // the limits on the time and on the number of iterations are checked at every iteration, the
+    // other criteria only at the start of a period
+    if (enabled_max_iter_) {
+      if (current_step_ >= max_iter_) {
+        stopScheme_(ApproximationSchemeSTATE::Limit);
+        return false;
+      }
+    }
+
     if (!period_start) { return true; }
 
     if (current_state_ != ApproximationSchemeSTATE::Continue) {
       GUM_ERROR(
           OperationNotAllowed,
           "state of the approximation scheme is not correct : " << messageApproximationScheme());
-    }
-
-    if (enabled_max_iter_) {
-      if (current_step_ >= max_iter_) {
-        stopScheme_(ApproximationSchemeSTATE::Limit);
-        return false;
-      }
     }
 
     last_epsilon_    = current_epsilon_;

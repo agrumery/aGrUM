@@ -371,13 +371,16 @@ namespace gum_tests {
 
     gum::GibbsSampling< double > engine(&bn);
     onlyMaxIterStops(engine, 200);
+    engine.setVerbosity(true);
     engine.setBurnIn(0);
     engine.setMaxIter(400);
     engine.makeInference();
     CHECK_EQ(engine.nbrIterations(), gum::Size(400));
-    // the burn-in is counted in the iterations, and maxIter is checked at the end of the periods
-    engine.setBurnIn(100);
+    CHECK_EQ(engine.history().size(), gum::Size(2));   // periods starting at 200 and 400
+    // the periods start after the burn-in: the history shows that the burn-in has been used
+    engine.setBurnIn(300);
     engine.makeInference();
-    CHECK_EQ(engine.nbrIterations(), gum::Size(500));
+    CHECK_EQ(engine.nbrIterations(), gum::Size(400));
+    CHECK_EQ(engine.history().size(), gum::Size(1));   // period starting at 300
   }
 }   // namespace gum_tests

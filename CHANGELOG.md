@@ -62,6 +62,11 @@
       scaled by powers of 2 (exact, the posteriors are unchanged otherwise) and `evidenceProbability()` is computed
       from the logarithms of the masses of the cliques and separators of the calibrated junction tree.
       `evidenceProbability()` is slower: it computes the mass of every clique and separator.
+    - Bug fixes: the maximum number of iterations of an approximation scheme is checked at every iteration, as the
+      maximum time (it was checked at the start of a period only: 1200 iterations for `maxIter` = 1000 and
+      `periodSize` = 300). For `GibbsSampling` and `GibbsBNdistance`, whose periods started after `burnIn()` counted
+      iterations, a `maxIter` smaller than `burnIn()` gave `burnIn()` samples: it now gives `maxIter` samples (noisier
+      results).
     - `LoopySamplingInference::makeInference_()` is protected, as in the other inferences: use `makeInference()`.
 
 ## Changelog for 3.4.0

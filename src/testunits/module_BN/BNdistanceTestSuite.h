@@ -207,7 +207,7 @@ namespace gum_tests {
     }
     {
       gum::GibbsBNdistance< double > gkl(kl);
-      gkl.setMaxIter(40);
+      gkl.setMaxIter(2000);
       GUM_CHECK_ASSERT_THROWS_NOTHING(vkl = gkl.klPQ());
       CHECK_NE(vkl, static_cast< float >(0.0));
       CHECK_THROWS_AS(gkl.history(), const gum::OperationNotAllowed&);
@@ -215,7 +215,7 @@ namespace gum_tests {
 
     {
       gum::GibbsBNdistance< double > gkl(kl);
-      gkl.setMaxIter(40);
+      gkl.setMaxIter(2000);
       GUM_CHECK_ASSERT_THROWS_NOTHING(vkl = gkl.klPQ());
       CHECK_NE(vkl, static_cast< float >(0.0));
       CHECK_THROWS_AS(gkl.history(), const gum::OperationNotAllowed&);
@@ -397,10 +397,17 @@ namespace gum_tests {
     gibbs.setMaxIter(1000);
     gibbs.compute();
     CHECK_EQ(gibbs.nbrIterations(), static_cast< gum::Size >(1000));
-    // the burn-in is counted in the iterations, and maxIter is checked at the end of the periods
-    gibbs.setBurnIn(100);
+    // the periods start after the burn-in: the history shows that the burn-in has been used
+    gibbs.setVerbosity(true);
+    gibbs.setPeriodSize(200);
     gibbs.compute();
-    CHECK_EQ(gibbs.nbrIterations(), static_cast< gum::Size >(1100));
+    CHECK_EQ(gibbs.history().size(),
+             static_cast< gum::Size >(5));   // periods starting at 200, ..., 1000
+    gibbs.setBurnIn(300);
+    gibbs.compute();
+    CHECK_EQ(gibbs.nbrIterations(), static_cast< gum::Size >(1000));
+    CHECK_EQ(gibbs.history().size(),
+             static_cast< gum::Size >(4));   // periods starting at 300, ..., 900
   }
 
   GUM_TEST(SampledDistancesWithDifferentSupports) {

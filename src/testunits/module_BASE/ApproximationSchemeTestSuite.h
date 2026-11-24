@@ -81,6 +81,24 @@ namespace gum_tests {
     CHECK_EQ(scheme.history().size(), gum::Size(1));
   }
 
+  GUM_TEST(MaxIterIsCheckedAtEveryIteration) {
+    ConfigurationGuard guard;
+    for (const gum::Size period: {gum::Size(1), gum::Size(7), gum::Size(300), gum::Size(2000)}) {
+      gum::ApproximationScheme scheme;
+      scheme.disableEpsilon();
+      scheme.disableMinEpsilonRate();
+      scheme.setMaxIter(1000);
+      scheme.setPeriodSize(period);
+      scheme.initApproximationScheme();
+      do {
+        scheme.updateApproximationScheme();
+      } while (scheme.continueApproximationScheme(1.));
+      CHECK_EQ(scheme.stateApproximationScheme(),
+               gum::IApproximationSchemeConfiguration::ApproximationSchemeSTATE::Limit);
+      CHECK_EQ(scheme.nbrIterations(), gum::Size(1000));
+    }
+  }
+
   GUM_TEST(DefaultsComeFromTheConfiguration) {
     ConfigurationGuard guard;
     checkDefaults(gum::ApproximationScheme());
