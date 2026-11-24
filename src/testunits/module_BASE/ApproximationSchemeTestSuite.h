@@ -63,7 +63,6 @@ namespace gum_tests {
       CHECK_EQ(scheme.maxTime(), 1.);
       CHECK(!scheme.isEnabledMaxTime());
       CHECK_EQ(scheme.periodSize(), gum::Size(1));
-      CHECK_EQ(scheme.remainingBurnIn(), gum::Size(0));   // no burn-in
       CHECK(!scheme.verbosity());
     }
   };
@@ -126,19 +125,16 @@ namespace gum_tests {
 
     ConfigurationGuard guard;
     conf.set("approximation", "maxIter", "7");
-    conf.set("approximation", "burnIn", "4");
     // the argument gives the verbosity, whatever the key of the configuration
     conf.set("approximation", "verbosity", "False");
     const gum::ApproximationScheme verbose(true);
     CHECK(verbose.verbosity());
     CHECK_EQ(verbose.maxIter(), gum::Size(7));
-    CHECK_EQ(verbose.remainingBurnIn(), gum::Size(4));
 
     conf.set("approximation", "verbosity", "True");
     const gum::ApproximationScheme quiet(false);
     CHECK(!quiet.verbosity());
     CHECK_EQ(quiet.maxIter(), gum::Size(7));
-    CHECK_EQ(quiet.remainingBurnIn(), gum::Size(4));
   }
 
   GUM_TEST(ParametersAreReadFromTheConfiguration) {
@@ -152,11 +148,9 @@ namespace gum_tests {
       conf.set("approximation", "maxIter", "7");
       conf.set("approximation", "maxTime", "3.5");
       conf.set("approximation", "periodSize", "3");
-      conf.set("approximation", "burnIn", "11");
       conf.set("approximation", "verbosity", "True");
 
       const gum::ApproximationScheme scheme;
-      CHECK_EQ(scheme.remainingBurnIn(), gum::Size(11));
       CHECK_EQ(scheme.epsilon(), 0.5);
       CHECK_EQ(scheme.minEpsilonRate(), 0.25);
       CHECK_EQ(scheme.maxIter(), gum::Size(7));
@@ -196,7 +190,6 @@ namespace gum_tests {
       CHECK_THROWS_AS(conf.set("approximation", "epsilon", "-1"), gum::InvalidArgument);
       CHECK_THROWS_AS(conf.set("approximation", "periodSize", "0"), gum::InvalidArgument);
       CHECK_THROWS_AS(conf.set("approximation", "maxTime", "0"), gum::InvalidArgument);
-      CHECK_THROWS_AS(conf.set("approximation", "burnIn", "-1"), gum::InvalidArgument);
       GUM_CHECK_ASSERT_THROWS_NOTHING(gum::ApproximationScheme());
     }
 

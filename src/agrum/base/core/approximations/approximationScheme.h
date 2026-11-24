@@ -132,8 +132,8 @@ namespace gum {
      * @brief Build a scheme whose parameters are read from the configuration.
      *
      * The section `approximation` of gum::Configuration provides the epsilon, the minimal epsilon
-     * rate, the maximum number of iterations, the maximum time (disabled by default), the burn-in,
-     * the period size and the verbosity.
+     * rate, the maximum number of iterations, the maximum time (disabled by default), the
+     * period size and the verbosity.
      */
     ApproximationScheme();
 
@@ -349,7 +349,7 @@ namespace gum {
 
     /**
      * @brief Returns true if we are at the beginning of a period (compute
-     * error is mandatory).
+     * error is mandatory): the number of iterations is a multiple of the period size.
      * @return Returns true if we are at the beginning of a period (compute
      * error is mandatory).
      */
@@ -362,9 +362,10 @@ namespace gum {
     void updateApproximationScheme(unsigned int incr = 1);
 
     /**
-     * @brief Returns the remaining burn in.
-     * @return Returns the remaining burn in.
+     * @brief Returns 0: the burn-in is done before the first iteration of the scheme.
+     * @deprecated deprecated after 3.4.0: the burn-in is not counted in the iterations.
      */
+    [[deprecated("ApproximationScheme::remainingBurnIn is deprecated after 3.4.0: it is always 0")]]
     Size remainingBurnIn() const;
 
     /**
@@ -399,8 +400,7 @@ namespace gum {
      * @brief Set the parameters of the scheme from a section of gum::Configuration.
      *
      * The keys `epsilon`, `minEpsilonRate`, `maxIter` and `periodSize` of the section are read
-     * (and `maxTime` if withMaxTime is true, `verbosity` if withVerbosity is true, `burnIn` if the
-     * section has this key) and applied
+     * (and `maxTime` if withMaxTime is true, `verbosity` if withVerbosity is true) and applied
      * through the corresponding setters, which enable the matching stopping criteria and check
      * the values.
      *
@@ -520,7 +520,8 @@ namespace gum {
     /// If true, the maximum iterations stopping criterion is enabled.
     bool enabled_max_iter_;
 
-    /// Number of iterations before checking stopping criteria.
+    /// Number of steps done before the first iteration of the scheme, without checking any stopping
+    /// criterion (only used by the Markov chain samplers).
     Size burn_in_;
 
     /// Checking criteria frequency.

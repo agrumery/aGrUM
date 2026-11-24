@@ -413,7 +413,8 @@ namespace gum_tests {
     inf.setVerbosity(false);
     inf.setEpsilon(EPSILON_FOR_GIBBS);
     GUM_CHECK_ASSERT_THROWS_NOTHING(inf.makeInference());
-    CHECK_EQ(agsl.getNbr() * inf.periodSize() + inf.burnIn(), inf.nbrIterations());
+    // one notification per period, except the last one (which stops the scheme)
+    CHECK_EQ((agsl.getNbr() + 1) * inf.periodSize(), inf.nbrIterations());
     CHECK_NE(agsl.getMess(), std::string(""));
   }
 

@@ -13115,7 +13115,7 @@ class ApproximationScheme(object):
           - **verbosity** (*bool*) -- to keep (or not) tracks of the learning process (history of epsilons). If it is
             not given, the key ``verbosity`` of the section ``approximation`` of `pyagrum.config` is used.
 
-        The other parameters (epsilon, minimal epsilon rate, maximum number of iterations, maximum time, burn-in and period size)
+        The other parameters (epsilon, minimal epsilon rate, maximum number of iterations, maximum time and period size)
         are the ones of the section ``approximation`` of `pyagrum.config`.
 
     """
@@ -13455,7 +13455,7 @@ class ApproximationScheme(object):
         Returns
         -------
         bool
-          True if it is a start of a period
+          True if it is a start of a period: the number of iterations is a multiple of the period size
 
         """
         return _pyagrumcpp.ApproximationScheme_startOfPeriod(self)
@@ -13467,17 +13467,6 @@ class ApproximationScheme(object):
 
         """
         return _pyagrumcpp.ApproximationScheme_updateApproximationScheme(self, incr)
-
-    def remainingBurnIn(self) -> int:
-        r"""
-
-        Returns
-        -------
-        int
-          the number of remaining burn in
-
-        """
-        return _pyagrumcpp.ApproximationScheme_remainingBurnIn(self)
 
     def stopApproximationScheme(self) -> None:
         r"""
@@ -13498,6 +13487,26 @@ class ApproximationScheme(object):
 
         """
         return _pyagrumcpp.ApproximationScheme_continueApproximationScheme(self, error)
+
+    def remainingBurnIn(self) -> int:
+      """
+      Always 0: the burn-in is done before the first iteration of the scheme.
+
+      Returns
+      -------
+      int
+        0
+
+      Warnings
+      --------
+      Deprecated after 3.4.0: the burn-in is not counted in the iterations.
+      """
+      import warnings
+
+      warnings.warn("remainingBurnIn is deprecated after 3.4.0: the burn-in is done before the first iteration (it is always 0)",
+                    DeprecationWarning, stacklevel=2)
+      return 0
+
 
 # Register ApproximationScheme in _pyagrumcpp:
 _pyagrumcpp.ApproximationScheme_swigregister(ApproximationScheme)
@@ -23500,7 +23509,8 @@ class GibbsSampling(object):
         Parameters
         ----------
         b : int
-          size of burn in on number of iteration
+          the number of steps of the chain done before the sampling: no stopping criterion is checked during the burn-in,
+          and neither its steps nor its time are counted
 
         """
         return _pyagrumcpp.GibbsSampling_setBurnIn(self, b)
@@ -23511,7 +23521,8 @@ class GibbsSampling(object):
         Returns
         -------
         int
-          size of burn in on number of iteration
+          the number of steps of the chain done before the sampling: no stopping criterion is checked during the burn-in,
+          and neither its steps nor its time are counted
 
         """
         return _pyagrumcpp.GibbsSampling_burnIn(self)
@@ -30025,7 +30036,8 @@ class LoopyGibbsSampling(GibbsSampling):
         Returns
         -------
         int
-          size of burn in on number of iteration
+          the number of steps of the chain done before the sampling: no stopping criterion is checked during the burn-in,
+          and neither its steps nor its time are counted
 
         """
         return _pyagrumcpp.LoopyGibbsSampling_burnIn(self)
@@ -30036,7 +30048,8 @@ class LoopyGibbsSampling(GibbsSampling):
         Parameters
         ----------
         b : int
-          size of burn in on number of iteration
+          the number of steps of the chain done before the sampling: no stopping criterion is checked during the burn-in,
+          and neither its steps nor its time are counted
 
         """
         return _pyagrumcpp.LoopyGibbsSampling_setBurnIn(self, b)
@@ -31956,7 +31969,8 @@ class GibbsBNdistance(ApproximationScheme):
         Parameters
         ----------
         b : int
-            size of burn in on number of iteration
+            the number of steps of the chain done before the sampling: no stopping criterion is checked during the burn-in,
+            and neither its steps nor its time are counted
 
         """
         return _pyagrumcpp.GibbsBNdistance_setBurnIn(self, b)
@@ -31967,7 +31981,8 @@ class GibbsBNdistance(ApproximationScheme):
         Returns
         -------
         int
-            size of burn in on number of iteration
+            the number of steps of the chain done before the sampling: no stopping criterion is checked during the burn-in,
+            and neither its steps nor its time are counted
 
         """
         return _pyagrumcpp.GibbsBNdistance_burnIn(self)

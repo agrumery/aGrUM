@@ -54,7 +54,7 @@ ApproximationScheme(verbosity) -> ApproximationScheme
       - **verbosity** (*bool*) -- to keep (or not) tracks of the learning process (history of epsilons). If it is
         not given, the key ``verbosity`` of the section ``approximation`` of `pyagrum.config` is used.
 
-    The other parameters (epsilon, minimal epsilon rate, maximum number of iterations, maximum time, burn-in and period size)
+    The other parameters (epsilon, minimal epsilon rate, maximum number of iterations, maximum time and period size)
     are the ones of the section ``approximation`` of `pyagrum.config`.
 "
 
@@ -148,15 +148,7 @@ Initiate the approximation scheme.
 Returns
 -------
 bool
-  True if it is a start of a period
-"
-
-%feature("docstring") gum::ApproximationScheme::remainingBurnIn
-"
-Returns
--------
-int
-  the number of remaining burn in
+  True if it is a start of a period: the number of iterations is a multiple of the period size
 "
 
 %feature("docstring") gum::ApproximationScheme::stopApproximationScheme

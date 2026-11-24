@@ -67,6 +67,12 @@
       `periodSize` = 300). For `GibbsSampling` and `GibbsBNdistance`, whose periods started after `burnIn()` counted
       iterations, a `maxIter` smaller than `burnIn()` gave `burnIn()` samples: it now gives `maxIter` samples (noisier
       results).
+    - Bug fixes: the burn-in of `GibbsSampling`, `LoopyGibbsSampling` and `GibbsBNdistance` is done before the sampling,
+      without any stopping criterion; all the criteria (epsilon, rate, iterations, time) start after it. It was done
+      twice: the epsilon and rate criteria also waited for `burnIn()` more samples, and the time of the burn-in was
+      counted in `maxTime`.
+    - The configuration key `approximation.burnIn` is removed: only the sections `gibbs` and `gibbsKL` have a burn-in.
+    - Deprecations: `ApproximationScheme::remainingBurnIn()` is deprecated after 3.4.0 (it is always 0).
     - Bug fixes: `setRelevantTensorsFinderType()` of `LazyPropagation` and `ShaferShenoyInference` is taken into account
       after an inference (the junction tree was kept). Its documentation describes what it does: the d-separation
       analysis that removes the nodes useless for the targets before the inference.

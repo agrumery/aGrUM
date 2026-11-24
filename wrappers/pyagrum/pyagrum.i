@@ -116,6 +116,7 @@ static int _pyagrum_import_numpy(void) {
 
 %pythoncode %{ import numpy %}
 %include "tensor.i"
+%include "approximationScheme.i"
 
 %include "graphs.i"
 %include "graphAlgorithms.i"

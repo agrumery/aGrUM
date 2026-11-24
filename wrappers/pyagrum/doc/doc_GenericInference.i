@@ -588,7 +588,8 @@ list
 Returns
 -------
 int
-  size of burn in on number of iteration
+  the number of steps of the chain done before the sampling: no stopping criterion is checked during the burn-in,
+  and neither its steps nor its time are counted
 "
 
 %feature("docstring") gum::classname::isDrawnAtRandom
@@ -612,7 +613,8 @@ int
 Parameters
 ----------
 b : int
-  size of burn in on number of iteration
+  the number of steps of the chain done before the sampling: no stopping criterion is checked during the burn-in,
+  and neither its steps nor its time are counted
 "
 
 %feature("docstring") gum::classname::setDrawnAtRandom

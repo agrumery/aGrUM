@@ -230,11 +230,7 @@ namespace gum {
   // @return true if we are at the beginning of a period (compute error is
   // mandatory)
   INLINE bool ApproximationScheme::startOfPeriod() const {
-    if (current_step_ < burn_in_) { return false; }
-
-    if (period_size_ == 1) { return true; }
-
-    return ((current_step_ - burn_in_) % period_size_ == 0);
+    return current_step_ % period_size_ == 0;
   }
 
   // update the scheme w.r.t the new error and incr steps
@@ -242,13 +238,7 @@ namespace gum {
     current_step_ += incr;
   }
 
-  INLINE Size ApproximationScheme::remainingBurnIn() const {
-    if (burn_in_ > current_step_) {
-      return burn_in_ - current_step_;
-    } else {
-      return 0;
-    }
-  }
+  INLINE Size ApproximationScheme::remainingBurnIn() const { return 0; }
 
   // stop approximation scheme by user request.
   INLINE void ApproximationScheme::stopApproximationScheme() {

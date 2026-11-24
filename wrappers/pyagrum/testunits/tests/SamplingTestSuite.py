@@ -409,6 +409,42 @@ class TestMaxIter(pyAgrumTestCase):
         self.assertEqual(ie.nbrIterations(), 1000)
 
 
+class TestBurnIn(pyAgrumTestCase):
+  def testStoppingCriteriaStartAfterTheBurnIn(self):
+    # the epsilon and rate criteria waited for burnIn more samples, maxTime counted the burn-in
+    bn = gum.fastBN("a->b->c")
+    other = gum.fastBN("a->b->c")
+    for engine, run in (
+      (gum.GibbsSampling(bn), "makeInference"),
+      (gum.LoopyGibbsSampling(bn), "makeInference"),
+      (gum.GibbsBNdistance(bn, other), "compute"),
+    ):
+      with self.subTest(engine=type(engine).__name__):
+        if isinstance(engine, gum.LoopyGibbsSampling):
+          engine.setVirtualLBPSize(1)  # epsilon is not checked before the samples outnumber the virtual ones
+        engine.setBurnIn(300)
+        engine.setPeriodSize(100)
+        engine.disableMinEpsilonRate()
+        engine.setMaxIter(1000)
+        engine.setEpsilon(1e10)
+        getattr(engine, run)()
+        self.assertEqual(engine.nbrIterations(), 100)
+
+        engine.disableEpsilon()
+        engine.setBurnIn(200000)
+        engine.setMaxIter(10)
+        engine.setMaxTime(0.02)
+        getattr(engine, run)()
+        self.assertEqual(engine.nbrIterations(), 10)
+
+  def testRemainingBurnInIsDeprecated(self):
+    if not hasattr(gum.GibbsBNdistance, "remainingBurnIn"):
+      self.skipTest("remainingBurnIn has been removed")
+    bn = gum.fastBN("a->b")
+    with self.assertWarns(DeprecationWarning):
+      self.assertEqual(gum.GibbsBNdistance(bn, gum.fastBN("a->b")).remainingBurnIn(), 0)
+
+
 ts = unittest.TestSuite()
 addTests(ts, TestDictFeature)
 addTests(ts, TestInferenceResults)
@@ -417,3 +453,4 @@ addTests(ts, TestCurrentPosterior)
 addTests(ts, TestLoopyMakeInference)
 addTests(ts, TestChangedParameters)
 addTests(ts, TestMaxIter)
+addTests(ts, TestBurnIn)

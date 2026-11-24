@@ -377,10 +377,46 @@ namespace gum_tests {
     engine.makeInference();
     CHECK_EQ(engine.nbrIterations(), gum::Size(400));
     CHECK_EQ(engine.history().size(), gum::Size(2));   // periods starting at 200 and 400
-    // the periods start after the burn-in: the history shows that the burn-in has been used
+    // the burn-in is done before the first iteration: the checks are not shifted
     engine.setBurnIn(300);
+    CHECK(!engine.isInferenceDone());
     engine.makeInference();
     CHECK_EQ(engine.nbrIterations(), gum::Size(400));
-    CHECK_EQ(engine.history().size(), gum::Size(1));   // period starting at 300
+    CHECK_EQ(engine.history().size(), gum::Size(2));
+  }
+
+  GUM_TEST(StoppingCriteriaOfGibbsStartAfterTheBurnIn) {
+    ConfigurationGuard guard;
+    auto               bn = buildBN();
+    using STATE           = gum::IApproximationSchemeConfiguration::ApproximationSchemeSTATE;
+
+    const auto check = [](auto& engine, const auto& run) {
+      // epsilon: checked at the end of the first period, even if it is shorter than the burn-in
+      engine.setBurnIn(300);
+      engine.setPeriodSize(100);
+      engine.disableMinEpsilonRate();
+      engine.setMaxIter(1000);
+      engine.setEpsilon(1e10);
+      run();
+      CHECK_EQ(engine.stateApproximationScheme(), STATE::Epsilon);
+      CHECK_EQ(engine.nbrIterations(), gum::Size(100));
+
+      // time: the burn-in (longer than maxTime) is not counted
+      engine.disableEpsilon();
+      engine.setBurnIn(200000);
+      engine.setMaxIter(10);
+      engine.setMaxTime(0.02);
+      run();
+      CHECK_EQ(engine.stateApproximationScheme(), STATE::Limit);
+      CHECK_EQ(engine.nbrIterations(), gum::Size(10));
+    };
+
+    gum::GibbsSampling< double > gibbs(&bn);
+    check(gibbs, [&] { gibbs.makeInference(); });
+
+    gum::BayesNet< double > other(bn);
+    other.generateCPTs();
+    gum::GibbsBNdistance< double > distance(bn, other);
+    check(distance, [&] { distance.compute(); });
   }
 }   // namespace gum_tests

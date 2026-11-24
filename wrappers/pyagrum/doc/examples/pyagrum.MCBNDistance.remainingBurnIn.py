@@ -4,5 +4,5 @@ p = gum.fastBN("A->B")
 q = gum.fastBN("A->B")
 dist = gum.MCBNDistance(p, q)
 dist.initApproximationScheme()
-dist.remainingBurnIn()  # no burn-in: the samples are independent
+dist.remainingBurnIn()  # deprecated: always 0
 # 0

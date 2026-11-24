@@ -9,5 +9,5 @@ listener = gum.PythonApproximationListener(ie)
 steps = []
 listener.setWhenProgress(lambda step, error, duration: steps.append(step))
 ie.makeInference()
-steps  # a notification every 500 iterations (the burn-in included)
-# [300, 800, 1300, 1800]
+steps  # a notification every 500 iterations (the burn-in is not counted)
+# [500, 1000, 1500]

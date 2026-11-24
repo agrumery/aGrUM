@@ -70,6 +70,7 @@ namespace gum {
     GUM_CONSTRUCTOR(GibbsBNdistance);
 
     setFromConfiguration_("gibbsKL", true);
+    setBurnIn(this->sizeFromConfiguration_("gibbsKL", "burnIn"));
   }
 
   template < GUM_Numeric GUM_SCALAR >
@@ -79,6 +80,7 @@ namespace gum {
     GUM_CONSTRUCTOR(GibbsBNdistance);
 
     setFromConfiguration_("gibbsKL", true);
+    setBurnIn(this->sizeFromConfiguration_("gibbsKL", "burnIn"));
   }
 
   template < GUM_Numeric GUM_SCALAR >
@@ -95,7 +97,6 @@ namespace gum {
   void GibbsBNdistance< GUM_SCALAR >::computeKL_() {
     auto               Iq = q_.completeInstantiation();
     gum::Instantiation I  = this->monteCarloSample();
-    initApproximationScheme();
 
     // map between particle() variables and q_ variables (using name of vars)
     HashTable< const DiscreteVariable*, const DiscreteVariable* > map;
@@ -104,12 +105,13 @@ namespace gum {
       map.insert(&I.variable(ite), &q_.variableFromName(I.variable(ite).name()));
     }
 
-    // BURN IN
+    // BURN IN: no stopping criterion is checked, the iterations and the time are counted afterwards
     this->updateSamplingNodes_();
     for (Idx i = 0; i < burnIn(); i++)
       I = this->nextSample(I);
 
     // SAMPLING
+    initApproximationScheme();
     klPQ_ = klQP_ = hellinger_ = bhattacharya_ = jsd_ = (GUM_SCALAR)0.0;
     errorPQ_ = errorQP_ = 0;
     GUM_SCALAR delta, ratio, error;

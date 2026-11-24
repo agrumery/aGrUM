@@ -5,8 +5,5 @@ q = gum.fastBN("A->B")
 dist = gum.GibbsBNdistance(p, q)
 dist.setBurnIn(100)
 dist.initApproximationScheme()
-dist.remainingBurnIn()
-# 100
-dist.updateApproximationScheme(30)
-dist.remainingBurnIn()
-# 70
+dist.remainingBurnIn()  # deprecated: the burn-in is done before the first iteration
+# 0

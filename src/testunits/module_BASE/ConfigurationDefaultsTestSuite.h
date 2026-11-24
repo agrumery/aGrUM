@@ -80,7 +80,6 @@ namespace gum_tests {
              {"core", "randomSeed", 0},
              {"core", "jgumIndent", -1},
              {"approximation", "maxIter", 10000},
-             {"approximation", "burnIn", 0},
              {"approximation", "periodSize", 1},
              {"sampling", "maxIter", 10000000},
              {"sampling", "periodSize", 100},

@@ -121,9 +121,9 @@ namespace gum {
     ~GibbsBNdistance() override;
 
     /**
-     * @brief Number of burn in for one iteration.
-     * @param b The number of burn in.
-     * @throw OutOfBounds Raised if b < 1.
+     * @brief Sets the number of steps of the chain done before the sampling.
+     * @param b The number of steps. No stopping criterion (epsilon, rate, iterations, time) is
+     * checked during the burn-in, and neither its steps nor its time are counted.
      */
     void setBurnIn(Size b);
 

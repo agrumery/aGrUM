@@ -71886,37 +71886,6 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_ApproximationScheme_remainingBurnIn(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::ApproximationScheme *arg1 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[1] ;
-  gum::Size result;
-  
-  (void)self;
-  if (!args) SWIG_fail;
-  swig_obj[0] = args;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__ApproximationScheme, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "ApproximationScheme_remainingBurnIn" "', argument " "1"" of type '" "gum::ApproximationScheme const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::ApproximationScheme * >(argp1);
-  {
-    try {
-      result = ((gum::ApproximationScheme const *)arg1)->remainingBurnIn();
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_From_size_t(static_cast< size_t >(result));
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
 SWIGINTERN PyObject *_wrap_ApproximationScheme_stopApproximationScheme(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::ApproximationScheme *arg1 = 0 ;
@@ -165025,20 +164994,12 @@ static PyMethodDef SwigMethods[] = {
 		"Returns\n"
 		"-------\n"
 		"bool\n"
-		"  True if it is a start of a period\n"
+		"  True if it is a start of a period: the number of iterations is a multiple of the period size\n"
 		"\n"
 		""},
 	 { "ApproximationScheme_updateApproximationScheme", _wrap_ApproximationScheme_updateApproximationScheme, METH_VARARGS, "\n"
 		"\n"
 		"Update the approximation scheme.\n"
-		"\n"
-		""},
-	 { "ApproximationScheme_remainingBurnIn", _wrap_ApproximationScheme_remainingBurnIn, METH_O, "\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"int\n"
-		"  the number of remaining burn in\n"
 		"\n"
 		""},
 	 { "ApproximationScheme_stopApproximationScheme", _wrap_ApproximationScheme_stopApproximationScheme, METH_O, "\n"
@@ -171703,7 +171664,8 @@ static PyMethodDef SwigMethods[] = {
 		"Parameters\n"
 		"----------\n"
 		"b : int\n"
-		"  size of burn in on number of iteration\n"
+		"  the number of steps of the chain done before the sampling: no stopping criterion is checked during the burn-in,\n"
+		"  and neither its steps nor its time are counted\n"
 		"\n"
 		""},
 	 { "GibbsSampling_burnIn", _wrap_GibbsSampling_burnIn, METH_O, "\n"
@@ -171711,7 +171673,8 @@ static PyMethodDef SwigMethods[] = {
 		"Returns\n"
 		"-------\n"
 		"int\n"
-		"  size of burn in on number of iteration\n"
+		"  the number of steps of the chain done before the sampling: no stopping criterion is checked during the burn-in,\n"
+		"  and neither its steps nor its time are counted\n"
 		"\n"
 		""},
 	 { "GibbsSampling_setEvidence", _wrap_GibbsSampling_setEvidence, METH_VARARGS, NULL},
@@ -176167,7 +176130,8 @@ static PyMethodDef SwigMethods[] = {
 		"Returns\n"
 		"-------\n"
 		"int\n"
-		"  size of burn in on number of iteration\n"
+		"  the number of steps of the chain done before the sampling: no stopping criterion is checked during the burn-in,\n"
+		"  and neither its steps nor its time are counted\n"
 		"\n"
 		""},
 	 { "LoopyGibbsSampling_setBurnIn", _wrap_LoopyGibbsSampling_setBurnIn, METH_VARARGS, "\n"
@@ -176175,7 +176139,8 @@ static PyMethodDef SwigMethods[] = {
 		"Parameters\n"
 		"----------\n"
 		"b : int\n"
-		"  size of burn in on number of iteration\n"
+		"  the number of steps of the chain done before the sampling: no stopping criterion is checked during the burn-in,\n"
+		"  and neither its steps nor its time are counted\n"
 		"\n"
 		""},
 	 { "LoopyGibbsSampling_swigregister", LoopyGibbsSampling_swigregister, METH_O, NULL},
@@ -177424,7 +177389,8 @@ static PyMethodDef SwigMethods[] = {
 		"Parameters\n"
 		"----------\n"
 		"b : int\n"
-		"    size of burn in on number of iteration\n"
+		"    the number of steps of the chain done before the sampling: no stopping criterion is checked during the burn-in,\n"
+		"    and neither its steps nor its time are counted\n"
 		"\n"
 		""},
 	 { "GibbsBNdistance_burnIn", _wrap_GibbsBNdistance_burnIn, METH_O, "\n"
@@ -177432,7 +177398,8 @@ static PyMethodDef SwigMethods[] = {
 		"Returns\n"
 		"-------\n"
 		"int\n"
-		"    size of burn in on number of iteration\n"
+		"    the number of steps of the chain done before the sampling: no stopping criterion is checked during the burn-in,\n"
+		"    and neither its steps nor its time are counted\n"
 		"\n"
 		""},
 	 { "GibbsBNdistance__compute", _wrap_GibbsBNdistance__compute, METH_VARARGS, NULL},

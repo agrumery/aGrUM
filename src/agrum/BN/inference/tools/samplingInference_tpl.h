@@ -167,7 +167,6 @@ namespace gum {
     // original BN: the sampling BN may have no null probability, e.g. for importance sampling)
     prunedDomains_ = checkEvidenceByPruning(this->BN(), this->hardEvidence());
 
-    this->initApproximationScheme();
     gum::Instantiation Ip;
     GUM_SCALAR         w = .0;   //
 
@@ -182,8 +181,10 @@ namespace gum {
       criteria.suspendMinEpsilonRate();
     }
 
-    // Burn in
-    Ip                = this->burnIn_();
+    // Burn in: no stopping criterion is checked, the iterations and the time are counted afterwards
+    Ip = this->burnIn_();
+
+    this->initApproximationScheme();
     _drawInterrupted_ = false;
     Size nbrSamples   = 0;
     do {
