@@ -106,6 +106,8 @@
     - Bug fixes: `chi2`, `G2`, `mutualInformation`, `correctedMutualInformation` and `logLikelihood` of `BNLearner` name the
       column given twice in `DuplicateElement`, and ignore the repetitions in the conditioning set.
       `useScorefNML()` of the KTBN learners returns the learner, as the other `useXXX`.
+    - Bug fixes: `KTBNAdaptiveLearner::state()` shows the possible edges as `A--B`, as `BNLearner` does (it showed them
+      as arcs).
     - `LoopySamplingInference::makeInference_()` is protected, as in the other inferences: use `makeInference()`.
 
 ## Changelog for 3.4.0

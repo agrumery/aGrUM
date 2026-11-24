@@ -334,11 +334,11 @@ class KTBNAdaptiveLearnerTestCase(pyAgrumTestCase):
 
     # possible edges are undirected: (A,B) and (B,A) are the same record
     l.addPossibleEdge("X[0]", "X[1]")
-    self.assertIn("X[0]->X[1]", self._stateValue(l, "Possible edges"))
+    self.assertIn("X[0]--X[1]", self._stateValue(l, "Possible edges"))
     l.addPossibleEdge("X[1]", "X[0]")  # reverse orientation: still one record
     e = self._stateValue(l, "Possible edges")
-    self.assertNotIn("X[1]->X[0]", e)
-    self.assertEqual(e, "{X[0]->X[1]}")
+    self.assertNotIn("X[1]--X[0]", e)
+    self.assertEqual(e, "{X[0]--X[1]}")
     l.erasePossibleEdge("X[1]", "X[0]")  # erase via the reverse orientation
     self.assertEqual(self._stateValue(l, "Possible edges"), "")
 

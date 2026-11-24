@@ -8,6 +8,6 @@ learner = ktbn.KTBNAdaptiveLearner(".", "traj", 50, 3, gum.fastBN("X;Y"))  # k i
 learner.useMIIC()
 learner.addPossibleEdge("X[0]", "X[1]")
 dict(s[:2] for s in learner.state())["Possible edges"]
-# '{X[0]->X[1]}'
+# '{X[0]--X[1]}'
 learner.learnKTBN().arcs()  # only the listed edge is explored
 # ((('X', 0), ('X', 1)),)

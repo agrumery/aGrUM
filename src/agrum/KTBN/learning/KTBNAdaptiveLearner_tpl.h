@@ -369,17 +369,18 @@ namespace gum::learning {
     const auto add = [&](std::string k, std::string v, std::string c = "") {
       vals.emplace_back(std::move(k), std::move(v), std::move(c));
     };
-    // render a set of engine-name pairs as "{a->b, c->d}"
-    const auto arcs = [](const std::set< std::pair< std::string, std::string > >& s) {
-      std::string r     = "{";
-      bool        first = true;
-      for (const auto& [a, b]: s) {
-        if (!first) r += ", ";
-        first = false;
-        r += a + "->" + b;
-      }
-      return r + "}";
-    };
+    // render a set of engine-name pairs as "{a->b, c->d}" (arcs) or "{a--b, c--d}" (edges)
+    const auto pairs
+        = [](const std::set< std::pair< std::string, std::string > >& s, std::string_view link) {
+            std::string r     = "{";
+            bool        first = true;
+            for (const auto& [a, b]: s) {
+              if (!first) r += ", ";
+              first = false;
+              r += std::format("{}{}{}", a, link, b);
+            }
+            return r + "}";
+          };
     const auto names = [](const std::set< std::string >& s) {
       std::string r     = "{";
       bool        first = true;
@@ -465,17 +466,17 @@ namespace gum::learning {
       add("Prior", "no prior is set", checkScorePriorCompatibility());
     }
 
-    if (!_forbiddenArcs_.empty()) add("Forbidden arcs", arcs(_forbiddenArcs_));
-    if (!_mandatoryArcs_.empty()) add("Mandatory arcs", arcs(_mandatoryArcs_));
+    if (!_forbiddenArcs_.empty()) add("Forbidden arcs", pairs(_forbiddenArcs_, "->"));
+    if (!_mandatoryArcs_.empty()) add("Mandatory arcs", pairs(_mandatoryArcs_, "->"));
     if (!_forbiddenKernelArcs_.empty())
       add("Forbidden kernel arcs", kernelArcs(_forbiddenKernelArcs_));
     if (!_mandatoryKernelArcs_.empty())
       add("Mandatory kernel arcs", kernelArcs(_mandatoryKernelArcs_));
-    if (!_possibleEdges_.empty()) add("Possible edges", arcs(_possibleEdges_));
+    if (!_possibleEdges_.empty()) add("Possible edges", pairs(_possibleEdges_, "--"));
     if (!_forbiddenIntraSliceArcs_.empty())
-      add("Forbidden intra-slice arcs", arcs(_forbiddenIntraSliceArcs_));
+      add("Forbidden intra-slice arcs", pairs(_forbiddenIntraSliceArcs_, "->"));
     if (!_forbiddenArcsAllSlices_.empty())
-      add("Forbidden all-slices arcs", arcs(_forbiddenArcsAllSlices_));
+      add("Forbidden all-slices arcs", pairs(_forbiddenArcsAllSlices_, "->"));
     if (!_noParentNodes_.empty()) add("No-parent nodes", names(_noParentNodes_));
     if (!_noChildrenNodes_.empty()) add("No-children nodes", names(_noChildrenNodes_));
     if (_maxIndegree_ != std::numeric_limits< Size >::max())
