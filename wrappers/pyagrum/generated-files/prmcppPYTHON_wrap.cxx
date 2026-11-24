@@ -6122,7 +6122,7 @@ static PyMethodDef SwigMethods[] = {
 		"Returns\n"
 		"-------\n"
 		"pyagrum.Tensor\n"
-		"    the tensor of the attribute\n"
+		"    the tensor of the attribute: a copy whose variables have the names of the attribute and of its parents\n"
 		"\n"
 		"Raises\n"
 		"------\n"

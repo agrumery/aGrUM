@@ -45,8 +45,11 @@
  *
  * @author Pierre-Henri WUILLEMIN and Yangfan XIANG
  */
+#include <map>
+#include <memory>
 #include <Python.h>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <agrum/PRM/elements/PRMAggregate.h>
@@ -77,6 +80,7 @@ class PRMexplorer {
    */
   void load(std::string filename, std::string classpath = "", bool verbose = false) {
     _prm_ = nullptr;
+    _cpfIndex_.clear();   // the CPFs already returned are kept in _cpfs_
 
     std::stringstream stream;
 
@@ -315,13 +319,49 @@ class PRMexplorer {
   }
 
   /**
-   * @return the tensor of an attribute in a class
-   * @param classname : the name of the class   *
+   * @return the tensor of an attribute in a class: a copy whose variables are named after the
+   * attribute and its parents (in the PRM, they are named after their type and an address). The
+   * copy belongs to the explorer and lives as long as it.
+   * @param classname : the name of the class
    * @param attribute : the name of the attribute
    */
   const gum::Tensor< double >& cpf(std::string class_name, std::string attribute) {
     if (_prm_ == nullptr) { GUM_ERROR(gum::FatalError, "No loaded prm.") }
-    return _prm_->getClass(class_name).get(attribute).cpf();
+
+    const auto key = std::make_pair(class_name, attribute);
+    if (const auto it = _cpfIndex_.find(key); it != _cpfIndex_.end()) return it->second->cpf;
+
+    const auto& c      = _prm_->getClass(class_name);
+    const auto& attr   = c.get(attribute);
+    const auto& source = attr.cpf();   // raises OperationNotAllowed if attr has no CPF
+
+    // the names of the variables: an element of the class is identified by its name, except the
+    // cast of an attribute, which has the name of the attribute
+    std::map< const gum::DiscreteVariable*, std::string > names;
+    gum::Set< std::string >                               used;
+    const auto addName = [&names, &used](const auto& elt) {
+      const std::string& name = used.contains(elt.name()) ? elt.safeName() : elt.name();
+      used.insert(name);
+      names.emplace(&elt.type().variable(), name);
+    };
+    addName(attr);
+    for (const auto parent: c.containerDag().parents(attr.id()))
+      addName(c.get(parent));
+
+    auto named = std::make_unique< NamedCPF_ >();
+    for (const auto* var: source.variablesSequence()) {
+      named->variables.emplace_back(var->clone());
+      if (const auto it = names.find(var); it != names.end())
+        named->variables.back()->setName(it->second);
+      named->cpf.add(*named->variables.back());
+    }
+    gum::Instantiation i(source), j(named->cpf);
+    for (i.setFirst(), j.setFirst(); !i.end(); i.inc(), j.inc())
+      named->cpf.set(j, source.get(i));
+
+    _cpfs_.push_back(std::move(named));
+    _cpfIndex_.emplace(key, _cpfs_.back().get());
+    return _cpfs_.back()->cpf;
   }
 
   /************TYPE**************/
@@ -511,6 +551,17 @@ class PRMexplorer {
                            r->isArray() ? Py_True : Py_False);
     });
   }
+
+  // a CPF and its variables (a Tensor does not own its variables)
+  struct NamedCPF_ {
+    std::vector< std::unique_ptr< gum::DiscreteVariable > > variables;
+    gum::Tensor< double >                                   cpf;   // destroyed before its variables
+  };
+
+  // every CPF returned by cpf() (Python may still use it after another load)
+  std::vector< std::unique_ptr< NamedCPF_ > > _cpfs_;
+  // the CPFs of the current prm, by class and attribute
+  std::map< std::pair< std::string, std::string >, const NamedCPF_* > _cpfIndex_;
 
   gum::prm::PRM< double >*               _prm_ = nullptr;   // reader.prm() once a prm is loaded
   gum::prm::o3prm::O3prmReader< double > _reader_;

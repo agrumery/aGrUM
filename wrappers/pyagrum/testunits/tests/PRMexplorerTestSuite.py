@@ -132,6 +132,37 @@ class PRMexplorerTestCase(pyAgrumTestCase):
     self.assertEqual([name for name, _, _ in systems], ["aSys"])
     self.assertIn(("pow", "PowerSupply"), systems[0][1].values())
 
+  def testO3PRMCpfVariablesAreNamedAfterTheAttributes(self):
+    nbCpfs = 0
+    for filename in ["Asia.o3prm", "types.o3prm", "complexprinters_system.o3prm"]:
+      prm = self._load(filename)
+      for cl in prm.classes():
+        for _, attribute, parents in prm.classAttributes(cl):
+          cpf = prm.cpf(cl, attribute)
+          nbCpfs += 1
+          self.assertEqual(cpf.names[0], attribute, f"{filename}:{cl}")
+          self.assertEqual(sorted(cpf.names[1:]), sorted(parents), f"{filename}:{cl}.{attribute}")
+    self.assertGreater(nbCpfs, 0)
+
+  def testO3PRMCpfValues(self):
+    prm = self._load("Asia.o3prm")
+    cpf = prm.cpf("Asia", "dyspnea")
+    self.assertEqual(cpf.variable("dyspnea").labels(), ("false", "true"))
+    for total in cpf.sumOut(["dyspnea"]).toarray().flatten():
+      self.assertAlmostEqual(total, 1.0, places=5)
+    self.assertEqual(prm.cpf("Asia", "dyspnea").tolist(), cpf.tolist())
+    with self.assertRaises(gum.NotFound):
+      prm.cpf("Asia", "unknown")
+
+  def testO3PRMCpfOutlivesTheExplorerAndTheNextLoad(self):
+    prm = self._load("Asia.o3prm")
+    cpf = prm.cpf("Asia", "smoking")
+    expected = cpf.tolist()
+    prm.load(self.agrumSrcDir("o3prm/types.o3prm"), self.agrumSrcDir("o3prm"))
+    del prm
+    self.assertEqual(cpf.names, ("smoking",))
+    self.assertEqual(cpf.tolist(), expected)
+
 
 ts = unittest.TestSuite()
 addTests(ts, PRMexplorerTestCase)

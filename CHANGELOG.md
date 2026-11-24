@@ -56,6 +56,9 @@
       `useIVAdjustment()` the mediators. The constraints are documented in a table.
     - Bug fixes: `str` of a `ctbn.CIM` gives its tensor only, without any address; its `repr` starts with
       `(pyagrum.ctbn.CIM@0x...)`, as the other classes do (both named the internal `Tensor`).
+    - Bug fixes: the variables of the tensor given by `PRMexplorer.cpf()` have the names of the attribute and of its
+      parents (they were named after their type and an address). This tensor is a copy: changing it does not change the
+      PRM.
     - `KTBNAdaptiveLearner` documents the methods shared with `KTBNLearner` (structural constraints, algorithms,
       scores, corrections); `KTBNInference.addObservations` and `FastSyntax` are documented.
     - Deprecations: `KTBNModality` and `PythonLoadListener`, internal helpers exposed by mistake, are deprecated after

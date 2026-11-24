@@ -21,3 +21,5 @@ ex = gum.PRMexplorer()
 ex.load("./office.o3prm")
 [round(p, 4) for p in ex.cpf("Printer", "ink").tolist()]
 # [0.5, 0.3, 0.2]
+ex.cpf("Printer", "state").names
+# ('state', 'ink')

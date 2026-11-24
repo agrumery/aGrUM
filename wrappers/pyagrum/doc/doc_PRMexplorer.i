@@ -194,7 +194,7 @@ attribute : str
 Returns
 -------
 pyagrum.Tensor
-    the tensor of the attribute
+    the tensor of the attribute: a copy whose variables have the names of the attribute and of its parents
 
 Raises
 ------
