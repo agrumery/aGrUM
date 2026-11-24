@@ -747,7 +747,7 @@ namespace gum {
     if (this->hasHardEvidence(decisionNode)) {
       decision = *(this->evidence()[decisionNode]);
     } else {
-      DecisionTensor< double > dp;
+      DecisionTensor< GUM_SCALAR > dp;
       dp = integrating_(phi, psi, node_to_clique_[decisionNode]);
       GUM_SSLI_TENSOR_TRACE_ON(dp)
 
@@ -768,7 +768,7 @@ namespace gum {
         // we can use marginalization because we know that dp is deterministic
         unconditionalDecisions_.set(
             decisionNode,
-            DecisionTensor< double >(dp.probPot.sumOut(sev), dp.utilPot.sumOut(sev)));
+            DecisionTensor< GUM_SCALAR >(dp.probPot.sumOut(sev), dp.utilPot.sumOut(sev)));
       }
       decision = dp.utilPot.putFirst(&infdiag.variable(decisionNode));
 
@@ -873,7 +873,7 @@ namespace gum {
   }
 
   template < GUM_Numeric GUM_SCALAR >
-  DecisionTensor< double >
+  DecisionTensor< GUM_SCALAR >
       ShaferShenoyLIMIDInference< GUM_SCALAR >::integrating_(const PhiNodeProperty& phi,
                                                              const PsiArcProperty&  psi,
                                                              NodeId                 inClique,
@@ -882,7 +882,7 @@ namespace gum {
     GUM_SSLI_TRACE_ON("  integrating (except from "
                       << except << ") in " << inClique << ":"
                       << this->influenceDiagram().names(jt.clique(inClique)))
-    DecisionTensor< double > res = phi[inClique];
+    DecisionTensor< GUM_SCALAR > res = phi[inClique];
     for (const auto nei: jt.neighbours(inClique))
       if (nei != except) res *= psi[Arc(nei, inClique)];
 
@@ -890,14 +890,14 @@ namespace gum {
   }
 
   template < GUM_Numeric GUM_SCALAR >
-  DecisionTensor< double >
+  DecisionTensor< GUM_SCALAR >
       ShaferShenoyLIMIDInference< GUM_SCALAR >::integrating_(const PhiNodeProperty& phi,
                                                              const PsiArcProperty&  psi,
                                                              NodeId inClique) const {
     const auto& jt = *junctionTree();
     GUM_SSLI_TRACE_ON("  integrating in " << inClique << ":"
                                           << this->influenceDiagram().names(jt.clique(inClique)))
-    DecisionTensor< double > res = phi[inClique];
+    DecisionTensor< GUM_SCALAR > res = phi[inClique];
 
     for (const auto nei: jt.neighbours(inClique))
       res *= psi[Arc(nei, inClique)];
@@ -908,7 +908,7 @@ namespace gum {
   template < GUM_Numeric GUM_SCALAR >
   void ShaferShenoyLIMIDInference< GUM_SCALAR >::computingPosteriors_(const PhiNodeProperty& phi,
                                                                       const PsiArcProperty&  psi) {
-    NodeProperty< DecisionTensor< double > > finalphis;
+    NodeProperty< DecisionTensor< GUM_SCALAR > > finalphis;
 
     const auto& infdiag = this->influenceDiagram();
     posteriors_.clear();
@@ -943,7 +943,7 @@ namespace gum {
 #  endif
         const auto dp = finalphi ^ family;
 
-        gum::Tensor< double > decision = dp.utilPot.putFirst(&infdiag.variable(node));
+        gum::Tensor< GUM_SCALAR > decision = dp.utilPot.putFirst(&infdiag.variable(node));
         binarizingMax_(decision, dp.probPot);
         strategies_.insert(node, decision);
         res = dp ^ sev;

@@ -363,6 +363,33 @@ namespace gum_tests {
     }
   }
 
+  GUM_TEST(InferenceWithFloat) {
+    // the same model as FromBug, with float
+    gum::InfluenceDiagram< float > net;
+
+    auto c  = net.add(gum::LabelizedVariable("c", "chance variable", 2));
+    auto c1 = net.add(gum::LabelizedVariable("c1", "chance variable 1", 2));
+    auto d  = net.addDecisionNode(gum::LabelizedVariable("d", "decision variable", 2));
+    auto u  = net.addUtilityNode(gum::LabelizedVariable("u", "decision variable", 1));
+
+    net.addArc(c, u);
+    net.addArc(c, c1);
+    net.addArc(d, u);
+
+    net.cpt(c).populate({0.5f, 0.5f});
+    net.cpt(c1).populate({1, 0, 0, 1});
+    net.utility(u).populate({10, 100, 21, 200});
+
+    gum::ShaferShenoyLIMIDInference< float > inf(&net);
+    inf.makeInference();
+    const auto         decision = inf.optimalDecision(d);
+    gum::Instantiation inst(decision);
+    CHECK_EQ(decision[inst], 0.0f);
+    inst.inc();
+    CHECK_EQ(decision[inst], 1.0f);
+    CHECK_EQ(inf.MEU().first, 110.5f);
+  }
+
   GUM_TEST(BugFromNeapolitan1) {
     auto                                      model = buildNeapolitanModel_();
     gum::ShaferShenoyLIMIDInference< double > inf(&model);

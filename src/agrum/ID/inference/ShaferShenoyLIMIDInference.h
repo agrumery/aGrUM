@@ -247,11 +247,11 @@ namespace gum {
                                    NodeId           toClique);
     void distributingMessage_(PhiNodeProperty& phi, PsiArcProperty& psi, NodeId rootClique);
     void computingPosteriors_(const PhiNodeProperty& phi, const PsiArcProperty& psi);
-    DecisionTensor< double > integrating_(const PhiNodeProperty& phi,
-                                          const PsiArcProperty&  psi,
-                                          NodeId                 clique,
-                                          NodeId                 except) const;
-    DecisionTensor< double >
+    DecisionTensor< GUM_SCALAR > integrating_(const PhiNodeProperty& phi,
+                                              const PsiArcProperty&  psi,
+                                              NodeId                 clique,
+                                              NodeId                 except) const;
+    DecisionTensor< GUM_SCALAR >
          integrating_(const PhiNodeProperty& phi, const PsiArcProperty& psi, NodeId clique) const;
     void binarizingMax_(const Tensor< GUM_SCALAR >& decision,
                         const Tensor< GUM_SCALAR >& proba) const;
