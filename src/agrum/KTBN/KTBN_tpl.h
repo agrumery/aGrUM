@@ -1087,7 +1087,7 @@ namespace gum {
     const auto join = [](const std::vector< std::string >& v) {
       std::string s;
       for (const auto& n: v) {
-        if (!s.empty()) s += ", ";
+        s += s.empty() ? " " : ", ";
         s += n;
       }
       return s;
@@ -1103,8 +1103,8 @@ namespace gum {
                           _bn_.variable(arc.head()).name());
 
     return std::format("k-TBN (k={}, {} nodes, {} arcs)\n"
-                       "  temporal processes ({}): {}\n"
-                       "  atemporal variables ({}): {}\n"
+                       "  temporal processes ({}):{}\n"
+                       "  atemporal variables ({}):{}\n"
                        "\n  arcs ({}):\n{}",
                        _k_,
                        _bn_.size(),

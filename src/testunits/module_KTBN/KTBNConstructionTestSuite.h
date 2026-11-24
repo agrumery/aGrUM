@@ -403,6 +403,25 @@ namespace gum_tests {
     CHECK(s.find("arcs (2)") != std::string::npos);
     CHECK(s.find("X[0]") != std::string::npos);
     CHECK(s.find("X[1]") != std::string::npos);
+    CHECK(s.find("temporal processes (1): X\n") != std::string::npos);
+    CHECK(s.find("atemporal variables (1): C\n") != std::string::npos);
+  }
+
+  GUM_TEST(ToStringHasNoTrailingSpace) {
+    gum::KTBN< double > none(2);
+    CHECK(none.toString().find("temporal processes (0):\n") != std::string::npos);
+    CHECK(none.toString().find("atemporal variables (0):\n") != std::string::npos);
+
+    gum::KTBN< double > temporal(2);
+    temporal.add(gum::LabelizedVariable("X", "", 2), true);
+    temporal.add(gum::LabelizedVariable("Y", "", 2), true);
+    CHECK(temporal.toString().find("temporal processes (2): X, Y\n") != std::string::npos);
+
+    gum::KTBN< double > atemporal(2);
+    atemporal.add(gum::LabelizedVariable("C", "", 2), false);
+
+    for (const auto* m: {&none, &temporal, &atemporal})
+      CHECK_EQ(m->toString().find(" \n"), std::string::npos);
   }
 
   GUM_TEST(NodesArcsAndClear) {
