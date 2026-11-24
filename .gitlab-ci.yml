@@ -21,6 +21,13 @@ variables:
   # as MACOSX_DEPLOYMENT_TARGET in aGrUM-deploy/.gitlab-ci.yml (release wheels).
   # At least 13.3: pyAgrum uses std::to_chars(double).
   MACOSX_DEPLOYMENT_TARGET: "14.0"
+  # A network cut while cloning (get_sources: "fetch-pack: unexpected disconnect", "early EOF")
+  # is reported as a script_failure, which .infra_retry does not cover: the runner retries the
+  # source fetch itself, without retrying genuine script failures.
+  GET_SOURCES_ATTEMPTS: "3"
+  # Jobs only need the snapshot of the pipeline commit (the runner fetches refs/pipelines/<id>,
+  # so a newer push on the branch does not hide it). Only "git log -1" is used (ActBuilderWheel).
+  GIT_DEPTH: "1"
 
 # [NEO-2] a new commit on a branch cancels the interruptible jobs of the
 # previous pipeline of that branch; tags, schedules and master never are.
