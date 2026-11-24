@@ -120,15 +120,13 @@ namespace gum {
     /// use a new triangulation algorithm
     void setTriangulation(const Triangulation& new_triangulation);
 
-    /// sets how we determine the relevant tensors to combine
-    /** When a clique sends a message to a separator, it first determines the
-     * set of the tensors it contains and the tensors contained in the
-     * messages it received. If RelevantTensorsFinderType = FIND_ALL,
-     * all these tensors are combined and projected to produce the message
-     * sent to the separator.
-     * If RelevantTensorsFinderType = DSEP_BAYESBALL_NODES, then only the
-     * set of tensors d-connected to the variables of the separator are kept
-     * for combination and projection. */
+    /// sets how the nodes that are useless for the inference are found
+    /** Before the junction tree is built, the nodes that are d-separated from the targets given the
+     * evidence are removed: their tensors are never combined. The type selects the d-separation
+     * analysis: DSEP_BAYESBALL_NODES and DSEP_BAYESBALL_TENSORS use Bayes-Ball,
+     * DSEP_KOLLER_FRIEDMAN_2009 the algorithm of Koller and Friedman (2009), FIND_ALL keeps all
+     * the nodes. The results do not depend on the type, only the cost of the inference.
+     * @throw InvalidArgument if the type is unknown */
     void setRelevantTensorsFinderType(RelevantTensorsFinderType type);
 
     /// sets how we determine barren nodes
@@ -267,12 +265,6 @@ namespace gum {
     /// the type of relevant tensor finding algorithm to be used
     RelevantTensorsFinderType _find_relevant_tensor_type_{
         RelevantTensorsFinderType::DSEP_BAYESBALL_TENSORS};
-
-    /** @brief update a set of tensors: the remaining are those to be
-     * combined to produce a message on a separator */
-    void (ShaferShenoyInference< GUM_SCALAR >::*_findRelevantTensors_)(
-        Set< const IScheduleMultiDim* >& pot_list,
-        gum::VariableSet&                kept_vars);
 
     /// the type of barren nodes computation we wish
     FindBarrenNodesType _barren_nodes_type_{FindBarrenNodesType::FIND_BARREN_NODES};
@@ -453,30 +445,6 @@ namespace gum {
 
     /// compute a root for each connected component of  _JT_
     void _computeJoinTreeRoots_();
-
-    /** @brief update a set of tensors: the remaining are those to be
-     * combined to produce a message on a separator */
-    void _findRelevantTensorsWithdSeparation_(_ScheduleMultiDimSet_& pot_list,
-                                              gum::VariableSet&      kept_vars);
-
-    /** @brief update a set of tensors: the remaining are those to be
-     * combined to produce a message on a separator */
-    void _findRelevantTensorsWithdSeparation2_(_ScheduleMultiDimSet_& pot_list,
-                                               gum::VariableSet&      kept_vars);
-
-    /** @brief update a set of tensors: the remaining are those to be
-     * combined to produce a message on a separator */
-    void _findRelevantTensorsWithdSeparation3_(_ScheduleMultiDimSet_& pot_list,
-                                               gum::VariableSet&      kept_vars);
-
-    /** @brief update a set of tensors: the remaining are those to be
-     * combined
-     * to produce a message on a separator */
-    void _findRelevantTensorsGetAll_(_ScheduleMultiDimSet_& pot_list, gum::VariableSet& kept_vars);
-
-    /** @brief update a set of tensors: the remaining are those to be
-     * combined to produce a message on a separator */
-    void _findRelevantTensorsXX_(_ScheduleMultiDimSet_& pot_list, gum::VariableSet& kept_vars);
 
     /// remove barren variables and return the newly created projected tensors
     _ScheduleMultiDimSet_ _removeBarrenVariables_(Schedule&              schedule,

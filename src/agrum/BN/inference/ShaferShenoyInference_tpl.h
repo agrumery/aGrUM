@@ -73,8 +73,6 @@ namespace gum {
       JointTargetedInference< GUM_SCALAR >(BN), EvidenceInference< GUM_SCALAR >(BN),
       _use_binary_join_tree_(use_binary_join_tree) {
     // sets the relevant tensor and the barren nodes finding algorithm
-    _findRelevantTensors_
-        = &ShaferShenoyInference< GUM_SCALAR >::_findRelevantTensorsWithdSeparation2_;
     setRelevantTensorsFinderType(relevant_type);
     setFindBarrenNodesType(barren_type);
 
@@ -147,30 +145,16 @@ namespace gum {
     return _junctionTree_;
   }
 
-  /// sets how we determine the relevant tensors to combine
+  /// sets how the nodes that are useless for the inference are found
   template < GUM_Numeric GUM_SCALAR >
   void ShaferShenoyInference< GUM_SCALAR >::setRelevantTensorsFinderType(
       RelevantTensorsFinderType type) {
     if (type != _find_relevant_tensor_type_) {
       switch (type) {
         case RelevantTensorsFinderType::DSEP_BAYESBALL_TENSORS :
-          _findRelevantTensors_
-              = &ShaferShenoyInference< GUM_SCALAR >::_findRelevantTensorsWithdSeparation2_;
-          break;
-
         case RelevantTensorsFinderType::DSEP_BAYESBALL_NODES :
-          _findRelevantTensors_
-              = &ShaferShenoyInference< GUM_SCALAR >::_findRelevantTensorsWithdSeparation_;
-          break;
-
         case RelevantTensorsFinderType::DSEP_KOLLER_FRIEDMAN_2009 :
-          _findRelevantTensors_
-              = &ShaferShenoyInference< GUM_SCALAR >::_findRelevantTensorsWithdSeparation3_;
-          break;
-
-        case RelevantTensorsFinderType::FIND_ALL :
-          _findRelevantTensors_ = &ShaferShenoyInference< GUM_SCALAR >::_findRelevantTensorsGetAll_;
-          break;
+        case RelevantTensorsFinderType::FIND_ALL : break;
 
         default :
           GUM_ERROR(InvalidArgument,
@@ -180,9 +164,9 @@ namespace gum {
 
       _find_relevant_tensor_type_ = type;
 
-      // indicate that all messages need be reconstructed to take into account
-      // the change in d-separation analysis
-      _invalidateAllMessages_();
+      // the d-separation analysis prunes the nodes when the junction tree is built
+      _is_new_jt_needed_ = true;
+      this->setOutdatedStructureState_();
     }
   }
 
@@ -1467,112 +1451,6 @@ namespace gum {
     _roots_ = junctionTreeRoots(*_JT_, this->BN(), clique_targets);
   }
 
-  // find the tensors d-connected to a set of variables
-  template < GUM_Numeric GUM_SCALAR >
-  void ShaferShenoyInference< GUM_SCALAR >::_findRelevantTensorsGetAll_(
-      Set< const IScheduleMultiDim* >& pot_list,
-      gum::VariableSet&                kept_vars) {}
-
-  // find the tensors d-connected to a set of variables
-  template < GUM_Numeric GUM_SCALAR >
-  void ShaferShenoyInference< GUM_SCALAR >::_findRelevantTensorsWithdSeparation_(
-      Set< const IScheduleMultiDim* >& pot_list,
-      gum::VariableSet&                kept_vars) {
-    // find the node ids of the kept variables
-    NodeSet     kept_ids(kept_vars.size());
-    const auto& bn = this->BN();
-    for (const auto var: kept_vars) {
-      kept_ids.insert(bn.nodeId(*var));
-    }
-
-    // determine the set of tensors d-connected with the kept variables
-    NodeSet requisite_nodes;
-    BayesBall::requisiteNodes(bn.internalDag(),
-                              kept_ids,
-                              this->hardEvidenceNodes(),
-                              this->softEvidenceNodes(),
-                              requisite_nodes);
-    for (auto iter = pot_list.beginSafe(); iter != pot_list.endSafe(); ++iter) {
-      const Sequence< const DiscreteVariable* >& vars  = (*iter)->variablesSequence();
-      bool                                       found = false;
-      for (const auto var: vars) {
-        if (requisite_nodes.exists(bn.nodeId(*var))) {
-          found = true;
-          break;
-        }
-      }
-
-      if (!found) { pot_list.erase(iter); }
-    }
-  }
-
-  // find the tensors d-connected to a set of variables
-  template < GUM_Numeric GUM_SCALAR >
-  void ShaferShenoyInference< GUM_SCALAR >::_findRelevantTensorsWithdSeparation2_(
-      Set< const IScheduleMultiDim* >& pot_list,
-      gum::VariableSet&                kept_vars) {
-    // find the node ids of the kept variables
-    NodeSet     kept_ids(kept_vars.size());
-    const auto& bn = this->BN();
-    for (const auto var: kept_vars) {
-      kept_ids.insert(bn.nodeId(*var));
-    }
-
-    // determine the set of tensors d-connected with the kept variables
-    BayesBall::relevantTensors(bn,
-                               kept_ids,
-                               this->hardEvidenceNodes(),
-                               this->softEvidenceNodes(),
-                               pot_list);
-  }
-
-  // find the tensors d-connected to a set of variables
-  template < GUM_Numeric GUM_SCALAR >
-  void ShaferShenoyInference< GUM_SCALAR >::_findRelevantTensorsWithdSeparation3_(
-      Set< const IScheduleMultiDim* >& pot_list,
-      gum::VariableSet&                kept_vars) {
-    // find the node ids of the kept variables
-    NodeSet     kept_ids(kept_vars.size());
-    const auto& bn = this->BN();
-    for (const auto var: kept_vars) {
-      kept_ids.insert(bn.nodeId(*var));
-    }
-
-    // determine the set of tensors d-connected with the kept variables
-    dSeparationAlgorithm dsep;
-    dsep.relevantTensors(bn,
-                         kept_ids,
-                         this->hardEvidenceNodes(),
-                         this->softEvidenceNodes(),
-                         pot_list);
-  }
-
-  // find the tensors d-connected to a set of variables
-  template < GUM_Numeric GUM_SCALAR >
-  void ShaferShenoyInference< GUM_SCALAR >::_findRelevantTensorsXX_(
-      Set< const IScheduleMultiDim* >& pot_list,
-      gum::VariableSet&                kept_vars) {
-    switch (_find_relevant_tensor_type_) {
-      case RelevantTensorsFinderType::DSEP_BAYESBALL_TENSORS :
-        _findRelevantTensorsWithdSeparation2_(pot_list, kept_vars);
-        break;
-
-      case RelevantTensorsFinderType::DSEP_BAYESBALL_NODES :
-        _findRelevantTensorsWithdSeparation_(pot_list, kept_vars);
-        break;
-
-      case RelevantTensorsFinderType::DSEP_KOLLER_FRIEDMAN_2009 :
-        _findRelevantTensorsWithdSeparation3_(pot_list, kept_vars);
-        break;
-
-      case RelevantTensorsFinderType::FIND_ALL :
-        _findRelevantTensorsGetAll_(pot_list, kept_vars);
-        break;
-
-      default : GUM_ERROR(FatalError, "not implemented yet")
-    }
-  }
-
   // remove barren variables using schedules
   template < GUM_Numeric GUM_SCALAR >
   Set< const IScheduleMultiDim* >
@@ -1733,9 +1611,6 @@ namespace gum {
       Set< const IScheduleMultiDim* > pot_list,
       gum::VariableSet&               del_vars,
       gum::VariableSet&               kept_vars) {
-    // use d-separation analysis to check which tensors shall be combined
-    //_findRelevantTensorsXX_(pot_list, kept_vars);
-
     // if pot list is empty, do nothing. This may happen when there are only barren variables
     if (pot_list.empty()) {
       return new ScheduleMultiDim< Tensor< GUM_SCALAR > >(Tensor< GUM_SCALAR >());
@@ -1800,9 +1675,6 @@ namespace gum {
     for (auto pot: pot_list)
       xpot_list.insert(
           &(static_cast< const ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(pot)->multiDim()));
-
-    // use d-separation analysis to check which tensors shall be combined
-    // _findRelevantTensorsXX_(pot_list, kept_vars);
 
     // remove the tensors corresponding to barren variables if we want
     // to exploit barren nodes

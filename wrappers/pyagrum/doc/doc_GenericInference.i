@@ -673,14 +673,14 @@ float
 
 %feature("docstring") gum::classname::setRelevantTensorsFinderType
 "
-sets how we determine the relevant tensors to combine
+sets how the nodes that are useless for the inference are found
 
-When a clique sends a message to a separator, it first constitute the set of the tensors it contains and of the tensors contained in the messages it received. If RelevantTensorsFinderType = FIND_ALL, all these tensors are combined and projected to produce the message sent to the separator. If RelevantTensorsFinderType = DSEP_BAYESBALL_NODES, then only the set of tensors d-connected to the variables of the separator are kept for combination and projection.
+Before the inference, the nodes that are d-separated from the targets given the evidence are removed: their tables are never used. The type selects how this d-separation analysis is done. The results do not depend on the type, only the duration of the inference.
 
-0 = FIND_ALL
-1 = DSEP_BAYESBALL_NODES
-2 = DSEP_BAYESBALL_TENSORS
-3 = DSEP_KOLLER_FRIEDMAN_2009
+0 = FIND_ALL: no node is removed
+1 = DSEP_BAYESBALL_NODES: Bayes-Ball
+2 = DSEP_BAYESBALL_TENSORS: Bayes-Ball (default)
+3 = DSEP_KOLLER_FRIEDMAN_2009: the algorithm of Koller and Friedman (2009)
 
 Parameters
 ----------

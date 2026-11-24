@@ -67,6 +67,14 @@
       `periodSize` = 300). For `GibbsSampling` and `GibbsBNdistance`, whose periods started after `burnIn()` counted
       iterations, a `maxIter` smaller than `burnIn()` gave `burnIn()` samples: it now gives `maxIter` samples (noisier
       results).
+    - Bug fixes: `setRelevantTensorsFinderType()` of `LazyPropagation` and `ShaferShenoyInference` is taken into account
+      after an inference (the junction tree was kept). Its documentation describes what it does: the d-separation
+      analysis that removes the nodes useless for the targets before the inference.
+    - Bug fixes: the maximum number of iterations of an approximation scheme is checked at every iteration, as the
+      maximum time (it was checked at the start of a period only: 1200 iterations for `maxIter` = 1000 and
+      `periodSize` = 300). For `GibbsSampling` and `GibbsBNdistance`, whose periods started after `burnIn()` counted
+      iterations, a `maxIter` smaller than `burnIn()` gave `burnIn()` samples: it now gives `maxIter` samples (noisier
+      results).
     - `LoopySamplingInference::makeInference_()` is protected, as in the other inferences: use `makeInference()`.
 
 ## Changelog for 3.4.0

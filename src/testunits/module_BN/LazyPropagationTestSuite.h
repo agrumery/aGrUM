@@ -2201,4 +2201,38 @@ namespace gum_tests {
   GUM_TEST(InvalidateTensorsVariableElimination) {
     checkInvalidateTensors< gum::VariableElimination >();
   }
+
+  // the nodes d-separated from the targets are removed when the junction tree is built: a change of
+  // the finder type after an inference must be taken into account by the next one
+  template < template < typename > class ENGINE >
+  static void checkRelevantTensorsFinderTypeIsUsed() {
+    const auto       bn = gum::BayesNet< double >::fastPrototype("A->B->C->D;E->F;");
+    ENGINE< double > ie(&bn);
+    ie.setFindBarrenNodesType(
+        gum::FindBarrenNodesType::FIND_NO_BARREN_NODES);   // only d-separation
+    ie.eraseAllTargets();
+    ie.addTarget("B");
+    ie.addEvidence("C", 1);
+    ie.makeInference();
+    const auto pruned    = ie.junctionTree()->size();
+    const auto posterior = ie.posterior("B");
+
+    ie.setRelevantTensorsFinderType(gum::RelevantTensorsFinderType::FIND_ALL);
+    ie.makeInference();
+    CHECK_GT(ie.junctionTree()->size(), pruned);
+    GUM_CHECK_TENSOR_ALMOST_EQUALS(ie.posterior("B"), posterior);
+
+    ie.setRelevantTensorsFinderType(gum::RelevantTensorsFinderType::DSEP_KOLLER_FRIEDMAN_2009);
+    ie.makeInference();
+    CHECK_EQ(ie.junctionTree()->size(), pruned);
+    GUM_CHECK_TENSOR_ALMOST_EQUALS(ie.posterior("B"), posterior);
+  }
+
+  GUM_TEST(RelevantTensorsFinderTypeIsUsedLazyPropagation) {
+    checkRelevantTensorsFinderTypeIsUsed< gum::LazyPropagation >();
+  }
+
+  GUM_TEST(RelevantTensorsFinderTypeIsUsedShaferShenoy) {
+    checkRelevantTensorsFinderTypeIsUsed< gum::ShaferShenoyInference >();
+  }
 }   // namespace gum_tests
