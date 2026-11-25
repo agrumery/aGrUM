@@ -73,6 +73,10 @@
     - Bug fixes: `loadBN`, `BayesNet.loadO3PRM` and `PRMexplorer.load` read an O3PRM file given by its name only (in
       the current directory): it was not found (`FatalError`). A missing O3PRM file raises `GumIOError`, as for the
       other formats (`FatalError` before).
+    - Bug fixes: `mutilateBN` reads a value given by its index (`{"B": [1]}` or `{"B": 1}`, `SizeError` or a wrong
+      value before), uses all the labels of a list of possible values (only the first one before), normalizes the CPT
+      of a soft intervention given as a 0/1 likelihood, and accepts the ids of the variables as keys for the
+      interventions. Invalid values raise `ValueError`.
 
 - aGrUM
 

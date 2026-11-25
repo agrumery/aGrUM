@@ -595,6 +595,49 @@ class TestFeatures(BayesNetTestCase):
     self.assertEqual(bn2.sizeArcs(), 4)
     self.assertEqual(bn2.size(), 5)
 
+  def testMutilateBNValues(self):
+    bn = gum.fastBN("A->B{0|1|2}->C;A->C")
+    cpt_C_at_B1 = bn.cpt("C")[{"B": "1"}].tolist()
+
+    # hard intervention: by label, by index, alone or in a list, or as a 0/1 distribution, or by id
+    for value in (["1"], "1", [1], 1, [0, 1, 0]):
+      for key in ("B", bn.idFromName("B")):
+        with self.subTest(value=value, key=key):
+          inter, ev = gum.mutilateBN(bn, intervention={key: value})
+          self.assertNotIn("B", inter.names())
+          self.assertEqual(ev, {})
+          self.assertListsAlmostEqual(inter.cpt("C").tolist(), cpt_C_at_B1)
+
+    # an index on a binary variable is not a distribution
+    inter, _ = gum.mutilateBN(bn, intervention={"A": [1]})
+    self.assertNotIn("A", inter.names())
+    self.assertListsAlmostEqual(inter.cpt("B").tolist(), bn.cpt("B")[{"A": 1}].tolist())
+
+    # hard observation: the arcs towards the children are removed, the evidence is a distribution
+    inter, ev = gum.mutilateBN(bn, observation={"B": [1]})
+    self.assertEqual(ev, {"B": [0, 1, 0]})
+    self.assertFalse(inter.existsArc("B", "C"))
+    self.assertTrue(inter.existsArc("A", "B"))
+
+    # soft: the values that could happen, by labels or by indices
+    for value in (["0", "2"], [0, 2]):
+      with self.subTest(value=value):
+        inter, ev = gum.mutilateBN(bn, observation={"B": value})
+        self.assertEqual(ev, {"B": [1, 0, 1]})
+        self.assertTrue(inter.existsArc("B", "C"))
+
+    # soft intervention: the CPT of the variable is the normalized distribution
+    inter, ev = gum.mutilateBN(bn, intervention={"B": [1, 1, 0]})
+    self.assertEqual(ev, {"B": [1, 1, 0]})
+    self.assertFalse(inter.existsArc("A", "B"))
+    self.assertTrue(inter.existsArc("B", "C"))
+    self.assertListsAlmostEqual(inter.cpt("B").tolist(), [0.5, 0.5, 0])
+
+    for value in (["x"], [3], [-0.5, 0.5, 1], [0.2, 0.2, 0.2], [0, 0, 0], [0.5]):
+      with self.subTest(value=value):
+        self.assertRaises(ValueError, gum.mutilateBN, bn, intervention={"B": value})
+    self.assertRaises(ValueError, gum.mutilateBN, bn, intervention={"B": [1]}, observation={"B": [1]})
+
   def testMutilateBN2(self):
     bn = gum.fastBN("P2->N<-P1;A->E2<-N->E1")
 

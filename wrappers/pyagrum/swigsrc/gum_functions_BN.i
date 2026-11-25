@@ -363,43 +363,98 @@ def randomBN(*, n: int = 5, names: list[str] | None = None, ratio_arc: float = 1
   return bn
 
 
+def _mutilationDistribution(var: DiscreteVariable, value: typing.Any) -> tuple[list[float], int | None]:
+  """
+  The distribution (or likelihood) given for ``var`` in `pyagrum.mutilateBN`, and the index of its value if this
+  value is hard (None otherwise).
+  """
+  import math
+  import numbers
+
+  n = var.domainSize()
+  if isinstance(value, (str, numbers.Integral)):  # a single value
+    value = [value]
+  value = list(value)
+
+  if len(value) == 0:  # soft: equiprobability
+    return [1 / n] * n, None
+
+  if len(value) == n and all(isinstance(v, numbers.Real) and not isinstance(v, str) for v in value):
+    if any(v < 0 for v in value):
+      raise ValueError(f"The distribution given for '{var.name()}' has a negative value: {value}.")
+    is_likelihood = all(v in (0, 1) for v in value)
+    if not is_likelihood and not math.isclose(sum(value), 1):
+      raise ValueError(
+        f"The values given for '{var.name()}' are neither a distribution (sum = 1) nor a 0/1 likelihood: {value}."
+      )
+    if sum(value) == 0:
+      raise ValueError(f"The likelihood given for '{var.name()}' is null: {value}.")
+    ones = [i for i, v in enumerate(value) if v == 1]
+    return value, (ones[0] if len(ones) == 1 and sum(value) == 1 else None)
+
+  # a set of possible values, given by their labels or their indices
+  indices = set()
+  for v in value:
+    if isinstance(v, str):
+      if v not in var.labels():
+        raise ValueError(f"'{v}' is not a label of '{var.name()}' (labels: {var.labels()}).")
+      indices.add(var.labels().index(v))
+    elif isinstance(v, numbers.Integral):
+      if not 0 <= v < n:
+        raise ValueError(f"{v} is not the index of a value of '{var.name()}' (domain size: {n}).")
+      indices.add(int(v))
+    else:
+      raise ValueError(
+        f"The values given for '{var.name()}' are neither labels, nor indices, nor a distribution of size {n}: {value}."
+      )
+  return [1 if i in indices else 0 for i in range(n)], (next(iter(indices)) if len(indices) == 1 else None)
+
+
 def mutilateBN(
   bn: BayesNet,
-  intervention: dict[typing.Any, list[typing.Any]] | None = None,
-  observation: dict[typing.Any, list[typing.Any]] | None = None,
+  intervention: dict[str | int, typing.Any] | None = None,
+  observation: dict[str | int, typing.Any] | None = None,
 ) -> tuple[BayesNet, dict[str, list[float]]]:
   """
   Modify the bayesian network bn to reflect the effect of interventions and/or observations on a set of variables.
   Due to the causal nature of interventions, we suppose the given bn to have a causal interpretation.
   Warning: experimental use of evidence definition
 
-  Interventions or observations can be HARD or SOFT.
+  For each variable (given by its name or its id), the intervention or the observation can be HARD (a single value)
+  or SOFT, and is given as:
 
-    Hard interventions or observations:
-        1) [0,... 1, 0] -> sum(x) = 1
-        3) X : [n] -> with n a value
+    - a value: a label (str) or the index of a value (int), alone or in a list of one element (``["1"]``, ``[1]``,
+      ``"1"`` or ``1``), HARD;
+    - an empty list: equiprobability is assumed, SOFT;
+    - a list of as many numbers as values: a distribution (sum = 1, HARD if it is ``[0, ..., 1, ..., 0]``) or a 0/1
+      likelihood (``[1, ..., 1, 0]``, SOFT): a list of the size of the domain is always read this way;
+    - a list of several labels or indices: the values that could happen (likelihood 1 for them, 0 for the others),
+      SOFT.
 
-    Soft interventions or observations:
-        1) X : [empty list] -> equiprobability is assumed
-        2) X : [x1, ... xn] -> sum(x) = 1
-        3) X : [1, ... 1, 0] -> sum(x) >= 1
-        4) X : [n1, n2, n3] -> with n_i values that could happen
-
-    X is the name of a variable
+  A hard intervention removes the variable; a hard observation removes its arcs towards its children, whose
+  CPTs are taken at the observed value. A soft intervention replaces the CPT of the variable by the (normalized)
+  distribution.
 
   Parameters
   ----------
   bn : pyagrum.BayesNet
     A bayesian network
-  intervention : dict[str,list[str|float|int]]
+  intervention : dict[str | int, Any]
     set of variables on which we intervene to force the value
-  observation : dict[str,list[str|float|int]]
+  observation : dict[str | int, Any]
     set of variables whose value is observed
 
   Returns
   -------
   inter_bn : new bayesian network reflecting the interventions and observations (pyagrum.BayesNet)
   evidence : dictionary of all evidences for future inferences (dict)
+
+  Raises
+  ------
+  ValueError
+    If a variable is both an intervention and an observation, or if the values given for a variable are not valid
+    (unknown label, index out of the domain, negative value, list of the size of the domain which is neither a
+    distribution nor a 0/1 likelihood).
   """
   if intervention is None:
     intervention = dict()
@@ -407,78 +462,51 @@ def mutilateBN(
   if observation is None:
     observation = dict()
 
-  inter_bn = BayesNet(bn)
+  # the variables by their names
+  intervention = {bn.variable(var).name(): value for var, value in intervention.items()}
+  observation = {bn.variable(var).name(): value for var, value in observation.items()}
 
   # Check that a variable is not an intervention and an observation
   if len(set(intervention).intersection(set(observation))) > 0:
-    raise ValueError('A variable can\'t be an intervention and an observation')
+    raise ValueError("A variable can't be an intervention and an observation")
 
+  inter_bn = BayesNet(bn)
   evidence = dict()  # Track the new distribution to update
   list_hard = dict()  # Track the hard values
-  toModify = {"intervention": intervention, "observation": observation}
 
   ## Delete relations
-  for typeSet in toModify:
-
-    # For each variable we wish to modify
-    for var in toModify[typeSet]:
-
-      # Get the ID and the name
-      if var in bn.names():
-        var_id = bn.idFromName(var)
-
-      else:
-        var_id = var
-        var = bn.variable(var_id).name()
+  for typeSet, toModify in (("intervention", intervention), ("observation", observation)):
+    for var, value in toModify.items():
+      var_id = bn.idFromName(var)
 
       # Delete relations from parents for interventions
       if typeSet == "intervention":
-        for par in bn.parents(var):
+        for par in bn.parents(var_id):
           inter_bn.eraseArc(par, var_id)
 
       # Determine the new distributions
-      n = bn.variable(var).domainSize()
-      new_dis = toModify[typeSet][var]
-      hard = False
-
-      if len(new_dis) == 0:  # soft 1)
-        new_dis = [1 / n for _ in range(n)]
-
-      elif str in [type(i) for i in new_dis]:  # hard - soft 3) 4)
-        new_dis = [1 if bn.variable(var).labels()[i] == new_dis[0] else 0 for i in range(n)]
-
-        if len(toModify[typeSet][var]) == 1:
-          new_val = toModify[typeSet][var][0]
-          hard = True
-
-      elif sum(new_dis) == 1 and 1 in new_dis:  # hard 1)
-        new_val = bn.variable(var).labels()[new_dis.index(1)]
-        hard = True
-
-      evidence[var] = new_dis
+      evidence[var], hard = _mutilationDistribution(bn.variable(var_id), value)
 
       # If hard values
-      if hard:
+      if hard is not None:
         # Track the new values
-        list_hard[var] = new_val
+        list_hard[var] = bn.variable(var_id).label(hard)
 
         # Delete relation toward children
-        for chi in bn.children(var):
+        for chi in bn.children(var_id):
           inter_bn.eraseArc(var_id, chi)
 
   ## Update the distributions
   for var in list(evidence):
-
     # Update variable if intervention
     if var in intervention:
-      inter_bn.cpt(var).fillWith(evidence[var])
+      total = sum(evidence[var])
+      inter_bn.cpt(var).fillWith([v / total for v in evidence[var]])
 
     # Update children if hard evidence
     if var in list_hard:
       for chi in bn.children(var):
-        new_cpt = bn.cpt(chi)[list_hard]
-
-        inter_bn.cpt(chi)[:] = new_cpt
+        inter_bn.cpt(chi)[:] = bn.cpt(chi)[list_hard]
 
       # If intervention, remove var
       if var in intervention:
