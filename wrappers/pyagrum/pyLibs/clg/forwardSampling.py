@@ -186,7 +186,7 @@ class ForwardSampling:
 
     Parameters
     ----------
-    vals : list[str | int] option
+    vals : list[int | str], optional
       List of names or ids of the variables.
 
     Returns

@@ -93,7 +93,7 @@ Add a factor from a list or a set of id or str. If the argument is a set, the or
 
 Parameters
 ----------
-seq : sequence (list or set) of int or string
+seq : list[int | str] | set[int | str]
     The sequence (ordered or not) of node id or names
 "
 
@@ -427,7 +427,7 @@ Remove the factor that covers a given set of variables.
 
 Parameters
 ----------
-vars : set[int] | list[str]
+vars : set[int | str]
     the set of variable ids or names whose factor should be removed
 "
 
@@ -472,9 +472,9 @@ Return a minimal conditioning set of a target given source nodes in the MRF.
 
 Parameters
 ----------
-target : int | str | list[int|str]
+target : int | str | list[int | str]
     the target node id(s) or name(s)
-soids : list[int|str]
+soids : list[int | str]
     the list of source node ids or names
 
 Returns

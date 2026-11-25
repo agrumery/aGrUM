@@ -268,7 +268,7 @@ give the set of nodeid of the parents of a node (or of a set of nodes)
 
 Parameters
 ----------
-norid : str|int|set[int]|list[str]
+norid : int | str | set[int] | list[str]
   the name or the id of the node, or a set of ids or a list of names
 
 Returns
@@ -284,7 +284,7 @@ give the set of nodeid of the children of a node (or of a set of nodes)
 
 Parameters
 ----------
-norid : str|int|set[int]|list[str]
+norid : int | str | set[int] | list[str]
   the name or the id of the node, or a set of ids or a list of names
 
 Returns
@@ -364,7 +364,7 @@ build a UndiGraph by moralizing the Ancestral Graph of a list of nodes
 
 Parameters
 ----------
-nodes : str|int|list of str|int
+nodes : int | str | list[int | str]
   the list of of nodeIds or names
 
 Warnings

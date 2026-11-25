@@ -70,7 +70,7 @@ class IMixtureLearner:
         Learner to update.
     algorithm : str
         Algorithm to use: "Greedy Hill Climbing", "MIIC", "K2" or "Local Search with Tabu List".
-    order : list[str or int]
+    order : list[int | str]
         Order for K2 algorithm.
     tabu_size : int
         size for local search with tabu list (by default, ``pyagrum.config['learning', 'tabuListSize']``).

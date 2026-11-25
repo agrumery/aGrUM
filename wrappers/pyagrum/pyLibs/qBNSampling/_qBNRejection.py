@@ -374,9 +374,9 @@ class qBNRejection:
 
     Parameters
     ----------
-    evidence : set[str or int], optional
+    evidence : set[int | str], optional
         Additional evidence nodes (beyond those in :attr:`evidence`).
-    target : set[str or int], optional
+    target : set[int | str], optional
         Target query nodes.
     """
     if evidence is None:

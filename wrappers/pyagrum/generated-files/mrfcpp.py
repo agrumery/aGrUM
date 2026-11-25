@@ -365,11 +365,11 @@ class IMarkovRandomField(pyagrum.pyagrumcpp.UGmodel):
 
         Parameters
         ----------
-        X : str|int|list of str|int
+        X : int | str | list[int | str]
               a list of of nodeIds or names
-        Y : str|int|list of str|int
+        Y : int | str | list[int | str]
               a list of of nodeIds or names
-        Z : str|int|list of str|int
+        Z : int | str | list[int | str]
               a list of of nodeIds or names
 
         Raises
@@ -955,9 +955,9 @@ class MarkovRandomField(IMarkovRandomField):
 
         Parameters
         ----------
-        target : int | str | list[int|str]
+        target : int | str | list[int | str]
             the target node id(s) or name(s)
-        soids : list[int|str]
+        soids : list[int | str]
             the list of source node ids or names
 
         Returns
@@ -998,11 +998,11 @@ class MarkovRandomField(IMarkovRandomField):
 
         Parameters
         ----------
-        X : str|int|list of str|int
+        X : int | str | list[int | str]
               a list of of nodeIds or names
-        Y : str|int|list of str|int
+        Y : int | str | list[int | str]
               a list of of nodeIds or names
-        Z : str|int|list of str|int
+        Z : int | str | list[int | str]
               a list of of nodeIds or names
 
         Raises
@@ -1243,7 +1243,7 @@ class MarkovRandomField(IMarkovRandomField):
 
         Parameters
         ----------
-        seq : sequence (list or set) of int or string
+        seq : list[int | str] | set[int | str]
             The sequence (ordered or not) of node id or names
 
         """
@@ -1256,7 +1256,7 @@ class MarkovRandomField(IMarkovRandomField):
 
         Parameters
         ----------
-        vars : set[int] | list[str]
+        vars : set[int | str]
             the set of variable ids or names whose factor should be removed
 
         """
@@ -2134,7 +2134,7 @@ class ShaferShenoyMRFInference(object):
 
         Parameters
         ----------
-        targets : list of int|str
+        targets : list[int | str]
           a list of node Ids or node names
         evs : set
           a set of nodes ids or names.

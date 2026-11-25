@@ -312,7 +312,7 @@ Create a `pyagrum.Tensor` for P(joint targets|evs) (for all instanciation of tar
 
 Parameters
 ----------
-targets : list of int|str
+targets : list[int | str]
   a list of node Ids or node names
 evs : set
   a set of nodes ids or names.

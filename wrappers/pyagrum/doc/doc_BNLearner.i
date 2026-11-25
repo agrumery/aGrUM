@@ -1742,7 +1742,7 @@ computes the pseudoCount (taking priors into account) of the list of variables
 
 Parameters
 ----------
-vars: list of int|str
+vars: list[int | str]
         the list of variables
 
 Returns
@@ -1759,7 +1759,7 @@ computes the pseudoCount (taking priors into account) of the list of variables a
 
 Parameters
 ----------
-vars: list of int|str
+vars: list[str]
         the list of variables
 
 Returns

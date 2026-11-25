@@ -55,11 +55,11 @@ Parameters
 ----------
     ie : InferenceEngine
       the inference algorithme to use (for instance, `pyagrum.LazyPropagation`)
-    X : int or str or iterable[int or str]
+    X : int | str | list[int | str]
       a first nodeset
-    Y  : int or str or iterable[int or str]
+    Y : int | str | list[int | str]
       a second nodeset
-    Z :  : int or str or iterable[int or str] (optional)
+    Z : int | str | list[int | str], optional
       a third (an optional) nodeset
 "
 

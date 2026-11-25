@@ -12533,11 +12533,11 @@ class GraphicalModel(object):
 
         Parameters
         ----------
-        X : str|int|list of str|int
+        X : int | str | list[int | str]
               a list of of nodeIds or names
-        Y : str|int|list of str|int
+        Y : int | str | list[int | str]
               a list of of nodeIds or names
-        Z : str|int|list of str|int
+        Z : int | str | list[int | str]
               a list of of nodeIds or names
 
         Raises
@@ -12793,7 +12793,7 @@ class DAGmodel(DiscreteGraphicalModel):
 
         Parameters
         ----------
-        norid : str|int|set[int]|list[str]
+        norid : int | str | set[int] | list[str]
           the name or the id of the node, or a set of ids or a list of names
 
         Returns
@@ -12829,7 +12829,7 @@ class DAGmodel(DiscreteGraphicalModel):
 
         Parameters
         ----------
-        norid : str|int|set[int]|list[str]
+        norid : int | str | set[int] | list[str]
           the name or the id of the node, or a set of ids or a list of names
 
         Returns
@@ -12883,7 +12883,7 @@ class DAGmodel(DiscreteGraphicalModel):
 
         Parameters
         ----------
-        nodes : str|int|list of str|int
+        nodes : int | str | list[int | str]
           the list of of nodeIds or names
 
         Warnings
@@ -12905,11 +12905,11 @@ class DAGmodel(DiscreteGraphicalModel):
 
         Parameters
         ----------
-        X : str|int|list of str|int
+        X : int | str | list[int | str]
               a list of of nodeIds or names
-        Y : str|int|list of str|int
+        Y : int | str | list[int | str]
               a list of of nodeIds or names
-        Z : str|int|list of str|int
+        Z : int | str | list[int | str]
               a list of of nodeIds or names
 
         Raises
@@ -13138,11 +13138,11 @@ class UGmodel(DiscreteGraphicalModel):
 
         Parameters
         ----------
-        X : str|int|list of str|int
+        X : int | str | list[int | str]
               a list of of nodeIds or names
-        Y : str|int|list of str|int
+        Y : int | str | list[int | str]
               a list of of nodeIds or names
-        Z : str|int|list of str|int
+        Z : int | str | list[int | str]
               a list of of nodeIds or names
 
         Raises
@@ -17035,11 +17035,11 @@ class InformationTheory(object):
     ----------
         ie : InferenceEngine
           the inference algorithme to use (for instance, `pyagrum.LazyPropagation`)
-        X : int or str or iterable[int or str]
+        X : int | str | list[int | str]
           a first nodeset
-        Y  : int or str or iterable[int or str]
+        Y : int | str | list[int | str]
           a second nodeset
-        Z :  : int or str or iterable[int or str] (optional)
+        Z : int | str | list[int | str], optional
           a third (an optional) nodeset
 
     """
@@ -17059,11 +17059,11 @@ class InformationTheory(object):
         ----------
             ie : InferenceEngine
               the inference algorithme to use (for instance, `pyagrum.LazyPropagation`)
-            X : int or str or iterable[int or str]
+            X : int | str | list[int | str]
               a first nodeset
-            Y  : int or str or iterable[int or str]
+            Y : int | str | list[int | str]
               a second nodeset
-            Z :  : int or str or iterable[int or str] (optional)
+            Z : int | str | list[int | str], optional
               a third (an optional) nodeset
 
         """
@@ -18517,7 +18517,7 @@ class IBayesNet(DAGmodel):
 
         Parameters
         ----------
-        nodes : str|int|list of str|int
+        nodes : int | str | list[int | str]
           the list of of nodeIds or names
 
         Warnings
@@ -18561,11 +18561,11 @@ class IBayesNet(DAGmodel):
 
         Parameters
         ----------
-        X : str|int|list of str|int
+        X : int | str | list[int | str]
               a list of of nodeIds or names
-        Y : str|int|list of str|int
+        Y : int | str | list[int | str]
               a list of of nodeIds or names
-        Z : str|int|list of str|int
+        Z : int | str | list[int | str]
               a list of of nodeIds or names
 
         Raises
@@ -19641,7 +19641,7 @@ class BayesNet(IBayesNet):
 
         Parameters
         ----------
-        nodes : str|int|list of str|int
+        nodes : int | str | list[int | str]
           the list of of nodeIds or names
 
         Warnings
@@ -19685,11 +19685,11 @@ class BayesNet(IBayesNet):
 
         Parameters
         ----------
-        X : str|int|list of str|int
+        X : int | str | list[int | str]
               a list of of nodeIds or names
-        Y : str|int|list of str|int
+        Y : int | str | list[int | str]
               a list of of nodeIds or names
-        Z : str|int|list of str|int
+        Z : int | str | list[int | str]
               a list of of nodeIds or names
 
         Raises
@@ -20801,7 +20801,7 @@ class BayesNetFragment(IBayesNet, ):
 
         Parameters
         ----------
-        nodes : str|int|list of str|int
+        nodes : int | str | list[int | str]
           the list of of nodeIds or names
 
         Warnings
@@ -20845,11 +20845,11 @@ class BayesNetFragment(IBayesNet, ):
 
         Parameters
         ----------
-        X : str|int|list of str|int
+        X : int | str | list[int | str]
               a list of of nodeIds or names
-        Y : str|int|list of str|int
+        Y : int | str | list[int | str]
               a list of of nodeIds or names
-        Z : str|int|list of str|int
+        Z : int | str | list[int | str]
               a list of of nodeIds or names
 
         Raises
@@ -21740,7 +21740,7 @@ class LazyPropagation(object):
 
         Parameters
         ----------
-        targets : list of int|str
+        targets : list[int | str]
           a list of node Ids or node names
         evs : set
           a set of nodes ids or names.
@@ -22639,7 +22639,7 @@ class ShaferShenoyInference(object):
 
         Parameters
         ----------
-        targets : list of int|str
+        targets : list[int | str]
           a list of node Ids or node names
         evs : set
           a set of nodes ids or names.
@@ -23520,7 +23520,7 @@ class VariableElimination(object):
 
         Parameters
         ----------
-        targets : list of int|str
+        targets : list[int | str]
           a list of node Ids or node names
         evs : set
           a set of nodes ids or names.
@@ -35714,7 +35714,7 @@ class BNLearner(object):
 
         Parameters
         ----------
-        vars: list of int|str
+        vars: list[str]
                 the list of variables
 
         Returns

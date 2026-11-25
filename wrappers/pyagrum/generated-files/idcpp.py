@@ -871,7 +871,7 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
 
         Parameters
         ----------
-        nodes : str|int|list of str|int
+        nodes : int | str | list[int | str]
           the list of of nodeIds or names
 
         Warnings
@@ -915,11 +915,11 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
 
         Parameters
         ----------
-        X : str|int|list of str|int
+        X : int | str | list[int | str]
               a list of of nodeIds or names
-        Y : str|int|list of str|int
+        Y : int | str | list[int | str]
               a list of of nodeIds or names
-        Z : str|int|list of str|int
+        Z : int | str | list[int | str]
               a list of of nodeIds or names
 
         Raises
