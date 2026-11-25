@@ -622,5 +622,94 @@ class TestCausalEffectEstimation(pyAgrumTestCase):
     self.assertRaises(gum.HedgeException, estimator.estimate_ate)
 
 
+class TestAdjustmentConstraints(pyAgrumTestCase):
+  # which estimator can be fitted with which adjustment
+
+  _BACKDOOR_LEARNERS = ("fitSLearner", "fitTLearner", "fitXLearner", "fitPStratification", "fitIPW")
+  _OTHER_ESTIMATORS = (
+    "fitDM",
+    "fitSimplePlugIn",
+    "fitGeneralizedPlugIn",
+    "fitWald",
+    "fitWaldIPW",
+    "fitNormalizedWaldIPW",
+    "fitTSLS",
+  )
+
+  def setUp(self):
+    # T is not confounded with Y: its effect is 2; "instr" is an instrument of T
+    rng = np.random.default_rng(1)
+    n = 5000
+    instr = rng.integers(0, 2, n)
+    T = (rng.random(n) < 0.2 + 0.6 * instr).astype(int)
+    X = rng.integers(0, 2, n)
+    Y = 2.0 * T + X + rng.normal(0, 0.1, n)
+    self.df = pd.DataFrame({"instr": instr, "T": T, "X": X, "Y": Y})
+    self.model = gum.CausalModel(gum.fastBN("instr->T->Y<-X"))
+
+  def _estimation(self):
+    return gcee.CausalEffectEstimation(self.df, self.model)
+
+  def test_fitting_without_adjustment_raises_MisspecifiedAdjustmentError(self):
+    for fit in (*self._BACKDOOR_LEARNERS, *self._OTHER_ESTIMATORS, "fitCausalBNEstimator"):
+      with self.subTest(fit=fit):
+        self.assertRaises(gcee.MisspecifiedAdjustmentError, getattr(self._estimation(), fit))
+
+  def test_unknown_adjustment_only_accepts_the_causal_BN_estimator(self):
+    for fit in (*self._BACKDOOR_LEARNERS, *self._OTHER_ESTIMATORS):
+      with self.subTest(fit=fit):
+        cee = self._estimation()
+        cee.useUnknownAdjustment("T", "Y")
+        self.assertRaises(gcee.MisspecifiedAdjustmentError, getattr(cee, fit))
+
+  def test_empty_RCT_adjustment_refuses_the_backdoor_learners(self):
+    for fit in self._BACKDOOR_LEARNERS:
+      with self.subTest(fit=fit):
+        cee = self._estimation()
+        cee.useRCTAdjustment("T", "Y", set())
+        self.assertRaises(gcee.RCTError, getattr(cee, fit))
+
+  def test_empty_backdoor_adjustment_uses_the_difference_in_means(self):
+    cee = self._estimation()
+    cee.useBackdoorAdjustment("T", "Y", set())
+    cee.fitDM()
+    self.assertAlmostEqual(cee.estimateCausalEffect(), 2.0, delta=_delta)
+    for fit in self._BACKDOOR_LEARNERS:
+      with self.subTest(fit=fit):
+        cee = self._estimation()
+        cee.useBackdoorAdjustment("T", "Y", set())
+        with self.assertRaises(ValueError) as context:
+          getattr(cee, fit)()
+        self.assertNotIsInstance(context.exception, gcee.RCTError)
+        self.assertIn("fitDM", str(context.exception))
+
+  def test_backdoor_adjustment_with_covariates_refuses_the_difference_in_means(self):
+    cee = self._estimation()
+    cee.useBackdoorAdjustment("T", "Y", {"X"})
+    self.assertRaises(gcee.BackdoorError, cee.fitDM)
+
+  def test_instrument_name_of_several_letters(self):
+    for fit in ("fitWald", "fitTSLS"):
+      with self.subTest(fit=fit):
+        cee = self._estimation()
+        cee.useIVAdjustment("T", "Y", "instr")
+        getattr(cee, fit)()
+        self.assertAlmostEqual(cee.estimateCausalEffect(), 2.0, delta=_delta)
+
+  def test_changing_the_adjustment_forgets_the_previous_one(self):
+    cee = self._estimation()
+    cee.useRCTAdjustment("T", "Y", {"X"})
+    cee.fitDM()
+    cee.useUnknownAdjustment("T", "Y")
+    self.assertNotIn("Confounders", str(cee))
+    self.assertNotIn("Estimator", str(cee))
+
+    cee = self._estimation()
+    cee.useFrontdoorAdjustment("T", "Y", {"X"})
+    cee.useIVAdjustment("T", "Y", "instr")
+    self.assertNotIn("Mediators", str(cee))
+
+
 ts = unittest.TestSuite()
 addTests(ts, TestCausalEffectEstimation)
+addTests(ts, TestAdjustmentConstraints)

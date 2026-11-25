@@ -47,6 +47,13 @@
       take the named argument `knowing`, and ids, names or both. The projections of `Tensor` (`sumIn`, `sumOut`, `maxOut`...) take any iterable of names (a list
       was required, so that `p.sumIn(q.names)` failed). `useScorefNML()` of `KTBNLearner` and `KTBNAdaptiveLearner`
       returns the learner (it returned None).
+    - Bug fixes: `CausalEffectEstimation`: an instrument whose name has several letters is accepted by the
+      instrumental variable estimators (`KeyError`). Each `fit*` method checks the chosen adjustment and raises
+      `MisspecifiedAdjustmentError` without adjustment, and with the unknown one except for `fitCausalBNEstimator`
+      (`AssertionError`, or `RCTError` for the backdoor learners). With an empty backdoor set, `fitDM` is accepted and
+      the backdoor learners raise a `ValueError` that points to it (both estimators were refused).
+      `useUnknownAdjustment()` forgets the covariates, the instrument, the mediators and the fitted estimator, and
+      `useIVAdjustment()` the mediators. The constraints are documented in a table.
     - `KTBNAdaptiveLearner` documents the methods shared with `KTBNLearner` (structural constraints, algorithms,
       scores, corrections); `KTBNInference.addObservations` and `FastSyntax` are documented.
     - Deprecations: `KTBNModality` and `PythonLoadListener`, internal helpers exposed by mistake, are deprecated after

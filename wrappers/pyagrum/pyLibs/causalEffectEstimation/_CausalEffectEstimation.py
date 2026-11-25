@@ -103,6 +103,7 @@ class CausalEffectEstimation:
   _FRONTDOOR = "Generalized Frontdoor"
   _IV = "Generalized Instrumental Variable"
   _UNKNOWN = "Unknown"
+  _ADJUSTMENT_ERRORS = {_RCT: RCTError, _BACKDOOR: BackdoorError, _FRONTDOOR: FrontdoorError, _IV: IVError}
 
   def __init__(self, df: pd.DataFrame, causal_model: pyagrum.CausalModel) -> None:
     """
@@ -293,8 +294,8 @@ class CausalEffectEstimation:
         Intervention (or treatment) variable.
     outcome: str
         Outcome variable.
-    instruments: str
-        Instrumental variable.
+    instrument: str
+        Name of the instrumental variable (a single variable).
     confounders: set[str] or None, optional
         Set of confounder variables (or covariates).
     """
@@ -304,6 +305,7 @@ class CausalEffectEstimation:
     self._y = outcome
     self._w = instrument
     self._X = set() if confounders is None else confounders
+    self._M = None
     self._estimator = None
 
   def useUnknownAdjustment(
@@ -313,6 +315,11 @@ class CausalEffectEstimation:
   ) -> None:
     """
     Specify an Unknown Adjustment.
+
+    No covariate, mediator or instrument is used: only
+    `pyagrum.causalEffectEstimation.CausalEffectEstimation.fitCausalBNEstimator`
+    can then be fitted. The previous adjustment and the fitted estimator
+    are forgotten.
 
     Notes
     -----
@@ -332,6 +339,10 @@ class CausalEffectEstimation:
     self._adjustment = self._UNKNOWN
     self._T = intervention
     self._y = outcome
+    self._X = None
+    self._w = None
+    self._M = None
+    self._estimator = None
 
   def identifyAdjustmentSet(self, intervention: str, outcome: str, verbose: bool = True) -> str | None:
     """
@@ -439,10 +450,12 @@ class CausalEffectEstimation:
 
     Raises
     ------
-    ValueError
-        No adjustment have been selected before fitting an estimator.
+    MisspecifiedAdjustmentError
+        No adjustment, or the unknown adjustment, has been selected.
     """
 
+    if self._adjustment not in self._ADJUSTMENT_ERRORS:
+      raise MisspecifiedAdjustmentError("fitting an estimator")
     assert self._estimator is not None, "Please set an estimator before fitting."
     assert self._X is not None and self._T is not None and self._y is not None
 
@@ -454,7 +467,7 @@ class CausalEffectEstimation:
             X=self._df[[*self._X]],
             treatment=self._df[self._T],
             y=self._df[self._y],
-            w=self._df[[*self._w]],
+            w=self._df[[self._w]],
             **fit_params,
           )
         except TypeError:
@@ -462,7 +475,7 @@ class CausalEffectEstimation:
             X=self._df[[*self._X]],
             treatment=self._df[self._T],
             y=self._df[self._y],
-            assignment=self._df[[*self._w]],
+            assignment=self._df[[self._w]],
             **fit_params,
           )
 
@@ -485,6 +498,37 @@ class CausalEffectEstimation:
       case _:
         raise MisspecifiedAdjustmentError("fitting an estimator")
 
+  def _checkAdjustment(self, estimator_name: str, *supported: str) -> None:
+    """
+    Check that the selected adjustment is one of ``supported``.
+
+    Raises
+    ------
+    MisspecifiedAdjustmentError
+        No adjustment, or the unknown adjustment, has been selected.
+    RCTError, BackdoorError, FrontdoorError, IVError
+        The selected adjustment is not in ``supported``.
+    """
+    if self._adjustment not in self._ADJUSTMENT_ERRORS:
+      raise MisspecifiedAdjustmentError(f"fitting the {estimator_name} estimator")
+    if self._adjustment not in supported:
+      raise self._ADJUSTMENT_ERRORS[self._adjustment](estimator_name)
+
+  def _checkBackdoorLearner(self, estimator_name: str) -> None:
+    """
+    Check that a backdoor estimator can be fitted: RCT or backdoor
+    adjustment, with at least one covariate.
+    """
+    self._checkAdjustment(estimator_name, self._RCT, self._BACKDOOR)
+    if not self._X:
+      if self._adjustment == self._RCT:
+        raise RCTError(estimator_name)
+      raise ValueError(
+        f"The specified estimator: '{estimator_name}' needs at least one covariate, "
+        "but the backdoor adjustment set is empty: nothing confounds the intervention and the outcome."
+        "\nPlease call `.fitDM()` (difference in means) or `.fitCausalBNEstimator()`."
+      )
+
   # Custom estimators
 
   def fitCausalBNEstimator(self) -> Any:
@@ -500,8 +544,15 @@ class CausalEffectEstimation:
     In the case of instrumental variables, the causal effect is
     estimated using heuristic methods, as this adjustment is not
     identifiable through do-calculus.
+
+    Raises
+    ------
+    MisspecifiedAdjustmentError
+        No adjustment has been selected (any adjustment, unknown included, is accepted).
     """
 
+    if self._adjustment is None:
+      raise MisspecifiedAdjustmentError("fitting the CausalBNEstimator estimator")
     assert self._T is not None and self._y is not None
     self._estimator = CausalBNEstimator(self._causal_model, self._T, self._y, self._w)  # type: ignore[arg-type]
 
@@ -516,13 +567,19 @@ class CausalEffectEstimation:
 
     Notes
     -----
-    Compatibility with the current adjustment is not guaranteed.
+    Compatibility with the current adjustment is not checked: any
+    adjustment except the unknown one is accepted.
 
     Parameters
     ----------
     estimator: Any
         The estimator object to be fitted, adhering to the CausalML
         method declarations.
+
+    Raises
+    ------
+    MisspecifiedAdjustmentError
+        No adjustment, or the unknown adjustment, has been selected.
     """
 
     self._estimator = estimator
@@ -538,14 +595,22 @@ class CausalEffectEstimation:
     under the ignorability assumption in Randomized
     Controlled Trials (RCT) by taking the difference of the mean values
     among the treated and untreated population.
+    It is accepted with a RCT adjustment (the covariates are ignored) and
+    with an empty backdoor adjustment set.
+
+    Raises
+    ------
+    MisspecifiedAdjustmentError
+        No adjustment, or the unknown adjustment, has been selected.
+    BackdoorError
+        The backdoor adjustment set is not empty.
+    FrontdoorError, IVError
+        A frontdoor or instrumental variable adjustment has been selected.
     """
 
-    if self._adjustment is self._BACKDOOR:
+    self._checkAdjustment("DM", self._RCT, self._BACKDOOR)
+    if self._adjustment == self._BACKDOOR and self._X:
       raise BackdoorError("DM")
-    if self._adjustment is self._FRONTDOOR:
-      raise FrontdoorError("DM")
-    if self._adjustment is self._IV:
-      raise IVError("DM")
 
     self._estimator = DM()
     self._fitEstimator()
@@ -564,14 +629,20 @@ class CausalEffectEstimation:
     learner: str or Any, optional
         Base estimator for all learners.
         If not provided, defaults to LinearRegression.
+
+    Raises
+    ------
+    MisspecifiedAdjustmentError
+        No adjustment, or the unknown adjustment, has been selected.
+    RCTError
+        RCT adjustment without covariate (use `pyagrum.causalEffectEstimation.CausalEffectEstimation.fitDM`).
+    ValueError
+        Empty backdoor adjustment set (use `pyagrum.causalEffectEstimation.CausalEffectEstimation.fitDM`).
+    FrontdoorError, IVError
+        A frontdoor or instrumental variable adjustment has been selected.
     """
 
-    if self._adjustment is self._IV:
-      raise IVError("SLearner")
-    if self._adjustment is self._FRONTDOOR:
-      raise FrontdoorError("SLearner")
-    if self._X is None or len(self._X) == 0:
-      raise RCTError("SLearner")
+    self._checkBackdoorLearner("SLearner")
 
     self._estimator = SLearner(**estimator_params)
     self._fitEstimator()
@@ -594,14 +665,20 @@ class CausalEffectEstimation:
     treatment_learner: str or Any, optional
         Estimator for treatment group outcome.
         Overrides ``learner`` if specified.
+
+    Raises
+    ------
+    MisspecifiedAdjustmentError
+        No adjustment, or the unknown adjustment, has been selected.
+    RCTError
+        RCT adjustment without covariate (use `pyagrum.causalEffectEstimation.CausalEffectEstimation.fitDM`).
+    ValueError
+        Empty backdoor adjustment set (use `pyagrum.causalEffectEstimation.CausalEffectEstimation.fitDM`).
+    FrontdoorError, IVError
+        A frontdoor or instrumental variable adjustment has been selected.
     """
 
-    if self._adjustment is self._IV:
-      raise IVError("TLearner")
-    if self._adjustment is self._FRONTDOOR:
-      raise FrontdoorError("TLearner")
-    if self._X is None or len(self._X) == 0:
-      raise RCTError("TLearner")
+    self._checkBackdoorLearner("TLearner")
 
     self._estimator = TLearner(**estimator_params)
     self._fitEstimator()
@@ -633,14 +710,20 @@ class CausalEffectEstimation:
     propensity_score_learner: str or Any, optional
         Estimator for propensity score.
         If not provided, defaults to LogisticRegression.
+
+    Raises
+    ------
+    MisspecifiedAdjustmentError
+        No adjustment, or the unknown adjustment, has been selected.
+    RCTError
+        RCT adjustment without covariate (use `pyagrum.causalEffectEstimation.CausalEffectEstimation.fitDM`).
+    ValueError
+        Empty backdoor adjustment set (use `pyagrum.causalEffectEstimation.CausalEffectEstimation.fitDM`).
+    FrontdoorError, IVError
+        A frontdoor or instrumental variable adjustment has been selected.
     """
 
-    if self._adjustment is self._IV:
-      raise IVError("XLearner")
-    if self._adjustment is self._FRONTDOOR:
-      raise FrontdoorError("XLearner")
-    if self._X is None or len(self._X) == 0:
-      raise RCTError("XLearner")
+    self._checkBackdoorLearner("XLearner")
 
     self._estimator = XLearner(**estimator_params)
     self._fitEstimator()
@@ -661,14 +744,20 @@ class CausalEffectEstimation:
     num_strata: int, optional
         The number of strata.
         Default is 100.
+
+    Raises
+    ------
+    MisspecifiedAdjustmentError
+        No adjustment, or the unknown adjustment, has been selected.
+    RCTError
+        RCT adjustment without covariate (use `pyagrum.causalEffectEstimation.CausalEffectEstimation.fitDM`).
+    ValueError
+        Empty backdoor adjustment set (use `pyagrum.causalEffectEstimation.CausalEffectEstimation.fitDM`).
+    FrontdoorError, IVError
+        A frontdoor or instrumental variable adjustment has been selected.
     """
 
-    if self._adjustment is self._IV:
-      raise IVError("PStratification")
-    if self._adjustment is self._FRONTDOOR:
-      raise FrontdoorError("PStratification")
-    if self._X is None or len(self._X) == 0:
-      raise RCTError("PStratification")
+    self._checkBackdoorLearner("PStratification")
 
     self._estimator = PStratification(**estimator_params)
     self._fitEstimator()
@@ -686,14 +775,20 @@ class CausalEffectEstimation:
     propensity_score_learner: str or Any, optional
         Estimator for propensity score.
         If not provided, defaults to LogisticRegression.
+
+    Raises
+    ------
+    MisspecifiedAdjustmentError
+        No adjustment, or the unknown adjustment, has been selected.
+    RCTError
+        RCT adjustment without covariate (use `pyagrum.causalEffectEstimation.CausalEffectEstimation.fitDM`).
+    ValueError
+        Empty backdoor adjustment set (use `pyagrum.causalEffectEstimation.CausalEffectEstimation.fitDM`).
+    FrontdoorError, IVError
+        A frontdoor or instrumental variable adjustment has been selected.
     """
 
-    if self._adjustment is self._IV:
-      raise IVError("IPW")
-    if self._adjustment is self._FRONTDOOR:
-      raise FrontdoorError("IPW")
-    if self._X is None or len(self._X) == 0:
-      raise RCTError("IPW")
+    self._checkBackdoorLearner("IPW")
 
     self._estimator = IPW(**estimator_params)
     self._fitEstimator()
@@ -719,14 +814,16 @@ class CausalEffectEstimation:
     propensity_learner: str or object, optional
         Estimator for treatment probability.
         If not provided, defaults to LogisticRegression.
+
+    Raises
+    ------
+    MisspecifiedAdjustmentError
+        No adjustment, or the unknown adjustment, has been selected.
+    RCTError, BackdoorError, IVError
+        Another adjustment than the frontdoor one has been selected.
     """
 
-    if self._adjustment is self._RCT:
-      raise RCTError("PlugIn")
-    if self._adjustment is self._BACKDOOR:
-      raise BackdoorError("PlugIn")
-    if self._adjustment is self._IV:
-      raise IVError("PlugIn")
+    self._checkAdjustment("SimplePlugIn", self._FRONTDOOR)
 
     self._estimator = SimplePlugIn(**estimator_params)
     self._fitEstimator()
@@ -744,14 +841,16 @@ class CausalEffectEstimation:
     ----------
     estimator_params: Any
         The parameters of the estimator.
+
+    Raises
+    ------
+    MisspecifiedAdjustmentError
+        No adjustment, or the unknown adjustment, has been selected.
+    RCTError, BackdoorError, IVError
+        Another adjustment than the frontdoor one has been selected.
     """
 
-    if self._adjustment is self._RCT:
-      raise RCTError("GeneralizedPlugIn")
-    if self._adjustment is self._BACKDOOR:
-      raise BackdoorError("GeneralizedPlugIn")
-    if self._adjustment is self._IV:
-      raise IVError("GeneralizedPlugIn")
+    self._checkAdjustment("GeneralizedPlugIn", self._FRONTDOOR)
 
     self._estimator = GeneralizedPlugIn(**estimator_params)
     self._fitEstimator()
@@ -766,14 +865,16 @@ class CausalEffectEstimation:
     Local Average Causal Effect (LACE), also know as the Local Average
     Treatment Effect (LATE).
     Only Supports binary instruments.
+
+    Raises
+    ------
+    MisspecifiedAdjustmentError
+        No adjustment, or the unknown adjustment, has been selected.
+    RCTError, BackdoorError, FrontdoorError
+        Another adjustment than the instrumental variable one has been selected.
     """
 
-    if self._adjustment is self._RCT:
-      raise RCTError("Wald")
-    if self._adjustment is self._BACKDOOR:
-      raise BackdoorError("Wald")
-    if self._adjustment is self._FRONTDOOR:
-      raise FrontdoorError("Wald")
+    self._checkAdjustment("Wald", self._IV)
 
     self._estimator = Wald()
     self._fitEstimator()
@@ -792,14 +893,16 @@ class CausalEffectEstimation:
     iv_probability_learner: str or Any, optional
         Estimator for instrumental variable probability.
         If not provided, defaults to LogisticRegression.
+
+    Raises
+    ------
+    MisspecifiedAdjustmentError
+        No adjustment, or the unknown adjustment, has been selected.
+    RCTError, BackdoorError, FrontdoorError
+        Another adjustment than the instrumental variable one has been selected.
     """
 
-    if self._adjustment is self._RCT:
-      raise RCTError("WaldIPW")
-    if self._adjustment is self._BACKDOOR:
-      raise BackdoorError("WaldIPW")
-    if self._adjustment is self._FRONTDOOR:
-      raise FrontdoorError("WaldIPW")
+    self._checkAdjustment("WaldIPW", self._IV)
 
     self._estimator = WaldIPW(**estimator_params)
     self._fitEstimator()
@@ -818,14 +921,16 @@ class CausalEffectEstimation:
     iv_probability_learner: str or Any, optional
         Estimator for instrumental variable probability.
         If not provided, defaults to LogisticRegression.
+
+    Raises
+    ------
+    MisspecifiedAdjustmentError
+        No adjustment, or the unknown adjustment, has been selected.
+    RCTError, BackdoorError, FrontdoorError
+        Another adjustment than the instrumental variable one has been selected.
     """
 
-    if self._adjustment is self._RCT:
-      raise RCTError("NormalizedWaldIPW")
-    if self._adjustment is self._BACKDOOR:
-      raise BackdoorError("NormalizedWaldIPW")
-    if self._adjustment is self._FRONTDOOR:
-      raise FrontdoorError("NormalizedWaldIPW")
+    self._checkAdjustment("NormalizedWaldIPW", self._IV)
 
     self._estimator = NormalizedWaldIPW(**estimator_params)
     self._fitEstimator()
@@ -849,14 +954,16 @@ class CausalEffectEstimation:
     outcome_learner: str or Any, optional
         Estimator for outcome.
         Overrides ``learner`` if specified.
+
+    Raises
+    ------
+    MisspecifiedAdjustmentError
+        No adjustment, or the unknown adjustment, has been selected.
+    RCTError, BackdoorError, FrontdoorError
+        Another adjustment than the instrumental variable one has been selected.
     """
 
-    if self._adjustment is self._RCT:
-      raise RCTError("TSLS")
-    if self._adjustment is self._BACKDOOR:
-      raise BackdoorError("TSLS")
-    if self._adjustment is self._FRONTDOOR:
-      raise FrontdoorError("TSLS")
+    self._checkAdjustment("TSLS", self._IV)
 
     self._estimator = TSLS(**estimator_params)
     self._fitEstimator()
@@ -1000,7 +1107,7 @@ class CausalEffectEstimation:
       conditional = pd.DataFrame(conditional)
       return self._estimator.predict(
         X=conditional[[*self._X]],
-        w=conditional[[*self._w]],
+        w=conditional[[self._w]],
         treatment=conditional[self._T],
         y=conditional[self._y],
         **estimation_params,
@@ -1012,7 +1119,7 @@ class CausalEffectEstimation:
         raise EmptyConditionError()
       predictions = self._estimator.predict(
         X=cond_df[[*self._X]],
-        w=cond_df[[*self._w]],
+        w=cond_df[[self._w]],
         treatment=cond_df[self._T],
         y=cond_df[self._y],
         **estimation_params,
@@ -1022,7 +1129,7 @@ class CausalEffectEstimation:
     elif conditional is None:
       return self._estimator.estimate_ate(
         X=self._df[[*self._X]],
-        w=self._df[[*self._w]],
+        w=self._df[[self._w]],
         treatment=self._df[self._T],
         y=self._df[self._y],
         pretrain=True,

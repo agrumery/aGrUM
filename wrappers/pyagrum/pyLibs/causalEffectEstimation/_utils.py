@@ -42,15 +42,15 @@ from collections import deque
 
 import pyagrum
 
-EXCEPTION_TEXT = "\n(Call `.use[estimator_name]()` to select an estimator.)"
+EXCEPTION_TEXT = "\n(Call `.fit[estimator_name]()` to select an estimator.)"
 
-RCT_ESTIMATORS_LIST = "\n- CausalModelEstimator\n- DM"
+RCT_ESTIMATORS_LIST = "\n- CausalBNEstimator\n- DM"
 
-BACKDOOR_ESTIMATORS_LIST = "\n- CausalModelEstimator\n- SLearner\n- TLearner\n- XLearner\n- PStratification\n- IPW"
+BACKDOOR_ESTIMATORS_LIST = "\n- CausalBNEstimator\n- SLearner\n- TLearner\n- XLearner\n- PStratification\n- IPW"
 
-FRONTDOOR_ESTIMATORS_LIST = "\n- CausalModelEstimator\n- SimplePlugIn\n- GeneralizedPlugIn"
+FRONTDOOR_ESTIMATORS_LIST = "\n- CausalBNEstimator\n- SimplePlugIn\n- GeneralizedPlugIn"
 
-IV_ESTIMATORS_LIST = "\n- CausalModelEstimator\n- Wald\n- WaldIPW\n- NormalizedWaldIPW\n- TSLS"
+IV_ESTIMATORS_LIST = "\n- CausalBNEstimator\n- Wald\n- WaldIPW\n- NormalizedWaldIPW\n- TSLS"
 
 
 class MisspecifiedAdjustmentError(ValueError):
@@ -62,6 +62,7 @@ class MisspecifiedAdjustmentError(ValueError):
       "\n- backdoor\t\t\t\t: call `.useBackdoorAdjustment()`"
       "\n- generalized frontdoor\t\t\t: call `.useFrontdoorAdjustment()`"
       "\n- generalized instrumental variable\t: call `.useIVAdjustment()`"
+      "\nWith an unknown adjustment (`.useUnknownAdjustment()`), only `.fitCausalBNEstimator()` can be used."
     )
     super().__init__(self.message)
 
@@ -116,8 +117,9 @@ class RCTError(ValueError):
       "by the Randomized Controlled Trial criterion. "
       "\nPlease choose a supported estimator:"
       + RCT_ESTIMATORS_LIST
-      + "\nIf the outcome variable is a cause of other covariates in the "
-      "causal graph, Backdoor estimators may also be used." + EXCEPTION_TEXT
+      + "\nWith at least one covariate, the backdoor estimators may also be used:"
+      + BACKDOOR_ESTIMATORS_LIST
+      + EXCEPTION_TEXT
     )
     super().__init__(self.message)
 
