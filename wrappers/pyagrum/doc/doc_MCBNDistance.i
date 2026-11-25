@@ -66,5 +66,5 @@ MCBNDistance(mcbnd) -> MCBNDistance
 Raises
 ------
   pyagrum.OperationNotAllowed
-    If the 2BNs have not the same domain size of compatible node sets
+    If P and Q are not defined on the same variables (same names and same domains)
 "

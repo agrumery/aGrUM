@@ -69,6 +69,9 @@ def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> N
         If the size of a value is different from the domain side of the node
     pyagrum.FatalError
         If one value is a vector of 0s
+    pyagrum.FatalError
+        If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
+        their loopy versions)
     pyagrum.UndefinedElement
         If one node does not belong to the Bayesian network
     """
@@ -103,6 +106,9 @@ def updateEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -
         If the size of a value is different from the domain side of the node
       pyagrum.FatalError
         If one value is a vector of 0s
+      pyagrum.FatalError
+        If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
+        their loopy versions)
       pyagrum.UndefinedElement
         If one node does not belong to the Bayesian network
     """

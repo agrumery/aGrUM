@@ -2306,11 +2306,11 @@ class DiscreteVariable(Variable):
         Returns
         -------
         str
-          the label of the closest value to ``value`` in the variable's domain
+          the label of the closest value to ``val`` in the variable's domain
 
         Raises
         ------
-        pyagrum.InvalidArgument
+        pyagrum.NotImplementedYet
           if the variable is not numerical discrete (i.e., if it is a `pyagrum.LabelizedVariable`).
 
         """
@@ -3643,11 +3643,11 @@ class IntegerVariable(DiscreteVariable):
         Returns
         -------
         str
-          the label of the closest value to ``value`` in the variable's domain
+          the label of the closest value to ``val`` in the variable's domain
 
         Raises
         ------
-        pyagrum.InvalidArgument
+        pyagrum.NotImplementedYet
           if the variable is not numerical discrete (i.e., if it is a `pyagrum.LabelizedVariable`).
 
         """
@@ -3938,11 +3938,11 @@ class NumericalDiscreteVariable(DiscreteVariable):
         Returns
         -------
         str
-          the label of the closest value to ``value`` in the variable's domain
+          the label of the closest value to ``val`` in the variable's domain
 
         Raises
         ------
-        pyagrum.InvalidArgument
+        pyagrum.NotImplementedYet
           if the variable is not numerical discrete (i.e., if it is a `pyagrum.LabelizedVariable`).
 
         """
@@ -21067,6 +21067,9 @@ class LazyPropagation(object):
             If the size of a value is different from the domain side of the node
         pyagrum.FatalError
             If one value is a vector of 0s
+        pyagrum.FatalError
+            If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
+            their loopy versions)
         pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -21101,6 +21104,9 @@ class LazyPropagation(object):
             If the size of a value is different from the domain side of the node
           pyagrum.FatalError
             If one value is a vector of 0s
+          pyagrum.FatalError
+            If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
+            their loopy versions)
           pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -21346,6 +21352,8 @@ class LazyPropagation(object):
 
         Adds a new evidence on a node (might be soft or hard).
 
+        The sampling inferences (Gibbs, Monte Carlo, Weighted, Importance and their loopy versions) accept only hard evidence.
+
         Parameters
         ----------
         id : int
@@ -21369,6 +21377,8 @@ class LazyPropagation(object):
             If the size of vals is different from the domain side of the node
           pyagrum.FatalError
             If vals is a vector of 0s
+          pyagrum.FatalError
+            If the evidence is soft and the inference is a sampling one (the evidence is not added)
           pyagrum.UndefinedElement
             If the node does not belong to the Bayesian network
 
@@ -21379,6 +21389,8 @@ class LazyPropagation(object):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
+
+        The sampling inferences (Gibbs, Monte Carlo, Weighted, Importance and their loopy versions) accept only hard evidence.
 
         Parameters
         ----------
@@ -21401,6 +21413,8 @@ class LazyPropagation(object):
           If the size of vals is different from the domain side of the node
         pyagrum.FatalError
           If vals is a vector of 0s
+        pyagrum.FatalError
+          If the evidence is soft and the inference is a sampling one (the evidence is not changed)
         pyagrum.UndefinedElement
           If the node does not belong to the Bayesian network
 
@@ -21966,6 +21980,9 @@ class ShaferShenoyInference(object):
             If the size of a value is different from the domain side of the node
         pyagrum.FatalError
             If one value is a vector of 0s
+        pyagrum.FatalError
+            If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
+            their loopy versions)
         pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -22000,6 +22017,9 @@ class ShaferShenoyInference(object):
             If the size of a value is different from the domain side of the node
           pyagrum.FatalError
             If one value is a vector of 0s
+          pyagrum.FatalError
+            If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
+            their loopy versions)
           pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -22245,6 +22265,8 @@ class ShaferShenoyInference(object):
 
         Adds a new evidence on a node (might be soft or hard).
 
+        The sampling inferences (Gibbs, Monte Carlo, Weighted, Importance and their loopy versions) accept only hard evidence.
+
         Parameters
         ----------
         id : int
@@ -22268,6 +22290,8 @@ class ShaferShenoyInference(object):
             If the size of vals is different from the domain side of the node
           pyagrum.FatalError
             If vals is a vector of 0s
+          pyagrum.FatalError
+            If the evidence is soft and the inference is a sampling one (the evidence is not added)
           pyagrum.UndefinedElement
             If the node does not belong to the Bayesian network
 
@@ -22278,6 +22302,8 @@ class ShaferShenoyInference(object):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
+
+        The sampling inferences (Gibbs, Monte Carlo, Weighted, Importance and their loopy versions) accept only hard evidence.
 
         Parameters
         ----------
@@ -22300,6 +22326,8 @@ class ShaferShenoyInference(object):
           If the size of vals is different from the domain side of the node
         pyagrum.FatalError
           If vals is a vector of 0s
+        pyagrum.FatalError
+          If the evidence is soft and the inference is a sampling one (the evidence is not changed)
         pyagrum.UndefinedElement
           If the node does not belong to the Bayesian network
 
@@ -22847,6 +22875,9 @@ class VariableElimination(object):
             If the size of a value is different from the domain side of the node
         pyagrum.FatalError
             If one value is a vector of 0s
+        pyagrum.FatalError
+            If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
+            their loopy versions)
         pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -22881,6 +22912,9 @@ class VariableElimination(object):
             If the size of a value is different from the domain side of the node
           pyagrum.FatalError
             If one value is a vector of 0s
+          pyagrum.FatalError
+            If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
+            their loopy versions)
           pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -23126,6 +23160,8 @@ class VariableElimination(object):
 
         Adds a new evidence on a node (might be soft or hard).
 
+        The sampling inferences (Gibbs, Monte Carlo, Weighted, Importance and their loopy versions) accept only hard evidence.
+
         Parameters
         ----------
         id : int
@@ -23149,6 +23185,8 @@ class VariableElimination(object):
             If the size of vals is different from the domain side of the node
           pyagrum.FatalError
             If vals is a vector of 0s
+          pyagrum.FatalError
+            If the evidence is soft and the inference is a sampling one (the evidence is not added)
           pyagrum.UndefinedElement
             If the node does not belong to the Bayesian network
 
@@ -23159,6 +23197,8 @@ class VariableElimination(object):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
+
+        The sampling inferences (Gibbs, Monte Carlo, Weighted, Importance and their loopy versions) accept only hard evidence.
 
         Parameters
         ----------
@@ -23181,6 +23221,8 @@ class VariableElimination(object):
           If the size of vals is different from the domain side of the node
         pyagrum.FatalError
           If vals is a vector of 0s
+        pyagrum.FatalError
+          If the evidence is soft and the inference is a sampling one (the evidence is not changed)
         pyagrum.UndefinedElement
           If the node does not belong to the Bayesian network
 
@@ -23692,6 +23734,9 @@ class GibbsSampling(object):
             If the size of a value is different from the domain side of the node
         pyagrum.FatalError
             If one value is a vector of 0s
+        pyagrum.FatalError
+            If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
+            their loopy versions)
         pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -23726,6 +23771,9 @@ class GibbsSampling(object):
             If the size of a value is different from the domain side of the node
           pyagrum.FatalError
             If one value is a vector of 0s
+          pyagrum.FatalError
+            If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
+            their loopy versions)
           pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -24187,6 +24235,8 @@ class GibbsSampling(object):
 
         Adds a new evidence on a node (might be soft or hard).
 
+        The sampling inferences (Gibbs, Monte Carlo, Weighted, Importance and their loopy versions) accept only hard evidence.
+
         Parameters
         ----------
         id : int
@@ -24210,6 +24260,8 @@ class GibbsSampling(object):
             If the size of vals is different from the domain side of the node
           pyagrum.FatalError
             If vals is a vector of 0s
+          pyagrum.FatalError
+            If the evidence is soft and the inference is a sampling one (the evidence is not added)
           pyagrum.UndefinedElement
             If the node does not belong to the Bayesian network
 
@@ -24220,6 +24272,8 @@ class GibbsSampling(object):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
+
+        The sampling inferences (Gibbs, Monte Carlo, Weighted, Importance and their loopy versions) accept only hard evidence.
 
         Parameters
         ----------
@@ -24242,6 +24296,8 @@ class GibbsSampling(object):
           If the size of vals is different from the domain side of the node
         pyagrum.FatalError
           If vals is a vector of 0s
+        pyagrum.FatalError
+          If the evidence is soft and the inference is a sampling one (the evidence is not changed)
         pyagrum.UndefinedElement
           If the node does not belong to the Bayesian network
 
@@ -24648,6 +24704,9 @@ class ImportanceSampling(object):
             If the size of a value is different from the domain side of the node
         pyagrum.FatalError
             If one value is a vector of 0s
+        pyagrum.FatalError
+            If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
+            their loopy versions)
         pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -24682,6 +24741,9 @@ class ImportanceSampling(object):
             If the size of a value is different from the domain side of the node
           pyagrum.FatalError
             If one value is a vector of 0s
+          pyagrum.FatalError
+            If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
+            their loopy versions)
           pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -25143,6 +25205,8 @@ class ImportanceSampling(object):
 
         Adds a new evidence on a node (might be soft or hard).
 
+        The sampling inferences (Gibbs, Monte Carlo, Weighted, Importance and their loopy versions) accept only hard evidence.
+
         Parameters
         ----------
         id : int
@@ -25166,6 +25230,8 @@ class ImportanceSampling(object):
             If the size of vals is different from the domain side of the node
           pyagrum.FatalError
             If vals is a vector of 0s
+          pyagrum.FatalError
+            If the evidence is soft and the inference is a sampling one (the evidence is not added)
           pyagrum.UndefinedElement
             If the node does not belong to the Bayesian network
 
@@ -25176,6 +25242,8 @@ class ImportanceSampling(object):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
+
+        The sampling inferences (Gibbs, Monte Carlo, Weighted, Importance and their loopy versions) accept only hard evidence.
 
         Parameters
         ----------
@@ -25198,6 +25266,8 @@ class ImportanceSampling(object):
           If the size of vals is different from the domain side of the node
         pyagrum.FatalError
           If vals is a vector of 0s
+        pyagrum.FatalError
+          If the evidence is soft and the inference is a sampling one (the evidence is not changed)
         pyagrum.UndefinedElement
           If the node does not belong to the Bayesian network
 
@@ -25560,6 +25630,9 @@ class WeightedSampling(object):
             If the size of a value is different from the domain side of the node
         pyagrum.FatalError
             If one value is a vector of 0s
+        pyagrum.FatalError
+            If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
+            their loopy versions)
         pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -25594,6 +25667,9 @@ class WeightedSampling(object):
             If the size of a value is different from the domain side of the node
           pyagrum.FatalError
             If one value is a vector of 0s
+          pyagrum.FatalError
+            If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
+            their loopy versions)
           pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -26055,6 +26131,8 @@ class WeightedSampling(object):
 
         Adds a new evidence on a node (might be soft or hard).
 
+        The sampling inferences (Gibbs, Monte Carlo, Weighted, Importance and their loopy versions) accept only hard evidence.
+
         Parameters
         ----------
         id : int
@@ -26078,6 +26156,8 @@ class WeightedSampling(object):
             If the size of vals is different from the domain side of the node
           pyagrum.FatalError
             If vals is a vector of 0s
+          pyagrum.FatalError
+            If the evidence is soft and the inference is a sampling one (the evidence is not added)
           pyagrum.UndefinedElement
             If the node does not belong to the Bayesian network
 
@@ -26088,6 +26168,8 @@ class WeightedSampling(object):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
+
+        The sampling inferences (Gibbs, Monte Carlo, Weighted, Importance and their loopy versions) accept only hard evidence.
 
         Parameters
         ----------
@@ -26110,6 +26192,8 @@ class WeightedSampling(object):
           If the size of vals is different from the domain side of the node
         pyagrum.FatalError
           If vals is a vector of 0s
+        pyagrum.FatalError
+          If the evidence is soft and the inference is a sampling one (the evidence is not changed)
         pyagrum.UndefinedElement
           If the node does not belong to the Bayesian network
 
@@ -26472,6 +26556,9 @@ class MonteCarloSampling(object):
             If the size of a value is different from the domain side of the node
         pyagrum.FatalError
             If one value is a vector of 0s
+        pyagrum.FatalError
+            If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
+            their loopy versions)
         pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -26506,6 +26593,9 @@ class MonteCarloSampling(object):
             If the size of a value is different from the domain side of the node
           pyagrum.FatalError
             If one value is a vector of 0s
+          pyagrum.FatalError
+            If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
+            their loopy versions)
           pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -26967,6 +27057,8 @@ class MonteCarloSampling(object):
 
         Adds a new evidence on a node (might be soft or hard).
 
+        The sampling inferences (Gibbs, Monte Carlo, Weighted, Importance and their loopy versions) accept only hard evidence.
+
         Parameters
         ----------
         id : int
@@ -26990,6 +27082,8 @@ class MonteCarloSampling(object):
             If the size of vals is different from the domain side of the node
           pyagrum.FatalError
             If vals is a vector of 0s
+          pyagrum.FatalError
+            If the evidence is soft and the inference is a sampling one (the evidence is not added)
           pyagrum.UndefinedElement
             If the node does not belong to the Bayesian network
 
@@ -27000,6 +27094,8 @@ class MonteCarloSampling(object):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
+
+        The sampling inferences (Gibbs, Monte Carlo, Weighted, Importance and their loopy versions) accept only hard evidence.
 
         Parameters
         ----------
@@ -27022,6 +27118,8 @@ class MonteCarloSampling(object):
           If the size of vals is different from the domain side of the node
         pyagrum.FatalError
           If vals is a vector of 0s
+        pyagrum.FatalError
+          If the evidence is soft and the inference is a sampling one (the evidence is not changed)
         pyagrum.UndefinedElement
           If the node does not belong to the Bayesian network
 
@@ -27393,6 +27491,9 @@ class LoopyImportanceSampling(ImportanceSampling):
             If the size of a value is different from the domain side of the node
         pyagrum.FatalError
             If one value is a vector of 0s
+        pyagrum.FatalError
+            If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
+            their loopy versions)
         pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -27427,6 +27528,9 @@ class LoopyImportanceSampling(ImportanceSampling):
             If the size of a value is different from the domain side of the node
           pyagrum.FatalError
             If one value is a vector of 0s
+          pyagrum.FatalError
+            If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
+            their loopy versions)
           pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -27902,6 +28006,8 @@ class LoopyImportanceSampling(ImportanceSampling):
 
         Adds a new evidence on a node (might be soft or hard).
 
+        The sampling inferences (Gibbs, Monte Carlo, Weighted, Importance and their loopy versions) accept only hard evidence.
+
         Parameters
         ----------
         id : int
@@ -27925,6 +28031,8 @@ class LoopyImportanceSampling(ImportanceSampling):
             If the size of vals is different from the domain side of the node
           pyagrum.FatalError
             If vals is a vector of 0s
+          pyagrum.FatalError
+            If the evidence is soft and the inference is a sampling one (the evidence is not added)
           pyagrum.UndefinedElement
             If the node does not belong to the Bayesian network
 
@@ -27935,6 +28043,8 @@ class LoopyImportanceSampling(ImportanceSampling):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
+
+        The sampling inferences (Gibbs, Monte Carlo, Weighted, Importance and their loopy versions) accept only hard evidence.
 
         Parameters
         ----------
@@ -27957,6 +28067,8 @@ class LoopyImportanceSampling(ImportanceSampling):
           If the size of vals is different from the domain side of the node
         pyagrum.FatalError
           If vals is a vector of 0s
+        pyagrum.FatalError
+          If the evidence is soft and the inference is a sampling one (the evidence is not changed)
         pyagrum.UndefinedElement
           If the node does not belong to the Bayesian network
 
@@ -28328,6 +28440,9 @@ class LoopyWeightedSampling(WeightedSampling):
             If the size of a value is different from the domain side of the node
         pyagrum.FatalError
             If one value is a vector of 0s
+        pyagrum.FatalError
+            If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
+            their loopy versions)
         pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -28362,6 +28477,9 @@ class LoopyWeightedSampling(WeightedSampling):
             If the size of a value is different from the domain side of the node
           pyagrum.FatalError
             If one value is a vector of 0s
+          pyagrum.FatalError
+            If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
+            their loopy versions)
           pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -28837,6 +28955,8 @@ class LoopyWeightedSampling(WeightedSampling):
 
         Adds a new evidence on a node (might be soft or hard).
 
+        The sampling inferences (Gibbs, Monte Carlo, Weighted, Importance and their loopy versions) accept only hard evidence.
+
         Parameters
         ----------
         id : int
@@ -28860,6 +28980,8 @@ class LoopyWeightedSampling(WeightedSampling):
             If the size of vals is different from the domain side of the node
           pyagrum.FatalError
             If vals is a vector of 0s
+          pyagrum.FatalError
+            If the evidence is soft and the inference is a sampling one (the evidence is not added)
           pyagrum.UndefinedElement
             If the node does not belong to the Bayesian network
 
@@ -28870,6 +28992,8 @@ class LoopyWeightedSampling(WeightedSampling):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
+
+        The sampling inferences (Gibbs, Monte Carlo, Weighted, Importance and their loopy versions) accept only hard evidence.
 
         Parameters
         ----------
@@ -28892,6 +29016,8 @@ class LoopyWeightedSampling(WeightedSampling):
           If the size of vals is different from the domain side of the node
         pyagrum.FatalError
           If vals is a vector of 0s
+        pyagrum.FatalError
+          If the evidence is soft and the inference is a sampling one (the evidence is not changed)
         pyagrum.UndefinedElement
           If the node does not belong to the Bayesian network
 
@@ -29263,6 +29389,9 @@ class LoopyGibbsSampling(GibbsSampling):
             If the size of a value is different from the domain side of the node
         pyagrum.FatalError
             If one value is a vector of 0s
+        pyagrum.FatalError
+            If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
+            their loopy versions)
         pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -29297,6 +29426,9 @@ class LoopyGibbsSampling(GibbsSampling):
             If the size of a value is different from the domain side of the node
           pyagrum.FatalError
             If one value is a vector of 0s
+          pyagrum.FatalError
+            If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
+            their loopy versions)
           pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -29772,6 +29904,8 @@ class LoopyGibbsSampling(GibbsSampling):
 
         Adds a new evidence on a node (might be soft or hard).
 
+        The sampling inferences (Gibbs, Monte Carlo, Weighted, Importance and their loopy versions) accept only hard evidence.
+
         Parameters
         ----------
         id : int
@@ -29795,6 +29929,8 @@ class LoopyGibbsSampling(GibbsSampling):
             If the size of vals is different from the domain side of the node
           pyagrum.FatalError
             If vals is a vector of 0s
+          pyagrum.FatalError
+            If the evidence is soft and the inference is a sampling one (the evidence is not added)
           pyagrum.UndefinedElement
             If the node does not belong to the Bayesian network
 
@@ -29805,6 +29941,8 @@ class LoopyGibbsSampling(GibbsSampling):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
+
+        The sampling inferences (Gibbs, Monte Carlo, Weighted, Importance and their loopy versions) accept only hard evidence.
 
         Parameters
         ----------
@@ -29827,6 +29965,8 @@ class LoopyGibbsSampling(GibbsSampling):
           If the size of vals is different from the domain side of the node
         pyagrum.FatalError
           If vals is a vector of 0s
+        pyagrum.FatalError
+          If the evidence is soft and the inference is a sampling one (the evidence is not changed)
         pyagrum.UndefinedElement
           If the node does not belong to the Bayesian network
 
@@ -30266,6 +30406,9 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
             If the size of a value is different from the domain side of the node
         pyagrum.FatalError
             If one value is a vector of 0s
+        pyagrum.FatalError
+            If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
+            their loopy versions)
         pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -30300,6 +30443,9 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
             If the size of a value is different from the domain side of the node
           pyagrum.FatalError
             If one value is a vector of 0s
+          pyagrum.FatalError
+            If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
+            their loopy versions)
           pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -30775,6 +30921,8 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
 
         Adds a new evidence on a node (might be soft or hard).
 
+        The sampling inferences (Gibbs, Monte Carlo, Weighted, Importance and their loopy versions) accept only hard evidence.
+
         Parameters
         ----------
         id : int
@@ -30798,6 +30946,8 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
             If the size of vals is different from the domain side of the node
           pyagrum.FatalError
             If vals is a vector of 0s
+          pyagrum.FatalError
+            If the evidence is soft and the inference is a sampling one (the evidence is not added)
           pyagrum.UndefinedElement
             If the node does not belong to the Bayesian network
 
@@ -30808,6 +30958,8 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
+
+        The sampling inferences (Gibbs, Monte Carlo, Weighted, Importance and their loopy versions) accept only hard evidence.
 
         Parameters
         ----------
@@ -30830,6 +30982,8 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
           If the size of vals is different from the domain side of the node
         pyagrum.FatalError
           If vals is a vector of 0s
+        pyagrum.FatalError
+          If the evidence is soft and the inference is a sampling one (the evidence is not changed)
         pyagrum.UndefinedElement
           If the node does not belong to the Bayesian network
 
@@ -31179,6 +31333,9 @@ class LoopyBeliefPropagation(object):
             If the size of a value is different from the domain side of the node
         pyagrum.FatalError
             If one value is a vector of 0s
+        pyagrum.FatalError
+            If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
+            their loopy versions)
         pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -31213,6 +31370,9 @@ class LoopyBeliefPropagation(object):
             If the size of a value is different from the domain side of the node
           pyagrum.FatalError
             If one value is a vector of 0s
+          pyagrum.FatalError
+            If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
+            their loopy versions)
           pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -31674,6 +31834,8 @@ class LoopyBeliefPropagation(object):
 
         Adds a new evidence on a node (might be soft or hard).
 
+        The sampling inferences (Gibbs, Monte Carlo, Weighted, Importance and their loopy versions) accept only hard evidence.
+
         Parameters
         ----------
         id : int
@@ -31697,6 +31859,8 @@ class LoopyBeliefPropagation(object):
             If the size of vals is different from the domain side of the node
           pyagrum.FatalError
             If vals is a vector of 0s
+          pyagrum.FatalError
+            If the evidence is soft and the inference is a sampling one (the evidence is not added)
           pyagrum.UndefinedElement
             If the node does not belong to the Bayesian network
 
@@ -31707,6 +31871,8 @@ class LoopyBeliefPropagation(object):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
+
+        The sampling inferences (Gibbs, Monte Carlo, Weighted, Importance and their loopy versions) accept only hard evidence.
 
         Parameters
         ----------
@@ -31729,6 +31895,8 @@ class LoopyBeliefPropagation(object):
           If the size of vals is different from the domain side of the node
         pyagrum.FatalError
           If vals is a vector of 0s
+        pyagrum.FatalError
+          If the evidence is soft and the inference is a sampling one (the evidence is not changed)
         pyagrum.UndefinedElement
           If the node does not belong to the Bayesian network
 
@@ -32014,7 +32182,7 @@ _pyagrumcpp.LoopyBeliefPropagation_swigregister(LoopyBeliefPropagation)
 class ExactBNdistance(object):
     r"""
 
-    Class representing exacte computation of divergence and distance between BNs
+    Class representing exact computation of divergence and distance between BNs
 
     ExactBNdistance(P,Q) -> ExactBNdistance
         Parameters:
@@ -32031,7 +32199,7 @@ class ExactBNdistance(object):
     Raises
     ------
       pyagrum.OperationNotAllowed
-        If the 2BNs have not the same domain size of compatible node sets
+        If P and Q are not defined on the same variables (same names and same domains)
 
     """
 
@@ -32095,7 +32263,7 @@ class GibbsBNdistance(ApproximationScheme):
     Raises
     ------
       pyagrum.OperationNotAllowed
-        If the 2BNs have not the same domain size of compatible node sets
+        If P and Q are not defined on the same variables (same names and same domains)
 
     """
 
@@ -32545,7 +32713,7 @@ class MCBNDistance(ApproximationScheme):
     Raises
     ------
       pyagrum.OperationNotAllowed
-        If the 2BNs have not the same domain size of compatible node sets
+        If P and Q are not defined on the same variables (same names and same domains)
 
     """
 

@@ -1743,6 +1743,8 @@ class ShaferShenoyMRFInference(object):
 
         Adds a new evidence on a node (might be soft or hard).
 
+        The sampling inferences (Gibbs, Monte Carlo, Weighted, Importance and their loopy versions) accept only hard evidence.
+
         Parameters
         ----------
         id : int
@@ -1766,6 +1768,8 @@ class ShaferShenoyMRFInference(object):
             If the size of vals is different from the domain side of the node
           pyagrum.FatalError
             If vals is a vector of 0s
+          pyagrum.FatalError
+            If the evidence is soft and the inference is a sampling one (the evidence is not added)
           pyagrum.UndefinedElement
             If the node does not belong to the Bayesian network
 
@@ -1776,6 +1780,8 @@ class ShaferShenoyMRFInference(object):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
+
+        The sampling inferences (Gibbs, Monte Carlo, Weighted, Importance and their loopy versions) accept only hard evidence.
 
         Parameters
         ----------
@@ -1798,6 +1804,8 @@ class ShaferShenoyMRFInference(object):
           If the size of vals is different from the domain side of the node
         pyagrum.FatalError
           If vals is a vector of 0s
+        pyagrum.FatalError
+          If the evidence is soft and the inference is a sampling one (the evidence is not changed)
         pyagrum.UndefinedElement
           If the node does not belong to the Bayesian network
 

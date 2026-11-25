@@ -46,7 +46,7 @@
 
 %feature("docstring") gum::ExactBNdistance
 "
-Class representing exacte computation of divergence and distance between BNs
+Class representing exact computation of divergence and distance between BNs
 
 ExactBNdistance(P,Q) -> ExactBNdistance
     Parameters:
@@ -63,5 +63,5 @@ ExactBNdistance(ebnd) -> ExactBNdistance
 Raises
 ------
   pyagrum.OperationNotAllowed
-    If the 2BNs have not the same domain size of compatible node sets
+    If P and Q are not defined on the same variables (same names and same domains)
 "

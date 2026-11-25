@@ -340,11 +340,11 @@ val : float
 Returns
 -------
 str
-  the label of the closest value to ``value`` in the variable's domain
+  the label of the closest value to ``val`` in the variable's domain
 
 Raises
 ------
-gum.InvalidArgument
+pyagrum.NotImplementedYet
   if the variable is not numerical discrete (i.e., if it is a `pyagrum.LabelizedVariable`).
 "
 
