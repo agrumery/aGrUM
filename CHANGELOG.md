@@ -116,6 +116,10 @@
     - Bug fixes: `KTBNAdaptiveLearner::state()` shows the possible edges as `A--B`, as `BNLearner` does (it showed them
       as arcs).
     - `LoopySamplingInference::makeInference_()` is protected, as in the other inferences: use `makeInference()`.
+    - Bug fixes: `SimplicialSet` finds the quasi-simplicial nodes (an integer division left their list always empty),
+      and `DefaultTriangulation` passes its ratio and threshold to its elimination strategy (they were ignored). With
+      the default ratio (0.99), a quasi-simplicial node has at least 21 neighbours: the triangulations of the usual
+      networks do not change.
 
 ## Changelog for 3.4.0
 

@@ -63,7 +63,7 @@ namespace gum {
                                              double                      theThreshold) :
       UnconstrainedTriangulation(theGraph,
                                  domsizes,
-                                 DefaultEliminationSequenceStrategy(),
+                                 DefaultEliminationSequenceStrategy(theRatio, theThreshold),
                                  DefaultJunctionTreeStrategy(),
                                  minimality),
       _quasi_ratio_(theRatio), _threshold_(theThreshold) {   // for debugging purposes
@@ -74,7 +74,7 @@ namespace gum {
   DefaultTriangulation::DefaultTriangulation(bool   minimality,
                                              double theRatio,
                                              double theThreshold) :
-      UnconstrainedTriangulation(DefaultEliminationSequenceStrategy(),
+      UnconstrainedTriangulation(DefaultEliminationSequenceStrategy(theRatio, theThreshold),
                                  DefaultJunctionTreeStrategy(),
                                  minimality),
       _quasi_ratio_(theRatio), _threshold_(theThreshold) {   // for debugging purposes

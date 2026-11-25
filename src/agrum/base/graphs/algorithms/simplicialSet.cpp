@@ -602,7 +602,9 @@ namespace gum {
     }
 
     // check if the node should belong to the quasi simplicial nodes
-    if (_nb_adjacent_neighbours_[id] / ((nb_adj * (nb_adj - 1)) / 2) >= _quasi_ratio_) {
+    if (static_cast< double >(_nb_adjacent_neighbours_[id])
+            / static_cast< double >((nb_adj * (nb_adj - 1)) / 2)
+        >= _quasi_ratio_) {
       if (belong != _Belong_::QUASI_SIMPLICIAL) {
         if (belong == _Belong_::SIMPLICIAL) _simplicial_nodes_.erase(id);
         else if (belong == _Belong_::ALMOST_SIMPLICIAL) _almost_simplicial_nodes_.erase(id);

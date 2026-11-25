@@ -104,7 +104,7 @@ namespace gum {
      * @param log_weights The logarithm of the weights of cliques.
      * @param theRatio Let L be the number of edges between neighbors of a
      * given node and let L' be the number of all the possible edges between
-     * these neighbors (n * (n+1) / 2). If L/L' >= theRatio, then we consider
+     * these neighbors (n * (n-1) / 2). If L/L' >= theRatio, then we consider
      * that the node and its neighbors quasi form a clique and, hence is a
      * quasi-simplicial node.
      * @param theThreshold for a safe triangulation (see Bodlaender), almost and
@@ -285,7 +285,7 @@ namespace gum {
      * @param log_weights The logarithm of the weights of the cliques.
      * @param theRatio Let L be the number of edges between neighbors of a
      * given node and let L' be the number of all the possible edges between
-     * these neighbors (n * (n+1) / 2). If L/L' >= theRatio, then we consider
+     * these neighbors (n * (n-1) / 2). If L/L' >= theRatio, then we consider
      * that the node and its neighbors quasi form a clique and, hence is a
      * quasi-simplicial node.
      * @param theThreshold for a safe triangulation (see Bodlaender), almost and
