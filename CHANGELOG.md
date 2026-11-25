@@ -77,6 +77,9 @@
       value before), uses all the labels of a list of possible values (only the first one before), normalizes the CPT
       of a soft intervention given as a 0/1 likelihood, and accepts the ids of the variables as keys for the
       interventions. Invalid values raise `ValueError`.
+    - Bug fixes: `DiscreteTypeProcessor.audit` gives the parameter of the discretization under the key `param` for all
+      the variables (`nbBins` for the default parameters before) and no longer changes the settings of the processor.
+      The key `nbBins` is deprecated after 3.4.0.
 
 - aGrUM
 

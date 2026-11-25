@@ -240,6 +240,31 @@ class DiscreteTypeProcessorTestCase(pyAgrumTestCase):
       "var1{False|True};var2{True};var3{False};var4{False|True};var5{True}",
     )
 
+  def testAuditKeysAndCopy(self):
+    rng = np.random.default_rng(42)
+    X = pd.DataFrame({"x1": rng.normal(size=200), "x2": rng.normal(size=200), "x3": rng.integers(0, 3, size=200)})
+    discretizer = DiscreteTypeProcessor(defaultDiscretizationMethod="uniform", defaultNumberOfBins=3)
+    discretizer.setDiscretizationParameters("x2", "quantile", 5)
+
+    audit = discretizer.audit(X)
+    self.assertEqual(set(audit["x1"]), {"method", "param", "type", "minInData", "maxInData"})
+    self.assertEqual(set(audit["x2"]), {"method", "param", "type", "minInData", "maxInData"})
+    self.assertEqual(set(audit["x3"]), {"method", "values", "type"})
+    self.assertEqual(audit["x1"]["param"], 3)
+    self.assertEqual(audit["x2"]["param"], 5)
+
+    # the audit is a copy: the settings of the processor are not changed
+    audit["x2"]["param"] = 7
+    self.assertEqual(discretizer.discretizationParametersDictionary["x2"], {"method": "quantile", "param": 5})
+    self.assertEqual(discretizer.audit(X)["x2"]["param"], 5)
+
+    with self.assertWarns(DeprecationWarning):
+      self.assertEqual(audit["x1"]["nbBins"], 3)
+    with self.assertWarns(DeprecationWarning):
+      self.assertEqual(audit["x1"].get("nbBins"), 3)
+    with self.assertWarns(DeprecationWarning):
+      self.assertNotIn("nbBins", audit["x3"])
+
   def testCreateVariableFromExpert(self):
     X = pd.DataFrame.from_dict(
       {

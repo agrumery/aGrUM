@@ -47,6 +47,7 @@ Some methods need specialized treatment of arguments for classification (y separ
 """
 
 import math
+import warnings
 from typing import Any
 
 import numpy
@@ -56,6 +57,28 @@ import sklearn
 import sklearn.preprocessing as skp
 
 import pyagrum
+
+
+class _AuditEntry(dict):
+  """
+  Audit of one variable: a dict where the deprecated key ``nbBins`` still gives ``param``.
+  """
+
+  def __getitem__(self, key):
+    return super().__getitem__(self._key(key))
+
+  def __contains__(self, key):
+    return super().__contains__(self._key(key))
+
+  def get(self, key, default=None):
+    return super().get(self._key(key), default)
+
+  @staticmethod
+  def _key(key):
+    if key == "nbBins":
+      warnings.warn("nbBins is deprecated after 3.4.0, use param instead", DeprecationWarning, stacklevel=3)
+      return "param"
+    return key
 
 
 def check_int(v: Any) -> bool:
@@ -262,10 +285,26 @@ class DiscreteTypeProcessor:
           training data
       y: {array-like, pandas or polars dataframe} of shape (n_samples,) or str (classname)
           Target values
+
     Returns
     -------
-      Dict
-        for each variable, the proposition of audit
+      dict[str, dict[str, Any]]
+        For each variable (its column name, or ``x0``, ``x1``... for an array), its audit:
+
+        - ``method``: the discretization method (``"NoDiscretization"`` for a variable kept as it is),
+        - ``param``: the parameter of the method (number of bins, bin edges, ``"elbowMethod"``...), for a variable to be
+          discretized or set by
+          `pyagrum.lib.discreteTypeProcessor.DiscreteTypeProcessor.setDiscretizationParameters`,
+        - ``type``: ``"Continuous"`` or ``"Discrete"``,
+        - ``minInData`` and ``maxInData``: the extreme values in the data, for a continuous variable,
+        - ``values``: the values found in the data, for a variable found discrete by the audit.
+
+        Modifying the result does not change the processor.
+
+    Warnings
+    --------
+      The key ``nbBins`` is deprecated after 3.4.0, use ``param`` instead (``nbBins`` gives ``param`` with a
+      ``DeprecationWarning``).
     """
     if isinstance(X, str):
       Xp = pandas.read_csv(X)
@@ -329,20 +368,20 @@ class DiscreteTypeProcessor:
 
     for i in range(d):
       variable = variableNames[i]
-      auditDict[variable] = {}
+      auditDict[variable] = _AuditEntry()
       try:
         sklearn.utils.check_array(X[:, i], dtype="float", ensure_2d=False)
         isNumeric = True
       except ValueError:
         isNumeric = False
       if variable in self.discretizationParametersDictionary.keys():
-        auditDict[variable] = self.discretizationParametersDictionary[variable]
+        auditDict[variable] = _AuditEntry(self.discretizationParametersDictionary[variable])
         if self.discretizationParametersDictionary[variable]["method"] != "NoDiscretization" and not isNumeric:
           raise ValueError("The variable " + variable + " is not numeric and cannot be discretized!")
       else:
         if len(possibleValues[i]) > self.discretizationThreshold and isNumeric:
           auditDict[variable]["method"] = self.defaultMethod
-          auditDict[variable]["nbBins"] = self.defaultParamDiscretizationMethod
+          auditDict[variable]["param"] = self.defaultParamDiscretizationMethod
         else:
           auditDict[variable]["method"] = "NoDiscretization"
           auditDict[variable]["values"] = possibleValues[i]
