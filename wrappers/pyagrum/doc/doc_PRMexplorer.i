@@ -497,8 +497,10 @@ classpath : str
 
 Raises
 ------
-pyagrum.FatalError
+pyagrum.GumIOError
     If file not found
+pyagrum.FatalError
+    If file is not valid
 "
 
 %feature("docstring") PRMexplorer::types

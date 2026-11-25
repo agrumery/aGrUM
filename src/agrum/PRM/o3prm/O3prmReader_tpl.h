@@ -49,6 +49,7 @@
  * @author Lionel TORTI
  */
 #include <filesystem>
+#include <system_error>
 
 #include <agrum/PRM/o3prm/O3prmReader.h>
 
@@ -314,20 +315,14 @@ namespace gum {
 
       template < GUM_Numeric GUM_SCALAR >
       Size O3prmReader< GUM_SCALAR >::readFile(std::string_view file, std::string_view module) {
+        const std::filesystem::path path(file);
+        std::error_code             ec;
+        if (!std::filesystem::is_regular_file(path, ec)) {
+          GUM_ERROR(IOError, "No such file " << file)
+        }
+
         try {
-          auto const lastSlashIndex = file.find_last_of('/');
-
-          std::filesystem::directory_entry dir(file.substr(0, lastSlashIndex + 1));
-          if (!dir.exists()) {
-            _errors_.addException("could not find file", file);
-            return _errors_.count();
-          }
-
-          auto const basename = file.substr(lastSlashIndex + 1);
-          auto const absFilename
-              = std::filesystem::absolute(dir.path() / std::filesystem::path(basename)).string();
-
-          std::ifstream input(absFilename);
+          std::ifstream input(path);
           if (input.is_open()) {
             _readStream_(input, std::string(file), std::string(module));
           } else {

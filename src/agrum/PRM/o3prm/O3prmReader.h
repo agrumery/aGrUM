@@ -102,6 +102,8 @@ namespace gum {
 
         /// Read file and load its content using a PRMFactory.
         /// The package parameter set the file's content package.
+        /// @return the number of errors and warnings found in the file
+        /// @throws IOError if the file does not exist
         Size readFile(std::string_view file, std::string_view module = "");
 
         /// With readString method, you must set the current path

@@ -70,6 +70,9 @@
     - `JunctionTreeGenerator.eliminationOrder` and `binaryJoinTree` accept a `MarkovRandomField`, as `junctionTree`
       did (`TypeError`). For a Bayesian network or a Markov random field, the partial order may give the nodes by their
       names (ids only before).
+    - Bug fixes: `loadBN`, `BayesNet.loadO3PRM` and `PRMexplorer.load` read an O3PRM file given by its name only (in
+      the current directory): it was not found (`FatalError`). A missing O3PRM file raises `GumIOError`, as for the
+      other formats (`FatalError` before).
 
 - aGrUM
 
@@ -123,6 +126,9 @@
       and `DefaultTriangulation` passes its ratio and threshold to its elimination strategy (they were ignored). With
       the default ratio (0.99), a quasi-simplicial node has at least 21 neighbours: the triangulations of the usual
       networks do not change.
+    - Bug fixes: `O3prmReader::readFile` reads a file given by its name only (in the current directory), and throws
+      `IOError` for a missing file (an error was counted). `O3prmBNReader::proceed` throws `IOError` for a missing file,
+      as documented.
 
 ## Changelog for 3.4.0
 

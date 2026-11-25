@@ -5871,8 +5871,10 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Raises\n"
 		"------\n"
-		"pyagrum.FatalError\n"
+		"pyagrum.GumIOError\n"
 		"    If file not found\n"
+		"pyagrum.FatalError\n"
+		"    If file is not valid\n"
 		"\n"
 		""},
 	 { "PRMexplorer_isType", _wrap_PRMexplorer_isType, METH_VARARGS, "\n"

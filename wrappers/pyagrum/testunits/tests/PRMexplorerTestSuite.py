@@ -38,8 +38,10 @@
 #                                                                          #
 ############################################################################
 
+import os
 import unittest
 
+import pyagrum
 import pyagrum.prm as gum
 
 from .pyAgrumTestSuite import addTests, pyAgrumTestCase
@@ -51,9 +53,26 @@ class PRMexplorerTestCase(pyAgrumTestCase):
     prm.load(self.agrumSrcDir("o3prm/Asia.o3prm"))  # verbose=False : don't want to see the warnings
 
   def testO3PRMLoadErrs(self):
-    with self.assertRaises(gum.FatalError):
+    with self.assertRaises(pyagrum.GumIOError):
       prm = gum.PRMexplorer()
       prm.load(self.agrumSrcDir("o3prm/DoesNotExist.o3prm"))
+
+  def testO3PRMFileOfTheCurrentDirectory(self):
+    # a file given by its name only, or missing
+    previous = os.getcwd()
+    os.chdir(self.agrumSrcDir("o3prm"))
+    try:
+      gum.PRMexplorer().load("Asia.o3prm")
+      self.assertEqual(pyagrum.loadBN("Asia.o3prm").size(), 8)
+      bn = pyagrum.BayesNet()
+      bn.loadO3PRM("Asia.o3prm")
+      self.assertEqual(bn.size(), 8)
+
+      self.assertRaises(pyagrum.GumIOError, gum.PRMexplorer().load, "DoesNotExist.o3prm")
+      self.assertRaises(pyagrum.GumIOError, pyagrum.loadBN, "DoesNotExist.o3prm")
+      self.assertRaises(pyagrum.GumIOError, pyagrum.BayesNet().loadO3PRM, "DoesNotExist.o3prm")
+    finally:
+      os.chdir(previous)
 
   def testNothingLoaded(self):
     prm = gum.PRMexplorer()

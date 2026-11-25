@@ -74,10 +74,12 @@ namespace gum {
 
   template < GUM_Numeric GUM_SCALAR >
   std::string O3prmBNReader< GUM_SCALAR >::_getEntityName_(std::string_view filename) {
-    auto b = filename.find_last_of("/\\");
-    auto e = filename.find_last_of(".") - 1;
-    GUM_ASSERT(e > b);   // we are waiting ../../basename.o3prm
-    return std::string{filename.substr(b + 1, e - b)};
+    // ../../basename.o3prm, or basename.o3prm
+    const auto slash = filename.find_last_of("/\\");
+    const auto begin = (slash == std::string_view::npos) ? 0 : slash + 1;
+    auto       end   = filename.find_last_of('.');
+    if (end == std::string_view::npos || end < begin) end = filename.size();
+    return std::string{filename.substr(begin, end - begin)};
   }
 
   template < GUM_Numeric GUM_SCALAR >

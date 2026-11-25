@@ -1482,8 +1482,7 @@ namespace gum_tests {
     std::string                            file    = "ThisFileDoesNotExist.o3prm";
     std::string                            package = "";
     // Act & Assert
-    CHECK_NOTHROW(reader.readFile(file, package));
-    CHECK_NE(reader.errors(), static_cast< gum::Size >(0));
+    CHECK_THROWS_AS(reader.readFile(file, package), gum::IOError);
     if (reader.prm()) { delete reader.prm(); }
   }
 
@@ -1493,8 +1492,7 @@ namespace gum_tests {
     std::string file    = GET_RESSOURCES_PATH("o3prm/ThisFileDoesNotExist.o3prm");
     std::string package = "";
     // Act & Assert
-    CHECK_NOTHROW(reader.readFile(file, package));
-    CHECK_NE(reader.errors(), static_cast< gum::Size >(0));
+    CHECK_THROWS_AS(reader.readFile(file, package), gum::IOError);
     if (reader.prm()) { delete reader.prm(); }
   }
 

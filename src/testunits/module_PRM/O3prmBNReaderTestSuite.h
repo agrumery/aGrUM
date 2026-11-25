@@ -41,6 +41,8 @@
 #pragma once
 
 
+#include <filesystem>
+
 #include <agrum/BN/BayesNet.h>
 #include <agrum/PRM/o3prm/O3prmBNReader.h>
 
@@ -128,19 +130,39 @@ namespace gum_tests {
     gum::O3prmBNReader< double > reader(&bn,
                                         GET_RESSOURCES_PATH("o3prm/DoesNotExists.o3prm"),
                                         "Asia");
-    gum::Size                    res = 0;
-    GUM_CHECK_ASSERT_THROWS_NOTHING(res = reader.proceed());
-    CHECK_EQ(res, static_cast< gum::Size >(1));               // file not found
-    CHECK_EQ(reader.errors(), static_cast< gum::Size >(1));   // file not found
+    CHECK_THROWS_AS(reader.proceed(), gum::IOError);   // file not found
     CHECK_EQ(bn.size(), static_cast< gum::Size >(0));
 
     gum::O3prmBNReader< double > reader2(&bn,
                                          GET_RESSOURCES_PATH("o3prm/AsiaWithError.o3prm"),
                                          "Asia");
-    res = 0;
+    gum::Size                    res = 0;
     GUM_CHECK_ASSERT_THROWS_NOTHING(res = reader2.proceed());   // class plop not existing
     CHECK_EQ(reader2.errors(), static_cast< gum::Size >(1));    // class plop not existing
     CHECK_EQ(bn.size(), static_cast< gum::Size >(0));
+  }
+
+  GUM_TEST(FileNameWithoutDirectory) {
+    // a file of the current directory, given by its name only
+    struct RestoreCurrentPath {
+      std::filesystem::path path = std::filesystem::current_path();
+
+      ~RestoreCurrentPath() { std::filesystem::current_path(path); }
+    } restore;
+
+    std::filesystem::current_path(std::filesystem::path(GET_RESSOURCES_PATH("o3prm")));
+
+    gum::BayesNet< double >      bn;
+    gum::O3prmBNReader< double > reader(&bn, "Asia.o3prm");
+    gum::Size                    res = 0;
+    GUM_CHECK_ASSERT_THROWS_NOTHING(res = reader.proceed());
+    CHECK_EQ(res, static_cast< gum::Size >(0));
+    CHECK_EQ(bn.property("name"), "Asia");
+    CHECK_EQ(bn.size(), static_cast< gum::Size >(8));
+
+    gum::BayesNet< double >      bn2;
+    gum::O3prmBNReader< double > reader2(&bn2, "DoesNotExists.o3prm");
+    CHECK_THROWS_AS(reader2.proceed(), gum::IOError);
   }
 
   GUM_TEST(WithCplxFile) {

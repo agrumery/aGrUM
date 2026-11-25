@@ -101,8 +101,10 @@ class PRMexplorer(object):
 
         Raises
         ------
-        pyagrum.FatalError
+        pyagrum.GumIOError
             If file not found
+        pyagrum.FatalError
+            If file is not valid
 
         """
         return _prmcpp.PRMexplorer_load(self, *args)
