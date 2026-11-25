@@ -140,7 +140,8 @@ class EdgeMark(_enum.IntEnum):
 class JunctionTreeGenerator(object):
     r"""
 
-    JunctionTreeGenerator is use to generate junction tree or binary junction tree from Bayesian networks.
+    JunctionTreeGenerator is used to generate the junction tree, the binary join tree or the elimination order of a
+    graph, a Bayesian network or a Markov random field.
 
     JunctionTreeGenerator() -> JunctionTreeGenerator
         default constructor
@@ -153,26 +154,39 @@ class JunctionTreeGenerator(object):
     def junctionTree(self, *args) -> "pyagrum.JunctionTree":
         r"""
 
-        Computes the junction tree for its parameters. If the first parameter is a graph, the heurisitcs assume that all the node have the same domain size (2). If given, the heuristic takes into account the partial order for its elimination order.
+        Computes a junction tree for its parameters. The elimination order is chosen by heuristics that take the domain
+        sizes into account and, if given, the partial order.
 
         Parameters
         ----------
         g : pyagrum.UndiGraph
-            a undirected graph
+            an undirected graph: all the nodes are given the same domain size (2)
 
         dag : pyagrum.DAG
-            a dag
+            a DAG, triangulated through its moral graph: all the nodes are given the same domain size (2)
 
         bn : pyagrum.BayesNet
-            a BayesianNetwork
+            a Bayesian network, triangulated through its moral graph, with the domain sizes of its variables
 
-        partial_order: list of list of int
-            a partial order among the nodeIDs
+        mrf : pyagrum.MarkovRandomField
+            a Markov random field, triangulated through its graph, with the domain sizes of its variables
+
+        partial_order : list[set[int | str]], optional
+            a partition of all the nodes into an ordered list of sets: the nodes of the first set are eliminated
+            first, then those of the second set, and so on. The nodes are given by their ids, or by their names
+            for a Bayesian network or a Markov random field.
+
+        Raises
+        ------
+        pyagrum.NotFound
+            If the partial order does not contain all the nodes, or if a name is not the name of a variable.
+        pyagrum.InvalidArgument
+            If the partial order is not a sequence of sets of nodes.
 
         Returns
         -------
         pyagrum.CliqueGraph
-            the current junction tree.
+            the junction tree.
 
         """
         return _pyagrumcpp.JunctionTreeGenerator_junctionTree(self, *args)
@@ -180,26 +194,39 @@ class JunctionTreeGenerator(object):
     def eliminationOrder(self, *args) -> list[int]:
         r"""
 
-        Computes an elimination order for its parameters. If the first parameter is a graph, the heuristics assume that all the node have the same domain size (2). If given, the heuristic takes into account the partial order for its elimination order.
+        Computes an elimination order for its parameters. The order is chosen by heuristics that take the domain sizes
+        into account and, if given, the partial order.
 
         Parameters
         ----------
         g : pyagrum.UndiGraph
-            a undirected graph
+            an undirected graph: all the nodes are given the same domain size (2)
 
         dag : pyagrum.DAG
-            a dag
+            a DAG, triangulated through its moral graph: all the nodes are given the same domain size (2)
 
         bn : pyagrum.BayesNet
-            a BayesianNetwork
+            a Bayesian network, triangulated through its moral graph, with the domain sizes of its variables
 
-        partial_order: list of list of int
-            a partial order among the nodeIDs
+        mrf : pyagrum.MarkovRandomField
+            a Markov random field, triangulated through its graph, with the domain sizes of its variables
+
+        partial_order : list[set[int | str]], optional
+            a partition of all the nodes into an ordered list of sets: the nodes of the first set are eliminated
+            first, then those of the second set, and so on. The nodes are given by their ids, or by their names
+            for a Bayesian network or a Markov random field.
+
+        Raises
+        ------
+        pyagrum.NotFound
+            If the partial order does not contain all the nodes, or if a name is not the name of a variable.
+        pyagrum.InvalidArgument
+            If the partial order is not a sequence of sets of nodes.
 
         Returns
         -------
-        list of int
-            the node ids, in their order of elimination
+        list[int]
+            the node ids, in their order of elimination.
 
         """
         return _pyagrumcpp.JunctionTreeGenerator_eliminationOrder(self, *args)
@@ -207,26 +234,39 @@ class JunctionTreeGenerator(object):
     def binaryJoinTree(self, *args) -> "pyagrum.JunctionTree":
         r"""
 
-        Computes the binary joint tree for its parameters. If the first parameter is a graph, the heurisitcs assume that all the node have the same domain size (2). If given, the heuristic takes into account the partial order for its elimination order.
+        Computes a binary join tree for its parameters: a join tree in which each clique has at most 3 neighbours. The
+        elimination order is chosen by heuristics that take the domain sizes into account and, if given, the partial order.
 
         Parameters
         ----------
         g : pyagrum.UndiGraph
-            a undirected graph
+            an undirected graph: all the nodes are given the same domain size (2)
 
         dag : pyagrum.DAG
-            a dag
+            a DAG, triangulated through its moral graph: all the nodes are given the same domain size (2)
 
         bn : pyagrum.BayesNet
-            a BayesianNetwork
+            a Bayesian network, triangulated through its moral graph, with the domain sizes of its variables
 
-        partial_order: list of list of int
-            a partial order among the nodeIDs
+        mrf : pyagrum.MarkovRandomField
+            a Markov random field, triangulated through its graph, with the domain sizes of its variables
+
+        partial_order : list[set[int | str]], optional
+            a partition of all the nodes into an ordered list of sets: the nodes of the first set are eliminated
+            first, then those of the second set, and so on. The nodes are given by their ids, or by their names
+            for a Bayesian network or a Markov random field.
+
+        Raises
+        ------
+        pyagrum.NotFound
+            If the partial order does not contain all the nodes, or if a name is not the name of a variable.
+        pyagrum.InvalidArgument
+            If the partial order is not a sequence of sets of nodes.
 
         Returns
         -------
         pyagrum.CliqueGraph
-            the current binary joint tree
+            the binary join tree.
 
         """
         return _pyagrumcpp.JunctionTreeGenerator_binaryJoinTree(self, *args)
@@ -234,7 +274,8 @@ class JunctionTreeGenerator(object):
     def __init__(self):
         r"""
 
-        JunctionTreeGenerator is use to generate junction tree or binary junction tree from Bayesian networks.
+        JunctionTreeGenerator is used to generate the junction tree, the binary join tree or the elimination order of a
+        graph, a Bayesian network or a Markov random field.
 
         JunctionTreeGenerator() -> JunctionTreeGenerator
             default constructor

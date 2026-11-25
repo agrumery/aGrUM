@@ -67,6 +67,9 @@
       3.4.0 (give a modality as an int or a str; give the functions to the loading functions). `makeInference_()` of the
       `Loopy*Sampling` classes, exposed by mistake, is deprecated after 3.4.0: it calls `makeInference()` (it raised
       `DuplicateElement` after an inference).
+    - `JunctionTreeGenerator.eliminationOrder` and `binaryJoinTree` accept a `MarkovRandomField`, as `junctionTree`
+      did (`TypeError`). For a Bayesian network or a Markov random field, the partial order may give the nodes by their
+      names (ids only before).
 
 - aGrUM
 

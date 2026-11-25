@@ -121,6 +121,38 @@ class JunctionTreeGeneratorTestCase(pyAgrumTestCase):
     self.assertEqual(bjt.size(), 1)
     self.assertEqual(bjt.clique(0), {0, 1})
 
+  def testMarkovRandomField(self):
+    mrf = gum.fastMRF("A--B--C;C--D;D--E--A")
+    jtg = gum.JunctionTreeGenerator()
+    graph = mrf.graph()
+
+    self.assertEqual(sorted(jtg.eliminationOrder(mrf)), sorted(mrf.nodes()))
+    self.assertEqual(jtg.eliminationOrder(mrf), jtg.eliminationOrder(graph))  # all the domain sizes are 2
+    bjt = jtg.binaryJoinTree(mrf)
+    self.assertEqual(set().union(*(bjt.clique(c) for c in bjt.nodes())), mrf.nodes())
+    self.assertTrue(all(len(bjt.neighbours(c)) <= 3 for c in bjt.nodes()))
+
+  def testPartialOrderByNamesOrIds(self):
+    bn = gum.fastBN("A->B->C;C->D;D->E;A->E")
+    mrf = gum.fastMRF("A--B--C;C--D;D--E--A")
+    jtg = gum.JunctionTreeGenerator()
+    for model in (bn, mrf):
+      with self.subTest(model=type(model).__name__):
+        first = {model.idFromName("D"), model.idFromName("E")}
+        for po in ([["D", "E"], ["A", "B", "C"]], [{"D", model.idFromName("E")}, {"A", "B", "C"}]):
+          order = jtg.eliminationOrder(model, po)
+          self.assertEqual(set(order[:2]), first)
+          jt = jtg.junctionTree(model, po)
+          self.assertEqual(set().union(*(jt.clique(c) for c in jt.nodes())), model.nodes())
+          jtg.binaryJoinTree(model, po)
+
+        self.assertRaises(gum.NotFound, jtg.eliminationOrder, model, [["D", "E"], ["A", "B", "Z"]])
+        self.assertRaises(gum.NotFound, jtg.eliminationOrder, model, [["D", "E"]])
+
+    # a graph has no names: ids only
+    self.assertRaises(gum.InvalidArgument, jtg.eliminationOrder, mrf.graph(), [["D", "E"], ["A", "B", "C"]])
+    self.assertRaises(gum.InvalidArgument, jtg.eliminationOrder, mrf.graph(), 3)
+
   def testEraseEdgeOfACliqueGraph(self):
     for byEdge in (False, True):
       cg = gum.CliqueGraph()

@@ -483,7 +483,7 @@ namespace PyAgrumHelper {
         if (PyLong_Check(item.get())) {
           nodeset.insert(gum::NodeId(PyLong_AsLong(item.get())));
         } else {
-          GUM_ERROR(gum::InvalidArgument, "An elmement in the sequence is not a int nor a long")
+          GUM_ERROR(gum::InvalidArgument, "An element of the sequence is not a node id")
         }
       }
       if (PyErr_Occurred()) throw PythonErrorAlreadySet();   // the iteration raised

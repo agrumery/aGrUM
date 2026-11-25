@@ -10916,6 +10916,94 @@ fail:
 }
 
 
+SWIGINTERN PyObject *_wrap_JunctionTreeGenerator_eliminationOrder__SWIG_6(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  JunctionTreeGenerator *arg1 = 0 ;
+  gum::MarkovRandomField< double > *arg2 = 0 ;
+  PyObject *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  void *argp2 = 0 ;
+  int res2 = 0 ;
+  SwigValueWrapper< std::vector< std::size_t,std::allocator< std::size_t > > > result;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_JunctionTreeGenerator, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "JunctionTreeGenerator_eliminationOrder" "', argument " "1"" of type '" "JunctionTreeGenerator const *""'"); 
+  }
+  arg1 = reinterpret_cast< JunctionTreeGenerator * >(argp1);
+  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_gum__MarkovRandomFieldT_double_t,  0  | 0);
+  if (!SWIG_IsOK(res2)) {
+    SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "JunctionTreeGenerator_eliminationOrder" "', argument " "2"" of type '" "gum::MarkovRandomField< double > const &""'"); 
+  }
+  if (!argp2) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "JunctionTreeGenerator_eliminationOrder" "', argument " "2"" of type '" "gum::MarkovRandomField< double > const &""'"); 
+  }
+  arg2 = reinterpret_cast< gum::MarkovRandomField< double > * >(argp2);
+  arg3 = swig_obj[2];
+  {
+    try {
+      result = ((JunctionTreeGenerator const *)arg1)->eliminationOrder((gum::MarkovRandomField< double > const &)*arg2,arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PyListFromNodeVect(result);
+    if (!resultobj) SWIG_fail;
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_JunctionTreeGenerator_eliminationOrder__SWIG_7(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  JunctionTreeGenerator *arg1 = 0 ;
+  gum::MarkovRandomField< double > *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  void *argp2 = 0 ;
+  int res2 = 0 ;
+  SwigValueWrapper< std::vector< std::size_t,std::allocator< std::size_t > > > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_JunctionTreeGenerator, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "JunctionTreeGenerator_eliminationOrder" "', argument " "1"" of type '" "JunctionTreeGenerator const *""'"); 
+  }
+  arg1 = reinterpret_cast< JunctionTreeGenerator * >(argp1);
+  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_gum__MarkovRandomFieldT_double_t,  0  | 0);
+  if (!SWIG_IsOK(res2)) {
+    SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "JunctionTreeGenerator_eliminationOrder" "', argument " "2"" of type '" "gum::MarkovRandomField< double > const &""'"); 
+  }
+  if (!argp2) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "JunctionTreeGenerator_eliminationOrder" "', argument " "2"" of type '" "gum::MarkovRandomField< double > const &""'"); 
+  }
+  arg2 = reinterpret_cast< gum::MarkovRandomField< double > * >(argp2);
+  {
+    try {
+      result = ((JunctionTreeGenerator const *)arg1)->eliminationOrder((gum::MarkovRandomField< double > const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PyListFromNodeVect(result);
+    if (!resultobj) SWIG_fail;
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
 SWIGINTERN PyObject *_wrap_JunctionTreeGenerator_eliminationOrder(PyObject *self, PyObject *args) {
   Py_ssize_t argc;
   PyObject *argv[4] = {
@@ -10947,23 +11035,21 @@ check_1:
 check_2:
   
   if (argc == 2) {
-    PyObject *retobj = _wrap_JunctionTreeGenerator_eliminationOrder__SWIG_5(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  if (argc == 3) {
     int _v = 0;
     {
-      int res = SWIG_ConvertPtr(argv[1], 0, SWIGTYPE_p_gum__UndiGraph, SWIG_POINTER_NO_NULL | 0);
+      int res = SWIG_ConvertPtr(argv[1], 0, SWIGTYPE_p_gum__BayesNetT_double_t, SWIG_POINTER_NO_NULL | 0);
       _v = SWIG_CheckState(res);
     }
-    if (!_v) goto check_4;
-    PyObject *retobj = _wrap_JunctionTreeGenerator_eliminationOrder__SWIG_0(self, argc, argv);
+    if (!_v) goto check_3;
+    return _wrap_JunctionTreeGenerator_eliminationOrder__SWIG_5(self, argc, argv);
+  }
+check_3:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_JunctionTreeGenerator_eliminationOrder__SWIG_7(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
-check_4:
-  
   if (argc == 3) {
     int _v = 0;
     {
@@ -10978,7 +11064,33 @@ check_4:
 check_5:
   
   if (argc == 3) {
+    int _v = 0;
+    {
+      int res = SWIG_ConvertPtr(argv[1], 0, SWIGTYPE_p_gum__DAG, SWIG_POINTER_NO_NULL | 0);
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_6;
     PyObject *retobj = _wrap_JunctionTreeGenerator_eliminationOrder__SWIG_2(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_6:
+  
+  if (argc == 3) {
+    int _v = 0;
+    {
+      int res = SWIG_ConvertPtr(argv[1], 0, SWIGTYPE_p_gum__MarkovRandomFieldT_double_t, SWIG_POINTER_NO_NULL | 0);
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_7;
+    PyObject *retobj = _wrap_JunctionTreeGenerator_eliminationOrder__SWIG_6(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_7:
+  
+  if (argc == 3) {
+    PyObject *retobj = _wrap_JunctionTreeGenerator_eliminationOrder__SWIG_0(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -10991,7 +11103,9 @@ fail:
     "    JunctionTreeGenerator::eliminationOrder(gum::DAG const &,PyObject *) const\n"
     "    JunctionTreeGenerator::eliminationOrder(gum::DAG const &) const\n"
     "    JunctionTreeGenerator::eliminationOrder(gum::BayesNet< double > const &,PyObject *) const\n"
-    "    JunctionTreeGenerator::eliminationOrder(gum::BayesNet< double > const &) const\n");
+    "    JunctionTreeGenerator::eliminationOrder(gum::BayesNet< double > const &) const\n"
+    "    JunctionTreeGenerator::eliminationOrder(gum::MarkovRandomField< double > const &,PyObject *) const\n"
+    "    JunctionTreeGenerator::eliminationOrder(gum::MarkovRandomField< double > const &) const\n");
   return 0;
 }
 
@@ -11242,6 +11356,88 @@ fail:
 }
 
 
+SWIGINTERN PyObject *_wrap_JunctionTreeGenerator_binaryJoinTree__SWIG_6(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  JunctionTreeGenerator *arg1 = 0 ;
+  gum::MarkovRandomField< double > *arg2 = 0 ;
+  PyObject *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  void *argp2 = 0 ;
+  int res2 = 0 ;
+  gum::JunctionTree result;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_JunctionTreeGenerator, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "JunctionTreeGenerator_binaryJoinTree" "', argument " "1"" of type '" "JunctionTreeGenerator const *""'"); 
+  }
+  arg1 = reinterpret_cast< JunctionTreeGenerator * >(argp1);
+  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_gum__MarkovRandomFieldT_double_t,  0  | 0);
+  if (!SWIG_IsOK(res2)) {
+    SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "JunctionTreeGenerator_binaryJoinTree" "', argument " "2"" of type '" "gum::MarkovRandomField< double > const &""'"); 
+  }
+  if (!argp2) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "JunctionTreeGenerator_binaryJoinTree" "', argument " "2"" of type '" "gum::MarkovRandomField< double > const &""'"); 
+  }
+  arg2 = reinterpret_cast< gum::MarkovRandomField< double > * >(argp2);
+  arg3 = swig_obj[2];
+  {
+    try {
+      result = ((JunctionTreeGenerator const *)arg1)->binaryJoinTree((gum::MarkovRandomField< double > const &)*arg2,arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::JunctionTree(result)), SWIGTYPE_p_gum__CliqueGraph, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_JunctionTreeGenerator_binaryJoinTree__SWIG_7(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  JunctionTreeGenerator *arg1 = 0 ;
+  gum::MarkovRandomField< double > *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  void *argp2 = 0 ;
+  int res2 = 0 ;
+  gum::JunctionTree result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_JunctionTreeGenerator, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "JunctionTreeGenerator_binaryJoinTree" "', argument " "1"" of type '" "JunctionTreeGenerator const *""'"); 
+  }
+  arg1 = reinterpret_cast< JunctionTreeGenerator * >(argp1);
+  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_gum__MarkovRandomFieldT_double_t,  0  | 0);
+  if (!SWIG_IsOK(res2)) {
+    SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "JunctionTreeGenerator_binaryJoinTree" "', argument " "2"" of type '" "gum::MarkovRandomField< double > const &""'"); 
+  }
+  if (!argp2) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "JunctionTreeGenerator_binaryJoinTree" "', argument " "2"" of type '" "gum::MarkovRandomField< double > const &""'"); 
+  }
+  arg2 = reinterpret_cast< gum::MarkovRandomField< double > * >(argp2);
+  {
+    try {
+      result = ((JunctionTreeGenerator const *)arg1)->binaryJoinTree((gum::MarkovRandomField< double > const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::JunctionTree(result)), SWIGTYPE_p_gum__CliqueGraph, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
 SWIGINTERN PyObject *_wrap_JunctionTreeGenerator_binaryJoinTree(PyObject *self, PyObject *args) {
   Py_ssize_t argc;
   PyObject *argv[4] = {
@@ -11273,23 +11469,21 @@ check_1:
 check_2:
   
   if (argc == 2) {
-    PyObject *retobj = _wrap_JunctionTreeGenerator_binaryJoinTree__SWIG_5(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  if (argc == 3) {
     int _v = 0;
     {
-      int res = SWIG_ConvertPtr(argv[1], 0, SWIGTYPE_p_gum__UndiGraph, SWIG_POINTER_NO_NULL | 0);
+      int res = SWIG_ConvertPtr(argv[1], 0, SWIGTYPE_p_gum__BayesNetT_double_t, SWIG_POINTER_NO_NULL | 0);
       _v = SWIG_CheckState(res);
     }
-    if (!_v) goto check_4;
-    PyObject *retobj = _wrap_JunctionTreeGenerator_binaryJoinTree__SWIG_0(self, argc, argv);
+    if (!_v) goto check_3;
+    return _wrap_JunctionTreeGenerator_binaryJoinTree__SWIG_5(self, argc, argv);
+  }
+check_3:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_JunctionTreeGenerator_binaryJoinTree__SWIG_7(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
-check_4:
-  
   if (argc == 3) {
     int _v = 0;
     {
@@ -11304,7 +11498,33 @@ check_4:
 check_5:
   
   if (argc == 3) {
+    int _v = 0;
+    {
+      int res = SWIG_ConvertPtr(argv[1], 0, SWIGTYPE_p_gum__DAG, SWIG_POINTER_NO_NULL | 0);
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_6;
     PyObject *retobj = _wrap_JunctionTreeGenerator_binaryJoinTree__SWIG_2(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_6:
+  
+  if (argc == 3) {
+    int _v = 0;
+    {
+      int res = SWIG_ConvertPtr(argv[1], 0, SWIGTYPE_p_gum__MarkovRandomFieldT_double_t, SWIG_POINTER_NO_NULL | 0);
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_7;
+    PyObject *retobj = _wrap_JunctionTreeGenerator_binaryJoinTree__SWIG_6(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_7:
+  
+  if (argc == 3) {
+    PyObject *retobj = _wrap_JunctionTreeGenerator_binaryJoinTree__SWIG_0(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -11317,7 +11537,9 @@ fail:
     "    JunctionTreeGenerator::binaryJoinTree(gum::DAG const &,PyObject *) const\n"
     "    JunctionTreeGenerator::binaryJoinTree(gum::DAG const &) const\n"
     "    JunctionTreeGenerator::binaryJoinTree(gum::BayesNet< double > const &,PyObject *) const\n"
-    "    JunctionTreeGenerator::binaryJoinTree(gum::BayesNet< double > const &) const\n");
+    "    JunctionTreeGenerator::binaryJoinTree(gum::BayesNet< double > const &) const\n"
+    "    JunctionTreeGenerator::binaryJoinTree(gum::MarkovRandomField< double > const &,PyObject *) const\n"
+    "    JunctionTreeGenerator::binaryJoinTree(gum::MarkovRandomField< double > const &) const\n");
   return 0;
 }
 
@@ -158158,79 +158380,119 @@ static PyMethodDef SwigMethods[] = {
 	 { "SwigPyIterator_swigregister", SwigPyIterator_swigregister, METH_O, NULL},
 	 { "JunctionTreeGenerator_junctionTree", _wrap_JunctionTreeGenerator_junctionTree, METH_VARARGS, "\n"
 		"\n"
-		"Computes the junction tree for its parameters. If the first parameter is a graph, the heurisitcs assume that all the node have the same domain size (2). If given, the heuristic takes into account the partial order for its elimination order.\n"
+		"Computes a junction tree for its parameters. The elimination order is chosen by heuristics that take the domain\n"
+		"sizes into account and, if given, the partial order.\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
 		"g : pyagrum.UndiGraph\n"
-		"    a undirected graph\n"
+		"    an undirected graph: all the nodes are given the same domain size (2)\n"
 		"\n"
 		"dag : pyagrum.DAG\n"
-		"    a dag\n"
+		"    a DAG, triangulated through its moral graph: all the nodes are given the same domain size (2)\n"
 		"\n"
 		"bn : pyagrum.BayesNet\n"
-		"    a BayesianNetwork\n"
+		"    a Bayesian network, triangulated through its moral graph, with the domain sizes of its variables\n"
 		"\n"
-		"partial_order: list of list of int\n"
-		"    a partial order among the nodeIDs\n"
+		"mrf : pyagrum.MarkovRandomField\n"
+		"    a Markov random field, triangulated through its graph, with the domain sizes of its variables\n"
+		"\n"
+		"partial_order : list[set[int | str]], optional\n"
+		"    a partition of all the nodes into an ordered list of sets: the nodes of the first set are eliminated\n"
+		"    first, then those of the second set, and so on. The nodes are given by their ids, or by their names\n"
+		"    for a Bayesian network or a Markov random field.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If the partial order does not contain all the nodes, or if a name is not the name of a variable.\n"
+		"pyagrum.InvalidArgument\n"
+		"    If the partial order is not a sequence of sets of nodes.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"pyagrum.CliqueGraph\n"
-		"    the current junction tree.\n"
+		"    the junction tree.\n"
 		"\n"
 		""},
 	 { "JunctionTreeGenerator_eliminationOrder", _wrap_JunctionTreeGenerator_eliminationOrder, METH_VARARGS, "\n"
 		"\n"
-		"Computes an elimination order for its parameters. If the first parameter is a graph, the heuristics assume that all the node have the same domain size (2). If given, the heuristic takes into account the partial order for its elimination order.\n"
+		"Computes an elimination order for its parameters. The order is chosen by heuristics that take the domain sizes\n"
+		"into account and, if given, the partial order.\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
 		"g : pyagrum.UndiGraph\n"
-		"    a undirected graph\n"
+		"    an undirected graph: all the nodes are given the same domain size (2)\n"
 		"\n"
 		"dag : pyagrum.DAG\n"
-		"    a dag\n"
+		"    a DAG, triangulated through its moral graph: all the nodes are given the same domain size (2)\n"
 		"\n"
 		"bn : pyagrum.BayesNet\n"
-		"    a BayesianNetwork\n"
+		"    a Bayesian network, triangulated through its moral graph, with the domain sizes of its variables\n"
 		"\n"
-		"partial_order: list of list of int\n"
-		"    a partial order among the nodeIDs\n"
+		"mrf : pyagrum.MarkovRandomField\n"
+		"    a Markov random field, triangulated through its graph, with the domain sizes of its variables\n"
+		"\n"
+		"partial_order : list[set[int | str]], optional\n"
+		"    a partition of all the nodes into an ordered list of sets: the nodes of the first set are eliminated\n"
+		"    first, then those of the second set, and so on. The nodes are given by their ids, or by their names\n"
+		"    for a Bayesian network or a Markov random field.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If the partial order does not contain all the nodes, or if a name is not the name of a variable.\n"
+		"pyagrum.InvalidArgument\n"
+		"    If the partial order is not a sequence of sets of nodes.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
-		"list of int\n"
-		"    the node ids, in their order of elimination\n"
+		"list[int]\n"
+		"    the node ids, in their order of elimination.\n"
 		"\n"
 		""},
 	 { "JunctionTreeGenerator_binaryJoinTree", _wrap_JunctionTreeGenerator_binaryJoinTree, METH_VARARGS, "\n"
 		"\n"
-		"Computes the binary joint tree for its parameters. If the first parameter is a graph, the heurisitcs assume that all the node have the same domain size (2). If given, the heuristic takes into account the partial order for its elimination order.\n"
+		"Computes a binary join tree for its parameters: a join tree in which each clique has at most 3 neighbours. The\n"
+		"elimination order is chosen by heuristics that take the domain sizes into account and, if given, the partial order.\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
 		"g : pyagrum.UndiGraph\n"
-		"    a undirected graph\n"
+		"    an undirected graph: all the nodes are given the same domain size (2)\n"
 		"\n"
 		"dag : pyagrum.DAG\n"
-		"    a dag\n"
+		"    a DAG, triangulated through its moral graph: all the nodes are given the same domain size (2)\n"
 		"\n"
 		"bn : pyagrum.BayesNet\n"
-		"    a BayesianNetwork\n"
+		"    a Bayesian network, triangulated through its moral graph, with the domain sizes of its variables\n"
 		"\n"
-		"partial_order: list of list of int\n"
-		"    a partial order among the nodeIDs\n"
+		"mrf : pyagrum.MarkovRandomField\n"
+		"    a Markov random field, triangulated through its graph, with the domain sizes of its variables\n"
+		"\n"
+		"partial_order : list[set[int | str]], optional\n"
+		"    a partition of all the nodes into an ordered list of sets: the nodes of the first set are eliminated\n"
+		"    first, then those of the second set, and so on. The nodes are given by their ids, or by their names\n"
+		"    for a Bayesian network or a Markov random field.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If the partial order does not contain all the nodes, or if a name is not the name of a variable.\n"
+		"pyagrum.InvalidArgument\n"
+		"    If the partial order is not a sequence of sets of nodes.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"pyagrum.CliqueGraph\n"
-		"    the current binary joint tree\n"
+		"    the binary join tree.\n"
 		"\n"
 		""},
 	 { "new_JunctionTreeGenerator", _wrap_new_JunctionTreeGenerator, METH_NOARGS, "\n"
 		"\n"
-		"JunctionTreeGenerator is use to generate junction tree or binary junction tree from Bayesian networks.\n"
+		"JunctionTreeGenerator is used to generate the junction tree, the binary join tree or the elimination order of a\n"
+		"graph, a Bayesian network or a Markov random field.\n"
 		"\n"
 		"JunctionTreeGenerator() -> JunctionTreeGenerator\n"
 		"    default constructor\n"
