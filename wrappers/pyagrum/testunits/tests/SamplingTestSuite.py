@@ -344,6 +344,35 @@ class TestCurrentPosterior(pyAgrumTestCase):
           self.assertEqual(ie.currentPosterior("A").tolist(), [0.0, 1.0])
 
 
+class TestSoftEvidence(pyAgrumTestCase):
+  def testSoftEvidenceIsRefusedAndNotStored(self):
+    bn = gum.fastBN("A->B->C")
+    for name in ("GibbsSampling", "MonteCarloSampling", "WeightedSampling", "ImportanceSampling"):
+      for cls in (getattr(gum, name), getattr(gum, "Loopy" + name)):
+        with self.subTest(engine=cls.__name__):
+          ie = cls(bn)
+          with self.assertRaises(gum.FatalError):
+            ie.addEvidence("A", [0.3, 0.7])
+          self.assertFalse(ie.hasEvidence("A"))
+          with self.assertRaises(gum.FatalError):
+            ie.setEvidence({"A": [0.3, 0.7]})
+          self.assertEqual(ie.nbrEvidence(), 0)
+
+          ie.addEvidence("A", 1)
+          with self.assertRaises(gum.FatalError):
+            ie.chgEvidence("A", [0.3, 0.7])
+          self.assertTrue(ie.hasHardEvidence("A"))
+          self.assertEqual(ie.nbrSoftEvidence(), 0)
+          # the hard evidence A=1 is kept
+          ie.makeInference()
+          self.assertEqual(ie.posterior("A").tolist(), [0.0, 1.0])
+
+  def testLoopyBeliefPropagationAcceptsSoftEvidence(self):
+    ie = gum.LoopyBeliefPropagation(gum.fastBN("A->B->C"))
+    ie.addEvidence("A", [0.3, 0.7])
+    self.assertTrue(ie.hasSoftEvidence("A"))
+
+
 class TestLoopyMakeInference(pyAgrumTestCase):
   def testDeprecatedMakeInference_(self):
     # transitory: to be removed with makeInference_ (deprecated after 3.4.0)
@@ -449,6 +478,7 @@ ts = unittest.TestSuite()
 addTests(ts, TestDictFeature)
 addTests(ts, TestInferenceResults)
 addTests(ts, TestIncompatibleEvidence)
+addTests(ts, TestSoftEvidence)
 addTests(ts, TestCurrentPosterior)
 addTests(ts, TestLoopyMakeInference)
 addTests(ts, TestChangedParameters)

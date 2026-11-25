@@ -83,6 +83,10 @@
     - Bug fixes: `loadBN`, `loadID`, `loadMRF` and the `loadGUM` methods raise `GumIOError` for a missing jgum or bgum
       file, as documented and as for the other formats (`FatalError` before). The documentation of `loadBN`, `loadID`
       and `loadMRF` lists the errors they raise. `loadMRF(..., verbose=True)` no longer gives an empty warning.
+    - Bug fixes: a soft evidence refused by a sampling inference (Gibbs, Monte Carlo, Weighted, Importance and their loopy
+      versions) is no longer stored (`hasEvidence` was True after the `FatalError`, and `chgEvidence` replaced the hard
+      evidence), as for an evidence refused by `ShaferShenoyLIMIDInference` (soft evidence on a decision node). The
+      documentation of the evidence methods says so.
 
 - aGrUM
 
@@ -141,6 +145,9 @@
       as documented.
     - Bug fixes: `GumBNReader`, `GumIDReader` and `GumMRFReader::proceed` throw `IOError` for a missing file (an error
       was counted), as the other readers.
+    - Bug fixes: `GraphicalModelInference::onEvidenceAdded_` and `onEvidenceChanged_` are fired before the evidence is
+      stored or changed: an inference that refuses an evidence (sampling with a soft evidence, LIMID with a soft evidence
+      on a decision node or an evidence on a utility node) leaves the evidence unchanged.
 
 ## Changelog for 3.4.0
 

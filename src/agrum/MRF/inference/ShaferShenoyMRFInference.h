@@ -144,7 +144,7 @@ namespace gum {
     bool    isExactJointComputable_(const NodeSet& vars) final;
     NodeSet superForJointComputable_(const NodeSet& vars) final;
 
-    /// fired after a new evidence is inserted
+    /// fired before a new evidence is inserted
     void onEvidenceAdded_(const NodeId id, bool isHardEvidence) final;
 
     /// fired before an evidence is removed
@@ -153,7 +153,7 @@ namespace gum {
     /// fired before all the evidence are erased
     void onAllEvidenceErased_(bool has_hard_evidence) final;
 
-    /** @brief fired after an evidence is changed, in particular when its status
+    /** @brief fired before an evidence is changed, in particular when its status
      * (soft/hard) changes
      *
      * @param nodeId the node of the changed evidence

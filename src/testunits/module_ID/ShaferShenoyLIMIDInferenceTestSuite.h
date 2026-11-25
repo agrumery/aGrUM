@@ -208,6 +208,21 @@ namespace gum_tests {
     CHECK((dIDI.meanVar("Reward").second) == doctest::Approx(7648.750).epsilon(GUM_SMALL_ERROR));
   }
 
+  GUM_TEST(RefusedEvidenceIsNotStored) {
+    std::string                     file = GET_RESSOURCES_PATH("ID/OilWildcatter.xml");
+    gum::InfluenceDiagram< double > net;
+    gum::BIFXMLIDReader< double >   reader(&net, file);
+    reader.proceed();
+
+    gum::ShaferShenoyLIMIDInference< double > dIDI(&net);
+    // no soft evidence on a decision node
+    CHECK_THROWS_AS(dIDI.addEvidence("Testing", std::vector< double >{0.5, 0.5}), gum::InvalidNode);
+    CHECK(!dIDI.hasEvidence("Testing"));
+    CHECK_EQ(dIDI.nbrEvidence(), 0u);
+    GUM_CHECK_ASSERT_THROWS_NOTHING(dIDI.addEvidence("Testing", "No"));
+    CHECK(dIDI.hasHardEvidence("Testing"));
+  }
+
   GUM_TEST(InferenceWithOilWildCaterWithEvidenceOnDecisionNode) {
     std::string                     file = GET_RESSOURCES_PATH("ID/OilWildcatter.xml");
     gum::InfluenceDiagram< double > net;
@@ -628,9 +643,9 @@ namespace gum_tests {
         ieid.addEvidence(
             (gum::Tensor< double >() << net.variableFromName("DoTest")).fillWith({0.5, 1, 0})),
         const gum::InvalidNode&);
-    CHECK_THROWS_AS(ieid.addEvidence("DoTest", "Both"), const gum::InvalidArgument&);
-    ieid.eraseAllEvidence();
-    ieid.addEvidence("DoTest", "Both");
+    // the refused evidence is not stored
+    CHECK(!ieid.hasEvidence("DoTest"));
+    GUM_CHECK_ASSERT_THROWS_NOTHING(ieid.addEvidence("DoTest", "Both"));
     ieid.addEvidence("FirstTest", "Positive");
     ieid.addEvidence("SecondTest", "Positive");
     ieid.makeInference();

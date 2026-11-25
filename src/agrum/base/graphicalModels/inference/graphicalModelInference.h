@@ -468,7 +468,8 @@ namespace gum {
     /// fired when the stage is changed
     virtual void onStateChanged_() = 0;
 
-    /// fired after a new evidence is inserted
+    /// fired before a new evidence is inserted: an exception thrown by this method cancels the
+    /// insertion
     virtual void onEvidenceAdded_(const NodeId id, bool isHardEvidence) = 0;
 
     /// fired before an evidence is removed
@@ -477,8 +478,8 @@ namespace gum {
     /// fired before all the evidence are erased
     virtual void onAllEvidenceErased_(bool contains_hard_evidence) = 0;
 
-    /** @brief fired after an evidence is changed, in particular when its status
-     * (soft/hard) changes
+    /** @brief fired before an evidence is changed, in particular when its status
+     * (soft/hard) changes: an exception thrown by this method cancels the change
      *
      * @param nodeId the node of the changed evidence
      * @param hasChangedSoftHard true if the evidence has changed from Soft to

@@ -306,6 +306,9 @@ namespace gum {
     Idx  val              = 0;
     bool is_hard_evidence = _isHardEvidence_(pot, val);
 
+    // the inference engine may refuse the evidence: nothing is stored in this case
+    onEvidenceAdded_(id, is_hard_evidence);
+
     // insert the evidence
     _evidence_.insert(id, new Tensor< GUM_SCALAR >(std::forward< Tensor< GUM_SCALAR > >(pot)));
     if (is_hard_evidence) {   // pot is deterministic
@@ -315,7 +318,6 @@ namespace gum {
       _soft_evidence_nodes_.insert(id);
     }
     setState_(StateOfInference::OutdatedStructure);
-    onEvidenceAdded_(id, is_hard_evidence);
   }
 
   // adds a new evidence on node id (might be soft or hard)
@@ -465,6 +467,13 @@ namespace gum {
     Idx  val;
     bool is_hard_evidence = _isHardEvidence_(pot, val);
 
+    // the inference state will be different
+    // whether evidence change from Hard to Soft or not.
+    const bool hasChangedSoftHard = (is_hard_evidence != hasHardEvidence(id));
+
+    // the inference engine may refuse the change: the stored evidence is kept in this case
+    onEvidenceChanged_(id, hasChangedSoftHard);
+
     // modify the evidence already stored
     const Tensor< GUM_SCALAR >* localPot = _evidence_[id];
     Instantiation               I(pot);
@@ -472,13 +481,8 @@ namespace gum {
       localPot->set(I, pot[I]);
     }
 
-    // the inference state will be different
-    // whether evidence change from Hard to Soft or not.
-    bool hasChangedSoftHard = false;
-
     if (is_hard_evidence) {
       if (!hasHardEvidence(id)) {
-        hasChangedSoftHard = true;
         _hard_evidence_.insert(id, val);
         _hard_evidence_nodes_.insert(id);
         _soft_evidence_nodes_.erase(id);
@@ -490,7 +494,6 @@ namespace gum {
         _hard_evidence_.erase(id);
         _hard_evidence_nodes_.erase(id);
         _soft_evidence_nodes_.insert(id);
-        hasChangedSoftHard = true;
       }
     }
 
@@ -499,8 +502,6 @@ namespace gum {
     } else {
       if (!isInferenceOutdatedStructure()) { setState_(StateOfInference::OutdatedTensors); }
     }
-
-    onEvidenceChanged_(id, hasChangedSoftHard);
   }
 
   // removed the evidence, if any, corresponding to node id
