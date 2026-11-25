@@ -6,4 +6,4 @@ Description: C++ library designed for easily building applications using graphic
 Requires:
 Version: @AGRUM_VERSION@
 Libs: -L${libdir}@AGRUM_PC_LIBS@ @AGRUM_PC_THREAD_LIBS@
-Cflags: -I${includedir} -std=c++@CMAKE_CXX_STANDARD@ @AGRUM_PC_THREAD_CFLAGS@
+Cflags: -I${includedir} -std=c++@CMAKE_CXX_STANDARD@ @AGRUM_PC_THREAD_CFLAGS@ @AGRUM_PC_SHARED_CFLAGS@

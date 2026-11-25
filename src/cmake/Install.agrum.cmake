@@ -29,6 +29,12 @@ elseif (GUM_THREADS MATCHES "omp")
     set(AGRUM_PC_THREAD_LIBS "${OpenMP_CXX_FLAGS}")
 endif ()
 
+# Shared libraries: same definition as in the exported CMake targets (Modules.agrum.cmake)
+set(AGRUM_PC_SHARED_CFLAGS "")
+if (BUILD_SHARED_LIBS)
+    set(AGRUM_PC_SHARED_CFLAGS "-DAGRUM_BUILD_SHARED_LIBS")
+endif ()
+
 configure_file(
         "${CMAKE_CURRENT_CMAKE_DIR}/agrum.pc.cmake.in"
         "${CMAKE_CURRENT_BINARY_DIR}/agrum.pc"

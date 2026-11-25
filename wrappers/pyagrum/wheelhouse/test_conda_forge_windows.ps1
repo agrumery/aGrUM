@@ -234,6 +234,29 @@ try {
     # Tests
     # -----------------------------------------------------------------------
 
+    # A C++ client of the installed shared libraries (issue #212): it gets its
+    # compile definitions only from the exported targets.
+    if ($BUILD_SHARED_LIBS -eq "ON") {
+        Write-Host ""
+        Write-Host "Testing a C++ client of the installed libraries..."
+
+        $CLIENT_BUILD_DIR = Join-Path $BUILD_DIR "installed-client"
+
+        Invoke-NativeCommand {
+            cmake `
+                -G Ninja `
+                -DCMAKE_BUILD_TYPE=Release `
+                "-DCMAKE_PREFIX_PATH=$LIBRARY_PREFIX_CMAKE" `
+                "-DCMAKE_CXX_FLAGS=/utf-8 /EHsc" `
+                -S "$CI_PROJECT_DIR\src\testunits\installedClient" `
+                -B $CLIENT_BUILD_DIR
+        }
+
+        Invoke-NativeCommand { cmake --build $CLIENT_BUILD_DIR }
+
+        Invoke-NativeCommand { & (Join-Path $CLIENT_BUILD_DIR "installedClient.exe") }
+    }
+
     Write-Host ""
     Write-Host "Testing import..."
 

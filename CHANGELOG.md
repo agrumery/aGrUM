@@ -157,6 +157,8 @@
       stored or changed: an inference that refuses an evidence (sampling with a soft evidence, LIMID with a soft evidence
       on a decision node or an evidence on a utility node) leaves the evidence unchanged.
     - `VariableElimination::junctionTree` takes the name of a node (`NotFound` if no node has this name).
+    - Bug fixes: the CMake targets and the pkg-config file of the shared libraries give `AGRUM_BUILD_SHARED_LIBS` to
+      their clients: with MSVC, a program using the shared libraries did not link (LNK2019, issue #212).
 
 ## Changelog for 3.4.0
 

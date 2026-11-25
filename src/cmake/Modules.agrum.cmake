@@ -302,6 +302,15 @@ macro(buildFileListsWithModules)
                 target_compile_definitions (agrum${OPTION} PRIVATE AGRUM_BUILD_SHARED_LIBS)
             endif ()
 
+            # Exported to the clients of the shared libraries: the definition of
+            # CompilOptions.agrum.cmake has directory scope and is not part of
+            # the exported targets. Without it, GUM_SHARED_PUBLIC/GUM_PUBLIC_<MODULE>
+            # are empty in the client and MSVC cannot link the static data
+            # (LNK2019, issue #212).
+            if (BUILD_SHARED_LIBS)
+                target_compile_definitions (agrum${OPTION} INTERFACE AGRUM_BUILD_SHARED_LIBS)
+            endif ()
+
             # PYGUM_SHARED_EXPORTING marks agrumBASE/agrumBN as true owner of
             # every PYGUM_SHARED_PUBLIC symbol (config.h.in), gated on
             # BUILD_PYTHON AND _IS_BASE_OR_BN AND NOT BUILD_SHARED_LIBS: under
