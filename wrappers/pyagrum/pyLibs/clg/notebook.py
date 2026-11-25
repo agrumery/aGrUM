@@ -478,5 +478,24 @@ def exportInference(
   gimg.export(clgdot, filename)
 
 
-CLG.toDot = lambda self: str(CLG2dot(self))
+def _CLGtoDot(self) -> str:
+  """
+  Gives the representation of the CLG in the DOT language: one node per variable with its mean and its standard
+  deviation, and one arc per dependency labelled with its coefficient.
+
+  This method is available once `pyagrum.clg.notebook` is imported.
+
+  Returns
+  -------
+  str
+    The DOT representation of the CLG.
+
+  See Also
+  --------
+  pyagrum.clg.notebook.CLG2dot : the same representation as a pydot graph, with display options.
+  """
+  return str(CLG2dot(self))
+
+
+CLG.toDot = _CLGtoDot
 CLG._repr_html_ = lambda self: gnb.getDot(self.toDot())
