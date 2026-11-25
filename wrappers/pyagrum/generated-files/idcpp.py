@@ -1803,6 +1803,16 @@ def loadID(filename: str) -> InfluenceDiagram:
   pyagrum.InfluenceDiagram
     the InfluenceDiagram
 
+  Raises
+  ------
+  pyagrum.GumIOError
+    If the file is not found (``FileNotFoundError`` for a ``.pkl`` file), or if the content of a ``.bifxml`` file is
+    not valid.
+  pyagrum.FatalError
+    If the content of a ``.jgum`` or ``.bgum`` file is not valid.
+  pyagrum.InvalidArgument
+    If the extension is unknown.
+
   Notes
   -----
   pkl suffix is used to load a pickled InfluenceDiagram. In this case, options are ignored.
@@ -1814,10 +1824,7 @@ def loadID(filename: str) -> InfluenceDiagram:
   if extension in {"BIFXML", "XMLBIF", "XML"}:
     diag = pyagrum.InfluenceDiagram()
 # for now, just one format
-    res = diag.loadBIFXML(filename)
-
-    if not res:
-      raise IOError(f"Error(s) in {filename}")
+    diag.loadBIFXML(filename)
   elif extension == "JGUM":
     diag = pyagrum.InfluenceDiagram()
     diag.loadGUM(filename)

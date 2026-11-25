@@ -98,9 +98,7 @@ namespace gum_tests {
   GUM_TEST(FileNotFound) {
     gum::MarkovRandomField< double > mrf;
     auto reader = gum::GumMRFReader< double >(&mrf, "/no/such/file.jgum");
-    CHECK_NE(reader.proceed(), 0u);
-    CHECK_EQ(reader.count(), 1u);
-    CHECK_NE(reader.error(0).msg.find("No such file"), std::string::npos);
+    CHECK_THROWS_AS(reader.proceed(), gum::IOError);
   }
 
   GUM_TEST(BinaryRoundtrip) {

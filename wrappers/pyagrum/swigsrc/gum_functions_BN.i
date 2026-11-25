@@ -83,8 +83,14 @@ def loadBN(
 
   Raises
   ------
+  pyagrum.GumIOError
+      If the file is not found (``FileNotFoundError`` for a ``.pkl`` file), or if the content of a ``.bifxml`` or
+      ``.xdsl`` file is not valid.
+  pyagrum.FatalError
+      If the content of the file is not valid (other formats).
   pyagrum.InvalidArgument
-      If a listener is not callable.
+      If the extension is unknown, if a ``.o3prm`` file is loaded without ``import pyagrum.prm``, or if a listener is
+      not callable.
 
   Notes
   -----

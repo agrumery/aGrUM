@@ -86,6 +86,7 @@ namespace gum {
     /**
      * Parses the file and populates the InfluenceDiagram.
      * @return the number of detected errors (0 if successful).
+     * @throws IOError if the file cannot be opened.
      */
     Size proceed() override;
 

@@ -80,6 +80,7 @@ namespace gum {
 
     /// Parse the file given at construction.
     /// @return the number of detected errors
+    /// @throws IOError if the file cannot be opened
     Size proceed() final;
 
     /// Parse a jgum JSON string directly (no file I/O).

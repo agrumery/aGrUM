@@ -89,6 +89,7 @@ namespace gum {
     /**
      * Parses the file and populates the MarkovRandomField.
      * @return Number of errors encountered (0 if successful).
+     * @throws IOError if the file cannot be opened.
      */
     Size proceed() override;
 

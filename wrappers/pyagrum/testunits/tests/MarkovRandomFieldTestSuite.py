@@ -41,6 +41,7 @@
 import os
 import tempfile
 import unittest
+import warnings
 
 import pyagrum.markov_random_field as gum
 
@@ -404,6 +405,17 @@ class MarkovRandomFieldTestCase(pyAgrumTestCase):
       gum.loadMRF("model.foo")
     with self.assertRaises(gum.InvalidArgument):
       gum.saveMRF(gum.fastMRF("A--B"), "model.foo")
+
+  def testLoadVerboseWithoutWarning(self):
+    mrf = gum.fastMRF("A--B;B--C")
+    with tempfile.TemporaryDirectory() as tmp:
+      for ext in ("uai", "jgum"):
+        filename = os.path.join(tmp, f"model.{ext}")
+        gum.saveMRF(mrf, filename)
+        with warnings.catch_warnings(record=True) as w:
+          warnings.simplefilter("always")
+          gum.loadMRF(filename, verbose=True)
+        self.assertEqual([str(x.message) for x in w], [])
 
   def testInferenceMaxMemoryInMegabytes(self):
     # the limit is checked only when the cliques contain more than 10^6 values in all:

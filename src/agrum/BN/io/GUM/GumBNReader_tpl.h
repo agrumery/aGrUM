@@ -218,10 +218,7 @@ namespace gum {
     Size nberrors = 0;
 
     std::ifstream file(_streamName_, _binary_ ? std::ios::binary : std::ios::in);
-    if (!file.is_open()) {
-      addException("No such file " + _streamName_, _streamName_);
-      return ++nberrors;
-    }
+    if (!file.is_open()) { GUM_ERROR(IOError, "No such file " << _streamName_) }
     try {
       const auto content = _binary_ ? detail::parseGumBinary(detail::readVector(file))
                                     : detail::parseGumText(file);

@@ -80,6 +80,9 @@
     - Bug fixes: `DiscreteTypeProcessor.audit` gives the parameter of the discretization under the key `param` for all
       the variables (`nbBins` for the default parameters before) and no longer changes the settings of the processor.
       The key `nbBins` is deprecated after 3.4.0.
+    - Bug fixes: `loadBN`, `loadID`, `loadMRF` and the `loadGUM` methods raise `GumIOError` for a missing jgum or bgum
+      file, as documented and as for the other formats (`FatalError` before). The documentation of `loadBN`, `loadID`
+      and `loadMRF` lists the errors they raise. `loadMRF(..., verbose=True)` no longer gives an empty warning.
 
 - aGrUM
 
@@ -136,6 +139,8 @@
     - Bug fixes: `O3prmReader::readFile` reads a file given by its name only (in the current directory), and throws
       `IOError` for a missing file (an error was counted). `O3prmBNReader::proceed` throws `IOError` for a missing file,
       as documented.
+    - Bug fixes: `GumBNReader`, `GumIDReader` and `GumMRFReader::proceed` throw `IOError` for a missing file (an error
+      was counted), as the other readers.
 
 ## Changelog for 3.4.0
 

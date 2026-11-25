@@ -284,19 +284,22 @@ class TestGumFormat(pyAgrumTestCase):
     self.assertIn("Invalid JSON", str(ctx.exception))
 
   def testBN_loadGUM_file_not_found(self):
-    with self.assertRaises(Exception) as ctx:
-      gum.loadBN("/no/such/file.jgum")
-    self.assertIn("No such file", str(ctx.exception))
+    for ext in ("jgum", "bgum"):
+      with self.assertRaises(gum.GumIOError) as ctx:
+        gum.loadBN(f"/no/such/file.{ext}")
+      self.assertIn("No such file", str(ctx.exception))
 
   def testID_loadGUM_file_not_found(self):
-    with self.assertRaises(Exception) as ctx:
-      gum.loadID("/no/such/file.jgum")
-    self.assertIn("No such file", str(ctx.exception))
+    for ext in ("jgum", "bgum"):
+      with self.assertRaises(gum.GumIOError) as ctx:
+        gum.loadID(f"/no/such/file.{ext}")
+      self.assertIn("No such file", str(ctx.exception))
 
   def testMRF_loadGUM_file_not_found(self):
-    with self.assertRaises(Exception) as ctx:
-      gum.loadMRF("/no/such/file.jgum")
-    self.assertIn("No such file", str(ctx.exception))
+    for ext in ("jgum", "bgum"):
+      with self.assertRaises(gum.GumIOError) as ctx:
+        gum.loadMRF(f"/no/such/file.{ext}")
+      self.assertIn("No such file", str(ctx.exception))
 
   def testBN_loadGUMstring_wrong_type(self):
     id_ = gum.fastID("A->*D->$U")

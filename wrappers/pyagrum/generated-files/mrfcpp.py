@@ -2196,8 +2196,12 @@ def loadMRF(
 
   Raises
   ------
+  pyagrum.GumIOError
+    If the file is not found (``FileNotFoundError`` for a ``.pkl`` file).
+  pyagrum.FatalError
+    If the content of the file is not valid.
   pyagrum.InvalidArgument
-    If a listener is not callable.
+    If the extension is unknown, or if a listener is not callable.
 
   Notes
   -----
@@ -2224,7 +2228,8 @@ def loadMRF(
     [-1] + " unknown. Please use among " + availableMRFExts())
 
   if verbose:
-    warnings.warn(warns)
+    if len(warns) > 0:
+      warnings.warn(warns)
 
   _gum_set_name_property(mn, filename)
   return mn
