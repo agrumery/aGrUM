@@ -529,6 +529,17 @@ class CausalEffectEstimation:
         "\nPlease call `.fitDM()` (difference in means) or `.fitCausalBNEstimator()`."
       )
 
+  def _checkCovariates(self, estimator_name: str, alternative: str) -> None:
+    """
+    Check that at least one covariate has been given to an estimator that needs one.
+    Without covariate, ``alternative`` estimates the same quantity.
+    """
+    if not self._X:
+      raise ValueError(
+        f"The specified estimator: '{estimator_name}' needs at least one covariate, but none has been given."
+        f"\nPlease call `.{alternative}()`, which estimates the same quantity without covariates."
+      )
+
   # Custom estimators
 
   def fitCausalBNEstimator(self) -> Any:
@@ -848,9 +859,12 @@ class CausalEffectEstimation:
         No adjustment, or the unknown adjustment, has been selected.
     RCTError, BackdoorError, IVError
         Another adjustment than the frontdoor one has been selected.
+    ValueError
+        No covariate has been given: use `pyagrum.causalEffectEstimation.CausalEffectEstimation.fitSimplePlugIn`.
     """
 
     self._checkAdjustment("GeneralizedPlugIn", self._FRONTDOOR)
+    self._checkCovariates("GeneralizedPlugIn", "fitSimplePlugIn")
 
     self._estimator = GeneralizedPlugIn(**estimator_params)
     self._fitEstimator()
@@ -900,9 +914,13 @@ class CausalEffectEstimation:
         No adjustment, or the unknown adjustment, has been selected.
     RCTError, BackdoorError, FrontdoorError
         Another adjustment than the instrumental variable one has been selected.
+    ValueError
+        No covariate has been given: use `pyagrum.causalEffectEstimation.CausalEffectEstimation.fitWald`,
+        which then gives the same estimate.
     """
 
     self._checkAdjustment("WaldIPW", self._IV)
+    self._checkCovariates("WaldIPW", "fitWald")
 
     self._estimator = WaldIPW(**estimator_params)
     self._fitEstimator()
@@ -928,9 +946,13 @@ class CausalEffectEstimation:
         No adjustment, or the unknown adjustment, has been selected.
     RCTError, BackdoorError, FrontdoorError
         Another adjustment than the instrumental variable one has been selected.
+    ValueError
+        No covariate has been given: use `pyagrum.causalEffectEstimation.CausalEffectEstimation.fitWald`,
+        which then gives the same estimate.
     """
 
     self._checkAdjustment("NormalizedWaldIPW", self._IV)
+    self._checkCovariates("NormalizedWaldIPW", "fitWald")
 
     self._estimator = NormalizedWaldIPW(**estimator_params)
     self._fitEstimator()

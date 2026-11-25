@@ -688,6 +688,28 @@ class TestAdjustmentConstraints(pyAgrumTestCase):
     cee.useBackdoorAdjustment("T", "Y", {"X"})
     self.assertRaises(gcee.BackdoorError, cee.fitDM)
 
+  def test_estimators_needing_a_covariate_point_to_their_equivalent(self):
+    cases = (
+      (lambda cee: cee.useIVAdjustment("T", "Y", "instr"), "fitWaldIPW", "fitWald"),
+      (lambda cee: cee.useIVAdjustment("T", "Y", "instr"), "fitNormalizedWaldIPW", "fitWald"),
+      (lambda cee: cee.useFrontdoorAdjustment("T", "Y", {"X"}), "fitGeneralizedPlugIn", "fitSimplePlugIn"),
+    )
+    for adjust, fit, alternative in cases:
+      with self.subTest(fit=fit):
+        cee = self._estimation()
+        adjust(cee)
+        with self.assertRaises(ValueError) as context:
+          getattr(cee, fit)()
+        self.assertIn(alternative, str(context.exception))
+
+    # with a covariate, the IPW estimators are accepted
+    for fit in ("fitWaldIPW", "fitNormalizedWaldIPW"):
+      with self.subTest(fit=fit, covariates={"X"}):
+        cee = self._estimation()
+        cee.useIVAdjustment("T", "Y", "instr", {"X"})
+        getattr(cee, fit)()
+        self.assertAlmostEqual(cee.estimateCausalEffect(), 2.0, delta=_delta)
+
   def test_instrument_name_of_several_letters(self):
     for fit in ("fitWald", "fitTSLS"):
       with self.subTest(fit=fit):

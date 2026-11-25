@@ -56,12 +56,15 @@ that its estimator suits the chosen adjustment:
    * - ``useFrontdoorAdjustment``
      - ``fitSimplePlugIn`` (covariates ignored), ``fitGeneralizedPlugIn`` (at least one covariate),
        ``fitCausalBNEstimator``
-     - ``FrontdoorError``
+     - ``ValueError`` for ``fitGeneralizedPlugIn`` without covariate, ``FrontdoorError`` otherwise
    * - ``useIVAdjustment``
      - ``fitWald`` (no covariate), ``fitWaldIPW`` and ``fitNormalizedWaldIPW`` (at least one covariate), ``fitTSLS``,
        ``fitCausalBNEstimator``
-     - ``IVError``
+     - ``ValueError`` for ``fitWaldIPW`` and ``fitNormalizedWaldIPW`` without covariate, ``IVError`` otherwise
 
+Without covariate, the probability of the instrument does not depend on the individual: ``fitWaldIPW`` and
+``fitNormalizedWaldIPW`` would then give the same estimate as ``fitWald``. Likewise, ``fitGeneralizedPlugIn`` would
+estimate the same quantity as ``fitSimplePlugIn``. The error message names the estimator to use instead.
 ``fitCustomEstimator`` accepts any adjustment but the unknown one, without further check. All these exceptions derive
 from ``ValueError``. The instrument of ``useIVAdjustment`` is the name of a single variable. Choosing an adjustment
 forgets the previous one and the fitted estimator: an estimator is fitted again before ``estimateCausalEffect``.

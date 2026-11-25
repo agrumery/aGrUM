@@ -53,7 +53,9 @@
       (`AssertionError`, or `RCTError` for the backdoor learners). With an empty backdoor set, `fitDM` is accepted and
       the backdoor learners raise a `ValueError` that points to it (both estimators were refused).
       `useUnknownAdjustment()` forgets the covariates, the instrument, the mediators and the fitted estimator, and
-      `useIVAdjustment()` the mediators. The constraints are documented in a table.
+      `useIVAdjustment()` the mediators. The constraints are documented in a table. Without covariate,
+      `fitWaldIPW` and `fitNormalizedWaldIPW` raise a `ValueError` that points to `fitWald` (same estimate), and
+      `fitGeneralizedPlugIn` one that points to `fitSimplePlugIn` (an internal scikit-learn error before).
     - Bug fixes: `str` of a `ctbn.CIM` gives its tensor only, without any address; its `repr` starts with
       `(pyagrum.ctbn.CIM@0x...)`, as the other classes do (both named the internal `Tensor`).
     - Bug fixes: the variables of the tensor given by `PRMexplorer.cpf()` have the names of the attribute and of its
