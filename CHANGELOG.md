@@ -37,6 +37,10 @@
       variables, names or both; what is not in the instantiation is ignored).
     - Bug fixes: `ShaferShenoyLIMIDInference.addNoForgettingAssumption()` takes the decision nodes as ids, names or
       both (a list of ids raised `TypeError`).
+    - Bug fixes: the nodes can be given by ids, names or both in `BNLearner.setTotalOrder()` (only names were accepted,
+      unlike `setSliceOrder()`), `BNLearner.setPossibleEdges()` (only ids were accepted) and
+      `CredalNet.fillConstraint()`/`fillConstraints()` (only ids; also in C++). `setTargets()` of the inferences takes
+      any iterable of ids or names, such as a list or a tuple (only a set was accepted).
     - Bug fixes: an argument of a wrong type (a node id instead of a name, a float as a value...) given to
       `causalImpact`, `CausalImpact`, `counterfactual`, `counterfactualModel` or `Counterfactual` raises
       `InvalidArgument` (it terminated Python).

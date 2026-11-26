@@ -396,6 +396,29 @@ namespace gum {
       fillConstraint(id, entry, lower, upper);
     }
 
+    template < GUM_Numeric GUM_SCALAR >
+    void CredalNet< GUM_SCALAR >::fillConstraints(std::string_view                 name,
+                                                  const std::vector< GUM_SCALAR >& lower,
+                                                  const std::vector< GUM_SCALAR >& upper) {
+      fillConstraints(_src_bn_.idFromName(name), lower, upper);
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    void CredalNet< GUM_SCALAR >::fillConstraint(std::string_view                 name,
+                                                 const Idx&                       entry,
+                                                 const std::vector< GUM_SCALAR >& lower,
+                                                 const std::vector< GUM_SCALAR >& upper) {
+      fillConstraint(_src_bn_.idFromName(name), entry, lower, upper);
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    void CredalNet< GUM_SCALAR >::fillConstraint(std::string_view                 name,
+                                                 Instantiation                    ins,
+                                                 const std::vector< GUM_SCALAR >& lower,
+                                                 const std::vector< GUM_SCALAR >& upper) {
+      fillConstraint(_src_bn_.idFromName(name), std::move(ins), lower, upper);
+    }
+
     ////////////////////////////////////////////////
     /// bnet accessors / shortcuts
 

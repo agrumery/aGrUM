@@ -369,6 +369,33 @@ namespace gum_tests {
     CHECK_EQ(cn.nodeType(id), gum::credal::CredalNet< double >::NodeType::Vacuous);
   }
 
+  GUM_TEST(FillConstraintsByName) {
+    gum::BayesNet< double > bn;
+    bn.add(gum::LabelizedVariable("A", "A", 2));
+    bn.add(gum::LabelizedVariable("B", "B", 2));
+    bn.addArc("A", "B");
+    bn.cpt("A").fillWith({0.5, 0.5});
+    bn.cpt("B").fillWith({0.5, 0.5, 0.5, 0.5});
+
+    gum::credal::CredalNet< double > by_id(bn, bn);
+    gum::credal::CredalNet< double > by_name(bn, bn);
+    const auto                       a = bn.idFromName("A");
+    const auto                       b = bn.idFromName("B");
+
+    by_id.fillConstraints(a, {0.1, 0.6}, {0.4, 0.9});
+    by_id.fillConstraint(b, 0, {0.2, 0.7}, {0.3, 0.8});
+    by_id.fillConstraint(b, by_id.instantiation(b), {0.2, 0.7}, {0.3, 0.8});
+    by_name.fillConstraints("A", {0.1, 0.6}, {0.4, 0.9});
+    by_name.fillConstraint("B", 0, {0.2, 0.7}, {0.3, 0.8});
+    by_name.fillConstraint("B", by_name.instantiation(b), {0.2, 0.7}, {0.3, 0.8});
+
+    by_id.intervalToCredal();
+    by_name.intervalToCredal();
+    CHECK_EQ(by_name.credalNet_srcCpt(), by_id.credalNet_srcCpt());
+
+    CHECK_THROWS_AS(by_name.fillConstraints("Z", {0.1, 0.6}, {0.4, 0.9}), const gum::NotFound&);
+  }
+
   GUM_TEST(BadMinMaxFile) {
     gum::BayesNet< double >  monBNa;
     gum::BIFReader< double > readera(

@@ -277,6 +277,40 @@ class BNLearnerCSVTestCase(pyAgrumTestCase):
     with self.assertRaises(gum.MissingVariableInDatabase):
       learner.useK2([SMOKING, "unknown"])
 
+  def test_setTotalOrder_with_ids_or_names(self):
+    names = gum.BNLearner(self.agrumSrcDir("asia3.csv")).names()
+    byName = gum.BNLearner(self.agrumSrcDir("asia3.csv")).setTotalOrder(list(names)).learnDAG()
+    learner = gum.BNLearner(self.agrumSrcDir("asia3.csv"))
+    ids = [learner.idFromName(name) for name in names]
+    byId = learner.setTotalOrder(ids).learnDAG()
+    self.assertEqual(byName.arcs(), byId.arcs())
+    learner = gum.BNLearner(self.agrumSrcDir("asia3.csv"))
+    mixed = learner.setTotalOrder((ids[0], *names[1:])).learnDAG()
+    self.assertEqual(byName.arcs(), mixed.arcs())
+
+    learner = gum.BNLearner(self.agrumSrcDir("asia3.csv"))
+    with self.assertRaises(TypeError):
+      learner.setTotalOrder(SMOKING)
+    with self.assertRaises(TypeError):
+      learner.setTotalOrder([1.5])
+    with self.assertRaises(gum.MissingVariableInDatabase):
+      learner.setTotalOrder([SMOKING, "unknown"])
+
+  def test_setPossibleEdges_with_ids_or_names(self):
+    def learned(edges):
+      learner = gum.BNLearner(self.agrumSrcDir("asia3.csv"))
+      learner.setPossibleEdges(edges)
+      return learner.learnDAG().arcs()
+
+    edges = [(SMOKING, LUNG), (SMOKING, BRONCHITIS), (LUNG, TUBERCULOSIS), (VISIT_ASIA, TUBERCULOSIS)]
+    names = gum.BNLearner(self.agrumSrcDir("asia3.csv"))
+    ids = [(names.idFromName(x), names.idFromName(y)) for x, y in edges]
+    byId = learned(set(ids))
+    self.assertEqual(learned(edges), byId)
+    self.assertEqual(learned([(ids[0][0], LUNG), *edges[1:]]), byId)
+    with self.assertRaises(gum.MissingVariableInDatabase):
+      gum.BNLearner(self.agrumSrcDir("asia3.csv")).setPossibleEdges([(SMOKING, "unknown")])
+
   def test_useK2_with_names(self):
     names = gum.BNLearner(self.agrumSrcDir("asia3.csv")).names()
     byName = gum.BNLearner(self.agrumSrcDir("asia3.csv")).useK2(list(names)).learnDAG()

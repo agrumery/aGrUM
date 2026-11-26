@@ -992,8 +992,8 @@ to the set.
 
 Parameters
 ----------
-l : list[str]
-        the names of the variables, in order
+l : list[int | str]
+        the ids or names of the variables, in order
 "
 
 
@@ -1770,8 +1770,8 @@ Adds a constraint to the structure learning algorithm by fixing the set of possi
 
 Parameters
 ----------
-edges : set[tuple[int, int]] | list[tuple[int, int]]
-    the possible edges, as couples of ids of variables.
+edges : set[tuple[int | str, int | str]] | list[tuple[int | str, int | str]]
+    the possible edges, as couples of ids or names of variables.
 "
 
 %feature("docstring") gum::learning::BNLearner::setPossibleSkeleton

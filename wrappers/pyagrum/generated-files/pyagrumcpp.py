@@ -21186,7 +21186,7 @@ class LazyPropagation(object):
 
         Parameters
         ----------
-        targets : set[int | str]
+        targets : set[int | str] | list[int | str]
           the ids or names of the targets
 
         Raises
@@ -21194,8 +21194,8 @@ class LazyPropagation(object):
           pyagrum.UndefinedElement
             If one target is not in the Bayes net
         """
-        if not isinstance(targets, set):
-            raise TypeError("setTargets parameter must be a set, not %s"%(type(targets)))
+        if isinstance(targets, str):
+            raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
 
         self.eraseAllTargets()
         for k in targets:
@@ -22099,7 +22099,7 @@ class ShaferShenoyInference(object):
 
         Parameters
         ----------
-        targets : set[int | str]
+        targets : set[int | str] | list[int | str]
           the ids or names of the targets
 
         Raises
@@ -22107,8 +22107,8 @@ class ShaferShenoyInference(object):
           pyagrum.UndefinedElement
             If one target is not in the Bayes net
         """
-        if not isinstance(targets, set):
-            raise TypeError("setTargets parameter must be a set, not %s"%(type(targets)))
+        if isinstance(targets, str):
+            raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
 
         self.eraseAllTargets()
         for k in targets:
@@ -23010,7 +23010,7 @@ class VariableElimination(object):
 
         Parameters
         ----------
-        targets : set[int | str]
+        targets : set[int | str] | list[int | str]
           the ids or names of the targets
 
         Raises
@@ -23018,8 +23018,8 @@ class VariableElimination(object):
           pyagrum.UndefinedElement
             If one target is not in the Bayes net
         """
-        if not isinstance(targets, set):
-            raise TypeError("setTargets parameter must be a set, not %s"%(type(targets)))
+        if isinstance(targets, str):
+            raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
 
         self.eraseAllTargets()
         for k in targets:
@@ -23869,7 +23869,7 @@ class GibbsSampling(object):
 
         Parameters
         ----------
-        targets : set[int | str]
+        targets : set[int | str] | list[int | str]
           the ids or names of the targets
 
         Raises
@@ -23877,8 +23877,8 @@ class GibbsSampling(object):
           pyagrum.UndefinedElement
             If one target is not in the Bayes net
         """
-        if not isinstance(targets, set):
-            raise TypeError("setTargets parameter must be a set, not %s"%(type(targets)))
+        if isinstance(targets, str):
+            raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
 
         self.eraseAllTargets()
         for k in targets:
@@ -24839,7 +24839,7 @@ class ImportanceSampling(object):
 
         Parameters
         ----------
-        targets : set[int | str]
+        targets : set[int | str] | list[int | str]
           the ids or names of the targets
 
         Raises
@@ -24847,8 +24847,8 @@ class ImportanceSampling(object):
           pyagrum.UndefinedElement
             If one target is not in the Bayes net
         """
-        if not isinstance(targets, set):
-            raise TypeError("setTargets parameter must be a set, not %s"%(type(targets)))
+        if isinstance(targets, str):
+            raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
 
         self.eraseAllTargets()
         for k in targets:
@@ -25765,7 +25765,7 @@ class WeightedSampling(object):
 
         Parameters
         ----------
-        targets : set[int | str]
+        targets : set[int | str] | list[int | str]
           the ids or names of the targets
 
         Raises
@@ -25773,8 +25773,8 @@ class WeightedSampling(object):
           pyagrum.UndefinedElement
             If one target is not in the Bayes net
         """
-        if not isinstance(targets, set):
-            raise TypeError("setTargets parameter must be a set, not %s"%(type(targets)))
+        if isinstance(targets, str):
+            raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
 
         self.eraseAllTargets()
         for k in targets:
@@ -26691,7 +26691,7 @@ class MonteCarloSampling(object):
 
         Parameters
         ----------
-        targets : set[int | str]
+        targets : set[int | str] | list[int | str]
           the ids or names of the targets
 
         Raises
@@ -26699,8 +26699,8 @@ class MonteCarloSampling(object):
           pyagrum.UndefinedElement
             If one target is not in the Bayes net
         """
-        if not isinstance(targets, set):
-            raise TypeError("setTargets parameter must be a set, not %s"%(type(targets)))
+        if isinstance(targets, str):
+            raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
 
         self.eraseAllTargets()
         for k in targets:
@@ -27626,7 +27626,7 @@ class LoopyImportanceSampling(ImportanceSampling):
 
         Parameters
         ----------
-        targets : set[int | str]
+        targets : set[int | str] | list[int | str]
           the ids or names of the targets
 
         Raises
@@ -27634,8 +27634,8 @@ class LoopyImportanceSampling(ImportanceSampling):
           pyagrum.UndefinedElement
             If one target is not in the Bayes net
         """
-        if not isinstance(targets, set):
-            raise TypeError("setTargets parameter must be a set, not %s"%(type(targets)))
+        if isinstance(targets, str):
+            raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
 
         self.eraseAllTargets()
         for k in targets:
@@ -28575,7 +28575,7 @@ class LoopyWeightedSampling(WeightedSampling):
 
         Parameters
         ----------
-        targets : set[int | str]
+        targets : set[int | str] | list[int | str]
           the ids or names of the targets
 
         Raises
@@ -28583,8 +28583,8 @@ class LoopyWeightedSampling(WeightedSampling):
           pyagrum.UndefinedElement
             If one target is not in the Bayes net
         """
-        if not isinstance(targets, set):
-            raise TypeError("setTargets parameter must be a set, not %s"%(type(targets)))
+        if isinstance(targets, str):
+            raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
 
         self.eraseAllTargets()
         for k in targets:
@@ -29524,7 +29524,7 @@ class LoopyGibbsSampling(GibbsSampling):
 
         Parameters
         ----------
-        targets : set[int | str]
+        targets : set[int | str] | list[int | str]
           the ids or names of the targets
 
         Raises
@@ -29532,8 +29532,8 @@ class LoopyGibbsSampling(GibbsSampling):
           pyagrum.UndefinedElement
             If one target is not in the Bayes net
         """
-        if not isinstance(targets, set):
-            raise TypeError("setTargets parameter must be a set, not %s"%(type(targets)))
+        if isinstance(targets, str):
+            raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
 
         self.eraseAllTargets()
         for k in targets:
@@ -30541,7 +30541,7 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
 
         Parameters
         ----------
-        targets : set[int | str]
+        targets : set[int | str] | list[int | str]
           the ids or names of the targets
 
         Raises
@@ -30549,8 +30549,8 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
           pyagrum.UndefinedElement
             If one target is not in the Bayes net
         """
-        if not isinstance(targets, set):
-            raise TypeError("setTargets parameter must be a set, not %s"%(type(targets)))
+        if isinstance(targets, str):
+            raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
 
         self.eraseAllTargets()
         for k in targets:
@@ -31468,7 +31468,7 @@ class LoopyBeliefPropagation(object):
 
         Parameters
         ----------
-        targets : set[int | str]
+        targets : set[int | str] | list[int | str]
           the ids or names of the targets
 
         Raises
@@ -31476,8 +31476,8 @@ class LoopyBeliefPropagation(object):
           pyagrum.UndefinedElement
             If one target is not in the Bayes net
         """
-        if not isinstance(targets, set):
-            raise TypeError("setTargets parameter must be a set, not %s"%(type(targets)))
+        if isinstance(targets, str):
+            raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
 
         self.eraseAllTargets()
         for k in targets:
@@ -34526,22 +34526,6 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_setErrorOnExceededMaxIndegree(self, error)
 
-    def setTotalOrder(self, *args) -> "pyagrum.BNLearner":
-        r"""
-
-        Sets a total order on a set of nodes (not necessarily all the nodes). In the
-        case where only a proper subset of all the nodes is passed in argument, then
-        the constraint applies only on the arcs for which both extremal nodes belong
-        to the set.
-
-        Parameters
-        ----------
-        l : list[str]
-                the names of the variables, in order
-
-        """
-        return _pyagrumcpp.BNLearner_setTotalOrder(self, *args)
-
     def addForbiddenArc(self, *args) -> "pyagrum.BNLearner":
         r"""
 
@@ -34859,6 +34843,22 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_setSliceOrder(self, *args)
 
+    def setTotalOrder(self, l: object) -> "pyagrum.BNLearner":
+        r"""
+
+        Sets a total order on a set of nodes (not necessarily all the nodes). In the
+        case where only a proper subset of all the nodes is passed in argument, then
+        the constraint applies only on the arcs for which both extremal nodes belong
+        to the set.
+
+        Parameters
+        ----------
+        l : list[int | str]
+                the ids or names of the variables, in order
+
+        """
+        return _pyagrumcpp.BNLearner_setTotalOrder(self, l)
+
     def useK2(self, l: object) -> "pyagrum.BNLearner":
         r"""
 
@@ -34914,8 +34914,8 @@ class BNLearner(object):
 
         Parameters
         ----------
-        edges : set[tuple[int, int]] | list[tuple[int, int]]
-            the possible edges, as couples of ids of variables.
+        edges : set[tuple[int | str, int | str]] | list[tuple[int | str, int | str]]
+            the possible edges, as couples of ids or names of variables.
 
         """
         return _pyagrumcpp.BNLearner_setPossibleEdges(self, soe)

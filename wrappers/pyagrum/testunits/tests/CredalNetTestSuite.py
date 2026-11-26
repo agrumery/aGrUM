@@ -177,6 +177,20 @@ class CredalNetTestCase(pyAgrumTestCase):
     self.assertFalse(ie.isEnabledEpsilon())
     self.assertTrue(ie.isEnabledMaxIter())
 
+  def testFillConstraintsByName(self):
+    bn = gum.fastBN("A->B")
+    byId, byName = gum.CredalNet(bn, bn), gum.CredalNet(bn, bn)
+    a, b = bn.idFromName("A"), bn.idFromName("B")
+    byId.fillConstraints(a, [0.1, 0.6], [0.4, 0.9])
+    byId.fillConstraint(b, 0, [0.2, 0.7], [0.3, 0.8])
+    byName.fillConstraints("A", [0.1, 0.6], [0.4, 0.9])
+    byName.fillConstraint("B", 0, [0.2, 0.7], [0.3, 0.8])
+    byId.intervalToCredal()
+    byName.intervalToCredal()
+    self.assertEqual(str(byName), str(byId))
+    with self.assertRaises(gum.NotFound):
+      byName.fillConstraints("Z", [0.1, 0.6], [0.4, 0.9])
+
 
 ts = unittest.TestSuite()
 addTests(ts, CredalNetTestCase)

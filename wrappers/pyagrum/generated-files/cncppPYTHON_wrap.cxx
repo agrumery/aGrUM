@@ -5210,7 +5210,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_CredalNet_fillConstraints(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_CredalNet_fillConstraints__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::credal::CredalNet< double > *arg1 = 0 ;
   gum::NodeId *arg2 = 0 ;
@@ -5223,10 +5223,9 @@ SWIGINTERN PyObject *_wrap_CredalNet_fillConstraints(PyObject *self, PyObject *a
   int ecode2 = 0 ;
   std::vector< double > _tmp_vd3 ;
   std::vector< double > _tmp_vd4 ;
-  PyObject *swig_obj[4] ;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "CredalNet_fillConstraints", 4, 4, swig_obj)) SWIG_fail;
+  if ((nobjs < 4) || (nobjs > 4)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_fillConstraints" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
@@ -5465,6 +5464,349 @@ fail:
 }
 
 
+SWIGINTERN PyObject *_wrap_CredalNet_fillConstraints__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  std::vector< double,std::allocator< double > > *arg3 = 0 ;
+  std::vector< double,std::allocator< double > > *arg4 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  std::vector< double > _tmp_vd3 ;
+  std::vector< double > _tmp_vd4 ;
+  
+  (void)self;
+  if ((nobjs < 4) || (nobjs > 4)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_fillConstraints" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    if (!PySequence_Check(swig_obj[2]) || PyUnicode_Check(swig_obj[2])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[2]);
+    _tmp_vd3.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[2], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd3.push_back(_val);
+    }
+    arg3 = &_tmp_vd3;
+  }
+  {
+    if (!PySequence_Check(swig_obj[3]) || PyUnicode_Check(swig_obj[3])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[3]);
+    _tmp_vd4.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[3], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd4.push_back(_val);
+    }
+    arg4 = &_tmp_vd4;
+  }
+  {
+    try {
+      (arg1)->fillConstraints(SWIG_STD_MOVE(*(&arg2)),(std::vector< double,std::allocator< double > > const &)*arg3,(std::vector< double,std::allocator< double > > const &)*arg4);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_fillConstraints(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[5] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CredalNet_fillConstraints", 0, 4, argv))) SWIG_fail;
+  --argc;
+  if (argc == 4) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    PyObject *retobj = _wrap_CredalNet_fillConstraints__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_1:
+  
+  if (argc == 4) {
+    PyObject *retobj = _wrap_CredalNet_fillConstraints__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CredalNet_fillConstraints'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CredalNet< double >::fillConstraints(gum::NodeId const &,std::vector< double,std::allocator< double > > const &,std::vector< double,std::allocator< double > > const &)\n"
+    "    gum::credal::CredalNet< double >::fillConstraints(std::string_view,std::vector< double,std::allocator< double > > const &,std::vector< double,std::allocator< double > > const &)\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_fillConstraint__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  gum::Idx *arg3 = 0 ;
+  std::vector< double,std::allocator< double > > *arg4 = 0 ;
+  std::vector< double,std::allocator< double > > *arg5 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  gum::Idx temp3 ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  std::vector< double > _tmp_vd4 ;
+  std::vector< double > _tmp_vd5 ;
+  
+  (void)self;
+  if ((nobjs < 5) || (nobjs > 5)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_fillConstraint" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CredalNet_fillConstraint" "', argument " "3"" of type '" "gum::Idx""'");
+  } 
+  temp3 = static_cast< gum::Idx >(val3);
+  arg3 = &temp3;
+  {
+    if (!PySequence_Check(swig_obj[3]) || PyUnicode_Check(swig_obj[3])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[3]);
+    _tmp_vd4.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[3], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd4.push_back(_val);
+    }
+    arg4 = &_tmp_vd4;
+  }
+  {
+    if (!PySequence_Check(swig_obj[4]) || PyUnicode_Check(swig_obj[4])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[4]);
+    _tmp_vd5.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[4], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd5.push_back(_val);
+    }
+    arg5 = &_tmp_vd5;
+  }
+  {
+    try {
+      (arg1)->fillConstraint(SWIG_STD_MOVE(*(&arg2)),(gum::Idx const &)*arg3,(std::vector< double,std::allocator< double > > const &)*arg4,(std::vector< double,std::allocator< double > > const &)*arg5);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_fillConstraint__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  gum::Instantiation arg3 ;
+  std::vector< double,std::allocator< double > > *arg4 = 0 ;
+  std::vector< double,std::allocator< double > > *arg5 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  void *argp3 = 0 ;
+  int res3 = 0 ;
+  std::vector< double > _tmp_vd4 ;
+  std::vector< double > _tmp_vd5 ;
+  
+  (void)self;
+  if ((nobjs < 5) || (nobjs > 5)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_fillConstraint" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_gum__Instantiation,  0  | 0);
+    if (!SWIG_IsOK(res3)) {
+      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CredalNet_fillConstraint" "', argument " "3"" of type '" "gum::Instantiation""'"); 
+    }  
+    if (!argp3) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CredalNet_fillConstraint" "', argument " "3"" of type '" "gum::Instantiation""'");
+    } else {
+      gum::Instantiation * temp = reinterpret_cast< gum::Instantiation * >(argp3);
+      arg3 = *temp;
+      if (SWIG_IsNewObj(res3)) delete temp;
+    }
+  }
+  {
+    if (!PySequence_Check(swig_obj[3]) || PyUnicode_Check(swig_obj[3])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[3]);
+    _tmp_vd4.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[3], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd4.push_back(_val);
+    }
+    arg4 = &_tmp_vd4;
+  }
+  {
+    if (!PySequence_Check(swig_obj[4]) || PyUnicode_Check(swig_obj[4])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[4]);
+    _tmp_vd5.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[4], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd5.push_back(_val);
+    }
+    arg5 = &_tmp_vd5;
+  }
+  {
+    try {
+      (arg1)->fillConstraint(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)),(std::vector< double,std::allocator< double > > const &)*arg4,(std::vector< double,std::allocator< double > > const &)*arg5);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
 SWIGINTERN PyObject *_wrap_CredalNet_fillConstraint(PyObject *self, PyObject *args) {
   Py_ssize_t argc;
   PyObject *argv[6] = {
@@ -5475,6 +5817,13 @@ SWIGINTERN PyObject *_wrap_CredalNet_fillConstraint(PyObject *self, PyObject *ar
   --argc;
   if (argc == 5) {
     int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
     {
       int res = SWIG_ConvertPtr(argv[2], 0, SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_NO_NULL | 0);
       _v = SWIG_CheckState(res);
@@ -5487,7 +5836,42 @@ SWIGINTERN PyObject *_wrap_CredalNet_fillConstraint(PyObject *self, PyObject *ar
 check_1:
   
   if (argc == 5) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[2], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
     PyObject *retobj = _wrap_CredalNet_fillConstraint__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_2:
+  
+  if (argc == 5) {
+    int _v = 0;
+    {
+      int res = SWIG_ConvertPtr(argv[2], 0, SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_NO_NULL | 0);
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_3;
+    PyObject *retobj = _wrap_CredalNet_fillConstraint__SWIG_3(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_3:
+  
+  if (argc == 5) {
+    PyObject *retobj = _wrap_CredalNet_fillConstraint__SWIG_2(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -5496,7 +5880,9 @@ fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CredalNet_fillConstraint'.\n"
     "  Possible C/C++ prototypes are:\n"
     "    gum::credal::CredalNet< double >::fillConstraint(gum::NodeId const &,gum::Idx const &,std::vector< double,std::allocator< double > > const &,std::vector< double,std::allocator< double > > const &)\n"
-    "    gum::credal::CredalNet< double >::fillConstraint(gum::NodeId const &,gum::Instantiation,std::vector< double,std::allocator< double > > const &,std::vector< double,std::allocator< double > > const &)\n");
+    "    gum::credal::CredalNet< double >::fillConstraint(gum::NodeId const &,gum::Instantiation,std::vector< double,std::allocator< double > > const &,std::vector< double,std::allocator< double > > const &)\n"
+    "    gum::credal::CredalNet< double >::fillConstraint(std::string_view,gum::Idx const &,std::vector< double,std::allocator< double > > const &,std::vector< double,std::allocator< double > > const &)\n"
+    "    gum::credal::CredalNet< double >::fillConstraint(std::string_view,gum::Instantiation,std::vector< double,std::allocator< double > > const &,std::vector< double,std::allocator< double > > const &)\n");
   return 0;
 }
 
@@ -10994,8 +11380,8 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"id : int\n"
-		"    The id of the node\n"
+		"id : int | str\n"
+		"    The id or the name of the node\n"
 		"lower : list[float]\n"
 		"    The lower value for each probability in correct order\n"
 		"upper : list[float]\n"
@@ -11016,8 +11402,8 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"id : int\n"
-		"    The id of the node\n"
+		"id : int | str\n"
+		"    The id or the name of the node\n"
 		"entry : int\n"
 		"    The index of the instantiation excluding the given node (only the parents are used to compute the index of the credal set)\n"
 		"ins : pyagrum.Instantiation\n"

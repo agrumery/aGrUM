@@ -46,6 +46,8 @@
 %ignore *::useK2(const std::vector< NodeId >&);
 %ignore *::setForbiddenArcs;
 %ignore *::setPossibleEdges(const EdgeSet&);
+%ignore *::setTotalOrder(const std::vector< std::string >&);
+%ignore *::setTotalOrder(const Sequence< NodeId >&);
 %ignore *::setMandatoryArcs;
 %ignore gum::learning::BNLearner::state() const;
 %ignore gum::learning::BNLearner::EM();
@@ -160,6 +162,35 @@
     return  *$self;
   }
 
+  // the nodes may be given by ids or names (an iterable, but not a string)
+  gum::learning::BNLearner< double >& setTotalOrder(PyObject * l) {
+    if (PyAgrumHelper::stringFromPyObject(l) != "") {
+      PyErr_SetString(PyExc_TypeError, "arg must be a list of int or string, not a string");
+      throw PythonErrorAlreadySet();
+    }
+    PyAgrumHelper::PyOwnedRef iter(PyObject_GetIter(l));
+    if (iter.get() == nullptr) throw PythonErrorAlreadySet();   // TypeError: not iterable
+    gum::Sequence< gum::NodeId > order;
+    while (PyObject* next = PyIter_Next(iter.get())) {
+      PyAgrumHelper::PyOwnedRef item(next);
+      if (PyLong_Check(item.get()) != 0) {
+        const long id = PyLong_AsLong(item.get());
+        if (id == -1 && PyErr_Occurred()) throw PythonErrorAlreadySet();
+        order.insert(gum::NodeId(id));
+        continue;
+      }
+      const std::string name = PyAgrumHelper::stringFromPyObject(item.get());
+      if (name == "") {
+        PyErr_SetString(PyExc_TypeError, "arg must be a list of int or string");
+        throw PythonErrorAlreadySet();
+      }
+      order.insert($self->idFromName(name));
+    }
+    if (PyErr_Occurred()) throw PythonErrorAlreadySet();   // the iteration raised
+    $self->setTotalOrder(order);
+    return *$self;
+  }
+
   gum::learning::BNLearner< double >& useK2(PyObject * l) {
     std::vector< gum::NodeId > v;
 
@@ -204,7 +235,7 @@
 
   void setPossibleEdges(PyObject * soe) {
     gum::EdgeSet set;
-    PyAgrumHelper::fillEdgeSetFromPyObject(set,soe);
+    PyAgrumHelper::fillEdgeSetFromPyObject(set, soe, *$self);
     $self->setPossibleEdges(set);
   }
 

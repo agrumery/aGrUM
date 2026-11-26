@@ -256,28 +256,6 @@ namespace PyAgrumHelper {
 
   inline PyObject* PyIntFromNodeId(gum::NodeId node) { return PyLong_FromSize_t(node); }
 
-  void fillEdgeSetFromPyObject(gum::EdgeSet& s, PyObject* sofedge) {
-    PyOwnedRef iter(PyObject_GetIter(sofedge));
-    if (iter.get() != NULL) {
-      while (PyObject* next = PyIter_Next(iter.get())) {
-        PyOwnedRef item(next);
-        if (PyTuple_Check(item.get())) {
-          if (PyTuple_Size(item.get()) == 2) {
-            s.insert(gum::Edge(PyLong_AsLong(PyTuple_GetItem(item.get(), 0)),
-                               PyLong_AsLong(PyTuple_GetItem(item.get(), 1))));
-          } else {
-            GUM_ERROR(gum::InvalidArgument, "An element in the set is not a tuple of size 2")
-          }
-        } else {
-          GUM_ERROR(gum::InvalidArgument, "An element in the set is not a tuple")
-        }
-      }
-      if (PyErr_Occurred()) throw PythonErrorAlreadySet();   // the iteration raised
-    } else {
-      GUM_ERROR(gum::InvalidArgument, "Argument is not a list nor a set")
-    }
-  }
-
   // filling a Instantiation from a dictionnary<string,int> and a Tensor (to find variable
   // and labels) and vice-versa
 
@@ -394,6 +372,30 @@ namespace PyAgrumHelper {
       return gum::NodeId(PyLong_AsLong(n));
     } else {
       GUM_ERROR(gum::InvalidArgument, "A value is neither a node name nor an node id");
+    }
+  }
+
+  /// fills s with the edges of sofedge (an iterable of couples of ids or names of nodes)
+  template < typename NAMES >
+  void fillEdgeSetFromPyObject(gum::EdgeSet& s, PyObject* sofedge, const NAMES& names) {
+    PyOwnedRef iter(PyObject_GetIter(sofedge));
+    if (iter.get() != NULL) {
+      while (PyObject* next = PyIter_Next(iter.get())) {
+        PyOwnedRef item(next);
+        if (PyTuple_Check(item.get())) {
+          if (PyTuple_Size(item.get()) == 2) {
+            s.insert(gum::Edge(nodeIdFromNameOrIndex(PyTuple_GetItem(item.get(), 0), names),
+                               nodeIdFromNameOrIndex(PyTuple_GetItem(item.get(), 1), names)));
+          } else {
+            GUM_ERROR(gum::InvalidArgument, "An element in the set is not a tuple of size 2")
+          }
+        } else {
+          GUM_ERROR(gum::InvalidArgument, "An element in the set is not a tuple")
+        }
+      }
+      if (PyErr_Occurred()) throw PythonErrorAlreadySet();   // the iteration raised
+    } else {
+      GUM_ERROR(gum::InvalidArgument, "Argument is not a list nor a set")
     }
   }
 

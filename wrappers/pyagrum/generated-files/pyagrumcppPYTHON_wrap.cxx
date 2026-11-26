@@ -3866,72 +3866,71 @@ namespace Swig {
 #define SWIGTYPE_p_gum__ScheduleOperationError swig_types[132]
 #define SWIGTYPE_p_gum__ScheduledInference swig_types[133]
 #define SWIGTYPE_p_gum__SequenceT_gum__DiscreteVariable_const_p_t swig_types[134]
-#define SWIGTYPE_p_gum__SequenceT_std__size_t_t swig_types[135]
-#define SWIGTYPE_p_gum__SetIteratorSafeT_int_t swig_types[136]
-#define SWIGTYPE_p_gum__SetIteratorT_int_t swig_types[137]
-#define SWIGTYPE_p_gum__SetT_gum__Arc_t swig_types[138]
-#define SWIGTYPE_p_gum__SetT_gum__Arc_t__const_iterator swig_types[139]
-#define SWIGTYPE_p_gum__SetT_gum__DiscreteVariable_const_p_t swig_types[140]
-#define SWIGTYPE_p_gum__SetT_gum__Edge_t swig_types[141]
-#define SWIGTYPE_p_gum__SetT_gum__Edge_t__const_iterator swig_types[142]
-#define SWIGTYPE_p_gum__SetT_std__size_t_t swig_types[143]
-#define SWIGTYPE_p_gum__SetT_std__size_t_t__const_iterator swig_types[144]
-#define SWIGTYPE_p_gum__ShaferShenoyInferenceT_double_t swig_types[145]
-#define SWIGTYPE_p_gum__ShaferShenoyMRFInferenceT_double_t swig_types[146]
-#define SWIGTYPE_p_gum__SizeError swig_types[147]
-#define SWIGTYPE_p_gum__StructuralMetrics swig_types[148]
-#define SWIGTYPE_p_gum__SyntaxError swig_types[149]
-#define SWIGTYPE_p_gum__TensorT_double_t swig_types[150]
-#define SWIGTYPE_p_gum__ThreadNumberManager swig_types[151]
-#define SWIGTYPE_p_gum__Triangulation swig_types[152]
-#define SWIGTYPE_p_gum__TypeError swig_types[153]
-#define SWIGTYPE_p_gum__UGmodel swig_types[154]
-#define SWIGTYPE_p_gum__UnavailableScheduleOperation swig_types[155]
-#define SWIGTYPE_p_gum__UndefinedElement swig_types[156]
-#define SWIGTYPE_p_gum__UndefinedIteratorKey swig_types[157]
-#define SWIGTYPE_p_gum__UndefinedIteratorValue swig_types[158]
-#define SWIGTYPE_p_gum__UndiGraph swig_types[159]
-#define SWIGTYPE_p_gum__UnexecutedScheduleOperation swig_types[160]
-#define SWIGTYPE_p_gum__UnknownLabelInDatabase swig_types[161]
-#define SWIGTYPE_p_gum__UnknownScheduleMultiDim swig_types[162]
-#define SWIGTYPE_p_gum__UnknownScheduleOperation swig_types[163]
-#define SWIGTYPE_p_gum__Variable swig_types[164]
-#define SWIGTYPE_p_gum__VariableEliminationT_double_t swig_types[165]
-#define SWIGTYPE_p_gum__VariableNodeMap swig_types[166]
-#define SWIGTYPE_p_gum__WeightedSamplingT_double_t swig_types[167]
-#define SWIGTYPE_p_gum__WrongClassElement swig_types[168]
-#define SWIGTYPE_p_gum__dot__DotOptions swig_types[169]
-#define SWIGTYPE_p_gum__dot__Rgb swig_types[170]
-#define SWIGTYPE_p_gum__learning__BNDatabaseGeneratorT_double_t swig_types[171]
-#define SWIGTYPE_p_gum__learning__BNLearnerT_double_t swig_types[172]
-#define SWIGTYPE_p_gum__learning__DatabaseTable swig_types[173]
-#define SWIGTYPE_p_gum__learning__IBNLearner swig_types[174]
-#define SWIGTYPE_p_iterator swig_types[175]
-#define SWIGTYPE_p_iterator_category swig_types[176]
-#define SWIGTYPE_p_iterator_safe swig_types[177]
-#define SWIGTYPE_p_node_const_iterator swig_types[178]
-#define SWIGTYPE_p_node_const_iterator_safe swig_types[179]
-#define SWIGTYPE_p_node_iterator swig_types[180]
-#define SWIGTYPE_p_node_iterator_safe swig_types[181]
-#define SWIGTYPE_p_second_type swig_types[182]
-#define SWIGTYPE_p_size_type swig_types[183]
-#define SWIGTYPE_p_std__exception swig_types[184]
-#define SWIGTYPE_p_std__functionT_double_fdoubleF_t swig_types[185]
-#define SWIGTYPE_p_std__functionT_double_fdouble_doubleF_t swig_types[186]
-#define SWIGTYPE_p_std__functionT_double_fgum__Instantiation_const_RF_t swig_types[187]
-#define SWIGTYPE_p_std__invalid_argument swig_types[188]
-#define SWIGTYPE_p_std__optionalT_bool_t swig_types[189]
-#define SWIGTYPE_p_std__pairT_gum__Instantiation_double_t swig_types[190]
-#define SWIGTYPE_p_std__size_t swig_types[191]
-#define SWIGTYPE_p_std__vectorT_PythonLoadListener_std__allocatorT_PythonLoadListener_t_t swig_types[192]
-#define SWIGTYPE_p_std__vectorT_gum__DiscreteVariable_const_p_std__allocatorT_gum__DiscreteVariable_const_p_t_t swig_types[193]
-#define SWIGTYPE_p_std__vectorT_std__size_t_std__allocatorT_std__size_t_t_t swig_types[194]
-#define SWIGTYPE_p_std__vectorT_std__vectorT_std__string_std__allocatorT_std__string_t_t_std__allocatorT_std__vectorT_std__string_std__allocatorT_std__string_t_t_t_t swig_types[195]
-#define SWIGTYPE_p_swig__SwigPyIterator swig_types[196]
-#define SWIGTYPE_p_value_type swig_types[197]
-#define SWIGTYPE_p_void swig_types[198]
-static swig_type_info *swig_types[200];
-static swig_module_info swig_module = {swig_types, 199, 0, 0, 0, 0};
+#define SWIGTYPE_p_gum__SetIteratorSafeT_int_t swig_types[135]
+#define SWIGTYPE_p_gum__SetIteratorT_int_t swig_types[136]
+#define SWIGTYPE_p_gum__SetT_gum__Arc_t swig_types[137]
+#define SWIGTYPE_p_gum__SetT_gum__Arc_t__const_iterator swig_types[138]
+#define SWIGTYPE_p_gum__SetT_gum__DiscreteVariable_const_p_t swig_types[139]
+#define SWIGTYPE_p_gum__SetT_gum__Edge_t swig_types[140]
+#define SWIGTYPE_p_gum__SetT_gum__Edge_t__const_iterator swig_types[141]
+#define SWIGTYPE_p_gum__SetT_std__size_t_t swig_types[142]
+#define SWIGTYPE_p_gum__SetT_std__size_t_t__const_iterator swig_types[143]
+#define SWIGTYPE_p_gum__ShaferShenoyInferenceT_double_t swig_types[144]
+#define SWIGTYPE_p_gum__ShaferShenoyMRFInferenceT_double_t swig_types[145]
+#define SWIGTYPE_p_gum__SizeError swig_types[146]
+#define SWIGTYPE_p_gum__StructuralMetrics swig_types[147]
+#define SWIGTYPE_p_gum__SyntaxError swig_types[148]
+#define SWIGTYPE_p_gum__TensorT_double_t swig_types[149]
+#define SWIGTYPE_p_gum__ThreadNumberManager swig_types[150]
+#define SWIGTYPE_p_gum__Triangulation swig_types[151]
+#define SWIGTYPE_p_gum__TypeError swig_types[152]
+#define SWIGTYPE_p_gum__UGmodel swig_types[153]
+#define SWIGTYPE_p_gum__UnavailableScheduleOperation swig_types[154]
+#define SWIGTYPE_p_gum__UndefinedElement swig_types[155]
+#define SWIGTYPE_p_gum__UndefinedIteratorKey swig_types[156]
+#define SWIGTYPE_p_gum__UndefinedIteratorValue swig_types[157]
+#define SWIGTYPE_p_gum__UndiGraph swig_types[158]
+#define SWIGTYPE_p_gum__UnexecutedScheduleOperation swig_types[159]
+#define SWIGTYPE_p_gum__UnknownLabelInDatabase swig_types[160]
+#define SWIGTYPE_p_gum__UnknownScheduleMultiDim swig_types[161]
+#define SWIGTYPE_p_gum__UnknownScheduleOperation swig_types[162]
+#define SWIGTYPE_p_gum__Variable swig_types[163]
+#define SWIGTYPE_p_gum__VariableEliminationT_double_t swig_types[164]
+#define SWIGTYPE_p_gum__VariableNodeMap swig_types[165]
+#define SWIGTYPE_p_gum__WeightedSamplingT_double_t swig_types[166]
+#define SWIGTYPE_p_gum__WrongClassElement swig_types[167]
+#define SWIGTYPE_p_gum__dot__DotOptions swig_types[168]
+#define SWIGTYPE_p_gum__dot__Rgb swig_types[169]
+#define SWIGTYPE_p_gum__learning__BNDatabaseGeneratorT_double_t swig_types[170]
+#define SWIGTYPE_p_gum__learning__BNLearnerT_double_t swig_types[171]
+#define SWIGTYPE_p_gum__learning__DatabaseTable swig_types[172]
+#define SWIGTYPE_p_gum__learning__IBNLearner swig_types[173]
+#define SWIGTYPE_p_iterator swig_types[174]
+#define SWIGTYPE_p_iterator_category swig_types[175]
+#define SWIGTYPE_p_iterator_safe swig_types[176]
+#define SWIGTYPE_p_node_const_iterator swig_types[177]
+#define SWIGTYPE_p_node_const_iterator_safe swig_types[178]
+#define SWIGTYPE_p_node_iterator swig_types[179]
+#define SWIGTYPE_p_node_iterator_safe swig_types[180]
+#define SWIGTYPE_p_second_type swig_types[181]
+#define SWIGTYPE_p_size_type swig_types[182]
+#define SWIGTYPE_p_std__exception swig_types[183]
+#define SWIGTYPE_p_std__functionT_double_fdoubleF_t swig_types[184]
+#define SWIGTYPE_p_std__functionT_double_fdouble_doubleF_t swig_types[185]
+#define SWIGTYPE_p_std__functionT_double_fgum__Instantiation_const_RF_t swig_types[186]
+#define SWIGTYPE_p_std__invalid_argument swig_types[187]
+#define SWIGTYPE_p_std__optionalT_bool_t swig_types[188]
+#define SWIGTYPE_p_std__pairT_gum__Instantiation_double_t swig_types[189]
+#define SWIGTYPE_p_std__size_t swig_types[190]
+#define SWIGTYPE_p_std__vectorT_PythonLoadListener_std__allocatorT_PythonLoadListener_t_t swig_types[191]
+#define SWIGTYPE_p_std__vectorT_gum__DiscreteVariable_const_p_std__allocatorT_gum__DiscreteVariable_const_p_t_t swig_types[192]
+#define SWIGTYPE_p_std__vectorT_std__size_t_std__allocatorT_std__size_t_t_t swig_types[193]
+#define SWIGTYPE_p_std__vectorT_std__vectorT_std__string_std__allocatorT_std__string_t_t_std__allocatorT_std__vectorT_std__string_std__allocatorT_std__string_t_t_t_t swig_types[194]
+#define SWIGTYPE_p_swig__SwigPyIterator swig_types[195]
+#define SWIGTYPE_p_value_type swig_types[196]
+#define SWIGTYPE_p_void swig_types[197]
+static swig_type_info *swig_types[199];
+static swig_module_info swig_module = {swig_types, 198, 0, 0, 0, 0};
 #define SWIG_TypeQuery(name) SWIG_TypeQueryModule(&swig_module, &swig_module, name)
 #define SWIG_MangledTypeQuery(name) SWIG_MangledTypeQueryModule(&swig_module, &swig_module, name)
 
@@ -9386,6 +9385,33 @@ SWIGINTERN gum::learning::BNLearner< double > &gum_learning_BNLearner_Sl_double_
     self->setSliceOrder(ranks);
     return  *self;
   }
+SWIGINTERN gum::learning::BNLearner< double > &gum_learning_BNLearner_Sl_double_Sg__setTotalOrder(gum::learning::BNLearner< double > *self,PyObject *l){
+    if (PyAgrumHelper::stringFromPyObject(l) != "") {
+      PyErr_SetString(PyExc_TypeError, "arg must be a list of int or string, not a string");
+      throw PythonErrorAlreadySet();
+    }
+    PyAgrumHelper::PyOwnedRef iter(PyObject_GetIter(l));
+    if (iter.get() == nullptr) throw PythonErrorAlreadySet();   // TypeError: not iterable
+    gum::Sequence< gum::NodeId > order;
+    while (PyObject* next = PyIter_Next(iter.get())) {
+      PyAgrumHelper::PyOwnedRef item(next);
+      if (PyLong_Check(item.get()) != 0) {
+        const long id = PyLong_AsLong(item.get());
+        if (id == -1 && PyErr_Occurred()) throw PythonErrorAlreadySet();
+        order.insert(gum::NodeId(id));
+        continue;
+      }
+      const std::string name = PyAgrumHelper::stringFromPyObject(item.get());
+      if (name == "") {
+        PyErr_SetString(PyExc_TypeError, "arg must be a list of int or string");
+        throw PythonErrorAlreadySet();
+      }
+      order.insert(self->idFromName(name));
+    }
+    if (PyErr_Occurred()) throw PythonErrorAlreadySet();   // the iteration raised
+    self->setTotalOrder(order);
+    return *self;
+  }
 SWIGINTERN gum::learning::BNLearner< double > &gum_learning_BNLearner_Sl_double_Sg__useK2(gum::learning::BNLearner< double > *self,PyObject *l){
     std::vector< gum::NodeId > v;
 
@@ -9427,7 +9453,7 @@ SWIGINTERN PyAgrumDictState *gum_learning_BNLearner_Sl_double_Sg__state(gum::lea
   }
 SWIGINTERN void gum_learning_BNLearner_Sl_double_Sg__setPossibleEdges(gum::learning::BNLearner< double > *self,PyObject *soe){
     gum::EdgeSet set;
-    PyAgrumHelper::fillEdgeSetFromPyObject(set,soe);
+    PyAgrumHelper::fillEdgeSetFromPyObject(set, soe, *self);
     self->setPossibleEdges(set);
   }
 SWIGINTERN void gum_learning_BNLearner_Sl_double_Sg__setVerbosity(gum::learning::BNLearner< double > *self,bool v){ self->gum::learning::IBNLearner::setVerbosity(v); }
@@ -151874,152 +151900,6 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_BNLearner_setTotalOrder__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::learning::BNLearner< double > *arg1 = 0 ;
-  std::vector< std::string,std::allocator< std::string > > *arg2 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  std::vector< std::string > _tmp_vs2 ;
-  gum::learning::BNLearner< double > *result = 0 ;
-  
-  (void)self;
-  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner_setTotalOrder" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::learning::BNLearner< double > * >(argp1);
-  {
-    if (!PySequence_Check(swig_obj[1]) || PyUnicode_Check(swig_obj[1])) {
-      PyErr_SetString(PyExc_TypeError, "expected a sequence of strings");
-      SWIG_fail;
-    }
-    Py_ssize_t _n = PySequence_Size(swig_obj[1]);
-    _tmp_vs2.reserve(static_cast<std::size_t>(_n));
-    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
-      PyObject* _item = PySequence_GetItem(swig_obj[1], _i);
-      if (!_item) SWIG_fail;
-      if (!PyAgrumHelper::isStringPyObject(_item)) {
-        // a non-string item would be read as "" (misleading NotFound "<>" later)
-        PyErr_Format(PyExc_TypeError,
-          "expected a sequence of strings (item %zd is not a string)",
-          _i);
-        Py_DECREF(_item);
-        SWIG_fail;
-      }
-      _tmp_vs2.push_back(PyAgrumHelper::stringFromPyObject(_item));
-      Py_DECREF(_item);
-    }
-    arg2 = &_tmp_vs2;
-  }
-  {
-    try {
-      result = (gum::learning::BNLearner< double > *) &(arg1)->setTotalOrder((std::vector< std::string,std::allocator< std::string > > const &)*arg2);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  {
-    if (std::is_same_v< std::remove_cv_t< gum::learning::BNLearner< double > >, std::remove_cv_t< std::remove_pointer_t< decltype(arg1) > > >
-      && static_cast< const void* >(result) == static_cast< const void* >(arg1)) {
-      resultobj = swig_obj[0];
-      Py_INCREF(resultobj);
-    } else {
-      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
-    }
-  }
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_BNLearner_setTotalOrder__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::learning::BNLearner< double > *arg1 = 0 ;
-  gum::Sequence< gum::NodeId > *arg2 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  void *argp2 = 0 ;
-  int res2 = 0 ;
-  gum::learning::BNLearner< double > *result = 0 ;
-  
-  (void)self;
-  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner_setTotalOrder" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::learning::BNLearner< double > * >(argp1);
-  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_gum__SequenceT_std__size_t_t,  0  | 0);
-  if (!SWIG_IsOK(res2)) {
-    SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "BNLearner_setTotalOrder" "', argument " "2"" of type '" "gum::Sequence< gum::NodeId > const &""'"); 
-  }
-  if (!argp2) {
-    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BNLearner_setTotalOrder" "', argument " "2"" of type '" "gum::Sequence< gum::NodeId > const &""'"); 
-  }
-  arg2 = reinterpret_cast< gum::Sequence< gum::NodeId > * >(argp2);
-  {
-    try {
-      result = (gum::learning::BNLearner< double > *) &(arg1)->setTotalOrder((gum::Sequence< gum::NodeId > const &)*arg2);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  {
-    if (std::is_same_v< std::remove_cv_t< gum::learning::BNLearner< double > >, std::remove_cv_t< std::remove_pointer_t< decltype(arg1) > > >
-      && static_cast< const void* >(result) == static_cast< const void* >(arg1)) {
-      resultobj = swig_obj[0];
-      Py_INCREF(resultobj);
-    } else {
-      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
-    }
-  }
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_BNLearner_setTotalOrder(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[3] = {
-    0
-  };
-  
-  if (!(argc = SWIG_Python_UnpackTuple(args, "BNLearner_setTotalOrder", 0, 2, argv))) SWIG_fail;
-  --argc;
-  if (argc == 2) {
-    int _v = 0;
-    {
-      int res = SWIG_ConvertPtr(argv[1], 0, SWIGTYPE_p_gum__SequenceT_std__size_t_t, SWIG_POINTER_NO_NULL | 0);
-      _v = SWIG_CheckState(res);
-    }
-    if (!_v) goto check_1;
-    return _wrap_BNLearner_setTotalOrder__SWIG_1(self, argc, argv);
-  }
-check_1:
-  
-  if (argc == 2) {
-    PyObject *retobj = _wrap_BNLearner_setTotalOrder__SWIG_0(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  
-fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'BNLearner_setTotalOrder'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    gum::learning::BNLearner< double >::setTotalOrder(std::vector< std::string,std::allocator< std::string > > const &)\n"
-    "    gum::learning::BNLearner< double >::setTotalOrder(gum::Sequence< gum::NodeId > const &)\n");
-  return 0;
-}
-
-
 SWIGINTERN PyObject *_wrap_BNLearner_addForbiddenArc__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::learning::BNLearner< double > *arg1 = 0 ;
@@ -154720,6 +154600,47 @@ fail:
     "    gum::learning::BNLearner< double >::setSliceOrder(std::vector< std::vector< std::string,std::allocator< std::string > >,std::allocator< std::vector< std::string,std::allocator< std::string > > > > const &)\n"
     "    gum::learning::BNLearner< double >::setSliceOrder(PyObject *)\n");
   return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_BNLearner_setTotalOrder(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::learning::BNLearner< double > *arg1 = 0 ;
+  PyObject *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[2] ;
+  gum::learning::BNLearner< double > *result = 0 ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "BNLearner_setTotalOrder", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BNLearner_setTotalOrder" "', argument " "1"" of type '" "gum::learning::BNLearner< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::learning::BNLearner< double > * >(argp1);
+  arg2 = swig_obj[1];
+  {
+    try {
+      result = (gum::learning::BNLearner< double > *) &gum_learning_BNLearner_Sl_double_Sg__setTotalOrder(arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    if (std::is_same_v< std::remove_cv_t< gum::learning::BNLearner< double > >, std::remove_cv_t< std::remove_pointer_t< decltype(arg1) > > >
+      && static_cast< const void* >(result) == static_cast< const void* >(arg1)) {
+      resultobj = swig_obj[0];
+      Py_INCREF(resultobj);
+    } else {
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+    }
+  }
+  return resultobj;
+fail:
+  return NULL;
 }
 
 
@@ -180588,19 +180509,6 @@ static PyMethodDef SwigMethods[] = {
 		"    the BNLearner itself, to allow method chaining.\n"
 		"\n"
 		""},
-	 { "BNLearner_setTotalOrder", _wrap_BNLearner_setTotalOrder, METH_VARARGS, "\n"
-		"\n"
-		"Sets a total order on a set of nodes (not necessarily all the nodes). In the\n"
-		"case where only a proper subset of all the nodes is passed in argument, then\n"
-		"the constraint applies only on the arcs for which both extremal nodes belong\n"
-		"to the set.\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"l : list[str]\n"
-		"        the names of the variables, in order\n"
-		"\n"
-		""},
 	 { "BNLearner_addForbiddenArc", _wrap_BNLearner_addForbiddenArc, METH_VARARGS, "\n"
 		"\n"
 		"Forbid the arc passed in argument to be added during structure learning\n"
@@ -180854,6 +180762,19 @@ static PyMethodDef SwigMethods[] = {
 		"        the slices, in order: each slice is a list of ids or names of variables\n"
 		"\n"
 		""},
+	 { "BNLearner_setTotalOrder", _wrap_BNLearner_setTotalOrder, METH_VARARGS, "\n"
+		"\n"
+		"Sets a total order on a set of nodes (not necessarily all the nodes). In the\n"
+		"case where only a proper subset of all the nodes is passed in argument, then\n"
+		"the constraint applies only on the arcs for which both extremal nodes belong\n"
+		"to the set.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"l : list[int | str]\n"
+		"        the ids or names of the variables, in order\n"
+		"\n"
+		""},
 	 { "BNLearner_useK2", _wrap_BNLearner_useK2, METH_VARARGS, "\n"
 		"\n"
 		"Indicate to use the K2 algorithm (which needs a total ordering of the variables).\n"
@@ -180899,8 +180820,8 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"edges : set[tuple[int, int]] | list[tuple[int, int]]\n"
-		"    the possible edges, as couples of ids of variables.\n"
+		"edges : set[tuple[int | str, int | str]] | list[tuple[int | str, int | str]]\n"
+		"    the possible edges, as couples of ids or names of variables.\n"
 		"\n"
 		""},
 	 { "BNLearner_setVerbosity", _wrap_BNLearner_setVerbosity, METH_VARARGS, "\n"
@@ -182516,7 +182437,6 @@ static swig_type_info _swigt__p_gum__ScheduleMultiDimError = {"_p_gum__ScheduleM
 static swig_type_info _swigt__p_gum__ScheduleOperationError = {"_p_gum__ScheduleOperationError", "gum::ScheduleOperationError *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_gum__ScheduledInference = {"_p_gum__ScheduledInference", "gum::ScheduledInference *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_gum__SequenceT_gum__DiscreteVariable_const_p_t = {"_p_gum__SequenceT_gum__DiscreteVariable_const_p_t", "gum::Sequence< gum::DiscreteVariable const * > *", 0, 0, (void*)0, 0};
-static swig_type_info _swigt__p_gum__SequenceT_std__size_t_t = {"_p_gum__SequenceT_std__size_t_t", "gum::Sequence< gum::NodeId > *|gum::Sequence< std::size_t > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_gum__SetIteratorSafeT_int_t = {"_p_gum__SetIteratorSafeT_int_t", "gum::SetIteratorSafe< int > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_gum__SetIteratorT_int_t = {"_p_gum__SetIteratorT_int_t", "gum::SetIterator< int > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_gum__SetT_gum__Arc_t = {"_p_gum__SetT_gum__Arc_t", "gum::ArcSet *|gum::Set< gum::Arc > *", 0, 0, (void*)0, 0};
@@ -182716,7 +182636,6 @@ static swig_type_info *swig_type_initial[] = {
   &_swigt__p_gum__ScheduleOperationError,
   &_swigt__p_gum__ScheduledInference,
   &_swigt__p_gum__SequenceT_gum__DiscreteVariable_const_p_t,
-  &_swigt__p_gum__SequenceT_std__size_t_t,
   &_swigt__p_gum__SetIteratorSafeT_int_t,
   &_swigt__p_gum__SetIteratorT_int_t,
   &_swigt__p_gum__SetT_gum__Arc_t,
@@ -182918,7 +182837,6 @@ static swig_cast_info _swigc__p_gum__ScheduleMultiDimError[] = {  {&_swigt__p_gu
 static swig_cast_info _swigc__p_gum__ScheduleOperationError[] = {  {&_swigt__p_gum__ScheduleOperationError, 0, 0, 0},  {&_swigt__p_gum__UnavailableScheduleOperation, _p_gum__UnavailableScheduleOperationTo_p_gum__ScheduleOperationError, 0, 0},  {&_swigt__p_gum__UnexecutedScheduleOperation, _p_gum__UnexecutedScheduleOperationTo_p_gum__ScheduleOperationError, 0, 0},  {&_swigt__p_gum__UnknownScheduleOperation, _p_gum__UnknownScheduleOperationTo_p_gum__ScheduleOperationError, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__ScheduledInference[] = {  {&_swigt__p_gum__ScheduledInference, 0, 0, 0},  {&_swigt__p_gum__LazyPropagationT_double_t, _p_gum__LazyPropagationT_double_tTo_p_gum__ScheduledInference, 0, 0},  {&_swigt__p_gum__ShaferShenoyInferenceT_double_t, _p_gum__ShaferShenoyInferenceT_double_tTo_p_gum__ScheduledInference, 0, 0},  {&_swigt__p_gum__VariableEliminationT_double_t, _p_gum__VariableEliminationT_double_tTo_p_gum__ScheduledInference, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__SequenceT_gum__DiscreteVariable_const_p_t[] = {  {&_swigt__p_gum__SequenceT_gum__DiscreteVariable_const_p_t, 0, 0, 0},{0, 0, 0, 0}};
-static swig_cast_info _swigc__p_gum__SequenceT_std__size_t_t[] = {  {&_swigt__p_gum__SequenceT_std__size_t_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__SetIteratorSafeT_int_t[] = {  {&_swigt__p_gum__SetIteratorSafeT_int_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__SetIteratorT_int_t[] = {  {&_swigt__p_gum__SetIteratorT_int_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__SetT_gum__Arc_t[] = {  {&_swigt__p_gum__SetT_gum__Arc_t, 0, 0, 0},{0, 0, 0, 0}};
@@ -183118,7 +183036,6 @@ static swig_cast_info *swig_cast_initial[] = {
   _swigc__p_gum__ScheduleOperationError,
   _swigc__p_gum__ScheduledInference,
   _swigc__p_gum__SequenceT_gum__DiscreteVariable_const_p_t,
-  _swigc__p_gum__SequenceT_std__size_t_t,
   _swigc__p_gum__SetIteratorSafeT_int_t,
   _swigc__p_gum__SetIteratorT_int_t,
   _swigc__p_gum__SetT_gum__Arc_t,

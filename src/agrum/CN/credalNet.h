@@ -283,6 +283,32 @@ namespace gum {
                           const std::vector< GUM_SCALAR >& upper);
 
       /**
+       * @brief fillConstraints() for a node given by its name
+       * @throw NotFound if no variable is named \c name
+       */
+      void fillConstraints(std::string_view                 name,
+                           const std::vector< GUM_SCALAR >& lower,
+                           const std::vector< GUM_SCALAR >& upper);
+
+      /**
+       * @brief fillConstraint() (from an instantiation index) for a node given by its name
+       * @throw NotFound if no variable is named \c name
+       */
+      void fillConstraint(std::string_view                 name,
+                          const Idx&                       entry,
+                          const std::vector< GUM_SCALAR >& lower,
+                          const std::vector< GUM_SCALAR >& upper);
+
+      /**
+       * @brief fillConstraint() (from an instantiation) for a node given by its name
+       * @throw NotFound if no variable is named \c name
+       */
+      void fillConstraint(std::string_view                 name,
+                          Instantiation                    ins,
+                          const std::vector< GUM_SCALAR >& lower,
+                          const std::vector< GUM_SCALAR >& upper);
+
+      /**
        * @brief %Get an \c Instantiation from a node id, useful to fill the
        * constraints of the network
        * @param id The \c NodeId we want an instantiation from

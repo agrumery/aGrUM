@@ -179,15 +179,15 @@ class CredalNet(object):
         """
         return _cncpp.CredalNet_setCPT(self, *args)
 
-    def fillConstraints(self, id: int, lower: tuple[float, ...], upper: tuple[float, ...]) -> None:
+    def fillConstraints(self, *args) -> None:
         r"""
 
         Set the interval constraints of the credal sets of a given node (all instantiations)
 
         Parameters
         ----------
-        id : int
-            The id of the node
+        id : int | str
+            The id or the name of the node
         lower : list[float]
             The lower value for each probability in correct order
         upper : list[float]
@@ -202,7 +202,7 @@ class CredalNet(object):
         DOES change the BayesNet (s) associated to this credal net !
 
         """
-        return _cncpp.CredalNet_fillConstraints(self, id, lower, upper)
+        return _cncpp.CredalNet_fillConstraints(self, *args)
 
     def fillConstraint(self, *args) -> None:
         r"""
@@ -211,8 +211,8 @@ class CredalNet(object):
 
         Parameters
         ----------
-        id : int
-            The id of the node
+        id : int | str
+            The id or the name of the node
         entry : int
             The index of the instantiation excluding the given node (only the parents are used to compute the index of the credal set)
         ins : pyagrum.Instantiation

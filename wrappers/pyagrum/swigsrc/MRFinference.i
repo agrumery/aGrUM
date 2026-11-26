@@ -112,7 +112,7 @@ def setTargets(self, targets):
 
     Parameters
     ----------
-    targets : set[int | str]
+    targets : set[int | str] | list[int | str]
       the ids or names of the targets
 
     Raises
@@ -120,8 +120,8 @@ def setTargets(self, targets):
     pyagrum.UndefinedElement
         If one target is not in the Bayes net
     """
-    if not isinstance(targets, set):
-        raise TypeError("setTargets parameter must be a set, not %s"%(type(targets)))
+    if isinstance(targets, str):
+        raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
 
     self.eraseAllTargets()
     for k in targets:

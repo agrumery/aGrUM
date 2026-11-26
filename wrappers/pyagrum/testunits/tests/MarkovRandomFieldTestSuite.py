@@ -460,6 +460,15 @@ class MarkovRandomFieldTestCase(pyAgrumTestCase):
           self.assertAlmostEqual(p, 0.1)
       self.assertAlmostEqual(ie.evidenceProbability(), 0.01)  # every configuration has the same probability
 
+  def testSetTargetsAcceptsAnyIterableOfIdsOrNames(self):
+    mrf = gum.fastMRF("A--B;B--C")
+    ie = gum.ShaferShenoyMRFInference(mrf)
+    for targets in ({mrf.idFromName("A"), "B"}, [mrf.idFromName("A"), "B"], (mrf.idFromName("A"), "B")):
+      ie.setTargets(targets)
+      self.assertEqual(ie.targets(), {mrf.idFromName("A"), mrf.idFromName("B")})
+    with self.assertRaises(TypeError):
+      ie.setTargets("B")
+
 
 ts = unittest.TestSuite()
 addTests(ts, MarkovRandomFieldTestCase)

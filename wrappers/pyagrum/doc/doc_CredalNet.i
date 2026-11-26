@@ -241,8 +241,8 @@ Set the interval constraints of a credal set of a given node (from an instantiat
 
 Parameters
 ----------
-id : int
-    The id of the node
+id : int | str
+    The id or the name of the node
 entry : int
     The index of the instantiation excluding the given node (only the parents are used to compute the index of the credal set)
 ins : pyagrum.Instantiation
@@ -267,8 +267,8 @@ Set the interval constraints of the credal sets of a given node (all instantiati
 
 Parameters
 ----------
-id : int
-    The id of the node
+id : int | str
+    The id or the name of the node
 lower : list[float]
     The lower value for each probability in correct order
 upper : list[float]

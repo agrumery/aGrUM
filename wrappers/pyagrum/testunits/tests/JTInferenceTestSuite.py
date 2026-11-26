@@ -237,6 +237,14 @@ class JTInferenceTestCase(pyAgrumTestCase):
     self.assertEqual(ie.jointTargets(), [])
     self.assertEqual(ie.nbrJointTargets(), 0)
 
+  def testSetTargetsAcceptsAnyIterableOfIdsOrNames(self):
+    ie = self._getInference(self.bn)
+    for targets in ({self.c, "r"}, [self.c, "r"], (self.c, "r")):
+      ie.setTargets(targets)
+      self.assertEqual(ie.targets(), {self.c, self.r})
+    with self.assertRaises(TypeError):
+      ie.setTargets("r")
+
   def testMaxMemoryInMegabytes(self):
     # the limit is checked only when the cliques contain more than 10^6 values in all:
     # X(i-2) -> Xi <- X(i-1) with 10 values, cliques of 10^3 values (VariableElimination keeps only a part of them
