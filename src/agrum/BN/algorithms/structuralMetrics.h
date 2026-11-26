@@ -58,6 +58,13 @@ namespace gum {
   /** @class StructuralMetrics
    * @brief A class for comparing graphs based on their structures
    *
+   * For the graph measures, a pair of nodes is a true positive if it has the same arc or the same
+   * edge in both graphs, a false positive if it is linked in the tested graph but not in the same
+   * way as in the reference (extra link, arc instead of edge or edge instead of arc, and reversed
+   * arc: a reversed arc counts as one false positive only, not as a false negative too), and a
+   * false negative if it is linked in the reference only. The structural Hamming distance is
+   * fp() + fn(). The skeleton measures ignore the orientations (a reversed arc is a true positive).
+   *
    * @ingroup bn_group
    */
   class GUM_PUBLIC_BN StructuralMetrics {

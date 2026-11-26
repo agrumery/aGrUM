@@ -142,9 +142,9 @@ namespace gum::graph {
 
   /**
    * @brief The representative graph of the marked graph @p g (a PAG) for an orientation of its
-   * circle component: every edge o-> becomes ->, every edge --o becomes <-, and every edge o-o
-   * gets the orientation of @p circleOrientation (Zhang 2008, Theorem 2). The other edges are
-   * kept. O(n + m).
+   * circle component: in an edge o-> the circle becomes a tail, in an edge --o it becomes an
+   * arrowhead (both a o-> b and a --o b become a -> b), and every edge o-o gets the orientation of
+   * @p circleOrientation (Zhang 2008, Theorem 2). The other edges are kept. O(n + m).
    *
    * When @p g is a valid PAG and @p circleOrientation is a DAG without unshielded collider (e.g. a
    * consistent extension of circleComponent(g)), the result is a MAG of the Markov equivalence

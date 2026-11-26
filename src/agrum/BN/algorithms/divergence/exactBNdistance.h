@@ -80,9 +80,9 @@ namespace gum {
    *
    * A negative rounding residue is replaced by 0.
    *
-   * It may happen that P*ln(P/Q) is not computable (Q=0 and P!=0). In such a
-   *case, KL
-   *keeps working but trace this error (errorPQ() and errorQP())?  *
+   * KL and JSD use base-2 logarithms: KL(P||Q) is the sum of P*log2(P/Q). This term
+   * is not computable when Q=0 and P!=0: KL keeps working but counts these
+   * errors (errorPQ() and errorQP()).
    *
    * @warning This ExactBNdistance should be use only if
    *difficulty()==complexity::CORRECT or at most complexity::DIFFICULT ...

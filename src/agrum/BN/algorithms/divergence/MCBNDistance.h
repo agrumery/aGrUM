@@ -72,10 +72,10 @@ namespace gum {
    *\sqrt{\sum_i (\sqrt{p_i}-\sqrt{q_i})^2}\f$) (Hellinger, 1909; Kokolakis and Nanopoulos, 2001)
    * and Bhattacharyya distance (Kailath, 1967)
    *
-   * It may happen that P*ln(P/Q) is not computable (Q=0 and P!=0). In such a
-   *case, KL
-   *keeps working but trace this error (errorPQ() and errorQP()). In those cases,
-   *Hellinger distance approximation is under-evaluated.
+   * KL and JSD use base-2 logarithms: KL(P||Q) is the sum of P*log2(P/Q). This term
+   * is not computable when Q=0 and P!=0: KL keeps working but counts these
+   * errors (errorPQ() and errorQP()). In those cases, the Hellinger distance
+   * approximation is under-evaluated.
    *
    * @warning : convergence and stop criteria are designed w.r.t the main
    *computation

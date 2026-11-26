@@ -200,8 +200,9 @@ namespace gum {
     static bool _existsDirectedPath_(const MixedGraph& graph, NodeId n1, NodeId n2);
 
     /// Returns the arc to erase when resolving a double-headed arc, using a min-parents heuristic.
-    /** Prefers to keep the direction whose head already has more parents.  Ties are broken by
-     *  neighbor count.
+    /** Keeps the direction whose head has fewer parents (the arc towards the other endpoint is
+     *  erased). Ties are broken the same way by the number of neighbours: the head with fewer
+     *  neighbours is kept (x→y on a complete tie).
      *  @param graph the graph
      *  @param x     one endpoint
      *  @param y     the other endpoint

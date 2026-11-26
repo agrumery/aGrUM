@@ -79,9 +79,9 @@ namespace gum {
    *computations are made once for all the distances, and again only when they are outdated
    *(@see compute()).
    *
-   * It may happen that P*ln(P/Q) is not computable (Q=0 and P!=0). In such a
-   *case, KL
-   *keeps working but trace this error (errorPQ() and errorQP())?
+   * KL and JSD use base-2 logarithms (they are in bits): KL(P||Q) is the
+   * sum of P*log2(P/Q). This term is not computable when Q=0 and P!=0: KL keeps
+   * working but counts these errors (errorPQ() and errorQP()).
    */
   template < GUM_Numeric GUM_SCALAR >
   class BNdistance {

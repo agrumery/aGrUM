@@ -61,7 +61,9 @@ namespace gum {
    * extendable PDAG orients every edge that has the same orientation in all the DAGs of [G]; it is
    * the closure of the PDAG under the four Meek rules (Meek 1995). A CPDAG with some imposed arcs
    * (background knowledge) gives an MPDAG (Perković, Kalisch and Maathuis 2017). An MPDAG is not
-   * always a chain graph: it may contain partially directed cycles (Wienöbst et al. 2021, Fig. 1).
+   * always a chain graph: it may contain partially directed cycles. For instance, a->b, b-c, c-a is
+   * closed under the Meek rules (no rule applies) and extendable (a->b, b->c, a->c), hence an
+   * MPDAG, with the partially directed cycle a->b-c-a (see also Wienöbst et al. 2021).
    *
    * The invariants of an MPDAG are global: this class is an immutable value, built by the Meek
    * closure of an extendable PDAG or by a checked conversion, which gives a read access to its
