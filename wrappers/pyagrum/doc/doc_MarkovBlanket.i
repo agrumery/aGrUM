@@ -48,15 +48,28 @@
 "
 Class building the Markov blanket of a node in a graph.
 
-MarkovBlanket(m,n) -> MarkovBlanket
+The Markov blanket of level 1 of a node contains the node, its parents, its children and the other parents of its
+children. The Markov blanket of level k > 1 adds the Markov blankets of level 1 of the nodes added at level k-1 (the
+construction stops early when no new node is found).
+
+MarkovBlanket(m,n,level=1) -> MarkovBlanket
     Parameters:
         - **m** (*pyagrum.DAGmodel*) -- a DAGmodel
         - **n** (int) -- a node id
+        - **level** (int) -- the level of the Markov blanket (at least 1)
 
-MarkovBlanket(m,name) -> MarkovBlanket
+MarkovBlanket(m,name,level=1) -> MarkovBlanket
     Parameters:
         - **m** (*pyagrum.DAGmodel*) -- a DAGmodel
         - **name** (*str*) -- a node name
+        - **level** (int) -- the level of the Markov blanket (at least 1)
+
+Raises
+------
+pyagrum.InvalidArgument
+    If ``level`` is lower than 1, or if the id is not a node of the model.
+pyagrum.NotFound
+    If no node has this name.
 "
 
 %feature("docstring") gum::MarkovBlanket::dag

@@ -165,6 +165,57 @@ class JunctionTreeGeneratorTestCase(pyAgrumTestCase):
       self.assertEqual(cg.sizeEdges(), 0)
 
 
+class VariableEliminationJunctionTreeTestCase(pyAgrumTestCase):
+  def testJunctionTreeByIdOrName(self):
+    bn = gum.fastBN("A->B->C;D->C;E")
+    ie = gum.VariableElimination(bn)
+
+    def cliques(jt):
+      return sorted(sorted(bn.variable(n).name() for n in jt.clique(c)) for c in jt.nodes())
+
+    byId = cliques(ie.junctionTree(bn.idFromName("C")))
+    byName = cliques(ie.junctionTree("C"))
+    self.assertEqual(byId, byName)
+    self.assertEqual(byName, [["A", "B"], ["B", "C", "D"]])
+
+    self.assertRaises(gum.NotFound, ie.junctionTree, "absent")
+    self.assertRaises(gum.NotFound, ie.junctionTree, 99)
+
+  def testJunctionTreeIsACopy(self):
+    # the engines delete and rebuild their tree: the returned tree must not follow (nor dangle)
+    bn = gum.fastBN("A->B->C;D->C;E->F->G;C->G")
+
+    def cliques(jt):
+      return sorted(sorted(jt.clique(c)) for c in jt.nodes())
+
+    ve = gum.VariableElimination(bn)
+    jt = ve.junctionTree("C")
+    before = cliques(jt)
+    ve.posterior("G")
+    self.assertEqual(cliques(jt), before)
+
+    for engine in (gum.LazyPropagation(bn), gum.ShaferShenoyInference(bn)):
+      for method in ("junctionTree", "joinTree"):
+        jt = getattr(engine, method)()
+        before = cliques(jt)
+        engine.setEvidence({"A": 1})
+        engine.addTarget("G")
+        engine.makeInference()
+        self.assertEqual(cliques(jt), before)
+        engine.eraseAllEvidence()
+        engine.eraseAllTargets()
+
+    mrf = gum.fastMRF("A--B--C;C--D;D--E--F")
+    engine = gum.ShaferShenoyMRFInference(mrf)
+    jt = engine.junctionTree()
+    before = cliques(jt)
+    engine.setEvidence({"A": 1})
+    engine.addTarget("F")
+    engine.makeInference()
+    self.assertEqual(cliques(jt), before)
+
+
 ts = unittest.TestSuite()
 addTests(ts, TopologyFeatureTestCase)
 addTests(ts, JunctionTreeGeneratorTestCase)
+addTests(ts, VariableEliminationJunctionTreeTestCase)

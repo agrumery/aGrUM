@@ -288,12 +288,19 @@ namespace gum {
                                                             std::string_view head) = 0;
 
       /// @brief Allow or forbid arc additions during structure search.
+      /** Forwarded to the underlying BNLearner: only Extended Greedy Hill
+       * Climbing and Local Search with Tabu List use it. The other algorithms
+       * define their own operations (see IBNLearner::allowArcAdditions). */
       virtual IKTBNLearner< GUM_SCALAR >& allowArcAdditions(bool allow = true) = 0;
 
       /// @brief Allow or forbid arc deletions during structure search.
+      /** Only Extended Greedy Hill Climbing and Local Search with Tabu List use
+       * it (see IBNLearner::allowArcDeletions). */
       virtual IKTBNLearner< GUM_SCALAR >& allowArcDeletions(bool allow = true) = 0;
 
       /// @brief Allow or forbid arc reversals during structure search.
+      /** Only Extended Greedy Hill Climbing and Local Search with Tabu List use
+       * it (see IBNLearner::allowArcReversals). */
       virtual IKTBNLearner< GUM_SCALAR >& allowArcReversals(bool allow = true) = 0;
 
       /// @brief Cap the number of parents of any single node.

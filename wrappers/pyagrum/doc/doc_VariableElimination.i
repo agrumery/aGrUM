@@ -83,3 +83,28 @@ Parameters
 new_triangulation : pyagrum.Triangulation
     the new triangulation algorithm
 "
+
+// replaces the docstring given by ADD_GENERIC_INFERENCE_DOC (doc_GenericInference.i, included before)
+%feature("docstring") gum::VariableElimination<double>::junctionTree
+"
+Give the junction tree used to compute the posterior of a node.
+
+The junction tree is built for this single target and takes the current evidence into account: the nodes and the
+tensors that are useless for this posterior are removed first. The result is a copy: it is not modified by the
+next computations of the inference.
+
+Parameters
+----------
+node : int | str
+    the id or the name of the node
+
+Returns
+-------
+pyagrum.CliqueGraph
+    a copy of the junction tree used to compute the posterior of ``node``
+
+Raises
+------
+pyagrum.NotFound
+    If the node is not in the Bayesian network.
+"

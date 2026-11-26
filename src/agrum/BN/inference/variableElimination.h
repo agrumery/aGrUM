@@ -132,8 +132,21 @@ namespace gum {
      * such as Most Probable Explanations (MPE). */
     void setFindBarrenNodesType(FindBarrenNodesType type);
 
-    /// returns the join tree used for compute the posterior of node id
+    /// returns the join tree used to compute the posterior of node id
+    /** The junction tree is rebuilt for this single target, taking into
+     * account the current evidence (barren nodes and d-separated tensors are
+     * pruned according to the finder types).
+     * @param id the node whose posterior would be computed
+     * @return a pointer to the junction tree, owned by the inference engine
+     * and valid until the next call to junctionTree or the next computation
+     * of a posterior
+     * @throw NotFound if id is not a node of the Bayesian network */
     const JunctionTree* junctionTree(NodeId id);
+
+    /// returns the join tree used to compute the posterior of node nodeName
+    /** @throw NotFound if no node of the Bayesian network has this name
+     * @see junctionTree(NodeId) */
+    const JunctionTree* junctionTree(std::string_view nodeName);
 
     /// @}
 

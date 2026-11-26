@@ -645,8 +645,16 @@ SAFE_REFERENCE_RESULT(gum::CausalModel< double >)
 SAFE_REFERENCE_RESULT(gum::KTBN< double >)
 SAFE_REFERENCE_RESULT(gum::credal::CredalNet< double >)
 SAFE_REFERENCE_RESULT(gum::CliqueGraph)
-SAFE_CONST_POINTER_RESULT(gum::JunctionTree)
-SAFE_CONST_POINTER_RESULT(gum::JoinTree)
+// the junction/join tree of an inference engine is deleted and rebuilt by the engine (new evidence, new target...):
+// keeping the engine alive is not enough, Python gets a copy (a snapshot of the tree). gum::JunctionTree and
+// gum::JoinTree are aliases of gum::CliqueGraph.
+%typemap(out) const gum::CliqueGraph* {
+  if ($1 == nullptr) {
+    $result = SWIG_Py_Void();
+  } else {
+    $result = SWIG_NewPointerObj(new gum::CliqueGraph(*$1), $1_descriptor, SWIG_POINTER_OWN);
+  }
+}
 SAFE_REFERENCE_RESULT(gum::ChainGraph)
 SAFE_REFERENCE_RESULT(gum::PDAG)
 SAFE_REFERENCE_RESULT(gum::MarkedGraph)

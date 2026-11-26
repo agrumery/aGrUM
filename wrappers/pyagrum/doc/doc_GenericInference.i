@@ -461,7 +461,7 @@ pyagrum.UndefinedElement
 Returns
 -------
 pyagrum.CliqueGraph
-  the current join tree used
+  a copy of the current join tree: later changes of the inference (evidence, targets...) do not modify it
 "
 
 %feature("docstring") gum::classname::jointPosterior
@@ -502,7 +502,7 @@ list
 Returns
 -------
 pyagrum.CliqueGraph
-  the current junction tree
+  a copy of the current junction tree: later changes of the inference (evidence, targets...) do not modify it
 "
 
 %feature("docstring") gum::classname::makeInference

@@ -79,7 +79,7 @@ def loadBN(
   Returns
   -------
   pyagrum.BayesNet
-      a BN from a file using one of the availableBNExts() suffixes.
+      a BN from a file using one of the `pyagrum.availableBNExts` suffixes.
 
   Raises
   ------
@@ -142,7 +142,7 @@ def loadBN(
 
 def saveBN(bn: BayesNet, filename: str, allowModificationWhenSaving: bool | None = None) -> None:
   """
-  save a BN into a file using the format corresponding to one of the availableWriteBNExts() suffixes.
+  save a BN into a file using the format corresponding to one of the `pyagrum.availableBNExts` suffixes.
 
   Parameters
   ----------
@@ -152,6 +152,11 @@ def saveBN(bn: BayesNet, filename: str, allowModificationWhenSaving: bool | None
     the name of the output file
   allowModificationWhenSaving: bool
       whether syntax errors in the BN should throw a FatalError or can be corrected. If None, ``pyagrum.config["core","allowModificationWhenSaving"]`` is used.
+
+  Raises
+  ------
+  pyagrum.InvalidArgument
+      If the extension is unknown, or if a ``.o3prm`` file is saved without ``import pyagrum.prm``.
 
   Notes
   -----

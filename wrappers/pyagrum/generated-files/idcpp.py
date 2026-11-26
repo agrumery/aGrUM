@@ -1251,7 +1251,7 @@ class ShaferShenoyLIMIDInference(object):
         Returns
         -------
         pyagrum.CliqueGraph
-          the current junction tree
+          a copy of the current junction tree
 
         """
         return _idcpp.ShaferShenoyLIMIDInference_junctionTree(self)
@@ -1842,7 +1842,7 @@ def loadID(filename: str) -> InfluenceDiagram:
 
 def saveID(infdiag: InfluenceDiagram, filename: str) -> None:
   """
-  save an ID into a file using the format corresponding to one of the availableWriteIDExts() suffixes.
+  save an ID into a file using the format corresponding to one of the `pyagrum.availableIDExts` suffixes.
 
   Parameters
   ----------
@@ -1850,6 +1850,11 @@ def saveID(infdiag: InfluenceDiagram, filename: str) -> None:
     the Influence Diagram to save
   filename : str
     the name of the output file
+
+  Raises
+  ------
+  pyagrum.InvalidArgument
+    If the extension is unknown.
 
   Notes
   -----

@@ -308,7 +308,7 @@ bool
 Returns
 -------
 pyagrum.CliqueGraph
-  the current junction tree
+  a copy of the current junction tree
 "
 
 %feature("docstring") gum::ShaferShenoyLIMIDInference::makeInference

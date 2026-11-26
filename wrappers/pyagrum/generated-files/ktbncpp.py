@@ -2325,6 +2325,11 @@ class KTBNLearner(object):
 
         Allow or forbid arc additions during structure search.
 
+        Only `pyagrum.ktbn.KTBNLearner.useExtendedGreedyHillClimbing` and
+        `pyagrum.ktbn.KTBNLearner.useLocalSearchWithTabuList` take it into account: the other algorithms define their own
+        operations (greedy hill climbing always adds, deletes and reverses arcs, greedy thick thinning adds then deletes arcs,
+        MIIC, PC and FCI are not based on arc operations).
+
         Parameters
         ----------
         allow : bool
@@ -2343,6 +2348,11 @@ class KTBNLearner(object):
 
         Allow or forbid arc deletions during structure search.
 
+        Only `pyagrum.ktbn.KTBNLearner.useExtendedGreedyHillClimbing` and
+        `pyagrum.ktbn.KTBNLearner.useLocalSearchWithTabuList` take it into account: the other algorithms define their own
+        operations (greedy hill climbing always adds, deletes and reverses arcs, greedy thick thinning adds then deletes arcs,
+        MIIC, PC and FCI are not based on arc operations).
+
         Parameters
         ----------
         allow : bool
@@ -2360,6 +2370,11 @@ class KTBNLearner(object):
         r"""
 
         Allow or forbid arc reversals during structure search.
+
+        Only `pyagrum.ktbn.KTBNLearner.useExtendedGreedyHillClimbing` and
+        `pyagrum.ktbn.KTBNLearner.useLocalSearchWithTabuList` take it into account: the other algorithms define their own
+        operations (greedy hill climbing always adds, deletes and reverses arcs, greedy thick thinning adds then deletes arcs,
+        MIIC, PC and FCI are not based on arc operations).
 
         Parameters
         ----------
@@ -3411,6 +3426,11 @@ class KTBNAdaptiveLearner(object):
 
         Allow or forbid arc additions during structure search.
 
+        Only `pyagrum.ktbn.KTBNLearner.useExtendedGreedyHillClimbing` and
+        `pyagrum.ktbn.KTBNLearner.useLocalSearchWithTabuList` take it into account: the other algorithms define their own
+        operations (greedy hill climbing always adds, deletes and reverses arcs, greedy thick thinning adds then deletes arcs,
+        MIIC, PC and FCI are not based on arc operations).
+
         Parameters
         ----------
         allow : bool
@@ -3429,6 +3449,11 @@ class KTBNAdaptiveLearner(object):
 
         Allow or forbid arc deletions during structure search.
 
+        Only `pyagrum.ktbn.KTBNLearner.useExtendedGreedyHillClimbing` and
+        `pyagrum.ktbn.KTBNLearner.useLocalSearchWithTabuList` take it into account: the other algorithms define their own
+        operations (greedy hill climbing always adds, deletes and reverses arcs, greedy thick thinning adds then deletes arcs,
+        MIIC, PC and FCI are not based on arc operations).
+
         Parameters
         ----------
         allow : bool
@@ -3446,6 +3471,11 @@ class KTBNAdaptiveLearner(object):
         r"""
 
         Allow or forbid arc reversals during structure search.
+
+        Only `pyagrum.ktbn.KTBNLearner.useExtendedGreedyHillClimbing` and
+        `pyagrum.ktbn.KTBNLearner.useLocalSearchWithTabuList` take it into account: the other algorithms define their own
+        operations (greedy hill climbing always adds, deletes and reverses arcs, greedy thick thinning adds then deletes arcs,
+        MIIC, PC and FCI are not based on arc operations).
 
         Parameters
         ----------

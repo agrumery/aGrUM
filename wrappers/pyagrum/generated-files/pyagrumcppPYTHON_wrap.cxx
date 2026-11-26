@@ -98630,8 +98630,11 @@ SWIGINTERN PyObject *_wrap_LazyPropagation_joinTree(PyObject *self, PyObject *ar
     }
   }
   {
-    resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__CliqueGraph, 0);
-    if (result != nullptr && PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+    if (result == nullptr) {
+      resultobj = SWIG_Py_Void();
+    } else {
+      resultobj = SWIG_NewPointerObj(new gum::CliqueGraph(*result), SWIGTYPE_p_gum__CliqueGraph, SWIG_POINTER_OWN);
+    }
   }
   return resultobj;
 fail:
@@ -98664,8 +98667,11 @@ SWIGINTERN PyObject *_wrap_LazyPropagation_junctionTree(PyObject *self, PyObject
     }
   }
   {
-    resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__CliqueGraph, 0);
-    if (result != nullptr && PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+    if (result == nullptr) {
+      resultobj = SWIG_Py_Void();
+    } else {
+      resultobj = SWIG_NewPointerObj(new gum::CliqueGraph(*result), SWIGTYPE_p_gum__CliqueGraph, SWIG_POINTER_OWN);
+    }
   }
   return resultobj;
 fail:
@@ -102399,8 +102405,11 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyInference_joinTree(PyObject *self, PyObje
     }
   }
   {
-    resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__CliqueGraph, 0);
-    if (result != nullptr && PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+    if (result == nullptr) {
+      resultobj = SWIG_Py_Void();
+    } else {
+      resultobj = SWIG_NewPointerObj(new gum::CliqueGraph(*result), SWIGTYPE_p_gum__CliqueGraph, SWIG_POINTER_OWN);
+    }
   }
   return resultobj;
 fail:
@@ -102433,8 +102442,11 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyInference_junctionTree(PyObject *self, Py
     }
   }
   {
-    resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__CliqueGraph, 0);
-    if (result != nullptr && PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+    if (result == nullptr) {
+      resultobj = SWIG_Py_Void();
+    } else {
+      resultobj = SWIG_NewPointerObj(new gum::CliqueGraph(*result), SWIGTYPE_p_gum__CliqueGraph, SWIG_POINTER_OWN);
+    }
   }
   return resultobj;
 fail:
@@ -106022,7 +106034,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_VariableElimination_junctionTree(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_VariableElimination_junctionTree__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::VariableElimination< double > *arg1 = 0 ;
   gum::NodeId arg2 ;
@@ -106030,11 +106042,10 @@ SWIGINTERN PyObject *_wrap_VariableElimination_junctionTree(PyObject *self, PyOb
   int res1 = 0 ;
   size_t val2 ;
   int ecode2 = 0 ;
-  PyObject *swig_obj[2] ;
   gum::JunctionTree *result = 0 ;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "VariableElimination_junctionTree", 2, 2, swig_obj)) SWIG_fail;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__VariableEliminationT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "VariableElimination_junctionTree" "', argument " "1"" of type '" "gum::VariableElimination< double > *""'"); 
@@ -106054,12 +106065,113 @@ SWIGINTERN PyObject *_wrap_VariableElimination_junctionTree(PyObject *self, PyOb
     }
   }
   {
-    resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__CliqueGraph, 0);
-    if (result != nullptr && PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+    if (result == nullptr) {
+      resultobj = SWIG_Py_Void();
+    } else {
+      resultobj = SWIG_NewPointerObj(new gum::CliqueGraph(*result), SWIGTYPE_p_gum__CliqueGraph, SWIG_POINTER_OWN);
+    }
   }
   return resultobj;
 fail:
   return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_VariableElimination_junctionTree__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::VariableElimination< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  gum::JunctionTree *result = 0 ;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__VariableEliminationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "VariableElimination_junctionTree" "', argument " "1"" of type '" "gum::VariableElimination< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::VariableElimination< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    try {
+      result = (gum::JunctionTree *)(arg1)->junctionTree(SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    if (result == nullptr) {
+      resultobj = SWIG_Py_Void();
+    } else {
+      resultobj = SWIG_NewPointerObj(new gum::CliqueGraph(*result), SWIGTYPE_p_gum__CliqueGraph, SWIG_POINTER_OWN);
+    }
+  }
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_VariableElimination_junctionTree(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "VariableElimination_junctionTree", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_VariableElimination_junctionTree__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_VariableElimination_junctionTree__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'VariableElimination_junctionTree'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::VariableElimination< double >::junctionTree(gum::NodeId)\n"
+    "    gum::VariableElimination< double >::junctionTree(std::string_view)\n");
+  return 0;
 }
 
 
@@ -171189,7 +171301,7 @@ static PyMethodDef SwigMethods[] = {
 		"Returns\n"
 		"-------\n"
 		"pyagrum.CliqueGraph\n"
-		"  the current join tree used\n"
+		"  a copy of the current join tree: later changes of the inference (evidence, targets...) do not modify it\n"
 		"\n"
 		""},
 	 { "LazyPropagation_junctionTree", _wrap_LazyPropagation_junctionTree, METH_O, "\n"
@@ -171197,7 +171309,7 @@ static PyMethodDef SwigMethods[] = {
 		"Returns\n"
 		"-------\n"
 		"pyagrum.CliqueGraph\n"
-		"  the current junction tree\n"
+		"  a copy of the current junction tree: later changes of the inference (evidence, targets...) do not modify it\n"
 		"\n"
 		""},
 	 { "LazyPropagation_evidenceProbability", _wrap_LazyPropagation_evidenceProbability, METH_O, "\n"
@@ -171863,7 +171975,7 @@ static PyMethodDef SwigMethods[] = {
 		"Returns\n"
 		"-------\n"
 		"pyagrum.CliqueGraph\n"
-		"  the current join tree used\n"
+		"  a copy of the current join tree: later changes of the inference (evidence, targets...) do not modify it\n"
 		"\n"
 		""},
 	 { "ShaferShenoyInference_junctionTree", _wrap_ShaferShenoyInference_junctionTree, METH_O, "\n"
@@ -171871,7 +171983,7 @@ static PyMethodDef SwigMethods[] = {
 		"Returns\n"
 		"-------\n"
 		"pyagrum.CliqueGraph\n"
-		"  the current junction tree\n"
+		"  a copy of the current junction tree: later changes of the inference (evidence, targets...) do not modify it\n"
 		"\n"
 		""},
 	 { "ShaferShenoyInference_evidenceProbability", _wrap_ShaferShenoyInference_evidenceProbability, METH_O, "\n"
@@ -172514,10 +172626,26 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "VariableElimination_junctionTree", _wrap_VariableElimination_junctionTree, METH_VARARGS, "\n"
 		"\n"
+		"Give the junction tree used to compute the posterior of a node.\n"
+		"\n"
+		"The junction tree is built for this single target and takes the current evidence into account: the nodes and the\n"
+		"tensors that are useless for this posterior are removed first. The result is a copy: it is not modified by the\n"
+		"next computations of the inference.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"node : int | str\n"
+		"    the id or the name of the node\n"
+		"\n"
 		"Returns\n"
 		"-------\n"
 		"pyagrum.CliqueGraph\n"
-		"  the current junction tree\n"
+		"    a copy of the junction tree used to compute the posterior of ``node``\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If the node is not in the Bayesian network.\n"
 		"\n"
 		""},
 	 { "VariableElimination_setEvidence", _wrap_VariableElimination_setEvidence, METH_VARARGS, NULL},

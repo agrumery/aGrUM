@@ -70,7 +70,24 @@ namespace gum {
    */
   class GUM_PUBLIC_BN MarkovBlanket {
     public:
+    /** @brief Builds the level-@p level Markov blanket of node @p n in @p m.
+     *
+     * The level-1 Markov blanket contains @p n, its parents, its children and
+     * the other parents of its children. For level k > 1, the construction is
+     * applied again to the nodes added at level k-1 (see graph::markovBlanket).
+     * @param m the model
+     * @param n the node
+     * @param level the level of the Markov blanket (at least 1)
+     * @throw InvalidArgument if level < 1 or if @p n is not a node of @p m
+     */
     MarkovBlanket(const DAGmodel& m, NodeId n, int level = 1);
+
+    /** @brief Builds the level-@p level Markov blanket of the node named
+     * @p name in @p m.
+     * @throw NotFound if no node of @p m has this name
+     * @throw InvalidArgument if level < 1
+     * @see MarkovBlanket(const DAGmodel&, NodeId, int)
+     */
     MarkovBlanket(const DAGmodel& m, std::string_view name, int level = 1);
 
     ~MarkovBlanket();

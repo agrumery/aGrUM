@@ -10177,8 +10177,11 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyMRFInference_joinTree(PyObject *self, PyO
     }
   }
   {
-    resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__CliqueGraph, 0);
-    if (result != nullptr && PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+    if (result == nullptr) {
+      resultobj = SWIG_Py_Void();
+    } else {
+      resultobj = SWIG_NewPointerObj(new gum::CliqueGraph(*result), SWIGTYPE_p_gum__CliqueGraph, SWIG_POINTER_OWN);
+    }
   }
   return resultobj;
 fail:
@@ -10211,8 +10214,11 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyMRFInference_junctionTree(PyObject *self,
     }
   }
   {
-    resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__CliqueGraph, 0);
-    if (result != nullptr && PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+    if (result == nullptr) {
+      resultobj = SWIG_Py_Void();
+    } else {
+      resultobj = SWIG_NewPointerObj(new gum::CliqueGraph(*result), SWIGTYPE_p_gum__CliqueGraph, SWIG_POINTER_OWN);
+    }
   }
   return resultobj;
 fail:
@@ -14291,7 +14297,7 @@ static PyMethodDef SwigMethods[] = {
 		"Returns\n"
 		"-------\n"
 		"pyagrum.CliqueGraph\n"
-		"  the current join tree used\n"
+		"  a copy of the current join tree: later changes of the inference (evidence, targets...) do not modify it\n"
 		"\n"
 		""},
 	 { "ShaferShenoyMRFInference_junctionTree", _wrap_ShaferShenoyMRFInference_junctionTree, METH_O, "\n"
@@ -14299,7 +14305,7 @@ static PyMethodDef SwigMethods[] = {
 		"Returns\n"
 		"-------\n"
 		"pyagrum.CliqueGraph\n"
-		"  the current junction tree\n"
+		"  a copy of the current junction tree: later changes of the inference (evidence, targets...) do not modify it\n"
 		"\n"
 		""},
 	 { "ShaferShenoyMRFInference_evidenceProbability", _wrap_ShaferShenoyMRFInference_evidenceProbability, METH_O, "\n"

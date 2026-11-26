@@ -1006,4 +1006,27 @@ GUM_TEST(ImplicitTargetAllCheckWithEvidenceInTarget) {
       GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS(ie.jointPosterior(bn.nodeset({"W", "Z", "X"})),
                                               p.sumIn(bn.variables({"W", "Z", "X"})));
     }
+GUM_TEST(JunctionTreeByName) {
+      auto bn = gum::BayesNet< double >::fastPrototype("A->B->C;D->C;E");
+      auto ie = gum::VariableElimination(&bn);
+
+      const auto cliques = [](const gum::JunctionTree* jt) {
+        std::vector< std::vector< gum::NodeId > > res;
+        for (const auto c: jt->nodes()) {
+          std::vector< gum::NodeId > clique(jt->clique(c).begin(), jt->clique(c).end());
+          std::sort(clique.begin(), clique.end());
+          res.push_back(clique);
+        }
+        std::sort(res.begin(), res.end());
+        return res;
+      };
+
+      const auto byId   = cliques(ie.junctionTree(bn.idFromName("C")));
+      const auto byName = cliques(ie.junctionTree("C"));
+      CHECK((byId == byName));
+      CHECK((byName.size() == 2));
+
+      CHECK_THROWS_AS(ie.junctionTree("absent"), const gum::NotFound&);
+      CHECK_THROWS_AS(ie.junctionTree(gum::NodeId(99)), const gum::NotFound&);
+    }
 }

@@ -109,6 +109,12 @@ namespace gum {
     return _JT_;
   }
 
+  /// returns the join tree used to compute the posterior of node nodeName
+  template < GUM_Numeric GUM_SCALAR >
+  const JunctionTree* VariableElimination< GUM_SCALAR >::junctionTree(std::string_view nodeName) {
+    return junctionTree(this->BN().idFromName(nodeName));
+  }
+
   /// sets how the nodes that are useless for the inference are found
   template < GUM_Numeric GUM_SCALAR >
   void VariableElimination< GUM_SCALAR >::setRelevantTensorsFinderType(

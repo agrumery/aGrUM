@@ -10,7 +10,7 @@
       crashed (segmentation fault) and `gum.KTBNGenerator(3, 2).setGuaranteeOrder(True).generate()` never returned.
       An object returned by reference keeps its owner alive (attribute `_owner`): the variables of a `Tensor` or of an
       `Instantiation`, the model of an inference (`BN()`, `MRF()`, `influenceDiagram()`, `ktbn()`, `CN()`), the model
-      of a `BNDatabaseGenerator` or of a `CredalNet`, the junction trees... `gum.fastBN("A->B").cpt("B").variable(1)`
+      of a `BNDatabaseGenerator` or of a `CredalNet`... `gum.fastBN("A->B").cpt("B").variable(1)`
       crashed (segmentation fault). An `Instantiation` built on a `Tensor` keeps it alive.
     - Bug fixes: `eraseAllTargets()` of `LazyPropagation`, `ShaferShenoyInference` and `VariableElimination` erases
       the joint targets too. `VariableElimination` gets `eraseAllJointTargets()`, `eraseAllMarginalTargets()` and
@@ -87,6 +87,14 @@
       versions) is no longer stored (`hasEvidence` was True after the `FatalError`, and `chgEvidence` replaced the hard
       evidence), as for an evidence refused by `ShaferShenoyLIMIDInference` (soft evidence on a decision node). The
       documentation of the evidence methods says so.
+    - Bug fixes: `junctionTree()` and `joinTree()` of the exact inferences (`LazyPropagation`, `ShaferShenoyInference`,
+      `VariableElimination`, `ShaferShenoyMRFInference`, `ShaferShenoyLIMIDInference`) give a copy of the tree: the
+      inference rebuilds its tree (new evidence, new target...), and the tree given before followed these changes or
+      crashed (segmentation fault). `VariableElimination.junctionTree()` takes the node by its id or its name.
+    - Documentation: `saveBN`, `saveID`, `loadMRF` and `saveMRF` refer to `availableBNExts`, `availableIDExts` and
+      `availableMRFExts` (they cited functions that do not exist), and `save*` list the errors they raise. The parameter
+      `level` of `MarkovBlanket` is documented, and so is the scope of `allowArcAdditions`, `allowArcDeletions` and
+      `allowArcReversals` of the KTBN learners (Extended Greedy Hill Climbing and Local Search with Tabu List only).
 
 - aGrUM
 
@@ -148,6 +156,7 @@
     - Bug fixes: `GraphicalModelInference::onEvidenceAdded_` and `onEvidenceChanged_` are fired before the evidence is
       stored or changed: an inference that refuses an evidence (sampling with a soft evidence, LIMID with a soft evidence
       on a decision node or an evidence on a utility node) leaves the evidence unchanged.
+    - `VariableElimination::junctionTree` takes the name of a node (`NotFound` if no node has this name).
 
 ## Changelog for 3.4.0
 

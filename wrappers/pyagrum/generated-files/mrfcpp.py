@@ -1365,7 +1365,7 @@ class ShaferShenoyMRFInference(object):
         Returns
         -------
         pyagrum.CliqueGraph
-          the current join tree used
+          a copy of the current join tree: later changes of the inference (evidence, targets...) do not modify it
 
         """
         return _mrfcpp.ShaferShenoyMRFInference_joinTree(self)
@@ -1376,7 +1376,7 @@ class ShaferShenoyMRFInference(object):
         Returns
         -------
         pyagrum.CliqueGraph
-          the current junction tree
+          a copy of the current junction tree: later changes of the inference (evidence, targets...) do not modify it
 
         """
         return _mrfcpp.ShaferShenoyMRFInference_junctionTree(self)
@@ -2200,7 +2200,7 @@ def loadMRF(
   Returns
   -------
   pyagrum.MarkovRandomField
-    a MRF from a file using one of the availableMNExts() suffixes.
+    a MRF from a file using one of the `pyagrum.availableMRFExts` suffixes.
 
   Raises
   ------
@@ -2245,7 +2245,7 @@ def loadMRF(
 
 def saveMRF(mn: MarkovRandomField, filename: str) -> None:
   """
-  save a MRF into a file using the format corresponding to one of the availableWriteMNExts() suffixes.
+  save a MRF into a file using the format corresponding to one of the `pyagrum.availableMRFExts` suffixes.
 
   Parameters
   ----------
@@ -2253,6 +2253,11 @@ def saveMRF(mn: MarkovRandomField, filename: str) -> None:
     the MRF to save
   filename : str
     the name of the output file
+
+  Raises
+  ------
+  pyagrum.InvalidArgument
+    If the extension is unknown.
 
   Notes
   -----

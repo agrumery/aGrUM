@@ -17418,15 +17418,28 @@ class MarkovBlanket(object):
 
     Class building the Markov blanket of a node in a graph.
 
-    MarkovBlanket(m,n) -> MarkovBlanket
+    The Markov blanket of level 1 of a node contains the node, its parents, its children and the other parents of its
+    children. The Markov blanket of level k > 1 adds the Markov blankets of level 1 of the nodes added at level k-1 (the
+    construction stops early when no new node is found).
+
+    MarkovBlanket(m,n,level=1) -> MarkovBlanket
         Parameters:
             - **m** (*pyagrum.DAGmodel*) -- a DAGmodel
             - **n** (int) -- a node id
+            - **level** (int) -- the level of the Markov blanket (at least 1)
 
-    MarkovBlanket(m,name) -> MarkovBlanket
+    MarkovBlanket(m,name,level=1) -> MarkovBlanket
         Parameters:
             - **m** (*pyagrum.DAGmodel*) -- a DAGmodel
             - **name** (*str*) -- a node name
+            - **level** (int) -- the level of the Markov blanket (at least 1)
+
+    Raises
+    ------
+    pyagrum.InvalidArgument
+        If ``level`` is lower than 1, or if the id is not a node of the model.
+    pyagrum.NotFound
+        If no node has this name.
 
     """
 
@@ -20997,7 +21010,7 @@ class LazyPropagation(object):
         Returns
         -------
         pyagrum.CliqueGraph
-          the current join tree used
+          a copy of the current join tree: later changes of the inference (evidence, targets...) do not modify it
 
         """
         return _pyagrumcpp.LazyPropagation_joinTree(self)
@@ -21008,7 +21021,7 @@ class LazyPropagation(object):
         Returns
         -------
         pyagrum.CliqueGraph
-          the current junction tree
+          a copy of the current junction tree: later changes of the inference (evidence, targets...) do not modify it
 
         """
         return _pyagrumcpp.LazyPropagation_junctionTree(self)
@@ -21936,7 +21949,7 @@ class ShaferShenoyInference(object):
         Returns
         -------
         pyagrum.CliqueGraph
-          the current join tree used
+          a copy of the current join tree: later changes of the inference (evidence, targets...) do not modify it
 
         """
         return _pyagrumcpp.ShaferShenoyInference_joinTree(self)
@@ -21947,7 +21960,7 @@ class ShaferShenoyInference(object):
         Returns
         -------
         pyagrum.CliqueGraph
-          the current junction tree
+          a copy of the current junction tree: later changes of the inference (evidence, targets...) do not modify it
 
         """
         return _pyagrumcpp.ShaferShenoyInference_junctionTree(self)
@@ -22847,16 +22860,32 @@ class VariableElimination(object):
         """
         return _pyagrumcpp.VariableElimination_setFindBarrenNodesType(self, type)
 
-    def junctionTree(self, id: int) -> "pyagrum.JunctionTree":
+    def junctionTree(self, *args) -> "pyagrum.JunctionTree":
         r"""
+
+        Give the junction tree used to compute the posterior of a node.
+
+        The junction tree is built for this single target and takes the current evidence into account: the nodes and the
+        tensors that are useless for this posterior are removed first. The result is a copy: it is not modified by the
+        next computations of the inference.
+
+        Parameters
+        ----------
+        node : int | str
+            the id or the name of the node
 
         Returns
         -------
         pyagrum.CliqueGraph
-          the current junction tree
+            a copy of the junction tree used to compute the posterior of ``node``
+
+        Raises
+        ------
+        pyagrum.NotFound
+            If the node is not in the Bayesian network.
 
         """
-        return _pyagrumcpp.VariableElimination_junctionTree(self, id)
+        return _pyagrumcpp.VariableElimination_junctionTree(self, *args)
 
     def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
         """
@@ -36191,7 +36220,7 @@ def loadBN(
   Returns
   -------
   pyagrum.BayesNet
-      a BN from a file using one of the availableBNExts() suffixes.
+      a BN from a file using one of the `pyagrum.availableBNExts` suffixes.
 
   Raises
   ------
@@ -36254,7 +36283,7 @@ def loadBN(
 
 def saveBN(bn: BayesNet, filename: str, allowModificationWhenSaving: bool | None = None) -> None:
   """
-  save a BN into a file using the format corresponding to one of the availableWriteBNExts() suffixes.
+  save a BN into a file using the format corresponding to one of the `pyagrum.availableBNExts` suffixes.
 
   Parameters
   ----------
@@ -36264,6 +36293,11 @@ def saveBN(bn: BayesNet, filename: str, allowModificationWhenSaving: bool | None
     the name of the output file
   allowModificationWhenSaving: bool
       whether syntax errors in the BN should throw a FatalError or can be corrected. If None, ``pyagrum.config["core","allowModificationWhenSaving"]`` is used.
+
+  Raises
+  ------
+  pyagrum.InvalidArgument
+      If the extension is unknown, or if a ``.o3prm`` file is saved without ``import pyagrum.prm``.
 
   Notes
   -----

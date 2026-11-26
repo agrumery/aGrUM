@@ -9983,8 +9983,11 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyLIMIDInference_junctionTree(PyObject *sel
     }
   }
   {
-    resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__CliqueGraph, 0);
-    if (result != nullptr && PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+    if (result == nullptr) {
+      resultobj = SWIG_Py_Void();
+    } else {
+      resultobj = SWIG_NewPointerObj(new gum::CliqueGraph(*result), SWIGTYPE_p_gum__CliqueGraph, SWIG_POINTER_OWN);
+    }
   }
   return resultobj;
 fail:
@@ -13494,7 +13497,7 @@ static PyMethodDef SwigMethods[] = {
 		"Returns\n"
 		"-------\n"
 		"pyagrum.CliqueGraph\n"
-		"  the current junction tree\n"
+		"  a copy of the current junction tree\n"
 		"\n"
 		""},
 	 { "ShaferShenoyLIMIDInference_clear", _wrap_ShaferShenoyLIMIDInference_clear, METH_O, "\n"

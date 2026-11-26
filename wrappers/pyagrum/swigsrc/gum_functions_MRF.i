@@ -76,7 +76,7 @@ def loadMRF(
   Returns
   -------
   pyagrum.MarkovRandomField
-    a MRF from a file using one of the availableMNExts() suffixes.
+    a MRF from a file using one of the `pyagrum.availableMRFExts` suffixes.
 
   Raises
   ------
@@ -121,7 +121,7 @@ def loadMRF(
 
 def saveMRF(mn: MarkovRandomField, filename: str) -> None:
   """
-  save a MRF into a file using the format corresponding to one of the availableWriteMNExts() suffixes.
+  save a MRF into a file using the format corresponding to one of the `pyagrum.availableMRFExts` suffixes.
 
   Parameters
   ----------
@@ -129,6 +129,11 @@ def saveMRF(mn: MarkovRandomField, filename: str) -> None:
     the MRF to save
   filename : str
     the name of the output file
+
+  Raises
+  ------
+  pyagrum.InvalidArgument
+    If the extension is unknown.
 
   Notes
   -----
