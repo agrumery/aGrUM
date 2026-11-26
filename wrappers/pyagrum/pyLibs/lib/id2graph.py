@@ -61,7 +61,7 @@ def ID2dot(diag: pyagrum.InfluenceDiagram, size: str | None = None) -> dot.Dot:
   ----------
   diag: pyagrum.InfluenceDiagram
     the model
-  size: int|str
+  size : int | str
     the size of the visualization
 
   Returns
@@ -94,7 +94,7 @@ def LIMIDinference2dot(
     the size of the rendered graph
   engine: pyagrum.IDInference
     the inference algorithm used. If None, ShaferShenoyLIMIDInference will be used
-  evs: dict[str,str|int|list[float]]
+  evs : dict[str, int | str | list[float]]
     the evidence
   targets: Set[str]
     set of targetted variable. If targets={} then each node is a target

@@ -142,9 +142,9 @@ class CTBN:
 
     Parameters
     ----------
-    val1 : str | int
+    val1 : int | str
         The name or id of the first variable.
-    val2 : str | int
+    val2 : int | str
         The name or id of the second variable.
 
     Returns
@@ -172,9 +172,9 @@ class CTBN:
 
     Parameters
     ----------
-    val1 : str | int
+    val1 : int | str
         The name or id of the first variable.
-    val2 : str | int
+    val2 : int | str
         The name or id of the second variable.
 
     Raises
@@ -236,7 +236,7 @@ class CTBN:
     """
     Parameters
     ----------
-    val : str | int
+    val : int | str
         The name or id of the variable.
 
     Returns
@@ -255,7 +255,7 @@ class CTBN:
     """
     Parameters
     ----------
-    val : str | int
+    val : int | str
         The name or id of the variable.
 
     Returns
@@ -310,7 +310,7 @@ class CTBN:
     """
     Parameters
     ----------
-    val : str | int
+    val : int | str
         The variable's name or id.
 
     Returns
@@ -329,7 +329,7 @@ class CTBN:
     """
     Parameters
     ----------
-    val : str | int
+    val : int | str
         The variable's name or id.
 
     Returns
@@ -348,7 +348,7 @@ class CTBN:
     """
     Parameters
     ----------
-    val : str | int
+    val : int | str
         The variable's name or id.
 
     Returns
@@ -367,7 +367,7 @@ class CTBN:
     """
     Parameters
     ----------
-    val : str | int
+    val : int | str
         The variable's name or id.
 
     Returns
@@ -386,7 +386,7 @@ class CTBN:
     """
     Parameters
     ----------
-    val : str | int
+    val : int | str
         The variable's name or id.
 
     Returns

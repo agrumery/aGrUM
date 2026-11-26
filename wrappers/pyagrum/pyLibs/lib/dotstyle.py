@@ -497,7 +497,7 @@ def valueOfNode(values: dict | None, name: str, nid: int):
 
   Parameters
   ----------
-  values: dict[str | int, Any] or None
+  values : dict[int | str, Any] | None
     the values of some nodes
   name: str
     the name of the node
@@ -540,7 +540,7 @@ def inferenceNodeDot(
     the id of the node
   targets: set
     the names or ids of the targets (empty: all the nodes are targets)
-  nodeColor: dict[str | int, float], optional
+  nodeColor : dict[int | str, float], optional
     the values of some nodes, keyed by names or by ids, colored with ``cmapNode``
   cmapNode: matplotlib.colors.Colormap
     the colormap of the nodes
@@ -635,7 +635,7 @@ def inferenceDotGraph(
   ----------
   dotstr: str
     the dot text
-  size: str or int, optional
+  size : int | str, optional
     the size of the graph (the value of the key ``sizeKey`` of `pyagrum.config` if None)
   temp_dir: tempfile.TemporaryDirectory
     the temporary directory of the images of the nodes (see :func:`inferenceTemporaryDirectory`): kept in the graph,

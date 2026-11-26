@@ -644,9 +644,9 @@ class CausalModel(object):
 
         Parameters
         ----------
-        x : int or str
+        x : int | str
             Tail of the arc (NodeId or variable name).
-        y : int or str
+        y : int | str
             Head of the arc (NodeId or variable name).
 
         Returns
@@ -669,9 +669,9 @@ class CausalModel(object):
 
         Parameters
         ----------
-        x : int or str
+        x : int | str
             Tail of the arc (NodeId or variable name).
-        y : int or str
+        y : int | str
             Head of the arc (NodeId or variable name).
 
         Raises
@@ -690,9 +690,9 @@ class CausalModel(object):
 
         Parameters
         ----------
-        x : int or str
+        x : int | str
             Tail of the arc (NodeId or variable name).
-        y : int or str
+        y : int | str
             Head of the arc (NodeId or variable name).
 
         Raises
@@ -710,9 +710,9 @@ class CausalModel(object):
 
         Parameters
         ----------
-        x : int or str
+        x : int | str
             Tail of the arc (NodeId or variable name).
-        y : int or str
+        y : int | str
             Head of the arc (NodeId or variable name).
 
         Returns
@@ -737,9 +737,9 @@ class CausalModel(object):
 
         Parameters
         ----------
-        cause : int or str
+        cause : int | str
             The treatment variable (NodeId or variable name).
-        effect : int or str
+        effect : int | str
             The outcome variable (NodeId or variable name).
 
         Returns
@@ -769,9 +769,9 @@ class CausalModel(object):
 
         Parameters
         ----------
-        cause : int or str
+        cause : int | str
             The treatment variable (NodeId or variable name).
-        effect : int or str
+        effect : int | str
             The outcome variable (NodeId or variable name).
 
         Returns
@@ -995,7 +995,7 @@ class CausalModel(object):
 
         Parameters
         ----------
-        x : int or str
+        x : int | str
             The variable (NodeId or name).
 
         Returns
@@ -1013,7 +1013,7 @@ class CausalModel(object):
 
         Parameters
         ----------
-        x : int or str
+        x : int | str
             The variable (NodeId or name).
 
         Returns

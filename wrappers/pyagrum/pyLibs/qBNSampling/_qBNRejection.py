@@ -68,7 +68,7 @@ class qBNRejection:
       The underlying quantum Bayesian network.
   q_registers : dict[int, QuantumRegister]
       Quantum registers used to build rotation gates.
-  evidence : dict[str or int, int]
+  evidence : dict[int | str, int]
       Current evidence: variable name → state index.
   max_iter : int
       Maximum number of rejection-sampling iterations (default 1000).
@@ -234,7 +234,7 @@ class qBNRejection:
         Sample-preparation circuit.
     G : QuantumCircuit
         Grover iterate circuit.
-    evidence : dict[str or int, int]
+    evidence : dict[int | str, int]
         Variable name → required state.
 
     Returns
@@ -318,7 +318,7 @@ class qBNRejection:
 
     Parameters
     ----------
-    evidence : dict[str or int, int]
+    evidence : dict[int | str, int]
         Variable name → observed state index.
     """
     self.evidence = evidence
@@ -347,7 +347,7 @@ class qBNRejection:
 
     Parameters
     ----------
-    node : str or int
+    node : int | str
         Variable name or node ID.
 
     Returns

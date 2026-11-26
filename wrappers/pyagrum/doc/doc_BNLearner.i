@@ -1681,7 +1681,7 @@ Return the domain size of the variable with the given name.
 
 Parameters
 ----------
-n : str | int
+n : int | str
   the name of the id of the variable
 "
 
@@ -1722,7 +1722,7 @@ computes the pseudoCount (taking priors into account) of the list of variables
 
 Parameters
 ----------
-vars: list[int | str]
+vars : list[int | str]
         the list of variables
 
 Returns

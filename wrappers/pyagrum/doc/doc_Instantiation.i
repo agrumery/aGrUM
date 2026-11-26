@@ -91,7 +91,7 @@ v : pyagrum.DiscreteVariable or string
   The variable whose value is assigned (or its name)
 varPos : int
   The index of the variable whose value is assigned in the tuple of variables of the Instantiation
-newval : int or string
+newval : int | str
   The index of the value assigned (or its name)
 
 Returns

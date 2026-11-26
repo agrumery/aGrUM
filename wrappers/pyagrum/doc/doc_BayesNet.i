@@ -612,7 +612,7 @@ Parameters
 ----------
 dotlike : str
         the string containing the specification
-domainSize : int or str
+domainSize : int | str
         the default domain size or the default domain for variables
 
 Returns
@@ -863,7 +863,7 @@ Returns the CPT of a variable.
 
 Parameters
 ----------
-VarId :  int | str
+VarId : int | str
     a variable's id (int) or name
 
 Returns

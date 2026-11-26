@@ -119,9 +119,9 @@ Check whether an arc exists in the causal DAG.
 
 Parameters
 ----------
-x : int or str
+x : int | str
     Tail of the arc (NodeId or variable name).
-y : int or str
+y : int | str
     Head of the arc (NodeId or variable name).
 
 Returns
@@ -141,9 +141,9 @@ causal DAG.
 
 Parameters
 ----------
-x : int or str
+x : int | str
     Tail of the arc (NodeId or variable name).
-y : int or str
+y : int | str
     Head of the arc (NodeId or variable name).
 
 Raises
@@ -159,9 +159,9 @@ causal effect): the arc is added to the causal DAG if it is not there.
 
 Parameters
 ----------
-x : int or str
+x : int | str
     Tail of the arc (NodeId or variable name).
-y : int or str
+y : int | str
     Head of the arc (NodeId or variable name).
 
 Raises
@@ -176,9 +176,9 @@ Check whether the arc x→y is assumed spurious.
 
 Parameters
 ----------
-x : int or str
+x : int | str
     Tail of the arc (NodeId or variable name).
-y : int or str
+y : int | str
     Head of the arc (NodeId or variable name).
 
 Returns
@@ -200,9 +200,9 @@ effect P(effect | do(cause)) via standard conditioning on Z.
 
 Parameters
 ----------
-cause : int or str
+cause : int | str
     The treatment variable (NodeId or variable name).
-effect : int or str
+effect : int | str
     The outcome variable (NodeId or variable name).
 
 Returns
@@ -229,9 +229,9 @@ P(effect | do(cause)) even in the presence of unobserved confounders.
 
 Parameters
 ----------
-cause : int or str
+cause : int | str
     The treatment variable (NodeId or variable name).
-effect : int or str
+effect : int | str
     The outcome variable (NodeId or variable name).
 
 Returns
@@ -370,7 +370,7 @@ Return the parents of a variable in the causal DAG.
 
 Parameters
 ----------
-x : int or str
+x : int | str
     The variable (NodeId or name).
 
 Returns
@@ -385,7 +385,7 @@ Return the children of a variable in the causal DAG.
 
 Parameters
 ----------
-x : int or str
+x : int | str
     The variable (NodeId or name).
 
 Returns

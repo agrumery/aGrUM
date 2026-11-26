@@ -829,7 +829,7 @@ Parameters
 ----------
 var : pyagrum.DiscreteVariable
   the variable to use
-value: int | str
+value : int | str
   the indice or the label of the value for the variable
 
 Returns

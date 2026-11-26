@@ -172,7 +172,7 @@ def getMixtureGraph(bnm: BNM.BNMixture | BNM.BootstrapMixture, size=None, ref=Fa
   ----------
   bnm : pyagrum.bnmixture.BNMixture | pyagrum.bnmixture.BootstrapMixture
       Mixture to get graph from.
-  size : str | int
+  size : int | str
       Size of the graph.
   ref : bool
       if True, the representation will contain the reference BN's graph.
@@ -200,7 +200,7 @@ def showMixtureGraph(bnm: BNM.BNMixture | BNM.BootstrapMixture, size=None, ref=F
   ----------
   bnm : pyagrum.bnmixture.BNMixture | pyagrum.bnmixture.BootstrapMixture
       Mixture to get graph from.
-  size : str | int
+  size : int | str
       Size of the graph.
   ref : bool
       if True, the representation will contain the reference BN's graph.

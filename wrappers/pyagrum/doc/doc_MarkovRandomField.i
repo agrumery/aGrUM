@@ -105,7 +105,7 @@ This will change the `pyagrum.DiscreteVariable` names in the `pyagrum.MarkovRand
 
 Parameters
 ----------
-car :int | str
+car : int | str
     a variable's id (int) or name
 new_name : str
     the new name of the variable
@@ -124,7 +124,7 @@ change the label of the variable associated to nodeId to the new value.
 
 Parameters
 ----------
-var :int | str
+var : int | str
     a variable's id (int) or name
 old_label : str
     the old label
@@ -193,7 +193,7 @@ Parameters
 ----------
 dotlike : str
         the string containing the specification
-domainSize : int or str
+domainSize : int | str
         the default domain size or the default domain for variables
 
 Returns
@@ -490,7 +490,7 @@ Return the set of neighbours of a node.
 
 Parameters
 ----------
-norid : str|int
+norid : int | str
     the name or the id of the node
 
 Returns

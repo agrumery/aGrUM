@@ -149,7 +149,7 @@ class SimpleInference(CTBNInference):
     """
     Parameters
     ----------
-    v : str | int
+    v : int | str
         Name or id of the variable.
 
     Returns
@@ -296,7 +296,7 @@ class ForwardSamplingInference(CTBNInference):
           An instantiation of the variables in the ctbn to contain the new value of nextEvt.
       indice : pyagrum.Instantiation
           An instance of the variables in the ctbn plus their from_state/to_state corresponding variables.
-      nextEvt : str | int
+      nextEvt : int | str
           Name of id of the next variable to change state.
 
       Returns

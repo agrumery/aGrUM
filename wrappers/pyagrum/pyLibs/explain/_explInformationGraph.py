@@ -82,9 +82,9 @@ def getInformationGraph(bn, evs=None, size=None, cmap=_INFOcmap, withMinMax=Fals
   ----------
   bn: pyagrum.BayesNet
     the BN
-  evs : dict[str,str|int|list[float]]
+  evs : dict[str, int | str | list[float]]
     map of evidence
-  size: str|int
+  size : int | str
     size of the graph
   cmap: matplotlib.colors.Colormap
     color map
@@ -153,9 +153,9 @@ def _reprInformation(bn, evs=None, size=None, cmap=_INFOcmap, asString=False, sh
   ----------
   bn: pyagrum.BayesNet
     the model
-  evs: dict[str|int,str|int|list[float]]
+  evs : dict[int | str, int | str | list[float]]
     the observations
-  size: int|str
+  size : int | str
     size of the rendered graph
   cmap: matplotlib.colours.Colormap
     the cmap
@@ -236,9 +236,9 @@ def getInformation(bn, evs=None, size=None, cmap=_INFOcmap) -> str:
   ----------
   bn: pyagrum.BayesNet
     the model
-  evs: dict[str|int,str|int|list[float]]
+  evs : dict[int | str, int | str | list[float]]
     the observations
-  size: int|str
+  size : int | str
     size of the rendered graph
   cmap: matplotlib.colours.Colormap
     the cmap
@@ -267,9 +267,9 @@ def showInformation(bn, evs=None, size=None, cmap=_INFOcmap, show_legend=True):
   ----------
   bn: pyagrum.BayesNet
     the model
-  evs: dict[str|int,str|int|list[float]]
+  evs : dict[int | str, int | str | list[float]]
     the observations
-  size: int|str
+  size : int | str
     size of the rendered graph
   cmap: matplotlib.colours.Colormap
     the cmap

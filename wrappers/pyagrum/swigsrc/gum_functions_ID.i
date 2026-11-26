@@ -172,7 +172,7 @@ def fastID(structure: str, domain: int | str = "[2]") -> InfluenceDiagram:
   ----------
   structure : str
           the string containing the specification
-  domain: int or str
+  domain : int | str
           the default domain size (int) or domain specification (str) for variables (default is "[2]"
 
   Returns

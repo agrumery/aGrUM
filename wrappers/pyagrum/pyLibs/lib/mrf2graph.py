@@ -73,7 +73,7 @@ def MRF2UGdot(
   ----------
   mrf: pyagrum.MarkovRandomField
     The Markov random field
-  size : int |str
+  size : int | str
     Size of the rendered graph (by default, the one of the configuration)
   nodeColor : dict[int,float]
     a nodeMap of values (between 0 and 1) to be shown as color of nodes (with special colors for 0 and 1)

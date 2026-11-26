@@ -164,7 +164,7 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         ----------
         dotlike : str
                 the string containing the specification
-        domainSize :int or str
+        domainSize : int | str
                 the default domain size or the default domain for variables
 
         Returns
@@ -1590,7 +1590,7 @@ class ShaferShenoyLIMIDInference(object):
           a node Id
         nodeName : str
           a node name
-        val : int|str
+        val : int | str
           a node value or the label of the node value
         vals : list of float
           a list of values
@@ -1898,7 +1898,7 @@ def fastID(structure: str, domain: int | str = "[2]") -> InfluenceDiagram:
   ----------
   structure : str
           the string containing the specification
-  domain: int or str
+  domain : int | str
           the default domain size (int) or domain specification (str) for variables (default is "[2]"
 
   Returns

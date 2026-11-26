@@ -309,9 +309,9 @@ class IMixture:
 
     Parameters
     ----------
-    a : str | int
+    a : int | str
         Tail of the arc.
-    b : str | int
+    b : int | str
         Head of the arc.
 
     Returns
@@ -332,9 +332,9 @@ class IMixture:
 
     Parameters
     ----------
-    a : str | int
+    a : int | str
         Tail of the arc.
-    b : str | int
+    b : int | str
         Head of the arc.
 
     Returns

@@ -205,7 +205,7 @@ def _getIdLabel(inst, i, label):
     the inst to find the idLabel
   i: int
     the id to find the variable
-  label: int|str
+  label : int | str
     the label or id of label
 
   Returns

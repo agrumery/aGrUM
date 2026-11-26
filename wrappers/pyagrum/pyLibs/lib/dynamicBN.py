@@ -247,7 +247,7 @@ def showTimeSlices(dbn: pyagrum.BayesNet, size: str | None = None) -> None:
   ----------
   dbn: pyagrum.BayesNet
     a 2TBN or an unrolled BN
-  size: int or str
+  size : int | str
     size of the fig
   """
 
@@ -269,7 +269,7 @@ def getTimeSlices(dbn: pyagrum.BayesNet, size: str | None = None) -> str:
   ----------
   dbn: pyagrum.BayesNet
     a 2TBN or an unrolled BN
-  size: int or str
+  size : int | str
     size of the fig
   """
   # jupyter notebooks is optional

@@ -72,9 +72,9 @@ float
 "
 Parameters
 ----------
-X : int or str
+X : int | str
    a node Id or a node name
-Y : int or str
+Y : int | str
    another node Id or node name
 
       Returns
@@ -87,9 +87,9 @@ float
 "
 Parameters
 ----------
-X : int or str
+X : int | str
    a node Id or a node name
-Y : int or str
+Y : int | str
    another node Id or node name
 
       Returns
@@ -188,7 +188,7 @@ id : int
   a node Id
 nodeName : str
   a node name
-val : int|str
+val : int | str
   a node value or the label of the node value
 vals : list of float
   a list of values

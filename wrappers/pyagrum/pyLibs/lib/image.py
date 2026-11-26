@@ -211,9 +211,9 @@ def prepareShowInference(
       the name of the resulting file (suffix in ['pdf', 'png', 'ps']). If filename is None, the result is a np.array ready to be used with imshow().
   engine: pyagrum.BNInference | pyagrum.MRFInference | pyagrum.CNInference | pyagrum.IDInference
       inference algorithm used. If None, `pyagrum.LazyPropagation` will be used for BayesNet, `pyagrum.ShaferShenoyMRFInference` for `pyagrum.MarkovRandomField` and `pyagrum.ShaferShenoyLIMIDInference` for `pyagrum.InfluenceDiagram`.
-  evs: dict[str,str|int]
+  evs : dict[str, int | str]
       map of evidence
-  targets: Set[str|int]
+  targets : set[int | str]
       set of targets
   size: str
       size of the rendered graph
@@ -400,9 +400,9 @@ def exportInference(model: Any, filename: str | None = None, **kwargs) -> Any:
       the name of the resulting file (suffix in ['pdf', 'png', 'ps']). If filename is None, the result is a np.array ready to be used with imshow().
   engine: pyagrum.BNInference | pyagrum.MRFInference | pyagrum.CNInference | pyagrum.IDInference
       inference algorithm used. If None, `pyagrum.LazyPropagation` will be used for BayesNet, `pyagrum.ShaferShenoyMRFInference` for `pyagrum.MarkovRandomField` and `pyagrum.ShaferShenoyLIMIDInference` for `pyagrum.InfluenceDiagram`.
-  evs: dict[str,str|int]
+  evs : dict[str, int | str]
       map of evidence
-  targets: Set[str|int]
+  targets : set[int | str]
       set of targets
   size: str
       size of the rendered graph

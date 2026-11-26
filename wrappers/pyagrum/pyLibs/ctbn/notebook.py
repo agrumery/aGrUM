@@ -63,7 +63,7 @@ def getCtbnGraph(ctbn: CTBN, size=None):
   ----------
   ctbn : CTBN
       The CTBN.
-  size : int|str
+  size : int | str
       The size of the rendered graph.
 
   Returns
@@ -84,7 +84,7 @@ def showCtbnGraph(ctbn: CTBN, size=None):
   ----------
   ctbn : CTBN
       The CTBN.
-  size : int|str
+  size : int | str
       The size of the rendered graph.
   """
 
@@ -101,7 +101,7 @@ def getCIMs(ctbn: CTBN, size=None):
   ----------
   ctbn : CTBN
       The CTBN.
-  size : int|str
+  size : int | str
   """
   gnb.flow.clear()
   for var in ctbn.names():
@@ -117,7 +117,7 @@ def showCIMs(ctbn: CTBN, size=None):
   ----------
   ctbn : CTBN
       The CTBN.
-  size : int|str
+  size : int | str
   """
   html = getCIMs(ctbn, size=size)
   IPython.display.display(html)

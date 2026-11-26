@@ -101,7 +101,7 @@ def generalizedMarkovBlanket(bn, var: int | str, k: int = 1, cmapNode=None):
   ----------
   bn: pyagrum.DirectedGraphicalModel
       i.e. a class with methods parents, children, variable(i), idFromName(name)
-  var : str|int
+  var : int | str
       the name or nodeId of the node for the Markov blanket
   k: int
       the order of the Markov blanket. If k=1, build the MarkovBlanket(MarkovBlanket())

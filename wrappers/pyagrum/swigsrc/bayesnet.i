@@ -114,7 +114,7 @@ def addArcs(self,listArcs):
 
   Parameters
   ----------
-  listArcs : list[tuple[int|str,int|str]]
+  listArcs : list[tuple[int | str, int | str]]
     the list of arcs
   """
   self.beginTopologyTransformation()

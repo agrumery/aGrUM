@@ -300,7 +300,7 @@ give the set of nodeid of ancestors of a node
 
 Parameters
 ----------
-norid : str|int
+norid : int | str
   the name or the id of the node
 
 Returns
@@ -316,7 +316,7 @@ give the set of nodeid of descendants of a node
 
 Parameters
 ----------
-norid : str|int
+norid : int | str
   the name or the id of the node
 
 Returns
@@ -331,10 +331,10 @@ Check if an arc exists
 
 Parameters
 ----------
-tail : str|int
+tail : int | str
   the name or id of the tail of the arc
 
-head : str|int
+head : int | str
   the name or the id of the head of the arc
 
 Returns
@@ -349,7 +349,7 @@ give the set of parents of a node and the node
 
 Parameters
 ----------
-norid : str|int
+norid : int | str
   the node
 
 Returns

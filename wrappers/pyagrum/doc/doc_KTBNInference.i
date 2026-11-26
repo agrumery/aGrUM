@@ -83,7 +83,7 @@ slice : int
     slice of the target (:attr:`pyagrum.ktbn.KTBN.ATEMPORAL` for a static node)
 node_name : str
     alternatively, the target's engine name
-value : int or str
+value : int | str
     the forced modality, as an index or a label
 interventions : dict
     for the batch form, one node -> value entry per intervention
@@ -154,7 +154,7 @@ slice : int
     slice of the target (:attr:`pyagrum.ktbn.KTBN.ATEMPORAL` for a static node)
 node_name : str
     alternatively, the target's engine name
-value : int or str
+value : int | str
     for a hard observation, the observed modality (index or label)
 likelihood : list[float]
     for a soft observation, one non-negative, not-all-zero weight per modality

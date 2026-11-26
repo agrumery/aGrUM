@@ -106,7 +106,7 @@ class ForwardSampling:
 
     Parameters
     ----------
-    val : str | int or None
+    val : int | str | None
       Name or id of the variable.
 
     Returns
@@ -128,7 +128,7 @@ class ForwardSampling:
 
     Parameters
     ----------
-    val : str | int or None
+    val : int | str | None
       Name or id of the variable.
 
     Returns
@@ -148,7 +148,7 @@ class ForwardSampling:
 
     Parameters
     ----------
-    val : str | int or None
+    val : int | str | None
       Name or id of the variable.
 
     Returns
@@ -167,7 +167,7 @@ class ForwardSampling:
 
     Parameters
     ----------
-    val : str | int
+    val : int | str
       Name or id of the variable.
 
     Returns

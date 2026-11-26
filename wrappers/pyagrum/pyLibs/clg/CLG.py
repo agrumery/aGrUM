@@ -229,7 +229,7 @@ class CLG:
 
     Parameters
     ----------
-    val : str | int
+    val : int | str
       The name or the int of the variable.
 
     Returns
@@ -245,9 +245,9 @@ class CLG:
 
     Parameters
     ----------
-    val1 : str | int
+    val1 : int | str
       The name or the int of the parent variable.
-    val2 : str | int
+    val2 : int | str
       The name or the int of the child variable.
     coef : float or int
       The coefficient of the arc.
@@ -281,9 +281,9 @@ class CLG:
 
     Parameters
     ----------
-    val1 : str | int
+    val1 : int | str
       The name or the int of the parent variable.
-    val2 : str | int
+    val2 : int | str
       The name or the int of the child variable.
 
     Returns
@@ -307,9 +307,9 @@ class CLG:
 
     Parameters
     ----------
-    val1 : str | int
+    val1 : int | str
       The name or the int of the parent variable.
-    val2 : str | int
+    val2 : int | str
       The name or the int of the child variable.
     coef : float or int
       The new coefficient of the arc.
@@ -403,7 +403,7 @@ class CLG:
 
     Parameters
     ----------
-    val : str | int
+    val : int | str
       The name or the int of the variable.
 
     Returns
@@ -468,9 +468,9 @@ class CLG:
 
     Parameters
     ----------
-    val1 : str | int
+    val1 : int | str
       The name or the int of the parent variable.
-    val2 : str | int
+    val2 : int | str
       The name or the int of the child variable.
 
     Returns
@@ -499,7 +499,7 @@ class CLG:
 
     Parameters
     ----------
-    val : str | int
+    val : int | str
       The name or the int of the variable.
 
     Returns
@@ -515,7 +515,7 @@ class CLG:
 
     Parameters
     ----------
-    val : str | int
+    val : int | str
       The name or the int of the variable.
 
     Returns
@@ -531,7 +531,7 @@ class CLG:
 
     Parameters
     ----------
-    val : str | int
+    val : int | str
       The name or the int of the variable.
 
     Returns
@@ -547,7 +547,7 @@ class CLG:
 
     Parameters
     ----------
-    val : str | int
+    val : int | str
       The name or the int of the variable.
 
     Returns

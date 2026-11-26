@@ -51,7 +51,7 @@ def compileMarkovBlanket(bn, target) -> pyagrum.BayesNet:
   ----------
       bn: pyagrum.BayesNet
           Bayesian network to work on
-      target: str or int
+      target : int | str
           Name or id of the target
   Returns
   -------

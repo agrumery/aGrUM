@@ -11668,7 +11668,7 @@ class Instantiation(object):
           The variable whose value is assigned (or its name)
         varPos : int
           The index of the variable whose value is assigned in the tuple of variables of the Instantiation
-        newval : int or string
+        newval : int | str
           The index of the value assigned (or its name)
 
         Returns
@@ -12372,7 +12372,7 @@ class GraphicalModel(object):
 
         Parameters
         ----------
-        norid: str|int
+        norid : int | str
           name or id of the searched node
 
         Returns
@@ -12774,7 +12774,7 @@ class DAGmodel(DiscreteGraphicalModel):
 
         Parameters
         ----------
-        norid: str|int
+        norid : int | str
           name or id of the searched node
 
         Returns
@@ -12803,10 +12803,10 @@ class DAGmodel(DiscreteGraphicalModel):
 
         Parameters
         ----------
-        tail : str|int
+        tail : int | str
           the name or id of the tail of the arc
 
-        head : str|int
+        head : int | str
           the name or the id of the head of the arc
 
         Returns
@@ -12842,7 +12842,7 @@ class DAGmodel(DiscreteGraphicalModel):
 
         Parameters
         ----------
-        norid : str|int
+        norid : int | str
           the node
 
         Returns
@@ -12878,7 +12878,7 @@ class DAGmodel(DiscreteGraphicalModel):
 
         Parameters
         ----------
-        norid : str|int
+        norid : int | str
           the name or the id of the node
 
         Returns
@@ -12896,7 +12896,7 @@ class DAGmodel(DiscreteGraphicalModel):
 
         Parameters
         ----------
-        norid : str|int
+        norid : int | str
           the name or the id of the node
 
         Returns
@@ -13103,7 +13103,7 @@ class UGmodel(DiscreteGraphicalModel):
 
         Parameters
         ----------
-        norid: str|int
+        norid : int | str
           name or id of the searched node
 
         Returns
@@ -13152,7 +13152,7 @@ class UGmodel(DiscreteGraphicalModel):
 
         Parameters
         ----------
-        norid : str|int
+        norid : int | str
             the name or the id of the node
 
         Returns
@@ -14400,7 +14400,7 @@ class Tensor(object):
         ----------
         var : pyagrum.DiscreteVariable
           the variable to use
-        value: int | str
+        value : int | str
           the indice or the label of the value for the variable
 
         Returns
@@ -18681,7 +18681,7 @@ class BayesNet(IBayesNet):
         ----------
         dotlike : str
                 the string containing the specification
-        domainSize : int or str
+        domainSize : int | str
                 the default domain size or the default domain for variables
 
         Returns
@@ -18706,7 +18706,7 @@ class BayesNet(IBayesNet):
 
         Parameters
         ----------
-        VarId :  int | str
+        VarId : int | str
             a variable's id (int) or name
 
         Returns
@@ -19780,7 +19780,7 @@ class BayesNet(IBayesNet):
 
       Parameters
       ----------
-      listArcs : list[tuple[int|str,int|str]]
+      listArcs : list[tuple[int | str, int | str]]
         the list of arcs
       """
       self.beginTopologyTransformation()
@@ -21448,7 +21448,7 @@ class LazyPropagation(object):
           a node Id
         nodeName : str
           a node name
-        val : int|str
+        val : int | str
           a node value or the label of the node value
         vals : list of float
           a list of values
@@ -22361,7 +22361,7 @@ class ShaferShenoyInference(object):
           a node Id
         nodeName : str
           a node name
-        val : int|str
+        val : int | str
           a node value or the label of the node value
         vals : list of float
           a list of values
@@ -23272,7 +23272,7 @@ class VariableElimination(object):
           a node Id
         nodeName : str
           a node name
-        val : int|str
+        val : int | str
           a node value or the label of the node value
         vals : list of float
           a list of values
@@ -24347,7 +24347,7 @@ class GibbsSampling(object):
           a node Id
         nodeName : str
           a node name
-        val : int|str
+        val : int | str
           a node value or the label of the node value
         vals : list of float
           a list of values
@@ -25317,7 +25317,7 @@ class ImportanceSampling(object):
           a node Id
         nodeName : str
           a node name
-        val : int|str
+        val : int | str
           a node value or the label of the node value
         vals : list of float
           a list of values
@@ -26243,7 +26243,7 @@ class WeightedSampling(object):
           a node Id
         nodeName : str
           a node name
-        val : int|str
+        val : int | str
           a node value or the label of the node value
         vals : list of float
           a list of values
@@ -27169,7 +27169,7 @@ class MonteCarloSampling(object):
           a node Id
         nodeName : str
           a node name
-        val : int|str
+        val : int | str
           a node value or the label of the node value
         vals : list of float
           a list of values
@@ -28118,7 +28118,7 @@ class LoopyImportanceSampling(ImportanceSampling):
           a node Id
         nodeName : str
           a node name
-        val : int|str
+        val : int | str
           a node value or the label of the node value
         vals : list of float
           a list of values
@@ -29067,7 +29067,7 @@ class LoopyWeightedSampling(WeightedSampling):
           a node Id
         nodeName : str
           a node name
-        val : int|str
+        val : int | str
           a node value or the label of the node value
         vals : list of float
           a list of values
@@ -30016,7 +30016,7 @@ class LoopyGibbsSampling(GibbsSampling):
           a node Id
         nodeName : str
           a node name
-        val : int|str
+        val : int | str
           a node value or the label of the node value
         vals : list of float
           a list of values
@@ -31033,7 +31033,7 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
           a node Id
         nodeName : str
           a node name
-        val : int|str
+        val : int | str
           a node value or the label of the node value
         vals : list of float
           a list of values
@@ -31946,7 +31946,7 @@ class LoopyBeliefPropagation(object):
           a node Id
         nodeName : str
           a node name
-        val : int|str
+        val : int | str
           a node value or the label of the node value
         vals : list of float
           a list of values
@@ -35994,7 +35994,7 @@ class BNLearner(object):
 
         Parameters
         ----------
-        n : str | int
+        n : int | str
           the name of the id of the variable
 
         """
@@ -36392,7 +36392,7 @@ def fastBN(structure: str, domain: int | str = "[2]", *, uniform: bool = False) 
   ----------
   structure : str
           the string containing the specification
-  domain : int or str
+  domain : int | str
           the default domain size (int) or domain specification (str) for variables (default is "[2]"
   uniform : bool
           if True, every conditional probability table is uniform (no value is improbable, whatever the random
@@ -36629,9 +36629,9 @@ def mutilateBN(
   ----------
   bn : pyagrum.BayesNet
     A bayesian network
-  intervention : dict[str | int, Any]
+  intervention : dict[int | str, Any]
     set of variables on which we intervene to force the value
-  observation : dict[str | int, Any]
+  observation : dict[int | str, Any]
     set of variables whose value is observed
 
   Returns
@@ -36726,7 +36726,7 @@ def getPosterior(
   ----------
   bn : pyagrum.BayesNet or pyagrum.MarkovRandomField
     The probabilistic Graphical Model
-  target: string or int
+  target : int | str
     variable name or id (forced keyword argument)
   evs:  dict[name|id:val, name|id : list[ val1, val2 ], ...]. (optional forced keyword argument)
     the (hard and soft) evidence

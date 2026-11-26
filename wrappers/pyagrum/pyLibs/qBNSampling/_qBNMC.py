@@ -108,7 +108,7 @@ class qBNMC:
 
     Parameters
     ----------
-    node : str or int
+    node : int | str
         Variable name or node ID.
 
     Returns
@@ -137,9 +137,9 @@ class qBNMC:
 
     Parameters
     ----------
-    width_dict : dict[str or int, int]
+    width_dict : dict[int | str, int]
         Variable name → qubit width (see :meth:`getWidth`).
-    param_dict : dict[str or int, int]
+    param_dict : dict[int | str, int]
         Variable name → integer state.
 
     Returns
@@ -169,12 +169,12 @@ class qBNMC:
 
     Parameters
     ----------
-    node : str or int
+    node : int | str
         Variable name or node ID.
 
     Returns
     -------
-    list[dict[str or int, int]]
+    list[dict[int | str, int]]
         One dict per combination mapping parent name → state index.
     """
     res = []
@@ -241,13 +241,13 @@ class qBNMC:
     ----------
     value : int
         Target qubit state: 0 or 1.
-    node : str or int
+    node : int | str
         Variable name or node ID owning the qubit.
     qb_id : int
         Global qubit index in the circuit.
     param_qbs : dict[int, int]
         Other qubits of the same variable already fixed (global id → value).
-    param_nodes : dict[str or int, int], optional
+    param_nodes : dict[int | str, int], optional
         Parent variable states (name → state index).
 
     Returns
@@ -303,13 +303,13 @@ class qBNMC:
     ----------
     circuit : QuantumCircuit
         Circuit to modify in place.
-    node : str or int
+    node : int | str
         Variable name or node ID being encoded.
     target_qbs : list[int]
         Global qubit IDs representing the variable.
     param_qbs : dict[int, int]
         Same-variable qubits already set in the recursion (global id → value).
-    param_nodes : dict[str or int, int], optional
+    param_nodes : dict[int | str, int], optional
         Parent variable conditioning states.
     control_qbs : list[int], optional
         Qubit IDs of parent registers used as controls.

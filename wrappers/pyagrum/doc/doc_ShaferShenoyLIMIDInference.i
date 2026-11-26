@@ -151,7 +151,7 @@ id : int
   a node Id
 nodeName : str
   a node name
-val : int|str
+val : int | str
   a node value or the label of the node value
 vals : list of float
   a list of values

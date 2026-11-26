@@ -127,7 +127,7 @@ def showGraph(gr: dot.Dot, size: float | str | None = None) -> None:
   ----------
   gr: pydot.Dot
     the graph to show
-  size: int|str
+  size : int | str
     the size of the visualisation
   """
   if size is None:
@@ -172,7 +172,7 @@ def showBNDiff(bn1: pyagrum.BayesNet, bn2: pyagrum.BayesNet, size: float | str |
       Referent model for the comparison.
   bn2 : pyagrum.BayesNet
       BN compared to the referent model.
-  size : int or str, optional
+  size : int | str, optional
       Size of the rendered graph.
   """
   if size is None:
@@ -225,7 +225,7 @@ def showJunctionTree(bn: pyagrum.BayesNet, withNames: bool = True, size: float |
       The Bayesian network.
   withNames : bool
       Display the variable names or the node id in the clique.
-  size : int or str, optional
+  size : int | str, optional
       Size of the rendered graph.
   """
   if size is None:
@@ -277,7 +277,7 @@ def showPosterior(bn: pyagrum.BayesNet, evs: dict, target: str | int) -> None:
       The Bayesian network.
   evs : dict
       Map of evidence.
-  target : str or int
+  target : int | str
       Name or id of target variable.
   """
   showProba(pyagrum.getPosterior(bn, evs=evs, target=target))
@@ -299,7 +299,7 @@ def showBN(
   ----------
   bn : pyagrum.BayesNet
       The Bayesian network.
-  size : int or str, optional
+  size : int | str, optional
       Size of the rendered graph.
   nodeColor : dict, optional
       A nodeMap of values to be shown as color nodes.
@@ -394,7 +394,7 @@ def showMRF(
       The Markov random field.
   view : str, optional
       'graph' | 'factorgraph' | None (default).
-  size : int or str, optional
+  size : int | str, optional
       Size of the rendered graph.
   nodeColor : dict, optional
       A nodeMap of values (between 0 and 1) to be shown as color of nodes.
@@ -435,7 +435,7 @@ def showInfluenceDiagram(diag: pyagrum.InfluenceDiagram, size: float | str | Non
   ----------
   diag : pyagrum.InfluenceDiagram
       The influence diagram.
-  size : int or str, optional
+  size : int | str, optional
       Size of the rendered graph.
   """
   if size is None:
@@ -452,7 +452,7 @@ def showCausalModel(cm: pyagrum.CausalModel, size: float | str | None = None) ->
   ----------
   cm: pyagrum.CausalModel
     the causal model
-  size: int|str, optional
+  size : int | str, optional
     the size of the rendered graph
   """
   if size is None:

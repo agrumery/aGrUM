@@ -274,7 +274,7 @@ def _reprGraph(gr: dot.Dot, size: float | str | None, asString: bool, graph_form
   ----------
   gr : dot.Dot
     the dot representation of the graph
-  size: int | str
+  size : int | str
     the size argument for the representation
   asString : bool
     display the graph or return a string containing the corresponding HTML fragment
@@ -658,9 +658,9 @@ def getPosterior(bn: pyagrum.BayesNet, evs: dict, target: str | int) -> str:
   ----------
   bn: pyagrum.BayesNet
     the BayesNet
-  evs: dict[str|int:int|str|list[float]]
+  evs : dict[int | str, int | str | list[float]]
     map of evidence
-  target: str|int
+  target : int | str
     name of target variable
 
   Returns
@@ -678,9 +678,9 @@ def showPosterior(bn: pyagrum.BayesNet, evs: dict, target: str | int) -> None:
   ----------
   bn: pyagrum.BayesNet
     the BayesNet
-  evs: dict[str|int:int|str|list[float]]
+  evs : dict[int | str, int | str | list[float]]
     map of evidence
-  target: str|int
+  target : int | str
     name of target variable
   """
   showProba(pyagrum.getPosterior(bn, evs=evs, target=target))
@@ -1087,7 +1087,7 @@ def showInference(model: pyagrum.PGM, **kwargs) -> None:
     the model in which to infer (`pyagrum.BayesNet`, `pyagrum.MarkovRandomField` or `pyagrum.InfluenceDiagram`)
   engine: pyagrum.BNInference | pyagrum.MRFInference | pyagrum.CNInference | pyagrum.IDInference
     inference algorithm used. If None, `pyagrum.LazyPropagation` will be used for BayesNet, `pyagrum.ShaferShenoyMRFInference` for `pyagrum.MarkovRandomField` and `pyagrum.ShaferShenoyLIMIDInference` for `pyagrum.InfluenceDiagram`.
-  evs: dict[int|str,int|str|list[float]]
+  evs : dict[int | str, int | str | list[float]]
     map of evidence
   targets: Set[str]
     set of targets
@@ -1132,7 +1132,7 @@ def getInference(model: pyagrum.PGM, **kwargs) -> str:
     the model in which to infer (`pyagrum.BayesNet`, `pyagrum.MarkovRandomField` or `pyagrum.InfluenceDiagram`)
   engine: pyagrum.BNInference | pyagrum.MRFInference | pyagrum.CNInference | pyagrum.IDInference
     inference algorithm used. If None, `pyagrum.LazyPropagation` will be used for BayesNet, `pyagrum.ShaferShenoyMRFInference` for `pyagrum.MarkovRandomField` and `pyagrum.ShaferShenoyLIMIDInference` for `pyagrum.InfluenceDiagram`.
-  evs: dict[int|str,int|str|list[float]]
+  evs : dict[int | str, int | str | list[float]]
     map of evidence
   targets: Set[str]
     set of targets
@@ -1661,7 +1661,7 @@ def getCausalModel(cm: pyagrum.CausalModel, size: float | str | None = None) -> 
   ----------
   cm: CausalModel
     the causal model
-  size: int|str
+  size : int | str
     the size of the rendered graph
 
   Returns
@@ -1682,7 +1682,7 @@ def showCausalModel(cm: pyagrum.CausalModel, size: float | str | None = None) ->
   ----------
   cm: CausalModel
     the causal model
-  size: int|str
+  size : int | str
     the size of the rendered graph
   """
   if size is None:

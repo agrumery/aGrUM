@@ -214,7 +214,7 @@ def fastBN(structure: str, domain: int | str = "[2]", *, uniform: bool = False) 
   ----------
   structure : str
           the string containing the specification
-  domain : int or str
+  domain : int | str
           the default domain size (int) or domain specification (str) for variables (default is "[2]"
   uniform : bool
           if True, every conditional probability table is uniform (no value is improbable, whatever the random
@@ -451,9 +451,9 @@ def mutilateBN(
   ----------
   bn : pyagrum.BayesNet
     A bayesian network
-  intervention : dict[str | int, Any]
+  intervention : dict[int | str, Any]
     set of variables on which we intervene to force the value
-  observation : dict[str | int, Any]
+  observation : dict[int | str, Any]
     set of variables whose value is observed
 
   Returns
@@ -548,7 +548,7 @@ def getPosterior(
   ----------
   bn : pyagrum.BayesNet or pyagrum.MarkovRandomField
     The probabilistic Graphical Model
-  target: string or int
+  target : int | str
     variable name or id (forced keyword argument)
   evs:  dict[name|id:val, name|id : list[ val1, val2 ], ...]. (optional forced keyword argument)
     the (hard and soft) evidence

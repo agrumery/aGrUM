@@ -105,7 +105,7 @@ Check if a node with this name or id exists
 
 Parameters
 ----------
-norid: str|int
+norid : int | str
   name or id of the searched node
 
 Returns

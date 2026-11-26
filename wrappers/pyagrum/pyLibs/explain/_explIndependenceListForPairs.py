@@ -55,7 +55,7 @@ def _independenceListForPairs(bn, target=None):
   bn: pyagrum.BayesNet
     the Bayesian Network
 
-  target: (optional) str or int
+  target : int | str, optional
     the name or id of the target variable. If a target is given, only the independence given a subset of the markov blanket of the target are tested.
 
   Returns
@@ -108,7 +108,7 @@ def independenceListForPairs(bn, filename, target=None, plot=True, alphabetic=Fa
   alphabetic : bool
     if True, the list is alphabetically sorted else it is sorted by the p-value
 
-  target: (optional) str or int
+  target : int | str, optional
     the name or id of the target variable
 
   plot : bool
