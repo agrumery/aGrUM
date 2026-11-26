@@ -116,9 +116,58 @@ namespace gum {
 
 %pythoncode %{
 def _bn_loadO3PRM(self, name, system="", classpath="", listeners=None):
+  """
+  Load an O3PRM file.
+
+  This method is available only after ``import pyagrum.prm``.
+
+  Warnings
+  --------
+  The O3PRM language is the only language allowing to manipulate not only DiscretizedVariable but also RangeVariable and LabelizedVariable.
+
+  Parameters
+  ----------
+  name : str
+      the file's name
+  system : str
+      the name of the system to flatten in a BN
+  classpath : str
+      the folder containing the classes
+  listeners : list
+      ignored: the O3PRM reader does not report its progress (kept for a signature common to all the load methods)
+
+  Returns
+  -------
+  str
+      the warnings of the parser
+
+  Raises
+  ------
+  pyagrum.GumIOError
+      If file not found
+  pyagrum.FatalError
+      If file is not valid
+  """
   return _o3prm_loadBN(self, name, system, classpath, listeners)
 
 def _bn_saveO3PRM(self, name, allowModificationWhenSaving=None):
+  """
+  Save the BayesNet in an O3PRM file.
+
+  This method is available only after ``import pyagrum.prm``.
+
+  Warnings
+  --------
+  The O3PRM language is the only language allowing to manipulate not only DiscretizedVariable but also RangeVariable and LabelizedVariable.
+
+  Parameters
+  ----------
+  name : str
+      the file's name
+  allowModificationWhenSaving : bool
+      by default, ``pyagrum.config['core','allowModificationWhenSaving']`` (False unless configured).
+      if true, syntax errors are corrected when saving the file. If false, they throw a FatalError.
+  """
   if allowModificationWhenSaving is None:
     return _o3prm_saveBN(self, name)
   return _o3prm_saveBN(self, name, allowModificationWhenSaving)

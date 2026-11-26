@@ -74,6 +74,11 @@ class PRMexplorerTestCase(pyAgrumTestCase):
     finally:
       os.chdir(previous)
 
+  def testO3PRMMethodsOfBayesNetAreDocumented(self):
+    # methods added to BayesNet by pyagrum.prm
+    for method in (pyagrum.BayesNet.loadO3PRM, pyagrum.BayesNet.saveO3PRM):
+      self.assertIn("import pyagrum.prm", method.__doc__)
+
   def testNothingLoaded(self):
     prm = gum.PRMexplorer()
     with self.assertRaises(gum.FatalError):

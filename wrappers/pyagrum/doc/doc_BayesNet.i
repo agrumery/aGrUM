@@ -737,33 +737,6 @@ pyagrum.FatalError
     If file is not valid
 "
 
-%feature("docstring") gum::BayesNet::loadO3PRM
-"
-Load an O3PRM file.
-
-Warnings
---------
-The O3PRM language is the only language allowing to manipulate not only DiscretizedVariable but also RangeVariable and LabelizedVariable.
-
-Parameters
-----------
-name : str
-    the file's name
-system : str
-    the system's name
-classpath : str
-    the classpath
-l : list
-    list of functions to execute
-
-Raises
-------
-pyagrum.GumIOError
-    If file not found
-pyagrum.FatalError
-    If file is not valid
-"
-
 %feature("docstring") gum::BayesNet::loadUAI
 "
 Load an UAI file.
@@ -861,23 +834,6 @@ allowModificationWhenSaving: bool
 %feature("docstring") gum::BayesNet::saveNET
 "
 Save the BayesNet in a NET file.
-
-Parameters
-----------
-name : str
-    the file's name
-allowModificationWhenSaving: bool
-        by default, ``pyagrum.config['core','allowModificationWhenSaving']`` (False unless configured).
-        if true, syntax errors are corrected when saving the file. If false, they throw a FatalError.
-"
-
-%feature("docstring") gum::BayesNet::saveO3PRM
-"
-Save the BayesNet in an O3PRM file.
-
-Warnings
---------
-The O3PRM language is the only language allowing to manipulate not only DiscretizedVariable but also RangeVariable and LabelizedVariable.
 
 Parameters
 ----------

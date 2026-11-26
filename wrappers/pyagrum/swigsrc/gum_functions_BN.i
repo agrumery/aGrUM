@@ -73,8 +73,8 @@ def loadBN(
       whether to print or not warning messages
   system: str
       (for O3PRM) name of the system to flatten in a BN
-  classpath: list[str]
-      (for O3PRM) list of folders containing classes
+  classpath: str
+      (for O3PRM) folder containing the classes
 
   Returns
   -------
