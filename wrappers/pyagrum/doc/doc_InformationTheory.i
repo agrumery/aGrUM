@@ -91,7 +91,7 @@ float
 Returns
 -------
   float
-    The conditional entropy of nodeset X conditionned by nodeset Y
+    The conditional entropy of nodeset X conditioned by nodeset Y
 "
 
 %feature("docstring") InformationTheory::entropyY
@@ -99,7 +99,7 @@ Returns
 Returns
 -------
   float
-    The entropy of nodeset X.
+    The entropy of nodeset Y.
 "
 
 %feature("docstring") InformationTheory::entropyYgivenX
@@ -107,7 +107,7 @@ Returns
 Returns
 -------
   float
-    The conditional entropy of nodeset Y conditionned by nodeset X
+    The conditional entropy of nodeset Y conditioned by nodeset X
 "
 
 %feature("docstring") InformationTheory::mutualInformationXY
@@ -123,7 +123,7 @@ Returns
 Returns
 -------
   float
-    The conditional mutual information between nodeset X and nodeset Y conditionned by nodeset Z
+    The conditional mutual information between nodeset X and nodeset Y conditioned by nodeset Z
 "
 
 %feature("docstring") InformationTheory::variationOfInformationXY

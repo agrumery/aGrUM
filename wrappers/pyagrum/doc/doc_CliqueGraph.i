@@ -87,7 +87,7 @@ Raises
   pyagrum.NotFound
   If clique_id does not exist
   pyagrum.DuplicateElement
-  If clique_id set already contains the ndoe
+  If clique_id set already contains the node
 "
 
 %feature("docstring") gum::CliqueGraph::clearEdges

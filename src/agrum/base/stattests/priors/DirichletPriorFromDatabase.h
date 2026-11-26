@@ -132,7 +132,7 @@ namespace gum {
 
       /// indicates whether the prior is potentially informative
       /** Basically, only the NoPrior is uninformative. However, it may happen
-       * that, under some circumstances, an prior, which is usually not equal
+       * that, under some circumstances, a prior, which is usually not equal
        * to the NoPrior, becomes equal to it (e.g., when the weight is equal
        * to zero). In this case, if the prior can detect this case, it shall
        * inform the classes that use it that it is temporarily uninformative.

@@ -8,7 +8,7 @@ learner = ktbn.KTBNLearner(".", "traj", 50, 2, gum.fastBN("X;Y"))  # k=2, variab
 learner.useGreedyHillClimbing()
 learner.useScoreBD()
 learner.checkScorePriorCompatibility()
-# 'The BD score requires an prior'
+# 'The BD score requires a prior'
 learner.useSmoothingPrior()
 learner.checkScorePriorCompatibility()
 # 'The prior is currently compatible with the BD score but if you change the weight, it may become biased'

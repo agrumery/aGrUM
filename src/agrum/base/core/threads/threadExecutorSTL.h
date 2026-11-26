@@ -87,7 +87,7 @@ namespace gum {
       static void execute(std::size_t nb_threads, FUNCTION exec_func, ARGS&&... func_args);
 
 
-      /// executes in parallel a function and undoes it if execptions are raised
+      /// executes in parallel a function and undoes it if exceptions are raised
       template < typename FUNC1, typename FUNC2, typename... ARGS >
       static void executeOrUndo(std::size_t nb_threads,
                                 FUNC1       exec_func,

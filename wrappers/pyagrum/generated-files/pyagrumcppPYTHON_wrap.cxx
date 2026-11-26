@@ -164800,7 +164800,7 @@ static PyMethodDef SwigMethods[] = {
 		"  pyagrum.NotFound\n"
 		"  If clique_id does not exist\n"
 		"  pyagrum.DuplicateElement\n"
-		"  If clique_id set already contains the ndoe\n"
+		"  If clique_id set already contains the node\n"
 		"\n"
 		""},
 	 { "CliqueGraph_eraseFromClique", _wrap_CliqueGraph_eraseFromClique, METH_VARARGS, "\n"
@@ -168638,7 +168638,7 @@ static PyMethodDef SwigMethods[] = {
 		"Returns\n"
 		"-------\n"
 		"  float\n"
-		"    The entropy of nodeset X.\n"
+		"    The entropy of nodeset Y.\n"
 		"\n"
 		""},
 	 { "InformationTheory_entropyXgivenY", _wrap_InformationTheory_entropyXgivenY, METH_O, "\n"
@@ -168646,7 +168646,7 @@ static PyMethodDef SwigMethods[] = {
 		"Returns\n"
 		"-------\n"
 		"  float\n"
-		"    The conditional entropy of nodeset X conditionned by nodeset Y\n"
+		"    The conditional entropy of nodeset X conditioned by nodeset Y\n"
 		"\n"
 		""},
 	 { "InformationTheory_entropyYgivenX", _wrap_InformationTheory_entropyYgivenX, METH_O, "\n"
@@ -168654,7 +168654,7 @@ static PyMethodDef SwigMethods[] = {
 		"Returns\n"
 		"-------\n"
 		"  float\n"
-		"    The conditional entropy of nodeset Y conditionned by nodeset X\n"
+		"    The conditional entropy of nodeset Y conditioned by nodeset X\n"
 		"\n"
 		""},
 	 { "InformationTheory_mutualInformationXY", _wrap_InformationTheory_mutualInformationXY, METH_O, "\n"
@@ -168686,7 +168686,7 @@ static PyMethodDef SwigMethods[] = {
 		"Returns\n"
 		"-------\n"
 		"  float\n"
-		"    The conditional mutual information between nodeset X and nodeset Y conditionned by nodeset Z\n"
+		"    The conditional mutual information between nodeset X and nodeset Y conditioned by nodeset Z\n"
 		"\n"
 		""},
 	 { "delete_InformationTheory", _wrap_delete_InformationTheory, METH_O, NULL},

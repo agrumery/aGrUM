@@ -78,7 +78,7 @@ namespace gum::learning {
   /// sets the weight of the a prior(kind of effective sample size)
   INLINE void Prior::setWeight(const double weight) {
     if (weight < 0.0) {
-      GUM_ERROR(OutOfBounds, "A negative weight (" << weight << ") is forbidden for an prior");
+      GUM_ERROR(OutOfBounds, "A negative weight (" << weight << ") is forbidden for a prior");
     }
     weight_ = weight;
   }

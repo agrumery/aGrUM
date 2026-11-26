@@ -116,7 +116,7 @@ namespace gum {
 
     /// indicates whether the prior is compatible (meaningful) with the score
     std::string ScoreBD::isPriorCompatible(PriorType prior_type, double weight) {
-      if (prior_type == PriorType::NoPriorType) { return "The BD score requires an prior"; }
+      if (prior_type == PriorType::NoPriorType) { return "The BD score requires a prior"; }
 
       if (weight != 0.0) {
         return "The prior is currently compatible with the BD score but if "

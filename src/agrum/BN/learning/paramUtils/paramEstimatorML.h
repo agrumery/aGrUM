@@ -71,7 +71,7 @@ namespace gum {
 
       /// default constructor
       /** @param parser the parser used to parse the database
-       * @param external_prior An prior that we add to the computation
+       * @param external_prior A prior that we add to the computation
        * of the score
        * @param score_internal_prior The prior within the score used
        * to learn the data structure (might be a NoPrior)
@@ -100,7 +100,7 @@ namespace gum {
 
       /// default constructor
       /** @param parser the parser used to parse the database
-       * @param external_prior An prior that we add to the computation
+       * @param external_prior A prior that we add to the computation
        * of the score
        * @param score_internal_prior The prior within the score used
        * to learn the data structure (might be a NoPrior)

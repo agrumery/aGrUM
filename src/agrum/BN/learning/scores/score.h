@@ -74,7 +74,7 @@ namespace gum {
 
       /// default constructor
       /** @param parser the parser used to parse the database
-       * @param external_prior An prior that we add to the computation of
+       * @param external_prior A prior that we add to the computation of
        * the score (this should come from expert knowledge)
        * @param ranges a set of pairs {(X1,Y1),...,(Xn,Yn)} of database's rows
        * indices. The counts are then performed only on the union of the
@@ -101,7 +101,7 @@ namespace gum {
 
       /// default constructor
       /** @param parser the parser used to parse the database
-       * @param external_prior An prior that we add to the computation of
+       * @param external_prior A prior that we add to the computation of
        * the score (this should come from expert knowledge)
        * @param nodeId2Columns a mapping from the ids of the nodes in the
        * graphical model to the corresponding column in the DatabaseTable
@@ -215,7 +215,7 @@ namespace gum {
       virtual std::string isPriorCompatible() const = 0;
 
       /// returns the internal prior of the score
-      /** Some scores include an prior. For instance, the K2 score is a BD
+      /** Some scores include a prior. For instance, the K2 score is a BD
        * score with a Laplace Prior ( smoothing(1) ). BDeu is a BD score with
        * a N'/(r_i * q_i) prior, where N' is an effective sample size and r_i
        * is the domain size of the target variable and q_i is the domain size of

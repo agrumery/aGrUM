@@ -11162,7 +11162,7 @@ class CliqueGraph(UndiGraph):
           pyagrum.NotFound
           If clique_id does not exist
           pyagrum.DuplicateElement
-          If clique_id set already contains the ndoe
+          If clique_id set already contains the node
 
         """
         return _pyagrumcpp.CliqueGraph_addToClique(self, clique_id, node_id)
@@ -17131,7 +17131,7 @@ class InformationTheory(object):
         Returns
         -------
           float
-            The entropy of nodeset X.
+            The entropy of nodeset Y.
 
         """
         return _pyagrumcpp.InformationTheory_entropyY(self)
@@ -17142,7 +17142,7 @@ class InformationTheory(object):
         Returns
         -------
           float
-            The conditional entropy of nodeset X conditionned by nodeset Y
+            The conditional entropy of nodeset X conditioned by nodeset Y
 
         """
         return _pyagrumcpp.InformationTheory_entropyXgivenY(self)
@@ -17153,7 +17153,7 @@ class InformationTheory(object):
         Returns
         -------
           float
-            The conditional entropy of nodeset Y conditionned by nodeset X
+            The conditional entropy of nodeset Y conditioned by nodeset X
 
         """
         return _pyagrumcpp.InformationTheory_entropyYgivenX(self)
@@ -17197,7 +17197,7 @@ class InformationTheory(object):
         Returns
         -------
           float
-            The conditional mutual information between nodeset X and nodeset Y conditionned by nodeset Z
+            The conditional mutual information between nodeset X and nodeset Y conditioned by nodeset Z
 
         """
         return _pyagrumcpp.InformationTheory_mutualInformationXYgivenZ(self)

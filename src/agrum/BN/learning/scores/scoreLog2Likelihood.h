@@ -64,7 +64,7 @@ namespace gum {
      * @headerfile scoreLog2Likelihood.h <agrum/BN/learning/scores/scoreLog2Likelihood.h>
      * @ingroup learning_scores
      *
-     * @warning If you pass an prior to the score, this one will be added
+     * @warning If you pass a prior to the score, this one will be added
      * into the log-likelihood part of the score.
      */
     class GUM_PUBLIC_BN ScoreLog2Likelihood: public Score {
@@ -76,7 +76,7 @@ namespace gum {
 
       /// default constructor
       /** @param parser the parser used to parse the database
-       * @param prior An prior that we add to the computation of the score
+       * @param prior A prior that we add to the computation of the score
        * @param ranges a set of pairs {(X1,Y1),...,(Xn,Yn)} of database's rows
        * indices. The counts are then performed only on the union of the
        * rows [Xi,Yi), i in {1,...,n}. This is useful, e.g, when performing
@@ -102,7 +102,7 @@ namespace gum {
 
       /// default constructor
       /** @param parser the parser used to parse the database
-       * @param prior An prior that we add to the computation of the score
+       * @param prior A prior that we add to the computation of the score
        * @param nodeId2Columns a mapping from the ids of the nodes in the
        * graphical model to the corresponding column in the DatabaseTable
        * parsed by the parser. This enables estimating from a database in
@@ -166,7 +166,7 @@ namespace gum {
       std::string isPriorCompatible() const final;
 
       /// returns the internal prior of the score
-      /** Some scores include an prior. For instance, the K2 score is a BD
+      /** Some scores include a prior. For instance, the K2 score is a BD
        * score with a Laplace Prior ( smoothing(1) ). BDeu is a BD score with
        * a N'/(r_i * q_i) prior, where N' is an effective sample size and r_i
        * is the domain size of the target variable and q_i is the domain size of
