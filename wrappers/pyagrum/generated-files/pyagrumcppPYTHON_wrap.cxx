@@ -5821,9 +5821,6 @@ SWIGINTERN void gum_Instantiation_reorder__SWIG_1(gum::Instantiation *self,PyObj
 SWIGINTERN void gum_Instantiation_setMutable(gum::Instantiation *self){
     self->forgetMaster();
   }
-SWIGINTERN bool gum_Instantiation_isMutable(gum::Instantiation *self){
-    return self->isSlave();
-  }
 SWIGINTERN PyAgrumInstDict *gum_Instantiation_todict__SWIG_0(gum::Instantiation const *self,bool withLabels=false){
     return PyAgrumHelper::instantiationToDict(*self,withLabels);
   }
@@ -64632,6 +64629,37 @@ fail:
 }
 
 
+SWIGINTERN PyObject *_wrap_Instantiation_isSlave(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::Instantiation *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  bool result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__Instantiation, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Instantiation_isSlave" "', argument " "1"" of type '" "gum::Instantiation const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::Instantiation * >(argp1);
+  {
+    try {
+      result = (bool)((gum::Instantiation const *)arg1)->isSlave();
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
 SWIGINTERN PyObject *_wrap_Instantiation___eq__(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::Instantiation *arg1 = 0 ;
@@ -64992,37 +65020,6 @@ SWIGINTERN PyObject *_wrap_Instantiation_setMutable(PyObject *self, PyObject *ar
     }
   }
   resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_Instantiation_isMutable(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::Instantiation *arg1 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[1] ;
-  bool result;
-  
-  (void)self;
-  if (!args) SWIG_fail;
-  swig_obj[0] = args;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__Instantiation, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Instantiation_isMutable" "', argument " "1"" of type '" "gum::Instantiation *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::Instantiation * >(argp1);
-  {
-    try {
-      result = (bool)gum_Instantiation_isMutable(arg1);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_From_bool(static_cast< bool >(result));
   return resultobj;
 fail:
   return NULL;
@@ -160601,25 +160598,26 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Return the chain components (connected components) of the graph.\n"
 		"\n"
-		"Each node is mapped to the id of its component root (an arbitrarily chosen node from the same component).\n"
+		"Each node is mapped to the index of its component: 0, 1, ..., (number of components - 1), numbered in the order\n"
+		"in which the components are found.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"dict[int, int]\n"
-		"    mapping node id → component root id\n"
+		"    mapping node id → index of its component\n"
 		"\n"
 		""},
 	 { "UndiGraph_connectedComponents", _wrap_UndiGraph_connectedComponents, METH_O, "\n"
 		"\n"
 		"Returns the connected components of the graph.\n"
 		"\n"
-		"Each node is mapped to the id of its component root (an arbitrarily chosen\n"
-		"node from the same component).\n"
+		"Each node is mapped to the index of its component: 0, 1, ..., (number of components - 1), numbered in the order\n"
+		"in which the components are found.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"dict[int, int]\n"
-		"    mapping node id → component root id\n"
+		"    mapping node id → index of its component\n"
 		"\n"
 		"See Also\n"
 		"--------\n"
@@ -160976,7 +160974,8 @@ static PyMethodDef SwigMethods[] = {
 		"Returns\n"
 		"-------\n"
 		"DiGraph\n"
-		"    directed graph where every ordered pair (i, j) with i≠j has arc i→j, with nodes 0..n-1\n"
+		"    directed graph with nodes 0..n-1 and an arc i→j for every i<j (a complete DAG: every pair of nodes is\n"
+		"    linked by one arc)\n"
 		"\n"
 		""},
 	 { "DiGraph___eq__", _wrap_DiGraph___eq__, METH_VARARGS, NULL},
@@ -161095,13 +161094,13 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Returns the weakly connected components of the graph.\n"
 		"\n"
-		"Each node is mapped to the id of its component root (an arbitrarily chosen\n"
-		"node from the same component).\n"
+		"Each node is mapped to the index of its component: 0, 1, ..., (number of components - 1), numbered in the order\n"
+		"in which the components are found.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"dict[int, int]\n"
-		"    mapping node id → component root id\n"
+		"    mapping node id → index of its component\n"
 		"\n"
 		"See Also\n"
 		"--------\n"
@@ -161808,12 +161807,13 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Return the chain components of the graph.\n"
 		"\n"
-		"Each node is mapped to the id of its component root (an arbitrarily chosen node from the same component).\n"
+		"Each node is mapped to the index of its component: 0, 1, ..., (number of components - 1), numbered in the order\n"
+		"in which the components are found.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"dict[int, int]\n"
-		"    mapping node id → component root id\n"
+		"    mapping node id → index of its component\n"
 		"\n"
 		""},
 	 { "MixedGraph_connectedComponents", _wrap_MixedGraph_connectedComponents, METH_O, "\n"
@@ -161821,13 +161821,13 @@ static PyMethodDef SwigMethods[] = {
 		"Returns the weakly connected components of the mixed graph (following both\n"
 		"arcs and undirected edges in both directions).\n"
 		"\n"
-		"Each node is mapped to the id of its component root (an arbitrarily chosen\n"
-		"node from the same component).\n"
+		"Each node is mapped to the index of its component: 0, 1, ..., (number of components - 1), numbered in the order\n"
+		"in which the components are found.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"dict[int, int]\n"
-		"    mapping node id → component root id\n"
+		"    mapping node id → index of its component\n"
 		"\n"
 		"See Also\n"
 		"--------\n"
@@ -164948,9 +164948,12 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "MeekRules_propagateToCPDAG", _wrap_MeekRules_propagateToCPDAG, METH_VARARGS, "\n"
 		"\n"
-		"Propagates orientation constraints in the graph according to the Meek rules. The Meek rules are applied iteratively until no more orientation constraints can be propagated. And then arbitratily resolves double orientations. This method returns a `pyagrum.PDAG` with the properties of CPDAG.\n"
+		"Propagates the orientations of the graph according to the Meek rules, applied until no rule applies anymore.\n"
 		"\n"
-		"The arbitrary resolution of double orientations is not deterministic. It depends on the order of the edges in the graph. `pyagrum.MeekRules.choices` returns the list of the arbitrary choices made by the last execution of `pyagrum.MeekRules.propagateToCPDAG`.\n"
+		"For an extendable PDAG, the result is its closure, which does not depend on the order of the edges. Otherwise, the\n"
+		"rules may orient an edge both ways: these double orientations are then resolved arbitrarily (the result depends on\n"
+		"the order of the edges in the graph). `pyagrum.MeekRules.choices` returns the list of the arbitrary choices made by\n"
+		"the last execution of `pyagrum.MeekRules.propagateToCPDAG`.\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
@@ -165408,6 +165411,17 @@ static PyMethodDef SwigMethods[] = {
 		"  The variable that will be set to its last value in this Instantiation.\n"
 		"\n"
 		""},
+	 { "Instantiation_isSlave", _wrap_Instantiation_isSlave, METH_O, "\n"
+		"\n"
+		"Check whether this Instantiation is a slave of another object (for instance of the `pyagrum.Tensor` it was built\n"
+		"on): its variables follow those of its master, and `pyagrum.Instantiation.setMutable` detaches it.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"bool\n"
+		"    True if the Instantiation is a slave\n"
+		"\n"
+		""},
 	 { "Instantiation___eq__", _wrap_Instantiation___eq__, METH_VARARGS, NULL},
 	 { "Instantiation___iadd__", _wrap_Instantiation___iadd__, METH_VARARGS, NULL},
 	 { "Instantiation___isub__", _wrap_Instantiation___isub__, METH_VARARGS, NULL},
@@ -165444,16 +165458,6 @@ static PyMethodDef SwigMethods[] = {
 		"Detach this Instantiation from its master, making it independently mutable.\n"
 		"\n"
 		"After this call, the Instantiation is no longer a slave and can be freely modified.\n"
-		"\n"
-		""},
-	 { "Instantiation_isMutable", _wrap_Instantiation_isMutable, METH_O, "\n"
-		"\n"
-		"Check whether this Instantiation is currently a slave of another object (i.e., not mutable).\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"bool\n"
-		"    True if the Instantiation is a slave (not independently mutable)\n"
 		"\n"
 		""},
 	 { "Instantiation_todict", _wrap_Instantiation_todict, METH_VARARGS, "\n"
@@ -166061,12 +166065,13 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Return the weakly connected components of the graph.\n"
 		"\n"
-		"Each node is mapped to the id of its component root (an arbitrarily chosen node from the same component).\n"
+		"Each node is mapped to the index of its component: 0, 1, ..., (number of components - 1), numbered in the order\n"
+		"in which the components are found.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"dict[int, int]\n"
-		"    mapping node id → component root id\n"
+		"    mapping node id → index of its component\n"
 		"\n"
 		"See Also\n"
 		"--------\n"
@@ -166239,17 +166244,19 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Return the connected components of the undirected model.\n"
 		"\n"
-		"Each node is mapped to the id of its component root.\n"
+		"Each node is mapped to the index of its component: 0, 1, ..., (number of components - 1), numbered in the order\n"
+		"in which the components are found.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"dict[int, int]\n"
-		"    mapping node id → component root id\n"
+		"    mapping node id → index of its component\n"
 		"\n"
 		""},
 	 { "UGmodel_family", _wrap_UGmodel_family, METH_VARARGS, "\n"
 		"\n"
-		"Return the family of a node: the node itself plus all its neighbours.\n"
+		"Return the family of a node: the node and its parents. In an undirected model, a node has no parents: the family\n"
+		"is the node alone (see `pyagrum.MarkovRandomField.neighbours` for its neighbours).\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
@@ -166259,7 +166266,7 @@ static PyMethodDef SwigMethods[] = {
 		"Returns\n"
 		"-------\n"
 		"set[int]\n"
-		"    the node and all its neighbours\n"
+		"    the set containing the node only\n"
 		"\n"
 		""},
 	 { "UGmodel_swigregister", UGmodel_swigregister, METH_O, NULL},
@@ -169380,7 +169387,7 @@ static PyMethodDef SwigMethods[] = {
 		"Returns\n"
 		"-------\n"
 		"float\n"
-		"    The biggest value (not equal to 1) in the CPTs of the BayesNet\n"
+		"    The largest parameter different from 1 in the CPTs of the BayesNet, or 1 if all the parameters are 1\n"
 		"\n"
 		""},
 	 { "IBayesNet_toDot", _wrap_IBayesNet_toDot, METH_VARARGS, "\n"
@@ -169936,7 +169943,7 @@ static PyMethodDef SwigMethods[] = {
 		"variable : pyagrum.DiscreteVariable\n"
 		"    The variable added by copy\n"
 		"externalWeight : float\n"
-		"    the added external weight\n"
+		"    the added external weight (not 0)\n"
 		"id : int\n"
 		"    The proposed id for the variable.\n"
 		"\n"
@@ -169949,6 +169956,8 @@ static PyMethodDef SwigMethods[] = {
 		"------\n"
 		"pyagrum.DuplicateElement\n"
 		"    If id is already used\n"
+		"pyagrum.InvalidArgument\n"
+		"    If externalWeight is 0\n"
 		"\n"
 		""},
 	 { "BayesNet_addLogit", _wrap_BayesNet_addLogit, METH_VARARGS, "\n"
@@ -170222,10 +170231,10 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"head : int | str\n"
-		"    a variable's id (int) or name\n"
 		"tail : int | str\n"
-		"    a variable's id (int) or name\n"
+		"    the id or the name of the tail of the arc\n"
+		"head : int | str\n"
+		"    the id or the name of the head of the arc\n"
 		"causalWeight : float\n"
 		"    the added causal weight\n"
 		"\n"
@@ -170234,7 +170243,8 @@ static PyMethodDef SwigMethods[] = {
 		"pyagrum.InvalidArc\n"
 		"    If arc.tail and/or arc.head are not in the BN.\n"
 		"pyagrum.InvalidArc\n"
-		"    If variable in arc.head is not a NoisyOR variable.\n"
+		"    If the CPT of arc.head is not a causal independence model (`pyagrum.BayesNet.addNoisyOR`,\n"
+		"    `pyagrum.BayesNet.addNoisyAND`, `pyagrum.BayesNet.addLogit`).\n"
 		"\n"
 		""},
 	 { "BayesNet_generateCPTs", _wrap_BayesNet_generateCPTs, METH_O, "\n"

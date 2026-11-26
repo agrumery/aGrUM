@@ -1029,13 +1029,13 @@ class CausalModel(object):
 
         Return the weakly connected components of the causal DAG (treating arcs as undirected).
 
-        Each node is mapped to the id of its component root (an arbitrarily chosen node from the
-        same component).
+        Each node is mapped to the index of its component: 0, 1, ..., (number of components - 1), numbered in the order
+        in which the components are found.
 
         Returns
         -------
         dict[int, int]
-            mapping node id → component root id
+            mapping node id → index of its component
 
         See Also
         --------
@@ -1139,7 +1139,7 @@ class CausalModel(object):
         Returns
         -------
         dict(int, set[int])
-          dict of connected components (as sets of nodeIds) keyed by an arbitrary root nodeId per component.
+          dict of connected components (as sets of nodeIds) keyed by the index of the component.
 
         """
         cc = self.connectedComponents()

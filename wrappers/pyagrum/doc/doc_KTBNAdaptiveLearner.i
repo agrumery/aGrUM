@@ -246,10 +246,12 @@ anchor it to.
 
 Parameters
 ----------
-tailBase, headBase : str
-    base names of the two temporal variables
+tailBase : str
+    base name of the temporal variable at the tail of the arc
 lag : int
     the lag before the kernel slice, in [0, kMax)
+headBase : str
+    base name of the temporal variable at the head of the arc (in the kernel)
 
 Returns
 -------
@@ -274,10 +276,12 @@ kernel. See :func:`addForbiddenKernelArc` for the kernel-relative convention.
 
 Parameters
 ----------
-tailBase, headBase : str
-    base names of the two temporal variables
+tailBase : str
+    base name of the temporal variable at the tail of the arc
 lag : int
     the lag before the kernel slice, in [0, kMax)
+headBase : str
+    base name of the temporal variable at the head of the arc (in the kernel)
 
 Returns
 -------

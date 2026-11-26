@@ -4290,12 +4290,13 @@ class UndiGraph(object):
 
         Return the chain components (connected components) of the graph.
 
-        Each node is mapped to the id of its component root (an arbitrarily chosen node from the same component).
+        Each node is mapped to the index of its component: 0, 1, ..., (number of components - 1), numbered in the order
+        in which the components are found.
 
         Returns
         -------
         dict[int, int]
-            mapping node id → component root id
+            mapping node id → index of its component
 
         """
         return _pyagrumcpp.UndiGraph_chainComponents(self)
@@ -4305,13 +4306,13 @@ class UndiGraph(object):
 
         Returns the connected components of the graph.
 
-        Each node is mapped to the id of its component root (an arbitrarily chosen
-        node from the same component).
+        Each node is mapped to the index of its component: 0, 1, ..., (number of components - 1), numbered in the order
+        in which the components are found.
 
         Returns
         -------
         dict[int, int]
-            mapping node id → component root id
+            mapping node id → index of its component
 
         See Also
         --------
@@ -4478,7 +4479,7 @@ class UndiGraph(object):
       Returns
       -------
       dict(int, set[int])
-        dict of connected components (as sets of nodeIds) keyed by an arbitrary root nodeId per component.
+        dict of connected components (as sets of nodeIds) keyed by the index of the component.
 
       """
       cc = self.connectedComponents()
@@ -4899,7 +4900,8 @@ class DiGraph(object):
         Returns
         -------
         DiGraph
-            directed graph where every ordered pair (i, j) with i≠j has arc i→j, with nodes 0..n-1
+            directed graph with nodes 0..n-1 and an arc i→j for every i<j (a complete DAG: every pair of nodes is
+            linked by one arc)
 
         """
         return _pyagrumcpp.DiGraph_completeGraph(n)
@@ -5047,13 +5049,13 @@ class DiGraph(object):
 
         Returns the weakly connected components of the graph.
 
-        Each node is mapped to the id of its component root (an arbitrarily chosen
-        node from the same component).
+        Each node is mapped to the index of its component: 0, 1, ..., (number of components - 1), numbered in the order
+        in which the components are found.
 
         Returns
         -------
         dict[int, int]
-            mapping node id → component root id
+            mapping node id → index of its component
 
         See Also
         --------
@@ -5180,7 +5182,7 @@ class DiGraph(object):
       Returns
       -------
       dict(int, set[int])
-        dict of connected components (as sets of nodeIds) keyed by an arbitrary root nodeId per component.
+        dict of connected components (as sets of nodeIds) keyed by the index of the component.
 
       """
       cc = self.connectedComponents()
@@ -6162,12 +6164,13 @@ class MixedGraph(UndiGraph, DiGraph):
 
         Return the chain components of the graph.
 
-        Each node is mapped to the id of its component root (an arbitrarily chosen node from the same component).
+        Each node is mapped to the index of its component: 0, 1, ..., (number of components - 1), numbered in the order
+        in which the components are found.
 
         Returns
         -------
         dict[int, int]
-            mapping node id → component root id
+            mapping node id → index of its component
 
         """
         return _pyagrumcpp.MixedGraph_chainComponents(self)
@@ -6178,13 +6181,13 @@ class MixedGraph(UndiGraph, DiGraph):
         Returns the weakly connected components of the mixed graph (following both
         arcs and undirected edges in both directions).
 
-        Each node is mapped to the id of its component root (an arbitrarily chosen
-        node from the same component).
+        Each node is mapped to the index of its component: 0, 1, ..., (number of components - 1), numbered in the order
+        in which the components are found.
 
         Returns
         -------
         dict[int, int]
-            mapping node id → component root id
+            mapping node id → index of its component
 
         See Also
         --------
@@ -8617,7 +8620,7 @@ class CPDAG(_ImmutableMixedGraphChainGraph):
       Returns
       -------
       dict(int, set[int])
-        dict of connected components (as sets of nodeIds) keyed by an arbitrary root nodeId per component.
+        dict of connected components (as sets of nodeIds) keyed by the index of the component.
 
       """
       cc = self.connectedComponents()
@@ -9001,7 +9004,7 @@ class MPDAG(_ImmutableMixedGraphPDAG):
       Returns
       -------
       dict(int, set[int])
-        dict of connected components (as sets of nodeIds) keyed by an arbitrary root nodeId per component.
+        dict of connected components (as sets of nodeIds) keyed by the index of the component.
 
       """
       cc = self.connectedComponents()
@@ -9572,7 +9575,7 @@ class MarkedGraph(object):
       Returns
       -------
       dict(int, set[int])
-        dict of connected components (as sets of nodeIds) keyed by an arbitrary root nodeId per component.
+        dict of connected components (as sets of nodeIds) keyed by the index of the component.
 
       """
       cc = self.connectedComponents()
@@ -10006,8 +10009,8 @@ class PAG(MarkedGraph):
 
     def toMixedGraph(self):
       """
-      Approximate conversion into a mixed graph: tail-arrowhead becomes an arc, arrowhead-arrowhead two
-      arcs, anything else an undirected edge.
+      Approximate conversion into a mixed graph: an edge with an arrowhead at one end only (-> or o->) becomes
+      an arc, arrowhead-arrowhead two arcs, an edge without arrowhead an undirected edge.
 
       Warnings
       --------
@@ -10671,7 +10674,7 @@ class MAG(_ImmutableGraphMarkedGraph):
       Returns
       -------
       dict(int, set[int])
-        dict of connected components (as sets of nodeIds) keyed by an arbitrary root nodeId per component.
+        dict of connected components (as sets of nodeIds) keyed by the index of the component.
 
       """
       cc = self.connectedComponents()
@@ -11378,9 +11381,13 @@ _pyagrumcpp.CliqueGraph_swigregister(CliqueGraph)
 class MeekRules(object):
     r"""
 
-    MeekRules class applies the Meek rules to a mixed graph or PDAG (Partially Directed Acyclic Graph) in order to propagate orientation constraints and obtain a CPDAG (Completed Partially Directed Acyclic Graph) or a DAG (Directed Acyclic Graph).
+    MeekRules class applies the Meek rules to a mixed graph or a PDAG (Partially Directed Acyclic Graph) in order to
+    propagate its orientations: `pyagrum.MeekRules.propagateToCPDAG` gives a completed PDAG, `pyagrum.MeekRules.propagateToDAG`
+    a DAG.
 
-    The Meek Rules help complete the orientation of edges in a mixed graph, resulting in a CPDAG that reflects the possible causal relationships among variables while accounting for the observed conditional independencies in the data. The CPDAG is a more refined and directed version of the original PDAG (Partially Directed Acyclic Graph) obtained from the data.
+    The Meek rules orient the edges whose orientation is implied by the arcs of the graph (no new v-structure, no
+    directed cycle). Applied to an extendable PDAG, they give its maximal orientation: a CPDAG when the arcs are only
+    the v-structures of a Markov equivalence class, an MPDAG when some arcs come from background knowledge.
 
     """
 
@@ -11412,9 +11419,12 @@ class MeekRules(object):
     def propagateToCPDAG(self, mg: "MixedGraph") -> "pyagrum.PDAG":
         r"""
 
-        Propagates orientation constraints in the graph according to the Meek rules. The Meek rules are applied iteratively until no more orientation constraints can be propagated. And then arbitratily resolves double orientations. This method returns a `pyagrum.PDAG` with the properties of CPDAG.
+        Propagates the orientations of the graph according to the Meek rules, applied until no rule applies anymore.
 
-        The arbitrary resolution of double orientations is not deterministic. It depends on the order of the edges in the graph. `pyagrum.MeekRules.choices` returns the list of the arbitrary choices made by the last execution of `pyagrum.MeekRules.propagateToCPDAG`.
+        For an extendable PDAG, the result is its closure, which does not depend on the order of the edges. Otherwise, the
+        rules may orient an edge both ways: these double orientations are then resolved arbitrarily (the result depends on
+        the order of the edges in the graph). `pyagrum.MeekRules.choices` returns the list of the arbitrary choices made by
+        the last execution of `pyagrum.MeekRules.propagateToCPDAG`.
 
         Parameters
         ----------
@@ -12033,6 +12043,20 @@ class Instantiation(object):
         """
         return _pyagrumcpp.Instantiation_setLastVar(self, v)
 
+    def isSlave(self) -> bool:
+        r"""
+
+        Check whether this Instantiation is a slave of another object (for instance of the `pyagrum.Tensor` it was built
+        on): its variables follow those of its master, and `pyagrum.Instantiation.setMutable` detaches it.
+
+        Returns
+        -------
+        bool
+            True if the Instantiation is a slave
+
+        """
+        return _pyagrumcpp.Instantiation_isSlave(self)
+
     def __eq__(self, other: "pyagrum.Instantiation") -> bool:
         return _pyagrumcpp.Instantiation___eq__(self, other)
 
@@ -12091,17 +12115,24 @@ class Instantiation(object):
         return _pyagrumcpp.Instantiation_setMutable(self)
 
     def isMutable(self) -> bool:
-        r"""
+      """
+      Check whether this Instantiation is a slave of another object: use ``isSlave`` instead.
 
-        Check whether this Instantiation is currently a slave of another object (i.e., not mutable).
+      Warnings
+      --------
+      Deprecated after 3.4.0 (the name is misleading: it gives True for a slave, which is not independently mutable),
+      use ``isSlave`` instead.
 
-        Returns
-        -------
-        bool
-            True if the Instantiation is a slave (not independently mutable)
+      Returns
+      -------
+      bool
+        True if the Instantiation is a slave
+      """
+      import warnings
 
-        """
-        return _pyagrumcpp.Instantiation_isMutable(self)
+      warnings.warn("isMutable is deprecated after 3.4.0, use isSlave instead", DeprecationWarning, stacklevel=2)
+      return self.isSlave()
+
 
     def todict(self, withLabels: bool=False) -> dict[str, int | str]:
         r"""
@@ -12959,12 +12990,13 @@ class DAGmodel(DiscreteGraphicalModel):
 
         Return the weakly connected components of the graph.
 
-        Each node is mapped to the id of its component root (an arbitrarily chosen node from the same component).
+        Each node is mapped to the index of its component: 0, 1, ..., (number of components - 1), numbered in the order
+        in which the components are found.
 
         Returns
         -------
         dict[int, int]
-            mapping node id → component root id
+            mapping node id → index of its component
 
         See Also
         --------
@@ -13181,12 +13213,13 @@ class UGmodel(DiscreteGraphicalModel):
 
         Return the connected components of the undirected model.
 
-        Each node is mapped to the id of its component root.
+        Each node is mapped to the index of its component: 0, 1, ..., (number of components - 1), numbered in the order
+        in which the components are found.
 
         Returns
         -------
         dict[int, int]
-            mapping node id → component root id
+            mapping node id → index of its component
 
         """
         return _pyagrumcpp.UGmodel_connectedComponents(self)
@@ -13194,7 +13227,8 @@ class UGmodel(DiscreteGraphicalModel):
     def family(self, *args) -> set[int]:
         r"""
 
-        Return the family of a node: the node itself plus all its neighbours.
+        Return the family of a node: the node and its parents. In an undirected model, a node has no parents: the family
+        is the node alone (see `pyagrum.MarkovRandomField.neighbours` for its neighbours).
 
         Parameters
         ----------
@@ -13204,7 +13238,7 @@ class UGmodel(DiscreteGraphicalModel):
         Returns
         -------
         set[int]
-            the node and all its neighbours
+            the set containing the node only
 
         """
         return _pyagrumcpp.UGmodel_family(self, *args)
@@ -18222,7 +18256,7 @@ class IBayesNet(DAGmodel):
         Returns
         -------
         float
-            The biggest value (not equal to 1) in the CPTs of the BayesNet
+            The largest parameter different from 1 in the CPTs of the BayesNet, or 1 if all the parameters are 1
 
         """
         return _pyagrumcpp.IBayesNet_maxNonOneParam(self)
@@ -18500,7 +18534,7 @@ class IBayesNet(DAGmodel):
       Returns
       -------
       dict(int, set[int])
-        dict of connected components (as sets of nodeIds) keyed by an arbitrary root nodeId per component.
+        dict of connected components (as sets of nodeIds) keyed by the index of the component.
 
       """
       cc = self.connectedComponents()
@@ -18976,7 +19010,7 @@ class BayesNet(IBayesNet):
         variable : pyagrum.DiscreteVariable
             The variable added by copy
         externalWeight : float
-            the added external weight
+            the added external weight (not 0)
         id : int
             The proposed id for the variable.
 
@@ -18989,6 +19023,8 @@ class BayesNet(IBayesNet):
         ------
         pyagrum.DuplicateElement
             If id is already used
+        pyagrum.InvalidArgument
+            If externalWeight is 0
 
         """
         return _pyagrumcpp.BayesNet_addNoisyAND(self, *args)
@@ -19298,10 +19334,10 @@ class BayesNet(IBayesNet):
 
         Parameters
         ----------
-        head : int | str
-            a variable's id (int) or name
         tail : int | str
-            a variable's id (int) or name
+            the id or the name of the tail of the arc
+        head : int | str
+            the id or the name of the head of the arc
         causalWeight : float
             the added causal weight
 
@@ -19310,7 +19346,8 @@ class BayesNet(IBayesNet):
         pyagrum.InvalidArc
             If arc.tail and/or arc.head are not in the BN.
         pyagrum.InvalidArc
-            If variable in arc.head is not a NoisyOR variable.
+            If the CPT of arc.head is not a causal independence model (`pyagrum.BayesNet.addNoisyOR`,
+            `pyagrum.BayesNet.addNoisyAND`, `pyagrum.BayesNet.addLogit`).
 
         """
         return _pyagrumcpp.BayesNet_addWeightedArc(self, *args)
@@ -19624,7 +19661,7 @@ class BayesNet(IBayesNet):
       Returns
       -------
       dict(int, set[int])
-        dict of connected components (as sets of nodeIds) keyed by an arbitrary root nodeId per component.
+        dict of connected components (as sets of nodeIds) keyed by the index of the component.
 
       """
       cc = self.connectedComponents()
@@ -20784,7 +20821,7 @@ class BayesNetFragment(IBayesNet, ):
       Returns
       -------
       dict(int, set[int])
-        dict of connected components (as sets of nodeIds) keyed by an arbitrary root nodeId per component.
+        dict of connected components (as sets of nodeIds) keyed by the index of the component.
 
       """
       cc = self.connectedComponents()
@@ -36482,7 +36519,8 @@ def randomBN(*, n: int = 5, names: list[str] | None = None, ratio_arc: float = 1
   ratio_arc: float
       number of arcs = n * ratio_arc
   domain_size: int
-      the domain size for the variables.
+      the maximum domain size of the variables: each variable has a random domain size between 2 and
+      ``domain_size``.
 
   Returns
   -------

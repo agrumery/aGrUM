@@ -148,12 +148,21 @@ Raises
 
 %feature("docstring") gum::credal::classname::saveInference
 "
-Saves marginals.
+Saves the marginals (lower and upper probabilities) in a text file.
+
+The file written is ``path`` whose last 4 characters (an extension such as ``.txt``) are replaced by ``.res``:
+``saveInference(\"out.txt\")`` writes ``out.res``. If ``path`` ends with ``.evi``, this evidence file is copied at the
+beginning of the result file.
 
 Parameters
 ----------
 path : str
-    The path to the file to save marginals.
+    The path giving the name of the result file (see above).
+
+Raises
+------
+pyagrum.NotFound
+    If the result file can not be written, or if the ``.evi`` file can not be read.
 "
 
 %feature("docstring") gum::credal::classname::setRepetitiveInd

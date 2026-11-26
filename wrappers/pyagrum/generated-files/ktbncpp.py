@@ -1683,7 +1683,7 @@ class KTBNDatabaseGenerator(object):
     def setDiscretizedLabelModeInterval(self) -> None:
         r"""
 
-        Set discretized-variable label rendering to the interval label, e.g. ``"[min,max["``.
+        Set discretized-variable label rendering to the interval label, e.g. ``"[0;1["``.
 
         """
         return _ktbncpp.KTBNDatabaseGenerator_setDiscretizedLabelModeInterval(self)
@@ -3185,10 +3185,12 @@ class KTBNAdaptiveLearner(object):
 
         Parameters
         ----------
-        tailBase, headBase : str
-            base names of the two temporal variables
+        tailBase : str
+            base name of the temporal variable at the tail of the arc
         lag : int
             the lag before the kernel slice, in [0, kMax)
+        headBase : str
+            base name of the temporal variable at the head of the arc (in the kernel)
 
         Returns
         -------
@@ -3219,10 +3221,12 @@ class KTBNAdaptiveLearner(object):
 
         Parameters
         ----------
-        tailBase, headBase : str
-            base names of the two temporal variables
+        tailBase : str
+            base name of the temporal variable at the tail of the arc
         lag : int
             the lag before the kernel slice, in [0, kMax)
+        headBase : str
+            base name of the temporal variable at the head of the arc (in the kernel)
 
         Returns
         -------

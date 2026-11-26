@@ -341,7 +341,8 @@ def randomBN(*, n: int = 5, names: list[str] | None = None, ratio_arc: float = 1
   ratio_arc: float
       number of arcs = n * ratio_arc
   domain_size: int
-      the domain size for the variables.
+      the maximum domain size of the variables: each variable has a random domain size between 2 and
+      ``domain_size``.
 
   Returns
   -------

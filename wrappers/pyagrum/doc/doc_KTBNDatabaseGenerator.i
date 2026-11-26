@@ -111,7 +111,7 @@ Set discretized-variable label rendering to the (deterministic) interval median.
 
 %feature("docstring") gum::learning::KTBNDatabaseGenerator::setDiscretizedLabelModeInterval
 "
-Set discretized-variable label rendering to the interval label, e.g. ``\"[min,max[\"``.
+Set discretized-variable label rendering to the interval label, e.g. ``\"[0;1[\"``.
 "
 
 %feature("docstring") gum::learning::KTBNDatabaseGenerator::nbVars

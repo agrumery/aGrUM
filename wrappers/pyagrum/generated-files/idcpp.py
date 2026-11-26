@@ -841,7 +841,7 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
       Returns
       -------
       dict(int, set[int])
-        dict of connected components (as sets of nodeIds) keyed by an arbitrary root nodeId per component.
+        dict of connected components (as sets of nodeIds) keyed by the index of the component.
 
       """
       cc = self.connectedComponents()

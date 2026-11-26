@@ -11700,12 +11700,21 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "CNLoopyPropagation_saveInference", _wrap_CNLoopyPropagation_saveInference, METH_VARARGS, "\n"
 		"\n"
-		"Saves marginals.\n"
+		"Saves the marginals (lower and upper probabilities) in a text file.\n"
+		"\n"
+		"The file written is ``path`` whose last 4 characters (an extension such as ``.txt``) are replaced by ``.res``:\n"
+		"``saveInference(\"out.txt\")`` writes ``out.res``. If ``path`` ends with ``.evi``, this evidence file is copied at the\n"
+		"beginning of the result file.\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
 		"path : str\n"
-		"    The path to the file to save marginals.\n"
+		"    The path giving the name of the result file (see above).\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If the result file can not be written, or if the ``.evi`` file can not be read.\n"
 		"\n"
 		""},
 	 { "new_CNLoopyPropagation", _wrap_new_CNLoopyPropagation, METH_O, NULL},

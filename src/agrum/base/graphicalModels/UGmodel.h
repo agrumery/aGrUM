@@ -166,7 +166,8 @@ namespace gum {
     bool hasSameStructure(const UGmodel& other) const;
 
     /// Returns the connected components of the underlying undirected graph.
-    /// Each node maps to the id of its component root.
+    /// Each node maps to the index of its component (0, 1, ..., in the order in which the
+    /// components are found).
     NodeProperty< NodeId > connectedComponents() const;
 
     /// returns the node as a NodeSet (in mixed graph : family is the node and its parents

@@ -347,13 +347,13 @@ int
 Returns the weakly connected components of the mixed graph (following both
 arcs and undirected edges in both directions).
 
-Each node is mapped to the id of its component root (an arbitrarily chosen
-node from the same component).
+Each node is mapped to the index of its component: 0, 1, ..., (number of components - 1), numbered in the order
+in which the components are found.
 
 Returns
 -------
 dict[int, int]
-    mapping node id → component root id
+    mapping node id → index of its component
 
 See Also
 --------
@@ -380,12 +380,13 @@ set
 "
 Return the chain components of the graph.
 
-Each node is mapped to the id of its component root (an arbitrarily chosen node from the same component).
+Each node is mapped to the index of its component: 0, 1, ..., (number of components - 1), numbered in the order
+in which the components are found.
 
 Returns
 -------
 dict[int, int]
-    mapping node id → component root id
+    mapping node id → index of its component
 "
 
 %feature("docstring") gum::MixedGraph::ancestors

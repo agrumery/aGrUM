@@ -49,7 +49,6 @@
 %ignore gum::Instantiation::eraseWithMaster;
 %ignore gum::Instantiation::forgetMaster;
 %ignore gum::Instantiation::isMaster;
-%ignore gum::Instantiation::isSlave;
 %ignore gum::Instantiation::synchronizeWithMaster;
 %ignore gum::Instantiation::valFromPtr;
 
@@ -87,9 +86,26 @@
     self->forgetMaster();
   }
 
-  bool isMutable() {
-    return self->isSlave();
-  }
+%pythoncode {
+  def isMutable(self) -> bool:
+    """
+    Check whether this Instantiation is a slave of another object: use ``isSlave`` instead.
+
+    Warnings
+    --------
+    Deprecated after 3.4.0 (the name is misleading: it gives True for a slave, which is not independently mutable),
+    use ``isSlave`` instead.
+
+    Returns
+    -------
+    bool
+      True if the Instantiation is a slave
+    """
+    import warnings
+
+    warnings.warn("isMutable is deprecated after 3.4.0, use isSlave instead", DeprecationWarning, stacklevel=2)
+    return self.isSlave()
+}
 
   PyAgrumInstDict* todict(bool withLabels=false) const {
     return PyAgrumHelper::instantiationToDict(*self,withLabels);

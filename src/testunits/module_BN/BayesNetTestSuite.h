@@ -1290,4 +1290,17 @@ namespace gum_tests {
     CHECK_THROWS_AS(bn.children(gum::NodeSet{missing}), const gum::NotFound&);
     CHECK_THROWS_AS(bn.parents("Z"), const gum::NotFound&);
   }
+
+  GUM_TEST(MaxNonOneParamIgnoresCPTsOfOnes) {
+    auto bn = gum::BayesNet< double >::fastPrototype("A->B;C");
+    bn.cpt("A").fillWith({0.6, 0.4});
+    bn.cpt("B").fillWith({0.3, 0.7, 0.2, 0.8});
+    bn.cpt("C").fillWith(1.0);   // not normalized: only ones
+    CHECK_EQ(bn.maxNonOneParam(), 0.8);
+
+    auto ones = gum::BayesNet< double >::fastPrototype("X;Y");
+    ones.cpt("X").fillWith(1.0);
+    ones.cpt("Y").fillWith(1.0);
+    CHECK_EQ(ones.maxNonOneParam(), 1.0);   // no parameter different from 1
+  }
 }   // namespace gum_tests

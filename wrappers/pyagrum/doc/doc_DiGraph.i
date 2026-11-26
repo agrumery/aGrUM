@@ -303,13 +303,13 @@ pyagrum.graph.topologicalOrder : the same for every graph with arcs
 "
 Returns the weakly connected components of the graph.
 
-Each node is mapped to the id of its component root (an arbitrarily chosen
-node from the same component).
+Each node is mapped to the index of its component: 0, 1, ..., (number of components - 1), numbered in the order
+in which the components are found.
 
 Returns
 -------
 dict[int, int]
-    mapping node id → component root id
+    mapping node id → index of its component
 
 See Also
 --------
@@ -395,7 +395,8 @@ n : int
 Returns
 -------
 DiGraph
-    directed graph where every ordered pair (i, j) with i≠j has arc i→j, with nodes 0..n-1
+    directed graph with nodes 0..n-1 and an arc i→j for every i<j (a complete DAG: every pair of nodes is
+    linked by one arc)
 "
 
 %feature("docstring") gum::DiGraph::ancestors

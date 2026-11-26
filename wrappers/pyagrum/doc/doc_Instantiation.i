@@ -519,14 +519,15 @@ Warnings
     OutOfBounds raised if a value cannot be found.
 "
 
-%feature("docstring") gum::Instantiation::isMutable
+%feature("docstring") gum::Instantiation::isSlave
 "
-Check whether this Instantiation is currently a slave of another object (i.e., not mutable).
+Check whether this Instantiation is a slave of another object (for instance of the `pyagrum.Tensor` it was built
+on): its variables follow those of its master, and `pyagrum.Instantiation.setMutable` detaches it.
 
 Returns
 -------
 bool
-    True if the Instantiation is a slave (not independently mutable)
+    True if the Instantiation is a slave
 "
 
 %feature("docstring") gum::Instantiation::setMutable

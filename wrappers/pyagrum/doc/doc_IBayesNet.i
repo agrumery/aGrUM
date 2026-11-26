@@ -98,7 +98,7 @@ a variable not present in the instantiation is assumed to be instantiated to 0
 Returns
 -------
 float
-    The biggest value (not equal to 1) in the CPTs of the BayesNet
+    The largest parameter different from 1 in the CPTs of the BayesNet, or 1 if all the parameters are 1
 "
 
 %feature("docstring") gum::IBayesNet::maxParam

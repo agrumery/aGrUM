@@ -354,7 +354,7 @@ Parameters
 variable : pyagrum.DiscreteVariable
     The variable added by copy
 externalWeight : float
-    the added external weight
+    the added external weight (not 0)
 id : int
     The proposed id for the variable.
 
@@ -367,6 +367,8 @@ Raises
 ------
 pyagrum.DuplicateElement
     If id is already used
+pyagrum.InvalidArgument
+    If externalWeight is 0
 "
 
 %feature("docstring") gum::BayesNet::addNoisyOR
@@ -480,10 +482,10 @@ Add an arc in the BN, and update arc.head's CPT.
 
 Parameters
 ----------
-head : int | str
-    a variable's id (int) or name
 tail : int | str
-    a variable's id (int) or name
+    the id or the name of the tail of the arc
+head : int | str
+    the id or the name of the head of the arc
 causalWeight : float
     the added causal weight
 
@@ -492,7 +494,8 @@ Raises
 pyagrum.InvalidArc
     If arc.tail and/or arc.head are not in the BN.
 pyagrum.InvalidArc
-    If variable in arc.head is not a NoisyOR variable.
+    If the CPT of arc.head is not a causal independence model (`pyagrum.BayesNet.addNoisyOR`,
+    `pyagrum.BayesNet.addNoisyAND`, `pyagrum.BayesNet.addLogit`).
 "
 
 %feature("docstring") gum::BayesNet::beginTopologyTransformation

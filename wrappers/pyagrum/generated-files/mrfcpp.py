@@ -146,12 +146,13 @@ class IMarkovRandomField(pyagrum.pyagrumcpp.UGmodel):
     def maxNonOneParam(self) -> float:
         r"""
 
-        Return the maximum parameter value strictly less than 1 across all factors.
+        Return the largest parameter different from 1 in the factors. The factors of a Markov random field are not
+        normalized: this value may be greater than 1.
 
         Returns
         -------
         float
-            the maximum non-one factor parameter
+            the largest parameter different from 1, or 1 if all the parameters are 1
 
         """
         return _mrfcpp.IMarkovRandomField_maxNonOneParam(self)
@@ -329,7 +330,7 @@ class IMarkovRandomField(pyagrum.pyagrumcpp.UGmodel):
       Returns
       -------
       dict(int, set[int])
-        dict of connected components (as sets of nodeIds) keyed by an arbitrary root nodeId per component.
+        dict of connected components (as sets of nodeIds) keyed by the index of the component.
 
       """
       cc = self.connectedComponents()
@@ -925,7 +926,7 @@ class MarkovRandomField(IMarkovRandomField):
       Returns
       -------
       dict(int, set[int])
-        dict of connected components (as sets of nodeIds) keyed by an arbitrary root nodeId per component.
+        dict of connected components (as sets of nodeIds) keyed by the index of the component.
 
       """
       cc = self.connectedComponents()

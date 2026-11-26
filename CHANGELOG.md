@@ -95,6 +95,14 @@
       `availableMRFExts` (they cited functions that do not exist), and `save*` list the errors they raise. The parameter
       `level` of `MarkovBlanket` is documented, and so is the scope of `allowArcAdditions`, `allowArcDeletions` and
       `allowArcReversals` of the KTBN learners (Extended Greedy Hill Climbing and Local Search with Tabu List only).
+    - Deprecations: `Instantiation.isMutable()` is deprecated after 3.4.0 (it gave True for a slave, which is not
+      independently mutable): use the new `Instantiation.isSlave()`.
+    - Documentation: `connectedComponents()` and `chainComponents()` map each node to the index of its component (not
+      to a root node), and `connectedComponentsList()` is keyed by these indices. `DiGraph.completeGraph(n)` has an arc
+      i->j for every i<j. The family of a node of a `MarkovRandomField` is the node alone. `randomBN(domain_size=...)`
+      gives a maximum domain size. The parameters of `addWeightedArc` (tail, head) and of the kernel arcs of
+      `KTBNAdaptiveLearner` (tailBase, lag, headBase) are documented in their order. `CNLoopyPropagation.saveInference`
+      writes a `.res` file. `MeekRules` and the deprecated `PAG.toMixedGraph` describe what they do.
 
 - aGrUM
 
@@ -157,6 +165,8 @@
       stored or changed: an inference that refuses an evidence (sampling with a soft evidence, LIMID with a soft evidence
       on a decision node or an evidence on a utility node) leaves the evidence unchanged.
     - `VariableElimination::junctionTree` takes the name of a node (`NotFound` if no node has this name).
+    - Bug fixes: `maxNonOneParam()` of `IBayesNet` and `IMarkovRandomField` ignores the CPTs and factors whose
+      parameters are all 1: it gave 1 as soon as one of them was. It gives 1 only if all the parameters are 1.
     - Bug fixes: the CMake targets and the pkg-config file of the shared libraries give `AGRUM_BUILD_SHARED_LIBS` to
       their clients: with MSVC, a program using the shared libraries did not link (LNK2019, issue #212).
 

@@ -13574,12 +13574,13 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "IMarkovRandomField_maxNonOneParam", _wrap_IMarkovRandomField_maxNonOneParam, METH_O, "\n"
 		"\n"
-		"Return the maximum parameter value strictly less than 1 across all factors.\n"
+		"Return the largest parameter different from 1 in the factors. The factors of a Markov random field are not\n"
+		"normalized: this value may be greater than 1.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"float\n"
-		"    the maximum non-one factor parameter\n"
+		"    the largest parameter different from 1, or 1 if all the parameters are 1\n"
 		"\n"
 		""},
 	 { "IMarkovRandomField_toDot", _wrap_IMarkovRandomField_toDot, METH_VARARGS, "\n"

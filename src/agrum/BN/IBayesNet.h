@@ -207,8 +207,8 @@ namespace gum {
 
     /**
      *
-     * @return the biggest value (not equal to 1) in the CPTs of *this
-     * @warning can return one if no other value in the CPTs than one....
+     * @return the biggest value (not equal to 1) in the CPTs of *this: the CPTs whose values are
+     * all 1 are ignored, and 1 is returned only if all the values of all the CPTs are 1
      */
     GUM_SCALAR maxNonOneParam() const;
 

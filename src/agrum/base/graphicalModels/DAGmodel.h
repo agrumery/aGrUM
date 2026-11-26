@@ -235,7 +235,8 @@ namespace gum {
     Sequence< NodeId > topologicalOrder() const;
 
     /// Returns the weakly connected components of the underlying DAG.
-    /// Each node maps to the id of its component root.
+    /// Each node maps to the index of its component (0, 1, ..., in the order in which the
+    /// components are found).
     NodeProperty< NodeId > connectedComponents() const;
     /// @}
 

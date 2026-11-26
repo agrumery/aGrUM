@@ -46,17 +46,24 @@
 
 %feature("docstring") gum::MeekRules
 "
-MeekRules class applies the Meek rules to a mixed graph or PDAG (Partially Directed Acyclic Graph) in order to propagate orientation constraints and obtain a CPDAG (Completed Partially Directed Acyclic Graph) or a DAG (Directed Acyclic Graph).
+MeekRules class applies the Meek rules to a mixed graph or a PDAG (Partially Directed Acyclic Graph) in order to
+propagate its orientations: `pyagrum.MeekRules.propagateToCPDAG` gives a completed PDAG, `pyagrum.MeekRules.propagateToDAG`
+a DAG.
 
-The Meek Rules help complete the orientation of edges in a mixed graph, resulting in a CPDAG that reflects the possible causal relationships among variables while accounting for the observed conditional independencies in the data. The CPDAG is a more refined and directed version of the original PDAG (Partially Directed Acyclic Graph) obtained from the data.
+The Meek rules orient the edges whose orientation is implied by the arcs of the graph (no new v-structure, no
+directed cycle). Applied to an extendable PDAG, they give its maximal orientation: a CPDAG when the arcs are only
+the v-structures of a Markov equivalence class, an MPDAG when some arcs come from background knowledge.
 "
 
 
 %feature("docstring") gum::MeekRules::propagateToCPDAG
 "
-Propagates orientation constraints in the graph according to the Meek rules. The Meek rules are applied iteratively until no more orientation constraints can be propagated. And then arbitratily resolves double orientations. This method returns a `pyagrum.PDAG` with the properties of CPDAG.
+Propagates the orientations of the graph according to the Meek rules, applied until no rule applies anymore.
 
-The arbitrary resolution of double orientations is not deterministic. It depends on the order of the edges in the graph. `pyagrum.MeekRules.choices` returns the list of the arbitrary choices made by the last execution of `pyagrum.MeekRules.propagateToCPDAG`.
+For an extendable PDAG, the result is its closure, which does not depend on the order of the edges. Otherwise, the
+rules may orient an edge both ways: these double orientations are then resolved arbitrarily (the result depends on
+the order of the edges in the graph). `pyagrum.MeekRules.choices` returns the list of the arbitrary choices made by
+the last execution of `pyagrum.MeekRules.propagateToCPDAG`.
 
 Parameters
 ----------

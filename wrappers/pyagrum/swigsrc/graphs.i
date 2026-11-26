@@ -404,7 +404,7 @@ ADD_NODE_NAME_CONVERSIONS(classname)
     Returns
     -------
     dict(int, set[int])
-      dict of connected components (as sets of nodeIds) keyed by an arbitrary root nodeId per component.
+      dict of connected components (as sets of nodeIds) keyed by the index of the component.
 
     """
     cc = self.connectedComponents()
@@ -552,8 +552,8 @@ static gum::MixedGraph pyagrumPAGToMixedGraph(const gum::PAG& pag) { return pag.
 %pythoncode {
   def toMixedGraph(self):
     """
-    Approximate conversion into a mixed graph: tail-arrowhead becomes an arc, arrowhead-arrowhead two
-    arcs, anything else an undirected edge.
+    Approximate conversion into a mixed graph: an edge with an arrowhead at one end only (-> or o->) becomes
+    an arc, arrowhead-arrowhead two arcs, an edge without arrowhead an undirected edge.
 
     Warnings
     --------

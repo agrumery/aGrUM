@@ -170,10 +170,15 @@ namespace gum {
 
   template < GUM_Numeric GUM_SCALAR >
   GUM_SCALAR IBayesNet< GUM_SCALAR >::maxNonOneParam() const {
-    GUM_SCALAR res = 0.0;
+    // a CPT without any parameter different from 1 (maxNonOne() == 1) gives no candidate
+    const auto one   = static_cast< GUM_SCALAR >(1);
+    GUM_SCALAR res   = one;
+    bool       found = false;
     for (auto node: nodes()) {
-      auto v = cpt(node).maxNonOne();
-      if (v > res) { res = v; }
+      const auto v = cpt(node).maxNonOne();
+      if (v == one) continue;
+      if (!found || v > res) res = v;
+      found = true;
     }
     return res;
   }

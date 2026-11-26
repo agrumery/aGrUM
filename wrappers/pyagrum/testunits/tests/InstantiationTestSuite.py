@@ -153,6 +153,23 @@ class TestInstantiation(pyAgrumTestCase):
     with self.assertRaises(TypeError):
       inst.reorder(3)
 
+  def testIsSlave(self):
+    bn = gum.fastBN("A->B")
+    inst = gum.Instantiation(bn.cpt("B"))
+    self.assertTrue(inst.isSlave())
+    inst.setMutable()
+    self.assertFalse(inst.isSlave())
+    self.assertFalse(gum.Instantiation().isSlave())
+
+  def testIsMutableIsDeprecated(self):
+    # transitory: to be removed with the deprecated isMutable
+    if not hasattr(gum.Instantiation, "isMutable"):
+      self.skipTest("isMutable removed")
+    bn = gum.fastBN("A->B")
+    inst = gum.Instantiation(bn.cpt("B"))
+    with self.assertWarns(DeprecationWarning):
+      self.assertTrue(inst.isMutable())
+
 
 ts = unittest.TestSuite()
 addTests(ts, TestInstantiation)

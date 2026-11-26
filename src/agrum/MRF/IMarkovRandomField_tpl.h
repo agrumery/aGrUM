@@ -141,10 +141,15 @@ namespace gum {
 
   template < GUM_Numeric GUM_SCALAR >
   GUM_SCALAR IMarkovRandomField< GUM_SCALAR >::maxNonOneParam() const {
-    GUM_SCALAR res = 0.0;
-    for (auto elt: factors()) {
-      auto v = elt.second->maxNonOne();
-      if (v > res) { res = v; }
+    // a factor without any parameter different from 1 (maxNonOne() == 1) gives no candidate
+    const auto one   = static_cast< GUM_SCALAR >(1);
+    GUM_SCALAR res   = one;
+    bool       found = false;
+    for (const auto& elt: factors()) {
+      const auto v = elt.second->maxNonOne();
+      if (v == one) continue;
+      if (!found || v > res) res = v;
+      found = true;
     }
     return res;
   }

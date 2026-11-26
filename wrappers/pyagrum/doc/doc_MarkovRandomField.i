@@ -356,12 +356,13 @@ See Also
 "
 Return the connected components of the Markov random field.
 
-Each node is mapped to the id of its component root (an arbitrarily chosen node from the same component).
+Each node is mapped to the index of its component: 0, 1, ..., (number of components - 1), numbered in the order
+in which the components are found.
 
 Returns
 -------
 dict[int, int]
-    mapping node id → component root id
+    mapping node id → index of its component
 "
 
 %feature("docstring") gum::MarkovRandomField::idFromName
@@ -560,7 +561,8 @@ pyagrum.NotFound
 
 %feature("docstring") gum::UGmodel::family
 "
-Return the family of a node: the node itself plus all its neighbours.
+Return the family of a node: the node and its parents. In an undirected model, a node has no parents: the family
+is the node alone (see `pyagrum.MarkovRandomField.neighbours` for its neighbours).
 
 Parameters
 ----------
@@ -570,7 +572,7 @@ id : int
 Returns
 -------
 set[int]
-    the node and all its neighbours
+    the set containing the node only
 "
 
 %feature("docstring") gum::UGmodel::existsEdge
@@ -619,12 +621,13 @@ int
 "
 Return the connected components of the undirected model.
 
-Each node is mapped to the id of its component root.
+Each node is mapped to the index of its component: 0, 1, ..., (number of components - 1), numbered in the order
+in which the components are found.
 
 Returns
 -------
 dict[int, int]
-    mapping node id → component root id
+    mapping node id → index of its component
 "
 
 %feature("docstring") gum::IMarkovRandomField::dim
@@ -679,12 +682,13 @@ float
 
 %feature("docstring") gum::IMarkovRandomField::maxNonOneParam
 "
-Return the maximum parameter value strictly less than 1 across all factors.
+Return the largest parameter different from 1 in the factors. The factors of a Markov random field are not
+normalized: this value may be greater than 1.
 
 Returns
 -------
 float
-    the maximum non-one factor parameter
+    the largest parameter different from 1, or 1 if all the parameters are 1
 "
 
 %feature("docstring") gum::IMarkovRandomField::toDot

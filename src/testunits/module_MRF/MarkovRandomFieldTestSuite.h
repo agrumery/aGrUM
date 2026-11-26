@@ -542,4 +542,16 @@ namespace gum_tests {
     CHECK_THROWS_AS(mn.changeVariableLabel(id_b, "1", "one"), const gum::NotFound&);
   }
 
+  GUM_TEST(MaxNonOneParamIgnoresFactorsOfOnes) {
+    auto mrf = gum::MarkovRandomField< double >::fastPrototype("A--B;C--D");
+    mrf.factor({"A", "B"}).fillWith({0.6, 0.1, 0.2, 0.3});
+    mrf.factor({"C", "D"}).fillWith(1.0);
+    CHECK_EQ(mrf.maxNonOneParam(), 0.6);
+
+    mrf.factor({"A", "B"}).fillWith({1.0, 2.0, 3.0, 4.0});   // not normalized
+    CHECK_EQ(mrf.maxNonOneParam(), 4.0);
+
+    mrf.factor({"A", "B"}).fillWith(1.0);
+    CHECK_EQ(mrf.maxNonOneParam(), 1.0);   // no parameter different from 1
+  }
 }   // namespace gum_tests
