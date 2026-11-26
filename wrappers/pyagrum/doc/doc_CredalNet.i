@@ -247,9 +247,9 @@ entry : int
     The index of the instantiation excluding the given node (only the parents are used to compute the index of the credal set)
 ins : pyagrum.Instantiation
     The Instantiation
-lower : list
+lower : list[float]
     The lower value for each probability in correct order
-upper : list
+upper : list[float]
     The upper value for each probability in correct order
 
 Warnings
@@ -269,9 +269,9 @@ Parameters
 ----------
 id : int
     The id of the node
-lower : list
+lower : list[float]
     The lower value for each probability in correct order
-upper : list
+upper : list[float]
     The upper value for each probability in correct order
 
 Warnings

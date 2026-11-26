@@ -976,8 +976,8 @@ class MarkovRandomField(IMarkovRandomField):
 
         Parameters
         ----------
-        vars : set
-            A set of ids or names of variable the `pyagrum.MarkovRandomField`.
+        vars : set[int | str] | list[int | str]
+            the ids or names of the variables of the factor.
 
         Returns
         -------
@@ -1126,8 +1126,8 @@ class MarkovRandomField(IMarkovRandomField):
         ----------
         name : str
             the name's file
-        l : list
-            list of functions to execute
+        l : list[Callable[[int], Any]]
+            functions called during the loading with its progress (a percentage)
 
         Raises
         ------
@@ -1458,8 +1458,8 @@ class ShaferShenoyMRFInference(object):
 
         Parameters
         ----------
-        targets : set
-          a set of targets
+        targets : set[int | str]
+          the ids or names of the targets
 
         Raises
         ------
@@ -1515,10 +1515,10 @@ class ShaferShenoyMRFInference(object):
 
         Parameters
         ----------
-        target : set
-          a set of targets ids or names.
-        evs : set
-          a set of nodes ids or names.
+        target : int | str
+          the id or the name of the target
+        evs : set[int | str] | list[int | str]
+          the ids or names of the nodes of evidence
 
         Warnings
         --------
@@ -1750,13 +1750,13 @@ class ShaferShenoyMRFInference(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val :
           (int) a node value
         val :
           (str) the label of the node value
-        vals : list
+        vals : list[float]
           a list of values
 
         Raises
@@ -1788,7 +1788,7 @@ class ShaferShenoyMRFInference(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val : int|str
           a node value or the label of the node value
@@ -1867,7 +1867,7 @@ class ShaferShenoyMRFInference(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises
@@ -2004,7 +2004,7 @@ class ShaferShenoyMRFInference(object):
         ----------
         target : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises
@@ -2145,8 +2145,8 @@ class ShaferShenoyMRFInference(object):
         ----------
         targets : list[int | str]
           a list of node Ids or node names
-        evs : set
-          a set of nodes ids or names.
+        evs : set[int | str] | list[int | str]
+          the ids or names of the nodes of evidence
 
         Returns
         -------

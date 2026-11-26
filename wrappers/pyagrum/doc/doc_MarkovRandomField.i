@@ -225,8 +225,8 @@ Parameters
 ----------
 name : str
     the name's file
-l : list
-    list of functions to execute
+l : list[Callable[[int], Any]]
+    functions called during the loading with its progress (a percentage)
 
 Raises
 ------
@@ -252,8 +252,8 @@ Returns the factor of a set of variables (if existing).
 
 Parameters
 ----------
-vars : set
-    A set of ids or names of variable the `pyagrum.MarkovRandomField`.
+vars : set[int | str] | list[int | str]
+    the ids or names of the variables of the factor.
 
 Returns
 -------

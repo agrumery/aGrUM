@@ -188,9 +188,9 @@ class CredalNet(object):
         ----------
         id : int
             The id of the node
-        lower : list
+        lower : list[float]
             The lower value for each probability in correct order
-        upper : list
+        upper : list[float]
             The upper value for each probability in correct order
 
         Warnings
@@ -217,9 +217,9 @@ class CredalNet(object):
             The index of the instantiation excluding the given node (only the parents are used to compute the index of the credal set)
         ins : pyagrum.Instantiation
             The Instantiation
-        lower : list
+        lower : list[float]
             The lower value for each probability in correct order
-        upper : list
+        upper : list[float]
             The upper value for each probability in correct order
 
         Warnings
@@ -679,7 +679,7 @@ class CNMonteCarloSampling(object):
         Parameters
         ----------
         v : bool
-                verbosity
+                if True, the error at the start of each period is recorded (see ``history()``)
 
         """
         return _cncpp.CNMonteCarloSampling_setVerbosity(self, v)
@@ -733,7 +733,8 @@ class CNMonteCarloSampling(object):
         Parameters
         ----------
         p : int
-            number of samples between 2 stopping
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         Raises
         ------
@@ -804,12 +805,8 @@ class CNMonteCarloSampling(object):
         Returns
         -------
         int
-            the number of samples between 2 stopping
-
-        Raises
-        ------
-        pyagrum.OutOfBounds
-            If p<1
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         """
         return _cncpp.CNMonteCarloSampling_periodSize(self)
@@ -958,10 +955,13 @@ class CNMonteCarloSampling(object):
     def history(self) -> tuple[float, ...]:
         r"""
 
+        The error at the start of each period of the last run: one value every ``periodSize()`` iterations, recorded
+        only when the verbosity is enabled (see ``setVerbosity()``).
+
         Returns
         -------
-        tuple
-            the scheme history
+        tuple[float, ...]
+            the error at the start of each period
 
         Raises
         ------
@@ -1250,7 +1250,7 @@ class CNLoopyPropagation(object):
         Parameters
         ----------
         v : bool
-                verbosity
+                if True, the error at the start of each period is recorded (see ``history()``)
 
         """
         return _cncpp.CNLoopyPropagation_setVerbosity(self, v)
@@ -1320,7 +1320,8 @@ class CNLoopyPropagation(object):
         Parameters
         ----------
         p : int
-            number of samples between 2 stopping
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         Raises
         ------
@@ -1391,12 +1392,8 @@ class CNLoopyPropagation(object):
         Returns
         -------
         int
-            the number of samples between 2 stopping
-
-        Raises
-        ------
-        pyagrum.OutOfBounds
-            If p<1
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         """
         return _cncpp.CNLoopyPropagation_periodSize(self)
@@ -1545,10 +1542,13 @@ class CNLoopyPropagation(object):
     def history(self) -> tuple[float, ...]:
         r"""
 
+        The error at the start of each period of the last run: one value every ``periodSize()`` iterations, recorded
+        only when the verbosity is enabled (see ``setVerbosity()``).
+
         Returns
         -------
-        tuple
-            the scheme history
+        tuple[float, ...]
+            the error at the start of each period
 
         Raises
         ------

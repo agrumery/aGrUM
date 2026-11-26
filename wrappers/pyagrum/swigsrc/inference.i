@@ -138,8 +138,8 @@ def setTargets(self, targets):
 
     Parameters
     ----------
-    targets : set
-      a set of targets
+    targets : set[int | str]
+      the ids or names of the targets
 
     Raises
     ------

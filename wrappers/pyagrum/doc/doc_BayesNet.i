@@ -650,8 +650,8 @@ Parameters
 ----------
 name : str
     the file's name
-l : list
-    list of functions to execute
+l : list[Callable[[int], Any]]
+    functions called during the loading with its progress (a percentage)
 
 Raises
 ------
@@ -669,8 +669,8 @@ Parameters
 ----------
 name : str
     the name's file
-l : list
-    list of functions to execute
+l : list[Callable[[int], Any]]
+    functions called during the loading with its progress (a percentage)
 
 Raises
 ------
@@ -688,8 +688,8 @@ Parameters
 ----------
 name : str
     the file's name
-l : list
-    list of functions to execute
+l : list[Callable[[int], Any]]
+    functions called during the loading with its progress (a percentage)
 
 Raises
 ------
@@ -707,8 +707,8 @@ Parameters
 ----------
 name : str
     the file's name
-l : list
-    list of functions to execute
+l : list[Callable[[int], Any]]
+    functions called during the loading with its progress (a percentage)
 
 Raises
 ------
@@ -726,8 +726,8 @@ Parameters
 ----------
 name : str
     the name's file
-l : list
-    list of functions to execute
+l : list[Callable[[int], Any]]
+    functions called during the loading with its progress (a percentage)
 
 Raises
 ------
@@ -745,8 +745,8 @@ Parameters
 ----------
 name : str
     the name's file
-l : list
-    list of functions to execute
+l : list[Callable[[int], Any]]
+    functions called during the loading with its progress (a percentage)
 
 Raises
 ------

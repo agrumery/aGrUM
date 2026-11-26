@@ -234,7 +234,7 @@ Parameters
 ----------
 idClique : int
   the id of the clique
-new_clique : set
+new_clique : set[int] | list[int]
   the new set of nodes to be included in the clique
 
 Raises

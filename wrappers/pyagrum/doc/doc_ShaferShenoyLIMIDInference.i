@@ -103,26 +103,6 @@ pyagrum.InfluenceDiagram
     the InfluenceDiagram on which this class work
 "
 
-%feature("docstring") gum::ShaferShenoyLIMIDInference::insertEvidence
-"
-Insert new evidence in the graph.
-
-Parameters
-----------
-evidenceList : list
-    a list of tensors as evidences
-
-Warnings
---------
-If an evidence already w.r.t. a given node and a new evidence w.r.t. this node is onserted, the old evidence is removed
-
-Raises
-------
-pyagrum.OperationNotAllowed
-    If an evidence is over more than one variable
-"
-
-
 %feature("docstring") gum::ShaferShenoyLIMIDInference::makeInference
 "
 Makes the inference.
@@ -137,13 +117,13 @@ Parameters
 ----------
 id : int
   a node Id
-nodeName : int
+nodeName : str
   a node name
 val :
   (int) a node value
 val :
   (str) the label of the node value
-vals : list
+vals : list[float]
   a list of values
 
 Raises
@@ -169,7 +149,7 @@ Parameters
 ----------
 id : int
   a node Id
-nodeName : int
+nodeName : str
   a node name
 val : int|str
   a node value or the label of the node value
@@ -205,7 +185,7 @@ Parameters
 ----------
 id : int
   a node Id
-nodeName : int
+nodeName : str
   a node name
 
 Raises

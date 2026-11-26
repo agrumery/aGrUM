@@ -113,13 +113,13 @@ Parameters
 ----------
 id : int
   a node Id
-nodeName : int
+nodeName : str
   a node name
 val :
   (int) a node value
 val :
   (str) the label of the node value
-vals : list
+vals : list[float]
   a list of values
 
 Raises
@@ -186,7 +186,7 @@ Parameters
 ----------
 id : int
   a node Id
-nodeName : int
+nodeName : str
   a node name
 val : int|str
   a node value or the label of the node value
@@ -248,7 +248,7 @@ Parameters
 ----------
 id : int
   a node Id
-nodeName : int
+nodeName : str
   a node name
 
 Raises
@@ -282,7 +282,7 @@ Parameters
 ----------
 target : int
   a node Id
-nodeName : int
+nodeName : str
   a node name
 
 Raises
@@ -299,10 +299,10 @@ Create a `pyagrum.Tensor` for P(target|evs) (for all instanciation of target and
 
 Parameters
 ----------
-target : set
-  a set of targets ids or names.
-evs : set
-  a set of nodes ids or names.
+target : int | str
+  the id or the name of the target
+evs : set[int | str] | list[int | str]
+  the ids or names of the nodes of evidence
 
 Warnings
 --------
@@ -322,8 +322,8 @@ Parameters
 ----------
 targets : list[int | str]
   a list of node Ids or node names
-evs : set
-  a set of nodes ids or names.
+evs : set[int | str] | list[int | str]
+  the ids or names of the nodes of evidence
 
 Returns
 -------

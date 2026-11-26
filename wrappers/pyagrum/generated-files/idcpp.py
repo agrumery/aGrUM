@@ -1554,13 +1554,13 @@ class ShaferShenoyLIMIDInference(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val :
           (int) a node value
         val :
           (str) the label of the node value
-        vals : list
+        vals : list[float]
           a list of values
 
         Raises
@@ -1588,7 +1588,7 @@ class ShaferShenoyLIMIDInference(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val : int|str
           a node value or the label of the node value
@@ -1665,7 +1665,7 @@ class ShaferShenoyLIMIDInference(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises

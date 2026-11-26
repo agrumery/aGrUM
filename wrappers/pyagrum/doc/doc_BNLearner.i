@@ -927,26 +927,6 @@ tail : int | str
 "
 
 
-%feature("docstring") gum::learning::BNLearner::setForbiddenArcs
-"
-assign a set of forbidden arcs
-
-Parameters
-----------
-arcs : set
-"
-
-
-%feature("docstring") gum::learning::BNLearner::setMandatoryArcs
-"
-assign a set of mandatory arcs
-
-Parameters
-----------
-arcs : set
-"
-
-
 %feature("docstring") gum::learning::BNLearner::addMandatoryArc
 "
 Allow an arc to be added if necessary during structure learning
@@ -998,8 +978,8 @@ Set a partial order on the nodes.
 
 Parameters
 ----------
-l : list
-        a list of sequences (composed of ids of rows or string)
+l : list[list[int | str]]
+        the slices, in order: each slice is a list of ids or names of variables
 "
 
 
@@ -1012,8 +992,8 @@ to the set.
 
 Parameters
 ----------
-l : list
-        a list of row ids or strings (variable names)
+l : list[str]
+        the names of the variables, in order
 "
 
 
@@ -1790,8 +1770,8 @@ Adds a constraint to the structure learning algorithm by fixing the set of possi
 
 Parameters
 ----------
-edges : set
-    a set of edges as couples of nodeIds.
+edges : set[tuple[int, int]] | list[tuple[int, int]]
+    the possible edges, as couples of ids of variables.
 "
 
 %feature("docstring") gum::learning::BNLearner::setPossibleSkeleton

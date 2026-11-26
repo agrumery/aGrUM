@@ -11134,7 +11134,7 @@ class CliqueGraph(UndiGraph):
         ----------
         idClique : int
           the id of the clique
-        new_clique : set
+        new_clique : set[int] | list[int]
           the new set of nodes to be included in the clique
 
         Raises
@@ -13496,7 +13496,8 @@ class ApproximationScheme(object):
         Parameters
         ----------
         p : int
-            number of samples between 2 stopping
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         Raises
         ------
@@ -13512,12 +13513,8 @@ class ApproximationScheme(object):
         Returns
         -------
         int
-            the number of samples between 2 stopping
-
-        Raises
-        ------
-        pyagrum.OutOfBounds
-            If p<1
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         """
         return _pyagrumcpp.ApproximationScheme_periodSize(self)
@@ -13528,7 +13525,7 @@ class ApproximationScheme(object):
         Parameters
         ----------
         v : bool
-                verbosity
+                if True, the error at the start of each period is recorded (see ``history()``)
 
         """
         return _pyagrumcpp.ApproximationScheme_setVerbosity(self, v)
@@ -13569,10 +13566,13 @@ class ApproximationScheme(object):
     def history(self) -> tuple[float, ...]:
         r"""
 
+        The error at the start of each period of the last run: one value every ``periodSize()`` iterations, recorded
+        only when the verbosity is enabled (see ``setVerbosity()``).
+
         Returns
         -------
-        tuple
-            the scheme history
+        tuple[float, ...]
+            the error at the start of each period
 
         Raises
         ------
@@ -14694,9 +14694,9 @@ class Tensor(object):
 
         Create a new Tensor with another order.
 
-        Returns
-        -------
-        varnames : list
+        Parameters
+        ----------
+        varnames : list[str]
           a list of the var names in the new order
 
         Returns
@@ -19936,8 +19936,8 @@ class BayesNet(IBayesNet):
         ----------
         name : str
             the file's name
-        l : list
-            list of functions to execute
+        l : list[Callable[[int], Any]]
+            functions called during the loading with its progress (a percentage)
 
         Raises
         ------
@@ -19974,8 +19974,8 @@ class BayesNet(IBayesNet):
         ----------
         name : str
             the file's name
-        l : list
-            list of functions to execute
+        l : list[Callable[[int], Any]]
+            functions called during the loading with its progress (a percentage)
 
         Raises
         ------
@@ -19996,8 +19996,8 @@ class BayesNet(IBayesNet):
         ----------
         name : str
             the file's name
-        l : list
-            list of functions to execute
+        l : list[Callable[[int], Any]]
+            functions called during the loading with its progress (a percentage)
 
         Raises
         ------
@@ -20050,8 +20050,8 @@ class BayesNet(IBayesNet):
         ----------
         name : str
             the name's file
-        l : list
-            list of functions to execute
+        l : list[Callable[[int], Any]]
+            functions called during the loading with its progress (a percentage)
 
         Raises
         ------
@@ -20088,8 +20088,8 @@ class BayesNet(IBayesNet):
         ----------
         name : str
             the name's file
-        l : list
-            list of functions to execute
+        l : list[Callable[[int], Any]]
+            functions called during the loading with its progress (a percentage)
 
         Raises
         ------
@@ -20126,8 +20126,8 @@ class BayesNet(IBayesNet):
         ----------
         name : str
             the name's file
-        l : list
-            list of functions to execute
+        l : list[Callable[[int], Any]]
+            functions called during the loading with its progress (a percentage)
 
         Raises
         ------
@@ -21186,8 +21186,8 @@ class LazyPropagation(object):
 
         Parameters
         ----------
-        targets : set
-          a set of targets
+        targets : set[int | str]
+          the ids or names of the targets
 
         Raises
         ------
@@ -21243,10 +21243,10 @@ class LazyPropagation(object):
 
         Parameters
         ----------
-        target : set
-          a set of targets ids or names.
-        evs : set
-          a set of nodes ids or names.
+        target : int | str
+          the id or the name of the target
+        evs : set[int | str] | list[int | str]
+          the ids or names of the nodes of evidence
 
         Warnings
         --------
@@ -21408,13 +21408,13 @@ class LazyPropagation(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val :
           (int) a node value
         val :
           (str) the label of the node value
-        vals : list
+        vals : list[float]
           a list of values
 
         Raises
@@ -21446,7 +21446,7 @@ class LazyPropagation(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val : int|str
           a node value or the label of the node value
@@ -21525,7 +21525,7 @@ class LazyPropagation(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises
@@ -21662,7 +21662,7 @@ class LazyPropagation(object):
         ----------
         target : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises
@@ -21806,8 +21806,8 @@ class LazyPropagation(object):
         ----------
         targets : list[int | str]
           a list of node Ids or node names
-        evs : set
-          a set of nodes ids or names.
+        evs : set[int | str] | list[int | str]
+          the ids or names of the nodes of evidence
 
         Returns
         -------
@@ -22099,8 +22099,8 @@ class ShaferShenoyInference(object):
 
         Parameters
         ----------
-        targets : set
-          a set of targets
+        targets : set[int | str]
+          the ids or names of the targets
 
         Raises
         ------
@@ -22156,10 +22156,10 @@ class ShaferShenoyInference(object):
 
         Parameters
         ----------
-        target : set
-          a set of targets ids or names.
-        evs : set
-          a set of nodes ids or names.
+        target : int | str
+          the id or the name of the target
+        evs : set[int | str] | list[int | str]
+          the ids or names of the nodes of evidence
 
         Warnings
         --------
@@ -22321,13 +22321,13 @@ class ShaferShenoyInference(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val :
           (int) a node value
         val :
           (str) the label of the node value
-        vals : list
+        vals : list[float]
           a list of values
 
         Raises
@@ -22359,7 +22359,7 @@ class ShaferShenoyInference(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val : int|str
           a node value or the label of the node value
@@ -22438,7 +22438,7 @@ class ShaferShenoyInference(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises
@@ -22575,7 +22575,7 @@ class ShaferShenoyInference(object):
         ----------
         target : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises
@@ -22719,8 +22719,8 @@ class ShaferShenoyInference(object):
         ----------
         targets : list[int | str]
           a list of node Ids or node names
-        evs : set
-          a set of nodes ids or names.
+        evs : set[int | str] | list[int | str]
+          the ids or names of the nodes of evidence
 
         Returns
         -------
@@ -23010,8 +23010,8 @@ class VariableElimination(object):
 
         Parameters
         ----------
-        targets : set
-          a set of targets
+        targets : set[int | str]
+          the ids or names of the targets
 
         Raises
         ------
@@ -23067,10 +23067,10 @@ class VariableElimination(object):
 
         Parameters
         ----------
-        target : set
-          a set of targets ids or names.
-        evs : set
-          a set of nodes ids or names.
+        target : int | str
+          the id or the name of the target
+        evs : set[int | str] | list[int | str]
+          the ids or names of the nodes of evidence
 
         Warnings
         --------
@@ -23232,13 +23232,13 @@ class VariableElimination(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val :
           (int) a node value
         val :
           (str) the label of the node value
-        vals : list
+        vals : list[float]
           a list of values
 
         Raises
@@ -23270,7 +23270,7 @@ class VariableElimination(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val : int|str
           a node value or the label of the node value
@@ -23349,7 +23349,7 @@ class VariableElimination(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises
@@ -23486,7 +23486,7 @@ class VariableElimination(object):
         ----------
         target : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises
@@ -23630,8 +23630,8 @@ class VariableElimination(object):
         ----------
         targets : list[int | str]
           a list of node Ids or node names
-        evs : set
-          a set of nodes ids or names.
+        evs : set[int | str] | list[int | str]
+          the ids or names of the nodes of evidence
 
         Returns
         -------
@@ -23869,8 +23869,8 @@ class GibbsSampling(object):
 
         Parameters
         ----------
-        targets : set
-          a set of targets
+        targets : set[int | str]
+          the ids or names of the targets
 
         Raises
         ------
@@ -23926,10 +23926,10 @@ class GibbsSampling(object):
 
         Parameters
         ----------
-        target : set
-          a set of targets ids or names.
-        evs : set
-          a set of nodes ids or names.
+        target : int | str
+          the id or the name of the target
+        evs : set[int | str] | list[int | str]
+          the ids or names of the nodes of evidence
 
         Warnings
         --------
@@ -23949,7 +23949,7 @@ class GibbsSampling(object):
         Parameters
         ----------
         v : bool
-                verbosity
+                if True, the error at the start of each period is recorded (see ``history()``)
 
         """
         return _pyagrumcpp.GibbsSampling_setVerbosity(self, v)
@@ -24019,7 +24019,8 @@ class GibbsSampling(object):
         Parameters
         ----------
         p : int
-            number of samples between 2 stopping
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         Raises
         ------
@@ -24090,12 +24091,8 @@ class GibbsSampling(object):
         Returns
         -------
         int
-            the number of samples between 2 stopping
-
-        Raises
-        ------
-        pyagrum.OutOfBounds
-            If p<1
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         """
         return _pyagrumcpp.GibbsSampling_periodSize(self)
@@ -24244,10 +24241,13 @@ class GibbsSampling(object):
     def history(self) -> tuple[float, ...]:
         r"""
 
+        The error at the start of each period of the last run: one value every ``periodSize()`` iterations, recorded
+        only when the verbosity is enabled (see ``setVerbosity()``).
+
         Returns
         -------
-        tuple
-            the scheme history
+        tuple[float, ...]
+            the error at the start of each period
 
         Raises
         ------
@@ -24307,13 +24307,13 @@ class GibbsSampling(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val :
           (int) a node value
         val :
           (str) the label of the node value
-        vals : list
+        vals : list[float]
           a list of values
 
         Raises
@@ -24345,7 +24345,7 @@ class GibbsSampling(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val : int|str
           a node value or the label of the node value
@@ -24424,7 +24424,7 @@ class GibbsSampling(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises
@@ -24561,7 +24561,7 @@ class GibbsSampling(object):
         ----------
         target : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises
@@ -24839,8 +24839,8 @@ class ImportanceSampling(object):
 
         Parameters
         ----------
-        targets : set
-          a set of targets
+        targets : set[int | str]
+          the ids or names of the targets
 
         Raises
         ------
@@ -24896,10 +24896,10 @@ class ImportanceSampling(object):
 
         Parameters
         ----------
-        target : set
-          a set of targets ids or names.
-        evs : set
-          a set of nodes ids or names.
+        target : int | str
+          the id or the name of the target
+        evs : set[int | str] | list[int | str]
+          the ids or names of the nodes of evidence
 
         Warnings
         --------
@@ -24919,7 +24919,7 @@ class ImportanceSampling(object):
         Parameters
         ----------
         v : bool
-                verbosity
+                if True, the error at the start of each period is recorded (see ``history()``)
 
         """
         return _pyagrumcpp.ImportanceSampling_setVerbosity(self, v)
@@ -24989,7 +24989,8 @@ class ImportanceSampling(object):
         Parameters
         ----------
         p : int
-            number of samples between 2 stopping
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         Raises
         ------
@@ -25060,12 +25061,8 @@ class ImportanceSampling(object):
         Returns
         -------
         int
-            the number of samples between 2 stopping
-
-        Raises
-        ------
-        pyagrum.OutOfBounds
-            If p<1
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         """
         return _pyagrumcpp.ImportanceSampling_periodSize(self)
@@ -25214,10 +25211,13 @@ class ImportanceSampling(object):
     def history(self) -> tuple[float, ...]:
         r"""
 
+        The error at the start of each period of the last run: one value every ``periodSize()`` iterations, recorded
+        only when the verbosity is enabled (see ``setVerbosity()``).
+
         Returns
         -------
-        tuple
-            the scheme history
+        tuple[float, ...]
+            the error at the start of each period
 
         Raises
         ------
@@ -25277,13 +25277,13 @@ class ImportanceSampling(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val :
           (int) a node value
         val :
           (str) the label of the node value
-        vals : list
+        vals : list[float]
           a list of values
 
         Raises
@@ -25315,7 +25315,7 @@ class ImportanceSampling(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val : int|str
           a node value or the label of the node value
@@ -25394,7 +25394,7 @@ class ImportanceSampling(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises
@@ -25531,7 +25531,7 @@ class ImportanceSampling(object):
         ----------
         target : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises
@@ -25765,8 +25765,8 @@ class WeightedSampling(object):
 
         Parameters
         ----------
-        targets : set
-          a set of targets
+        targets : set[int | str]
+          the ids or names of the targets
 
         Raises
         ------
@@ -25822,10 +25822,10 @@ class WeightedSampling(object):
 
         Parameters
         ----------
-        target : set
-          a set of targets ids or names.
-        evs : set
-          a set of nodes ids or names.
+        target : int | str
+          the id or the name of the target
+        evs : set[int | str] | list[int | str]
+          the ids or names of the nodes of evidence
 
         Warnings
         --------
@@ -25845,7 +25845,7 @@ class WeightedSampling(object):
         Parameters
         ----------
         v : bool
-                verbosity
+                if True, the error at the start of each period is recorded (see ``history()``)
 
         """
         return _pyagrumcpp.WeightedSampling_setVerbosity(self, v)
@@ -25915,7 +25915,8 @@ class WeightedSampling(object):
         Parameters
         ----------
         p : int
-            number of samples between 2 stopping
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         Raises
         ------
@@ -25986,12 +25987,8 @@ class WeightedSampling(object):
         Returns
         -------
         int
-            the number of samples between 2 stopping
-
-        Raises
-        ------
-        pyagrum.OutOfBounds
-            If p<1
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         """
         return _pyagrumcpp.WeightedSampling_periodSize(self)
@@ -26140,10 +26137,13 @@ class WeightedSampling(object):
     def history(self) -> tuple[float, ...]:
         r"""
 
+        The error at the start of each period of the last run: one value every ``periodSize()`` iterations, recorded
+        only when the verbosity is enabled (see ``setVerbosity()``).
+
         Returns
         -------
-        tuple
-            the scheme history
+        tuple[float, ...]
+            the error at the start of each period
 
         Raises
         ------
@@ -26203,13 +26203,13 @@ class WeightedSampling(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val :
           (int) a node value
         val :
           (str) the label of the node value
-        vals : list
+        vals : list[float]
           a list of values
 
         Raises
@@ -26241,7 +26241,7 @@ class WeightedSampling(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val : int|str
           a node value or the label of the node value
@@ -26320,7 +26320,7 @@ class WeightedSampling(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises
@@ -26457,7 +26457,7 @@ class WeightedSampling(object):
         ----------
         target : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises
@@ -26691,8 +26691,8 @@ class MonteCarloSampling(object):
 
         Parameters
         ----------
-        targets : set
-          a set of targets
+        targets : set[int | str]
+          the ids or names of the targets
 
         Raises
         ------
@@ -26748,10 +26748,10 @@ class MonteCarloSampling(object):
 
         Parameters
         ----------
-        target : set
-          a set of targets ids or names.
-        evs : set
-          a set of nodes ids or names.
+        target : int | str
+          the id or the name of the target
+        evs : set[int | str] | list[int | str]
+          the ids or names of the nodes of evidence
 
         Warnings
         --------
@@ -26771,7 +26771,7 @@ class MonteCarloSampling(object):
         Parameters
         ----------
         v : bool
-                verbosity
+                if True, the error at the start of each period is recorded (see ``history()``)
 
         """
         return _pyagrumcpp.MonteCarloSampling_setVerbosity(self, v)
@@ -26841,7 +26841,8 @@ class MonteCarloSampling(object):
         Parameters
         ----------
         p : int
-            number of samples between 2 stopping
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         Raises
         ------
@@ -26912,12 +26913,8 @@ class MonteCarloSampling(object):
         Returns
         -------
         int
-            the number of samples between 2 stopping
-
-        Raises
-        ------
-        pyagrum.OutOfBounds
-            If p<1
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         """
         return _pyagrumcpp.MonteCarloSampling_periodSize(self)
@@ -27066,10 +27063,13 @@ class MonteCarloSampling(object):
     def history(self) -> tuple[float, ...]:
         r"""
 
+        The error at the start of each period of the last run: one value every ``periodSize()`` iterations, recorded
+        only when the verbosity is enabled (see ``setVerbosity()``).
+
         Returns
         -------
-        tuple
-            the scheme history
+        tuple[float, ...]
+            the error at the start of each period
 
         Raises
         ------
@@ -27129,13 +27129,13 @@ class MonteCarloSampling(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val :
           (int) a node value
         val :
           (str) the label of the node value
-        vals : list
+        vals : list[float]
           a list of values
 
         Raises
@@ -27167,7 +27167,7 @@ class MonteCarloSampling(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val : int|str
           a node value or the label of the node value
@@ -27246,7 +27246,7 @@ class MonteCarloSampling(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises
@@ -27383,7 +27383,7 @@ class MonteCarloSampling(object):
         ----------
         target : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises
@@ -27626,8 +27626,8 @@ class LoopyImportanceSampling(ImportanceSampling):
 
         Parameters
         ----------
-        targets : set
-          a set of targets
+        targets : set[int | str]
+          the ids or names of the targets
 
         Raises
         ------
@@ -27683,10 +27683,10 @@ class LoopyImportanceSampling(ImportanceSampling):
 
         Parameters
         ----------
-        target : set
-          a set of targets ids or names.
-        evs : set
-          a set of nodes ids or names.
+        target : int | str
+          the id or the name of the target
+        evs : set[int | str] | list[int | str]
+          the ids or names of the nodes of evidence
 
         Warnings
         --------
@@ -27720,7 +27720,7 @@ class LoopyImportanceSampling(ImportanceSampling):
         Parameters
         ----------
         v : bool
-                verbosity
+                if True, the error at the start of each period is recorded (see ``history()``)
 
         """
         return _pyagrumcpp.LoopyImportanceSampling_setVerbosity(self, v)
@@ -27790,7 +27790,8 @@ class LoopyImportanceSampling(ImportanceSampling):
         Parameters
         ----------
         p : int
-            number of samples between 2 stopping
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         Raises
         ------
@@ -27861,12 +27862,8 @@ class LoopyImportanceSampling(ImportanceSampling):
         Returns
         -------
         int
-            the number of samples between 2 stopping
-
-        Raises
-        ------
-        pyagrum.OutOfBounds
-            If p<1
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         """
         return _pyagrumcpp.LoopyImportanceSampling_periodSize(self)
@@ -28015,10 +28012,13 @@ class LoopyImportanceSampling(ImportanceSampling):
     def history(self) -> tuple[float, ...]:
         r"""
 
+        The error at the start of each period of the last run: one value every ``periodSize()`` iterations, recorded
+        only when the verbosity is enabled (see ``setVerbosity()``).
+
         Returns
         -------
-        tuple
-            the scheme history
+        tuple[float, ...]
+            the error at the start of each period
 
         Raises
         ------
@@ -28078,13 +28078,13 @@ class LoopyImportanceSampling(ImportanceSampling):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val :
           (int) a node value
         val :
           (str) the label of the node value
-        vals : list
+        vals : list[float]
           a list of values
 
         Raises
@@ -28116,7 +28116,7 @@ class LoopyImportanceSampling(ImportanceSampling):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val : int|str
           a node value or the label of the node value
@@ -28195,7 +28195,7 @@ class LoopyImportanceSampling(ImportanceSampling):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises
@@ -28332,7 +28332,7 @@ class LoopyImportanceSampling(ImportanceSampling):
         ----------
         target : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises
@@ -28575,8 +28575,8 @@ class LoopyWeightedSampling(WeightedSampling):
 
         Parameters
         ----------
-        targets : set
-          a set of targets
+        targets : set[int | str]
+          the ids or names of the targets
 
         Raises
         ------
@@ -28632,10 +28632,10 @@ class LoopyWeightedSampling(WeightedSampling):
 
         Parameters
         ----------
-        target : set
-          a set of targets ids or names.
-        evs : set
-          a set of nodes ids or names.
+        target : int | str
+          the id or the name of the target
+        evs : set[int | str] | list[int | str]
+          the ids or names of the nodes of evidence
 
         Warnings
         --------
@@ -28669,7 +28669,7 @@ class LoopyWeightedSampling(WeightedSampling):
         Parameters
         ----------
         v : bool
-                verbosity
+                if True, the error at the start of each period is recorded (see ``history()``)
 
         """
         return _pyagrumcpp.LoopyWeightedSampling_setVerbosity(self, v)
@@ -28739,7 +28739,8 @@ class LoopyWeightedSampling(WeightedSampling):
         Parameters
         ----------
         p : int
-            number of samples between 2 stopping
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         Raises
         ------
@@ -28810,12 +28811,8 @@ class LoopyWeightedSampling(WeightedSampling):
         Returns
         -------
         int
-            the number of samples between 2 stopping
-
-        Raises
-        ------
-        pyagrum.OutOfBounds
-            If p<1
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         """
         return _pyagrumcpp.LoopyWeightedSampling_periodSize(self)
@@ -28964,10 +28961,13 @@ class LoopyWeightedSampling(WeightedSampling):
     def history(self) -> tuple[float, ...]:
         r"""
 
+        The error at the start of each period of the last run: one value every ``periodSize()`` iterations, recorded
+        only when the verbosity is enabled (see ``setVerbosity()``).
+
         Returns
         -------
-        tuple
-            the scheme history
+        tuple[float, ...]
+            the error at the start of each period
 
         Raises
         ------
@@ -29027,13 +29027,13 @@ class LoopyWeightedSampling(WeightedSampling):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val :
           (int) a node value
         val :
           (str) the label of the node value
-        vals : list
+        vals : list[float]
           a list of values
 
         Raises
@@ -29065,7 +29065,7 @@ class LoopyWeightedSampling(WeightedSampling):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val : int|str
           a node value or the label of the node value
@@ -29144,7 +29144,7 @@ class LoopyWeightedSampling(WeightedSampling):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises
@@ -29281,7 +29281,7 @@ class LoopyWeightedSampling(WeightedSampling):
         ----------
         target : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises
@@ -29524,8 +29524,8 @@ class LoopyGibbsSampling(GibbsSampling):
 
         Parameters
         ----------
-        targets : set
-          a set of targets
+        targets : set[int | str]
+          the ids or names of the targets
 
         Raises
         ------
@@ -29581,10 +29581,10 @@ class LoopyGibbsSampling(GibbsSampling):
 
         Parameters
         ----------
-        target : set
-          a set of targets ids or names.
-        evs : set
-          a set of nodes ids or names.
+        target : int | str
+          the id or the name of the target
+        evs : set[int | str] | list[int | str]
+          the ids or names of the nodes of evidence
 
         Warnings
         --------
@@ -29618,7 +29618,7 @@ class LoopyGibbsSampling(GibbsSampling):
         Parameters
         ----------
         v : bool
-                verbosity
+                if True, the error at the start of each period is recorded (see ``history()``)
 
         """
         return _pyagrumcpp.LoopyGibbsSampling_setVerbosity(self, v)
@@ -29688,7 +29688,8 @@ class LoopyGibbsSampling(GibbsSampling):
         Parameters
         ----------
         p : int
-            number of samples between 2 stopping
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         Raises
         ------
@@ -29759,12 +29760,8 @@ class LoopyGibbsSampling(GibbsSampling):
         Returns
         -------
         int
-            the number of samples between 2 stopping
-
-        Raises
-        ------
-        pyagrum.OutOfBounds
-            If p<1
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         """
         return _pyagrumcpp.LoopyGibbsSampling_periodSize(self)
@@ -29913,10 +29910,13 @@ class LoopyGibbsSampling(GibbsSampling):
     def history(self) -> tuple[float, ...]:
         r"""
 
+        The error at the start of each period of the last run: one value every ``periodSize()`` iterations, recorded
+        only when the verbosity is enabled (see ``setVerbosity()``).
+
         Returns
         -------
-        tuple
-            the scheme history
+        tuple[float, ...]
+            the error at the start of each period
 
         Raises
         ------
@@ -29976,13 +29976,13 @@ class LoopyGibbsSampling(GibbsSampling):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val :
           (int) a node value
         val :
           (str) the label of the node value
-        vals : list
+        vals : list[float]
           a list of values
 
         Raises
@@ -30014,7 +30014,7 @@ class LoopyGibbsSampling(GibbsSampling):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val : int|str
           a node value or the label of the node value
@@ -30093,7 +30093,7 @@ class LoopyGibbsSampling(GibbsSampling):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises
@@ -30230,7 +30230,7 @@ class LoopyGibbsSampling(GibbsSampling):
         ----------
         target : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises
@@ -30541,8 +30541,8 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
 
         Parameters
         ----------
-        targets : set
-          a set of targets
+        targets : set[int | str]
+          the ids or names of the targets
 
         Raises
         ------
@@ -30598,10 +30598,10 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
 
         Parameters
         ----------
-        target : set
-          a set of targets ids or names.
-        evs : set
-          a set of nodes ids or names.
+        target : int | str
+          the id or the name of the target
+        evs : set[int | str] | list[int | str]
+          the ids or names of the nodes of evidence
 
         Warnings
         --------
@@ -30635,7 +30635,7 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         Parameters
         ----------
         v : bool
-                verbosity
+                if True, the error at the start of each period is recorded (see ``history()``)
 
         """
         return _pyagrumcpp.LoopyMonteCarloSampling_setVerbosity(self, v)
@@ -30705,7 +30705,8 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         Parameters
         ----------
         p : int
-            number of samples between 2 stopping
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         Raises
         ------
@@ -30776,12 +30777,8 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         Returns
         -------
         int
-            the number of samples between 2 stopping
-
-        Raises
-        ------
-        pyagrum.OutOfBounds
-            If p<1
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         """
         return _pyagrumcpp.LoopyMonteCarloSampling_periodSize(self)
@@ -30930,10 +30927,13 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
     def history(self) -> tuple[float, ...]:
         r"""
 
+        The error at the start of each period of the last run: one value every ``periodSize()`` iterations, recorded
+        only when the verbosity is enabled (see ``setVerbosity()``).
+
         Returns
         -------
-        tuple
-            the scheme history
+        tuple[float, ...]
+            the error at the start of each period
 
         Raises
         ------
@@ -30993,13 +30993,13 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val :
           (int) a node value
         val :
           (str) the label of the node value
-        vals : list
+        vals : list[float]
           a list of values
 
         Raises
@@ -31031,7 +31031,7 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val : int|str
           a node value or the label of the node value
@@ -31110,7 +31110,7 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises
@@ -31247,7 +31247,7 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         ----------
         target : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises
@@ -31468,8 +31468,8 @@ class LoopyBeliefPropagation(object):
 
         Parameters
         ----------
-        targets : set
-          a set of targets
+        targets : set[int | str]
+          the ids or names of the targets
 
         Raises
         ------
@@ -31525,10 +31525,10 @@ class LoopyBeliefPropagation(object):
 
         Parameters
         ----------
-        target : set
-          a set of targets ids or names.
-        evs : set
-          a set of nodes ids or names.
+        target : int | str
+          the id or the name of the target
+        evs : set[int | str] | list[int | str]
+          the ids or names of the nodes of evidence
 
         Warnings
         --------
@@ -31548,7 +31548,7 @@ class LoopyBeliefPropagation(object):
         Parameters
         ----------
         v : bool
-                verbosity
+                if True, the error at the start of each period is recorded (see ``history()``)
 
         """
         return _pyagrumcpp.LoopyBeliefPropagation_setVerbosity(self, v)
@@ -31618,7 +31618,8 @@ class LoopyBeliefPropagation(object):
         Parameters
         ----------
         p : int
-            number of samples between 2 stopping
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         Raises
         ------
@@ -31689,12 +31690,8 @@ class LoopyBeliefPropagation(object):
         Returns
         -------
         int
-            the number of samples between 2 stopping
-
-        Raises
-        ------
-        pyagrum.OutOfBounds
-            If p<1
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         """
         return _pyagrumcpp.LoopyBeliefPropagation_periodSize(self)
@@ -31843,10 +31840,13 @@ class LoopyBeliefPropagation(object):
     def history(self) -> tuple[float, ...]:
         r"""
 
+        The error at the start of each period of the last run: one value every ``periodSize()`` iterations, recorded
+        only when the verbosity is enabled (see ``setVerbosity()``).
+
         Returns
         -------
-        tuple
-            the scheme history
+        tuple[float, ...]
+            the error at the start of each period
 
         Raises
         ------
@@ -31906,13 +31906,13 @@ class LoopyBeliefPropagation(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val :
           (int) a node value
         val :
           (str) the label of the node value
-        vals : list
+        vals : list[float]
           a list of values
 
         Raises
@@ -31944,7 +31944,7 @@ class LoopyBeliefPropagation(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
         val : int|str
           a node value or the label of the node value
@@ -32023,7 +32023,7 @@ class LoopyBeliefPropagation(object):
         ----------
         id : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises
@@ -32160,7 +32160,7 @@ class LoopyBeliefPropagation(object):
         ----------
         target : int
           a node Id
-        nodeName : int
+        nodeName : str
           a node name
 
         Raises
@@ -32399,7 +32399,7 @@ class GibbsBNdistance(ApproximationScheme):
         Parameters
         ----------
         v : bool
-                verbosity
+                if True, the error at the start of each period is recorded (see ``history()``)
 
         """
         return _pyagrumcpp.GibbsBNdistance_setVerbosity(self, v)
@@ -32469,7 +32469,8 @@ class GibbsBNdistance(ApproximationScheme):
         Parameters
         ----------
         p : int
-            number of samples between 2 stopping
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         Raises
         ------
@@ -32540,12 +32541,8 @@ class GibbsBNdistance(ApproximationScheme):
         Returns
         -------
         int
-            the number of samples between 2 stopping
-
-        Raises
-        ------
-        pyagrum.OutOfBounds
-            If p<1
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         """
         return _pyagrumcpp.GibbsBNdistance_periodSize(self)
@@ -32694,10 +32691,13 @@ class GibbsBNdistance(ApproximationScheme):
     def history(self) -> tuple[float, ...]:
         r"""
 
+        The error at the start of each period of the last run: one value every ``periodSize()`` iterations, recorded
+        only when the verbosity is enabled (see ``setVerbosity()``).
+
         Returns
         -------
-        tuple
-            the scheme history
+        tuple[float, ...]
+            the error at the start of each period
 
         Raises
         ------
@@ -32825,7 +32825,7 @@ class MCBNDistance(ApproximationScheme):
         Parameters
         ----------
         v : bool
-                verbosity
+                if True, the error at the start of each period is recorded (see ``history()``)
 
         """
         return _pyagrumcpp.MCBNDistance_setVerbosity(self, v)
@@ -32895,7 +32895,8 @@ class MCBNDistance(ApproximationScheme):
         Parameters
         ----------
         p : int
-            number of samples between 2 stopping
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         Raises
         ------
@@ -32966,12 +32967,8 @@ class MCBNDistance(ApproximationScheme):
         Returns
         -------
         int
-            the number of samples between 2 stopping
-
-        Raises
-        ------
-        pyagrum.OutOfBounds
-            If p<1
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         """
         return _pyagrumcpp.MCBNDistance_periodSize(self)
@@ -33120,10 +33117,13 @@ class MCBNDistance(ApproximationScheme):
     def history(self) -> tuple[float, ...]:
         r"""
 
+        The error at the start of each period of the last run: one value every ``periodSize()`` iterations, recorded
+        only when the verbosity is enabled (see ``setVerbosity()``).
+
         Returns
         -------
-        tuple
-            the scheme history
+        tuple[float, ...]
+            the error at the start of each period
 
         Raises
         ------
@@ -34536,8 +34536,8 @@ class BNLearner(object):
 
         Parameters
         ----------
-        l : list
-                a list of row ids or strings (variable names)
+        l : list[str]
+                the names of the variables, in order
 
         """
         return _pyagrumcpp.BNLearner_setTotalOrder(self, *args)
@@ -34853,8 +34853,8 @@ class BNLearner(object):
 
         Parameters
         ----------
-        l : list
-                a list of sequences (composed of ids of rows or string)
+        l : list[list[int | str]]
+                the slices, in order: each slice is a list of ids or names of variables
 
         """
         return _pyagrumcpp.BNLearner_setSliceOrder(self, *args)
@@ -34914,8 +34914,8 @@ class BNLearner(object):
 
         Parameters
         ----------
-        edges : set
-            a set of edges as couples of nodeIds.
+        edges : set[tuple[int, int]] | list[tuple[int, int]]
+            the possible edges, as couples of ids of variables.
 
         """
         return _pyagrumcpp.BNLearner_setPossibleEdges(self, soe)
@@ -35343,7 +35343,7 @@ class BNLearner(object):
         Parameters
         ----------
         v : bool
-                verbosity
+                if True, the error at the start of each period is recorded (see ``history()``)
 
         """
         return _pyagrumcpp.BNLearner_setVerbosity(self, v)
@@ -35413,7 +35413,8 @@ class BNLearner(object):
         Parameters
         ----------
         p : int
-            number of samples between 2 stopping
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         Raises
         ------
@@ -35484,12 +35485,8 @@ class BNLearner(object):
         Returns
         -------
         int
-            the number of samples between 2 stopping
-
-        Raises
-        ------
-        pyagrum.OutOfBounds
-            If p<1
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
 
         """
         return _pyagrumcpp.BNLearner_periodSize(self)
@@ -35638,10 +35635,13 @@ class BNLearner(object):
     def history(self) -> tuple[float, ...]:
         r"""
 
+        The error at the start of each period of the last run: one value every ``periodSize()`` iterations, recorded
+        only when the verbosity is enabled (see ``setVerbosity()``).
+
         Returns
         -------
-        tuple
-            the scheme history
+        tuple[float, ...]
+            the error at the start of each period
 
         Raises
         ------

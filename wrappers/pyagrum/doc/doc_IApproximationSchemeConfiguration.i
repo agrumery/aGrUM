@@ -71,10 +71,13 @@ float
 
 %feature("docstring") gum::IApproximationSchemeConfiguration::history
 "
+The error at the start of each period of the last run: one value every ``periodSize()`` iterations, recorded
+only when the verbosity is enabled (see ``setVerbosity()``).
+
 Returns
 -------
-tuple
-    the scheme history
+tuple[float, ...]
+    the error at the start of each period
 
 Raises
 ------
@@ -127,12 +130,8 @@ int
 Returns
 -------
 int
-    the number of samples between 2 stopping
-
-Raises
-------
-pyagrum.OutOfBounds
-    If p<1
+    the number of iterations between two checks of the stopping criteria (and between two values of
+    ``history()``)
 "
 
 %feature("docstring") gum::IApproximationSchemeConfiguration::setBurnIn
@@ -197,7 +196,8 @@ rate : float
 Parameters
 ----------
 p : int
-    number of samples between 2 stopping
+    the number of iterations between two checks of the stopping criteria (and between two values of
+    ``history()``)
 
 Raises
 ------
@@ -211,7 +211,7 @@ pyagrum.OutOfBounds
 Parameters
 ----------
 v : bool
-        verbosity
+        if True, the error at the start of each period is recorded (see ``history()``)
 "
 
 %feature("docstring") gum::IApproximationSchemeConfiguration::verbosity

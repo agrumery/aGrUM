@@ -597,9 +597,9 @@ IndexError raised if the var is not in the tensor
 "
 Create a new Tensor with another order.
 
-Returns
--------
-varnames : list
+Parameters
+----------
+varnames : list[str]
   a list of the var names in the new order
 
 Returns
