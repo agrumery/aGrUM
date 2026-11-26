@@ -412,13 +412,16 @@ str
 
 %feature("docstring") gum::KTBNInference::windowJunctionTree
 "
-Introspection only: the junction tree of the repeating window, compiled once
-from the k-slice template and re-entered at every step from slice k on.
+Introspection only: the junction tree of the repeating window, compiled from the
+k-slice template and re-entered at every step from slice k on. The windows are
+compiled again when the targets or the observations change the variables needed
+by the queries.
 
 Returns
 -------
 pyagrum.CliqueGraph
-    the window's junction tree
+    a copy of the current junction tree of the window: later changes of the inference
+    (observations, targets...) do not modify it
 "
 
 %feature("docstring") gum::KTBNInference::interfaceSize

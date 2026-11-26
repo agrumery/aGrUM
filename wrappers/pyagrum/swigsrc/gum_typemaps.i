@@ -655,6 +655,11 @@ SAFE_REFERENCE_RESULT(gum::CliqueGraph)
     $result = SWIG_NewPointerObj(new gum::CliqueGraph(*$1), $1_descriptor, SWIG_POINTER_OWN);
   }
 }
+// same for the window junction tree of KTBNInference (returned by reference, rebuilt when the targets or the
+// observations change the requisite variables)
+%typemap(out) const gum::CliqueGraph& windowJunctionTree {
+  $result = SWIG_NewPointerObj(new gum::CliqueGraph(*$1), $descriptor(gum::CliqueGraph*), SWIG_POINTER_OWN);
+}
 SAFE_REFERENCE_RESULT(gum::ChainGraph)
 SAFE_REFERENCE_RESULT(gum::PDAG)
 SAFE_REFERENCE_RESULT(gum::MarkedGraph)

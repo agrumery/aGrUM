@@ -95,6 +95,8 @@
       `VariableElimination`, `ShaferShenoyMRFInference`, `ShaferShenoyLIMIDInference`) give a copy of the tree: the
       inference rebuilds its tree (new evidence, new target...), and the tree given before followed these changes or
       crashed (segmentation fault). `VariableElimination.junctionTree()` takes the node by its id or its name.
+      Likewise, `KTBNInference.windowJunctionTree()` gives a copy (the window, compiled again when the targets or the
+      observations change the needed variables, changed the tree given before).
     - Documentation: `saveBN`, `saveID`, `loadMRF` and `saveMRF` refer to `availableBNExts`, `availableIDExts` and
       `availableMRFExts` (they cited functions that do not exist), and `save*` list the errors they raise. The parameter
       `level` of `MarkovBlanket` is documented, and so is the scope of `allowArcAdditions`, `allowArcDeletions` and

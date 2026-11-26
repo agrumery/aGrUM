@@ -481,6 +481,21 @@ class KTBNInferenceTestCase(pyAgrumTestCase):
     self.assertEqual(ie.interfaceSize(), iface)
     self.assertEqual(ie.windowJunctionTree().size(), nbClq)
 
+  def testWindowJunctionTreeIsACopy(self):
+    # the windows are rebuilt when the targets change the requisite variables: the returned tree must not follow
+    model = gum.KTBN.fromBN(gum.fastBN("X0->X1;Y0->Y1;Z0;X1->Z1"))
+
+    def cliques(jt):
+      return sorted(sorted(jt.clique(c)) for c in jt.nodes())
+
+    ie = gum.KTBNInference(model)
+    jt = ie.windowJunctionTree()
+    before = cliques(jt)
+    ie.addTarget("X")
+    ie.makeInference(5)
+    self.assertNotEqual(cliques(ie.windowJunctionTree()), before)  # the window was rebuilt
+    self.assertEqual(cliques(jt), before)
+
   def testBatchKeysAndValuesAreChecked(self):
     m = gum.KTBN(2)
     m.addTemporal("X", 2)

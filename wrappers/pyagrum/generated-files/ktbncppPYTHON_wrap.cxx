@@ -11472,14 +11472,7 @@ SWIGINTERN PyObject *_wrap_KTBNInference_windowJunctionTree(PyObject *self, PyOb
     }
   }
   {
-    if (std::is_same_v< std::remove_cv_t< gum::CliqueGraph >, std::remove_cv_t< std::remove_pointer_t< decltype(arg1) > > >
-      && static_cast< const void* >(result) == static_cast< const void* >(arg1)) {
-      resultobj = swig_obj[0];
-      Py_INCREF(resultobj);
-    } else {
-      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__CliqueGraph, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
-    }
+    resultobj = SWIG_NewPointerObj(new gum::CliqueGraph(*result), SWIGTYPE_p_gum__CliqueGraph, SWIG_POINTER_OWN);
   }
   return resultobj;
 fail:
@@ -27016,13 +27009,16 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "KTBNInference_windowJunctionTree", _wrap_KTBNInference_windowJunctionTree, METH_O, "\n"
 		"\n"
-		"Introspection only: the junction tree of the repeating window, compiled once\n"
-		"from the k-slice template and re-entered at every step from slice k on.\n"
+		"Introspection only: the junction tree of the repeating window, compiled from the\n"
+		"k-slice template and re-entered at every step from slice k on. The windows are\n"
+		"compiled again when the targets or the observations change the variables needed\n"
+		"by the queries.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"pyagrum.CliqueGraph\n"
-		"    the window's junction tree\n"
+		"    a copy of the current junction tree of the window: later changes of the inference\n"
+		"    (observations, targets...) do not modify it\n"
 		"\n"
 		""},
 	 { "KTBNInference_interfaceSize", _wrap_KTBNInference_interfaceSize, METH_O, "\n"
