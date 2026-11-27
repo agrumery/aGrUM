@@ -45,7 +45,8 @@
 namespace gum {
 
 
-  INLINE LeafPair::LeafPair(AbstractLeaf* l1, AbstractLeaf* l2) : _l1_(l1), _l2_(l2) {
+  INLINE LeafPair::LeafPair(AbstractLeaf* l1, AbstractLeaf* l2) :
+      _l1_(l1), _l2_(l2), _likelyhood1_(0.0), _likelyhood2_(0.0) {
     GUM_CONSTRUCTOR(LeafPair);
   }
 

@@ -81,18 +81,11 @@ namespace gum {
 
     delete _initialContext_;
 
-    for (HashTableIteratorSafe< AbstractLeaf*, Set< LeafPair* >* > leafIter
-         = _leaf2Pair_.beginSafe();
-         leafIter != _leaf2Pair_.endSafe();
-         ++leafIter) {
-      for (SetIteratorSafe< LeafPair* > pairIter = leafIter.val()->beginSafe();
-           pairIter != leafIter.val()->endSafe();
-           ++pairIter) {
-        LeafPair* curPair = *pairIter;
-        _leaf2Pair_[curPair->otherLeaf(leafIter.key())]->erase(*pairIter);
-        leafIter.val()->erase(curPair);
-        delete curPair;
-      }
+    // every pair belongs to the sets of its two leaves: it is deleted once, from
+    // the set of its first leaf (no lookup, hence no exception, in the destructor)
+    for (auto leafIter = _leaf2Pair_.beginSafe(); leafIter != _leaf2Pair_.endSafe(); ++leafIter) {
+      for (LeafPair* pair: *leafIter.val())
+        if (pair->firstLeaf() == leafIter.key()) delete pair;
       delete leafIter.val();
     }
 
