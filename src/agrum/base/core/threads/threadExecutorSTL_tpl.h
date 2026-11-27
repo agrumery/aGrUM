@@ -114,10 +114,11 @@ namespace gum {
                                        FUNC2       undo_func,
                                        ARGS&&... func_args) {
       if (nb_threads <= 1) {
+        // the arguments are given to both functions: they cannot be moved into the first one
         try {
-          exec_func(0, 1, std::forward< ARGS >(func_args)...);
+          exec_func(0, 1, func_args...);
         } catch (...) {
-          undo_func(0, 1, std::forward< ARGS >(func_args)...);
+          undo_func(0, 1, func_args...);
           throw;
         }
       } else {
@@ -136,7 +137,7 @@ namespace gum {
                                                        std::exception_ptr& exc,
                                                        ARGS&... args) -> void {
           try {
-            exec_func(this_thread, nb_threads, std::forward< ARGS >(args)...);
+            exec_func(this_thread, nb_threads, args...);
           } catch (...) { exc = std::current_exception(); }
         };
 

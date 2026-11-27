@@ -103,8 +103,7 @@ namespace gum {
   template < typename GUM_ELEMENT >
   MultiDimDecorator< GUM_ELEMENT >&
       MultiDimDecorator< GUM_ELEMENT >::operator=(MultiDimDecorator< GUM_ELEMENT >&& from) {
-    MultiDimContainer< GUM_ELEMENT >::operator=(
-        std::forward< MultiDimContainer< GUM_ELEMENT > >(from));
+    MultiDimContainer< GUM_ELEMENT >::operator=(std::move(from));
     GUM_OP_MOV(MultiDimDecorator);
 
     if (this != &from) {
@@ -120,7 +119,7 @@ namespace gum {
   template < typename GUM_ELEMENT >
   MultiDimDecorator< GUM_ELEMENT >::MultiDimDecorator(
       MultiDimDecorator< GUM_ELEMENT >&& from) noexcept :
-      MultiDimContainer< GUM_ELEMENT >(std::forward< MultiDimContainer< GUM_ELEMENT > >(from)) {
+      MultiDimContainer< GUM_ELEMENT >(std::move(from)) {
     GUM_CONS_MOV(MultiDimDecorator);
 
     empty_value_  = from.empty_value_;

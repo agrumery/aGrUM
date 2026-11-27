@@ -58,7 +58,7 @@ namespace gum {
 
   template < typename GUM_ELEMENT >
   MultiDimContainer< GUM_ELEMENT >::MultiDimContainer(MultiDimContainer< GUM_ELEMENT >&& from) :
-      MultiDimAdressable(std::forward< MultiDimAdressable >(from)) {
+      MultiDimAdressable(std::move(from)) {
     GUM_CONS_MOV(MultiDimContainer);
   }
 
@@ -86,7 +86,7 @@ namespace gum {
   MultiDimContainer< GUM_ELEMENT >&
       MultiDimContainer< GUM_ELEMENT >::operator=(MultiDimContainer< GUM_ELEMENT >&& from) {
     GUM_OP_MOV(MultiDimContainer);
-    MultiDimAdressable::operator=(std::forward< MultiDimAdressable >(from));
+    MultiDimAdressable::operator=(std::move(from));
     return *this;
   }
 

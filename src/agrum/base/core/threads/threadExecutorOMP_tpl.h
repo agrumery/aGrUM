@@ -101,19 +101,21 @@ namespace gum {
                                        FUNC2       undo_func,
                                        ARGS&&... func_args) {
 #  ifndef _OPENMP
-      // without openMP we only have one thread available
+      // without openMP we only have one thread available. The arguments are
+      // given to both functions: they cannot be moved into the first one
       try {
-        exec_func(0, 1, std::forward< ARGS >(func_args)...);
+        exec_func(0, 1, func_args...);
       } catch (...) {
-        undo_func(0, 1, std::forward< ARGS >(func_args)...);
+        undo_func(0, 1, func_args...);
         throw;
       }
 #  else
       if (nb_threads <= 1) {
+        // the arguments are given to both functions: they cannot be moved into the first one
         try {
-          exec_func(0, 1, std::forward< ARGS >(func_args)...);
+          exec_func(0, 1, func_args...);
         } catch (...) {
-          undo_func(0, 1, std::forward< ARGS >(func_args)...);
+          undo_func(0, 1, func_args...);
           throw;
         }
       } else {

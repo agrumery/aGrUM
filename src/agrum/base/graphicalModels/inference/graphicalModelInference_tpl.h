@@ -310,7 +310,7 @@ namespace gum {
     onEvidenceAdded_(id, is_hard_evidence);
 
     // insert the evidence
-    _evidence_.insert(id, new Tensor< GUM_SCALAR >(std::forward< Tensor< GUM_SCALAR > >(pot)));
+    _evidence_.insert(id, new Tensor< GUM_SCALAR >(std::move(pot)));
     if (is_hard_evidence) {   // pot is deterministic
       _hard_evidence_.insert(id, val);
       _hard_evidence_nodes_.insert(id);
