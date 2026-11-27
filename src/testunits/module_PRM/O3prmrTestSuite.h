@@ -119,6 +119,12 @@ namespace gum_tests {
     } catch (gum::Exception&) { CHECK(false); }
   }
 
+  GUM_TEST(ErrorOutOfBounds) {
+    gum::prm::o3prmr::O3prmrInterpreter si;
+    CHECK_EQ(si.count(), static_cast< gum::Size >(0));
+    CHECK_THROWS_AS(si.error(0), gum::OutOfBounds);
+  }
+
   GUM_TEST(Observe) {
     try {
       gum::prm::o3prmr::O3prmrInterpreter* si = new gum::prm::o3prmr::O3prmrInterpreter();

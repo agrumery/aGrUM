@@ -903,11 +903,7 @@ namespace gum {
       Size O3prmrInterpreter::warnings() const { return m_errors.warning_count; }
 
       ///
-      ParseError O3prmrInterpreter::error(Idx i) const {
-        if (i >= count()) throw "Index out of bound.";
-
-        return m_errors.error(i);
-      }
+      ParseError O3prmrInterpreter::error(Idx i) const { return m_errors.error(i); }
 
       /// Return container with all errors.
       ErrorsContainer O3prmrInterpreter::errorsContainer() const { return m_errors; }
