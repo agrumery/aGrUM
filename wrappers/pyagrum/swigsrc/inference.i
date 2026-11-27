@@ -292,6 +292,52 @@ IMPROVE_EXACT_INFERENCE_API(ShaferShenoyInference)
 IMPROVE_EXACT_INFERENCE_API(VariableElimination)
 
 
+// The relevant tensors finder type is deprecated after 3.4.0 (the d-separation analysis is always
+// Bayes-Ball): the C++ constructors taking it and setRelevantTensorsFinderType are not wrapped.
+// In Python, both types are ints: an old call classname(bn, type, ...) emits the DeprecationWarning
+// and drops type, so that it is not taken for a FindBarrenNodesType.
+%define DEPRECATED_RELEVANT_TENSORS_FINDER_TYPE(classname)
+%ignore gum::classname<double>::classname(const IBayesNet< double >*, RelevantTensorsFinderType);
+%ignore gum::classname<double>::classname(const IBayesNet< double >*, RelevantTensorsFinderType, FindBarrenNodesType);
+%ignore gum::classname<double>::classname(const IBayesNet< double >*, RelevantTensorsFinderType, FindBarrenNodesType, bool);
+%ignore gum::classname<double>::setRelevantTensorsFinderType;
+%pythonprepend gum::classname<double>::classname %{
+  if len(args) > 1:
+    import warnings
+
+    warnings.warn("the relevant tensors finder type (second argument) is deprecated after 3.4.0: "
+                  "the d-separation analysis is always Bayes-Ball, the type is ignored",
+                  DeprecationWarning, stacklevel=2)
+    args = (args[0],) + args[2:]
+%}
+%extend gum::classname<double> {
+%pythoncode {
+def setRelevantTensorsFinderType(self, rel_type: int) -> None:
+  """
+  Does nothing: the nodes d-separated from the targets given the evidence are always removed
+  (Bayes-Ball) before the inference.
+
+  Parameters
+  ----------
+  rel_type : int
+    ignored
+
+  Warnings
+  --------
+  Deprecated after 3.4.0: the d-separation analysis is always Bayes-Ball.
+  """
+  import warnings
+
+  warnings.warn("setRelevantTensorsFinderType is deprecated after 3.4.0: the d-separation analysis is "
+                "always Bayes-Ball, the type is ignored", DeprecationWarning, stacklevel=2)
+}
+}
+%enddef
+DEPRECATED_RELEVANT_TENSORS_FINDER_TYPE(LazyPropagation)
+DEPRECATED_RELEVANT_TENSORS_FINDER_TYPE(ShaferShenoyInference)
+DEPRECATED_RELEVANT_TENSORS_FINDER_TYPE(VariableElimination)
+
+
 %define IMPROVE_APPROX_INFERENCE_API(constructor,classname...)
 %pythonappend gum::classname::constructor %{
   self._model=bn  #BN

@@ -61,7 +61,6 @@
 #  include <agrum/base/multidim/utils/operators/multiDimProjection.h>
 #  include <agrum/BN/algorithms/barrenNodesFinder.h>
 #  include <agrum/BN/algorithms/BayesBall.h>
-#  include <agrum/BN/algorithms/dSeparationAlgorithm.h>
 
 namespace gum {
 
@@ -69,13 +68,11 @@ namespace gum {
   // default constructor
   template < GUM_Numeric GUM_SCALAR >
   LazyPropagation< GUM_SCALAR >::LazyPropagation(const IBayesNet< GUM_SCALAR >* BN,
-                                                 RelevantTensorsFinderType      relevant_type,
                                                  FindBarrenNodesType            barren_type,
                                                  bool use_binary_join_tree) :
       JointTargetedInference< GUM_SCALAR >(BN), EvidenceInference< GUM_SCALAR >(BN),
       _use_binary_join_tree_(use_binary_join_tree) {
-    // sets the relevant tensor and the barren nodes finding algorithm
-    setRelevantTensorsFinderType(relevant_type);
+    // sets the barren nodes finding algorithm
     setFindBarrenNodesType(barren_type);
 
     // create a default triangulation (the user can change it afterwards)
@@ -84,6 +81,14 @@ namespace gum {
     // for debugging purposes
     GUM_CONSTRUCTOR(LazyPropagation);
   }
+
+  // deprecated constructor: the relevant tensors finder type is ignored
+  template < GUM_Numeric GUM_SCALAR >
+  LazyPropagation< GUM_SCALAR >::LazyPropagation(const IBayesNet< GUM_SCALAR >* BN,
+                                                 RelevantTensorsFinderType,
+                                                 FindBarrenNodesType barren_type,
+                                                 bool                use_binary_join_tree) :
+      LazyPropagation(BN, barren_type, use_binary_join_tree) {}
 
   // destructor
   template < GUM_Numeric GUM_SCALAR >
@@ -137,29 +142,9 @@ namespace gum {
     return _junctionTree_;
   }
 
-  /// sets how the nodes that are useless for the inference are found
+  /// does nothing: the d-separation analysis is always Bayes-Ball (deprecated)
   template < GUM_Numeric GUM_SCALAR >
-  void LazyPropagation< GUM_SCALAR >::setRelevantTensorsFinderType(RelevantTensorsFinderType type) {
-    if (type != _find_relevant_tensor_type_) {
-      switch (type) {
-        case RelevantTensorsFinderType::DSEP_BAYESBALL_TENSORS :
-        case RelevantTensorsFinderType::DSEP_BAYESBALL_NODES :
-        case RelevantTensorsFinderType::DSEP_KOLLER_FRIEDMAN_2009 :
-        case RelevantTensorsFinderType::FIND_ALL : break;
-
-        default :
-          GUM_ERROR(InvalidArgument,
-                    "setRelevantTensorsFinderType for type " << (unsigned int)type
-                                                             << " is not implemented yet");
-      }
-
-      _find_relevant_tensor_type_ = type;
-
-      // the d-separation analysis prunes the nodes when the junction tree is built
-      _is_new_jt_needed_ = true;
-      this->setOutdatedStructureState_();
-    }
-  }
+  void LazyPropagation< GUM_SCALAR >::setRelevantTensorsFinderType(RelevantTensorsFinderType) {}
 
   /// sets the operator for performing the projections
   template < GUM_Numeric GUM_SCALAR >
@@ -546,41 +531,20 @@ namespace gum {
     // 3/ if we wish to exploit d-separation, remove all the nodes that are
     // d-separated from our targets. Of course, if all the nodes are targets,
     // no need to perform a d-separation analysis
-    if (this->nbrTargets() != bn.internalDag().size()) {
+    _is_jt_pruned_ = false;
+    if (_dsep_pruning_ && (this->nbrTargets() != bn.internalDag().size())) {
       NodeSet requisite_nodes;
-      bool    dsep_analysis = false;
-      switch (_find_relevant_tensor_type_) {
-        case RelevantTensorsFinderType::DSEP_BAYESBALL_TENSORS :
-        case RelevantTensorsFinderType::DSEP_BAYESBALL_NODES : {
-          BayesBall::requisiteNodes(bn.internalDag(),
-                                    target_nodes,
-                                    this->hardEvidenceNodes(),
-                                    this->softEvidenceNodes(),
-                                    requisite_nodes);
-          dsep_analysis = true;
-        } break;
-
-        case RelevantTensorsFinderType::DSEP_KOLLER_FRIEDMAN_2009 : {
-          dSeparationAlgorithm dsep;
-          dsep.requisiteNodes(bn.internalDag(),
-                              target_nodes,
-                              this->hardEvidenceNodes(),
-                              this->softEvidenceNodes(),
-                              requisite_nodes);
-          dsep_analysis = true;
-        } break;
-
-        case RelevantTensorsFinderType::FIND_ALL : break;
-
-        default : GUM_ERROR(FatalError, "not implemented yet")
-      }
+      BayesBall::requisiteNodes(bn.internalDag(),
+                                target_nodes,
+                                this->hardEvidenceNodes(),
+                                this->softEvidenceNodes(),
+                                requisite_nodes);
 
       // remove all the nodes that are not requisite
-      if (dsep_analysis) {
-        for (auto iter = _graph_.beginSafe(); iter != _graph_.endSafe(); ++iter) {
-          if (!requisite_nodes.contains(*iter) && !this->hardEvidenceNodes().contains(*iter)) {
-            _graph_.eraseNode(*iter);
-          }
+      for (auto iter = _graph_.beginSafe(); iter != _graph_.endSafe(); ++iter) {
+        if (!requisite_nodes.contains(*iter) && !this->hardEvidenceNodes().contains(*iter)) {
+          _graph_.eraseNode(*iter);
+          _is_jt_pruned_ = true;
         }
       }
     }
@@ -2352,18 +2316,20 @@ namespace gum {
 
   template < GUM_Numeric GUM_SCALAR >
   GUM_SCALAR LazyPropagation< GUM_SCALAR >::evidenceProbability() {
-    // here, we should check that  _find_relevant_tensor_type_ is equal to
-    // FIND_ALL. Otherwise, the computations could be wrong.
-    RelevantTensorsFinderType old_relevant_type = _find_relevant_tensor_type_;
-
-    // if the relevant tensors finder is not equal to FIND_ALL, all the
-    // current computations may lead to incorrect results, so we shall
-    // discard them
-    if (old_relevant_type != RelevantTensorsFinderType::FIND_ALL) {
-      _find_relevant_tensor_type_ = RelevantTensorsFinderType::FIND_ALL;
-      _is_new_jt_needed_          = true;
+    // the d-separation analysis must not remove any node: if the current junction tree lacks
+    // pruned nodes, it may lead to incorrect results, so we shall discard it
+    _dsep_pruning_ = false;
+    if (_is_jt_pruned_) {
+      _is_new_jt_needed_ = true;
       this->setOutdatedStructureState_();
     }
+
+    // put back the pruning, also if an exception is raised
+    struct Restorer_ {
+      LazyPropagation< GUM_SCALAR >& lp;
+
+      ~Restorer_() { lp._dsep_pruning_ = true; }
+    } const restorer{*this};
 
     // perform inference in each connected component
     this->makeInference();
@@ -2386,24 +2352,16 @@ namespace gum {
     for (const auto& projected_cpt: _constants_)
       prob_ev *= projected_cpt.second;
 
-    // put back the relevant tensor type selected by the user
-    _find_relevant_tensor_type_ = old_relevant_type;
-
     return prob_ev;
   }
 
   template < GUM_Numeric GUM_SCALAR >
   Instantiation LazyPropagation< GUM_SCALAR >::mpe() {
-    // here, we should check that _find_relevant_tensor_type_ is equal to
-    // FIND_ALL. Otherwise, the computations could be wrong.
-    RelevantTensorsFinderType old_relevant_type = _find_relevant_tensor_type_;
-
-    // if the relevant tensors finder is not equal to FIND_ALL, all the
-    // current computations may lead to incorrect results, so we shall
-    // discard them
-    if (old_relevant_type != RelevantTensorsFinderType::FIND_ALL) {
-      _find_relevant_tensor_type_ = RelevantTensorsFinderType::FIND_ALL;
-      _is_new_jt_needed_          = true;
+    // the d-separation analysis must not remove any node: if the current junction tree lacks
+    // pruned nodes, it may lead to incorrect results, so we shall discard it
+    _dsep_pruning_ = false;
+    if (_is_jt_pruned_) {
+      _is_new_jt_needed_ = true;
       this->setOutdatedStructureState_();
     }
 
@@ -2412,6 +2370,18 @@ namespace gum {
     auto new_projection_op     = LPMaxprojTensor< GUM_SCALAR >;
     bool projection_op_changed = old_projection_op != new_projection_op;
     if (projection_op_changed) { this->_setProjectionFunction_(new_projection_op); }
+
+    // put back the pruning and the projection operator of the user, also if an exception is raised
+    struct Restorer_ {
+      LazyPropagation< GUM_SCALAR >& lp;
+      decltype(_projection_op_)      projection;
+      bool                           projection_changed;
+
+      ~Restorer_() {
+        lp._dsep_pruning_ = true;
+        if (projection_changed) lp._setProjectionFunction_(projection);
+      }
+    } const restorer{*this, old_projection_op, projection_op_changed};
 
     // make all nodes targets and remove all the target sets: the targets of the user are
     // restored by the guard (also if an exception is raised)
@@ -2468,14 +2438,7 @@ namespace gum {
       if (!clique2marked[clique]) diffuse_marks(clique, clique);
     }
 
-    // put back the relevant tensor type selected by the user as well as the
-    // projection operator and the targets selected by the user
-    _find_relevant_tensor_type_ = old_relevant_type;
-
-    // if we changed the projection operator, put back the old one
-    if (projection_op_changed) { this->_setProjectionFunction_(old_projection_op); }
-
-    // return the MPE instantiation as well as its probability
+    // return the MPE instantiation (the guards put back the settings of the user)
     return instantiations;
   }
 

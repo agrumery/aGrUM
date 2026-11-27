@@ -231,10 +231,7 @@ namespace gum::credal {
 
       this->workingSetE_[this_thread] = new List< const Tensor< GUM_SCALAR >* >();
 
-      // #TODO: the next instruction works only for lazy propagation.
-      //        => find a way to remove the second argument
-      auto inference_engine = new BNInferenceEngine(this->workingSet_[this_thread],
-                                                    RelevantTensorsFinderType::FIND_ALL);
+      auto inference_engine = new BNInferenceEngine(this->workingSet_[this_thread]);
       inference_engine->setNumberOfThreads(1);
 
       this->l_inferenceEngine_[this_thread] = inference_engine;

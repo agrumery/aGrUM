@@ -164,8 +164,8 @@ namespace gum {
           for (const auto chi: dag.children(node)) {
             nodes_to_visit.insert(std::pair< NodeId, bool >(chi, false));
           }
-        } else {   // visit from a parent
-          if (!hardEvidence.exists(node)) {
+        } else if (!direction) {   // visit from a parent (from a child, a hard evidence blocks)
+          if (!is_hard_evidence) {
             // visit the children
             for (const auto chi: dag.children(node)) {
               nodes_to_visit.insert(std::pair< NodeId, bool >(chi, false));

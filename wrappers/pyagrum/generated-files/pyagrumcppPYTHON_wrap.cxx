@@ -98283,66 +98283,13 @@ SWIGINTERN PyObject *BayesNetFragment_swiginit(PyObject *SWIGUNUSEDPARM(self), P
 SWIGINTERN PyObject *_wrap_new_LazyPropagation__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::IBayesNet< double > *arg1 = 0 ;
-  gum::RelevantTensorsFinderType arg2 ;
-  gum::FindBarrenNodesType arg3 ;
-  bool arg4 ;
+  gum::FindBarrenNodesType arg2 ;
+  bool arg3 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   int val2 ;
   int ecode2 = 0 ;
-  int val3 ;
-  int ecode3 = 0 ;
-  bool val4 ;
-  int ecode4 = 0 ;
-  gum::LazyPropagation< double > *result = 0 ;
-  
-  (void)self;
-  if ((nobjs < 4) || (nobjs > 4)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__IBayesNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "new_LazyPropagation" "', argument " "1"" of type '" "gum::IBayesNet< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::IBayesNet< double > * >(argp1);
-  ecode2 = SWIG_AsVal_int(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "new_LazyPropagation" "', argument " "2"" of type '" "gum::RelevantTensorsFinderType""'");
-  } 
-  arg2 = static_cast< gum::RelevantTensorsFinderType >(val2);
-  ecode3 = SWIG_AsVal_int(swig_obj[2], &val3);
-  if (!SWIG_IsOK(ecode3)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "new_LazyPropagation" "', argument " "3"" of type '" "gum::FindBarrenNodesType""'");
-  } 
-  arg3 = static_cast< gum::FindBarrenNodesType >(val3);
-  ecode4 = SWIG_AsVal_bool(swig_obj[3], &val4);
-  if (!SWIG_IsOK(ecode4)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode4), "in method '" "new_LazyPropagation" "', argument " "4"" of type '" "bool""'");
-  } 
-  arg4 = static_cast< bool >(val4);
-  {
-    try {
-      result = (gum::LazyPropagation< double > *)new gum::LazyPropagation< double >((gum::IBayesNet< double > const *)arg1,arg2,arg3,arg4);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__LazyPropagationT_double_t, SWIG_POINTER_NEW |  0 );
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_new_LazyPropagation__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::IBayesNet< double > *arg1 = 0 ;
-  gum::RelevantTensorsFinderType arg2 ;
-  gum::FindBarrenNodesType arg3 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  int val2 ;
-  int ecode2 = 0 ;
-  int val3 ;
+  bool val3 ;
   int ecode3 = 0 ;
   gum::LazyPropagation< double > *result = 0 ;
   
@@ -98355,14 +98302,14 @@ SWIGINTERN PyObject *_wrap_new_LazyPropagation__SWIG_1(PyObject *self, Py_ssize_
   arg1 = reinterpret_cast< gum::IBayesNet< double > * >(argp1);
   ecode2 = SWIG_AsVal_int(swig_obj[1], &val2);
   if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "new_LazyPropagation" "', argument " "2"" of type '" "gum::RelevantTensorsFinderType""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "new_LazyPropagation" "', argument " "2"" of type '" "gum::FindBarrenNodesType""'");
   } 
-  arg2 = static_cast< gum::RelevantTensorsFinderType >(val2);
-  ecode3 = SWIG_AsVal_int(swig_obj[2], &val3);
+  arg2 = static_cast< gum::FindBarrenNodesType >(val2);
+  ecode3 = SWIG_AsVal_bool(swig_obj[2], &val3);
   if (!SWIG_IsOK(ecode3)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "new_LazyPropagation" "', argument " "3"" of type '" "gum::FindBarrenNodesType""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "new_LazyPropagation" "', argument " "3"" of type '" "bool""'");
   } 
-  arg3 = static_cast< gum::FindBarrenNodesType >(val3);
+  arg3 = static_cast< bool >(val3);
   {
     try {
       result = (gum::LazyPropagation< double > *)new gum::LazyPropagation< double >((gum::IBayesNet< double > const *)arg1,arg2,arg3);
@@ -98378,10 +98325,10 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_new_LazyPropagation__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_new_LazyPropagation__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::IBayesNet< double > *arg1 = 0 ;
-  gum::RelevantTensorsFinderType arg2 ;
+  gum::FindBarrenNodesType arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   int val2 ;
@@ -98397,9 +98344,9 @@ SWIGINTERN PyObject *_wrap_new_LazyPropagation__SWIG_2(PyObject *self, Py_ssize_
   arg1 = reinterpret_cast< gum::IBayesNet< double > * >(argp1);
   ecode2 = SWIG_AsVal_int(swig_obj[1], &val2);
   if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "new_LazyPropagation" "', argument " "2"" of type '" "gum::RelevantTensorsFinderType""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "new_LazyPropagation" "', argument " "2"" of type '" "gum::FindBarrenNodesType""'");
   } 
-  arg2 = static_cast< gum::RelevantTensorsFinderType >(val2);
+  arg2 = static_cast< gum::FindBarrenNodesType >(val2);
   {
     try {
       result = (gum::LazyPropagation< double > *)new gum::LazyPropagation< double >((gum::IBayesNet< double > const *)arg1,arg2);
@@ -98415,7 +98362,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_new_LazyPropagation__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_new_LazyPropagation__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::IBayesNet< double > *arg1 = 0 ;
   void *argp1 = 0 ;
@@ -98446,28 +98393,23 @@ fail:
 
 SWIGINTERN PyObject *_wrap_new_LazyPropagation(PyObject *self, PyObject *args) {
   Py_ssize_t argc;
-  PyObject *argv[5] = {
+  PyObject *argv[4] = {
     0
   };
   
-  if (!(argc = SWIG_Python_UnpackTuple(args, "new_LazyPropagation", 0, 4, argv))) SWIG_fail;
+  if (!(argc = SWIG_Python_UnpackTuple(args, "new_LazyPropagation", 0, 3, argv))) SWIG_fail;
   --argc;
   if (argc == 1) {
-    PyObject *retobj = _wrap_new_LazyPropagation__SWIG_3(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  if (argc == 2) {
     PyObject *retobj = _wrap_new_LazyPropagation__SWIG_2(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
-  if (argc == 3) {
+  if (argc == 2) {
     PyObject *retobj = _wrap_new_LazyPropagation__SWIG_1(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
-  if (argc == 4) {
+  if (argc == 3) {
     PyObject *retobj = _wrap_new_LazyPropagation__SWIG_0(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
@@ -98476,9 +98418,8 @@ SWIGINTERN PyObject *_wrap_new_LazyPropagation(PyObject *self, PyObject *args) {
 fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'new_LazyPropagation'.\n"
     "  Possible C/C++ prototypes are:\n"
-    "    gum::LazyPropagation< double >::LazyPropagation(gum::IBayesNet< double > const *,gum::RelevantTensorsFinderType,gum::FindBarrenNodesType,bool)\n"
-    "    gum::LazyPropagation< double >::LazyPropagation(gum::IBayesNet< double > const *,gum::RelevantTensorsFinderType,gum::FindBarrenNodesType)\n"
-    "    gum::LazyPropagation< double >::LazyPropagation(gum::IBayesNet< double > const *,gum::RelevantTensorsFinderType)\n"
+    "    gum::LazyPropagation< double >::LazyPropagation(gum::IBayesNet< double > const *,gum::FindBarrenNodesType,bool)\n"
+    "    gum::LazyPropagation< double >::LazyPropagation(gum::IBayesNet< double > const *,gum::FindBarrenNodesType)\n"
     "    gum::LazyPropagation< double >::LazyPropagation(gum::IBayesNet< double > const *)\n");
   return 0;
 }
@@ -98542,43 +98483,6 @@ SWIGINTERN PyObject *_wrap_LazyPropagation_setTriangulation(PyObject *self, PyOb
   {
     try {
       (arg1)->setTriangulation((gum::Triangulation const &)*arg2);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_LazyPropagation_setRelevantTensorsFinderType(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::LazyPropagation< double > *arg1 = 0 ;
-  gum::RelevantTensorsFinderType arg2 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  int val2 ;
-  int ecode2 = 0 ;
-  PyObject *swig_obj[2] ;
-  
-  (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "LazyPropagation_setRelevantTensorsFinderType", 2, 2, swig_obj)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__LazyPropagationT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "LazyPropagation_setRelevantTensorsFinderType" "', argument " "1"" of type '" "gum::LazyPropagation< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::LazyPropagation< double > * >(argp1);
-  ecode2 = SWIG_AsVal_int(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "LazyPropagation_setRelevantTensorsFinderType" "', argument " "2"" of type '" "gum::RelevantTensorsFinderType""'");
-  } 
-  arg2 = static_cast< gum::RelevantTensorsFinderType >(val2);
-  {
-    try {
-      (arg1)->setRelevantTensorsFinderType(arg2);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -102058,66 +101962,13 @@ SWIGINTERN PyObject *LazyPropagation_swiginit(PyObject *SWIGUNUSEDPARM(self), Py
 SWIGINTERN PyObject *_wrap_new_ShaferShenoyInference__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::IBayesNet< double > *arg1 = 0 ;
-  gum::RelevantTensorsFinderType arg2 ;
-  gum::FindBarrenNodesType arg3 ;
-  bool arg4 ;
+  gum::FindBarrenNodesType arg2 ;
+  bool arg3 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   int val2 ;
   int ecode2 = 0 ;
-  int val3 ;
-  int ecode3 = 0 ;
-  bool val4 ;
-  int ecode4 = 0 ;
-  gum::ShaferShenoyInference< double > *result = 0 ;
-  
-  (void)self;
-  if ((nobjs < 4) || (nobjs > 4)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__IBayesNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "new_ShaferShenoyInference" "', argument " "1"" of type '" "gum::IBayesNet< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::IBayesNet< double > * >(argp1);
-  ecode2 = SWIG_AsVal_int(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "new_ShaferShenoyInference" "', argument " "2"" of type '" "gum::RelevantTensorsFinderType""'");
-  } 
-  arg2 = static_cast< gum::RelevantTensorsFinderType >(val2);
-  ecode3 = SWIG_AsVal_int(swig_obj[2], &val3);
-  if (!SWIG_IsOK(ecode3)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "new_ShaferShenoyInference" "', argument " "3"" of type '" "gum::FindBarrenNodesType""'");
-  } 
-  arg3 = static_cast< gum::FindBarrenNodesType >(val3);
-  ecode4 = SWIG_AsVal_bool(swig_obj[3], &val4);
-  if (!SWIG_IsOK(ecode4)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode4), "in method '" "new_ShaferShenoyInference" "', argument " "4"" of type '" "bool""'");
-  } 
-  arg4 = static_cast< bool >(val4);
-  {
-    try {
-      result = (gum::ShaferShenoyInference< double > *)new gum::ShaferShenoyInference< double >((gum::IBayesNet< double > const *)arg1,arg2,arg3,arg4);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__ShaferShenoyInferenceT_double_t, SWIG_POINTER_NEW |  0 );
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_new_ShaferShenoyInference__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::IBayesNet< double > *arg1 = 0 ;
-  gum::RelevantTensorsFinderType arg2 ;
-  gum::FindBarrenNodesType arg3 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  int val2 ;
-  int ecode2 = 0 ;
-  int val3 ;
+  bool val3 ;
   int ecode3 = 0 ;
   gum::ShaferShenoyInference< double > *result = 0 ;
   
@@ -102130,14 +101981,14 @@ SWIGINTERN PyObject *_wrap_new_ShaferShenoyInference__SWIG_1(PyObject *self, Py_
   arg1 = reinterpret_cast< gum::IBayesNet< double > * >(argp1);
   ecode2 = SWIG_AsVal_int(swig_obj[1], &val2);
   if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "new_ShaferShenoyInference" "', argument " "2"" of type '" "gum::RelevantTensorsFinderType""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "new_ShaferShenoyInference" "', argument " "2"" of type '" "gum::FindBarrenNodesType""'");
   } 
-  arg2 = static_cast< gum::RelevantTensorsFinderType >(val2);
-  ecode3 = SWIG_AsVal_int(swig_obj[2], &val3);
+  arg2 = static_cast< gum::FindBarrenNodesType >(val2);
+  ecode3 = SWIG_AsVal_bool(swig_obj[2], &val3);
   if (!SWIG_IsOK(ecode3)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "new_ShaferShenoyInference" "', argument " "3"" of type '" "gum::FindBarrenNodesType""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "new_ShaferShenoyInference" "', argument " "3"" of type '" "bool""'");
   } 
-  arg3 = static_cast< gum::FindBarrenNodesType >(val3);
+  arg3 = static_cast< bool >(val3);
   {
     try {
       result = (gum::ShaferShenoyInference< double > *)new gum::ShaferShenoyInference< double >((gum::IBayesNet< double > const *)arg1,arg2,arg3);
@@ -102153,10 +102004,10 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_new_ShaferShenoyInference__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_new_ShaferShenoyInference__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::IBayesNet< double > *arg1 = 0 ;
-  gum::RelevantTensorsFinderType arg2 ;
+  gum::FindBarrenNodesType arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   int val2 ;
@@ -102172,9 +102023,9 @@ SWIGINTERN PyObject *_wrap_new_ShaferShenoyInference__SWIG_2(PyObject *self, Py_
   arg1 = reinterpret_cast< gum::IBayesNet< double > * >(argp1);
   ecode2 = SWIG_AsVal_int(swig_obj[1], &val2);
   if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "new_ShaferShenoyInference" "', argument " "2"" of type '" "gum::RelevantTensorsFinderType""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "new_ShaferShenoyInference" "', argument " "2"" of type '" "gum::FindBarrenNodesType""'");
   } 
-  arg2 = static_cast< gum::RelevantTensorsFinderType >(val2);
+  arg2 = static_cast< gum::FindBarrenNodesType >(val2);
   {
     try {
       result = (gum::ShaferShenoyInference< double > *)new gum::ShaferShenoyInference< double >((gum::IBayesNet< double > const *)arg1,arg2);
@@ -102190,7 +102041,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_new_ShaferShenoyInference__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_new_ShaferShenoyInference__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::IBayesNet< double > *arg1 = 0 ;
   void *argp1 = 0 ;
@@ -102221,28 +102072,23 @@ fail:
 
 SWIGINTERN PyObject *_wrap_new_ShaferShenoyInference(PyObject *self, PyObject *args) {
   Py_ssize_t argc;
-  PyObject *argv[5] = {
+  PyObject *argv[4] = {
     0
   };
   
-  if (!(argc = SWIG_Python_UnpackTuple(args, "new_ShaferShenoyInference", 0, 4, argv))) SWIG_fail;
+  if (!(argc = SWIG_Python_UnpackTuple(args, "new_ShaferShenoyInference", 0, 3, argv))) SWIG_fail;
   --argc;
   if (argc == 1) {
-    PyObject *retobj = _wrap_new_ShaferShenoyInference__SWIG_3(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  if (argc == 2) {
     PyObject *retobj = _wrap_new_ShaferShenoyInference__SWIG_2(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
-  if (argc == 3) {
+  if (argc == 2) {
     PyObject *retobj = _wrap_new_ShaferShenoyInference__SWIG_1(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
-  if (argc == 4) {
+  if (argc == 3) {
     PyObject *retobj = _wrap_new_ShaferShenoyInference__SWIG_0(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
@@ -102251,9 +102097,8 @@ SWIGINTERN PyObject *_wrap_new_ShaferShenoyInference(PyObject *self, PyObject *a
 fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'new_ShaferShenoyInference'.\n"
     "  Possible C/C++ prototypes are:\n"
-    "    gum::ShaferShenoyInference< double >::ShaferShenoyInference(gum::IBayesNet< double > const *,gum::RelevantTensorsFinderType,gum::FindBarrenNodesType,bool)\n"
-    "    gum::ShaferShenoyInference< double >::ShaferShenoyInference(gum::IBayesNet< double > const *,gum::RelevantTensorsFinderType,gum::FindBarrenNodesType)\n"
-    "    gum::ShaferShenoyInference< double >::ShaferShenoyInference(gum::IBayesNet< double > const *,gum::RelevantTensorsFinderType)\n"
+    "    gum::ShaferShenoyInference< double >::ShaferShenoyInference(gum::IBayesNet< double > const *,gum::FindBarrenNodesType,bool)\n"
+    "    gum::ShaferShenoyInference< double >::ShaferShenoyInference(gum::IBayesNet< double > const *,gum::FindBarrenNodesType)\n"
     "    gum::ShaferShenoyInference< double >::ShaferShenoyInference(gum::IBayesNet< double > const *)\n");
   return 0;
 }
@@ -102317,43 +102162,6 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyInference_setTriangulation(PyObject *self
   {
     try {
       (arg1)->setTriangulation((gum::Triangulation const &)*arg2);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_ShaferShenoyInference_setRelevantTensorsFinderType(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::ShaferShenoyInference< double > *arg1 = 0 ;
-  gum::RelevantTensorsFinderType arg2 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  int val2 ;
-  int ecode2 = 0 ;
-  PyObject *swig_obj[2] ;
-  
-  (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "ShaferShenoyInference_setRelevantTensorsFinderType", 2, 2, swig_obj)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__ShaferShenoyInferenceT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "ShaferShenoyInference_setRelevantTensorsFinderType" "', argument " "1"" of type '" "gum::ShaferShenoyInference< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::ShaferShenoyInference< double > * >(argp1);
-  ecode2 = SWIG_AsVal_int(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "ShaferShenoyInference_setRelevantTensorsFinderType" "', argument " "2"" of type '" "gum::RelevantTensorsFinderType""'");
-  } 
-  arg2 = static_cast< gum::RelevantTensorsFinderType >(val2);
-  {
-    try {
-      (arg1)->setRelevantTensorsFinderType(arg2);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -105771,52 +105579,7 @@ SWIGINTERN PyObject *ShaferShenoyInference_swiginit(PyObject *SWIGUNUSEDPARM(sel
 SWIGINTERN PyObject *_wrap_new_VariableElimination__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::IBayesNet< double > *arg1 = 0 ;
-  gum::RelevantTensorsFinderType arg2 ;
-  gum::FindBarrenNodesType arg3 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  int val2 ;
-  int ecode2 = 0 ;
-  int val3 ;
-  int ecode3 = 0 ;
-  gum::VariableElimination< double > *result = 0 ;
-  
-  (void)self;
-  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__IBayesNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "new_VariableElimination" "', argument " "1"" of type '" "gum::IBayesNet< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::IBayesNet< double > * >(argp1);
-  ecode2 = SWIG_AsVal_int(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "new_VariableElimination" "', argument " "2"" of type '" "gum::RelevantTensorsFinderType""'");
-  } 
-  arg2 = static_cast< gum::RelevantTensorsFinderType >(val2);
-  ecode3 = SWIG_AsVal_int(swig_obj[2], &val3);
-  if (!SWIG_IsOK(ecode3)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "new_VariableElimination" "', argument " "3"" of type '" "gum::FindBarrenNodesType""'");
-  } 
-  arg3 = static_cast< gum::FindBarrenNodesType >(val3);
-  {
-    try {
-      result = (gum::VariableElimination< double > *)new gum::VariableElimination< double >((gum::IBayesNet< double > const *)arg1,arg2,arg3);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__VariableEliminationT_double_t, SWIG_POINTER_NEW |  0 );
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_new_VariableElimination__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::IBayesNet< double > *arg1 = 0 ;
-  gum::RelevantTensorsFinderType arg2 ;
+  gum::FindBarrenNodesType arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   int val2 ;
@@ -105832,9 +105595,9 @@ SWIGINTERN PyObject *_wrap_new_VariableElimination__SWIG_1(PyObject *self, Py_ss
   arg1 = reinterpret_cast< gum::IBayesNet< double > * >(argp1);
   ecode2 = SWIG_AsVal_int(swig_obj[1], &val2);
   if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "new_VariableElimination" "', argument " "2"" of type '" "gum::RelevantTensorsFinderType""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "new_VariableElimination" "', argument " "2"" of type '" "gum::FindBarrenNodesType""'");
   } 
-  arg2 = static_cast< gum::RelevantTensorsFinderType >(val2);
+  arg2 = static_cast< gum::FindBarrenNodesType >(val2);
   {
     try {
       result = (gum::VariableElimination< double > *)new gum::VariableElimination< double >((gum::IBayesNet< double > const *)arg1,arg2);
@@ -105850,7 +105613,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_new_VariableElimination__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_new_VariableElimination__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::IBayesNet< double > *arg1 = 0 ;
   void *argp1 = 0 ;
@@ -105881,23 +105644,18 @@ fail:
 
 SWIGINTERN PyObject *_wrap_new_VariableElimination(PyObject *self, PyObject *args) {
   Py_ssize_t argc;
-  PyObject *argv[4] = {
+  PyObject *argv[3] = {
     0
   };
   
-  if (!(argc = SWIG_Python_UnpackTuple(args, "new_VariableElimination", 0, 3, argv))) SWIG_fail;
+  if (!(argc = SWIG_Python_UnpackTuple(args, "new_VariableElimination", 0, 2, argv))) SWIG_fail;
   --argc;
   if (argc == 1) {
-    PyObject *retobj = _wrap_new_VariableElimination__SWIG_2(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  if (argc == 2) {
     PyObject *retobj = _wrap_new_VariableElimination__SWIG_1(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
-  if (argc == 3) {
+  if (argc == 2) {
     PyObject *retobj = _wrap_new_VariableElimination__SWIG_0(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
@@ -105906,8 +105664,7 @@ SWIGINTERN PyObject *_wrap_new_VariableElimination(PyObject *self, PyObject *arg
 fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'new_VariableElimination'.\n"
     "  Possible C/C++ prototypes are:\n"
-    "    gum::VariableElimination< double >::VariableElimination(gum::IBayesNet< double > const *,gum::RelevantTensorsFinderType,gum::FindBarrenNodesType)\n"
-    "    gum::VariableElimination< double >::VariableElimination(gum::IBayesNet< double > const *,gum::RelevantTensorsFinderType)\n"
+    "    gum::VariableElimination< double >::VariableElimination(gum::IBayesNet< double > const *,gum::FindBarrenNodesType)\n"
     "    gum::VariableElimination< double >::VariableElimination(gum::IBayesNet< double > const *)\n");
   return 0;
 }
@@ -105971,43 +105728,6 @@ SWIGINTERN PyObject *_wrap_VariableElimination_setTriangulation(PyObject *self, 
   {
     try {
       (arg1)->setTriangulation((gum::Triangulation const &)*arg2);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_VariableElimination_setRelevantTensorsFinderType(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::VariableElimination< double > *arg1 = 0 ;
-  gum::RelevantTensorsFinderType arg2 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  int val2 ;
-  int ecode2 = 0 ;
-  PyObject *swig_obj[2] ;
-  
-  (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "VariableElimination_setRelevantTensorsFinderType", 2, 2, swig_obj)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__VariableEliminationT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "VariableElimination_setRelevantTensorsFinderType" "', argument " "1"" of type '" "gum::VariableElimination< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::VariableElimination< double > * >(argp1);
-  ecode2 = SWIG_AsVal_int(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "VariableElimination_setRelevantTensorsFinderType" "', argument " "2"" of type '" "gum::RelevantTensorsFinderType""'");
-  } 
-  arg2 = static_cast< gum::RelevantTensorsFinderType >(val2);
-  {
-    try {
-      (arg1)->setRelevantTensorsFinderType(arg2);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -171185,28 +170905,6 @@ static PyMethodDef SwigMethods[] = {
 		"    the new triangulation algorithm\n"
 		"\n"
 		""},
-	 { "LazyPropagation_setRelevantTensorsFinderType", _wrap_LazyPropagation_setRelevantTensorsFinderType, METH_VARARGS, "\n"
-		"\n"
-		"sets how the nodes that are useless for the inference are found\n"
-		"\n"
-		"Before the inference, the nodes that are d-separated from the targets given the evidence are removed: their tables are never used. The type selects how this d-separation analysis is done. The results do not depend on the type, only the duration of the inference.\n"
-		"\n"
-		"0 = FIND_ALL: no node is removed\n"
-		"1 = DSEP_BAYESBALL_NODES: Bayes-Ball\n"
-		"2 = DSEP_BAYESBALL_TENSORS: Bayes-Ball (default)\n"
-		"3 = DSEP_KOLLER_FRIEDMAN_2009: the algorithm of Koller and Friedman (2009)\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"type : int\n"
-		"  the finder type\n"
-		"\n"
-		"Raises\n"
-		"------\n"
-		"pyagrum.InvalidArgument\n"
-		"  If type is not implemented\n"
-		"\n"
-		""},
 	 { "LazyPropagation_setFindBarrenNodesType", _wrap_LazyPropagation_setFindBarrenNodesType, METH_VARARGS, "\n"
 		"\n"
 		"sets how we determine barren nodes\n"
@@ -171859,28 +171557,6 @@ static PyMethodDef SwigMethods[] = {
 		"    the new triangulation algorithm\n"
 		"\n"
 		""},
-	 { "ShaferShenoyInference_setRelevantTensorsFinderType", _wrap_ShaferShenoyInference_setRelevantTensorsFinderType, METH_VARARGS, "\n"
-		"\n"
-		"sets how the nodes that are useless for the inference are found\n"
-		"\n"
-		"Before the inference, the nodes that are d-separated from the targets given the evidence are removed: their tables are never used. The type selects how this d-separation analysis is done. The results do not depend on the type, only the duration of the inference.\n"
-		"\n"
-		"0 = FIND_ALL: no node is removed\n"
-		"1 = DSEP_BAYESBALL_NODES: Bayes-Ball\n"
-		"2 = DSEP_BAYESBALL_TENSORS: Bayes-Ball (default)\n"
-		"3 = DSEP_KOLLER_FRIEDMAN_2009: the algorithm of Koller and Friedman (2009)\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"type : int\n"
-		"  the finder type\n"
-		"\n"
-		"Raises\n"
-		"------\n"
-		"pyagrum.InvalidArgument\n"
-		"  If type is not implemented\n"
-		"\n"
-		""},
 	 { "ShaferShenoyInference_setFindBarrenNodesType", _wrap_ShaferShenoyInference_setFindBarrenNodesType, METH_VARARGS, "\n"
 		"\n"
 		"sets how we determine barren nodes\n"
@@ -172511,28 +172187,6 @@ static PyMethodDef SwigMethods[] = {
 		"----------\n"
 		"new_triangulation : pyagrum.Triangulation\n"
 		"    the new triangulation algorithm\n"
-		"\n"
-		""},
-	 { "VariableElimination_setRelevantTensorsFinderType", _wrap_VariableElimination_setRelevantTensorsFinderType, METH_VARARGS, "\n"
-		"\n"
-		"sets how the nodes that are useless for the inference are found\n"
-		"\n"
-		"Before the inference, the nodes that are d-separated from the targets given the evidence are removed: their tables are never used. The type selects how this d-separation analysis is done. The results do not depend on the type, only the duration of the inference.\n"
-		"\n"
-		"0 = FIND_ALL: no node is removed\n"
-		"1 = DSEP_BAYESBALL_NODES: Bayes-Ball\n"
-		"2 = DSEP_BAYESBALL_TENSORS: Bayes-Ball (default)\n"
-		"3 = DSEP_KOLLER_FRIEDMAN_2009: the algorithm of Koller and Friedman (2009)\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"type : int\n"
-		"  the finder type\n"
-		"\n"
-		"Raises\n"
-		"------\n"
-		"pyagrum.InvalidArgument\n"
-		"  If type is not implemented\n"
 		"\n"
 		""},
 	 { "VariableElimination_setFindBarrenNodesType", _wrap_VariableElimination_setFindBarrenNodesType, METH_VARARGS, "\n"

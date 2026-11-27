@@ -103,6 +103,9 @@
       `allowArcReversals` of the KTBN learners (Extended Greedy Hill Climbing and Local Search with Tabu List only).
     - Deprecations: `Instantiation.isMutable()` is deprecated after 3.4.0 (it gave True for a slave, which is not
       independently mutable): use the new `Instantiation.isSlave()`.
+    - Deprecations: `setRelevantTensorsFinderType()` of `LazyPropagation`, `ShaferShenoyInference` and
+      `VariableElimination`, and their second constructor argument (the finder type), are deprecated after 3.4.0 and
+      ignored: the nodes d-separated from the targets given the evidence are always removed (Bayes-Ball).
     - Documentation: `connectedComponents()` and `chainComponents()` map each node to the index of its component (not
       to a root node), and `connectedComponentsList()` is keyed by these indices. `DiGraph.completeGraph(n)` has an arc
       i->j for every i<j. The family of a node of a `MarkovRandomField` is the node alone. `randomBN(domain_size=...)`
@@ -159,9 +162,13 @@
       counted in `maxTime`.
     - The configuration key `approximation.burnIn` is removed: only the sections `gibbs` and `gibbsKL` have a burn-in.
     - Deprecations: `ApproximationScheme::remainingBurnIn()` is deprecated after 3.4.0 (it is always 0).
-    - Bug fixes: `setRelevantTensorsFinderType()` of `LazyPropagation` and `ShaferShenoyInference` is taken into account
-      after an inference (the junction tree was kept). Its documentation describes what it does: the d-separation
-      analysis that removes the nodes useless for the targets before the inference.
+    - Deprecations: `LazyPropagation`, `ShaferShenoyInference` and `VariableElimination` always remove the nodes
+      d-separated from the targets given the evidence with Bayes-Ball before building their junction tree:
+      `setRelevantTensorsFinderType()`, the constructors taking a `RelevantTensorsFinderType` and this type are
+      deprecated after 3.4.0 and ignored (`DSEP_BAYESBALL_NODES` and `DSEP_BAYESBALL_TENSORS` were the same analysis,
+      `DSEP_KOLLER_FRIEDMAN_2009` kept more nodes, `FIND_ALL` none). `dSeparationAlgorithm` is deprecated after 3.4.0:
+      use `BayesBall`, or `graph::dConnected` for the d-connected nodes. Its hard evidence reached from a child no
+      longer lets the ball reach its parents (Koller and Friedman 2009, algorithm 3.1).
     - Bug fixes: `ShaferShenoyLIMIDInference< float >` compiles (some computations were done with `double`).
     - `ancestors` and `descendants` of `DiGraph` (and `DAG`, `MixedGraph`, `PDAG`), `EssentialGraph` and `MarkovBlanket`,
       `parents` and `children` of `MarkovBlanket`, take the name of a node (`NotFound` if no node has this name).

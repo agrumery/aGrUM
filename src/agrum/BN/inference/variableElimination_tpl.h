@@ -59,7 +59,6 @@
 #  include <agrum/base/multidim/utils/operators/multiDimProjection.h>
 #  include <agrum/BN/algorithms/barrenNodesFinder.h>
 #  include <agrum/BN/algorithms/BayesBall.h>
-#  include <agrum/BN/algorithms/dSeparationAlgorithm.h>
 #  include <agrum/BN/inference/variableElimination.h>
 
 namespace gum {
@@ -68,11 +67,9 @@ namespace gum {
   // default constructor
   template < GUM_Numeric GUM_SCALAR >
   VariableElimination< GUM_SCALAR >::VariableElimination(const IBayesNet< GUM_SCALAR >* BN,
-                                                         RelevantTensorsFinderType relevant_type,
-                                                         FindBarrenNodesType       barren_type) :
+                                                         FindBarrenNodesType barren_type) :
       JointTargetedInference< GUM_SCALAR >(BN) {
-    // sets the relevant tensor and the barren nodes finding algorithm
-    setRelevantTensorsFinderType(relevant_type);
+    // sets the barren nodes finding algorithm
     setFindBarrenNodesType(barren_type);
 
     // create a default triangulation (the user can change it afterwards)
@@ -81,6 +78,13 @@ namespace gum {
     // for debugging purposes
     GUM_CONSTRUCTOR(VariableElimination);
   }
+
+  // deprecated constructor: the relevant tensors finder type is ignored
+  template < GUM_Numeric GUM_SCALAR >
+  VariableElimination< GUM_SCALAR >::VariableElimination(const IBayesNet< GUM_SCALAR >* BN,
+                                                         RelevantTensorsFinderType,
+                                                         FindBarrenNodesType barren_type) :
+      VariableElimination(BN, barren_type) {}
 
   // destructor
   template < GUM_Numeric GUM_SCALAR >
@@ -115,26 +119,9 @@ namespace gum {
     return junctionTree(this->BN().idFromName(nodeName));
   }
 
-  /// sets how the nodes that are useless for the inference are found
+  /// does nothing: the d-separation analysis is always Bayes-Ball (deprecated)
   template < GUM_Numeric GUM_SCALAR >
-  void VariableElimination< GUM_SCALAR >::setRelevantTensorsFinderType(
-      RelevantTensorsFinderType type) {
-    if (type != _find_relevant_tensor_type_) {
-      switch (type) {
-        case RelevantTensorsFinderType::DSEP_BAYESBALL_TENSORS :
-        case RelevantTensorsFinderType::DSEP_BAYESBALL_NODES :
-        case RelevantTensorsFinderType::DSEP_KOLLER_FRIEDMAN_2009 :
-        case RelevantTensorsFinderType::FIND_ALL : break;
-
-        default :
-          GUM_ERROR(InvalidArgument,
-                    "setRelevantTensorsFinderType for type " << (unsigned int)type
-                                                             << " is not implemented yet");
-      }
-
-      _find_relevant_tensor_type_ = type;
-    }
-  }
+  void VariableElimination< GUM_SCALAR >::setRelevantTensorsFinderType(RelevantTensorsFinderType) {}
 
   /// sets the operator for performing the projections
   template < GUM_Numeric GUM_SCALAR >
@@ -276,39 +263,16 @@ namespace gum {
     // d-separated from our targets
     {
       NodeSet requisite_nodes;
-      bool    dsep_analysis = false;
-      switch (_find_relevant_tensor_type_) {
-        case RelevantTensorsFinderType::DSEP_BAYESBALL_TENSORS :
-        case RelevantTensorsFinderType::DSEP_BAYESBALL_NODES : {
-          BayesBall::requisiteNodes(bn.internalDag(),
-                                    targets,
-                                    this->hardEvidenceNodes(),
-                                    this->softEvidenceNodes(),
-                                    requisite_nodes);
-          dsep_analysis = true;
-        } break;
-
-        case RelevantTensorsFinderType::DSEP_KOLLER_FRIEDMAN_2009 : {
-          dSeparationAlgorithm dsep;
-          dsep.requisiteNodes(bn.internalDag(),
-                              targets,
-                              this->hardEvidenceNodes(),
-                              this->softEvidenceNodes(),
-                              requisite_nodes);
-          dsep_analysis = true;
-        } break;
-
-        case RelevantTensorsFinderType::FIND_ALL : break;
-
-        default : GUM_ERROR(FatalError, "not implemented yet")
-      }
+      BayesBall::requisiteNodes(bn.internalDag(),
+                                targets,
+                                this->hardEvidenceNodes(),
+                                this->softEvidenceNodes(),
+                                requisite_nodes);
 
       // remove all the nodes that are not requisite
-      if (dsep_analysis) {
-        for (auto iter = _graph_.beginSafe(); iter != _graph_.endSafe(); ++iter) {
-          if (!requisite_nodes.contains(*iter) && !this->hardEvidenceNodes().contains(*iter)) {
-            _graph_.eraseNode(*iter);
-          }
+      for (auto iter = _graph_.beginSafe(); iter != _graph_.endSafe(); ++iter) {
+        if (!requisite_nodes.contains(*iter) && !this->hardEvidenceNodes().contains(*iter)) {
+          _graph_.eraseNode(*iter);
         }
       }
     }

@@ -155,6 +155,20 @@ class LazyPropagationTestCase(pyAgrumTestCase):
     JMI = ie2.jointMutualInformation({0, 1, 2, 3})
     self.assertAlmostEqual(JMI, byHandJMI)
 
+  def testRelevantTensorsFinderTypeIsDeprecated(self):
+    # deprecated after 3.4.0: the type is ignored, the d-separation analysis is always Bayes-Ball
+    bn = gum.fastBN("A->B->C;D->E")
+    for engine in (gum.LazyPropagation, gum.ShaferShenoyInference, gum.VariableElimination):
+      reference = engine(bn)
+      reference.addEvidence("B", 1)
+
+      with self.assertWarns(DeprecationWarning):
+        ie = engine(bn, 0, 0)  # finder type FIND_ALL (ignored), FIND_NO_BARREN_NODES
+      with self.assertWarns(DeprecationWarning):
+        ie.setRelevantTensorsFinderType(3)
+      ie.addEvidence("B", 1)
+      self.assertEqual(ie.posterior("C").tolist(), reference.posterior("C").tolist())
+
 
 ts = unittest.TestSuite()
 addTests(ts, LazyPropagationTestCase)

@@ -50,7 +50,6 @@
 #include <agrum/BN/BayesNet.h>
 #include <agrum/BN/inference/lazyPropagation.h>
 #include <agrum/BN/inference/ShaferShenoyInference.h>
-#include <agrum/BN/inference/tools/relevantTensorsFinderType.h>
 #include <agrum/BN/inference/variableElimination.h>
 #include <agrum/BN/io/BIF/BIFReader.h>
 
@@ -467,7 +466,6 @@ namespace gum_tests {
   GUM_TEST(EvidenceProbability) {
     fill(*_bn);
     gum::LazyPropagation inf(_bn);
-    inf.setRelevantTensorsFinderType(gum::RelevantTensorsFinderType::FIND_ALL);
     inf.makeInference();
     auto p     = inf.posterior(0);
     auto I     = gum::Instantiation(p);
@@ -533,7 +531,6 @@ namespace gum_tests {
     auto id = bn.idFromName("lung_cancer");
 
     gum::LazyPropagation inf(&bn);
-    inf.setRelevantTensorsFinderType(gum::RelevantTensorsFinderType::FIND_ALL);
     inf.makeInference();
     auto p     = inf.posterior(id);
     auto I     = gum::Instantiation(p);
@@ -668,7 +665,6 @@ namespace gum_tests {
     }
 
     gum::LazyPropagation inf5(&bn);
-    inf5.setRelevantTensorsFinderType(gum::RelevantTensorsFinderType::DSEP_BAYESBALL_NODES);
     for (auto pot: evidences) {
       CHECK_NOTHROW(inf5.addEvidence(*pot));
     }
@@ -783,9 +779,7 @@ namespace gum_tests {
             for (inst2.setFirst(); !inst2.end(); ++inst2) {
               ev_pot2.set(inst2, 1.0f);
 
-              gum::LazyPropagation inf1(&bn);
-              inf1.setRelevantTensorsFinderType(
-                  gum::RelevantTensorsFinderType::DSEP_BAYESBALL_NODES);
+              gum::LazyPropagation                 inf1(&bn);
               gum::ShaferShenoyInference< double > inf2(&bn);
               auto                                 joint = bn_joint;
               for (auto pot: evidences) {
@@ -851,8 +845,6 @@ namespace gum_tests {
             for (inst2.setFirst(); !inst2.end(); ++inst2, ++inst2_index) {
               ev_pot2.set(inst2, 1.0f);
               gum::LazyPropagation inf1(&bn);
-              inf1.setRelevantTensorsFinderType(
-                  gum::RelevantTensorsFinderType::DSEP_BAYESBALL_TENSORS);
               gum::LazyPropagation inf2(&bn);
               auto                 joint = bn_joint;
 
@@ -2202,10 +2194,10 @@ namespace gum_tests {
     checkInvalidateTensors< gum::VariableElimination >();
   }
 
-  // the nodes d-separated from the targets are removed when the junction tree is built: a change of
-  // the finder type after an inference must be taken into account by the next one
+  // the nodes d-separated from the targets given the evidence are removed when the junction tree is
+  // built (Bayes-Ball)
   template < template < typename > class ENGINE >
-  static void checkRelevantTensorsFinderTypeIsUsed() {
+  static void checkDSeparatedNodesArePruned() {
     const auto       bn = gum::BayesNet< double >::fastPrototype("A->B->C->D;E->F;");
     ENGINE< double > ie(&bn);
     ie.setFindBarrenNodesType(
@@ -2214,25 +2206,80 @@ namespace gum_tests {
     ie.addTarget("B");
     ie.addEvidence("C", 1);
     ie.makeInference();
-    const auto pruned    = ie.junctionTree()->size();
-    const auto posterior = ie.posterior("B");
 
-    ie.setRelevantTensorsFinderType(gum::RelevantTensorsFinderType::FIND_ALL);
-    ie.makeInference();
-    CHECK_GT(ie.junctionTree()->size(), pruned);
-    GUM_CHECK_TENSOR_ALMOST_EQUALS(ie.posterior("B"), posterior);
+    // D (behind the evidence C) and E, F (another component) are d-separated from B given C
+    const auto& jt = *ie.junctionTree();
+    for (const auto clique: jt.nodes())
+      for (const auto name: {"D", "E", "F"})
+        CHECK_FALSE(jt.clique(clique).contains(bn.idFromName(name)));
 
-    ie.setRelevantTensorsFinderType(gum::RelevantTensorsFinderType::DSEP_KOLLER_FRIEDMAN_2009);
-    ie.makeInference();
-    CHECK_EQ(ie.junctionTree()->size(), pruned);
-    GUM_CHECK_TENSOR_ALMOST_EQUALS(ie.posterior("B"), posterior);
+    ENGINE< double > all(&bn);   // every node is a target: nothing is pruned
+    all.addEvidence("C", 1);
+    GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS(ie.posterior("B"), all.posterior("B"));
   }
 
-  GUM_TEST(RelevantTensorsFinderTypeIsUsedLazyPropagation) {
-    checkRelevantTensorsFinderTypeIsUsed< gum::LazyPropagation >();
+  GUM_TEST(MpeRestoresTheProjectionAfterAnException) {
+    // mpe() uses max projections: if its inference fails (here, out of memory), the next
+    // inferences must still compute the marginals with sum projections. The memory limit is
+    // checked only when the cliques contain more than 10^6 values in all (101^3 here, an
+    // observed node would count for one value)
+    auto bn = gum::BayesNet< double >::fastPrototype("A[101]->C[101]<-B[101];C->D");
+    gum::LazyPropagation< double > ie(&bn);
+    ie.addEvidence("D", 1);
+    ie.setMaxMemory(1e-5);   // about 10 bytes
+    CHECK_THROWS_AS(ie.mpe(), const std::bad_alloc&);
+
+    ie.setMaxMemory(0.0);
+    gum::LazyPropagation< double > fresh(&bn);
+    fresh.addEvidence("D", 1);
+    for (const auto node: bn.nodes())
+      GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS(ie.posterior(node), fresh.posterior(node));
   }
 
-  GUM_TEST(RelevantTensorsFinderTypeIsUsedShaferShenoy) {
-    checkRelevantTensorsFinderTypeIsUsed< gum::ShaferShenoyInference >();
+  template < template < typename > class ENGINE >
+  static void checkEvidenceProbabilityRestoresTheFinder() {
+    // evidenceProbability() uses FIND_ALL: if its inference fails (here, out of memory), the
+    // next junction trees must still be pruned by the relevant tensors finder of the user
+    // (E->F is d-separated from the target A). The memory limit is checked only when the
+    // cliques contain more than 10^6 values in all (101^3 here)
+    const auto bn    = gum::BayesNet< double >::fastPrototype("A[101]->C[101]<-B[101];C->D;E->F");
+    const auto setup = [](ENGINE< double >& inference) {
+      inference.setFindBarrenNodesType(gum::FindBarrenNodesType::FIND_NO_BARREN_NODES);
+      inference.eraseAllTargets();
+      inference.addTarget("A");
+      inference.addEvidence("D", 1);
+    };
+
+    ENGINE< double > ie(&bn);
+    setup(ie);
+    ie.setMaxMemory(1e-5);   // about 10 bytes
+    CHECK_THROWS_AS(ie.evidenceProbability(), const std::bad_alloc&);
+
+    ie.setMaxMemory(0.0);
+    ie.addEvidence("F", 0);   // a new hard evidence: a new junction tree is built
+    ie.makeInference();
+
+    ENGINE< double > fresh(&bn);
+    setup(fresh);
+    fresh.addEvidence("F", 0);
+    fresh.makeInference();
+    CHECK_EQ(ie.junctionTree()->size(), fresh.junctionTree()->size());
+    GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS(ie.posterior("A"), fresh.posterior("A"));
+  }
+
+  GUM_TEST(EvidenceProbabilityRestoresTheFinderAfterAnExceptionLazyPropagation) {
+    checkEvidenceProbabilityRestoresTheFinder< gum::LazyPropagation >();
+  }
+
+  GUM_TEST(EvidenceProbabilityRestoresTheFinderAfterAnExceptionShaferShenoy) {
+    checkEvidenceProbabilityRestoresTheFinder< gum::ShaferShenoyInference >();
+  }
+
+  GUM_TEST(DSeparatedNodesArePrunedLazyPropagation) {
+    checkDSeparatedNodesArePruned< gum::LazyPropagation >();
+  }
+
+  GUM_TEST(DSeparatedNodesArePrunedShaferShenoy) {
+    checkDSeparatedNodesArePruned< gum::ShaferShenoyInference >();
   }
 }   // namespace gum_tests

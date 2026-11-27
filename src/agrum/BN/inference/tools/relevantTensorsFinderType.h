@@ -52,19 +52,17 @@
 namespace gum {
 
 
-  /** @brief type of algorithm for determining the relevant tensors for
-   * combinations using some d-separation analysis
+  /** @brief type of d-separation analysis of the exact inferences (no effect)
    *
-   * When constructing messages from one clique to its neighbor, we can
-   * exploit d-separation to determine that some tensors are irrelevant for
-   * the message computation. So we can discard them and, thereby, speed-up
-   * the computations.
+   * @deprecated deprecated after 3.4.0: LazyPropagation, ShaferShenoyInference and
+   * VariableElimination always remove the nodes d-separated from the targets given the evidence
+   * (Bayes-Ball) before building their junction tree; the type is ignored.
    */
   enum class RelevantTensorsFinderType {
-    FIND_ALL,                   // do not perform d-separation analysis
-    DSEP_BAYESBALL_NODES,       // BayesBall requisite nodes -> tensors
-    DSEP_BAYESBALL_TENSORS,     // BayesBall requisite tensors (directly)
-    DSEP_KOLLER_FRIEDMAN_2009   // Koller & Friedman 2009 requisite tensors
+    FIND_ALL,
+    DSEP_BAYESBALL_NODES,
+    DSEP_BAYESBALL_TENSORS,
+    DSEP_KOLLER_FRIEDMAN_2009
   };
 
 }   // namespace gum

@@ -51,7 +51,6 @@
 #include <agrum/BN/BayesNet.h>
 #include <agrum/BN/inference/lazyPropagation.h>
 #include <agrum/BN/inference/ShaferShenoyInference.h>
-#include <agrum/BN/inference/tools/relevantTensorsFinderType.h>
 #include <agrum/BN/inference/variableElimination.h>
 #include <agrum/BN/io/BIF/BIFReader.h>
 
@@ -469,7 +468,6 @@ GUM_TEST(Alarm2) {
       }
 
       gum::VariableElimination< double > inf5(&bn);
-      inf5.setRelevantTensorsFinderType(gum::RelevantTensorsFinderType::DSEP_BAYESBALL_NODES);
       for (auto pot: evidences) {
         CHECK_NOTHROW(inf5.addEvidence(*pot));
       }
@@ -580,8 +578,6 @@ GUM_TEST(Asia3) {
                 ev_pot2.set(inst2, 1.0f);
 
                 gum::VariableElimination< double > inf1(&bn);
-                inf1.setRelevantTensorsFinderType(
-                    gum::RelevantTensorsFinderType::DSEP_BAYESBALL_NODES);
                 gum::ShaferShenoyInference< double > inf2(&bn);
                 auto                                 joint = bn_joint;
                 for (auto pot: evidences) {
@@ -645,8 +641,6 @@ GUM_TEST(Asia4) {
                 ev_pot2.set(inst2, 1.0f);
 
                 gum::VariableElimination< double > inf1(&bn);
-                inf1.setRelevantTensorsFinderType(
-                    gum::RelevantTensorsFinderType::DSEP_BAYESBALL_TENSORS);
                 gum::VariableElimination< double > inf2(&bn);
                 auto                               joint = bn_joint;
                 for (auto pot: evidences) {

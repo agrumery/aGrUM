@@ -59,6 +59,10 @@ namespace gum {
   /** @class dSeparationAlgorithm
    * @brief the d-separation algorithm as described in Koller & Friedman (2009)
    * @ingroup bn_inference
+   *
+   * @deprecated deprecated after 3.4.0: the requisite nodes of Bayes-Ball (BayesBall) are a subset
+   * of the nodes reachable by an active trail; for the d-connected nodes, use
+   * gum::graph::dConnected
    */
   class GUM_PUBLIC_BN dSeparationAlgorithm {
     public:
@@ -68,6 +72,9 @@ namespace gum {
     /// @{
 
     /// default constructor
+    /** @deprecated deprecated after 3.4.0: use BayesBall or gum::graph::dConnected */
+    [[deprecated("dSeparationAlgorithm is deprecated after 3.4.0, use BayesBall or "
+                 "gum::graph::dConnected")]]
     dSeparationAlgorithm();
 
     /// copy constructor

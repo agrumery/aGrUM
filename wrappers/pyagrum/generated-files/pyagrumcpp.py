@@ -20972,6 +20972,16 @@ class LazyPropagation(object):
     __repr__ = _swig_repr
 
     def __init__(self, *args):
+
+        if len(args) > 1:
+          import warnings
+
+          warnings.warn("the relevant tensors finder type (second argument) is deprecated after 3.4.0: "
+                        "the d-separation analysis is always Bayes-Ball, the type is ignored",
+                        DeprecationWarning, stacklevel=2)
+          args = (args[0],) + args[2:]
+
+
         _pyagrumcpp.LazyPropagation_swiginit(self, _pyagrumcpp.new_LazyPropagation(*args))
 
         self._model=args[0]
@@ -20992,31 +21002,6 @@ class LazyPropagation(object):
 
         """
         return _pyagrumcpp.LazyPropagation_setTriangulation(self, new_triangulation)
-
-    def setRelevantTensorsFinderType(self, type: int) -> None:
-        r"""
-
-        sets how the nodes that are useless for the inference are found
-
-        Before the inference, the nodes that are d-separated from the targets given the evidence are removed: their tables are never used. The type selects how this d-separation analysis is done. The results do not depend on the type, only the duration of the inference.
-
-        0 = FIND_ALL: no node is removed
-        1 = DSEP_BAYESBALL_NODES: Bayes-Ball
-        2 = DSEP_BAYESBALL_TENSORS: Bayes-Ball (default)
-        3 = DSEP_KOLLER_FRIEDMAN_2009: the algorithm of Koller and Friedman (2009)
-
-        Parameters
-        ----------
-        type : int
-          the finder type
-
-        Raises
-        ------
-        pyagrum.InvalidArgument
-          If type is not implemented
-
-        """
-        return _pyagrumcpp.LazyPropagation_setRelevantTensorsFinderType(self, type)
 
     def setFindBarrenNodesType(self, type: int) -> None:
         r"""
@@ -21385,6 +21370,26 @@ class LazyPropagation(object):
 
         """
         return _pyagrumcpp.LazyPropagation_jointTargets(self)
+
+    def setRelevantTensorsFinderType(self, rel_type: int) -> None:
+      """
+      Does nothing: the nodes d-separated from the targets given the evidence are always removed
+      (Bayes-Ball) before the inference.
+
+      Parameters
+      ----------
+      rel_type : int
+        ignored
+
+      Warnings
+      --------
+      Deprecated after 3.4.0: the d-separation analysis is always Bayes-Ball.
+      """
+      import warnings
+
+      warnings.warn("setRelevantTensorsFinderType is deprecated after 3.4.0: the d-separation analysis is "
+                    "always Bayes-Ball, the type is ignored", DeprecationWarning, stacklevel=2)
+
 
     def makeInference(self) -> None:
         r"""
@@ -21911,6 +21916,16 @@ class ShaferShenoyInference(object):
     __repr__ = _swig_repr
 
     def __init__(self, *args):
+
+        if len(args) > 1:
+          import warnings
+
+          warnings.warn("the relevant tensors finder type (second argument) is deprecated after 3.4.0: "
+                        "the d-separation analysis is always Bayes-Ball, the type is ignored",
+                        DeprecationWarning, stacklevel=2)
+          args = (args[0],) + args[2:]
+
+
         _pyagrumcpp.ShaferShenoyInference_swiginit(self, _pyagrumcpp.new_ShaferShenoyInference(*args))
 
         self._model=args[0]
@@ -21931,31 +21946,6 @@ class ShaferShenoyInference(object):
 
         """
         return _pyagrumcpp.ShaferShenoyInference_setTriangulation(self, new_triangulation)
-
-    def setRelevantTensorsFinderType(self, type: int) -> None:
-        r"""
-
-        sets how the nodes that are useless for the inference are found
-
-        Before the inference, the nodes that are d-separated from the targets given the evidence are removed: their tables are never used. The type selects how this d-separation analysis is done. The results do not depend on the type, only the duration of the inference.
-
-        0 = FIND_ALL: no node is removed
-        1 = DSEP_BAYESBALL_NODES: Bayes-Ball
-        2 = DSEP_BAYESBALL_TENSORS: Bayes-Ball (default)
-        3 = DSEP_KOLLER_FRIEDMAN_2009: the algorithm of Koller and Friedman (2009)
-
-        Parameters
-        ----------
-        type : int
-          the finder type
-
-        Raises
-        ------
-        pyagrum.InvalidArgument
-          If type is not implemented
-
-        """
-        return _pyagrumcpp.ShaferShenoyInference_setRelevantTensorsFinderType(self, type)
 
     def setFindBarrenNodesType(self, type: int) -> None:
         r"""
@@ -22298,6 +22288,26 @@ class ShaferShenoyInference(object):
 
         """
         return _pyagrumcpp.ShaferShenoyInference_jointTargets(self)
+
+    def setRelevantTensorsFinderType(self, rel_type: int) -> None:
+      """
+      Does nothing: the nodes d-separated from the targets given the evidence are always removed
+      (Bayes-Ball) before the inference.
+
+      Parameters
+      ----------
+      rel_type : int
+        ignored
+
+      Warnings
+      --------
+      Deprecated after 3.4.0: the d-separation analysis is always Bayes-Ball.
+      """
+      import warnings
+
+      warnings.warn("setRelevantTensorsFinderType is deprecated after 3.4.0: the d-separation analysis is "
+                    "always Bayes-Ball, the type is ignored", DeprecationWarning, stacklevel=2)
+
 
     def makeInference(self) -> None:
         r"""
@@ -22828,6 +22838,16 @@ class VariableElimination(object):
     __repr__ = _swig_repr
 
     def __init__(self, *args):
+
+        if len(args) > 1:
+          import warnings
+
+          warnings.warn("the relevant tensors finder type (second argument) is deprecated after 3.4.0: "
+                        "the d-separation analysis is always Bayes-Ball, the type is ignored",
+                        DeprecationWarning, stacklevel=2)
+          args = (args[0],) + args[2:]
+
+
         _pyagrumcpp.VariableElimination_swiginit(self, _pyagrumcpp.new_VariableElimination(*args))
 
         self._model=args[0]
@@ -22848,31 +22868,6 @@ class VariableElimination(object):
 
         """
         return _pyagrumcpp.VariableElimination_setTriangulation(self, new_triangulation)
-
-    def setRelevantTensorsFinderType(self, type: int) -> None:
-        r"""
-
-        sets how the nodes that are useless for the inference are found
-
-        Before the inference, the nodes that are d-separated from the targets given the evidence are removed: their tables are never used. The type selects how this d-separation analysis is done. The results do not depend on the type, only the duration of the inference.
-
-        0 = FIND_ALL: no node is removed
-        1 = DSEP_BAYESBALL_NODES: Bayes-Ball
-        2 = DSEP_BAYESBALL_TENSORS: Bayes-Ball (default)
-        3 = DSEP_KOLLER_FRIEDMAN_2009: the algorithm of Koller and Friedman (2009)
-
-        Parameters
-        ----------
-        type : int
-          the finder type
-
-        Raises
-        ------
-        pyagrum.InvalidArgument
-          If type is not implemented
-
-        """
-        return _pyagrumcpp.VariableElimination_setRelevantTensorsFinderType(self, type)
 
     def setFindBarrenNodesType(self, type: int) -> None:
         r"""
@@ -23209,6 +23204,26 @@ class VariableElimination(object):
 
         """
         return _pyagrumcpp.VariableElimination_jointTargets(self)
+
+    def setRelevantTensorsFinderType(self, rel_type: int) -> None:
+      """
+      Does nothing: the nodes d-separated from the targets given the evidence are always removed
+      (Bayes-Ball) before the inference.
+
+      Parameters
+      ----------
+      rel_type : int
+        ignored
+
+      Warnings
+      --------
+      Deprecated after 3.4.0: the d-separation analysis is always Bayes-Ball.
+      """
+      import warnings
+
+      warnings.warn("setRelevantTensorsFinderType is deprecated after 3.4.0: the d-separation analysis is "
+                    "always Bayes-Ball, the type is ignored", DeprecationWarning, stacklevel=2)
+
 
     def makeInference(self) -> None:
         r"""

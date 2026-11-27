@@ -681,28 +681,6 @@ float
   the size of the virtual LBP. By default, it is ``pyagrum.config['loopySampling', 'virtualLBPSize']`` (5000).
 "
 
-%feature("docstring") gum::classname::setRelevantTensorsFinderType
-"
-sets how the nodes that are useless for the inference are found
-
-Before the inference, the nodes that are d-separated from the targets given the evidence are removed: their tables are never used. The type selects how this d-separation analysis is done. The results do not depend on the type, only the duration of the inference.
-
-0 = FIND_ALL: no node is removed
-1 = DSEP_BAYESBALL_NODES: Bayes-Ball
-2 = DSEP_BAYESBALL_TENSORS: Bayes-Ball (default)
-3 = DSEP_KOLLER_FRIEDMAN_2009: the algorithm of Koller and Friedman (2009)
-
-Parameters
-----------
-type : int
-  the finder type
-
-Raises
-------
-pyagrum.InvalidArgument
-  If type is not implemented
-"
-
 %feature("docstring") gum::classname::setFindBarrenNodesType
 "
 sets how we determine barren nodes

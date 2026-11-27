@@ -90,10 +90,20 @@ namespace gum {
     /// @{
 
     /// default constructor
+    /** The nodes d-separated from the targets given the evidence are always removed (Bayes-Ball)
+     * before the junction tree is built. */
     explicit VariableElimination(const IBayesNet< GUM_SCALAR >* BN,
-                                 RelevantTensorsFinderType
-                                 = RelevantTensorsFinderType::DSEP_BAYESBALL_TENSORS,
-                                 FindBarrenNodesType = FindBarrenNodesType::FIND_BARREN_NODES);
+                                 FindBarrenNodesType            barren_type
+                                 = FindBarrenNodesType::FIND_BARREN_NODES);
+
+    /// constructor with a relevant tensors finder type (ignored)
+    /** @deprecated deprecated after 3.4.0: the d-separation analysis is always Bayes-Ball, use
+     * VariableElimination(BN, barren_type) */
+    [[deprecated("VariableElimination(BN, RelevantTensorsFinderType, ...) is deprecated after "
+                 "3.4.0: the d-separation analysis is always Bayes-Ball, the type is ignored")]]
+    VariableElimination(const IBayesNet< GUM_SCALAR >* BN,
+                        RelevantTensorsFinderType      relevant_type,
+                        FindBarrenNodesType barren_type = FindBarrenNodesType::FIND_BARREN_NODES);
 
     /// avoid copy constructors
     VariableElimination(const VariableElimination< GUM_SCALAR >&) = delete;
@@ -115,13 +125,11 @@ namespace gum {
     /// use a new triangulation algorithm
     void setTriangulation(const Triangulation& new_triangulation);
 
-    /// sets how the nodes that are useless for the inference are found
-    /** Before the junction tree is built, the nodes that are d-separated from the targets given the
-     * evidence are removed: their tensors are never combined. The type selects the d-separation
-     * analysis: DSEP_BAYESBALL_NODES and DSEP_BAYESBALL_TENSORS use Bayes-Ball,
-     * DSEP_KOLLER_FRIEDMAN_2009 the algorithm of Koller and Friedman (2009), FIND_ALL keeps all
-     * the nodes. The results do not depend on the type, only the cost of the inference.
-     * @throw InvalidArgument if the type is unknown */
+    /// does nothing: the d-separation analysis is always Bayes-Ball
+    /** @deprecated deprecated after 3.4.0: the nodes d-separated from the targets given the
+     * evidence are always removed (Bayes-Ball) before the junction tree is built */
+    [[deprecated("VariableElimination::setRelevantTensorsFinderType is deprecated after 3.4.0: "
+                 "the d-separation analysis is always Bayes-Ball, the type is ignored")]]
     void setRelevantTensorsFinderType(RelevantTensorsFinderType type);
 
     /// sets how we determine barren nodes
@@ -251,10 +259,6 @@ namespace gum {
     using _TensorSet_           = Set< const Tensor< GUM_SCALAR >* >;
     using _ScheduleMultiDimSet_ = Set< const IScheduleMultiDim* >;
 
-
-    /// the type of relevant tensor finding algorithm to be used
-    RelevantTensorsFinderType _find_relevant_tensor_type_{
-        RelevantTensorsFinderType::DSEP_BAYESBALL_TENSORS};
 
     /// the type of barren nodes computation we wish
     FindBarrenNodesType _barren_nodes_type_{FindBarrenNodesType::FIND_BARREN_NODES};
