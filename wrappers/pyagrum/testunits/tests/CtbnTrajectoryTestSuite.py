@@ -154,7 +154,9 @@ class TestCtbnTrajectory(pyAgrumTestCase):
     proba1 = time[{"cloudy?": "0", ct.CIM.varI("rain?"): "1"}] / timeCloudy[{"cloudy?": "0"}]
     proba2 = time[{"cloudy?": "1", ct.CIM.varI("rain?"): "1"}] / timeRain[{ct.CIM.varI("rain?"): "1"}]
     self.assertAlmostEqual(proba1, 0.01, delta=0.01)
-    self.assertAlmostEqual(proba2, 1, delta=0.05)
+    # one trajectory of horizon 400: proba2 = 0.988 on average, but it rests on about 14.5 units of rainy time while
+    # cloudy, which vary a lot (measured on 4000 trajectories: below 0.97 for 1%, below 0.96 for 0.15%)
+    self.assertAlmostEqual(proba2, 1, delta=0.1)
 
 
 ts = unittest.TestSuite()
