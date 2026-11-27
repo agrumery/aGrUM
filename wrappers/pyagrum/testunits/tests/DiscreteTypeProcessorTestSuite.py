@@ -47,7 +47,6 @@ import warnings
 import numpy as np
 import pandas as pd
 
-import pyagrum as gum
 from pyagrum.lib.discreteTypeProcessor import DiscreteTypeProcessor
 
 from .pyAgrumTestSuite import addTests, pyAgrumTestCase
@@ -235,12 +234,27 @@ class DiscreteTypeProcessorTestCase(pyAgrumTestCase):
       discretizationThreshold=10,
     )
     # var2, var3 and var5 are constant: a variable needs at least 2 states
-    with self.assertRaisesRegex(gum.OperationNotAllowed, "var2"):
-      discretizer.discretizedTemplate(tmpfilename)
+    audit = discretizer.audit(tmpfilename)
+    self.assertEqual({name for name in audit if audit[name]["type"] == "Constant"}, {"var2", "var3", "var5"})
+    self.assertEqual(audit["var1"]["type"], "Discrete")
 
-    X[["var1", "var4"]].to_csv(tmpfilename, index=False)
-    template = discretizer.discretizedTemplate(tmpfilename)
+    with self.assertWarnsRegex(UserWarning, "var2, var3, var5"):
+      template = discretizer.discretizedTemplate(tmpfilename)
     self.assertEqual(template.toFast(), "var1{False|True};var4{False|True}")
+
+  def testConstantColumnWithAGivenDomainIsKept(self):
+    X = pd.DataFrame({"x1": ["a", "b", "a", "b"], "x2": ["a", "a", "a", "a"], "x3": [1.5, 1.5, 1.5, 1.5]})
+    discretizer = DiscreteTypeProcessor()
+    discretizer.setDiscretizationParameters("x2", "NoDiscretization", "{a|b}")
+    discretizer.setDiscretizationParameters("x3", "expert", [1, 2, 3])
+    audit = discretizer.audit(X)
+    self.assertEqual([audit[name]["type"] for name in ("x1", "x2", "x3")], ["Discrete", "Discrete", "Continuous"])
+
+    with warnings.catch_warnings():
+      warnings.simplefilter("error")
+      template = discretizer.discretizedTemplate(X)
+    self.assertEqual(template.names(), {"x1", "x2", "x3"})
+    self.assertEqual(template.variable("x2").labels(), ("a", "b"))
 
   def testAuditKeysAndCopy(self):
     rng = np.random.default_rng(42)

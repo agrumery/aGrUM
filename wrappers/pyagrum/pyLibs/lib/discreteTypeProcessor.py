@@ -295,9 +295,14 @@ class DiscreteTypeProcessor:
         - ``param``: the parameter of the method (number of bins, bin edges, ``"elbowMethod"``...), for a variable to be
           discretized or set by
           `pyagrum.lib.discreteTypeProcessor.DiscreteTypeProcessor.setDiscretizationParameters`,
-        - ``type``: ``"Continuous"`` or ``"Discrete"``,
+        - ``type``: ``"Continuous"``, ``"Discrete"`` or ``"Constant"``. A column with a single value in the data
+          (unless its domain is given by
+          `pyagrum.lib.discreteTypeProcessor.DiscreteTypeProcessor.setDiscretizationParameters`) is
+          ``"Constant"``: it cannot be a random variable (a random variable needs at least 2 states), and it is
+          removed from the models built by the processor
+          (`pyagrum.lib.discreteTypeProcessor.DiscreteTypeProcessor.discretizedTemplate`, `pyagrum.skbn.BNClassifier`),
         - ``minInData`` and ``maxInData``: the extreme values in the data, for a continuous variable,
-        - ``values``: the values found in the data, for a variable found discrete by the audit.
+        - ``values``: the values found in the data, for a variable found discrete or constant by the audit.
 
         Modifying the result does not change the processor.
 
@@ -393,7 +398,70 @@ class DiscreteTypeProcessor:
         auditDict[variable]["minInData"] = min(possibleValues[i])
         auditDict[variable]["maxInData"] = max(possibleValues[i])
 
+      if self._isConstant(variable, X[:, i]):
+        auditDict[variable]["type"] = "Constant"
+        auditDict[variable]["values"] = possibleValues[i]
+
     return auditDict
+
+  def _isConstant(self, variableName, column):
+    """
+    Tells whether a column cannot be a variable: it has a single value in the data and its domain is not given by
+    `pyagrum.lib.discreteTypeProcessor.DiscreteTypeProcessor.setDiscretizationParameters` (labels of a variable kept
+    as it is, or the bins of the method ``expert``).
+
+    Parameters
+    ----------
+        variableName: str
+            the name of the column
+        column: array-like of shape (n_samples,)
+            the values of the column
+
+    Returns
+    -------
+        bool
+          True if the column is constant: a random variable needs at least 2 states
+    """
+    if len(numpy.unique(numpy.asarray(column))) > 1:
+      return False
+    parameters = self.discretizationParametersDictionary.get(variableName, {})
+    method = parameters.get("method", "NoDiscretization")
+    return not (method == "expert" or (method == "NoDiscretization" and parameters.get("param")))
+
+  def _createVariables(self, columns, y=None, possibleValuesY=None):
+    """
+    Creates the variables of the columns (see ``_createVariable``). A constant column gives a variable with a single
+    state, which cannot be a random variable: it is removed, with a warning.
+
+    Parameters
+    ----------
+        columns: dict[str, array-like]
+            the values of each column, by name
+        y: ndarray shape(n,1)
+            the target values, for a supervised discretization
+        possibleValuesY: ndarray
+            all the unique values of y
+
+    Returns
+    -------
+        list[pyagrum.DiscreteVariable]
+          the variables with at least 2 states, in the order of ``columns``
+    """
+    variables, constant = [], []
+    for name, column in columns.items():
+      var = self._createVariable(name, column, y, possibleValuesY)
+      if var.domainSize() < 2:
+        constant.append(name)
+      else:
+        variables.append(var)
+    if constant:
+      warnings.warn(
+        f"the constant columns {', '.join(map(str, constant))} cannot be variables (a random variable needs at least 2 "
+        "states): they are removed",
+        UserWarning,
+        stacklevel=3,
+      )
+    return variables
 
   @staticmethod
   def _discretizationElbowMethodRotation(discretizationStrategy, X):
@@ -867,6 +935,10 @@ class DiscreteTypeProcessor:
     This graphical model only contains the discretized variables.
     It can be used as a template for a BNLearner.
 
+    A constant column (``"Constant"`` in
+    `pyagrum.lib.discreteTypeProcessor.DiscreteTypeProcessor.audit`) cannot be a random variable: it is not added to
+    the graphical model, with a ``UserWarning``.
+
     Parameters
     ----------
         X: {array-like, sparse matrix, pandas or polars dataframe} of shape (n_samples, n_features)) or str (filename)
@@ -901,6 +973,6 @@ class DiscreteTypeProcessor:
     else:
       yp = y
 
-    for name in Xp:
-      template.add(self._createVariable(name, Xp[name], yp, possibleValuesY))
+    for var in self._createVariables({name: Xp[name] for name in Xp}, yp, possibleValuesY):
+      template.add(var)
     return template

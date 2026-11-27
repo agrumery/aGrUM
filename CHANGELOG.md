@@ -109,9 +109,11 @@
       gives a maximum domain size. The parameters of `addWeightedArc` (tail, head) and of the kernel arcs of
       `KTBNAdaptiveLearner` (tailBase, lag, headBase) are documented in their order. `CNLoopyPropagation.saveInference`
       writes a `.res` file. `MeekRules` and the deprecated `PAG.toMixedGraph` describe what they do.
-    - Bug fixes: a `BNClassifier` learnt on a constant column could be pickled but not unpickled (issue #213): the
-      constant column now raises `OperationNotAllowed` at `fit` (see aGrUM below). `qBNMC` no longer needs its own
-      check of the variables with a single state.
+    - Bug fixes: a `BNClassifier` learnt on a constant column could be pickled but not unpickled (issue #213): a
+      constant column cannot be a variable (see aGrUM below). The audit of `DiscreteTypeProcessor` gives it the type
+      `"Constant"`; `discretizedTemplate` and `BNClassifier.fit` remove it with a `UserWarning` (unless its domain is
+      given by `setDiscretizationParameters`), and the predictions ignore it. `qBNMC` no longer needs its own check
+      of the variables with a single state.
 
 - aGrUM
 

@@ -377,6 +377,10 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     Fits the model to the training data provided. The two possible uses of this function are ``fit(X,y)``
     and ``fit(data=...,targetName=...)``. Any other combination will raise a ValueError
 
+    A constant column cannot be a random variable (a random variable needs at least 2 states): it is not a variable
+    of the classifier, with a ``UserWarning``, and its values are ignored by the predictions (see
+    `pyagrum.lib.discreteTypeProcessor.DiscreteTypeProcessor.audit`).
+
     Parameters
     ----------
         X: {array-like, sparse matrix} of shape (n_samples, n_features)
@@ -486,8 +490,11 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
       var = gum.LabelizedVariable(self.target_, self.target_, [str(v) for v in self.classes_])
     self.bn_.add(var)
 
-    for i in range(d):
-      var = type_processor_._createVariable(variableNames[i], X[:, i], y, self.classes_)
+    # a constant column cannot be a variable: it is removed (with a warning), but it keeps its index in X
+    variables = type_processor_._createVariables({variableNames[i]: X[:, i] for i in range(d)}, y, self.classes_)
+    variableNames = [var.name() for var in variables]
+    Xv = X[:, [self.variableNameIndexDictionary_[name] for name in variableNames]]
+    for var in variables:
       self.bn_.add(var)
 
     csvfile = tempfile.NamedTemporaryFile(delete=False)
@@ -503,15 +510,15 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     IPrior(self.prior, self.learner_, self.priorWeight, self.DirichletCsv)
 
     if self.learningMethod == "NaiveBayes":
-      self.bn_ = BN_fitNaiveBayes(X, y, self.bn_, self.learner_, variableNames, self.target_, self.constraints)
+      self.bn_ = BN_fitNaiveBayes(Xv, y, self.bn_, self.learner_, variableNames, self.target_, self.constraints)
     elif self.learningMethod == "TAN":
       significance = (
         self.TANSignificance if self.TANSignificance is not None else gum.config.typed["skbn", "tanSignificance"]
       )
       _checkTANSignificance(significance)
-      self.bn_ = BN_fitTAN(X, y, self.bn_, self.learner_, variableNames, self.target_, significance)
+      self.bn_ = BN_fitTAN(Xv, y, self.bn_, self.learner_, variableNames, self.target_, significance)
     elif self.learningMethod == "Chow-Liu":
-      self.bn_ = BN_fitChowLiu(X, y, self.bn_, self.learner_, variableNames, self.target_)
+      self.bn_ = BN_fitChowLiu(Xv, y, self.bn_, self.learner_, variableNames, self.target_)
     else:
       self.bn_ = BN_fitStandard(
         X, y, self.learner_, self.learningMethod, self.possibleSkeleton, self.scoringType, self.constraints
@@ -563,8 +570,12 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     ------
     ValueError
         If data is None, targetName is None, or data is neither a str nor a DataFrame.
-    pyagrum.OperationNotAllowed
-        If a column of data is constant: its variable would have a single state.
+
+    Warns
+    -----
+    UserWarning
+        If a column of data is constant: it cannot be a variable and is removed (see
+        `pyagrum.skbn.BNClassifier.fit`).
     """
     if data is None:
       raise ValueError("Data must be specified.")
@@ -1041,13 +1052,16 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     if isinstance(X, pandas.DataFrame):
       X = X.rename(columns=reverse)
     varY = self.bn_.variable(self.target_)
-    columns = [reverse[k] for k in range(len(reverse))] + [self.target_]
+    # the columns removed at fit (constant) are not variables of the classifier
+    names = self.bn_.names()
+    indices = [k for k in range(len(reverse)) if reverse[k] in names]
+    columns = [reverse[k] for k in indices] + [self.target_]
     is_df = isinstance(X, pandas.DataFrame)
 
     rows = []
     for n in range(len(X)):
       ligne = []
-      for k in range(len(reverse)):
+      for k in indices:
         val = X[reverse[k]][n] if is_df else X[n][k]
         var = self.bn_.variable(reverse[k])
         ligne.append(_bestTypedVal(var, var[str(val)]))

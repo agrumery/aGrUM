@@ -112,18 +112,36 @@ class BNCLassifierTestCase(pyAgrumTestCase):
     with self.assertRaises(gum.DatabaseError):
       classif3.fit(x_train_asia, y_train_asia)
 
-  def testConstantColumnIsRefused(self):
+  def testConstantColumnIsRemoved(self):
     # issue #213: a variable with a single state used to be accepted, then could not be read back (pickle)
     bn = gum.BayesNet()
     with self.assertRaises(gum.OperationNotAllowed):
       bn.add(gum.LabelizedVariable("X4", "X4", ["B"]))
 
-    bn0 = gum.fastBN("X1{A|B}->Y{y0|y1}<-X4{A|B}")
-    bn0.cpt("Y").fillWith([0.5] * bn0.cpt("Y").domainSize())
+    bn0 = gum.fastBN("X1{A|B}->Y{y0|y1}<-X4{A|B};X2{a|b}->Y")
+    # X1 and X2 must not be constant by chance in the sample (a random CPT may be almost deterministic)
+    bn0.cpt("X1").fillWith([0.5, 0.5])
+    bn0.cpt("X2").fillWith([0.5, 0.5])
+    bn0.cpt("Y").fillWith([0.9, 0.1, 0.2, 0.8] * (bn0.cpt("Y").domainSize() // 4))
     dftrain, _ = gum.generateSample(bn0, 200)
     dftrain["X4"] = "B"
-    with self.assertRaisesRegex(gum.OperationNotAllowed, "X4"):
-      skbn.createBNClassifier().fitFromTabular(dftrain, "Y")
+    dftrain = dftrain[["X1", "X4", "X2", "Y"]]
+    for method in ("MIIC", "NaiveBayes", "TAN", "Chow-Liu"):
+      with self.subTest(method=method):
+        bnc = skbn.createBNClassifier(learningMethod=method)
+        with self.assertWarnsRegex(UserWarning, "X4"):
+          bnc.fitFromTabular(dftrain, "Y")
+        self.assertEqual(bnc.bn_.names(), {"X1", "X2", "Y"})
+
+        # the classifier still takes every column (by name or by position): X4 is ignored
+        X = dftrain.drop(columns="Y")
+        expected = bnc.predict(X)
+        self.assertEqual(len(expected), len(X))
+        self.assertEqual(list(bnc.predict(X.to_numpy())), list(expected))
+        self.assertEqual(list(bnc.preparedData(data=dftrain).columns), ["X1", "X2", "Y"])
+
+        bnc2 = pickle.loads(pickle.dumps(bnc))
+        self.assertEqual(list(bnc2.predict(X)), list(expected))
 
   def testPickling(self):
     bn = gum.fastBN("X1{A|B}->X2{a|b|c}->Y{y0|y1}<-X1;X3[3]->Y<-X4{A|B}")
