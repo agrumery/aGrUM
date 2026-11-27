@@ -624,4 +624,30 @@ namespace gum_tests {
       CHECK_EQ(iek.evidenceProbability(), doctest::Approx(pe));
     }
   }
+
+  // the factors of a clique are multiplied together: P(e) must not overflow (nor underflow) when
+  // their product is out of the range of double
+  GUM_TEST(EvidenceProbabilityOfACliqueOfLargeFactors) {
+    gum::MarkovRandomField< double > mn;
+    for (const auto* name: {"A", "B", "C", "D"})
+      mn.add(gum::LabelizedVariable(name, "", 2));
+    for (const auto& scope:
+         {gum::NodeSet{0, 1}, gum::NodeSet{1, 2}, gum::NodeSet{0, 2}, gum::NodeSet{2, 3}})
+      mn.addFactor(scope).random();   // {A,B,C} is a clique of 3 factors
+
+    gum::ShaferShenoyMRFInference< double > ie(&mn);
+    ie.addEvidence("D", 1);
+    const double pe = ie.evidenceProbability();
+    CHECK(pe > 0.0);
+    CHECK(pe <= 1.0);
+
+    for (const double k: {1e150, 1e-150}) {   // a product of 3 factors out of the range of double
+      const auto mnk = ShaferShenoyMRFInferenceTestSuite::scaled(mn, k);
+      gum::ShaferShenoyMRFInference< double > iek(&mnk);
+      iek.addEvidence("D", 1);
+      CHECK_EQ(iek.evidenceProbability(), doctest::Approx(pe));
+      for (const auto* name: {"A", "B", "C"})
+        GUM_CHECK_TENSOR_ALMOST_EQUALS_DELTA(iek.posterior(name), ie.posterior(name), 1e-9);
+    }
+  }
 }   // namespace gum_tests

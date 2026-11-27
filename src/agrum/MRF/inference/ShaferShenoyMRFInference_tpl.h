@@ -49,7 +49,8 @@
  * @author Christophe GONZALES(_at_AMU) and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
 
-#include <agrum/base/graphicalModels/inference/junctionTreeRoots.h>
+#include <numbers>
+
 #include <agrum/MRF/inference/ShaferShenoyMRFInference.h>   // to ease IDE parser
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 #  include <algorithm>
@@ -523,9 +524,6 @@ namespace gum {
       }
     }
 
-    // compute the roots of  _JT_'s connected components
-    _computeJoinTreeRoots_();
-
     // here, we determine whether we should use schedules during the inference.
     // the rule is: if the sum of the domain sizes of the cliques is greater
     // than a threshold, use schedules
@@ -732,6 +730,7 @@ namespace gum {
           _clique_ss_tensor_[xpotset.first]
               = new ScheduleMultiDim< Tensor< GUM_SCALAR > >(std::move(*joint));
           delete joint;
+          _fitCliqueTensorRange_(xpotset.first);
         }
       }
     }
@@ -856,6 +855,8 @@ namespace gum {
       }
     }
     this->scheduler().execute(schedule);
+    for (const auto& xpotset: _clique_tensors_)
+      if (xpotset.second.size() > 1) _fitCliqueTensorRange_(xpotset.first);
   }
 
   /// prepare the inference structures w.r.t. new targets, soft/hard evidence
@@ -1122,6 +1123,8 @@ namespace gum {
         }
       }
       this->scheduler().execute(schedule);
+      for (const auto clique: invalidated_cliques)
+        if (_clique_tensors_[clique].size() > 1) _fitCliqueTensorRange_(clique);
     } else {
       for (const auto pot: hard_projected_factors_changed) {
         _TensorSet_ marg_pot_set;
@@ -1183,6 +1186,7 @@ namespace gum {
             _clique_ss_tensor_[clique]
                 = new ScheduleMultiDim< Tensor< GUM_SCALAR > >(std::move(*joint));
             delete joint;
+            _fitCliqueTensorRange_(clique);
           }
         }
       }
@@ -1201,25 +1205,6 @@ namespace gum {
 
     // indicate that all changes have been performed
     _evidence_changes_.clear();
-  }
-
-  /// compute a root for each connected component of  _JT_
-  template < GUM_Numeric GUM_SCALAR >
-  void ShaferShenoyMRFInference< GUM_SCALAR >::_computeJoinTreeRoots_() {
-    // get the set of cliques in which we can find the targets and joint_targets.
-    // Due to hard evidence, the cliques related to a given target node
-    // might not exist, hence the if checks
-    NodeSet clique_targets;
-    for (const auto node: this->targets()) {
-      if (auto p = _node_to_clique_.tryGet(node)) { clique_targets.insert(*p); }
-    }
-    for (const auto& set: this->jointTargets()) {
-      if (auto p = _joint_target_to_clique_.tryGet(set)) { clique_targets.insert(*p); }
-    }
-
-    // one root per connected component (every component needs one: its mass is required by
-    // evidenceProbability), the cliques containing targets being preferred
-    _roots_ = junctionTreeRoots(*_JT_, this->MRF(), clique_targets);
   }
 
   // performs the collect phase of Shafer-Shenoy using schedules
@@ -2075,16 +2060,31 @@ namespace gum {
     // the natural logarithm of the mass of the product of some tensors over the variables of
     // nodes: a variable of nodes that belongs to no tensor contributes its domain size. The tables
     // of a clique are small: their product is faster than an elimination variable by variable
-    // (measured)
+    // (measured). If this product overflows or underflows, it is computed again, brought back
+    // into [0.5,1) by a power of 2 after each multiplication (the exponents are summed)
     const auto log_mass_of = [&mn](const std::vector< const IScheduleMultiDim* >& pots,
                                    const NodeSet&                                 nodes) {
+      const auto tensor = [](const IScheduleMultiDim* pot) -> const Tensor< GUM_SCALAR >& {
+        return static_cast< const ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(pot)->multiDim();
+      };
       Tensor< GUM_SCALAR > product;
-      for (const auto pot: pots) {
-        if (pot == nullptr) continue;
-        product = product
-                * static_cast< const ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(pot)->multiDim();
-      }
+      for (const auto pot: pots)
+        if (pot != nullptr) product = product * tensor(pot);
       GUM_SCALAR log_mass = std::log(product.sum());
+
+      if (!std::isfinite(log_mass)) {
+        product  = Tensor< GUM_SCALAR >();
+        log_mass = 0;
+        for (const auto pot: pots) {
+          if (pot == nullptr) continue;
+          product = product * tensor(pot);
+          int exponent;
+          if (!SSNewMNmaxExponent(product, exponent)) break;   // null: ln 0 below
+          product.scale(std::ldexp(GUM_SCALAR(1), -exponent));
+          log_mass += GUM_SCALAR(exponent) * std::numbers::ln2_v< GUM_SCALAR >;
+        }
+        log_mass += std::log(product.sum());
+      }
       for (const auto node: nodes) {
         const auto& var = mn.variable(node);
         if (!product.contains(var)) log_mass += std::log(GUM_SCALAR(var.domainSize()));
@@ -2096,11 +2096,22 @@ namespace gum {
     // _logEvidenceMass_
     GUM_SCALAR log_mass = 0;
     for (const auto clique: *_JT_) {
-      std::vector< const IScheduleMultiDim* > pots{_clique_ss_tensor_[clique]};
+      // the tensor of the clique, multiplied back by its scale (see _fitCliqueTensorRange_). If
+      // this scale is unknown, the tensors of the clique themselves
+      const auto&                             tensors   = _clique_tensors_[clique];
+      GUM_SCALAR                              log_scale = 0;
+      std::vector< const IScheduleMultiDim* > pots;
+      if (tensors.size() > 1) log_scale = _clique_ss_log_scale_[clique];
+      if (std::isnan(log_scale)) {
+        pots.assign(tensors.begin(), tensors.end());
+        log_scale = 0;
+      } else {
+        pots.push_back(_clique_ss_tensor_[clique]);
+      }
       for (const auto other: _JT_->neighbours(clique))
         pots.push_back(_separator_tensors_[Arc(other, clique)]);
-      const GUM_SCALAR log_clique_mass = log_mass_of(pots, _JT_->clique(clique));
-      if (std::isinf(log_clique_mass) && (log_clique_mass < 0)) {
+      const GUM_SCALAR log_clique_mass = log_mass_of(pots, _JT_->clique(clique)) + log_scale;
+      if (!std::isfinite(log_clique_mass)) {
         GUM_ERROR(IncompatibleEvidence,
                   "some evidence entered into the Markov "
                   "net are incompatible (their joint proba = 0)");
@@ -2163,22 +2174,80 @@ namespace gum {
     return t1.sumOut(del_vars);
   }
 
+  template < GUM_Numeric GUM_SCALAR >
+  static bool SSNewMNmaxExponent(const Tensor< GUM_SCALAR >& t, int& exponent) {
+    const GUM_SCALAR max = t.max();
+    if (!(max > GUM_SCALAR(0)) || !std::isfinite(max)) return false;
+    std::frexp(max, &exponent);
+    return true;
+  }
+
+  // multiplies t by 2^-e where max = m.2^e with m in [0.5,1): exact in floating point, hence the
+  // posteriors are the same as without scaling, unless the masses overflow or underflow. A null or
+  // non-finite table is kept as is: returns false in this case
+  template < GUM_Numeric GUM_SCALAR >
+  static bool SSNewMNscaleByAPowerOf2(Tensor< GUM_SCALAR >& t) {
+    int exponent;
+    if (!SSNewMNmaxExponent(t, exponent)) return false;
+    if (exponent != 0) t.scale(std::ldexp(GUM_SCALAR(1), -exponent));
+    return true;
+  }
+
   // the function used to project the tables of the messages
   template < GUM_Numeric GUM_SCALAR >
   static Tensor< GUM_SCALAR > SSNewMNprojScaledTensor(const Tensor< GUM_SCALAR >& t1,
                                                       const gum::VariableSet&     del_vars) {
     auto res = t1.sumOut(del_vars);
+    SSNewMNscaleByAPowerOf2(res);
+    return res;
+  }
 
-    // multiply by 2^-e where max = m.2^e with m in [0.5,1): exact in floating point, hence the
-    // posteriors are the same as without scaling, unless the masses overflow or underflow.
-    // A null or non-finite table is kept as is
-    const GUM_SCALAR max = res.max();
-    if ((max > GUM_SCALAR(0)) && std::isfinite(max)) {
-      int exponent;
-      std::frexp(max, &exponent);
-      if (exponent != 0) res.scale(std::ldexp(GUM_SCALAR(1), -exponent));
+  // the function used to combine again the factors of a clique whose product is out of range
+  template < GUM_Numeric GUM_SCALAR >
+  static Tensor< GUM_SCALAR > SSNewMNmultiScaledTensor(const Tensor< GUM_SCALAR >& t1,
+                                                       const Tensor< GUM_SCALAR >& t2) {
+    auto res = t1 * t2;
+    if (SSNewMNscaleByAPowerOf2(res)) return res;
+
+    // the product itself overflowed or underflowed (or is null): multiply the scaled operands
+    auto s1 = t1;
+    auto s2 = t2;
+    if (SSNewMNscaleByAPowerOf2(s1) && SSNewMNscaleByAPowerOf2(s2)) {
+      res = s1 * s2;
+      SSNewMNscaleByAPowerOf2(res);
     }
     return res;
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
+  void ShaferShenoyMRFInference< GUM_SCALAR >::_fitCliqueTensorRange_(NodeId clique) {
+    auto* sched_pot = const_cast< ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(
+        static_cast< const ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(_clique_ss_tensor_[clique]));
+    const auto& pot = sched_pot->multiDim();
+    int         exponent;
+    if (SSNewMNmaxExponent(pot, exponent)) {
+      // the next products could overflow or underflow if the exponent is beyond half the range
+      GUM_SCALAR log_scale = 0;
+      if (std::abs(exponent) > std::numeric_limits< GUM_SCALAR >::max_exponent / 2) {
+        pot.scale(std::ldexp(GUM_SCALAR(1), -exponent));
+        log_scale = GUM_SCALAR(exponent) * std::numbers::ln2_v< GUM_SCALAR >;
+      }
+      _clique_ss_log_scale_.set(clique, log_scale);
+      return;
+    }
+
+    // the product itself overflowed or underflowed (or is null): combine the tensors of the
+    // clique again, each product being scaled
+    _TensorSet_ tensors(_clique_tensors_[clique].size());
+    for (const auto p: _clique_tensors_[clique])
+      tensors.insert(
+          &(static_cast< const ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(p)->multiDim()));
+    MultiDimCombinationDefault< Tensor< GUM_SCALAR > > combination(
+        SSNewMNmultiScaledTensor< GUM_SCALAR >);
+    auto* joint = const_cast< Tensor< GUM_SCALAR >* >(combination.execute(tensors));
+    sched_pot->setMultiDim(std::move(*joint));
+    delete joint;
+    _clique_ss_log_scale_.set(clique, std::numeric_limits< GUM_SCALAR >::quiet_NaN());
   }
 
   template < GUM_Numeric GUM_SCALAR >

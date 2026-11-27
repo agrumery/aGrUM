@@ -72,11 +72,22 @@ namespace gum {
   INLINE static Tensor< GUM_SCALAR > SSNewMNprojTensor(const Tensor< GUM_SCALAR >& t1,
                                                        const gum::VariableSet&     del_vars);
 
+  // whether the maximum of t is positive and finite; if so, exponent is e where max = m.2^e with
+  // m in [0.5,1)
+  template < GUM_Numeric GUM_SCALAR >
+  static bool SSNewMNmaxExponent(const Tensor< GUM_SCALAR >& t, int& exponent);
+
   // the function used to project the tables of the messages: SSNewMNprojTensor followed by a
   // multiplication by a power of 2 (exact in floating point) that brings the maximum into [0.5,1)
   template < GUM_Numeric GUM_SCALAR >
   static Tensor< GUM_SCALAR > SSNewMNprojScaledTensor(const Tensor< GUM_SCALAR >& t1,
                                                       const gum::VariableSet&     del_vars);
+
+  // the function used to combine again the factors of a clique whose product is out of range:
+  // SSNewMNmultiTensor followed by the same multiplication by a power of 2
+  template < GUM_Numeric GUM_SCALAR >
+  static Tensor< GUM_SCALAR > SSNewMNmultiScaledTensor(const Tensor< GUM_SCALAR >& t1,
+                                                       const Tensor< GUM_SCALAR >& t2);
 
   /**
    * @class ShaferShenoyMRFInference ShaferShenoyMRFInference.h
@@ -84,6 +95,21 @@ namespace gum {
    * @brief Implementation of Shafer-Shenoy's propagation algorithm
    * for inference in Markov random fields
    * @ingroup mn_inference
+   *
+   * @details The factors of a Markov random field are not normalized: the products of factors
+   * and messages may overflow or underflow. Two kinds of tables are multiplied by a power of 2
+   * (exact in floating point, the normalized posteriors are unchanged):
+   * - each message, whose maximum is brought into [0.5,1) (SSNewMNprojScaledTensor);
+   * - the tensor of a clique combined from several tensors, only when the exponent of its
+   *   maximum exceeds half the range of exponents, or combined again with scaled products if it
+   *   overflowed or underflowed (_fitCliqueTensorRange_, scale kept in _clique_ss_log_scale_).
+   *
+   * Z(e) is computed as a logarithm from the calibrated junction tree, whatever the scales of the
+   * messages (_logEvidenceMass_): ln Z(e) = sum_c ln B_c - sum_s ln M_s + sum ln(constants), a
+   * consequence of the clique tree invariant (D. Koller and N. Friedman, Probabilistic Graphical
+   * Models: Principles and Techniques, MIT Press, 2009, section 10.2.3, Proposition 10.3, p. 361),
+   * and evidenceProbability() returns exp(ln Z(e) - ln Z), ln Z being computed once without
+   * evidence.
    */
   template < GUM_Numeric GUM_SCALAR >
   class ShaferShenoyMRFInference:
@@ -251,12 +277,23 @@ namespace gum {
      *
      * The messages are scaled (see SSNewMNprojScaledTensor), hence Z(e) is computed from the
      * calibrated junction tree, whatever the scale of the messages: for each clique c and each
-     * separator s, B_c is the mass of the product of the tensor of c with the messages it receives
-     * and M_s the mass of the product of the two messages through s. Then
+     * separator s, B_c is the mass of the product of the tensor of c (multiplied back by its scale
+     * _clique_ss_log_scale_, or the tensors of c if this scale is unknown) with the messages it
+     * receives and M_s the mass of the product of the two messages through s. Then
      * ln Z(e) = sum_c ln B_c - sum_s ln M_s + sum ln(constants), since the product of these
      * clique tables divided by the product of these separator tables is the product of the factors.
      * @throw IncompatibleEvidence if Z(e) = 0 */
     GUM_SCALAR _logEvidenceMass_();
+
+    /** @brief brings the tensor of a clique combined from several tensors back into range
+     *
+     * The product of the factors of a clique may overflow or underflow: if its maximum is beyond
+     * half the range of exponents, it is multiplied by a power of 2 (exact, the messages and the
+     * posteriors do not depend on this scale); if it is not finite or null, the tensors of the
+     * clique are combined again, each product being scaled. The usual tables are left unchanged.
+     * The scale is stored into _clique_ss_log_scale_.
+     * @pre _clique_ss_tensor_[clique] is the result of a combination (owned by the engine) */
+    void _fitCliqueTensorRange_(NodeId clique);
 
     /// the natural logarithm of the partition function Z of the MRF (cache for evidenceProbability)
     std::optional< GUM_SCALAR > _log_partition_function_;
@@ -303,15 +340,6 @@ namespace gum {
      * hard evidence, the messages and the posteriors must be computed again. */
     bool _are_tensors_outdated_{false};
 
-    /// a clique node used as a root in each connected component of _JT_
-    /** For usual probabilistic inference, roots is useless. This is useful
-     * when computing the probability of evidence. In this case, we need to
-     * compute this probability in every connected component and multiply
-     * them to get the overall probability of evidence.
-     * @warning _roots_ should be computed only when evidenceProbability
-     * is called. */
-    NodeSet _roots_;
-
     /// for each node of _graph_ (~ in the Markov net), associate an ID in the JT
     /** This mapping is useful notably to determine where the soft evidence are
      * entered into the _JT_.
@@ -346,6 +374,11 @@ namespace gum {
      * equal to nullptr, else it is equal to the combination of all the
      * corresponding list of tensors in _clique_ss_tensor_. */
     NodeProperty< const IScheduleMultiDim* > _clique_ss_tensor_;
+
+    /** @brief for each clique whose tensor is combined from several tensors, the natural logarithm
+     * of the factor by which _fitCliqueTensorRange_ divided it (0 if unchanged, NaN if unknown:
+     * the tensors were combined again with scaled products) */
+    NodeProperty< GUM_SCALAR > _clique_ss_log_scale_;
 
     /// the list of all tensors stored in the separators after inferences
     /** This structure contains all the arcs of the join tree (edges in both
@@ -448,9 +481,6 @@ namespace gum {
 
     /// invalidate all messages, posteriors and created tensors
     void _invalidateAllMessages_();
-
-    /// compute a root for each connected component of  _JT_
-    void _computeJoinTreeRoots_();
 
     /** @brief removes variables del_vars from a list of tensors and
      * returns the resulting list using schedules
