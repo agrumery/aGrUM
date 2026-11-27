@@ -449,6 +449,14 @@ namespace gum_tests {
     CHECK_THROWS_AS(mn.add("Y[1,1]", 1), const gum::OperationNotAllowed&);
   }
 
+  GUM_TEST(OneStateVariableIsRefused) {
+    gum::MarkovRandomField< double > mn;
+    const gum::LabelizedVariable     one("A", "", 1);
+    CHECK_THROWS_AS(mn.add(one), const gum::OperationNotAllowed&);
+    CHECK_THROWS_AS(mn.add(one, gum::NodeId(3)), const gum::OperationNotAllowed&);
+    CHECK_EQ(mn.size(), gum::Size(0));
+  }
+
   GUM_TEST(NamedGraph) {
     auto mrf = gum::MarkovRandomField< double >::fastPrototype("A--B--C;D--E");
 

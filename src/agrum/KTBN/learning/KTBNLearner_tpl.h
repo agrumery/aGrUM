@@ -55,6 +55,8 @@
 #include <agrum/base/core/configuration/configuration.h>
 #include <agrum/base/database/CSVParser.h>
 #include <agrum/base/database/databaseTable.h>
+#include <agrum/base/database/DBInitializerFromCSV.h>
+#include <agrum/base/database/DBTranslator4LabelizedVariable.h>
 #include <agrum/KTBN/learning/KTBNLearner.h>
 
 namespace gum::learning {
@@ -139,31 +141,16 @@ namespace gum::learning {
                                          bool                              ignoreMissingSymbols) :
       _ignoreMissingSymbols_(ignoreMissingSymbols), _prior_ktbn_(_buildPriorFromCSV_(dirPath,
                                                                                      csvBaseName,
+                                                                                     nbSamples,
                                                                                      k,
                                                                                      atemporalVars,
                                                                                      missingSymbols,
                                                                                      induceTypes)) {
-    // k >= 2 is already enforced by _buildPriorFromCSV_ during member initialisation
-    if (nbSamples == 0) GUM_ERROR(InvalidArgument, "KTBNLearner needs at least one sample")
+    // k >= 2 and nbSamples >= 1 are already enforced by _buildPriorFromCSV_ during member
+    // initialisation
     GUM_CONSTRUCTOR(KTBNLearner)
     try {
       _build_(dirPath, csvBaseName, nbSamples, missingSymbols);
-    } catch (const gum::UnknownLabelInDatabase&) {
-      // Domains are inferred from trajectory 1 alone, so a variable whose full
-      // domain is absent there fails once a later trajectory shows a new label.
-      // Atemporal variables are the usual culprits: constant within a trajectory,
-      // they reveal only one value per file. Re-throw with a KTBN-specific hint.
-      GUM_DESTRUCTOR(KTBNLearner)
-      GUM_ERROR(UnknownLabelInDatabase,
-                "KTBNLearner CSV constructor: an unknown label was encountered while "
-                "reading the trajectory CSVs. The variable domains are inferred from "
-                "the first CSV alone, so any variable whose modalities are not all "
-                "present in trajectory 1 will trigger this error (atemporal variables "
-                "are especially prone: each trajectory holds a single constant value "
-                "for them, so at most one label appears in trajectory 1). "
-                "Use the BN-schema constructor "
-                "KTBNLearner(dir, base, n, k, bn, atemporals) to supply the full "
-                "variable domains explicitly.")
     } catch (...) {
       GUM_DESTRUCTOR(KTBNLearner)
       throw;
@@ -182,10 +169,7 @@ namespace gum::learning {
       // its declaration) — this initialiser-list call runs before the
       // delegated-to constructor's own body, so that check cannot be left to
       // _buildPriorFromCSV_ the way the explicit constructor leaves it.
-      // Delegates to the explicit-atemporalVars constructor for the rest
-      // (including the UnknownLabelInDatabase hint); _inferAtemporalVars_
-      // needs nbSamples, unlike _buildPriorFromCSV_, since one trajectory
-      // alone cannot show that a value stays constant.
+      // Delegates to the explicit-atemporalVars constructor for the rest.
       KTBNLearner(dirPath,
                   csvBaseName,
                   nbSamples,
@@ -969,28 +953,47 @@ namespace gum::learning {
   KTBN< GUM_SCALAR > KTBNLearner< GUM_SCALAR >::_buildPriorFromCSV_(
       std::string_view                  dirPath,
       std::string_view                  csvBaseName,
+      Size                              nbSamples,
       Size                              k,
       const std::set< std::string >&    atemporalVars,
       const std::vector< std::string >& missingSymbols,
       bool                              induceTypes) {
     IKTBNLearner< GUM_SCALAR >::_checkMinimalOrder_(k, "k");
+    if (nbSamples == 0) GUM_ERROR(InvalidArgument, "KTBNLearner needs at least one sample")
 
-    namespace fs = std::filesystem;
-    const std::string firstCSV
-        = (fs::path{dirPath} / (std::string{csvBaseName} + "1.csv")).string();
-    // _build_() also reads trajectory 1 (its i=0 pass). The double-read is
-    // unavoidable: this function runs in the member-initialiser list, before
-    // the object (and hence _build_()) exists, and _build_() must read every
-    // trajectory.
+    // The domains are read from every trajectory: an atemporal variable is constant within a
+    // trajectory, so trajectory 1 alone would show a single value for it. _build_() reads the
+    // trajectories again: this function runs in the member-initialiser list, before the
+    // object (and hence _build_()) exists.
+    namespace fs       = std::filesystem;
+    const auto csvFile = [&](Size i) {
+      return (fs::path{dirPath} / (std::string{csvBaseName} + std::to_string(i + 1) + ".csv"))
+          .string();
+    };
 
-    // BNLearner construction runs induceTypes on the CSV and populates all
-    // column translators with properly-typed DiscreteVariables.
-    const BNLearner< GUM_SCALAR > tmpLearner(firstCSV, missingSymbols, induceTypes);
+    DBInitializerFromCSV             first{csvFile(0)};
+    const std::vector< std::string > names = first.variableNames();
+    DBTranslatorSet                  translatorSet;
+    DBTranslator4LabelizedVariable   translator(missingSymbols);
+    for (std::size_t i = 0; i < names.size(); ++i)
+      translatorSet.insertTranslator(translator, i);
+    DatabaseTable database(missingSymbols, translatorSet);
+    database.setVariableNames(names);
+    first.fillDatabase(database);
+    for (Size i = 1; i < nbSamples; ++i) {
+      DBInitializerFromCSV initializer{csvFile(i)};
+      if (initializer.variableNames() != names)
+        GUM_ERROR(InvalidArgument, "Header of " << csvFile(i) << " differs from trajectory 1")
+      initializer.fillDatabase(database);
+    }
+    database.reorder();
+    // induceTypes promotes numeric columns to range/integer variables, as BNLearner does
+    if (induceTypes)
+      for (const auto& [column, better]: database.betterTranslators())
+        database.changeTranslator(*better, column);
 
-    // Pull typed variables from the translator set. translatorSafe(i) bounds-checks,
-    // guarding against any names()/translator-set mismatch.
-    const DBTranslatorSet&            translators = tmpLearner.database().translatorSet();
-    const std::vector< std::string >& names       = tmpLearner.names();
+    // translatorSafe(i) bounds-checks, guarding against any names()/translator-set mismatch.
+    const DBTranslatorSet& translators = database.translatorSet();
 
     KTBN< GUM_SCALAR > prior(k);
     for (std::size_t i = 0; i < names.size(); ++i) {

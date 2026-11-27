@@ -173,7 +173,7 @@ class KTBNAdaptiveLearnerTestCase(pyAgrumTestCase):
 
   def testInferAtemporalVars(self):
     _writeCSV(self._p("kad_infer1.csv"), "X,C", ["0,red", "1,red", "0,red", "1,red"])
-    _writeCSV(self._p("kad_infer2.csv"), "X,C", ["1,red", "0,red", "1,red", "0,red"])
+    _writeCSV(self._p("kad_infer2.csv"), "X,C", ["1,blue", "0,blue", "1,blue", "0,blue"])
     _writeCSV(self._p("kad_infer3.csv"), "X,C", ["0,red", "0,red", "1,red", "1,red"])
 
     lexp = gum.KTBNAdaptiveLearner(self._dir, "kad_infer", 3, 2, NO_ATEMPORAL)
@@ -190,11 +190,10 @@ class KTBNAdaptiveLearnerTestCase(pyAgrumTestCase):
   def testBNSchemaConstructor(self):
     self._writeSolo()
 
-    # CSV constructor: C and D are constant within trajectory 1, so a value
-    # first appearing later is rejected while learning.
-    csv = gum.KTBNAdaptiveLearner(self._dir, "kad_solo", 8, 2)
-    with self.assertRaises(gum.UnknownLabelInDatabase):
-      self._learn(csv)
+    # CSV constructor: C and D are constant within each trajectory, their
+    # domains gather the labels of every trajectory.
+    mcsv = self._learn(gum.KTBNAdaptiveLearner(self._dir, "kad_solo", 8, 2))
+    self.assertEqual(set(mcsv.atemporalVarNames()), {"C", "D"})
 
     # BN-schema constructor: domains fixed up front, learning succeeds.
     bnl = self._solo(2)

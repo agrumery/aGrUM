@@ -261,7 +261,6 @@ namespace gum {
   NodeId MarkovRandomField< GUM_SCALAR >::add(std::string_view fast_description,
                                               unsigned int     default_nbrmod) {
     auto v = fastVariable< GUM_SCALAR >(std::string{fast_description}, default_nbrmod);
-    if (v->domainSize() < 2) GUM_ERROR(OperationNotAllowed, v->name() << " has a domain size <2")
     return add(*v);
   }
 
@@ -292,6 +291,10 @@ namespace gum {
 
   template < GUM_Numeric GUM_SCALAR >
   NodeId MarkovRandomField< GUM_SCALAR >::add(const DiscreteVariable& var, NodeId id) {
+    if (var.domainSize() < 2)
+      GUM_ERROR(OperationNotAllowed,
+                "the variable " << var.name() << " has " << var.domainSize()
+                                << " state(s): a random variable needs at least 2 states")
     this->varMap_.insert(id, var);
     this->graph_.addNodeWithId(id);
     return id;

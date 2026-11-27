@@ -79,6 +79,11 @@ Returns
 -------
 pyagrum.BayesNet
     the learnt BayesNet
+
+Raises
+------
+pyagrum.OperationNotAllowed
+    If a column of the database is constant: its variable would have a single state.
 "
 
 

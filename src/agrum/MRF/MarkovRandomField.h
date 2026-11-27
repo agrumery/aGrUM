@@ -223,6 +223,7 @@ namespace gum {
      * @return Returns the variable's id in the gum::MarkovRandomField.
      * @throws DuplicateLabel Raised if variable.name() is already used in this
      *                        gum::MarkovRandomField.
+     * @throws OperationNotAllowed if the variable has fewer than 2 states
      */
     NodeId add(const DiscreteVariable& var);
 
@@ -242,7 +243,7 @@ namespace gum {
      *
      * @throws DuplicateLabel Raised if variable.name() is already used in this
      *                        gum::BayesNet.
-     * @throws NotAllowed if nbrmod<2
+     * @throws OperationNotAllowed if the variable has fewer than 2 states
      */
     NodeId add(std::string_view fast_description, unsigned int default_nbrmod = 2);
 
@@ -262,6 +263,7 @@ namespace gum {
      * @throws DuplicateElement Raised id is already used.
      * @throws DuplicateLabel Raised if variable.name() is already used in this
      *                        gum::MarkovRandomField.
+     * @throws OperationNotAllowed if the variable has fewer than 2 states
      */
     NodeId add(const DiscreteVariable& var, NodeId id);
 

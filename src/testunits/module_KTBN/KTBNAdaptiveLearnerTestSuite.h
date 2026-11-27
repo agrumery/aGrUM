@@ -428,10 +428,10 @@ namespace gum_tests {
   GUM_TEST(InferAtemporalVars) {
     const std::string dir = GET_RESSOURCES_PATH("outputs");
 
-    // C is constant within every trajectory, and here also across them (so
-    // trajectory-1-only domain typing succeeds); X alternates every step.
+    // C is constant within every trajectory but differs across them (a variable
+    // needs at least 2 states); X alternates every step.
     _writeCSV_(dir + "/kad_infer1.csv", "X,C", {"0,red", "1,red", "0,red", "1,red"});
-    _writeCSV_(dir + "/kad_infer2.csv", "X,C", {"1,red", "0,red", "1,red", "0,red"});
+    _writeCSV_(dir + "/kad_infer2.csv", "X,C", {"1,blue", "0,blue", "1,blue", "0,blue"});
     _writeCSV_(dir + "/kad_infer3.csv", "X,C", {"0,red", "0,red", "1,red", "1,red"});
 
     // the two overloads really are distinct, on the very same data: naming an
@@ -451,10 +451,11 @@ namespace gum_tests {
   GUM_TEST(BNSchemaConstructor) {
     const std::string dir = _writeSolo_();
 
-    // CSV constructor: C and D are constant within trajectory 1, so a value
-    // first appearing later is rejected while learning
-    Learner csv(dir, "kad_solo", 8, 2);
-    CHECK_THROWS_AS(_learn_(csv), const gum::UnknownLabelInDatabase&);
+    // CSV constructor: C and D are constant within each trajectory, their
+    // domains gather the labels of every trajectory
+    Learner    csv(dir, "kad_solo", 8, 2);
+    const auto mcsv = _learn_(csv);
+    CHECK_EQ(mcsv.atemporalVarNames(), (std::set< std::string >{"C", "D"}));
 
     // BN-schema constructor: domains fixed up front, learning succeeds
     auto       bnl = _solo_(2);

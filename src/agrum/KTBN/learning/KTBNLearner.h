@@ -185,14 +185,6 @@ namespace gum {
        * atemporal. Prefer the explicit-@p atemporalVars constructor whenever the
        * classification is already known.
        *
-       * @warning Variable domains are still discovered from trajectory 1 alone
-       * (see the explicit-@p atemporalVars constructor). An inferred atemporal
-       * variable is, by construction, one whose value may vary between
-       * trajectories — exactly the case most likely to reveal only one of
-       * several modalities in trajectory 1 and later throw
-       * UnknownLabelInDatabase. Use the BN-schema constructor if the full domain
-       * cannot be guaranteed present in the first trajectory.
-       *
        * @param dirPath        Directory holding the trajectory CSV files.
        * @param csvBaseName    Stem of each file name (1-based index and @c .csv
        *        appended, e.g. @c "traj" -> @c "traj1.csv", @c "traj2.csv", ...).
@@ -686,8 +678,8 @@ namespace gum {
       /// KTBNAdaptiveLearner, hence not duplicated here). The check happens
       /// first and here, not inside the shared scan: called once, in the
       /// member-initialiser list of the atemporal-inferring constructor,
-      /// before _prior_ktbn_ exists — before that constructor's body runs the
-      /// equivalent check in _buildPriorFromCSV_ — so without it here too, a
+      /// before _prior_ktbn_ exists — before the equivalent check in
+      /// _buildPriorFromCSV_ runs — so without it here too, a
       /// bad @p k would only be caught after a wasted scan of every trajectory.
       static std::set< std::string >
           _inferAtemporalVars_(std::string_view                  dirPath,
@@ -696,14 +688,21 @@ namespace gum {
                                Size                              k,
                                const std::vector< std::string >& missingSymbols);
 
-      /// called in the member-initialiser list of the k-CSV constructor: opens
-      /// the first trajectory CSV, uses a temporary BNLearner to type the base
-      /// variables (induceTypes promotes numeric columns to range/integer), builds
-      /// and returns a KTBN with the right temporal/atemporal classification.
-      /// Must be static because it is called before the object exists.
+      /// called in the member-initialiser list of the k-CSV constructor: reads
+      /// the @p nbSamples trajectory CSVs into one database to type the base
+      /// variables (domain = labels of every trajectory; induceTypes promotes
+      /// numeric columns to range/integer), builds and returns a KTBN with the
+      /// right temporal/atemporal classification. Must be static because it is
+      /// called before the object exists.
+      /// @throws InvalidArgument if @p k \< 2, @p nbSamples == 0, the headers differ or
+      /// an atemporal name is not a column
+      /// @throws IOError if a trajectory file is missing
+      /// @throws OperationNotAllowed if a column takes a single value in every
+      /// trajectory (a variable needs at least 2 states)
       static KTBN< GUM_SCALAR >
           _buildPriorFromCSV_(std::string_view                  dirPath,
                               std::string_view                  csvBaseName,
+                              Size                              nbSamples,
                               Size                              k,
                               const std::set< std::string >&    atemporalVars,
                               const std::vector< std::string >& missingSymbols,

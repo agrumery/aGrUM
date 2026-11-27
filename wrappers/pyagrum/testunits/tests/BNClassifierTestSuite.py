@@ -112,12 +112,30 @@ class BNCLassifierTestCase(pyAgrumTestCase):
     with self.assertRaises(gum.DatabaseError):
       classif3.fit(x_train_asia, y_train_asia)
 
+  def testConstantColumnIsRefused(self):
+    # issue #213: a variable with a single state used to be accepted, then could not be read back (pickle)
+    bn = gum.BayesNet()
+    with self.assertRaises(gum.OperationNotAllowed):
+      bn.add(gum.LabelizedVariable("X4", "X4", ["B"]))
+
+    bn0 = gum.fastBN("X1{A|B}->Y{y0|y1}<-X4{A|B}")
+    bn0.cpt("Y").fillWith([0.5] * bn0.cpt("Y").domainSize())
+    dftrain, _ = gum.generateSample(bn0, 200)
+    dftrain["X4"] = "B"
+    with self.assertRaisesRegex(gum.OperationNotAllowed, "X4"):
+      skbn.createBNClassifier().fitFromTabular(dftrain, "Y")
+
   def testPickling(self):
     bn = gum.fastBN("X1{A|B}->X2{a|b|c}->Y{y0|y1}<-X1;X3[3]->Y<-X4{A|B}")
-    # a random CPT may give a root almost constant, and then a constant column in the sample
+    # a random CPT may be almost deterministic, and then give a constant column in the sample, which a
+    # classifier refuses (a variable needs at least 2 states): every CPT keeps each label probable
     bn.cpt("X1").fillWith([0.5, 0.5])
     bn.cpt("X3").fillWith([1 / 3] * 3)
     bn.cpt("X4").fillWith([0.5, 0.5])
+    bn.cpt("X2").fillWith([0.6, 0.3, 0.1, 0.2, 0.3, 0.5])
+    bn.cpt("Y").fillWith(
+      [v for i in range(bn.cpt("Y").domainSize() // 2) for v in ([0.8, 0.2] if i % 2 else [0.3, 0.7])]
+    )
     dftrain, _ = gum.generateSample(bn, 500)
     dftest, _ = gum.generateSample(bn, 300)
     bnc = skbn.createBNClassifier()

@@ -563,6 +563,8 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     ------
     ValueError
         If data is None, targetName is None, or data is neither a str nor a DataFrame.
+    pyagrum.OperationNotAllowed
+        If a column of data is constant: its variable would have a single state.
     """
     if data is None:
       raise ValueError("Data must be specified.")

@@ -81,8 +81,8 @@ Raises
 ------
 pyagrum.DuplicateLabel
     If variable.name() or id is already used in this `pyagrum.BayesNet`.
-pyagrum.NotAllowed
-    If nbrmod is less than 2
+pyagrum.OperationNotAllowed
+    If the variable has fewer than 2 states (a random variable needs at least 2 states).
 "
 
 %feature("docstring") gum::BayesNet::addAMPLITUDE

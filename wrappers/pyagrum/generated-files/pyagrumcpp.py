@@ -18747,8 +18747,8 @@ class BayesNet(IBayesNet):
         ------
         pyagrum.DuplicateLabel
             If variable.name() or id is already used in this `pyagrum.BayesNet`.
-        pyagrum.NotAllowed
-            If nbrmod is less than 2
+        pyagrum.OperationNotAllowed
+            If the variable has fewer than 2 states (a random variable needs at least 2 states).
 
         """
         return _pyagrumcpp.BayesNet_add(self, *args)
@@ -33498,6 +33498,11 @@ class BNLearner(object):
         -------
         pyagrum.BayesNet
             the learnt BayesNet
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+            If a column of the database is constant: its variable would have a single state.
 
         """
         val = _pyagrumcpp.BNLearner_learnBN(self)

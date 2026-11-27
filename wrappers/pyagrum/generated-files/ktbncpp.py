@@ -1794,8 +1794,9 @@ class KTBNLearner(object):
         Variable-schema constructor: types and domains are supplied via a reference
         :class:`pyagrum.BayesNet` (one node per base variable, bare names, arcs
         ignored) instead of inferred from the CSVs. Use this when a variable's full
-        domain is not guaranteed to appear in the first trajectory -- notably
-        atemporal variables, which only ever show one value per trajectory.
+        domain is not guaranteed to appear in the trajectories (the other
+        constructors read the domains from all of them), or to give the variable
+        types.
 
         Parameters:
             - **bn** (`pyagrum.BayesNet`) -- a BayesNet with one node per base

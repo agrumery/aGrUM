@@ -47,6 +47,7 @@ import warnings
 import numpy as np
 import pandas as pd
 
+import pyagrum as gum
 from pyagrum.lib.discreteTypeProcessor import DiscreteTypeProcessor
 
 from .pyAgrumTestSuite import addTests, pyAgrumTestCase
@@ -233,12 +234,13 @@ class DiscreteTypeProcessorTestCase(pyAgrumTestCase):
       defaultNumberOfBins=7,
       discretizationThreshold=10,
     )
-    template = discretizer.discretizedTemplate(tmpfilename)
+    # var2, var3 and var5 are constant: a variable needs at least 2 states
+    with self.assertRaisesRegex(gum.OperationNotAllowed, "var2"):
+      discretizer.discretizedTemplate(tmpfilename)
 
-    self.assertEqual(
-      template.toFast(),
-      "var1{False|True};var2{True};var3{False};var4{False|True};var5{True}",
-    )
+    X[["var1", "var4"]].to_csv(tmpfilename, index=False)
+    template = discretizer.discretizedTemplate(tmpfilename)
+    self.assertEqual(template.toFast(), "var1{False|True};var4{False|True}")
 
   def testAuditKeysAndCopy(self):
     rng = np.random.default_rng(42)

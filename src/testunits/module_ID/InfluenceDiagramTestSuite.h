@@ -1034,4 +1034,15 @@ namespace gum_tests {
       roots2.insert(root);
     CHECK_EQ(roots2.size(), gum::Size(1));
   }
+
+  GUM_TEST(OneStateVariableIsRefusedExceptForUtilities) {
+    gum::InfluenceDiagram< double > id;
+    const gum::LabelizedVariable    one("A", "", 1);
+    CHECK_THROWS_AS(id.addChanceNode(one), const gum::OperationNotAllowed&);
+    CHECK_THROWS_AS(id.addDecisionNode(one), const gum::OperationNotAllowed&);
+    CHECK_EQ(id.size(), gum::Size(0));
+    // a utility node has exactly one state
+    CHECK_NOTHROW(id.addUtilityNode(one));
+    CHECK_EQ(id.size(), gum::Size(1));
+  }
 }   // namespace gum_tests

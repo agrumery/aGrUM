@@ -127,9 +127,7 @@ namespace gum {
 
       // iterate on nodes in json
       for (const auto& node: content["nodes"]) {
-        auto var = fastVariable< GUM_SCALAR >(node.template get< std::string >());
-        if (var->domainSize() < 2)
-          GUM_ERROR(OperationNotAllowed, var->name() << " has a domain size <2")
+        auto        var      = fastVariable< GUM_SCALAR >(node.template get< std::string >());
         const auto& nodeName = var->name();
         const auto  cptIt    = cptByName.find(nodeName);
         if (cptIt == cptByName.end())

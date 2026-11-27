@@ -128,6 +128,8 @@ Raises
 ------
 pyagrum.DuplicateElement
     If id(<>0) is already used
+pyagrum.OperationNotAllowed
+    If the variable has fewer than 2 states (a random variable needs at least 2 states).
 "
 
 %feature("docstring") gum::InfluenceDiagram::addDecisionNode
@@ -156,6 +158,8 @@ Raises
 ------
 pyagrum.DuplicateElement
     If id(<>0) is already used
+pyagrum.OperationNotAllowed
+    If the variable has fewer than 2 states (a random variable needs at least 2 states).
 "
 
 %feature("docstring") gum::InfluenceDiagram::addUtilityNode

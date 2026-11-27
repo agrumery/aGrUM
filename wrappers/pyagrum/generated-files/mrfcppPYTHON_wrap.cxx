@@ -13804,7 +13804,7 @@ static PyMethodDef SwigMethods[] = {
 		"pyagrum.DuplicateLabel\n"
 		"    If variable.name() is already used in this `pyagrum.MarkovRandomField`.\n"
 		"pyagrum.OperationNotAllowed\n"
-		"    If nbrmod is less than 2\n"
+		"    If the variable has fewer than 2 states (a random variable needs at least 2 states).\n"
 		"pyagrum.DuplicateElement\n"
 		"    If id is already used.\n"
 		"\n"

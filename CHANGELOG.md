@@ -109,9 +109,20 @@
       gives a maximum domain size. The parameters of `addWeightedArc` (tail, head) and of the kernel arcs of
       `KTBNAdaptiveLearner` (tailBase, lag, headBase) are documented in their order. `CNLoopyPropagation.saveInference`
       writes a `.res` file. `MeekRules` and the deprecated `PAG.toMixedGraph` describe what they do.
+    - Bug fixes: a `BNClassifier` learnt on a constant column could be pickled but not unpickled (issue #213): the
+      constant column now raises `OperationNotAllowed` at `fit` (see aGrUM below). `qBNMC` no longer needs its own
+      check of the variables with a single state.
 
 - aGrUM
 
+    - Bug fixes: a variable with fewer than 2 states (a constant, not a random variable) is refused with
+      `OperationNotAllowed` by `BayesNet::add`, `MarkovRandomField::add`, `InfluenceDiagram::addChanceNode` and
+      `addDecisionNode` whatever their arguments (only the fast syntax refused it); a utility node keeps exactly one
+      state. Hence learning on a constant column raises `OperationNotAllowed` when the BN is created (`learnBN`,
+      `learnParameters`...). Such a BN could be saved in the GUM format but not read back.
+      `KTBNLearner` (and `KTBNAdaptiveLearner`) built from the CSV files read the domains of the variables from every
+      trajectory (they came from the first trajectory only, so that an atemporal variable, constant within a
+      trajectory, could not take several values: `UnknownLabelInDatabase`).
     - Bug fixes: `LazyPropagation::mpe()` and `mpeLog2Posterior()` returned an empty instantiation (and
       `mpeLog2Posterior()` raised `InvalidArgument`) as soon as a target was declared; the targets of the user are
       restored exactly afterwards (also if an exception is raised).

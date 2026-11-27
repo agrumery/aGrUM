@@ -235,15 +235,12 @@ class QBNMCTestCase(pyAgrumTestCase):
     self._assertMarginalsClose(self, bn, qbn.runBN(shots=8000), 0.05)
 
   def test_singleStateVariableIsRejected(self):
-    # issue #203: a variable with a single state is not a random variable
+    # issue #203: a variable with a single state is not a random variable, the BayesNet itself
+    # refuses it, so qBNMC never sees one
     bn = gum.BayesNet()
     bn.add(gum.LabelizedVariable("A", "", 2))
-    bn.add(gum.LabelizedVariable("D", "", 1))
-    bn.add(gum.LabelizedVariable("C", "", 2))
-    bn.addArc("A", "C")
-    bn.addArc("D", "C")
     with self.assertRaises(gum.OperationNotAllowed):
-      qBNMC(bn)
+      bn.add(gum.LabelizedVariable("D", "", 1))
 
   def test_xFlipMaskFollowsCPTOrder(self):
     # issue #204: the binarized parent states must be matched to the parent qubits in CPT order,

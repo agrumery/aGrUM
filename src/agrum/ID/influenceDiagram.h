@@ -236,6 +236,7 @@ namespace gum {
      *situations !!!
      * @return the id of the added variable.
      * @throws DuplicateElement if id(<>0) is already used
+     * @throws OperationNotAllowed if the variable has fewer than 2 states
      */
     NodeId add(const DiscreteVariable& variable, NodeId id = 0);
 
@@ -252,6 +253,7 @@ namespace gum {
      *!!!
      * @return the id of the added variable.
      * @throws DuplicateElement if id(<>0) is already used
+     * @throws OperationNotAllowed if the variable has fewer than 2 states
      */
     NodeId addChanceNode(const DiscreteVariable& variable, NodeId id = 0);
 
@@ -281,6 +283,7 @@ namespace gum {
      *situations !!!
      * @return the id of the added variable.
      * @throws DuplicateElement if id(<>0) is already used
+     * @throws OperationNotAllowed if the variable has fewer than 2 states
      */
     NodeId addDecisionNode(const DiscreteVariable& variable, NodeId id = 0);
 
@@ -296,6 +299,7 @@ namespace gum {
      *situations !!!
      * @return the id of the added variable.
      * @throws DuplicateElement if id(<>0) is already used
+     * @throws OperationNotAllowed if the variable has fewer than 2 states
      */
     NodeId addChanceNode(const DiscreteVariable&               variable,
                          MultiDimImplementation< GUM_SCALAR >* aContent,
@@ -334,7 +338,7 @@ namespace gum {
      *
      * @throws DuplicateLabel Raised if variable.name() is already used in this
      *                        gum::InfluenceDiagram.
-     * @throws NotAllowed if nbrmod<2
+     * @throws OperationNotAllowed if the variable has fewer than 2 states
      */
     NodeId add(std::string_view fast_description, unsigned int default_nbrmod = 2);
 
@@ -355,7 +359,7 @@ namespace gum {
      *
      * @throws DuplicateLabel Raised if variable.name() is already used in this
      *                        gum::InfluenceDiagram.
-     * @throws NotAllowed if nbrmod<2
+     * @throws OperationNotAllowed if the variable has fewer than 2 states
      */
     NodeId addChanceNode(std::string_view fast_description, unsigned int default_nbrmod = 2);
 
@@ -383,7 +387,7 @@ namespace gum {
      *
      * @throws DuplicateLabel Raised if variable.name() is already used in this
      *                        gum::InfluenceDiagram.
-     * @throws NotAllowed if nbrmod<2
+     * @throws OperationNotAllowed if the variable has fewer than 2 states
      */
     NodeId addDecisionNode(std::string_view fast_description, unsigned int default_nbrmod = 2);
 

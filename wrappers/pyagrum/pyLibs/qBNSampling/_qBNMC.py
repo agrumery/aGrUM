@@ -45,7 +45,7 @@ from qiskit.circuit.library import RYGate, XGate
 from qiskit_aer import AerSimulator
 from qiskit_aer.primitives import SamplerV2
 
-from pyagrum import BayesNet, Instantiation, OperationNotAllowed, randomValue
+from pyagrum import BayesNet, Instantiation, randomValue
 from pyagrum import Tensor as Tensor
 
 
@@ -61,11 +61,6 @@ class qBNMC:
   bn : BayesNet
       pyAgrum Bayesian network to encode.
 
-  Raises
-  ------
-  OperationNotAllowed
-      If a variable of the network has a single state.
-
   Attributes
   ----------
   bn : BayesNet
@@ -75,9 +70,6 @@ class qBNMC:
   """
 
   def __init__(self, bn: BayesNet) -> None:
-    for n_id in bn.nodes():
-      if bn.variable(n_id).domainSize() < 2:
-        raise OperationNotAllowed(f"{bn.variable(n_id).name()} has a domain size <2")
     self.bn = bn
     self.n_qb_map = self.mapNodeToQBit(self.bn.nodes())
 

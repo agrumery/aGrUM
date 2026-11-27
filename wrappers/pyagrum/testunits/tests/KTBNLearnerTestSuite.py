@@ -161,15 +161,26 @@ class KTBNLearnerTestCase(pyAgrumTestCase):
     lraw = gum.KTBNLearner(self._dir, "ktbnl_csv", 3, 2, NO_ATEMPORAL, ["?"], False)
     self.assertEqual(lraw.domainSize("X"), 2)
 
-    # LIMITATION (documented on purpose): domains come from trajectory 1 only
+    # domains come from every trajectory: a value first appearing in a later trajectory belongs to the domain
     _writeCSV(self._p("ktbnl_dom1.csv"), "X,Y", ["0,1", "1,0", "0,1"])
     _writeCSV(self._p("ktbnl_dom2.csv"), "X,Y", ["0,2", "1,0", "2,1"])
-    with self.assertRaises(Exception):
-      gum.KTBNLearner(self._dir, "ktbnl_dom", 2, 2)
+    ldom = gum.KTBNLearner(self._dir, "ktbnl_dom", 2, 2, NO_ATEMPORAL, ["?"], False)
+    self.assertEqual(ldom.domainSize("X"), 3)
+    self.assertEqual(ldom.domainSize("Y"), 3)
+    self._checkTemporalValidity(self._learn(ldom))
+
+  def testColumnConstantInEveryTrajectoryIsRefused(self):
+    # a variable needs at least 2 states: a column taking a single value in every trajectory is refused
+    _writeCSV(self._p("ktbnl_const1.csv"), "X,C", ["0,red", "1,red", "0,red"])
+    _writeCSV(self._p("ktbnl_const2.csv"), "X,C", ["1,red", "0,red", "1,red"])
+    with self.assertRaises(gum.OperationNotAllowed):
+      gum.KTBNLearner(self._dir, "ktbnl_const", 2, 2)
+    with self.assertRaises(gum.OperationNotAllowed):
+      gum.KTBNLearner(self._dir, "ktbnl_const", 2, 2, NO_ATEMPORAL)
 
   def testInferAtemporalVars(self):
     _writeCSV(self._p("ktbnl_infer1.csv"), "X,C", ["0,red", "1,red", "0,red", "1,red"])
-    _writeCSV(self._p("ktbnl_infer2.csv"), "X,C", ["1,red", "0,red", "1,red", "0,red"])
+    _writeCSV(self._p("ktbnl_infer2.csv"), "X,C", ["1,blue", "0,blue", "1,blue", "0,blue"])
     _writeCSV(self._p("ktbnl_infer3.csv"), "X,C", ["0,red", "0,red", "1,red", "1,red"])
 
     l = gum.KTBNLearner(self._dir, "ktbnl_infer", 3, 2)  # no atemporalVars -> infer
@@ -186,8 +197,10 @@ class KTBNLearnerTestCase(pyAgrumTestCase):
 
     _writeCSV(self._p("ktbnl_inferdom1.csv"), "X,C", ["0,red", "1,red", "0,red"])
     _writeCSV(self._p("ktbnl_inferdom2.csv"), "X,C", ["0,blue", "1,blue", "0,blue"])
-    with self.assertRaises(gum.UnknownLabelInDatabase):
-      gum.KTBNLearner(self._dir, "ktbnl_inferdom", 2, 2)
+    # an inferred atemporal variable shows one label per trajectory: its domain gathers them all
+    mdom = self._learn(gum.KTBNLearner(self._dir, "ktbnl_inferdom", 2, 2))
+    self.assertIn("C", mdom.atemporalVarNames())
+    self.assertEqual(mdom.variable("C", AT).domainSize(), 2)
 
   def testConstructorErrors(self):
     self._writeStd()

@@ -391,6 +391,8 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         ------
         pyagrum.DuplicateElement
             If id(<>0) is already used
+        pyagrum.OperationNotAllowed
+            If the variable has fewer than 2 states (a random variable needs at least 2 states).
 
         """
         return _idcpp.InfluenceDiagram_addChanceNode(self, *args)
@@ -455,6 +457,8 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         ------
         pyagrum.DuplicateElement
             If id(<>0) is already used
+        pyagrum.OperationNotAllowed
+            If the variable has fewer than 2 states (a random variable needs at least 2 states).
 
         """
         return _idcpp.InfluenceDiagram_addDecisionNode(self, *args)

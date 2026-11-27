@@ -424,6 +424,10 @@ namespace gum {
   template < GUM_Numeric GUM_SCALAR >
   NodeId InfluenceDiagram< GUM_SCALAR >::addDecisionNode(const DiscreteVariable& var,
                                                          NodeId                  varId) {
+    if (var.domainSize() < 2)
+      GUM_ERROR(OperationNotAllowed,
+                "the variable " << var.name() << " has " << var.domainSize()
+                                << " state(s): a random variable needs at least 2 states")
     return addNode_(var, varId);
   }
 
@@ -455,6 +459,10 @@ namespace gum {
       InfluenceDiagram< GUM_SCALAR >::addChanceNode(const DiscreteVariable&               var,
                                                     MultiDimImplementation< GUM_SCALAR >* aContent,
                                                     NodeId DesiredId) {
+    if (var.domainSize() < 2)
+      GUM_ERROR(OperationNotAllowed,
+                "the variable " << var.name() << " has " << var.domainSize()
+                                << " state(s): a random variable needs at least 2 states")
     NodeId proposedId = addNode_(var, DesiredId);
 
     auto varcpt = new Tensor< GUM_SCALAR >(aContent);
@@ -815,7 +823,6 @@ namespace gum {
   NodeId InfluenceDiagram< GUM_SCALAR >::addChanceNode(std::string_view fast_description,
                                                        unsigned int     default_nbrmod) {
     auto v = fastVariable< GUM_SCALAR >(std::string(fast_description), default_nbrmod);
-    if (v->domainSize() < 2) GUM_ERROR(OperationNotAllowed, v->name() << " has a domain size <2")
     return addChanceNode(*v);
   }
 
@@ -832,7 +839,6 @@ namespace gum {
   NodeId InfluenceDiagram< GUM_SCALAR >::addDecisionNode(std::string_view fast_description,
                                                          unsigned int     default_nbrmod) {
     auto v = fastVariable< GUM_SCALAR >(std::string(fast_description), default_nbrmod);
-    if (v->domainSize() < 2) GUM_ERROR(OperationNotAllowed, v->name() << " has a domain size <2")
     return addDecisionNode(*v);
   }
 

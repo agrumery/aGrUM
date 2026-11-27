@@ -325,11 +325,25 @@ namespace gum_tests {
     Learner lraw(dir, "ktbnl_csv", 3, 2, NO_ATEMPORAL, {"?"}, false);
     CHECK_EQ(lraw.domainSize("X"), gum::Size(2));
 
-    // LIMITATION (documented on purpose): domains come from trajectory 1
-    // only, so a value first appearing in a later trajectory is rejected
+    // domains come from every trajectory: a value first appearing in a later
+    // trajectory belongs to the domain
     _writeCSV_(dir + "/ktbnl_dom1.csv", "X,Y", {"0,1", "1,0", "0,1"});
     _writeCSV_(dir + "/ktbnl_dom2.csv", "X,Y", {"0,2", "1,0", "2,1"});
-    CHECK_THROWS(Learner(dir, "ktbnl_dom", 2, 2));
+    Learner ldom(dir, "ktbnl_dom", 2, 2, NO_ATEMPORAL, {"?"}, false);
+    CHECK_EQ(ldom.domainSize("X"), gum::Size(3));
+    CHECK_EQ(ldom.domainSize("Y"), gum::Size(3));
+    _checkTemporalValidity_(_learn_(ldom));
+  }
+
+  GUM_TEST(ColumnConstantInEveryTrajectoryIsRefused) {
+    // a variable needs at least 2 states: a column taking a single value in
+    // every trajectory cannot be a variable of the k-TBN
+    const std::string dir = GET_RESSOURCES_PATH("outputs");
+    _writeCSV_(dir + "/ktbnl_const1.csv", "X,C", {"0,red", "1,red", "0,red"});
+    _writeCSV_(dir + "/ktbnl_const2.csv", "X,C", {"1,red", "0,red", "1,red"});
+    CHECK_THROWS_AS(Learner(dir, "ktbnl_const", 2, 2), const gum::OperationNotAllowed&);
+    CHECK_THROWS_AS(Learner(dir, "ktbnl_const", 2, 2, NO_ATEMPORAL),
+                    const gum::OperationNotAllowed&);
   }
 
   GUM_TEST(InferAtemporalVars) {
@@ -340,7 +354,7 @@ namespace gum_tests {
     // X alternates every step. Exactly the "atemporal = constant through
     // time, not constant across samples" semantics this constructor targets.
     _writeCSV_(dir + "/ktbnl_infer1.csv", "X,C", {"0,red", "1,red", "0,red", "1,red"});
-    _writeCSV_(dir + "/ktbnl_infer2.csv", "X,C", {"1,red", "0,red", "1,red", "0,red"});
+    _writeCSV_(dir + "/ktbnl_infer2.csv", "X,C", {"1,blue", "0,blue", "1,blue", "0,blue"});
     _writeCSV_(dir + "/ktbnl_infer3.csv", "X,C", {"0,red", "0,red", "1,red", "1,red"});
 
     Learner    l(dir, "ktbnl_infer", 3, 2);   // no atemporalVars -> infer
@@ -367,15 +381,14 @@ namespace gum_tests {
     CHECK(m2.temporalVarNames().contains("D"));
     CHECK(!m2.atemporalVarNames().contains("D"));
 
-    // LIMITATION inherited from the explicit-atemporalVars constructor (see
-    // CSVConstructor above): domains are still typed from trajectory 1 alone.
-    // An atemporal variable inferred here is, by construction, one whose value
-    // may differ between trajectories -- exactly the case most likely to show
-    // only one label in trajectory 1 and throw once a later trajectory
-    // reveals another.
+    // an inferred atemporal variable shows one label per trajectory: its domain
+    // gathers the labels of every trajectory
     _writeCSV_(dir + "/ktbnl_inferdom1.csv", "X,C", {"0,red", "1,red", "0,red"});
     _writeCSV_(dir + "/ktbnl_inferdom2.csv", "X,C", {"0,blue", "1,blue", "0,blue"});
-    CHECK_THROWS_AS(Learner(dir, "ktbnl_inferdom", 2, 2), const gum::UnknownLabelInDatabase&);
+    Learner    ldom(dir, "ktbnl_inferdom", 2, 2);
+    const auto mdom = _learn_(ldom);
+    CHECK(mdom.atemporalVarNames().contains("C"));
+    CHECK_EQ(mdom.variable("C", AT).domainSize(), gum::Size(2));
   }
 
   GUM_TEST(ConstructorErrors) {
@@ -539,7 +552,7 @@ namespace gum_tests {
       std::vector< std::string > rows;
       int                        x = s % 2;
       for (int t = 0; t < 12; ++t, x = 1 - x)
-        rows.push_back(std::to_string(x) + "," + (t == 0 ? "?" : "a"));
+        rows.push_back(std::to_string(x) + "," + (t == 0 ? "?" : (s <= 2 ? "a" : "b")));
       _writeCSV_(dir + "/ktbnl_c0_" + std::to_string(s) + ".csv", "X,C", rows);
     }
 
@@ -554,8 +567,8 @@ namespace gum_tests {
     l.useScoreBIC().useGreedyHillClimbing().useSmoothingPrior(1.0);
     gum::KTBN< double > m;
     GUM_CHECK_ASSERT_THROWS_NOTHING(m = l.learnKTBN());
-    // C resolved to "a", not to the row-0 marker
-    CHECK_EQ(m.variable("C", AT).domainSize(), gum::Size(1));
+    // C resolved to "a" and "b", not to the row-0 marker
+    CHECK_EQ(m.variable("C", AT).domainSize(), gum::Size(2));
     CHECK_EQ(l.nbDroppedRows(), gum::Size(0));
   }
 

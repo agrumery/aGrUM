@@ -45,6 +45,7 @@
 #include <algorithm>
 #include <cfenv>
 #include <cmath>
+#include <fstream>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -2795,5 +2796,23 @@ namespace gum_tests {
     CHECK_THROWS_AS(learner.chi2(0, 0), const gum::DuplicateElement&);
     CHECK_THROWS_AS(learner.G2(0, 1, Ids{2, 0}), const gum::DuplicateElement&);
     CHECK_THROWS_AS(learner.logLikelihood(Ids{0, 0}), const gum::DuplicateElement&);
+  }
+
+  GUM_TEST(ConstantColumnIsRefusedWhenTheBNIsCreated) {
+    // a constant column would give a variable with a single state, which no BN accepts
+    const std::string file = GET_RESSOURCES_PATH("outputs/learner_constant.csv");
+    {
+      std::ofstream os(file);
+      os << "X,Y,C\n0,1,c\n1,0,c\n0,0,c\n1,1,c\n0,1,c\n";
+    }
+    gum::learning::BNLearner< double > learner(file);
+    // the statistics on the other columns stay available
+    CHECK_NOTHROW(learner.chi2("X", "Y"));
+    try {
+      learner.learnBN();
+      CHECK(false);
+    } catch (const gum::OperationNotAllowed& e) {
+      CHECK(e.errorContent().find("variable C ") != std::string::npos);
+    }
   }
 } /* namespace gum_tests */

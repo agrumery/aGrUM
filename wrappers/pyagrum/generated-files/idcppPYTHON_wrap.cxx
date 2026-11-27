@@ -12984,6 +12984,8 @@ static PyMethodDef SwigMethods[] = {
 		"------\n"
 		"pyagrum.DuplicateElement\n"
 		"    If id(<>0) is already used\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the variable has fewer than 2 states (a random variable needs at least 2 states).\n"
 		"\n"
 		""},
 	 { "InfluenceDiagram_addUtilityNode", _wrap_InfluenceDiagram_addUtilityNode, METH_VARARGS, "\n"
@@ -13042,6 +13044,8 @@ static PyMethodDef SwigMethods[] = {
 		"------\n"
 		"pyagrum.DuplicateElement\n"
 		"    If id(<>0) is already used\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the variable has fewer than 2 states (a random variable needs at least 2 states).\n"
 		"\n"
 		""},
 	 { "InfluenceDiagram_erase", _wrap_InfluenceDiagram_erase, METH_VARARGS, "\n"

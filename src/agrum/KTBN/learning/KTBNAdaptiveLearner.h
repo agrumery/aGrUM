@@ -161,13 +161,6 @@ namespace gum {
        * explicit-@p atemporalVars constructor when the classification is
        * already known.
        *
-       * @warning Domains are still discovered from trajectory 1 alone. An
-       * inferred atemporal variable, by construction, may vary between
-       * trajectories — exactly the case most likely to reveal only one of
-       * several modalities in trajectory 1 and later throw
-       * UnknownLabelInDatabase at learnKTBN() time. Use the BN-schema
-       * constructor if the full domain isn't guaranteed present in trajectory 1.
-       *
        * @warning Unlike every other constructor, this one is not fully lazy:
        * it keeps opening trajectories until every column has been falsified
        * as a constancy candidate, so a missing/malformed file is usually (not
@@ -196,12 +189,10 @@ namespace gum {
        *
        * The adaptive counterpart of gum::learning::KTBNLearner's BN constructor.
        * Use it when a variable's full domain is not guaranteed to appear in the
-       * first trajectory — most notably @e atemporal variables, which are constant
-       * within a trajectory and so only ever reveal one value per file, and the
-       * CSV constructor would then infer an incomplete domain and later throw
-       * gum::UnknownLabelInDatabase. Each per-k KTBNLearner is built from @p bn so
+       * trajectories (the CSV constructor reads the domains from the data), or to
+       * give the variable types. Each per-k KTBNLearner is built from @p bn so
        * every variable's type and domain is fixed up front; @c induceTypes and the
-       * trajectory-1 domain inference are bypassed entirely.
+       * domain inference are bypassed entirely.
        *
        * @param dirPath        Directory holding the trajectory CSV files.
        * @param csvBaseName    Stem of each file name (index and @c .csv appended).
@@ -564,7 +555,7 @@ namespace gum {
 
       /// optional variable-schema BN (set by the BN constructor): when present,
       /// each per-k KTBNLearner is built from it so the variable domains are fixed
-      /// explicitly instead of inferred from trajectory 1. Null in CSV mode.
+      /// explicitly instead of inferred from the trajectories. Null in CSV mode.
       std::unique_ptr< BayesNet< GUM_SCALAR > > _prior_bn_;
 
       // ----- recorded state parameters (replayed on each candidate k) -----

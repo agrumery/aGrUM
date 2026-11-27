@@ -842,6 +842,17 @@ namespace gum_tests {
     CHECK_THROWS_AS(bn.add("Y[1,1]", 1), const gum::OperationNotAllowed&);
   }
 
+  GUM_TEST(OneStateVariableIsRefused) {
+    // a variable with a single state is a constant: refused whatever the way it is added
+    gum::BayesNet< double >      bn;
+    const gum::LabelizedVariable one("A", "", 1);
+    CHECK_THROWS_AS(bn.add(one), const gum::OperationNotAllowed&);
+    CHECK_THROWS_AS(bn.add(one, gum::NodeId(3)), const gum::OperationNotAllowed&);
+    CHECK_THROWS_AS(bn.addOR(one), const gum::OperationNotAllowed&);
+    CHECK_EQ(bn.size(), gum::Size(0));
+    CHECK(!bn.exists("A"));
+  }
+
   GUM_TEST(SomeFunctions) {
     gum::BayesNet< double >  bn;
     gum::List< gum::NodeId > idList;

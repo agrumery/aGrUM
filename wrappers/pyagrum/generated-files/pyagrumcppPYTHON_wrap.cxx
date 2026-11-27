@@ -169640,8 +169640,8 @@ static PyMethodDef SwigMethods[] = {
 		"------\n"
 		"pyagrum.DuplicateLabel\n"
 		"    If variable.name() or id is already used in this `pyagrum.BayesNet`.\n"
-		"pyagrum.NotAllowed\n"
-		"    If nbrmod is less than 2\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the variable has fewer than 2 states (a random variable needs at least 2 states).\n"
 		"\n"
 		""},
 	 { "BayesNet_clear", _wrap_BayesNet_clear, METH_O, "\n"
@@ -179682,6 +179682,11 @@ static PyMethodDef SwigMethods[] = {
 		"-------\n"
 		"pyagrum.BayesNet\n"
 		"    the learnt BayesNet\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If a column of the database is constant: its variable would have a single state.\n"
 		"\n"
 		""},
 	 { "BNLearner_learnParameters", _wrap_BNLearner_learnParameters, METH_VARARGS, "\n"

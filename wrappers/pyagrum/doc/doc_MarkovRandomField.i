@@ -82,7 +82,7 @@ Raises
 pyagrum.DuplicateLabel
     If variable.name() is already used in this `pyagrum.MarkovRandomField`.
 pyagrum.OperationNotAllowed
-    If nbrmod is less than 2
+    If the variable has fewer than 2 states (a random variable needs at least 2 states).
 pyagrum.DuplicateElement
     If id is already used.
 "
