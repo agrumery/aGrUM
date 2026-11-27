@@ -112,7 +112,7 @@ namespace gum {
     if (value) { len = length; }
 
     data = new wchar_t[len + 1];
-    wcsncpy(data, &(value[startIndex]), len);
+    if (value) { wcsncpy(data, &(value[startIndex]), len); }
     data[len] = 0;
 
     return data;
@@ -147,7 +147,7 @@ namespace gum {
   }
 
   wchar_t* coco_string_create_lower(const wchar_t* data, int startIndex, int dataLen) {
-    if (!data) { return nullptr; }
+    if (!data || (dataLen < 0)) { return nullptr; }
 
     wchar_t* newData = new wchar_t[dataLen + 1];
 
