@@ -76,7 +76,7 @@ def get(path: str) -> bytes:
   request = urllib.request.Request(API + path)
   token = os.environ.get("GITLAB_TOKEN")
   if token:
-    request.add_header("PRIVATE-TOKEN", token)
+    request.add_unredirected_header("PRIVATE-TOKEN", token)  # not sent to the storage the artifacts redirect to
   try:
     with urllib.request.urlopen(request) as response:  # follows the redirect of the artifacts to their storage
       return response.read()

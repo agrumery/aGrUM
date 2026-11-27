@@ -106,6 +106,8 @@
     - Deprecations: `setRelevantTensorsFinderType()` of `LazyPropagation`, `ShaferShenoyInference` and
       `VariableElimination`, and their second constructor argument (the finder type), are deprecated after 3.4.0 and
       ignored: the nodes d-separated from the targets given the evidence are always removed (Bayes-Ball).
+    - Bug fixes: a string that cannot be encoded in UTF-8 (a lone surrogate such as `"\udc80"`) given as a name raises
+      `UnicodeEncodeError` (it crashed).
     - Documentation: `connectedComponents()` and `chainComponents()` map each node to the index of its component (not
       to a root node), and `connectedComponentsList()` is keyed by these indices. `DiGraph.completeGraph(n)` has an arc
       i->j for every i<j. The family of a node of a `MarkovRandomField` is the node alone. `randomBN(domain_size=...)`
@@ -169,6 +171,11 @@
       `DSEP_KOLLER_FRIEDMAN_2009` kept more nodes, `FIND_ALL` none). `dSeparationAlgorithm` is deprecated after 3.4.0:
       use `BayesBall`, or `graph::dConnected` for the d-connected nodes. Its hard evidence reached from a child no
       longer lets the ball reach its parents (Koller and Friedman 2009, algorithm 3.1).
+    - Bug fixes: `ShaferShenoyMRFInference::evidenceProbability()` no longer gives `nan` (overflow) or raises
+      `IncompatibleEvidence` (underflow) when the product of the factors of a clique is out of range: the tensors of
+      the cliques are kept in the floating-point range by powers of 2. The destructor of `LeafAggregator` (FMDP
+      learning) no longer reads deleted pairs, `coco_string_create` clamps the substring to the string, and the
+      self-assignment of a `GraphChange` is safe.
     - Bug fixes: `ShaferShenoyLIMIDInference< float >` compiles (some computations were done with `double`).
     - `ancestors` and `descendants` of `DiGraph` (and `DAG`, `MixedGraph`, `PDAG`), `EssentialGraph` and `MarkovBlanket`,
       `parents` and `children` of `MarkovBlanket`, take the name of a node (`NotFound` if no node has this name).

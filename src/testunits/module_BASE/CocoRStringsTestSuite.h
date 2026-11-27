@@ -55,6 +55,20 @@ namespace gum_tests {
     gum::coco_string_delete(s);
   }
 
+  GUM_TEST(CreateIsClampedToTheString) {
+    // the substring is clamped to the string: never a read or a write out of bounds
+    const auto check = [](wchar_t* s, const wchar_t* expected) {
+      CHECK(gum::coco_string_equal(s, expected));
+      gum::coco_string_delete(s);
+    };
+    check(gum::coco_string_create(L"abcde", 1, 3), L"bcd");
+    check(gum::coco_string_create(L"abcde", 1, -1), L"");     // negative length
+    check(gum::coco_string_create(L"abcde", 7, 2), L"");      // start beyond the end
+    check(gum::coco_string_create(L"abcde", 7), L"");         // idem, to the end of the string
+    check(gum::coco_string_create(L"abcde", 3, 10), L"de");   // length beyond the end
+    check(gum::coco_string_create(L"abcde", -2, 2), L"ab");   // negative start
+  }
+
   GUM_TEST(CreateLower) {
     wchar_t* s = gum::coco_string_create_lower(L"aBcDe", 1, 3);
     CHECK(gum::coco_string_equal(s, L"bcd"));

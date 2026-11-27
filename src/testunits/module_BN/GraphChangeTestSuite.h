@@ -74,6 +74,17 @@ namespace gum_tests {
     CHECK_EQ(moveAssigned, copy);
   }
 
+  GUM_TEST(SelfAssignmentKeepsNodesAndType) {
+    gum::learning::GraphChange change(gum::learning::ArcTriangleDeletion1(1, 2, 3));
+    auto&                      same = change;   // a reference avoids the self-assignment warning
+    change                          = same;
+    change                          = std::move(same);
+    CHECK_EQ(change.type(), gum::learning::GraphChangeType::ARC_TRIANGLE_DELETION1);
+    CHECK_EQ(change.node1(), gum::NodeId(1));
+    CHECK_EQ(change.node2(), gum::NodeId(2));
+    CHECK_EQ(change.node3(), gum::NodeId(3));
+  }
+
   GUM_TEST(EqualityAndHashTakeTheTypeIntoAccount) {
     const gum::learning::GraphChange addition(gum::learning::ArcAddition(1, 2));
     const gum::learning::GraphChange deletion(gum::learning::ArcDeletion(1, 2));

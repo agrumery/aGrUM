@@ -84,7 +84,10 @@ namespace gum {
     }
 
     INLINE Size GraphChange::pack_(LearnNodeId low, LearnNodeId high) noexcept {
-      return Size(low) | (Size(high) << (8 * sizeof(LearnNodeId)));
+      if constexpr (sizeof(Size) >= 2 * sizeof(LearnNodeId))
+        return Size(low) | (Size(high) << (8 * sizeof(LearnNodeId)));
+      else   // never used: the hash functions do not call pack_ in this case
+        return Size(low) ^ Size(high);
     }
 
     /// returns whether two graph changes are different or not

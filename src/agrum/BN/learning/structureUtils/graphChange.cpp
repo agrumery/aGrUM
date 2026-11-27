@@ -49,7 +49,6 @@
  */
 
 #include <algorithm>
-#include <iterator>
 
 #include <agrum/BN/learning/structureUtils/graphChange.h>
 
@@ -96,19 +95,11 @@ namespace gum {
     /// destructor
     GraphChange::~GraphChange() noexcept { GUM_DESTRUCTOR(GraphChange); }
 
-    /// copy operator
-    GraphChange& GraphChange::operator=(const GraphChange& from) noexcept {
-      std::copy(std::begin(from.nodes_), std::end(from.nodes_), nodes_);
-      type_ = from.type_;
-      return *this;
-    }
+    /// copy operator (memberwise, hence safe in self-assignment)
+    GraphChange& GraphChange::operator=(const GraphChange& from) noexcept = default;
 
     /// move operator
-    GraphChange& GraphChange::operator=(GraphChange&& from) noexcept {
-      std::copy(std::begin(from.nodes_), std::end(from.nodes_), nodes_);
-      type_ = from.type_;
-      return *this;
-    }
+    GraphChange& GraphChange::operator=(GraphChange&& from) noexcept = default;
 
     /// default constructor
     ArcAddition::ArcAddition(NodeId node1, NodeId node2) noexcept :

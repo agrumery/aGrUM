@@ -178,7 +178,8 @@ namespace gum {
       GraphChangeType type_;
 
       /// packs two node ids into a Size, low in the low-order bits
-      /** @pre sizeof(Size) == 2 * sizeof(LearnNodeId) */
+      /** Injective only if sizeof(Size) >= 2 * sizeof(LearnNodeId); otherwise the ids are xored
+       * (the hash functions do not call pack_ in this case). */
       static Size pack_(LearnNodeId low, LearnNodeId high) noexcept;
 
       // friendships allow accessing nodes_, type_ and pack_. This will speed up

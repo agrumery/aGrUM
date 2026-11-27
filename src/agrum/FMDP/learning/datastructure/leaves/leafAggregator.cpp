@@ -47,6 +47,8 @@
  * GONZALES(_at_AMU)
  */
 // =======================================================
+#include <vector>
+
 #include <agrum/FMDP/learning/datastructure/leaves/leafAggregator.h>
 
 #include <agrum/base/core/math/math_utils.h>
@@ -81,13 +83,16 @@ namespace gum {
 
     delete _initialContext_;
 
-    // every pair belongs to the sets of its two leaves: it is deleted once, from
-    // the set of its first leaf (no lookup, hence no exception, in the destructor)
-    for (auto leafIter = _leaf2Pair_.beginSafe(); leafIter != _leaf2Pair_.endSafe(); ++leafIter) {
-      for (LeafPair* pair: *leafIter.val())
-        if (pair->firstLeaf() == leafIter.key()) delete pair;
-      delete leafIter.val();
+    // every pair belongs to the sets of its two leaves: it is deleted once (the one of its first
+    // leaf), after all the sets are read (no lookup, hence no exception, in the destructor)
+    std::vector< LeafPair* > pairs;
+    for (const auto& [leaf, leafPairs]: _leaf2Pair_) {
+      for (LeafPair* pair: *leafPairs)
+        if (pair->firstLeaf() == leaf) pairs.push_back(pair);
+      delete leafPairs;
     }
+    for (LeafPair* pair: pairs)
+      delete pair;
 
 
     GUM_DESTRUCTOR(LeafAggregator);
