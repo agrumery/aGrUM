@@ -73,6 +73,8 @@ namespace gum_tests {
     scheme.setMaxTime(1e-9);
     scheme.initApproximationScheme();
     scheme.updateApproximationScheme();
+    // the clock may not have ticked yet: its resolution can exceed the time limit
+    while (scheme.currentTime() <= scheme.maxTime()) {}
     CHECK(!scheme.continueApproximationScheme(1.));
     CHECK_EQ(scheme.stateApproximationScheme(),
              gum::IApproximationSchemeConfiguration::ApproximationSchemeSTATE::TimeLimit);
