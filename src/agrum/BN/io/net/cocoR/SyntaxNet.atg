@@ -51,7 +51,7 @@
 #include <agrum/BN/BayesNetFactory.h>
 
 #undef TRY
-#define  TRY(inst) try { inst; } catch (gum::Exception& e) { SemErr(e.errorType());}
+#define  TRY(inst) try { inst; } catch (gum::Exception& e) { SemErr(e.errorContent().empty() ? e.errorType() : e.errorType() + ": " + e.errorContent());}
 
 COMPILER Net
 

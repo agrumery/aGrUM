@@ -165,4 +165,17 @@ namespace gum_tests {
     CHECK(!net.empty());
     CHECK_EQ(net.size(), static_cast< gum::Size >(3));
   }
+
+  GUM_TEST(OneStateVariableIsRefused) {
+    // a random variable needs at least 2 states: the error names the variable
+    gum::MarkovRandomField< double > net;
+    gum::UAIMRFReader< double >      reader(&net,
+                                            GET_RESSOURCES_PATH("uai/oneStateVariable_markov.uai"));
+    CHECK_NE(reader.proceed(), static_cast< gum::Size >(0));
+    bool found = false;
+    for (gum::Idx i = 0; i < reader.errors() + reader.warnings(); ++i)
+      if (reader.errMsg(i).find("Number of modalities should be at least 2") != std::string::npos)
+        found = true;
+    CHECK(found);
+  }
 }   // namespace gum_tests

@@ -1,0 +1,5 @@
+network unknown {}
+variable A { type discrete [ 1 ] { a0 }; }
+variable B { type discrete [ 2 ] { b0, b1 }; }
+probability ( A ) { table 1.0; }
+probability ( B | A ) { (a0) 0.3, 0.7; }

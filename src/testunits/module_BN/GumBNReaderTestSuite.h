@@ -455,4 +455,15 @@ namespace gum_tests {
       CHECK(bn.exists("existing"));
     }
   }
+
+  GUM_TEST(OneStateVariableIsRefused) {
+    // a random variable needs at least 2 states
+    gum::BayesNet< double > model;
+    auto                    reader = gum::GumBNReader< double >(&model);
+    CHECK_NE(
+        reader.proceedFromString(
+            R"({"type":"BN","GumJsonVersion":"1.1","nodes":["A{a0}","B{b0|b1}"],"parents":{"A":[],"B":["A"]},"cpt":{"A":[1.0],"B":[0.3,0.7]}})"),
+        0u);
+    CHECK_NE(reader.error(0).msg.find("Not enough labels"), std::string::npos);
+  }
 }   // namespace gum_tests

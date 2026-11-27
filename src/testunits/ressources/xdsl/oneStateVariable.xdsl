@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<smile version="1.0" id="n" numsamples="1000">
+ <nodes>
+  <cpt id="A"><state id="a0" /><probabilities>1.0</probabilities></cpt>
+  <cpt id="B"><state id="b0" /><state id="b1" /><parents>A</parents><probabilities>0.3 0.7</probabilities></cpt>
+ </nodes>
+</smile>

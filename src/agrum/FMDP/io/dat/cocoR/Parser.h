@@ -40,7 +40,7 @@ Coco/R itself) does not fall under the GNU General Public License.
 #include <agrum/FMDP/IfmdpFactory.h>
 // =====================================================================
 #undef TRY
-#define  TRY(inst) try { inst; } catch (gum::Exception& e) { SemErr(e.errorType());}
+#define  TRY(inst) try { inst; } catch (gum::Exception& e) { SemErr(e.errorContent().empty() ? e.errorType() : e.errorType() + ": " + e.errorContent());}
 
 #include <iostream>
 #include <string>

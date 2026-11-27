@@ -390,4 +390,11 @@ namespace gum_tests {
     CHECK_EQ(asl.getNbr(), 100);
     delete net;
   }
+
+  GUM_TEST(OneStateVariableIsRefused) {
+    // a random variable needs at least 2 states
+    gum::InfluenceDiagram< double > net;
+    gum::BIFXMLIDReader< double >   reader(&net, GET_RESSOURCES_PATH("ID/oneStateVariable.xml"));
+    CHECK_THROWS_AS(reader.proceed(), const gum::OperationNotAllowed&);
+  }
 }   // namespace gum_tests

@@ -1009,4 +1009,17 @@ namespace gum_tests {
     // 2 warnings : properties
     CHECK_EQ(reader.errors(), static_cast< gum::Size >(0));
   }
+
+  GUM_TEST(OneStateVariableIsRefused) {
+    // a random variable needs at least 2 states: the error names the variable
+    gum::BayesNet< double >  net;
+    gum::BIFReader< double > reader(&net, GET_RESSOURCES_PATH("bif/oneStateVariable.bif"));
+    CHECK_NE(reader.proceed(), static_cast< gum::Size >(0));
+    bool found = false;
+    for (gum::Idx i = 0; i < reader.errors() + reader.warnings(); ++i)
+      if (reader.errMsg(i).find("Not enough modalities (1) declared for variable A")
+          != std::string::npos)
+        found = true;
+    CHECK(found);
+  }
 }   // namespace gum_tests

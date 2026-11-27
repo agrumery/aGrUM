@@ -521,4 +521,16 @@ namespace gum_tests {
     GUM_CHECK_ASSERT_THROWS_NOTHING(nbErr = reader.proceed());
     CHECK_EQ(nbErr, static_cast< gum::Size >(0));
   }
+
+  GUM_TEST(OneStateVariableIsRefused) {
+    // a random variable needs at least 2 states: the error names the variable
+    gum::BayesNet< double >    net;
+    gum::UAIBNReader< double > reader(&net, GET_RESSOURCES_PATH("uai/oneStateVariable.uai"));
+    CHECK_NE(reader.proceed(), static_cast< gum::Size >(0));
+    bool found = false;
+    for (gum::Idx i = 0; i < reader.errors() + reader.warnings(); ++i)
+      if (reader.errMsg(i).find("Number of modalities should be at least 2") != std::string::npos)
+        found = true;
+    CHECK(found);
+  }
 }   // namespace gum_tests

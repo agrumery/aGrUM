@@ -1,0 +1,5 @@
+net { }
+node A { states = ( "a0" ); }
+node B { states = ( "b0" "b1" ); }
+potential ( A ) { data = ( 1.0 ); }
+potential ( B | A ) { data = (( 0.3 0.7 )); }

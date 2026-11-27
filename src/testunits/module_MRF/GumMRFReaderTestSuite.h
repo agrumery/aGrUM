@@ -245,4 +245,15 @@ namespace gum_tests {
       CHECK(mrf.exists("existing"));
     }
   }
+
+  GUM_TEST(OneStateVariableIsRefused) {
+    // a random variable needs at least 2 states
+    gum::MarkovRandomField< double > model;
+    auto                             reader = gum::GumMRFReader< double >(&model);
+    CHECK_NE(
+        reader.proceedFromString(
+            R"({"type":"MRF","GumJsonVersion":"1.1","nodes":["A{a0}","B{b0|b1}"],"factors":[{"vars":["A","B"],"values":[0.3,0.7]}]})"),
+        0u);
+    CHECK_NE(reader.error(0).msg.find("Not enough labels"), std::string::npos);
+  }
 }   // namespace gum_tests

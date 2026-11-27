@@ -91,4 +91,11 @@ namespace gum_tests {
       delete net;
     }
   }
+
+  GUM_TEST(OneStateVariableIsRefused) {
+    // a random variable needs at least 2 states
+    gum::BayesNet< double >     net;
+    gum::XDSLBNReader< double > reader(&net, GET_RESSOURCES_PATH("xdsl/oneStateVariable.xdsl"));
+    CHECK_THROWS_AS(reader.proceed(), const gum::OperationNotAllowed&);
+  }
 }   // namespace gum_tests

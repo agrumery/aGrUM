@@ -259,4 +259,15 @@ namespace gum_tests {
       CHECK_NOTHROW(id.idFromName("existing"));
     }
   }
+
+  GUM_TEST(OneStateVariableIsRefused) {
+    // a random variable needs at least 2 states
+    gum::InfluenceDiagram< double > model;
+    auto                            reader = gum::GumIDReader< double >(&model);
+    CHECK_NE(
+        reader.proceedFromString(
+            R"({"type":"ID","GumJsonVersion":"1.1","chance":["A{a0}"],"utility":["U[1]"],"decision":["D{d0|d1}"],"parents":{"A":[],"D":["A"],"U":["D"]},"cpt":{"A":[1.0]},"reward":{"U":[1.0,0.0]}})"),
+        0u);
+    CHECK_NE(reader.error(0).msg.find("Not enough labels"), std::string::npos);
+  }
 }   // namespace gum_tests

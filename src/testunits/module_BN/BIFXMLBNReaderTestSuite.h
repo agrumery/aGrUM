@@ -1035,4 +1035,12 @@ namespace gum_tests {
     std::string loadedBNName{loadedBN.property("name")};
     CHECK_EQ(savedBNName, loadedBNName);
   }
+
+  GUM_TEST(OneStateVariableIsRefused) {
+    // a random variable needs at least 2 states
+    gum::BayesNet< double >       net;
+    gum::BIFXMLBNReader< double > reader(&net,
+                                         GET_RESSOURCES_PATH("bifxml/oneStateVariable.bifxml"));
+    CHECK_THROWS_AS(reader.proceed(), const gum::OperationNotAllowed&);
+  }
 }   // namespace gum_tests

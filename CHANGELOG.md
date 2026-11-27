@@ -123,6 +123,9 @@
       `KTBNLearner` (and `KTBNAdaptiveLearner`) built from the CSV files read the domains of the variables from every
       trajectory (they came from the first trajectory only, so that an atemporal variable, constant within a
       trajectory, could not take several values: `UnknownLabelInDatabase`).
+    - Bug fixes: the errors of the BIF, DSL, NET, UAI and FMDP dat readers give the message of the exception, not only
+      its type (`Operation not allowed`); the UAI readers ask for at least 2 states per variable (the message said
+      "greater than 2").
     - Bug fixes: `LazyPropagation::mpe()` and `mpeLog2Posterior()` returned an empty instantiation (and
       `mpeLog2Posterior()` raised `InvalidArgument`) as soon as a target was declared; the targets of the user are
       restored exactly afterwards (also if an exception is raised).

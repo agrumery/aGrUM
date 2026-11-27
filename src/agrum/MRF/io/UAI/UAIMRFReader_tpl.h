@@ -150,7 +150,7 @@ namespace gum {
     for (NodeId i = 0; i < nbrNode; i++) {
       incCurrent();
       int mod = getInt();
-      if (mod < 2) _addError_(lig(), col(), "Number of modalities should be greater than 2.");
+      if (mod < 2) _addFatalError_(lig(), col(), "Number of modalities should be at least 2");
       _mn_->add(gum::LabelizedVariable(std::to_string(i), "", mod));
     }
 
