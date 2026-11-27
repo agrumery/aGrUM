@@ -108,7 +108,9 @@ namespace PyAgrumHelper {
     std::string name = "";
     if (PyUnicode_Check(o)) {   // python3 string
       PyObject* asbytes = PyUnicode_AsUTF8String(o);
-      name              = PyBytes_AsString(asbytes);
+      // not encodable in UTF-8 (e.g. a lone surrogate): the UnicodeEncodeError is set
+      if (asbytes == nullptr) throw PythonErrorAlreadySet();
+      name = PyBytes_AsString(asbytes);
       Py_DECREF(asbytes);
     } else if (PyBytes_Check(o)) {   // other python3 string
       name = PyBytes_AsString(o);
@@ -537,20 +539,30 @@ namespace PyAgrumHelper {
       throw PythonErrorAlreadySet();
     }
 
+    /// stringFromPyObject(o) for an error message: "?" (and no Python error) if o cannot be read
+    inline std::string messageStringFromPyObject(PyObject* o) {
+      try {
+        return stringFromPyObject(o);
+      } catch (PythonErrorAlreadySet&) {
+        PyErr_Clear();
+        return "?";
+      }
+    }
+
     /// the name of the type of o (for the error messages)
     inline std::string pyTypeName(PyObject* o) {
       PyOwnedRef type(PyObject_Type(o));
       PyOwnedRef name(type.get() == nullptr ? nullptr
                                             : PyObject_GetAttrString(type.get(), "__name__"));
       PyErr_Clear();
-      return (name.get() == nullptr) ? std::string("?") : stringFromPyObject(name.get());
+      return (name.get() == nullptr) ? std::string("?") : messageStringFromPyObject(name.get());
     }
 
     /// the text of o (str(o))
     inline std::string pyStr(PyObject* o) {
       PyOwnedRef str(PyObject_Str(o));
       PyErr_Clear();
-      return (str.get() == nullptr) ? std::string("?") : stringFromPyObject(str.get());
+      return (str.get() == nullptr) ? std::string("?") : messageStringFromPyObject(str.get());
     }
 
     /// the name of the node id of g; NotFound if g has no such node. G: a graph class (nameFromId

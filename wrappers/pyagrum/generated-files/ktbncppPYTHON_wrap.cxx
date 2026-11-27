@@ -8246,7 +8246,14 @@ SWIGINTERN PyObject *_wrap_KTBN_fromBN__SWIG_0(PyObject *self, Py_ssize_t nobjs,
         Py_DECREF(_iter);
         SWIG_fail;
       }
-      _tmp_ss2.insert(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_ss2.insert(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        Py_DECREF(_iter);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     Py_DECREF(_iter);
@@ -8308,7 +8315,14 @@ SWIGINTERN PyObject *_wrap_KTBN_fromBN__SWIG_1(PyObject *self, Py_ssize_t nobjs,
         Py_DECREF(_iter);
         SWIG_fail;
       }
-      _tmp_ss2.insert(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_ss2.insert(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        Py_DECREF(_iter);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     Py_DECREF(_iter);
@@ -13893,7 +13907,14 @@ SWIGINTERN PyObject *_wrap_new_KTBNLearner__SWIG_0(PyObject *self, Py_ssize_t no
         Py_DECREF(_iter);
         SWIG_fail;
       }
-      _tmp_ss5.insert(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_ss5.insert(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        Py_DECREF(_iter);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     Py_DECREF(_iter);
@@ -13918,7 +13939,13 @@ SWIGINTERN PyObject *_wrap_new_KTBNLearner__SWIG_0(PyObject *self, Py_ssize_t no
         Py_DECREF(_item);
         SWIG_fail;
       }
-      _tmp_vs6.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_vs6.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     arg6 = &_tmp_vs6;
@@ -14047,7 +14074,14 @@ SWIGINTERN PyObject *_wrap_new_KTBNLearner__SWIG_1(PyObject *self, Py_ssize_t no
         Py_DECREF(_iter);
         SWIG_fail;
       }
-      _tmp_ss5.insert(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_ss5.insert(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        Py_DECREF(_iter);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     Py_DECREF(_iter);
@@ -14072,7 +14106,13 @@ SWIGINTERN PyObject *_wrap_new_KTBNLearner__SWIG_1(PyObject *self, Py_ssize_t no
         Py_DECREF(_item);
         SWIG_fail;
       }
-      _tmp_vs6.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_vs6.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     arg6 = &_tmp_vs6;
@@ -14193,7 +14233,14 @@ SWIGINTERN PyObject *_wrap_new_KTBNLearner__SWIG_2(PyObject *self, Py_ssize_t no
         Py_DECREF(_iter);
         SWIG_fail;
       }
-      _tmp_ss5.insert(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_ss5.insert(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        Py_DECREF(_iter);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     Py_DECREF(_iter);
@@ -14218,7 +14265,13 @@ SWIGINTERN PyObject *_wrap_new_KTBNLearner__SWIG_2(PyObject *self, Py_ssize_t no
         Py_DECREF(_item);
         SWIG_fail;
       }
-      _tmp_vs6.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_vs6.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     arg6 = &_tmp_vs6;
@@ -14332,7 +14385,14 @@ SWIGINTERN PyObject *_wrap_new_KTBNLearner__SWIG_3(PyObject *self, Py_ssize_t no
         Py_DECREF(_iter);
         SWIG_fail;
       }
-      _tmp_ss5.insert(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_ss5.insert(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        Py_DECREF(_iter);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     Py_DECREF(_iter);
@@ -14456,7 +14516,13 @@ SWIGINTERN PyObject *_wrap_new_KTBNLearner__SWIG_4(PyObject *self, Py_ssize_t no
         Py_DECREF(_item);
         SWIG_fail;
       }
-      _tmp_vs5.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_vs5.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     arg5 = &_tmp_vs5;
@@ -14585,7 +14651,13 @@ SWIGINTERN PyObject *_wrap_new_KTBNLearner__SWIG_5(PyObject *self, Py_ssize_t no
         Py_DECREF(_item);
         SWIG_fail;
       }
-      _tmp_vs5.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_vs5.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     arg5 = &_tmp_vs5;
@@ -14706,7 +14778,13 @@ SWIGINTERN PyObject *_wrap_new_KTBNLearner__SWIG_6(PyObject *self, Py_ssize_t no
         Py_DECREF(_item);
         SWIG_fail;
       }
-      _tmp_vs5.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_vs5.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     arg5 = &_tmp_vs5;
@@ -14927,7 +15005,14 @@ SWIGINTERN PyObject *_wrap_new_KTBNLearner__SWIG_8(PyObject *self, Py_ssize_t no
         Py_DECREF(_iter);
         SWIG_fail;
       }
-      _tmp_ss6.insert(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_ss6.insert(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        Py_DECREF(_iter);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     Py_DECREF(_iter);
@@ -14952,7 +15037,13 @@ SWIGINTERN PyObject *_wrap_new_KTBNLearner__SWIG_8(PyObject *self, Py_ssize_t no
         Py_DECREF(_item);
         SWIG_fail;
       }
-      _tmp_vs7.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_vs7.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     arg7 = &_tmp_vs7;
@@ -15084,7 +15175,14 @@ SWIGINTERN PyObject *_wrap_new_KTBNLearner__SWIG_9(PyObject *self, Py_ssize_t no
         Py_DECREF(_iter);
         SWIG_fail;
       }
-      _tmp_ss6.insert(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_ss6.insert(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        Py_DECREF(_iter);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     Py_DECREF(_iter);
@@ -15109,7 +15207,13 @@ SWIGINTERN PyObject *_wrap_new_KTBNLearner__SWIG_9(PyObject *self, Py_ssize_t no
         Py_DECREF(_item);
         SWIG_fail;
       }
-      _tmp_vs7.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_vs7.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     arg7 = &_tmp_vs7;
@@ -15234,7 +15338,14 @@ SWIGINTERN PyObject *_wrap_new_KTBNLearner__SWIG_10(PyObject *self, Py_ssize_t n
         Py_DECREF(_iter);
         SWIG_fail;
       }
-      _tmp_ss6.insert(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_ss6.insert(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        Py_DECREF(_iter);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     Py_DECREF(_iter);
@@ -20131,7 +20242,14 @@ SWIGINTERN PyObject *_wrap_new_KTBNAdaptiveLearner__SWIG_0(PyObject *self, Py_ss
         Py_DECREF(_iter);
         SWIG_fail;
       }
-      _tmp_ss5.insert(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_ss5.insert(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        Py_DECREF(_iter);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     Py_DECREF(_iter);
@@ -20156,7 +20274,13 @@ SWIGINTERN PyObject *_wrap_new_KTBNAdaptiveLearner__SWIG_0(PyObject *self, Py_ss
         Py_DECREF(_item);
         SWIG_fail;
       }
-      _tmp_vs6.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_vs6.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     arg6 = &_tmp_vs6;
@@ -20277,7 +20401,14 @@ SWIGINTERN PyObject *_wrap_new_KTBNAdaptiveLearner__SWIG_1(PyObject *self, Py_ss
         Py_DECREF(_iter);
         SWIG_fail;
       }
-      _tmp_ss5.insert(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_ss5.insert(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        Py_DECREF(_iter);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     Py_DECREF(_iter);
@@ -20302,7 +20433,13 @@ SWIGINTERN PyObject *_wrap_new_KTBNAdaptiveLearner__SWIG_1(PyObject *self, Py_ss
         Py_DECREF(_item);
         SWIG_fail;
       }
-      _tmp_vs6.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_vs6.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     arg6 = &_tmp_vs6;
@@ -20416,7 +20553,14 @@ SWIGINTERN PyObject *_wrap_new_KTBNAdaptiveLearner__SWIG_2(PyObject *self, Py_ss
         Py_DECREF(_iter);
         SWIG_fail;
       }
-      _tmp_ss5.insert(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_ss5.insert(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        Py_DECREF(_iter);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     Py_DECREF(_iter);
@@ -20537,7 +20681,13 @@ SWIGINTERN PyObject *_wrap_new_KTBNAdaptiveLearner__SWIG_3(PyObject *self, Py_ss
         Py_DECREF(_item);
         SWIG_fail;
       }
-      _tmp_vs5.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_vs5.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     arg5 = &_tmp_vs5;
@@ -20658,7 +20808,13 @@ SWIGINTERN PyObject *_wrap_new_KTBNAdaptiveLearner__SWIG_4(PyObject *self, Py_ss
         Py_DECREF(_item);
         SWIG_fail;
       }
-      _tmp_vs5.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_vs5.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     arg5 = &_tmp_vs5;
@@ -20876,7 +21032,14 @@ SWIGINTERN PyObject *_wrap_new_KTBNAdaptiveLearner__SWIG_6(PyObject *self, Py_ss
         Py_DECREF(_iter);
         SWIG_fail;
       }
-      _tmp_ss6.insert(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_ss6.insert(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        Py_DECREF(_iter);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     Py_DECREF(_iter);
@@ -20901,7 +21064,13 @@ SWIGINTERN PyObject *_wrap_new_KTBNAdaptiveLearner__SWIG_6(PyObject *self, Py_ss
         Py_DECREF(_item);
         SWIG_fail;
       }
-      _tmp_vs7.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_vs7.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     arg7 = &_tmp_vs7;
@@ -21026,7 +21195,14 @@ SWIGINTERN PyObject *_wrap_new_KTBNAdaptiveLearner__SWIG_7(PyObject *self, Py_ss
         Py_DECREF(_iter);
         SWIG_fail;
       }
-      _tmp_ss6.insert(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_ss6.insert(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        Py_DECREF(_iter);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     Py_DECREF(_iter);

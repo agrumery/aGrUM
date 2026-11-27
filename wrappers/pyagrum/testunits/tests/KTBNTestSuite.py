@@ -95,6 +95,11 @@ class KTBNConstructionTestCase(pyAgrumTestCase):
       warnings.simplefilter("error", DeprecationWarning)
       model.fillCPT("X", 1, {("X", 0): "1"}, [0.2, 0.8])
 
+  def testAtemporalNodesWithALoneSurrogate(self):
+    # a set[str] read by a typemap: a str that cannot be encoded in UTF-8 raises UnicodeEncodeError (it crashed Python)
+    with self.assertRaises(UnicodeEncodeError):
+      gum.KTBN.fromBN(gum.fastBN("X0->X1"), {"\ud800"})
+
   def testFromBN(self):
     # k=2 round-trip: fromBN must recover temporal/atemporal classification and k
     orig = _buildK2Model()

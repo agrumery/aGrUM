@@ -6807,7 +6807,13 @@ SWIGINTERN PyObject *_wrap_MarkovRandomField_factor__SWIG_1(PyObject *self, Py_s
         Py_DECREF(_item);
         SWIG_fail;
       }
-      _tmp_vs2.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_vs2.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     arg2 = &_tmp_vs2;
@@ -7907,7 +7913,13 @@ SWIGINTERN PyObject *_wrap_MarkovRandomField_addFactor__SWIG_0(PyObject *self, P
         Py_DECREF(_item);
         SWIG_fail;
       }
-      _tmp_vs2.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_vs2.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     arg2 = &_tmp_vs2;
@@ -8126,7 +8138,13 @@ SWIGINTERN PyObject *_wrap_MarkovRandomField_eraseFactor__SWIG_1(PyObject *self,
         Py_DECREF(_item);
         SWIG_fail;
       }
-      _tmp_vs2.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_vs2.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     arg2 = &_tmp_vs2;
@@ -13394,7 +13412,13 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyMRFInference_evidenceJointImpact__SWIG_1(
         Py_DECREF(_item);
         SWIG_fail;
       }
-      _tmp_vs2.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_vs2.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     arg2 = &_tmp_vs2;
@@ -13417,7 +13441,13 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyMRFInference_evidenceJointImpact__SWIG_1(
         Py_DECREF(_item);
         SWIG_fail;
       }
-      _tmp_vs3.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      try {
+        // a typemap runs outside the try of %exception
+        _tmp_vs3.push_back(PyAgrumHelper::stringFromPyObject(_item));
+      } catch (PythonErrorAlreadySet&) {
+        Py_DECREF(_item);
+        SWIG_fail;
+      }
       Py_DECREF(_item);
     }
     arg3 = &_tmp_vs3;

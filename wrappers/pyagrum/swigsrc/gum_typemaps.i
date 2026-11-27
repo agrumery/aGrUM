@@ -380,7 +380,12 @@ typedef PyObject PyAgrumDict;
       Py_DECREF(_item);
       SWIG_fail;
     }
-    _tmp_vs.push_back(PyAgrumHelper::stringFromPyObject(_item));
+    try {   // a typemap runs outside the try of %exception
+      _tmp_vs.push_back(PyAgrumHelper::stringFromPyObject(_item));
+    } catch (PythonErrorAlreadySet&) {
+      Py_DECREF(_item);
+      SWIG_fail;
+    }
     Py_DECREF(_item);
   }
   $1 = &_tmp_vs;
@@ -427,7 +432,13 @@ typedef PyObject PyAgrumDict;
       Py_DECREF(_iter);
       SWIG_fail;
     }
-    _tmp_ss.insert(PyAgrumHelper::stringFromPyObject(_item));
+    try {   // a typemap runs outside the try of %exception
+      _tmp_ss.insert(PyAgrumHelper::stringFromPyObject(_item));
+    } catch (PythonErrorAlreadySet&) {
+      Py_DECREF(_item);
+      Py_DECREF(_iter);
+      SWIG_fail;
+    }
     Py_DECREF(_item);
   }
   Py_DECREF(_iter);

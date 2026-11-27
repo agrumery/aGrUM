@@ -1093,6 +1093,16 @@ class TestGraphicalConcepts(BayesNetTestCase):
     with self.assertRaises(gum.InvalidArgument):
       bn.contextualize({1.5: 1})
 
+  def testNameWithALoneSurrogate(self):
+    # a str that cannot be encoded in UTF-8 raises UnicodeEncodeError (it crashed Python)
+    bn = gum.fastBN("A->B->C")
+    with self.assertRaises(UnicodeEncodeError):
+      bn.moralizedAncestralGraph(["\ud800"])  # sequence of ids or names read by an extension
+    with self.assertRaises(UnicodeEncodeError):
+      bn.nodeset(["A", "\ud800"])  # list[str] read by a typemap
+    with self.assertRaises(UnicodeEncodeError):
+      gum.LabelizedVariable("X", "", ["a", "\ud800"])
+
 
 ts = unittest.TestSuite()
 addTests(ts, TestConstructors)
