@@ -175,15 +175,14 @@ namespace gum {
       LearnNodeId nodes_[3];
 
       /// the type of modification
-      // @warning this field must follow _nodes_. This fact is exploited to
-      // speed up copying Class GraphChange fields: as LearnNodeId is 32-bit
-      // long, _type is aligned as 32 bits, hence, it directly follows _nodes
-      // without any padding. Overall, _nodes + _type should be 16-byte long.
       GraphChangeType type_;
 
+      /// packs two node ids into a Size, low in the low-order bits
+      /** @pre sizeof(Size) == 2 * sizeof(LearnNodeId) */
+      static Size pack_(LearnNodeId low, LearnNodeId high) noexcept;
 
-      // friendships allow accessing _nodes. This will speed up computations
-      // when sizeof(Size) == 2 * sizeof(LearnNodeId)
+      // friendships allow accessing nodes_, type_ and pack_. This will speed up
+      // computations when sizeof(Size) == 2 * sizeof(LearnNodeId)
       friend class HashFunc< GraphChange >;
       friend class HashFunc< ArcAddition >;
       friend class HashFunc< ArcDeletion >;

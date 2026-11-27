@@ -79,12 +79,12 @@ namespace gum {
 
     /// returns whether two graph changes are identical or not
     INLINE bool GraphChange::operator==(const GraphChange& from) const noexcept {
-      // Here, we know that nodes_ and type_ are of the same type, which
-      // is 32bit long (and aligned accordingly). In addition, type_ is
-      // defined just after nodes_ in Class GraphChange. Hence, memcmping 4
-      // elements starting from pointer nodes_ will compare efficiently both
-      // the 3 elements of nodes_ and type_
-      return std::memcmp(nodes_, from.nodes_, 4 * sizeof(LearnNodeId)) == 0;
+      return (type_ == from.type_)
+          && (std::memcmp(nodes_, from.nodes_, 3 * sizeof(LearnNodeId)) == 0);
+    }
+
+    INLINE Size GraphChange::pack_(LearnNodeId low, LearnNodeId high) noexcept {
+      return Size(low) | (Size(high) << (8 * sizeof(LearnNodeId)));
     }
 
     /// returns whether two graph changes are different or not
@@ -228,8 +228,10 @@ namespace gum {
     } else {
       // here we not only take into account the 3 nodes but also the type of
       // the change
-      const Size* const nodes = (const Size*)key.nodes_;
-      return nodes[0] * HashFuncConst::gold + nodes[1] * HashFuncConst::pi;
+      using learning::GraphChange;
+      return GraphChange::pack_(key.nodes_[0], key.nodes_[1]) * HashFuncConst::gold
+           + GraphChange::pack_(key.nodes_[2], learning::LearnNodeId(key.type_))
+                 * HashFuncConst::pi;
     }
   }
 
@@ -245,8 +247,7 @@ namespace gum {
       return Size(key.node1()) * HashFuncConst::gold + Size(key.node2()) * HashFuncConst::pi;
     } else {
       // here we take into account both node1() and node2()
-      const Size* const nodes = (Size*)key.nodes_;
-      return nodes[0] * HashFuncConst::gold;
+      return learning::GraphChange::pack_(key.nodes_[0], key.nodes_[1]) * HashFuncConst::gold;
     }
   }
 
@@ -262,8 +263,7 @@ namespace gum {
       return Size(key.node1()) * HashFuncConst::gold + Size(key.node2()) * HashFuncConst::pi;
     } else {
       // here we take into account both node1() and node2()
-      const Size* const nodes = (Size*)key.nodes_;
-      return nodes[0] * HashFuncConst::gold;
+      return learning::GraphChange::pack_(key.nodes_[0], key.nodes_[1]) * HashFuncConst::gold;
     }
   }
 
@@ -279,8 +279,7 @@ namespace gum {
       return Size(key.node1()) * HashFuncConst::gold + Size(key.node2()) * HashFuncConst::pi;
     } else {
       // here we take into account both node1() and node2()
-      const Size* const nodes = (Size*)key.nodes_;
-      return nodes[0] * HashFuncConst::gold;
+      return learning::GraphChange::pack_(key.nodes_[0], key.nodes_[1]) * HashFuncConst::gold;
     }
   }
 
@@ -299,8 +298,10 @@ namespace gum {
     } else {
       // here we not only take into account the 3 nodes but also the type of
       // the change
-      const Size* const nodes = (const Size*)key.nodes_;
-      return nodes[0] * HashFuncConst::gold + nodes[1] * HashFuncConst::pi;
+      using learning::GraphChange;
+      return GraphChange::pack_(key.nodes_[0], key.nodes_[1]) * HashFuncConst::gold
+           + GraphChange::pack_(key.nodes_[2], learning::LearnNodeId(key.type_))
+                 * HashFuncConst::pi;
     }
   }
 
@@ -319,8 +320,10 @@ namespace gum {
     } else {
       // here we not only take into account the 3 nodes but also the type of
       // the change
-      const Size* const nodes = (const Size*)key.nodes_;
-      return nodes[0] * HashFuncConst::gold + nodes[1] * HashFuncConst::pi;
+      using learning::GraphChange;
+      return GraphChange::pack_(key.nodes_[0], key.nodes_[1]) * HashFuncConst::gold
+           + GraphChange::pack_(key.nodes_[2], learning::LearnNodeId(key.type_))
+                 * HashFuncConst::pi;
     }
   }
 
@@ -336,8 +339,7 @@ namespace gum {
       return Size(key.node1()) * HashFuncConst::gold + Size(key.node2()) * HashFuncConst::pi;
     } else {
       // here we take into account both node1() and node2()
-      const Size* const nodes = (Size*)key.nodes_;
-      return nodes[0] * HashFuncConst::gold;
+      return learning::GraphChange::pack_(key.nodes_[0], key.nodes_[1]) * HashFuncConst::gold;
     }
   }
 
@@ -353,8 +355,7 @@ namespace gum {
       return Size(key.node1()) * HashFuncConst::gold + Size(key.node2()) * HashFuncConst::pi;
     } else {
       // here we take into account both node1() and node2()
-      const Size* const nodes = (Size*)key.nodes_;
-      return nodes[0] * HashFuncConst::gold;
+      return learning::GraphChange::pack_(key.nodes_[0], key.nodes_[1]) * HashFuncConst::gold;
     }
   }
 

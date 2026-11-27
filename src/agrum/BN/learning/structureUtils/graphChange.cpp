@@ -48,6 +48,9 @@
  * @author Christophe GONZALES(_at_AMU) and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
 
+#include <algorithm>
+#include <iterator>
+
 #include <agrum/BN/learning/structureUtils/graphChange.h>
 
 #ifdef GUM_NO_INLINE
@@ -79,14 +82,14 @@ namespace gum {
     }
 
     /// copy constructor
-    GraphChange::GraphChange(const GraphChange& from) noexcept {
-      std::memcpy(nodes_, from.nodes_, 4 * sizeof(LearnNodeId));
+    GraphChange::GraphChange(const GraphChange& from) noexcept :
+        nodes_{from.nodes_[0], from.nodes_[1], from.nodes_[2]}, type_{from.type_} {
       GUM_CONS_CPY(GraphChange);
     }
 
     /// move constructor
-    GraphChange::GraphChange(GraphChange&& from) noexcept {
-      std::memcpy(nodes_, from.nodes_, 4 * sizeof(LearnNodeId));
+    GraphChange::GraphChange(GraphChange&& from) noexcept :
+        nodes_{from.nodes_[0], from.nodes_[1], from.nodes_[2]}, type_{from.type_} {
       GUM_CONS_MOV(GraphChange);
     }
 
@@ -95,13 +98,15 @@ namespace gum {
 
     /// copy operator
     GraphChange& GraphChange::operator=(const GraphChange& from) noexcept {
-      if (this != &from) { std::memcpy(nodes_, from.nodes_, 4 * sizeof(LearnNodeId)); }
+      std::copy(std::begin(from.nodes_), std::end(from.nodes_), nodes_);
+      type_ = from.type_;
       return *this;
     }
 
     /// move operator
     GraphChange& GraphChange::operator=(GraphChange&& from) noexcept {
-      if (this != &from) { std::memcpy(nodes_, from.nodes_, 4 * sizeof(LearnNodeId)); }
+      std::copy(std::begin(from.nodes_), std::end(from.nodes_), nodes_);
+      type_ = from.type_;
       return *this;
     }
 
