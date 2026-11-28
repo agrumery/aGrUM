@@ -104,6 +104,8 @@ try {
     Write-Host ""
     Write-Host "Creating fresh conda-forge environment..."
 
+    # No swig: pyAgrum is built from the wrappers committed in
+    # wrappers/pyagrum/generated-files
     Invoke-NativeCommand {
         conda create `
             --yes `
@@ -115,7 +117,6 @@ try {
             "python-abi3=3.11.*" `
             cmake `
             ninja `
-            swig `
             vs2022_win-64 `
             "pydot>=2" `
             six `
