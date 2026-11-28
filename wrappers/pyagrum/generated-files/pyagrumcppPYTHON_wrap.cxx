@@ -146,6 +146,22 @@
 #define SWIG_QUOTE_STRING(x) #x
 #define SWIG_STRINGIFY(x) SWIG_QUOTE_STRING(x)
 
+/* SWIG Errors applicable to all language modules, values are reserved from -1 to -99 */
+#define  SWIG_UnknownError    	   -1
+#define  SWIG_IOError        	   -2
+#define  SWIG_RuntimeError   	   -3
+#define  SWIG_IndexError     	   -4
+#define  SWIG_TypeError      	   -5
+#define  SWIG_DivisionByZero 	   -6
+#define  SWIG_OverflowError  	   -7
+#define  SWIG_SyntaxError    	   -8
+#define  SWIG_ValueError     	   -9
+#define  SWIG_SystemError    	   -10
+#define  SWIG_AttributeError 	   -11
+#define  SWIG_MemoryError    	   -12
+#define  SWIG_NullReferenceError   -13
+
+
 /* -----------------------------------------------------------------------------
  * swigcompat.swg
  *
@@ -897,22 +913,6 @@ SWIG_UnpackDataName(const char *c, void *ptr, size_t sz, const char *name) {
 }
 #endif
 
-/* SWIG Errors applicable to all language modules, values are reserved from -1 to -99 */
-#define  SWIG_UnknownError    	   -1
-#define  SWIG_IOError        	   -2
-#define  SWIG_RuntimeError   	   -3
-#define  SWIG_IndexError     	   -4
-#define  SWIG_TypeError      	   -5
-#define  SWIG_DivisionByZero 	   -6
-#define  SWIG_OverflowError  	   -7
-#define  SWIG_SyntaxError    	   -8
-#define  SWIG_ValueError     	   -9
-#define  SWIG_SystemError    	   -10
-#define  SWIG_AttributeError 	   -11
-#define  SWIG_MemoryError    	   -12
-#define  SWIG_NullReferenceError   -13
-
-
 #if !defined(SWIG_NO_HEAPTYPES)
 #if !defined(SWIG_HEAPTYPES)
 #define SWIG_HEAPTYPES
@@ -985,13 +985,58 @@ SWIG_PyUnicode_AsUTF8AndSize(PyObject *str, Py_ssize_t *psize, PyObject **pbytes
 # define SWIG_Py_XDECREF Py_XDECREF
 #endif
 
-#if (PY_VERSION_HEX >= 0x030d00a6) && (!defined(Py_LIMITED_API) || Py_LIMITED_API+0 >= 0x030d00a6)
+/* An instance of a heap type holds a reference on its type, which the tp_dealloc of the heap type must release after
+   freeing the instance. PyType_GenericAlloc() has always taken this reference, but PyObject_New() only takes it from
+   Python 3.8. This came from bpo-35810 and is described in "Changes in the C API" in What's New In Python 3.8 and in
+   the tp_dealloc documentation:
+     https://docs.python.org/3/whatsnew/3.8.html#changes-in-the-c-api
+     https://docs.python.org/3/c-api/typeobj.html#c.PyTypeObject.tp_dealloc
+   It is only released from Python 3.8, as before then subtype_dealloc() releases it for an instance of a Python
+   subclass. A stable ABI module built for an earlier Python can run on 3.8 or later, so it checks the version it runs on. */
+SWIGINTERN void
+SWIG_PyType_DeallocRelease(PyTypeObject *type) {
+#if defined(SWIG_HEAPTYPES) && defined(Py_LIMITED_API) && Py_LIMITED_API+0 < 0x03080000
+  static int holds_reference = -1;
+  if (holds_reference < 0) {
+    const char *version = Py_GetVersion();
+    const char *dot = strchr(version, '.');
+    int major = atoi(version);
+    int minor = dot ? atoi(dot + 1) : 0;
+    holds_reference = major > 3 || (major == 3 && minor >= 8);
+  }
+  if (holds_reference)
+    SWIG_Py_DECREF((PyObject *)type);
+#elif defined(SWIG_HEAPTYPES) && PY_VERSION_HEX >= 0x03080000
+  SWIG_Py_DECREF((PyObject *)type);
+#else
+  (void)type;
+#endif
+}
+
+/* PyType_GetQualName() was added to Python 3.11 */
+#if (PY_VERSION_HEX >= 0x030b0000) && (!defined(Py_LIMITED_API) || Py_LIMITED_API+0 >= 0x030b0000)
+# define SWIG_PyType_GetQualName PyType_GetQualName
+#else
+SWIGINTERN PyObject *
+SWIG_PyType_GetQualName(PyTypeObject *type) {
+  return PyObject_GetAttrString((PyObject *)type, "__qualname__");
+}
+#endif
+
+/* PyType_GetModuleName() and PyType_GetFullyQualifiedName() were added to Python 3.13 */
+#if (PY_VERSION_HEX >= 0x030d00a6) && (!defined(Py_LIMITED_API) || Py_LIMITED_API+0 >= 0x030d0000)
+# define SWIG_PyType_GetModuleName PyType_GetModuleName
 # define SWIG_PyType_GetFullyQualifiedName PyType_GetFullyQualifiedName
 #else
 SWIGINTERN PyObject *
+SWIG_PyType_GetModuleName(PyTypeObject *type) {
+  return PyObject_GetAttrString((PyObject *)type, "__module__");
+}
+
+SWIGINTERN PyObject *
 SWIG_PyType_GetFullyQualifiedName(PyTypeObject *type) {
   PyObject *result = NULL;
-  PyObject *qualname = PyObject_GetAttrString((PyObject *)type, "__qualname__");
+  PyObject *qualname = SWIG_PyType_GetQualName(type);
   if (qualname) {
     PyObject *mod = PyObject_GetAttrString((PyObject *)type, "__module__");
     if (mod) {
@@ -1012,7 +1057,7 @@ SWIG_PyType_GetFullyQualifiedName(PyTypeObject *type) {
 #endif
 
 /* gh-114329 added PyList_GetItemRef() to Python 3.13.0a4 */
-#if (PY_VERSION_HEX >= 0x030d00a4) && (!defined(Py_LIMITED_API) || Py_LIMITED_API+0 >= 0x030d00a4)
+#if (PY_VERSION_HEX >= 0x030d00a4) && (!defined(Py_LIMITED_API) || Py_LIMITED_API+0 >= 0x030d0000)
 # define SWIG_PyList_GetItemRef PyList_GetItemRef
 #else
 SWIGINTERN PyObject *
@@ -1025,7 +1070,7 @@ SWIG_PyList_GetItemRef(PyObject *op, Py_ssize_t index) {
 
 /* gh-106004 added PyDict_GetItemRef() and PyDict_GetItemStringRef() to Python 3.13.0a1
    functions are renamed here for compatibility with abi3audit */
-#if (PY_VERSION_HEX >= 0x030d00a1) && (!defined(Py_LIMITED_API) || Py_LIMITED_API+0 >= 0x030d00a1)
+#if (PY_VERSION_HEX >= 0x030d00a1) && (!defined(Py_LIMITED_API) || Py_LIMITED_API+0 >= 0x030d0000)
 # define SWIG_PyDict_GetItemRef PyDict_GetItemRef
 # define SWIG_PyDict_GetItemStringRef PyDict_GetItemStringRef
 #else
@@ -1056,6 +1101,23 @@ SWIG_PyDict_GetItemStringRef(PyObject *mp, const char *key, PyObject **result) {
   res = SWIG_PyDict_GetItemRef(mp, key_obj, result);
   Py_DECREF(key_obj);
   return res;
+}
+#endif
+
+/* gh-106521 added PyObject_GetOptionalAttr() to Python 3.13.0a1 */
+#if (PY_VERSION_HEX >= 0x030d00a1) && (!defined(Py_LIMITED_API) || Py_LIMITED_API+0 >= 0x030d0000)
+# define SWIG_PyObject_GetOptionalAttr PyObject_GetOptionalAttr
+#else
+SWIGINTERN int
+SWIG_PyObject_GetOptionalAttr(PyObject *obj, PyObject *attr_name, PyObject **result) {
+  *result = PyObject_GetAttr(obj, attr_name);
+  if (*result != NULL)
+    return 1;
+  if (PyErr_ExceptionMatches(PyExc_AttributeError)) {
+    PyErr_Clear();
+    return 0;
+  }
+  return -1;
 }
 #endif
 
@@ -1382,7 +1444,7 @@ SWIG_Python_SetConstant(PyObject *d, const char *name, PyObject *obj) {
 /* SWIG runtime data Python module */
 static PyObject *Swig_runtime_data_module_global = NULL;
 
-/* Create/obtain the single swig_runtime_data module which is used across different SWIG generated modules */
+/* Create/obtain the single swig_runtime_data module which is used across different SWIG generated modules, NULL with an exception set on failure */
 SWIGINTERN PyObject *
 SWIG_runtime_data_module(void) {
   if (!Swig_runtime_data_module_global) {
@@ -1395,9 +1457,27 @@ SWIG_runtime_data_module(void) {
     SWIG_Py_XINCREF(Swig_runtime_data_module_global);
 #endif
   }
-  assert(Swig_runtime_data_module_global);
   return Swig_runtime_data_module_global;
 }
+
+#ifndef SWIG_HEAPTYPES
+/* Ready a static SWIG runtime type copied from type_template, with base as its tp_base if not NULL, and add it to the swig_runtime_data module.
+   The type is copied only while it is not ready, so a retry after PyModule_AddObject() failed does not overwrite the readied type. */
+SWIGINTERN int
+SWIG_Python_ReadyStaticType(PyTypeObject *type, const PyTypeObject *type_template, PyTypeObject *base, const char *name) {
+  if (!PyType_HasFeature(type, Py_TPFLAGS_READY)) {
+    *type = *type_template;
+    if (base)
+      type->tp_base = base;
+    if (PyType_Ready(type) < 0)
+      return -1;
+  }
+  if (PyModule_AddObject(SWIG_runtime_data_module(), name, (PyObject *)type) != 0)
+    return -1;
+  SWIG_Py_INCREF((PyObject *)type);
+  return 0;
+}
+#endif
 
 /* Append a value to the result obj */
 SWIGINTERN PyObject*
@@ -1560,6 +1640,7 @@ SwigVarLink_str(PyObject *o) {
 SWIGINTERN void
 SwigVarLink_dealloc(PyObject *o) {
   swig_varlinkobject *v = (swig_varlinkobject *) o;
+  PyTypeObject *tp = Py_TYPE(o);
   swig_globalvar *var = v->vars;
   while (var) {
     swig_globalvar *n = var->next;
@@ -1567,6 +1648,8 @@ SwigVarLink_dealloc(PyObject *o) {
     free(var);
     var = n;
   }
+  PyObject_Free(o);
+  SWIG_PyType_DeallocRelease(tp);
 }
 
 SWIGINTERN PyObject *
@@ -1612,7 +1695,7 @@ SwigVarLink_TypeOnce(void) {
   static PyTypeObject varlink_type;
   static int type_init = 0;
   if (!type_init) {
-    const PyTypeObject tmp = {
+    const PyTypeObject type_template = {
       PyVarObject_HEAD_INIT(NULL, 0)
       SWIG_RUNTIME_MODULE ".SwigVarLink", /* tp_name */
       sizeof(swig_varlinkobject),         /* tp_basicsize */
@@ -1666,13 +1749,9 @@ SwigVarLink_TypeOnce(void) {
       0                                   /* tp_next */
 #endif
     };
-    PyObject *runtime_data_module = SWIG_runtime_data_module();
-    varlink_type = tmp;
-    type_init = 1;
-    if (PyType_Ready(&varlink_type) < 0)
+    if (SWIG_Python_ReadyStaticType(&varlink_type, &type_template, NULL, "SwigVarLink") != 0)
       return NULL;
-    if (PyModule_AddObject(runtime_data_module, "SwigVarLink", (PyObject *)&varlink_type) == 0)
-      SWIG_Py_INCREF((PyObject *)&varlink_type);
+    type_init = 1;
   }
   return &varlink_type;
 #else
@@ -1694,8 +1773,11 @@ SwigVarLink_TypeOnce(void) {
   };
   PyObject *pytype = PyType_FromSpec(&spec);
   PyObject *runtime_data_module = SWIG_runtime_data_module();
-  if (pytype && PyModule_AddObject(runtime_data_module, "SwigVarLink", pytype) == 0)
-    SWIG_Py_INCREF(pytype);
+  if (pytype && PyModule_AddObject(runtime_data_module, "SwigVarLink", pytype) != 0) {
+    SWIG_Py_DECREF(pytype);
+    return NULL;
+  }
+  SWIG_Py_XINCREF(pytype);
   return (PyTypeObject *)pytype;
 #endif
 }
@@ -1709,7 +1791,8 @@ SwigVarLink_Type(void) {
 /* Create a variable linking object for use later */
 SWIGINTERN PyObject *
 SWIG_Python_newvarlink(void) {
-  swig_varlinkobject *result = PyObject_New(swig_varlinkobject, SwigVarLink_Type());
+  PyTypeObject *type = SwigVarLink_Type();
+  swig_varlinkobject *result = type ? PyObject_New(swig_varlinkobject, type) : 0;
   if (result) {
     result->vars = 0;
   }
@@ -2013,6 +2096,31 @@ SwigPyObject_Type(void) {
 }
 #endif
 
+#ifdef Py_LIMITED_API
+/* Return 1 if type is the type called name in the SWIG runtime module, or 0 otherwise.
+   The module is only looked up when the name matches, which it does not for most types. */
+SWIGRUNTIME int
+SWIG_Python_IsRuntimeType(PyTypeObject *type, const char *name) {
+  int match = 0;
+  PyObject *qualname = SWIG_PyType_GetQualName(type);
+  if (qualname) {
+    if (PyUnicode_Check(qualname) && PyUnicode_CompareWithASCIIString(qualname, name) == 0) {
+      PyObject *modname = SWIG_PyType_GetModuleName(type);
+      if (modname) {
+        match = PyUnicode_Check(modname) && PyUnicode_CompareWithASCIIString(modname, SWIG_RUNTIME_MODULE) == 0;
+        SWIG_Py_DECREF(modname);
+      } else {
+        PyErr_Clear();
+      }
+    }
+    SWIG_Py_DECREF(qualname);
+  } else {
+    PyErr_Clear();
+  }
+  return match;
+}
+#endif
+
 SWIGRUNTIMEINLINE int
 SwigPyObject_Check(PyObject *op) {
   PyTypeObject *target_tp = SwigPyObject_Type();
@@ -2026,13 +2134,11 @@ SwigPyObject_Check(PyObject *op) {
     return 1;
   } else {
     /* Fallback for multiple modules */
-    int cmp;
-    PyObject *tpname = SWIG_PyType_GetFullyQualifiedName(op_type);
-    if (!tpname)
-      return 0;
-    cmp = PyUnicode_CompareWithASCIIString(tpname, SWIG_RUNTIME_MODULE ".SwigPyObject");
-    SWIG_Py_DECREF(tpname);
-    return cmp == 0;
+#ifdef Py_LIMITED_API
+    return SWIG_Python_IsRuntimeType(op_type, "SwigPyObject");
+#else
+    return strcmp(op_type->tp_name, SWIG_RUNTIME_MODULE ".SwigPyObject") == 0;
+#endif
   }
 #endif
 }
@@ -2043,14 +2149,64 @@ SwigPyObject_New(void *ptr, swig_type_info *ty, int own);
 static PyObject* Swig_Capsule_global = NULL;
 
 SWIGRUNTIME void
+SwigPyObject_dealloc(PyObject *v);
+
+/* Whether SwigPyObject_dealloc() is the tp_dealloc of a type, so that an owning wrapper of the type holds a reference on the
+   capsule wrapping the module information. It is not for a -builtin class or for a Python subclass of SwigPyObject. */
+SWIGRUNTIME int
+SwigPyObject_OwnHoldsCapsule(PyTypeObject *tp) {
+#ifndef Py_LIMITED_API
+  return tp->tp_dealloc == SwigPyObject_dealloc;
+#else
+  /* Before Python 3.10 PyType_GetSlot() accepts only a heap type. This module's SwigPyObject type is always one. */
+  return (PyType_GetFlags(tp) & Py_TPFLAGS_HEAPTYPE) && PyType_GetSlot(tp, Py_tp_dealloc) == (void *)SwigPyObject_dealloc;
+#endif
+}
+
+/* Change whether a wrapper owns its pointer. A wrapper that owns its pointer and is freed by SwigPyObject_dealloc()
+   holds a reference on the capsule wrapping the module information, so that the reference moves with the ownership.
+   Every change of SwigPyObject::own after creation must go through here. */
+SWIGRUNTIME void
+SwigPyObject_SetOwn(SwigPyObject *sobj, int own) {
+  /* SwigPyObject_dealloc() releases the reference itself for a wrapper it is freeing, which has a refcount of 0, whichever module disowns it */
+  if (SwigPyObject_OwnHoldsCapsule(Py_TYPE((PyObject *)sobj)) && Py_REFCNT((PyObject *)sobj) > 0) {
+    if (own == SWIG_POINTER_OWN && sobj->own != SWIG_POINTER_OWN) {
+      SWIG_Py_XINCREF(Swig_Capsule_global);
+    } else if (own != SWIG_POINTER_OWN && sobj->own == SWIG_POINTER_OWN) {
+      SWIG_Py_XDECREF(Swig_Capsule_global);
+    }
+  }
+  sobj->own = own;
+}
+
+/* Clear the weak references to a wrapper being freed. A free-threaded build calls PyObject_ClearWeakRefs() without first
+   reading the list, as another thread freeing a weak reference to the wrapper can be changing it. CPython's own
+   FT_CLEAR_WEAKREFS() does the same. */
+SWIGRUNTIME void
+SwigPyObject_ClearWeakRefs(SwigPyObject *sobj) {
+#ifdef Py_GIL_DISABLED
+  PyObject_ClearWeakRefs((PyObject *)sobj);
+#else
+  if (sobj->weakreflist)
+    PyObject_ClearWeakRefs((PyObject *)sobj);
+#endif
+}
+
+SWIGRUNTIME void
 SwigPyObject_dealloc(PyObject *v)
 {
   SwigPyObject *sobj = (SwigPyObject *) v;
+  PyTypeObject *tp = Py_TYPE(v);
   PyObject *next = sobj->next;
+  PyObject *capsule = 0;
+  SwigPyObject_ClearWeakRefs(sobj);
   if (sobj->own == SWIG_POINTER_OWN) {
     swig_type_info *ty = sobj->ty;
     SwigPyClientData *data = ty ? (SwigPyClientData *) ty->clientdata : 0;
     PyObject *destroy = data ? data->destroy : 0;
+    /* The reference this wrapper holds on the capsule, released last as the capsule must outlive the use of data below */
+    if (SwigPyObject_OwnHoldsCapsule(tp))
+      capsule = Swig_Capsule_global;
     if (destroy) {
       /* destroy is always a VARARGS method */
       PyObject *res;
@@ -2092,11 +2248,16 @@ SwigPyObject_dealloc(PyObject *v)
       printf("swig/python detected a memory leak of type '%s', no destructor found.\n", (name ? name : "unknown"));
     }
 #endif
-    SWIG_Py_XDECREF(Swig_Capsule_global);
   }
   SWIG_Py_XDECREF(next);
   SWIG_Py_XDECREF(sobj->swigdict);
-  PyObject_Free(v);
+  if (PyType_IS_GC(tp)) {
+    PyObject_GC_Del(v);
+  } else {
+    PyObject_Free(v);
+  }
+  SWIG_PyType_DeallocRelease(tp);
+  SWIG_Py_XDECREF(capsule);
 }
 
 SWIGRUNTIME PyObject* 
@@ -2129,7 +2290,7 @@ SWIGINTERN PyObject*
 SwigPyObject_disown(PyObject* v, PyObject *SWIGUNUSEDPARM(args))
 {
   SwigPyObject *sobj = (SwigPyObject *)v;
-  sobj->own = 0;
+  SwigPyObject_SetOwn(sobj, 0);
   return SWIG_Py_Void();
 }
 
@@ -2137,7 +2298,7 @@ SWIGINTERN PyObject*
 SwigPyObject_acquire(PyObject* v, PyObject *SWIGUNUSEDPARM(args))
 {
   SwigPyObject *sobj = (SwigPyObject *)v;
-  sobj->own = SWIG_POINTER_OWN;
+  SwigPyObject_SetOwn(sobj, SWIG_POINTER_OWN);
   return SWIG_Py_Void();
 }
 
@@ -2202,7 +2363,7 @@ SwigPyObject_TypeOnce(void) {
   static PyTypeObject swigpyobject_type;
   static int type_init = 0;
   if (!type_init) {
-    const PyTypeObject tmp = {
+    const PyTypeObject type_template = {
       PyVarObject_HEAD_INIT(NULL, 0)
       SWIG_RUNTIME_MODULE ".SwigPyObject",  /* tp_name */
       sizeof(SwigPyObject),                 /* tp_basicsize */
@@ -2275,13 +2436,9 @@ SwigPyObject_TypeOnce(void) {
       0                                     /* tp_next */
 #endif
     };
-    PyObject *runtime_data_module = SWIG_runtime_data_module();
-    swigpyobject_type = tmp;
-    type_init = 1;
-    if (PyType_Ready(&swigpyobject_type) != 0)
+    if (SWIG_Python_ReadyStaticType(&swigpyobject_type, &type_template, NULL, "SwigPyObject") != 0)
       return NULL;
-    if (PyModule_AddObject(runtime_data_module, "SwigPyObject", (PyObject *)&swigpyobject_type) == 0)
-      SWIG_Py_INCREF((PyObject *)&swigpyobject_type);
+    type_init = 1;
   }
   return &swigpyobject_type;
 #else
@@ -2321,8 +2478,11 @@ SwigPyObject_TypeOnce(void) {
   }
 #endif
 #endif
-  if (pytype && PyModule_AddObject(runtime_data_module, "SwigPyObject", pytype) == 0)
-    SWIG_Py_INCREF(pytype);
+  if (pytype && PyModule_AddObject(runtime_data_module, "SwigPyObject", pytype) != 0) {
+    SWIG_Py_DECREF(pytype);
+    return NULL;
+  }
+  SWIG_Py_XINCREF(pytype);
   return (PyTypeObject *)pytype;
 #endif
 }
@@ -2330,7 +2490,8 @@ SwigPyObject_TypeOnce(void) {
 SWIGRUNTIME PyObject *
 SwigPyObject_New(void *ptr, swig_type_info *ty, int own)
 {
-  SwigPyObject *sobj = PyObject_New(SwigPyObject, SwigPyObject_Type());
+  PyTypeObject *type = SwigPyObject_Type();
+  SwigPyObject *sobj = type ? PyObject_New(SwigPyObject, type) : 0;
   if (sobj) {
     sobj->ptr  = ptr;
     sobj->ty   = ty;
@@ -2407,24 +2568,24 @@ SwigPyPacked_Check(PyObject *op) {
     return 1;
   } else {
     /* Fallback for multiple modules */
-    int cmp;
-    PyObject *tpname = SWIG_PyType_GetFullyQualifiedName(op_type);
-    if (!tpname)
-      return 0;
-    cmp = PyUnicode_CompareWithASCIIString(tpname, SWIG_RUNTIME_MODULE ".SwigPyPacked");
-    SWIG_Py_DECREF(tpname);
-    return cmp == 0;
+#ifdef Py_LIMITED_API
+    return SWIG_Python_IsRuntimeType(op_type, "SwigPyPacked");
+#else
+    return strcmp(op_type->tp_name, SWIG_RUNTIME_MODULE ".SwigPyPacked") == 0;
+#endif
   }
 }
 
 SWIGRUNTIME void
 SwigPyPacked_dealloc(PyObject *v)
 {
+  PyTypeObject *tp = Py_TYPE(v);
   if (SwigPyPacked_Check(v)) {
     SwigPyPacked *sobj = (SwigPyPacked *) v;
     free(sobj->pack);
   }
   PyObject_Free(v);
+  SWIG_PyType_DeallocRelease(tp);
 }
 
 SWIGRUNTIME PyTypeObject*
@@ -2434,7 +2595,7 @@ SwigPyPacked_TypeOnce(void) {
   static PyTypeObject swigpypacked_type;
   static int type_init = 0;
   if (!type_init) {
-    const PyTypeObject tmp = {
+    const PyTypeObject type_template = {
       PyVarObject_HEAD_INIT(NULL, 0)
       SWIG_RUNTIME_MODULE ".SwigPyPacked",  /* tp_name */
       sizeof(SwigPyPacked),                 /* tp_basicsize */
@@ -2507,13 +2668,9 @@ SwigPyPacked_TypeOnce(void) {
       0                                     /* tp_next */
 #endif
     };
-    PyObject *runtime_data_module = SWIG_runtime_data_module();
-    swigpypacked_type = tmp;
-    type_init = 1;
-    if (PyType_Ready(&swigpypacked_type) != 0)
+    if (SWIG_Python_ReadyStaticType(&swigpypacked_type, &type_template, NULL, "SwigPyPacked") != 0)
       return NULL;
-    if (PyModule_AddObject(runtime_data_module, "SwigPyPacked", (PyObject *)&swigpypacked_type) == 0)
-      SWIG_Py_INCREF((PyObject *)&swigpypacked_type);
+    type_init = 1;
   }
   return &swigpypacked_type;
 #else
@@ -2534,8 +2691,11 @@ SwigPyPacked_TypeOnce(void) {
   };
   PyObject *pytype = PyType_FromSpec(&spec);
   PyObject *runtime_data_module = SWIG_runtime_data_module();
-  if (pytype && PyModule_AddObject(runtime_data_module, "SwigPyPacked", pytype) == 0)
-    SWIG_Py_INCREF(pytype);
+  if (pytype && PyModule_AddObject(runtime_data_module, "SwigPyPacked", pytype) != 0) {
+    SWIG_Py_DECREF(pytype);
+    return NULL;
+  }
+  SWIG_Py_XINCREF(pytype);
   return (PyTypeObject *)pytype;
 #endif
 }
@@ -2543,7 +2703,8 @@ SwigPyPacked_TypeOnce(void) {
 SWIGRUNTIME PyObject *
 SwigPyPacked_New(void *ptr, size_t size, swig_type_info *ty)
 {
-  SwigPyPacked *sobj = PyObject_New(SwigPyPacked, SwigPyPacked_Type());
+  PyTypeObject *type = SwigPyPacked_Type();
+  SwigPyPacked *sobj = type ? PyObject_New(SwigPyPacked, type) : 0;
   if (sobj) {
     void *pack = malloc(size);
     if (pack) {
@@ -2552,8 +2713,10 @@ SwigPyPacked_New(void *ptr, size_t size, swig_type_info *ty)
       sobj->ty   = ty;
       sobj->size = size;
     } else {
-      PyObject_Free((PyObject *)sobj);
+      sobj->pack = 0;
+      SWIG_Py_DECREF((PyObject *)sobj);
       sobj = 0;
+      PyErr_NoMemory();
     }
   }
   return (PyObject *) sobj;
@@ -2586,45 +2749,47 @@ SWIG_This(void)
   return Swig_This_global;
 }
 
-/* Returns a borrowed reference to the 'this' object */
+/* Returns a new reference to the 'this' object */
 SWIGRUNTIME SwigPyObject *
 SWIG_Python_GetSwigThis(PyObject *pyobj) 
 {
   PyObject *obj;
 
-  if (SwigPyObject_Check(pyobj))
+  if (SwigPyObject_Check(pyobj)) {
+    SWIG_Py_INCREF(pyobj);
     return (SwigPyObject *) pyobj;
+  }
 
 #ifdef SWIGPYTHON_BUILTIN
-  (void)obj;
+  obj = NULL;
   if (PyWeakref_CheckProxy(pyobj)) {
 #if PY_VERSION_HEX >= 0x030d0000
-    if (PyWeakref_GetRef(pyobj, &pyobj) > 0)
-      Py_DECREF(pyobj);
-    else
-      pyobj = NULL;
+    if (PyWeakref_GetRef(pyobj, &obj) <= 0)
+      obj = NULL;
 #else
-    pyobj = PyWeakref_GetObject(pyobj);
+    obj = PyWeakref_GetObject(pyobj);
+    SWIG_Py_XINCREF(obj);
 #endif
-    if (pyobj && SwigPyObject_Check(pyobj))
-      return (SwigPyObject*) pyobj;
+    if (obj && SwigPyObject_Check(obj))
+      return (SwigPyObject*) obj;
+    SWIG_Py_XDECREF(obj);
   }
   return NULL;
 #else
 
   obj = 0;
 
-  obj = PyObject_GetAttr(pyobj, SWIG_This());
-  if (obj) {
-    SWIG_Py_DECREF(obj);
-  } else {
+  SWIG_PyObject_GetOptionalAttr(pyobj, SWIG_This(), &obj);
+  if (!obj) {
     if (PyErr_Occurred()) PyErr_Clear();
     return 0;
   }
-  if (obj && !SwigPyObject_Check(obj)) {
+  if (!SwigPyObject_Check(obj)) {
     /* a PyObject is called 'this', try to get the 'real this'
        SwigPyObject from it */ 
-    return SWIG_Python_GetSwigThis(obj);
+    SwigPyObject *sobj = SWIG_Python_GetSwigThis(obj);
+    SWIG_Py_DECREF(obj);
+    return sobj;
   }
   return (SwigPyObject *)obj;
 #endif
@@ -2638,7 +2803,8 @@ SWIG_Python_AcquirePtr(PyObject *obj, int own) {
     SwigPyObject *sobj = SWIG_Python_GetSwigThis(obj);
     if (sobj) {
       int oldown = sobj->own;
-      sobj->own = own;
+      SwigPyObject_SetOwn(sobj, own);
+      SWIG_Py_DECREF((PyObject *)sobj);
       return oldown;
     }
   }
@@ -2650,6 +2816,7 @@ SWIG_Python_AcquirePtr(PyObject *obj, int own) {
 SWIGRUNTIME int
 SWIG_Python_ConvertPtrAndOwn(PyObject *obj, void **ptr, swig_type_info *ty, int flags, int *own) {
   int res;
+  SwigPyObject *sthis = 0;
   SwigPyObject *sobj;
   int implicit_conv = (flags & SWIG_POINTER_IMPLICIT_CONV) != 0;
 
@@ -2663,7 +2830,13 @@ SWIG_Python_ConvertPtrAndOwn(PyObject *obj, void **ptr, swig_type_info *ty, int 
 
   res = SWIG_ERROR;
 
-  sobj = SWIG_Python_GetSwigThis(obj);
+  if (SwigPyObject_Check(obj)) {
+    /* No reference is taken as destructor wrappers are passed a SwigPyObject that is being deallocated */
+    sobj = (SwigPyObject *)obj;
+  } else {
+    sthis = SWIG_Python_GetSwigThis(obj);
+    sobj = sthis;
+  }
   if (own)
     *own = 0;
   while (sobj) {
@@ -2703,7 +2876,7 @@ SWIG_Python_ConvertPtrAndOwn(PyObject *obj, void **ptr, swig_type_info *ty, int 
       if (own)
         *own = *own | sobj->own;
       if (flags & SWIG_POINTER_DISOWN) {
-        sobj->own = 0;
+        SwigPyObject_SetOwn(sobj, 0);
       }
       if (flags & SWIG_POINTER_CLEAR) {
         sobj->ptr = 0;
@@ -2733,13 +2906,14 @@ SWIG_Python_ConvertPtrAndOwn(PyObject *obj, void **ptr, swig_type_info *ty, int 
                 if (ptr) {
                   *ptr = vptr;
                   /* transfer the ownership to 'ptr' */
-                  iobj->own = 0;
+                  SwigPyObject_SetOwn(iobj, 0);
                   res = SWIG_AddCast(res);
                   res = SWIG_AddNewMask(res);
                 } else {
                   res = SWIG_AddCast(res);		    
                 }
               }
+              SWIG_Py_DECREF((PyObject *)iobj);
             }
             SWIG_Py_DECREF(impconv);
           }
@@ -2754,6 +2928,7 @@ SWIG_Python_ConvertPtrAndOwn(PyObject *obj, void **ptr, swig_type_info *ty, int 
       }
     }
   }
+  SWIG_Py_XDECREF((PyObject *)sthis);
   return res;
 }
 
@@ -2877,6 +3052,7 @@ SWIG_Python_InitShadowInstance(PyObject *args) {
     SwigPyObject *sthis = SWIG_Python_GetSwigThis(obj[0]);
     if (sthis) {
       SWIG_Py_DECREF(SwigPyObject_append((PyObject*) sthis, obj[1]));
+      SWIG_Py_DECREF((PyObject *)sthis);
     } else {
       if (SWIG_Python_SetSwigThis(obj[0], obj[1]) != 0)
         return NULL;
@@ -3204,22 +3380,6 @@ SWIG_Python_NonDynamicSetAttr(PyObject *obj, PyObject *name, PyObject *value) {
 #define SWIG_exception(code, msg) do { SWIG_Error(code, msg); SWIG_fail; } while(0) 
 
 #define SWIG_contract_assert(expr, msg) do { if (!(expr)) { SWIG_Error(SWIG_RuntimeError, msg); SWIG_fail; } } while (0) 
-
-
-/* SWIG Errors applicable to all language modules, values are reserved from -1 to -99 */
-#define  SWIG_UnknownError    	   -1
-#define  SWIG_IOError        	   -2
-#define  SWIG_RuntimeError   	   -3
-#define  SWIG_IndexError     	   -4
-#define  SWIG_TypeError      	   -5
-#define  SWIG_DivisionByZero 	   -6
-#define  SWIG_OverflowError  	   -7
-#define  SWIG_SyntaxError    	   -8
-#define  SWIG_ValueError     	   -9
-#define  SWIG_SystemError    	   -10
-#define  SWIG_AttributeError 	   -11
-#define  SWIG_MemoryError    	   -12
-#define  SWIG_NullReferenceError   -13
 
 
 
@@ -3716,7 +3876,7 @@ namespace Swig {
     template <typename Type>
     static PyObject *swig_pyobj_disown(PyObject *pyobj, PyObject *SWIGUNUSEDPARM(args)) {
       SwigPyObject *sobj = (SwigPyObject *)pyobj;
-      sobj->own = 0;
+      SwigPyObject_SetOwn(sobj, 0);
       Director *d = SWIG_DIRECTOR_CAST(reinterpret_cast<Type *>(sobj->ptr));
       if (d)
         d->swig_disown();
@@ -3985,6 +4145,26 @@ public:
 template <typename T> T SwigValueInit() {
   return T();
 }
+
+/*
+ * SwigTypeIdentity is like C++20 std::type_identity and is used when a variable of the type of a typemap special
+ * variable cannot be declared as:
+ *
+ *       T var;
+ *
+ * such as when T is a member function pointer type, as the following do not compile in a typemap:
+ *
+ *       $*1_ltype var;
+ *       void (Klass::*)(int) var;
+ *
+ * but the following do compile:
+ *
+ *       SwigTypeIdentity<$*1_ltype>::type member_ptr;
+ *       SwigTypeIdentity<void (Klass::*)(int)>::type var;
+ */
+template <typename T> struct SwigTypeIdentity {
+  typedef T type;
+};
 
 #if __cplusplus >= 201103L
 # define SWIG_STD_MOVE(OBJ) std::move(OBJ)
@@ -30979,7 +31159,7 @@ fail:
     "    gum::IntegerVariable::IntegerVariable(std::string_view,std::string_view,std::vector< int,std::allocator< int > > const &)\n"
     "    gum::IntegerVariable::IntegerVariable(std::string_view,std::string_view,int,int,gum::Size)\n"
     "    gum::IntegerVariable::IntegerVariable(gum::IntegerVariable const &)\n"
-    "    gum::IntegerVariable::IntegerVariable(gum::IntegerVariable &&)\n");
+    "    gum::IntegerVariable::IntegerVariable(gum::IntegerVariable &&) noexcept\n");
   return 0;
 }
 
@@ -33191,7 +33371,7 @@ fail:
     "  Possible C/C++ prototypes are:\n"
     "    gum::Edge::Edge(gum::NodeId,gum::NodeId)\n"
     "    gum::Edge::Edge(gum::Edge const &)\n"
-    "    gum::Edge::Edge(gum::Edge &&)\n");
+    "    gum::Edge::Edge(gum::Edge &&) noexcept\n");
   return 0;
 }
 
@@ -33525,7 +33705,7 @@ fail:
     "  Possible C/C++ prototypes are:\n"
     "    gum::Arc::Arc(gum::NodeId,gum::NodeId)\n"
     "    gum::Arc::Arc(gum::Arc const &)\n"
-    "    gum::Arc::Arc(gum::Arc &&)\n");
+    "    gum::Arc::Arc(gum::Arc &&) noexcept\n");
   return 0;
 }
 
@@ -67490,7 +67670,7 @@ fail:
     "  Possible C/C++ prototypes are:\n"
     "    gum::DAGmodel::DAGmodel()\n"
     "    gum::DAGmodel::DAGmodel(gum::DAGmodel const &)\n"
-    "    gum::DAGmodel::DAGmodel(gum::DAGmodel &&)\n");
+    "    gum::DAGmodel::DAGmodel(gum::DAGmodel &&) noexcept\n");
   return 0;
 }
 
@@ -183536,6 +183716,14 @@ SWIG_init(void) {
   return PyModuleDef_Init(&SWIG_module);
 }
 
+/* Return -1 from SWIG_mod_exec() for a NULL SWIG runtime type. In C++ the NULL from a failed creation in an earlier import is kept, with no exception set. */
+SWIGINTERN int
+SWIG_Python_RuntimeTypeFailed(void) {
+  if (!PyErr_Occurred())
+  PyErr_SetString(PyExc_ImportError, "SWIG runtime type creation failed in an earlier import");
+  return -1;
+}
+
 SWIGINTERN int SWIG_mod_exec(PyObject *m) {
   PyObject *d, *md, *globals;
   
@@ -183573,24 +183761,24 @@ SWIGINTERN int SWIG_mod_exec(PyObject *m) {
   (void)tuple;
   (void)static_getset;
   (void)self;
-  
-  /* Metaclass is used to implement static member variables */
-  metatype = SwigPyObjectType_Type();
-  assert(metatype);
-  
-  SwigPyStaticVar_Type();
 #endif
   
   (void)globals;
   
   /* Create singletons now to avoid potential deadlocks with multi-threaded usage after module initialization */
-  SWIG_runtime_data_module();
-  SWIG_This();
-  SWIG_Python_TypeCache();
-  SwigPyPacked_Type();
-  SwigVarLink_Type();
+  if (!SWIG_runtime_data_module())
+  return -1;
+#if defined(SWIGPYTHON_BUILTIN)
+  /* Metaclass is used to implement static member variables */
+  metatype = SwigPyObjectType_Type();
+  if (!metatype || !SwigPyStaticVar_Type())
+  return SWIG_Python_RuntimeTypeFailed();
+#endif
+  if (!SWIG_This() || !SWIG_Python_TypeCache() || !SwigPyPacked_Type() || !SwigVarLink_Type())
+  return SWIG_Python_RuntimeTypeFailed();
 #ifndef SWIGPYTHON_BUILTIN
-  SwigPyObject_Type();
+  if (!SwigPyObject_Type())
+  return SWIG_Python_RuntimeTypeFailed();
 #endif
   
   /* Fix SwigMethods to carry the callback ptrs when needed */
@@ -183609,6 +183797,8 @@ SWIGINTERN int SWIG_mod_exec(PyObject *m) {
   
 #ifdef SWIGPYTHON_BUILTIN
   swigpyobject = SwigPyObject_TypeOnce();
+  if (!swigpyobject)
+  return -1;
   
   SwigPyObject_stype = SWIG_MangledTypeQuery("_p_SwigPyObject");
   assert(SwigPyObject_stype);
@@ -183623,17 +183813,24 @@ SWIGINTERN int SWIG_mod_exec(PyObject *m) {
   
   /* All objects have a 'this' attribute */
   this_descr = PyDescr_NewGetSet(SwigPyObject_Type(), &this_getset_def);
-  (void)this_descr;
+  if (!this_descr)
+  return -1;
   
   /* All objects have a 'thisown' attribute */
   thisown_descr = PyDescr_NewGetSet(SwigPyObject_Type(), &thisown_getset_def);
-  (void)thisown_descr;
+  if (!thisown_descr)
+  return -1;
   
   public_interface = PyList_New(0);
+  if (!public_interface)
+  return -1;
   public_symbol = 0;
   (void)public_symbol;
   
-  PyDict_SetItemString(md, "__all__", public_interface);
+  if (PyDict_SetItemString(md, "__all__", public_interface) != 0) {
+    SWIG_Py_DECREF(public_interface);
+    return -1;
+  }
   SWIG_Py_DECREF(public_interface);
   for (i = 0; SwigMethods[i].ml_name != NULL; ++i)
   SwigPyBuiltin_AddPublicSymbol(public_interface, SwigMethods[i].ml_name);

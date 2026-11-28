@@ -103,6 +103,8 @@ elseif (GUM_THREADS MATCHES "omp")
     if (OpenMP_FOUND)
         link_libraries(OpenMP::OpenMP_CXX)
         add_compile_definitions(GUM_THREADS_USE_OMP)
+    else ()
+        message(WARNING "GUM_THREADS=omp but OpenMP was not found: aGrUM falls back to the stl thread flavor")
     endif ()
 endif ()
 
