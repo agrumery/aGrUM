@@ -12086,15 +12086,13 @@ class Instantiation(object):
     def reorder(self, *args) -> None:
         r"""
 
-        Reorder vars of this instantiation giving the order in v (or i).
+        Reorder the variables of this instantiation in the order given by v.
 
         Parameters
         ----------
-        i : pyagrum.Instantiation
-          The sequence of variables with which to reorder this Instantiation.
-        v : list[pyagrum.DiscreteVariable | str]
-            The new order of variables (or names) for this Instantiation. The variables and names which are not in this
-            Instantiation are ignored.
+        v : pyagrum.Instantiation | list[pyagrum.DiscreteVariable | str]
+          An Instantiation (its order of the variables), or the new order of variables (or names). The variables and names
+          which are not in this Instantiation are ignored.
 
         Raises
         ------
@@ -12565,11 +12563,11 @@ class GraphicalModel(object):
         Parameters
         ----------
         X : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
         Y : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
         Z : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
 
         Raises
         ------
@@ -12915,11 +12913,11 @@ class DAGmodel(DiscreteGraphicalModel):
         Parameters
         ----------
         nodes : int | str | list[int | str]
-          the list of of nodeIds or names
+          the list of nodeIds or names
 
         Warnings
         --------
-          `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.graph
+          `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.
 
         Returns
         -------
@@ -12937,11 +12935,11 @@ class DAGmodel(DiscreteGraphicalModel):
         Parameters
         ----------
         X : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
         Y : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
         Z : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
 
         Raises
         ------
@@ -13171,11 +13169,11 @@ class UGmodel(DiscreteGraphicalModel):
         Parameters
         ----------
         X : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
         Y : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
         Z : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
 
         Raises
         ------
@@ -13662,7 +13660,10 @@ def fastVariable(*args) -> "pyagrum.DiscreteVariable":
 
     Raises
     ------
-    pyagrum.NotAllowed
+    pyagrum.InvalidArgument
+      if the description is malformed
+    pyagrum.DefaultInLabel
+      if a label of a numerical variable is infinite
 
     Parameters
     ----------
@@ -15235,7 +15236,7 @@ class Tensor(object):
 
         Parameters
         ----------
-        varnames : str or iterable of str
+        varnames : str | Iterable[str]
           the set of vars to eliminate
 
         Returns
@@ -15258,7 +15259,7 @@ class Tensor(object):
 
         Parameters
         ----------
-        varnames : str or iterable of str
+        varnames : str | Iterable[str]
           the set of vars to eliminate
 
         Returns
@@ -15281,7 +15282,7 @@ class Tensor(object):
 
         Parameters
         ----------
-        varnames : str or iterable of str
+        varnames : str | Iterable[str]
           the set of vars to eliminate
 
         Returns
@@ -15304,7 +15305,7 @@ class Tensor(object):
 
         Parameters
         ----------
-        varnames : str or iterable of str
+        varnames : str | Iterable[str]
           the set of vars to eliminate
 
         Returns
@@ -15326,7 +15327,7 @@ class Tensor(object):
 
         Parameters
         ----------
-        varnames : str or iterable of str
+        varnames : str | Iterable[str]
           the set of vars to keep
 
         Returns
@@ -15344,7 +15345,7 @@ class Tensor(object):
 
         Parameters
         ----------
-        varnames : str or iterable of str
+        varnames : str | Iterable[str]
           the set of vars to keep
 
         Returns
@@ -15362,7 +15363,7 @@ class Tensor(object):
 
         Parameters
         ----------
-        varnames : str or iterable of str
+        varnames : str | Iterable[str]
           the set of vars to keep
 
         Returns
@@ -15380,7 +15381,7 @@ class Tensor(object):
 
         Parameters
         ----------
-        varnames : str or iterable of str
+        varnames : str | Iterable[str]
           the set of vars to keep
 
         Returns
@@ -18565,11 +18566,11 @@ class IBayesNet(DAGmodel):
         Parameters
         ----------
         nodes : int | str | list[int | str]
-          the list of of nodeIds or names
+          the list of nodeIds or names
 
         Warnings
         --------
-          `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.graph
+          `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.
 
         Returns
         -------
@@ -18609,11 +18610,11 @@ class IBayesNet(DAGmodel):
         Parameters
         ----------
         X : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
         Y : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
         Z : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
 
         Raises
         ------
@@ -19692,11 +19693,11 @@ class BayesNet(IBayesNet):
         Parameters
         ----------
         nodes : int | str | list[int | str]
-          the list of of nodeIds or names
+          the list of nodeIds or names
 
         Warnings
         --------
-          `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.graph
+          `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.
 
         Returns
         -------
@@ -19736,11 +19737,11 @@ class BayesNet(IBayesNet):
         Parameters
         ----------
         X : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
         Y : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
         Z : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
 
         Raises
         ------
@@ -20852,11 +20853,11 @@ class BayesNetFragment(IBayesNet, ):
         Parameters
         ----------
         nodes : int | str | list[int | str]
-          the list of of nodeIds or names
+          the list of nodeIds or names
 
         Warnings
         --------
-          `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.graph
+          `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.
 
         Returns
         -------
@@ -20896,11 +20897,11 @@ class BayesNetFragment(IBayesNet, ):
         Parameters
         ----------
         X : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
         Y : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
         Z : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
 
         Raises
         ------
@@ -20957,6 +20958,31 @@ class BayesNetFragment(IBayesNet, ):
 
 # Register BayesNetFragment in _pyagrumcpp:
 _pyagrumcpp.BayesNetFragment_swigregister(BayesNetFragment)
+class _BNMutilation(object):
+    thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
+    __repr__ = _swig_repr
+
+    def __init__(self, bn: "pyagrum.BayesNet"):
+        _pyagrumcpp._BNMutilation_swiginit(self, _pyagrumcpp.new__BNMutilation(bn))
+    __swig_destroy__ = _pyagrumcpp.delete__BNMutilation
+
+    def addIntervention(self, *args) -> None:
+        return _pyagrumcpp._BNMutilation_addIntervention(self, *args)
+
+    def addObservation(self, *args) -> None:
+        return _pyagrumcpp._BNMutilation_addObservation(self, *args)
+
+    def mutilatedBN(self) -> "pyagrum.BayesNet":
+        return _pyagrumcpp._BNMutilation_mutilatedBN(self)
+
+    def evidenceNodes(self) -> set[int]:
+        return _pyagrumcpp._BNMutilation_evidenceNodes(self)
+
+    def evidence(self, node: int) -> tuple[float, ...]:
+        return _pyagrumcpp._BNMutilation_evidence(self, node)
+
+# Register _BNMutilation in _pyagrumcpp:
+_pyagrumcpp._BNMutilation_swigregister(_BNMutilation)
 class LazyPropagation(object):
     r"""
 
@@ -21055,6 +21081,11 @@ class LazyPropagation(object):
         -------
         float
           the probability of evidence
+
+        Raises
+        ------
+        pyagrum.IncompatibleEvidence
+          If the evidence is impossible (its probability is 0)
 
         """
         return _pyagrumcpp.LazyPropagation_evidenceProbability(self)
@@ -21999,6 +22030,11 @@ class ShaferShenoyInference(object):
         -------
         float
           the probability of evidence
+
+        Raises
+        ------
+        pyagrum.IncompatibleEvidence
+          If the evidence is impossible (its probability is 0)
 
         """
         return _pyagrumcpp.ShaferShenoyInference_evidenceProbability(self)
@@ -23758,7 +23794,8 @@ class GibbsSampling(object):
       :class:`pyagrum.OperationNotAllowed`. This does not prove that the evidence is impossible: with
       very rare compatible configurations (e.g. long chains of deterministic constraints), the search
       may fail and its outcome may depend on the random seed. An exact inference such as
-      :class:`pyagrum.LazyPropagation` can check it (``evidenceProbability()`` is positive).
+      :class:`pyagrum.LazyPropagation` can check it (``evidenceProbability()`` raises
+      :class:`pyagrum.IncompatibleEvidence` for an impossible evidence).
 
     """
 
@@ -24681,7 +24718,8 @@ class GibbsSampling(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network, or if no estimation exists yet (inference not started)
+          If the node does not belong to the Bayesian network, or if it is not observed and no estimation exists yet
+          (inference not started)
 
         """
         return _pyagrumcpp.GibbsSampling_currentPosterior(self, *args)
@@ -24752,7 +24790,7 @@ class ImportanceSampling(object):
       ``sampling.maxConsecutiveRejections`` (read when the inference is created), or if the time limit
       (`pyagrum.ImportanceSampling.setMaxTime`) is reached before any compatible draw. The evidence then has a
       null or very small probability: an exact inference such as `pyagrum.LazyPropagation` can tell
-      (``evidenceProbability()`` is positive or not).
+      (``evidenceProbability()`` raises `pyagrum.IncompatibleEvidence` for an impossible evidence).
 
     """
 
@@ -25651,7 +25689,8 @@ class ImportanceSampling(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network, or if no estimation exists yet (inference not started)
+          If the node does not belong to the Bayesian network, or if it is not observed and no estimation exists yet
+          (inference not started)
 
         """
         return _pyagrumcpp.ImportanceSampling_currentPosterior(self, *args)
@@ -25678,7 +25717,7 @@ class WeightedSampling(object):
       ``sampling.maxConsecutiveRejections`` (read when the inference is created), or if the time limit
       (`pyagrum.WeightedSampling.setMaxTime`) is reached before any compatible draw. The evidence then has a
       null or very small probability: an exact inference such as `pyagrum.LazyPropagation` can tell
-      (``evidenceProbability()`` is positive or not).
+      (``evidenceProbability()`` raises `pyagrum.IncompatibleEvidence` for an impossible evidence).
 
     """
 
@@ -26577,7 +26616,8 @@ class WeightedSampling(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network, or if no estimation exists yet (inference not started)
+          If the node does not belong to the Bayesian network, or if it is not observed and no estimation exists yet
+          (inference not started)
 
         """
         return _pyagrumcpp.WeightedSampling_currentPosterior(self, *args)
@@ -26604,7 +26644,7 @@ class MonteCarloSampling(object):
       ``sampling.maxConsecutiveRejections`` (read when the inference is created), or if the time limit
       (`pyagrum.MonteCarloSampling.setMaxTime`) is reached before any compatible draw. The evidence then has a
       null or very small probability: an exact inference such as `pyagrum.LazyPropagation` can tell
-      (``evidenceProbability()`` is positive or not).
+      (``evidenceProbability()`` raises `pyagrum.IncompatibleEvidence` for an impossible evidence).
 
     """
 
@@ -27503,7 +27543,8 @@ class MonteCarloSampling(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network, or if no estimation exists yet (inference not started)
+          If the node does not belong to the Bayesian network, or if it is not observed and no estimation exists yet
+          (inference not started)
 
         """
         return _pyagrumcpp.MonteCarloSampling_currentPosterior(self, *args)
@@ -28452,7 +28493,8 @@ class LoopyImportanceSampling(ImportanceSampling):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network, or if no estimation exists yet (inference not started)
+          If the node does not belong to the Bayesian network, or if it is not observed and no estimation exists yet
+          (inference not started)
 
         """
         return _pyagrumcpp.LoopyImportanceSampling_currentPosterior(self, *args)
@@ -29401,7 +29443,8 @@ class LoopyWeightedSampling(WeightedSampling):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network, or if no estimation exists yet (inference not started)
+          If the node does not belong to the Bayesian network, or if it is not observed and no estimation exists yet
+          (inference not started)
 
         """
         return _pyagrumcpp.LoopyWeightedSampling_currentPosterior(self, *args)
@@ -30350,7 +30393,8 @@ class LoopyGibbsSampling(GibbsSampling):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network, or if no estimation exists yet (inference not started)
+          If the node does not belong to the Bayesian network, or if it is not observed and no estimation exists yet
+          (inference not started)
 
         """
         return _pyagrumcpp.LoopyGibbsSampling_currentPosterior(self, *args)
@@ -31367,7 +31411,8 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network, or if no estimation exists yet (inference not started)
+          If the node does not belong to the Bayesian network, or if it is not observed and no estimation exists yet
+          (inference not started)
 
         """
         return _pyagrumcpp.LoopyMonteCarloSampling_currentPosterior(self, *args)
@@ -33518,6 +33563,9 @@ class BNLearner(object):
         ------
         pyagrum.OperationNotAllowed
             If a column of the database is constant: its variable would have a single state.
+        pyagrum.SizeError
+            If a CPT would have more than ``pyagrum.config['learning', 'maxCPTSize']`` parameters (read when the
+            learner is created): limit the number of parents with `pyagrum.BNLearner.setMaxIndegree`.
 
         """
         val = _pyagrumcpp.BNLearner_learnBN(self)
@@ -33577,8 +33625,11 @@ class BNLearner(object):
             to also take into account this implicit prior for parameter learning. By
             default (``take_into_account_score=True``), we will learn parameters by taking
             into account the prior specified by methods usePriorXXX() + the implicit prior
-            of the score (if any). If ``take_into_account_score=False``, we just take into
-            account the prior specified by ``usePriorXXX()``.
+            of the score (if any), but only if the learner has already used its score,
+            i.e. after a structure learning (e.g. `pyagrum.BNLearner.learnBN`) or a call to
+            `pyagrum.BNLearner.score`; on a learner that has not, only the prior specified
+            by ``usePriorXXX()`` is used. If ``take_into_account_score=False``, we just take
+            into account the prior specified by ``usePriorXXX()``.
 
         Returns
         -------
@@ -33593,6 +33644,9 @@ class BNLearner(object):
             If the database contains some missing values and EM is not used for the learning
         pyagrum.OperationNotAllowed
             If EM is used but no stopping criterion has been selected
+        pyagrum.SizeError
+            If a CPT would have more than ``pyagrum.config['learning', 'maxCPTSize']`` parameters (read when the
+            learner is created).
         pyagrum.UnknownLabelInDatabase
             If a label is found in the database that do not correspond to the variable
 
@@ -34951,29 +35005,39 @@ class BNLearner(object):
         Returns
         -------
         a Tensor containing this pseudo-counts
+
+        Raises
+        ------
+        pyagrum.DuplicateElement
+          if a variable is given twice in ``vars``
         """
+        lv=[i if type(i) is str else self.nameFromId(i) for i in vars]
+        counts=self.rawPseudoCount(lv)
         p=pyagrum.Tensor()
-        lv=list()
-        for i in vars:
-            if type(i) is str:
-                name=i
-            else:
-                name=self.nameFromId(i)
-            p.add(pyagrum.RangeVariable(name,name,0,self.domainSize(i)-1))
-            lv.append(name)
-        p.fillWith(self.rawPseudoCount(lv))
+        for name in lv:
+            p.add(pyagrum.RangeVariable(name,name,0,self.domainSize(name)-1))
+        p.fillWith(counts)
         return p
 
     def fitParameters(self, bn, take_into_account_score=True):
       """
       Fit the parameters of a BayesNet in place using this learner's database.
 
+      When the database contains missing values and EM has been selected (`pyagrum.BNLearner.useEM`,
+      `pyagrum.BNLearner.useEMWithRateCriterion` or `pyagrum.BNLearner.useEMWithDiffCriterion`), the CPTs
+      are learnt using the EM algorithm. EM first initializes the CPTs: a CPT of bn that contains only zeroes
+      is estimated from the database without taking into account the missing values, any other CPT is used
+      as is. Then each CPT is randomly perturbed: ``new_CPT = (1-alpha) * CPT + alpha * random_CPT``, where
+      alpha is the noise factor set by `pyagrum.BNLearner.useEM`.
+
       Parameters
       ----------
       bn : pyagrum.BayesNet
           the network whose CPTs will be filled (structure must match the database variables)
       take_into_account_score : bool
-          if True, include the implicit prior of the structure-learning score (e.g. K2) in parameter learning
+          if True, include the implicit prior of the structure-learning score (e.g. K2) in parameter learning,
+          but only if the learner has already used its score, i.e. after a structure learning
+          (e.g. `pyagrum.BNLearner.learnBN`) or a call to `pyagrum.BNLearner.score`
 
       Returns
       -------
@@ -35153,7 +35217,9 @@ class BNLearner(object):
       Parameters
       ----------
       source : str|pyagrum.BayesNet
-        the Dirichlet related source (filename of a database or a Bayesian network)
+        the Dirichlet related source (filename of a database or a Bayesian network). The variables of a
+        Bayesian network are found by their names: each column of the database must be one of them, with
+        the same labels in the same order.
       weight : float, optional
         the weight of the prior (the 'size' of the corresponding 'virtual database'), which must not be negative.
         By default, it is ``pyagrum.config['learning', 'priorWeight']`` (1.0).
@@ -35167,6 +35233,10 @@ class BNLearner(object):
       ------
       pyagrum.OutOfBounds
         if ``weight`` is negative.
+      pyagrum.NotFound
+        if a column of the database is not a variable of the Bayesian network.
+      pyagrum.InvalidArgument
+        if a variable of the Bayesian network does not have the labels of its column.
       """
       if weight is None:
         self._useDirichletPrior(source)
@@ -35944,12 +36014,17 @@ class BNLearner(object):
             the name of the variable at the LHS of the conditioning bar
 
         knowing : list of str
-            the list of names of the conditioning variables
+            the list of names of the conditioning variables (a repetition is ignored)
 
         Returns
         -------
         float
             the value of the score
+
+        Raises
+        ------
+        pyagrum.DuplicateElement
+          if the variable is also in ``knowing``
 
         """
         return _pyagrumcpp.BNLearner_score(self, *args)
@@ -35975,6 +36050,11 @@ class BNLearner(object):
         -------
         list of float
                 the pseudo-count as a list of float
+
+        Raises
+        ------
+        pyagrum.DuplicateElement
+          if a variable is given twice in ``vars``
 
         """
         return _pyagrumcpp.BNLearner_rawPseudoCount(self, *args)
@@ -36573,12 +36653,11 @@ def randomBN(*, n: int = 5, names: list[str] | None = None, ratio_arc: float = 1
   return bn
 
 
-def _mutilationDistribution(var: DiscreteVariable, value: typing.Any) -> tuple[list[float], int | None]:
+def _mutilationValue(var: DiscreteVariable, value: typing.Any) -> list[float]:
   """
-  The distribution (or likelihood) given for ``var`` in `pyagrum.mutilateBN`, and the index of its value if this
-  value is hard (None otherwise).
+  The value given for ``var`` in `pyagrum.mutilateBN` as a list of numbers for `pyagrum._BNMutilation`: empty
+  (equiprobability), a distribution or a 0/1 likelihood. Only the labels and the indices are checked here.
   """
-  import math
   import numbers
 
   n = var.domainSize()
@@ -36586,21 +36665,10 @@ def _mutilationDistribution(var: DiscreteVariable, value: typing.Any) -> tuple[l
     value = [value]
   value = list(value)
 
-  if len(value) == 0:  # soft: equiprobability
-    return [1 / n] * n, None
-
-  if len(value) == n and all(isinstance(v, numbers.Real) and not isinstance(v, str) for v in value):
-    if any(v < 0 for v in value):
-      raise ValueError(f"The distribution given for '{var.name()}' has a negative value: {value}.")
-    is_likelihood = all(v in (0, 1) for v in value)
-    if not is_likelihood and not math.isclose(sum(value), 1):
-      raise ValueError(
-        f"The values given for '{var.name()}' are neither a distribution (sum = 1) nor a 0/1 likelihood: {value}."
-      )
-    if sum(value) == 0:
-      raise ValueError(f"The likelihood given for '{var.name()}' is null: {value}.")
-    ones = [i for i, v in enumerate(value) if v == 1]
-    return value, (ones[0] if len(ones) == 1 and sum(value) == 1 else None)
+  if len(value) == 0 or (
+    len(value) == n and all(isinstance(v, numbers.Real) and not isinstance(v, str) for v in value)
+  ):  # equiprobability, distribution or likelihood: checked by _BNMutilation
+    return [float(v) for v in value]
 
 # a set of possible values, given by their labels or their indices
   indices = set()
@@ -36617,7 +36685,7 @@ def _mutilationDistribution(var: DiscreteVariable, value: typing.Any) -> tuple[l
       raise ValueError(
         f"The values given for '{var.name()}' are neither labels, nor indices, nor a distribution of size {n}: {value}."
       )
-  return [1 if i in indices else 0 for i in range(n)], (next(iter(indices)) if len(indices) == 1 else None)
+  return [1.0 if i in indices else 0.0 for i in range(n)]
 
 
 def mutilateBN(
@@ -36666,64 +36734,25 @@ def mutilateBN(
     (unknown label, index out of the domain, negative value, list of the size of the domain which is neither a
     distribution nor a 0/1 likelihood).
   """
-  if intervention is None:
-    intervention = dict()
+# the ids of the variables, in the order of the arguments
+  values = [
+    (bn.idFromName(var) if isinstance(var, str) else var, value, add)
+    for given, add in ((intervention, _BNMutilation.addIntervention), (observation, _BNMutilation.addObservation))
+    for var, value in (given or {}).items()
+  ]
 
-  if observation is None:
-    observation = dict()
+  mutilation = _BNMutilation(bn)
+  for node, value, add in values:
+    try:
+      add(mutilation, node, _mutilationValue(bn.variable(node), value))
+    except ArgumentError as e:  # an invalid value, or a variable both an intervention and an observation
+      raise ValueError(str(e)) from e
 
-# the variables by their names
-  intervention = {bn.variable(var).name(): value for var, value in intervention.items()}
-  observation = {bn.variable(var).name(): value for var, value in observation.items()}
-
-# Check that a variable is not an intervention and an observation
-  if len(set(intervention).intersection(set(observation))) > 0:
-    raise ValueError("A variable can't be an intervention and an observation")
-
-  inter_bn = BayesNet(bn)
-  evidence = dict()  # Track the new distribution to update
-  list_hard = dict()  # Track the hard values
-
-## Delete relations
-  for typeSet, toModify in (("intervention", intervention), ("observation", observation)):
-    for var, value in toModify.items():
-      var_id = bn.idFromName(var)
-
-# Delete relations from parents for interventions
-      if typeSet == "intervention":
-        for par in bn.parents(var_id):
-          inter_bn.eraseArc(par, var_id)
-
-# Determine the new distributions
-      evidence[var], hard = _mutilationDistribution(bn.variable(var_id), value)
-
-# If hard values
-      if hard is not None:
-# Track the new values
-        list_hard[var] = bn.variable(var_id).label(hard)
-
-# Delete relation toward children
-        for chi in bn.children(var_id):
-          inter_bn.eraseArc(var_id, chi)
-
-## Update the distributions
-  for var in list(evidence):
-# Update variable if intervention
-    if var in intervention:
-      total = sum(evidence[var])
-      inter_bn.cpt(var).fillWith([v / total for v in evidence[var]])
-
-# Update children if hard evidence
-    if var in list_hard:
-      for chi in bn.children(var):
-        inter_bn.cpt(chi)[:] = bn.cpt(chi)[list_hard]
-
-# If intervention, remove var
-      if var in intervention:
-        inter_bn.erase(var)
-        del evidence[var]
-
-  return (inter_bn, evidence)
+  evidence_nodes = mutilation.evidenceNodes()
+  evidence = {
+    bn.variable(node).name(): list(mutilation.evidence(node)) for node, _, _ in values if node in evidence_nodes
+  }
+  return (mutilation.mutilatedBN(), evidence)
 
 
 def getPosterior(

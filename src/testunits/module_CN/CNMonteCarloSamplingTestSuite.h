@@ -340,7 +340,9 @@ namespace gum_tests {
 
   // each sample has its own seed: the same samples, hence the same result, whatever the number of
   // threads (a seed gives the same result on every machine; the inference engine of each thread may
-  // round the posteriors differently)
+  // round the posteriors differently). The inference stops on the number of samples only: the same
+  // number in both runs, whatever the speed of the machine (a debug build never reaches the default
+  // epsilon within the default maximum time)
   GUM_TEST(CNMonteCarloSamplingDoesNotDependOnTheNumberOfThreads) {
     gum::RandomGeneratorGuard randomGuard;   // the seed of the run is given back at the end
 
@@ -353,11 +355,13 @@ namespace gum_tests {
       gum::initRandom(seed);
       gum::credal::CNMonteCarloSampling< double > mcs(*cn);
       mcs.setNumberOfThreads(run == 0 ? 1 : 4);
-      mcs.setMaxTime(60);   // stop on epsilon, never on the time
+      mcs.disableEpsilon();
+      mcs.disableMaxTime();
+      mcs.setMaxIter(1000);
       GUM_CHECK_ASSERT_THROWS_NOTHING(mcs.makeInference());
-      // otherwise the numbers of samples differ (a slow machine), hence the results
       REQUIRE(mcs.stateApproximationScheme()
-              == gum::IApproximationSchemeConfiguration::ApproximationSchemeSTATE::Epsilon);
+              == gum::IApproximationSchemeConfiguration::ApproximationSchemeSTATE::Limit);
+      REQUIRE_EQ(mcs.nbrIterations(), static_cast< gum::Size >(1000));
       for (const auto node: cn->current_bn().nodes()) {
         results[run].push_back(mcs.marginalMin(node));
         results[run].push_back(mcs.marginalMax(node));
@@ -369,6 +373,35 @@ namespace gum_tests {
                                                     results[1][k],
                                                     gum::config().epsilonStandard());
 
+    clearCNet();
+  }
+
+  // the Bayes nets, inference engines and evidence of the threads are released by a new inference
+  // and by the destructor, not only by eraseAllEvidence (checked by the object counters of the
+  // debug mode)
+  GUM_TEST(CNMonteCarloSamplingCanRunTwiceWithoutErasingTheEvidence) {
+    initCNet();
+    const double eps = gum::config().epsilonStandard();
+    for (const bool storeBNOpt: {false, true}) {
+      gum::credal::CNMonteCarloSampling< double > mcs(*cn);
+      mcs.storeBNOpt(storeBNOpt);
+      mcs.disableEpsilon();
+      mcs.disableMaxTime();
+      mcs.setMaxIter(mcs.periodSize());   // a single period
+      for (int run = 0; run < 2; ++run) {
+        GUM_CHECK_ASSERT_THROWS_NOTHING(mcs.makeInference());
+        CHECK_EQ(mcs.nbrIterations(), mcs.periodSize());
+        for (const auto node: cn->current_bn().nodes()) {   // no modalities: no expectation
+          const auto pmin = mcs.marginalMin(node);
+          const auto pmax = mcs.marginalMax(node);
+          for (gum::Instantiation inst(pmin); !inst.end(); inst.inc()) {
+            CHECK(pmin.get(inst) >= -eps);
+            CHECK(pmin.get(inst) <= pmax.get(inst) + eps);
+            CHECK(pmax.get(inst) <= 1.0 + eps);
+          }
+        }
+      }
+    }
     clearCNet();
   }
 

@@ -38,6 +38,8 @@
  *                                                                          *
  ****************************************************************************/
 
+#include <fstream>
+
 // The only TU in aGrUM (besides ticpp's own sources) allowed to include the
 // vendored parser -- see XmlDocument.h's file comment.
 #include <agrum/base/external/tinyxml/ticpp/ticpp.h>
@@ -105,10 +107,11 @@ namespace gum {
 
   struct XmlDocument::Impl {
     ticpp::Document doc;
+    std::string     filePath;
 
     Impl() = default;
 
-    explicit Impl(const std::string& filePath) : doc(filePath) {}
+    explicit Impl(const std::string& path) : doc(path), filePath(path) {}
   };
 
   XmlDocument::XmlDocument() : _pimpl_(std::make_unique< Impl >()) {}
@@ -127,6 +130,9 @@ namespace gum {
   }
 
   void XmlDocument::loadFile() {
+    // same message as the other readers of aGrUM for a file that cannot be opened
+    if (!std::ifstream(_pimpl_->filePath).is_open())
+      throw XmlException("No such file " + _pimpl_->filePath);
     try {
       _pimpl_->doc.LoadFile();
     } catch (ticpp::Exception& e) { throw XmlException(e.what()); }

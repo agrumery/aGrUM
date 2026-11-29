@@ -5,13 +5,18 @@
  * current page to the root, then the current page and its ancestors get the "current" class,
  * as sphinx_rtd_theme does when it embeds the tree in each page.
  */
+// a directory url (".../dir/") and the link to its index (".../dir/index.html") are the same page
+function pyagrumNormPath(path) {
+  return path.replace(/\/index\.html$/, "/");
+}
+
 function pyagrumInsertNav(container, root) {
   if (typeof window.PYAGRUM_NAV !== "string") {
     return;
   }
   container.insertAdjacentHTML("beforeend", window.PYAGRUM_NAV);
 
-  var here = window.location.pathname;
+  var here = pyagrumNormPath(window.location.pathname);
   var current = null;
   var links = container.querySelectorAll("a[href]");
   for (var i = 0; i < links.length; i++) {
@@ -22,7 +27,7 @@ function pyagrumInsertNav(container, root) {
       a.setAttribute("href", href);
     }
     // the entry of the page itself (its sections are the entries with an anchor)
-    if (current === null && a.pathname === here && href.indexOf("#") < 0) {
+    if (current === null && pyagrumNormPath(a.pathname) === here && href.indexOf("#") < 0) {
       current = a;
     }
   }

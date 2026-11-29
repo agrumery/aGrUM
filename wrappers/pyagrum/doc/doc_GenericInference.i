@@ -342,6 +342,11 @@ Returns
 -------
 float
   the probability of evidence
+
+Raises
+------
+pyagrum.IncompatibleEvidence
+  If the evidence is impossible (its probability is 0)
 "
 
 %feature("docstring") gum::classname::hardEvidenceNodes
@@ -662,7 +667,8 @@ pyagrum.Tensor
 Raises
 ------
 pyagrum.NotFound
-  If the node does not belong to the Bayesian network, or if no estimation exists yet (inference not started)
+  If the node does not belong to the Bayesian network, or if it is not observed and no estimation exists yet
+  (inference not started)
 "
 
 %feature("docstring") gum::classname::setVirtualLBPSize

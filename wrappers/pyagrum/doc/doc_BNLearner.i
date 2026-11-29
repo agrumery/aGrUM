@@ -84,6 +84,9 @@ Raises
 ------
 pyagrum.OperationNotAllowed
     If a column of the database is constant: its variable would have a single state.
+pyagrum.SizeError
+    If a CPT would have more than ``pyagrum.config['learning', 'maxCPTSize']`` parameters (read when the
+    learner is created): limit the number of parents with `pyagrum.BNLearner.setMaxIndegree`.
 "
 
 
@@ -391,8 +394,11 @@ take_into_account_score : bool, default=True
     to also take into account this implicit prior for parameter learning. By
     default (``take_into_account_score=True``), we will learn parameters by taking
     into account the prior specified by methods usePriorXXX() + the implicit prior
-    of the score (if any). If ``take_into_account_score=False``, we just take into
-    account the prior specified by ``usePriorXXX()``.
+    of the score (if any), but only if the learner has already used its score,
+    i.e. after a structure learning (e.g. `pyagrum.BNLearner.learnBN`) or a call to
+    `pyagrum.BNLearner.score`; on a learner that has not, only the prior specified
+    by ``usePriorXXX()`` is used. If ``take_into_account_score=False``, we just take
+    into account the prior specified by ``usePriorXXX()``.
 
 Returns
 -------
@@ -407,6 +413,9 @@ pyagrum.MissingValueInDatabase
     If the database contains some missing values and EM is not used for the learning
 pyagrum.OperationNotAllowed
     If EM is used but no stopping criterion has been selected
+pyagrum.SizeError
+    If a CPT would have more than ``pyagrum.config['learning', 'maxCPTSize']`` parameters (read when the
+    learner is created).
 pyagrum.UnknownLabelInDatabase
     If a label is found in the database that do not correspond to the variable
 
@@ -416,41 +425,6 @@ When using a `pyagrum.DAG` as input parameter, the NodeIds in the dag and index 
 rows in the database must fit in order to coherently fix the structure of the BN.
 Generally, it is safer to use a `pyagrum.BayesNet` as input or even to use
 `pyagrum.BNLearner.fitParameters`.
-"
-
-
-%feature("docstring") gum::learning::BNLearner::fitParameters
-"
-fitParameters directly populates the CPTs of the Bayes Net (bn) passed in argument using the
-database and the structure of bn.
-
-When the database contains missing values and a method among useEM(), useEMWithRateCriterion()
-and useEMWithDiffCriterion(), has been executed, the CPTs are learnt using the EM algorithm.
-This one first initializes the CPTs and, then, iterates sequences
-of expectations/maximizations in order to converge toward a most likely CPT. The aforementioned
-initialization is performed as follows: when a CPT contains only zeroes, the BNLearner estimates
-it from the database without taking into account the missing values, else it uses the
-CPT as is. Then, in both cases, the CPT is randomly perturbed using the following formula:
-new_CPT = (1-alpha) * CPT + alpha * random_CPT. Parameter alpha is called a noise factor and
-can be controlled using Method useEM().
-
-Parameters
-----------
-bn : pyagrum.BayesNet
-    a BN which will directly have its parameters learned inplace.
-
-take_into_account_score : bool
-  The dag passed in argument may have been learnt from a structure learning. In this case,
-  if the score used to learn the structure has an implicit prior (like K2 which has a 1-smoothing prior),
-  it is important to also take into account this implicit prior for parameter learning. By default
-  (``take_into_account_score=True``), we will learn parameters by taking into account the prior specified
-  by methods usePriorXXX () + the implicit prior of the score (if any). If ``take_into_account_score=False``,
-  we just take into account the prior specified by ``usePriorXXX()``.
-
-Returns
--------
-pyagrum.BayesNet
-    the Bayesian network with fitted parameters.
 "
 
 
@@ -1701,12 +1675,17 @@ name1: str
     the name of the variable at the LHS of the conditioning bar
 
 knowing : list of str
-    the list of names of the conditioning variables
+    the list of names of the conditioning variables (a repetition is ignored)
 
 Returns
 -------
 float
     the value of the score
+
+Raises
+------
+pyagrum.DuplicateElement
+  if the variable is also in ``knowing``
 "
 
 
@@ -1734,6 +1713,11 @@ Returns
 -------
 pyagrum.Tensor
         the pseudo-count as a Tensor
+
+Raises
+------
+pyagrum.DuplicateElement
+  if a variable is given twice in ``vars``
 "
 
 
@@ -1751,6 +1735,11 @@ Returns
 -------
 list of float
         the pseudo-count as a list of float
+
+Raises
+------
+pyagrum.DuplicateElement
+  if a variable is given twice in ``vars``
 "
 
 %feature("docstring") gum::learning::BNLearner::state

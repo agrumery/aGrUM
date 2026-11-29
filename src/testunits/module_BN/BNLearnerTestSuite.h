@@ -47,6 +47,7 @@
 #include <cmath>
 #include <fstream>
 #include <iostream>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -2779,6 +2780,116 @@ namespace gum_tests {
           < 1e-5);
   }
 
+  GUM_TEST(TotalOrderByNames) {
+    gum::learning::BNLearner< double > learner(GET_RESSOURCES_PATH("csv/asia3.csv"));
+    learner.useGreedyHillClimbing();
+    // the reverse of the columns: every arc goes from a variable to a later one in this order
+    std::vector< std::string > order(learner.names().rbegin(), learner.names().rend());
+    learner.setTotalOrder(order);
+    const auto bn = learner.learnBN();
+    CHECK(bn.sizeArcs() > 0);
+    const auto pos = [&order, &bn](gum::NodeId node) {
+      return std::find(order.begin(), order.end(), bn.variable(node).name()) - order.begin();
+    };
+    for (const auto& arc: bn.arcs())
+      CHECK(pos(arc.tail()) < pos(arc.head()));
+
+    CHECK_THROWS_AS(learner.setTotalOrder(std::vector< std::string >{"smoking", "unknown"}),
+                    const gum::MissingVariableInDatabase&);
+    CHECK_THROWS_AS(learner.setTotalOrder(std::vector< std::string >{"smoking", "smoking"}),
+                    const gum::DuplicateElement&);
+  }
+
+  GUM_TEST(TemplateWithNonContiguousIds) {
+    // the ids of the template are not the positions of the variables in the database: a learner
+    // built on a template whose ids are {0, 2, 3} gives the same results as the one on the same
+    // template with ids {0, 1, 2}
+    const std::vector< std::string > names = {"smoking", "lung_cancer", "bronchitis"};
+    const auto templateWithIds             = [&names](const std::vector< gum::NodeId >& ids) {
+      gum::BayesNet< double > bn;
+      for (std::size_t i = 0; i < names.size(); ++i)
+        bn.add(gum::LabelizedVariable(names[i], names[i], {"false", "true"}), ids[i]);
+      return bn;
+    };
+    const auto contiguous = templateWithIds({0, 1, 2});
+    const auto holes      = templateWithIds({0, 2, 3});
+
+    gum::learning::BNLearner< double > ref(GET_RESSOURCES_PATH("csv/asia3.csv"), contiguous);
+    gum::learning::BNLearner< double > learner(GET_RESSOURCES_PATH("csv/asia3.csv"), holes);
+    for (const auto& name: names) {
+      CHECK_EQ(learner.idFromName(name), holes.idFromName(name));
+      CHECK_EQ(learner.nameFromId(holes.idFromName(name)), name);
+      CHECK_EQ(learner.domainSize(holes.idFromName(name)), gum::Size(2));
+    }
+    CHECK_THROWS_AS(learner.domainSize(gum::NodeId(1)), const gum::NotFound&);
+    CHECK_NOTHROW(learner.state());
+
+    using S = std::vector< std::string >;
+    CHECK_EQ(learner.chi2("smoking", "bronchitis", S{"lung_cancer"}),
+             ref.chi2("smoking", "bronchitis", S{"lung_cancer"}));
+    CHECK_EQ(learner.G2("smoking", "bronchitis", S{"lung_cancer"}),
+             ref.G2("smoking", "bronchitis", S{"lung_cancer"}));
+    CHECK_EQ(learner.logLikelihood(S{"smoking"}, S{"bronchitis"}),
+             doctest::Approx(ref.logLikelihood(S{"smoking"}, S{"bronchitis"})));
+    CHECK_EQ(learner.mutualInformation("smoking", "lung_cancer"),
+             doctest::Approx(ref.mutualInformation("smoking", "lung_cancer")));
+    CHECK_EQ(learner.correctedMutualInformation("smoking", "lung_cancer"),
+             doctest::Approx(ref.correctedMutualInformation("smoking", "lung_cancer")));
+    CHECK_EQ(learner.rawPseudoCount(S{"smoking", "bronchitis"}),
+             ref.rawPseudoCount(S{"smoking", "bronchitis"}));
+    CHECK_EQ(learner.score("smoking", S{"bronchitis"}),
+             doctest::Approx(ref.score("smoking", S{"bronchitis"})));
+
+    const auto arcsByName = [](const gum::BayesNet< double >& bn) {
+      std::set< std::pair< std::string, std::string > > res;
+      for (const auto& arc: bn.arcs())
+        res.insert({bn.variable(arc.tail()).name(), bn.variable(arc.head()).name()});
+      return res;
+    };
+    for (const bool miic: {false, true}) {
+      if (miic) {
+        ref.useMIIC();
+        learner.useMIIC();
+      } else {
+        ref.useGreedyHillClimbing();
+        learner.useGreedyHillClimbing();
+      }
+      const auto bn_ref = ref.learnBN();
+      const auto bn     = learner.learnBN();
+      for (const auto& name: names)
+        CHECK_EQ(bn.idFromName(name), holes.idFromName(name));   // the ids of the template are kept
+      if (miic) {
+        // the orientation of the edges which are not in a v-structure (here, all of them) depends
+        // on the order of the nodes in hash tables, hence on their ids: the same skeleton
+        const auto skeleton = [&arcsByName](const gum::BayesNet< double >& b) {
+          std::set< std::set< std::string > > res;
+          for (const auto& [t, h]: arcsByName(b))
+            res.insert({t, h});
+          return res;
+        };
+        CHECK_EQ(skeleton(bn), skeleton(bn_ref));
+      } else {
+        CHECK_EQ(arcsByName(bn), arcsByName(bn_ref));
+        for (const auto& name: names)
+          CHECK_EQ(bn.cpt(name).toString(), bn_ref.cpt(name).toString());
+      }
+    }
+
+    // the parameters of a given structure, and a constraint given by ids
+    gum::DAG dag;
+    for (const auto node: holes.nodes())
+      dag.addNodeWithId(node);
+    dag.addArc(holes.idFromName("smoking"), holes.idFromName("bronchitis"));
+    const auto params = learner.learnParameters(dag);
+    CHECK(params.existsArc("smoking", "bronchitis"));
+    learner.useGreedyHillClimbing();
+    learner.addForbiddenArc(holes.idFromName("smoking"), holes.idFromName("bronchitis"));
+    learner.addForbiddenArc(holes.idFromName("bronchitis"), holes.idFromName("smoking"));
+    const auto constrained = learner.learnBN();
+    CHECK_FALSE(constrained.existsArc("smoking", "bronchitis"));
+    CHECK_FALSE(constrained.existsArc("bronchitis", "smoking"));
+  }
+
   GUM_TEST(RepeatedVariablesInTheStatistics) {
     gum::learning::BNLearner< double > learner(GET_RESSOURCES_PATH("csv/asia3.csv"));
     using Ids = std::vector< gum::NodeId >;
@@ -2796,6 +2907,99 @@ namespace gum_tests {
     CHECK_THROWS_AS(learner.chi2(0, 0), const gum::DuplicateElement&);
     CHECK_THROWS_AS(learner.G2(0, 1, Ids{2, 0}), const gum::DuplicateElement&);
     CHECK_THROWS_AS(learner.logLikelihood(Ids{0, 0}), const gum::DuplicateElement&);
+
+    CHECK_EQ(learner.score(0, Ids{2, 2}), learner.score(0, Ids{2}));
+    CHECK_THROWS_AS(learner.score(0, Ids{2, 0}), const gum::DuplicateElement&);
+    CHECK_THROWS_AS(learner.rawPseudoCount(Ids{0, 1, 0}), const gum::DuplicateElement&);
+  }
+
+  GUM_TEST(DirichletPriorFromABayesNetIsReadByNames) {
+    // the same CPTs (the variables of b are found by their names in a)
+    const auto checkSameCPTs
+        = [](const gum::BayesNet< double >& a, const gum::BayesNet< double >& b) {
+            for (const auto node: a.nodes()) {
+              const auto&           name = a.variable(node).name();
+              gum::Tensor< double > other(a.cpt(name));
+              other.fillWith(b.cpt(name));
+              gum::Instantiation inst(other);
+              for (inst.setFirst(); !inst.end(); inst.inc())
+                CHECK_EQ(other.get(inst), doctest::Approx(a.cpt(name).get(inst)).epsilon(1e-10));
+            }
+          };
+
+    // the priors are learned by other learners: learnParameters depends on a previous learnBN
+    const auto prior
+        = gum::learning::BNLearner< double >(GET_RESSOURCES_PATH("csv/asia3.csv")).learnBN();
+    gum::learning::BNLearner< double > learner(GET_RESSOURCES_PATH("csv/asia3.csv"));
+    const auto&                        names = learner.names();
+    gum::BayesNet< double > reversed;   // the prior, its variables added in reverse order
+    for (auto i = names.size(); i-- > 0;)
+      reversed.add(prior.variable(names[i]));
+    for (const auto& arc: prior.arcs())
+      reversed.addArc(prior.variable(arc.tail()).name(), prior.variable(arc.head()).name());
+    for (const auto& name: names)
+      reversed.cpt(name).fillWith(prior.cpt(name));
+    REQUIRE_NE(reversed.idFromName(names[0]), prior.idFromName(names[0]));
+
+    gum::DAG dag;
+    for (gum::NodeId id = 0; id < names.size(); ++id)
+      dag.addNodeWithId(id);
+    dag.addArc(0, 1);
+    learner.useDirichletPrior(prior, 1000.);
+    const auto byPrior = learner.learnParameters(dag);
+    learner.useDirichletPrior(reversed, 1000.);
+    const auto byReversed = learner.learnParameters(dag);
+    checkSameCPTs(byPrior, byReversed);
+
+    // a copy of the learner keeps its prior
+    gum::learning::BNLearner< double > copy(learner);
+    checkSameCPTs(byPrior, copy.learnParameters(dag));
+
+    // a column missing in the prior, or other labels
+    CHECK_THROWS_AS(
+        learner.useDirichletPrior(gum::BayesNet< double >::fastPrototype("smoking->lung_cancer"),
+                                  10.),
+        const gum::NotFound&);
+    gum::BayesNet< double > relabeled;
+    for (const auto& name: names) {
+      const auto& var = prior.variable(name);
+      if (name == names[0])
+        relabeled.add(gum::LabelizedVariable(name, name, {var.label(1), var.label(0)}));
+      else relabeled.add(var);
+    }
+    CHECK_THROWS_AS(learner.useDirichletPrior(relabeled, 10.), const gum::InvalidArgument&);
+
+    // a template whose ids are not the positions of the columns
+    const std::vector< std::string > some = {"smoking", "lung_cancer", "bronchitis"};
+    const auto templateWithIds            = [&some](const std::vector< gum::NodeId >& ids) {
+      gum::BayesNet< double > bn;
+      for (std::size_t i = 0; i < some.size(); ++i)
+        bn.add(gum::LabelizedVariable(some[i], some[i], {"false", "true"}), ids[i]);
+      bn.addArc("smoking", "lung_cancer");
+      return bn;
+    };
+    const auto contiguous = templateWithIds({0, 1, 2});
+    const auto holes      = templateWithIds({0, 2, 3});
+    const auto someprior
+        = gum::learning::BNLearner< double >(GET_RESSOURCES_PATH("csv/asia3.csv"), contiguous)
+              .learnParameters(contiguous.dag());
+    gum::learning::BNLearner< double > ref(GET_RESSOURCES_PATH("csv/asia3.csv"), contiguous);
+    ref.useDirichletPrior(someprior, 1000.);
+    gum::learning::BNLearner< double > withHoles(GET_RESSOURCES_PATH("csv/asia3.csv"), holes);
+    withHoles.useDirichletPrior(someprior, 1000.);
+    checkSameCPTs(ref.learnParameters(contiguous.dag()), withHoles.learnParameters(holes.dag()));
+  }
+
+  GUM_TEST(NamesAndIdsOfTheColumns) {
+    gum::learning::BNLearner< double > learner(GET_RESSOURCES_PATH("csv/asia3.csv"));
+
+    for (gum::NodeId id = 0; id < learner.database().nbVariables(); ++id)
+      CHECK_EQ(learner.idFromName(learner.nameFromId(id)), id);
+
+    CHECK_THROWS_AS(learner.idFromName("absent"), const gum::MissingVariableInDatabase&);
+    CHECK_THROWS_AS(learner.idFromName(""), const gum::MissingVariableInDatabase&);
+    CHECK_THROWS_AS(learner.nameFromId(gum::NodeId(99)), const gum::MissingVariableInDatabase&);
+    CHECK_THROWS_AS(learner.chi2("smoking", "absent"), const gum::MissingVariableInDatabase&);
   }
 
   GUM_TEST(ConstantColumnIsRefusedWhenTheBNIsCreated) {
@@ -2813,6 +3017,33 @@ namespace gum_tests {
       CHECK(false);
     } catch (const gum::OperationNotAllowed& e) {
       CHECK(e.errorContent().find("variable C ") != std::string::npos);
+    }
+  }
+
+  GUM_TEST(TooLargeCPTIsRefusedBeforeItsAllocation) {
+    // learning.maxCPTSize is read when the learner is created
+    ConfigurationGuard guard;
+    gum::config().set("learning", "maxCPTSize", "8");
+    gum::learning::BNLearner< double > learner(GET_RESSOURCES_PATH("csv/asia.csv"));
+    gum::config().set("learning", "maxCPTSize", "1000");
+
+    const auto id = [&learner](const std::string& name) { return learner.idFromName(name); };
+    gum::DAG   dag;
+    for (gum::NodeId node = 0; node < learner.database().nbVariables(); ++node)
+      dag.addNodeWithId(node);
+    // 2 binary parents of a binary node: 8 parameters, accepted
+    dag.addArc(id("smoking"), id("dyspnoea"));
+    dag.addArc(id("bronchitis"), id("dyspnoea"));
+    CHECK_NOTHROW(learner.learnParameters(dag));
+
+    // a 3rd one: 16 parameters, refused
+    dag.addArc(id("lung_cancer"), id("dyspnoea"));
+    try {
+      learner.learnParameters(dag);
+      CHECK(false);
+    } catch (const gum::SizeError& e) {
+      CHECK(e.errorContent().find("The CPT of dyspnoea (3 parents)") != std::string::npos);
+      CHECK(e.errorContent().find("more than 8 parameters") != std::string::npos);
     }
   }
 } /* namespace gum_tests */

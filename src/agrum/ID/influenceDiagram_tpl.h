@@ -53,6 +53,7 @@
 #include <cstdio>
 #include <functional>
 #include <iostream>
+#include <memory>
 
 #include <agrum/base/core/configuration/configuration.h>
 #include <agrum/base/core/dot/dotElements.h>
@@ -404,17 +405,7 @@ namespace gum {
    */
   template < GUM_Numeric GUM_SCALAR >
   NodeId InfluenceDiagram< GUM_SCALAR >::addUtilityNode(const DiscreteVariable& var, NodeId varId) {
-    auto   newMultiDim = new MultiDimArray< GUM_SCALAR >();
-    NodeId res;
-
-    try {
-      res = addUtilityNode(var, newMultiDim, varId);
-    } catch (Exception const&) {
-      if (newMultiDim != nullptr) delete newMultiDim;
-      throw;
-    }
-
-    return res;
+    return addUtilityNode(var, new MultiDimArray< GUM_SCALAR >(), varId);
   }
 
   /*
@@ -437,17 +428,7 @@ namespace gum {
    */
   template < GUM_Numeric GUM_SCALAR >
   NodeId InfluenceDiagram< GUM_SCALAR >::addChanceNode(const DiscreteVariable& var, NodeId varId) {
-    auto   newMultiDim = new MultiDimArray< GUM_SCALAR >();
-    NodeId res;
-
-    try {
-      res = addChanceNode(var, newMultiDim, varId);
-    } catch (Exception const&) {
-      delete newMultiDim;
-      throw;
-    }
-
-    return res;
+    return addChanceNode(var, new MultiDimArray< GUM_SCALAR >(), varId);
   }
 
   /*
@@ -459,13 +440,16 @@ namespace gum {
       InfluenceDiagram< GUM_SCALAR >::addChanceNode(const DiscreteVariable&               var,
                                                     MultiDimImplementation< GUM_SCALAR >* aContent,
                                                     NodeId DesiredId) {
+    // the influence diagram owns aContent from now on, even if the variable is refused
+    std::unique_ptr< MultiDimImplementation< GUM_SCALAR > > content(aContent);
+
     if (var.domainSize() < 2)
       GUM_ERROR(OperationNotAllowed,
                 "the variable " << var.name() << " has " << var.domainSize()
                                 << " state(s): a random variable needs at least 2 states")
     NodeId proposedId = addNode_(var, DesiredId);
 
-    auto varcpt = new Tensor< GUM_SCALAR >(aContent);
+    auto varcpt = new Tensor< GUM_SCALAR >(content.release());
     (*varcpt) << variable(proposedId);
     _tensorMap_.insert(proposedId, varcpt);
 
@@ -482,6 +466,9 @@ namespace gum {
       InfluenceDiagram< GUM_SCALAR >::addUtilityNode(const DiscreteVariable&               var,
                                                      MultiDimImplementation< GUM_SCALAR >* aContent,
                                                      NodeId DesiredId) {
+    // the influence diagram owns aContent from now on, even if the variable is refused
+    std::unique_ptr< MultiDimImplementation< GUM_SCALAR > > content(aContent);
+
     if (var.domainSize() != 1) {
       GUM_ERROR(InvalidArgument,
                 "Utility var have no state ( which implicates a "
@@ -490,7 +477,7 @@ namespace gum {
 
     NodeId proposedId = addNode_(var, DesiredId);
 
-    auto varut = new Tensor< GUM_SCALAR >(aContent);
+    auto varut = new Tensor< GUM_SCALAR >(content.release());
 
     (*varut) << variable(proposedId);
 

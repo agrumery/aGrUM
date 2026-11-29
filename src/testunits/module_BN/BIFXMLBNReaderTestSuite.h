@@ -934,6 +934,12 @@ namespace gum_tests {
     GUM_CHECK_ASSERT_THROWS_NOTHING(gum::BIFXMLBNReader< double > reader(net, file));
     gum::BIFXMLBNReader< double > reader(net, file);
     CHECK_THROWS_AS(reader.proceed(), const gum::IOError&);
+    try {
+      reader.proceed();
+    } catch (const gum::IOError& e) {
+      // as the other readers (the content also gives the place of the error in the C++ sources)
+      CHECK_NE(e.errorContent().find("No such file Schmurtz"), std::string::npos);
+    }
 
     if (net) delete net;
   }
@@ -1042,5 +1048,11 @@ namespace gum_tests {
     gum::BIFXMLBNReader< double > reader(&net,
                                          GET_RESSOURCES_PATH("bifxml/oneStateVariable.bifxml"));
     CHECK_THROWS_AS(reader.proceed(), const gum::OperationNotAllowed&);
+    try {
+      reader.proceed();
+    } catch (
+        const gum::OperationNotAllowed& e) {   // the error names the variable, as the other readers
+      CHECK_NE(e.errorContent().find("the variable A has 1 state(s)"), std::string::npos);
+    }
   }
 }   // namespace gum_tests

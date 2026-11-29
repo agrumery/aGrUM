@@ -125,6 +125,18 @@ def compileMarkovBlanket(bn, target) -> pyagrum.BayesNet:
   return mb
 
 
+def _raiseNullProbabilityRows(target, rows):
+  """
+  Raises IncompatibleEvidence for the rows (their indices) whose values of the Markov blanket of target have a null
+  probability in the model: the posterior of target is not defined for them. Called once every row is computed.
+  """
+  shown = ", ".join(map(str, rows[:10])) + (", ..." if len(rows) > 10 else "")
+  raise pyagrum.IncompatibleEvidence(
+    f"{len(rows)} row(s) have a null probability in the model (the posterior of '{target}' is not defined): "
+    f"rows {shown}"
+  )
+
+
 def _calcul_proba_for_nary_class(row, local_inst, dictName, MarkovBlanket, target):
   """
   Calculate the posterior distribution of variable target (given its Markov blanket)
@@ -144,7 +156,7 @@ def _calcul_proba_for_nary_class(row, local_inst, dictName, MarkovBlanket, targe
   Returns
   -------
       proba:
-          the probability distribution for target
+          the probability distribution for target (None if the row has a null probability in the model)
   """
   # create Instantiation with Markov Blanket's variables
   for n in MarkovBlanket.names():
@@ -155,6 +167,8 @@ def _calcul_proba_for_nary_class(row, local_inst, dictName, MarkovBlanket, targe
   p = MarkovBlanket.cpt(target).extract(local_inst)
   for i in MarkovBlanket.children(target):
     p *= MarkovBlanket.cpt(i).extract(local_inst)
+  if p.sum() == 0:  # the row has a null probability in the model
+    return None
   p.normalize()
 
   return p
@@ -179,9 +193,11 @@ def _calcul_most_probable_for_nary_class(row, local_inst, dictName, MarkovBlanke
   Returns
   -------
       tuple[int,proba]:
-          the value and the probability of the most probable class
+          the value and the probability of the most probable class (None if the row has a null probability in the model)
   """
   p = _calcul_proba_for_nary_class(row, local_inst, dictName, MarkovBlanket, target)
+  if p is None:  # the row has a null probability in the model
+    return None
   return p.argmax(), p.max()
 
 
@@ -208,7 +224,7 @@ def _calcul_proba_for_binary_class(row, label1, labels, Inst, dictName, MarkovBl
   Returns
   -------
       double
-          probability of getting label1 to the variable y
+          probability of getting label1 to the variable y (None if the row has a null probability in the model)
   """
 
   # create Instantiation with Markov Blanket's variables
@@ -229,7 +245,8 @@ def _calcul_proba_for_binary_class(row, label1, labels, Inst, dictName, MarkovBl
 
   res1 = weight(label1)
   res2 = sum(weight(label0) for label0 in labels)
+  if res1 + res2 == 0:  # the row has a null probability in the model
+    return None
 
   # normalize to have probabilities
-
   return res1 / (res1 + res2)

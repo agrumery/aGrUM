@@ -166,8 +166,11 @@ namespace gum {
     // proceed()
     bool _ioerror_;
 
+    /// raised by _addFatalError_ to stop the reading (the error is already in the errors)
+    struct FatalError_ {};
+
     void _addFatalError_(Idx lig, Idx col,
-                         std::string_view s);   // throw an exception
+                         std::string_view s);   // throw FatalError_
     void _addError_(Idx lig, Idx col, std::string_view s);
     void _addWarning_(Idx lig, Idx col, std::string_view s);
   };

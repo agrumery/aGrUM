@@ -61,7 +61,8 @@ namespace gum_tests {
     CHECK_EQ(copy.node2(), gum::NodeId(2));
     CHECK_EQ(copy.node3(), gum::NodeId(3));
 
-    gum::learning::GraphChange moved(std::move(gum::learning::GraphChange(triangle)));
+    gum::learning::GraphChange toMove(triangle);
+    gum::learning::GraphChange moved(std::move(toMove));
     CHECK_EQ(moved, copy);
 
     gum::learning::GraphChange assigned(gum::learning::ArcAddition(4, 5));

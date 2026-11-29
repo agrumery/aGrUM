@@ -40,6 +40,8 @@
 
 import unittest
 
+import numpy as np
+
 import pyagrum as gum
 
 from .pyAgrumTestSuite import addTests, pyAgrumTestCase
@@ -95,33 +97,18 @@ class BNDatabaseGeneratorTestCase(pyAgrumTestCase):
     bn = gum.fastBN("A->B[4]->C;A->D->C;D->E[3];")
     dbgen = gum.BNDatabaseGenerator(bn)
 
-    nbsample = 100
-    nbsamples = [nbsample * i for i in [1, 100, 1000]]
-
-    ns1, ns2, ns3 = nbsamples
-
     jointe = gum.Tensor().fillWith(1)
     for i in bn.nodes():
       jointe *= bn.cpt(i)
     entropy = jointe.entropy()
 
-    isOK = False
-    for i in range(self.nbLoopForApproximatedTest):
-      try:
-        ll1, ll2, ll3 = [dbgen.drawSamples(n) for n in nbsamples]
-
-        self.assertAlmostEqual(ns1 / ns2, ll1 / ll2, delta=0.1)
-        self.assertAlmostEqual(ns3 / ns2, ll3 / ll2, delta=0.1)
-        self.assertAlmostEqual(ns1 / ns3, ll1 / ll3, delta=0.1)
-
-        self.assertAlmostEqual(entropy, -ll1 / ns1, delta=0.5)
-        self.assertAlmostEqual(entropy, -ll2 / ns2, delta=0.2)
-        self.assertAlmostEqual(entropy, -ll3 / ns3, delta=0.1)
-        isOK = True
-        break
-      except AssertionError:
-        pass
-    self.assertEqual(isOK, True, " Error in loop for Approximated tests")
+    # drawSamples(n) returns the log2-likelihood of the n samples: -ll/n estimates the entropy, with a standard
+    # error sigma/sqrt(n), sigma being the standard deviation of log2 p under the joint distribution
+    p = jointe.toarray().flatten()
+    p = p[p > 0]
+    sigma = np.sqrt((p * np.log2(p) ** 2).sum() - entropy**2)
+    for n in (100, 10000, 100000):
+      self.assertAlmostEqual(entropy, -dbgen.drawSamples(n) / n, delta=5 * sigma / np.sqrt(n))
 
 
 ts = unittest.TestSuite()

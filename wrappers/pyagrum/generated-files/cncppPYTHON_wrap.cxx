@@ -6744,7 +6744,11 @@ SWIGINTERN PyObject *_wrap_CredalNet_src_bn(PyObject *self, PyObject *args) {
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__BayesNetT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -6784,7 +6788,11 @@ SWIGINTERN PyObject *_wrap_CredalNet_current_bn(PyObject *self, PyObject *args) 
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__BayesNetT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -8317,7 +8325,11 @@ SWIGINTERN PyObject *_wrap_CNMonteCarloSampling__asIApproximationSchemeConfigura
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IApproximationSchemeConfiguration, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -9262,7 +9274,11 @@ SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_CN(PyObject *self, PyObject *arg
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -10511,7 +10527,11 @@ SWIGINTERN PyObject *_wrap_CNLoopyPropagation__asIApproximationSchemeConfigurati
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IApproximationSchemeConfiguration, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -11456,7 +11476,11 @@ SWIGINTERN PyObject *_wrap_CNLoopyPropagation_CN(PyObject *self, PyObject *args)
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;

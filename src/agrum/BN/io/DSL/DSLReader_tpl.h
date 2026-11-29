@@ -107,13 +107,10 @@ namespace gum {
     if (_ioerror_) { GUM_ERROR(gum::IOError, "No such file " + streamName()) }
 
     if (!_parseDone_) {
+      _parseDone_ = true;   // the errors are readable even if the parser raises
       try {
-        _parseDone_ = true;
         _parser_->Parse();
-      } catch (gum::Exception& e) {
-        GUM_SHOWERROR(e);
-        return 1 + _parser_->errors().error_count;
-      }
+      } catch (gum::Exception& e) { _parser_->errors().addException(e, _streamName_); }
     }
 
     return (_parser_->errors().error_count);

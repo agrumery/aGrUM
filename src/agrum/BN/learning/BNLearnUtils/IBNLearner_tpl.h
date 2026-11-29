@@ -103,7 +103,7 @@ namespace gum::learning {
                          const std::vector< std::string >&  missing_symbols) :
       scoreDatabase_(filename, bn, missing_symbols) {
     filename_     = filename;
-    noPrior_      = new NoPrior(scoreDatabase_.databaseTable());
+    noPrior_      = new NoPrior(scoreDatabase_.databaseTable(), scoreDatabase_.nodeId2Columns());
     inducedTypes_ = false;
     GUM_CONSTRUCTOR(IBNLearner);
   }

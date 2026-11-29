@@ -429,9 +429,10 @@ class CausalEffectEstimation:
 
   # Model fitting
 
-  def _fitEstimator(self, **fit_params) -> None:
+  def _fitEstimator(self, estimator: Any, **fit_params) -> None:
     """
-    Fits the specified causal effect estimator to the data.
+    Fits the specified causal effect estimator to the data. The estimator is kept only once it is fitted: if the
+    adjustment is refused or the fit raises, the former estimator (if any) is kept.
 
     Parameters
     ----------
@@ -456,14 +457,14 @@ class CausalEffectEstimation:
 
     if self._adjustment not in self._ADJUSTMENT_ERRORS:
       raise MisspecifiedAdjustmentError("fitting an estimator")
-    assert self._estimator is not None, "Please set an estimator before fitting."
+    assert estimator is not None, "Please give an estimator to fit."
     assert self._X is not None and self._T is not None and self._y is not None
 
     match self._adjustment:
       case self._IV:
         assert self._w is not None
         try:
-          return self._estimator.fit(
+          result = estimator.fit(
             X=self._df[[*self._X]],
             treatment=self._df[self._T],
             y=self._df[self._y],
@@ -471,7 +472,7 @@ class CausalEffectEstimation:
             **fit_params,
           )
         except TypeError:
-          return self._estimator.fit(
+          result = estimator.fit(
             X=self._df[[*self._X]],
             treatment=self._df[self._T],
             y=self._df[self._y],
@@ -481,22 +482,21 @@ class CausalEffectEstimation:
 
       case self._FRONTDOOR:
         assert self._M is not None
-        return self._estimator.fit(
+        result = estimator.fit(
           X=self._df[[*self._X]], treatment=self._df[self._T], y=self._df[self._y], M=self._df[[*self._M]], **fit_params
         )
 
       case self._BACKDOOR:
-        return self._estimator.fit(
-          X=self._df[[*self._X]], treatment=self._df[self._T], y=self._df[self._y], **fit_params
-        )
+        result = estimator.fit(X=self._df[[*self._X]], treatment=self._df[self._T], y=self._df[self._y], **fit_params)
 
       case self._RCT:
-        return self._estimator.fit(
-          X=self._df[[*self._X]], treatment=self._df[self._T], y=self._df[self._y], **fit_params
-        )
+        result = estimator.fit(X=self._df[[*self._X]], treatment=self._df[self._T], y=self._df[self._y], **fit_params)
 
       case _:
         raise MisspecifiedAdjustmentError("fitting an estimator")
+
+    self._estimator = estimator
+    return result
 
   def _checkAdjustment(self, estimator_name: str, *supported: str) -> None:
     """
@@ -565,9 +565,10 @@ class CausalEffectEstimation:
     if self._adjustment is None:
       raise MisspecifiedAdjustmentError("fitting the CausalBNEstimator estimator")
     assert self._T is not None and self._y is not None
-    self._estimator = CausalBNEstimator(self._causal_model, self._T, self._y, self._w)  # type: ignore[arg-type]
+    estimator = CausalBNEstimator(self._causal_model, self._T, self._y, self._w)  # type: ignore[arg-type]
 
-    self._estimator.fit(self._df)
+    estimator.fit(self._df)
+    self._estimator = estimator  # kept only once it is fitted
 
   def fitCustomEstimator(self, estimator: Any) -> Any:
     """
@@ -593,8 +594,7 @@ class CausalEffectEstimation:
         No adjustment, or the unknown adjustment, has been selected.
     """
 
-    self._estimator = estimator
-    self._fitEstimator()
+    self._fitEstimator(estimator)
 
   # RCT
 
@@ -623,8 +623,7 @@ class CausalEffectEstimation:
     if self._adjustment == self._BACKDOOR and self._X:
       raise BackdoorError("DM")
 
-    self._estimator = DM()
-    self._fitEstimator()
+    self._fitEstimator(DM())
 
   # Backdoor
 
@@ -655,8 +654,7 @@ class CausalEffectEstimation:
 
     self._checkBackdoorLearner("SLearner")
 
-    self._estimator = SLearner(**estimator_params)
-    self._fitEstimator()
+    self._fitEstimator(SLearner(**estimator_params))
 
   def fitTLearner(self, **estimator_params) -> Any:
     """
@@ -691,8 +689,7 @@ class CausalEffectEstimation:
 
     self._checkBackdoorLearner("TLearner")
 
-    self._estimator = TLearner(**estimator_params)
-    self._fitEstimator()
+    self._fitEstimator(TLearner(**estimator_params))
 
   def fitXLearner(self, **estimator_params) -> Any:
     """
@@ -736,8 +733,7 @@ class CausalEffectEstimation:
 
     self._checkBackdoorLearner("XLearner")
 
-    self._estimator = XLearner(**estimator_params)
-    self._fitEstimator()
+    self._fitEstimator(XLearner(**estimator_params))
 
   def fitPStratification(self, **estimator_params) -> Any:
     """
@@ -770,8 +766,7 @@ class CausalEffectEstimation:
 
     self._checkBackdoorLearner("PStratification")
 
-    self._estimator = PStratification(**estimator_params)
-    self._fitEstimator()
+    self._fitEstimator(PStratification(**estimator_params))
 
   def fitIPW(self, **estimator_params) -> Any:
     """
@@ -801,8 +796,7 @@ class CausalEffectEstimation:
 
     self._checkBackdoorLearner("IPW")
 
-    self._estimator = IPW(**estimator_params)
-    self._fitEstimator()
+    self._fitEstimator(IPW(**estimator_params))
 
   # Frontdoor
 
@@ -836,8 +830,7 @@ class CausalEffectEstimation:
 
     self._checkAdjustment("SimplePlugIn", self._FRONTDOOR)
 
-    self._estimator = SimplePlugIn(**estimator_params)
-    self._fitEstimator()
+    self._fitEstimator(SimplePlugIn(**estimator_params))
 
   def fitGeneralizedPlugIn(self, **estimator_params) -> Any:
     """
@@ -866,8 +859,7 @@ class CausalEffectEstimation:
     self._checkAdjustment("GeneralizedPlugIn", self._FRONTDOOR)
     self._checkCovariates("GeneralizedPlugIn", "fitSimplePlugIn")
 
-    self._estimator = GeneralizedPlugIn(**estimator_params)
-    self._fitEstimator()
+    self._fitEstimator(GeneralizedPlugIn(**estimator_params))
 
   # Instrumental Variable
 
@@ -890,8 +882,7 @@ class CausalEffectEstimation:
 
     self._checkAdjustment("Wald", self._IV)
 
-    self._estimator = Wald()
-    self._fitEstimator()
+    self._fitEstimator(Wald())
 
   def fitWaldIPW(self, **estimator_params) -> Any:
     """
@@ -922,8 +913,7 @@ class CausalEffectEstimation:
     self._checkAdjustment("WaldIPW", self._IV)
     self._checkCovariates("WaldIPW", "fitWald")
 
-    self._estimator = WaldIPW(**estimator_params)
-    self._fitEstimator()
+    self._fitEstimator(WaldIPW(**estimator_params))
 
   def fitNormalizedWaldIPW(self, **estimator_params) -> Any:
     """
@@ -954,8 +944,7 @@ class CausalEffectEstimation:
     self._checkAdjustment("NormalizedWaldIPW", self._IV)
     self._checkCovariates("NormalizedWaldIPW", "fitWald")
 
-    self._estimator = NormalizedWaldIPW(**estimator_params)
-    self._fitEstimator()
+    self._fitEstimator(NormalizedWaldIPW(**estimator_params))
 
   def fitTSLS(self, **estimator_params) -> Any:
     """
@@ -987,8 +976,7 @@ class CausalEffectEstimation:
 
     self._checkAdjustment("TSLS", self._IV)
 
-    self._estimator = TSLS(**estimator_params)
-    self._fitEstimator()
+    self._fitEstimator(TSLS(**estimator_params))
 
   # Estimation
 

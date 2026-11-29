@@ -209,14 +209,15 @@ namespace gum {
       if (_nodeId2columns_.empty()) {
         // check all the ids
         for (std::size_t i = std::size_t(0); i < size; ++i) {
-          if (database.variable(i).varType() == VarType::CONTINUOUS) {
-            // here, var i does not correspond to a discrete variable.
+          // without mapping, the ids are the columns of the database
+          if (database.variable(ids[i]).varType() == VarType::CONTINUOUS) {
+            // here, var ids[i] does not correspond to a discrete variable.
             // we check whether there are other non discrete variables, so that
             // we can generate an exception mentioning all these variables
-            std::vector< std::string > bad_vars{database.variable(i).name()};
+            std::vector< std::string > bad_vars{database.variable(ids[i]).name()};
             for (++i; i < size; ++i) {
-              if (database.variable(i).varType() == VarType::CONTINUOUS)
-                bad_vars.push_back(database.variable(i).name());
+              if (database.variable(ids[i]).varType() == VarType::CONTINUOUS)
+                bad_vars.push_back(database.variable(ids[i]).name());
             }
             _raiseCheckException_(bad_vars);
           }

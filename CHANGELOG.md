@@ -80,7 +80,30 @@
     - Bug fixes: `mutilateBN` reads a value given by its index (`{"B": [1]}` or `{"B": 1}`, `SizeError` or a wrong
       value before), uses all the labels of a list of possible values (only the first one before), normalizes the CPT
       of a soft intervention given as a 0/1 likelihood, and accepts the ids of the variables as keys for the
-      interventions. Invalid values raise `ValueError`.
+      interventions. Invalid values raise `ValueError`. A soft intervention on a child of a hard value keeps its
+      distribution (it was replaced by the CPT of the child at this value, or an error was raised if the child had other
+      parents). `mutilateBN` relies on the C++ `BNMutilation`.
+    - `BNClassifier`: the id of a node of `bn_` (and of `possibleSkeleton`, and in `constraints`) is the position of
+      its column: the column `i` of `X` for `fit` (the target has the id `X.shape[1]`), the column `j` of `data`, the
+      target included, for `fitFromTabular`. Before, the target had the id 0 and the column `i` the id `i+1`.
+    - Bug fixes: `BNClassifier`: a constant column, removed, shifted the ids of the next columns (`possibleSkeleton`
+      was applied to the wrong variables); its id is now unused. A data whose columns are all constant raises
+      `ValueError` (the classifier predicted the prior of the target). The docstring of `fit` no longer describes the
+      parameters `data` and `targetName`, and its error message names `fitFromTabular`.
+    - Bug fixes: `BNClassifier`: rows with a null probability in the model (a Bayesian network given to
+      `fromTrainedModel` with null parameters) make `predict` and `predict_proba` raise `IncompatibleEvidence`, which
+      gives their indices once every row is computed (`ZeroDivisionError`, or a null distribution and the first class
+      without warning, before). `fromTrainedModel` refuses a `targetModality` which is not a label of the target
+      (`ValueError`, it failed at the first prediction), and its error messages are in English.
+    - Bug fixes: `DiscreteTypeProcessor`: a constant column given a discretization method (`quantile`, `NML`, `CAIM`,
+      `MDLP`...) is removed with a warning, as without parameters and as `audit` says ("Constant"); it raised a
+      misleading error ("gave only 1 bin") or a numpy error.
+    - Bug fixes: `CausalEffectEstimation`: an estimator is kept only once it is fitted; a refused adjustment or a
+      failing fit (`fitCustomEstimator`, `fitCausalBNEstimator`...) keeps the former one (an unfitted estimator was
+      kept).
+    - Bug fixes: `pyagrum.lib.notebook.getJT(jt, size, model)` labels the cliques by the names of the variables of
+      `model`, by their ids without model (it always raised `AttributeError`: a junction tree does not know its model).
+      `getCliqueGraph` takes `size` into account.
     - Bug fixes: `DiscreteTypeProcessor.audit` gives the parameter of the discretization under the key `param` for all
       the variables (`nbBins` for the default parameters before) and no longer changes the settings of the processor.
       The key `nbBins` is deprecated after 3.4.0.
@@ -107,7 +130,9 @@
       `VariableElimination`, and their second constructor argument (the finder type), are deprecated after 3.4.0 and
       ignored: the nodes d-separated from the targets given the evidence are always removed (Bayes-Ball).
     - Bug fixes: a string that cannot be encoded in UTF-8 (a lone surrogate such as `"\udc80"`) given as a name raises
-      `UnicodeEncodeError` (it crashed).
+      `UnicodeEncodeError` (it crashed). An int too large for a C long given as a node id or a value
+      (`Instantiation.fromdict()`, the node sets, the BNLearner constraints, `KTBNDatabaseGenerator.drawSamples()`...)
+      raises `OverflowError` (it could crash).
     - Documentation: `connectedComponents()` and `chainComponents()` map each node to the index of its component (not
       to a root node), and `connectedComponentsList()` is keyed by these indices. `DiGraph.completeGraph(n)` has an arc
       i->j for every i<j. The family of a node of a `MarkovRandomField` is the node alone. `randomBN(domain_size=...)`
@@ -119,6 +144,10 @@
       `"Constant"`; `discretizedTemplate` and `BNClassifier.fit` remove it with a `UserWarning` (unless its domain is
       given by `setDiscretizationParameters`), and the predictions ignore it. `qBNMC` no longer needs its own check
       of the variables with a single state.
+    - `BNClassifier`: the key `"MaxIndegree"` of `constraints` bounds the number of parents of a node
+      (`BNLearner.setMaxIndegree`), hence the size of the CPTs; it is checked by `fit`. `learnBN` and
+      `learnParameters` raise `SizeError` for a CPT larger than `pyagrum.config['learning', 'maxCPTSize']` (see
+      aGrUM): MIIC on the data of the notebook on classifiers gave 13 parents to a node (a CPT of 49 GB).
 
 - aGrUM
 
@@ -162,7 +191,8 @@
       without any stopping criterion; all the criteria (epsilon, rate, iterations, time) start after it. It was done
       twice: the epsilon and rate criteria also waited for `burnIn()` more samples, and the time of the burn-in was
       counted in `maxTime`.
-    - The configuration key `approximation.burnIn` is removed: only the sections `gibbs` and `gibbsKL` have a burn-in.
+    - Deprecations: the configuration key `approximation.burnIn` is deprecated after 3.4.0 and has no effect: only the
+      sections `gibbs` and `gibbsKL` have a burn-in.
     - Deprecations: `ApproximationScheme::remainingBurnIn()` is deprecated after 3.4.0 (it is always 0).
     - Deprecations: `LazyPropagation`, `ShaferShenoyInference` and `VariableElimination` always remove the nodes
       d-separated from the targets given the evidence with Bayes-Ball before building their junction tree:
@@ -183,7 +213,14 @@
     - Bug fixes: for a node of the Bayesian network which is not installed in a `BayesNetFragment`, `isInstalledNode` and
       `existsArc` by name give false (they raised `NotFound`), and `exists` by name gives false (it gave true).
     - Bug fixes: `chi2`, `G2`, `mutualInformation`, `correctedMutualInformation` and `logLikelihood` of `BNLearner` name the
-      column given twice in `DuplicateElement`, and ignore the repetitions in the conditioning set.
+      column given twice in `DuplicateElement`, and ignore the repetitions in the conditioning set; so do `score`
+      (which raised `DuplicateElement` on a repeated conditioning variable), `rawPseudoCount` and `pseudoCount` (whose
+      message did not name the column).
+    - Bug fixes: `BNLearner::useDirichletPrior(bn)` finds the variables of the prior Bayesian network by their names
+      (they were read with the ids of the learner: a prior whose variables were added in another order, as
+      `fastBN("A->C<-B")` for the columns A, B, C, gave a wrong prior without any message). A column which is not a
+      variable of the prior raises `NotFound`, a variable without the labels of its column `InvalidArgument`. A copy of a
+      `BNLearner` keeps its prior Bayesian network.
       `useScorefNML()` of the KTBN learners returns the learner, as the other `useXXX`.
     - Bug fixes: `KTBNAdaptiveLearner::state()` shows the possible edges as `A--B`, as `BNLearner` does (it showed them
       as arcs).
@@ -196,7 +233,22 @@
       `IOError` for a missing file (an error was counted). `O3prmBNReader::proceed` throws `IOError` for a missing file,
       as documented.
     - Bug fixes: `GumBNReader`, `GumIDReader` and `GumMRFReader::proceed` throw `IOError` for a missing file (an error
-      was counted), as the other readers.
+      was counted), as the other readers. The XML readers (`BIFXMLBNReader`, `XDSLBNReader`, `BIFXMLIDReader`) say
+      `No such file ...` for a missing file, as the other readers (the message came from the XML parser).
+    - Bug fixes: `BayesNet::add(var, content)` and `InfluenceDiagram::addChanceNode(var, content)`/`addUtilityNode`
+      own the content even if the variable is refused: the aggregators (`addAND`, `addMAX`...), `addNoisyOR`,
+      `addNoisyAND` and `addLogit` leaked it for a refused variable (fewer than 2 states, name already used).
+    - `BNMutilation` computes the Bayesian network modified by interventions and observations, and the evidence to
+      enter into it (used by `pyagrum.mutilateBN`).
+    - Bug fixes: a `BNLearner` built on a template Bayesian network whose ids are not 0..n-1 (they are not the
+      columns of the database) gives the same results as with contiguous ids: `chi2`, `G2`, `logLikelihood`,
+      `rawPseudoCount` and `pseudoCount` raised `UndefinedElement`, `mutualInformation` and
+      `correctedMutualInformation` read the wrong columns (wrong values in silence), MIIC, PC and FCI raised
+      `NotFound`, `learnParameters(dag)` refused the dag (`MissingVariableInDatabase`), `domainSize(id)` and `state()`
+      read the wrong columns. `RecordCounter` checks the types of the variables of the counted ids (it checked the
+      first columns).
+    - Bug fixes: the debug builds report the memory leaks again (every deleted object was counted as a leak), and their
+      programs no longer crash at exit (the counters were destroyed before some static objects of aGrUM).
     - Bug fixes: `GraphicalModelInference::onEvidenceAdded_` and `onEvidenceChanged_` are fired before the evidence is
       stored or changed: an inference that refuses an evidence (sampling with a soft evidence, LIMID with a soft evidence
       on a decision node or an evidence on a utility node) leaves the evidence unchanged.
@@ -205,6 +257,30 @@
       parameters are all 1: it gave 1 as soon as one of them was. It gives 1 only if all the parameters are 1.
     - Bug fixes: the CMake targets and the pkg-config file of the shared libraries give `AGRUM_BUILD_SHARED_LIBS` to
       their clients: with MSVC, a program using the shared libraries did not link (LNK2019, issue #212).
+    - Bug fixes: the BIF, NET, DSL, UAI (BN and MRF), FMDP dat and O3PRM readers no longer print an exception
+      raised while reading: it is an error of the reader (its type and its message), counted once (`proceed()`
+      counted one more error, two for a fatal error of the UAI readers). These errors are available after such an
+      exception (the BIF and NET readers gave none). The DSL reader goes on after a refused variable (`NotFound`
+      stopped it) and warns for a CPT with too few values (the missing ones are 0; it read past the values) or too
+      many. `ErrorsContainer::addException(const Exception&, filename)` adds such an error.
+    - A learned Bayesian network whose CPT would have more than `learning.maxCPTSize` parameters (new configuration
+      key, 1250000000 = 10 GB of doubles, read when the learner is created) raises `SizeError` before the
+      allocation (`learnBN`, `learnParameters`), naming the node and its number of parents: the process was killed
+      by the system. `DAG2BNLearner::createBN` is no longer static: `DAG2BNLearner().createBN(...)`.
+    - Bug fixes: memory leaks: `MultipleInferenceEngine` (credal networks) frees the data of its threads in its
+      destructor and before a new inference (only `eraseAllEvidence()` did); `BIFXMLBNReader` and `BIFXMLIDReader`
+      leaked a refused variable, `O3prmBNReader` the PRM of a missing file, `ActionSet::operator=` its former actions.
+      The move constructor of `ASTtree` moves its type. The debug builds count correctly the `AVLTreeNode`,
+      `ASTtree`, `Dirichlet`, approximation schemes, BN generators, estimators and `ExactBNdistance` objects.
+    - Bug fixes: the CMake package of an installed aGrUM always looks for `Threads` (`find_dependency`), and for
+      OpenMP when aGrUM uses it: the targets always link `Threads::Threads`, and a client of an aGrUM built with
+      OpenMP threads failed at `find_package(aGrUM)`.
+    - `act`: `--build-dir FOLDER` builds in another folder at the root of aGrUM (default `build`, not saved as a
+      default), so that two builds of the same sources do not interact. `act test release aGrUM -m client` installs
+      aGrUM in the build folder, then compiles and runs a client program (`src/testunits/installedClient`) against
+      it. `act guideline --check guards` (a default check) checks the include protections (`#pragma once` for the
+      test suites, `_inl.h` and `_tpl.h`, `GUM_..._H` guards otherwise); `--check header` checks every file except
+      those generated by CoCo/R (the files whose name contains "Parser" or "Scanner" were skipped).
 
 ## Changelog for 3.4.0
 

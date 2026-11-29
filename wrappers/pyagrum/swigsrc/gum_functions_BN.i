@@ -375,12 +375,11 @@ def randomBN(*, n: int = 5, names: list[str] | None = None, ratio_arc: float = 1
   return bn
 
 
-def _mutilationDistribution(var: DiscreteVariable, value: typing.Any) -> tuple[list[float], int | None]:
+def _mutilationValue(var: DiscreteVariable, value: typing.Any) -> list[float]:
   """
-  The distribution (or likelihood) given for ``var`` in `pyagrum.mutilateBN`, and the index of its value if this
-  value is hard (None otherwise).
+  The value given for ``var`` in `pyagrum.mutilateBN` as a list of numbers for `pyagrum._BNMutilation`: empty
+  (equiprobability), a distribution or a 0/1 likelihood. Only the labels and the indices are checked here.
   """
-  import math
   import numbers
 
   n = var.domainSize()
@@ -388,21 +387,10 @@ def _mutilationDistribution(var: DiscreteVariable, value: typing.Any) -> tuple[l
     value = [value]
   value = list(value)
 
-  if len(value) == 0:  # soft: equiprobability
-    return [1 / n] * n, None
-
-  if len(value) == n and all(isinstance(v, numbers.Real) and not isinstance(v, str) for v in value):
-    if any(v < 0 for v in value):
-      raise ValueError(f"The distribution given for '{var.name()}' has a negative value: {value}.")
-    is_likelihood = all(v in (0, 1) for v in value)
-    if not is_likelihood and not math.isclose(sum(value), 1):
-      raise ValueError(
-        f"The values given for '{var.name()}' are neither a distribution (sum = 1) nor a 0/1 likelihood: {value}."
-      )
-    if sum(value) == 0:
-      raise ValueError(f"The likelihood given for '{var.name()}' is null: {value}.")
-    ones = [i for i, v in enumerate(value) if v == 1]
-    return value, (ones[0] if len(ones) == 1 and sum(value) == 1 else None)
+  if len(value) == 0 or (
+    len(value) == n and all(isinstance(v, numbers.Real) and not isinstance(v, str) for v in value)
+  ):  # equiprobability, distribution or likelihood: checked by _BNMutilation
+    return [float(v) for v in value]
 
   # a set of possible values, given by their labels or their indices
   indices = set()
@@ -419,7 +407,7 @@ def _mutilationDistribution(var: DiscreteVariable, value: typing.Any) -> tuple[l
       raise ValueError(
         f"The values given for '{var.name()}' are neither labels, nor indices, nor a distribution of size {n}: {value}."
       )
-  return [1 if i in indices else 0 for i in range(n)], (next(iter(indices)) if len(indices) == 1 else None)
+  return [1.0 if i in indices else 0.0 for i in range(n)]
 
 
 def mutilateBN(
@@ -468,64 +456,25 @@ def mutilateBN(
     (unknown label, index out of the domain, negative value, list of the size of the domain which is neither a
     distribution nor a 0/1 likelihood).
   """
-  if intervention is None:
-    intervention = dict()
+  # the ids of the variables, in the order of the arguments
+  values = [
+    (bn.idFromName(var) if isinstance(var, str) else var, value, add)
+    for given, add in ((intervention, _BNMutilation.addIntervention), (observation, _BNMutilation.addObservation))
+    for var, value in (given or {}).items()
+  ]
 
-  if observation is None:
-    observation = dict()
+  mutilation = _BNMutilation(bn)
+  for node, value, add in values:
+    try:
+      add(mutilation, node, _mutilationValue(bn.variable(node), value))
+    except ArgumentError as e:  # an invalid value, or a variable both an intervention and an observation
+      raise ValueError(str(e)) from e
 
-  # the variables by their names
-  intervention = {bn.variable(var).name(): value for var, value in intervention.items()}
-  observation = {bn.variable(var).name(): value for var, value in observation.items()}
-
-  # Check that a variable is not an intervention and an observation
-  if len(set(intervention).intersection(set(observation))) > 0:
-    raise ValueError("A variable can't be an intervention and an observation")
-
-  inter_bn = BayesNet(bn)
-  evidence = dict()  # Track the new distribution to update
-  list_hard = dict()  # Track the hard values
-
-  ## Delete relations
-  for typeSet, toModify in (("intervention", intervention), ("observation", observation)):
-    for var, value in toModify.items():
-      var_id = bn.idFromName(var)
-
-      # Delete relations from parents for interventions
-      if typeSet == "intervention":
-        for par in bn.parents(var_id):
-          inter_bn.eraseArc(par, var_id)
-
-      # Determine the new distributions
-      evidence[var], hard = _mutilationDistribution(bn.variable(var_id), value)
-
-      # If hard values
-      if hard is not None:
-        # Track the new values
-        list_hard[var] = bn.variable(var_id).label(hard)
-
-        # Delete relation toward children
-        for chi in bn.children(var_id):
-          inter_bn.eraseArc(var_id, chi)
-
-  ## Update the distributions
-  for var in list(evidence):
-    # Update variable if intervention
-    if var in intervention:
-      total = sum(evidence[var])
-      inter_bn.cpt(var).fillWith([v / total for v in evidence[var]])
-
-    # Update children if hard evidence
-    if var in list_hard:
-      for chi in bn.children(var):
-        inter_bn.cpt(chi)[:] = bn.cpt(chi)[list_hard]
-
-      # If intervention, remove var
-      if var in intervention:
-        inter_bn.erase(var)
-        del evidence[var]
-
-  return (inter_bn, evidence)
+  evidence_nodes = mutilation.evidenceNodes()
+  evidence = {
+    bn.variable(node).name(): list(mutilation.evidence(node)) for node, _, _ in values if node in evidence_nodes
+  }
+  return (mutilation.mutilatedBN(), evidence)
 
 
 def getPosterior(

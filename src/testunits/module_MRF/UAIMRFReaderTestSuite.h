@@ -171,7 +171,9 @@ namespace gum_tests {
     gum::MarkovRandomField< double > net;
     gum::UAIMRFReader< double >      reader(&net,
                                             GET_RESSOURCES_PATH("uai/oneStateVariable_markov.uai"));
-    CHECK_NE(reader.proceed(), static_cast< gum::Size >(0));
+    // the fatal error is counted once and nothing is printed
+    CHECK_EQ(reader.proceed(), static_cast< gum::Size >(1));
+    CHECK_EQ(reader.errors(), static_cast< gum::Size >(1));
     bool found = false;
     for (gum::Idx i = 0; i < reader.errors() + reader.warnings(); ++i)
       if (reader.errMsg(i).find("Number of modalities should be at least 2") != std::string::npos)

@@ -106,9 +106,11 @@ namespace gum {
   template < GUM_Numeric GUM_SCALAR >
   Size O3prmBNReader< GUM_SCALAR >::proceed() {
     prm::o3prm::O3prmReader< GUM_SCALAR > reader;
+    // the reader does not own its PRM: released even if readFile throws (no file)
+    const std::unique_ptr< gum::prm::PRM< GUM_SCALAR > > owner(reader.prm());
     if (_classpath_ != "") { reader.addClassPath(_classpath_); }
     reader.readFile(_filename_);
-    gum::prm::PRM< GUM_SCALAR >* prm = reader.prm();
+    gum::prm::PRM< GUM_SCALAR >* prm = owner.get();
     _errors_                         = reader.errorsContainer();
 
 
@@ -185,8 +187,6 @@ namespace gum {
         }
       }
     }
-
-    delete prm;
 
     return errors();
   }

@@ -138,6 +138,7 @@ namespace gum_tests {
                                          "Asia");
     gum::Size                    res = 0;
     GUM_CHECK_ASSERT_THROWS_NOTHING(res = reader2.proceed());   // class plop not existing
+    CHECK_EQ(res, static_cast< gum::Size >(1));
     CHECK_EQ(reader2.errors(), static_cast< gum::Size >(1));    // class plop not existing
     CHECK_EQ(bn.size(), static_cast< gum::Size >(0));
   }

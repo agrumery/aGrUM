@@ -3918,179 +3918,180 @@ namespace Swig {
 #define SWIGTYPE_p_gum__Arc swig_types[24]
 #define SWIGTYPE_p_gum__ArcGraphPart swig_types[25]
 #define SWIGTYPE_p_gum__ArgumentError swig_types[26]
-#define SWIGTYPE_p_gum__BNdistanceT_double_t swig_types[27]
-#define SWIGTYPE_p_gum__BayesNetFragmentT_double_t swig_types[28]
-#define SWIGTYPE_p_gum__BayesNetT_double_t swig_types[29]
-#define SWIGTYPE_p_gum__CPDAG swig_types[30]
-#define SWIGTYPE_p_gum__CPTError swig_types[31]
-#define SWIGTYPE_p_gum__CausalImpactT_double_t swig_types[32]
-#define SWIGTYPE_p_gum__ChainGraph swig_types[33]
-#define SWIGTYPE_p_gum__CliqueGraph swig_types[34]
-#define SWIGTYPE_p_gum__Configuration swig_types[35]
-#define SWIGTYPE_p_gum__DAG swig_types[36]
-#define SWIGTYPE_p_gum__DAGmodel swig_types[37]
-#define SWIGTYPE_p_gum__DatabaseError swig_types[38]
-#define SWIGTYPE_p_gum__DefaultInLabel swig_types[39]
-#define SWIGTYPE_p_gum__DiGraph swig_types[40]
-#define SWIGTYPE_p_gum__DiGraphListener swig_types[41]
-#define SWIGTYPE_p_gum__DiscreteGraphicalModel swig_types[42]
-#define SWIGTYPE_p_gum__DiscreteVariable swig_types[43]
-#define SWIGTYPE_p_gum__DiscretizedVariableT_double_t swig_types[44]
-#define SWIGTYPE_p_gum__DuplicateElement swig_types[45]
-#define SWIGTYPE_p_gum__DuplicateLabel swig_types[46]
-#define SWIGTYPE_p_gum__DuplicateScheduleMultiDim swig_types[47]
-#define SWIGTYPE_p_gum__Edge swig_types[48]
-#define SWIGTYPE_p_gum__EdgeGraphPart swig_types[49]
-#define SWIGTYPE_p_gum__EssentialGraph swig_types[50]
-#define SWIGTYPE_p_gum__ExactBNdistanceT_double_t swig_types[51]
-#define SWIGTYPE_p_gum__Exception swig_types[52]
-#define SWIGTYPE_p_gum__FactoryError swig_types[53]
-#define SWIGTYPE_p_gum__FactoryInvalidState swig_types[54]
-#define SWIGTYPE_p_gum__FastSyntaxCheck swig_types[55]
-#define SWIGTYPE_p_gum__FatalError swig_types[56]
-#define SWIGTYPE_p_gum__FormatNotFound swig_types[57]
-#define SWIGTYPE_p_gum__GibbsBNdistanceT_double_t swig_types[58]
-#define SWIGTYPE_p_gum__GibbsSamplingT_double_t swig_types[59]
-#define SWIGTYPE_p_gum__GraphError swig_types[60]
-#define SWIGTYPE_p_gum__GraphicalModel swig_types[61]
-#define SWIGTYPE_p_gum__HedgeException swig_types[62]
-#define SWIGTYPE_p_gum__IApproximationSchemeConfiguration swig_types[63]
-#define SWIGTYPE_p_gum__IBayesNetT_double_t swig_types[64]
-#define SWIGTYPE_p_gum__IDiscretizedVariable swig_types[65]
-#define SWIGTYPE_p_gum__IOError swig_types[66]
-#define SWIGTYPE_p_gum__ImmutableGraphT_gum__ChainGraph_t swig_types[67]
-#define SWIGTYPE_p_gum__ImmutableGraphT_gum__MarkedGraph_t swig_types[68]
-#define SWIGTYPE_p_gum__ImmutableGraphT_gum__PDAG_t swig_types[69]
-#define SWIGTYPE_p_gum__ImmutableMixedGraphT_gum__ChainGraph_t swig_types[70]
-#define SWIGTYPE_p_gum__ImmutableMixedGraphT_gum__PDAG_t swig_types[71]
-#define SWIGTYPE_p_gum__ImportanceSamplingT_double_t swig_types[72]
-#define SWIGTYPE_p_gum__IncompatibleEvidence swig_types[73]
-#define SWIGTYPE_p_gum__IncompatibleScorePrior swig_types[74]
-#define SWIGTYPE_p_gum__Instantiation swig_types[75]
-#define SWIGTYPE_p_gum__IntegerVariable swig_types[76]
-#define SWIGTYPE_p_gum__InvalidArc swig_types[77]
-#define SWIGTYPE_p_gum__InvalidArgument swig_types[78]
-#define SWIGTYPE_p_gum__InvalidArgumentsNumber swig_types[79]
-#define SWIGTYPE_p_gum__InvalidDirectedCycle swig_types[80]
-#define SWIGTYPE_p_gum__InvalidEdge swig_types[81]
-#define SWIGTYPE_p_gum__InvalidNode swig_types[82]
-#define SWIGTYPE_p_gum__InvalidPartiallyDirectedCycle swig_types[83]
-#define SWIGTYPE_p_gum__IteratorError swig_types[84]
-#define SWIGTYPE_p_gum__LabelizedVariable swig_types[85]
-#define SWIGTYPE_p_gum__LazyPropagationT_double_t swig_types[86]
-#define SWIGTYPE_p_gum__LearningError swig_types[87]
-#define SWIGTYPE_p_gum__ListConstIteratorSafeT_Debug_t swig_types[88]
-#define SWIGTYPE_p_gum__ListConstIteratorT_Debug_t swig_types[89]
-#define SWIGTYPE_p_gum__Listener swig_types[90]
-#define SWIGTYPE_p_gum__LoopyBeliefPropagationT_double_t swig_types[91]
-#define SWIGTYPE_p_gum__LoopySamplingInferenceT_double_gum__GibbsSampling_t swig_types[92]
-#define SWIGTYPE_p_gum__LoopySamplingInferenceT_double_gum__ImportanceSampling_t swig_types[93]
-#define SWIGTYPE_p_gum__LoopySamplingInferenceT_double_gum__MonteCarloSampling_t swig_types[94]
-#define SWIGTYPE_p_gum__LoopySamplingInferenceT_double_gum__WeightedSampling_t swig_types[95]
-#define SWIGTYPE_p_gum__MAG swig_types[96]
-#define SWIGTYPE_p_gum__MCBNDistanceT_double_t swig_types[97]
-#define SWIGTYPE_p_gum__MPDAG swig_types[98]
-#define SWIGTYPE_p_gum__MarkedGraph swig_types[99]
-#define SWIGTYPE_p_gum__MarkovBlanket swig_types[100]
-#define SWIGTYPE_p_gum__MarkovRandomFieldT_double_t swig_types[101]
-#define SWIGTYPE_p_gum__MeekRules swig_types[102]
-#define SWIGTYPE_p_gum__MissingValueInDatabase swig_types[103]
-#define SWIGTYPE_p_gum__MissingVariableInDatabase swig_types[104]
-#define SWIGTYPE_p_gum__MixedGraph swig_types[105]
-#define SWIGTYPE_p_gum__MonteCarloSamplingT_double_t swig_types[106]
-#define SWIGTYPE_p_gum__MultiDimAdressable swig_types[107]
-#define SWIGTYPE_p_gum__MultiDimArrayT_double_t swig_types[108]
-#define SWIGTYPE_p_gum__MultiDimContainerT_double_t swig_types[109]
-#define SWIGTYPE_p_gum__MultiDimDecoratorT_double_t swig_types[110]
-#define SWIGTYPE_p_gum__MultiDimImplementationT_double_t swig_types[111]
-#define SWIGTYPE_p_gum__MultiDimInterface swig_types[112]
-#define SWIGTYPE_p_gum__MultiDimWithOffsetT_double_t swig_types[113]
-#define SWIGTYPE_p_gum__NoChild swig_types[114]
-#define SWIGTYPE_p_gum__NoNeighbour swig_types[115]
-#define SWIGTYPE_p_gum__NoParent swig_types[116]
-#define SWIGTYPE_p_gum__NodeGraphPart swig_types[117]
-#define SWIGTYPE_p_gum__NodePropertyT_std__size_t_t swig_types[118]
-#define SWIGTYPE_p_gum__NotFound swig_types[119]
-#define SWIGTYPE_p_gum__NotImplementedYet swig_types[120]
-#define SWIGTYPE_p_gum__NullElement swig_types[121]
-#define SWIGTYPE_p_gum__NumericalDiscreteVariable swig_types[122]
-#define SWIGTYPE_p_gum__OperationNotAllowed swig_types[123]
-#define SWIGTYPE_p_gum__OutOfBounds swig_types[124]
-#define SWIGTYPE_p_gum__PAG swig_types[125]
-#define SWIGTYPE_p_gum__PDAG swig_types[126]
-#define SWIGTYPE_p_gum__PRMTypeError swig_types[127]
-#define SWIGTYPE_p_gum__PossiblyIncompatibleScorePrior swig_types[128]
-#define SWIGTYPE_p_gum__RandomGeneratorGuard swig_types[129]
-#define SWIGTYPE_p_gum__RangeVariable swig_types[130]
-#define SWIGTYPE_p_gum__ScheduleMultiDimError swig_types[131]
-#define SWIGTYPE_p_gum__ScheduleOperationError swig_types[132]
-#define SWIGTYPE_p_gum__ScheduledInference swig_types[133]
-#define SWIGTYPE_p_gum__SequenceT_gum__DiscreteVariable_const_p_t swig_types[134]
-#define SWIGTYPE_p_gum__SetIteratorSafeT_int_t swig_types[135]
-#define SWIGTYPE_p_gum__SetIteratorT_int_t swig_types[136]
-#define SWIGTYPE_p_gum__SetT_gum__Arc_t swig_types[137]
-#define SWIGTYPE_p_gum__SetT_gum__Arc_t__const_iterator swig_types[138]
-#define SWIGTYPE_p_gum__SetT_gum__DiscreteVariable_const_p_t swig_types[139]
-#define SWIGTYPE_p_gum__SetT_gum__Edge_t swig_types[140]
-#define SWIGTYPE_p_gum__SetT_gum__Edge_t__const_iterator swig_types[141]
-#define SWIGTYPE_p_gum__SetT_std__size_t_t swig_types[142]
-#define SWIGTYPE_p_gum__SetT_std__size_t_t__const_iterator swig_types[143]
-#define SWIGTYPE_p_gum__ShaferShenoyInferenceT_double_t swig_types[144]
-#define SWIGTYPE_p_gum__ShaferShenoyMRFInferenceT_double_t swig_types[145]
-#define SWIGTYPE_p_gum__SizeError swig_types[146]
-#define SWIGTYPE_p_gum__StructuralMetrics swig_types[147]
-#define SWIGTYPE_p_gum__SyntaxError swig_types[148]
-#define SWIGTYPE_p_gum__TensorT_double_t swig_types[149]
-#define SWIGTYPE_p_gum__ThreadNumberManager swig_types[150]
-#define SWIGTYPE_p_gum__Triangulation swig_types[151]
-#define SWIGTYPE_p_gum__TypeError swig_types[152]
-#define SWIGTYPE_p_gum__UGmodel swig_types[153]
-#define SWIGTYPE_p_gum__UnavailableScheduleOperation swig_types[154]
-#define SWIGTYPE_p_gum__UndefinedElement swig_types[155]
-#define SWIGTYPE_p_gum__UndefinedIteratorKey swig_types[156]
-#define SWIGTYPE_p_gum__UndefinedIteratorValue swig_types[157]
-#define SWIGTYPE_p_gum__UndiGraph swig_types[158]
-#define SWIGTYPE_p_gum__UnexecutedScheduleOperation swig_types[159]
-#define SWIGTYPE_p_gum__UnknownLabelInDatabase swig_types[160]
-#define SWIGTYPE_p_gum__UnknownScheduleMultiDim swig_types[161]
-#define SWIGTYPE_p_gum__UnknownScheduleOperation swig_types[162]
-#define SWIGTYPE_p_gum__Variable swig_types[163]
-#define SWIGTYPE_p_gum__VariableEliminationT_double_t swig_types[164]
-#define SWIGTYPE_p_gum__VariableNodeMap swig_types[165]
-#define SWIGTYPE_p_gum__WeightedSamplingT_double_t swig_types[166]
-#define SWIGTYPE_p_gum__WrongClassElement swig_types[167]
-#define SWIGTYPE_p_gum__dot__DotOptions swig_types[168]
-#define SWIGTYPE_p_gum__dot__Rgb swig_types[169]
-#define SWIGTYPE_p_gum__learning__BNDatabaseGeneratorT_double_t swig_types[170]
-#define SWIGTYPE_p_gum__learning__BNLearnerT_double_t swig_types[171]
-#define SWIGTYPE_p_gum__learning__DatabaseTable swig_types[172]
-#define SWIGTYPE_p_gum__learning__IBNLearner swig_types[173]
-#define SWIGTYPE_p_iterator swig_types[174]
-#define SWIGTYPE_p_iterator_category swig_types[175]
-#define SWIGTYPE_p_iterator_safe swig_types[176]
-#define SWIGTYPE_p_node_const_iterator swig_types[177]
-#define SWIGTYPE_p_node_const_iterator_safe swig_types[178]
-#define SWIGTYPE_p_node_iterator swig_types[179]
-#define SWIGTYPE_p_node_iterator_safe swig_types[180]
-#define SWIGTYPE_p_second_type swig_types[181]
-#define SWIGTYPE_p_size_type swig_types[182]
-#define SWIGTYPE_p_std__exception swig_types[183]
-#define SWIGTYPE_p_std__functionT_double_fdoubleF_t swig_types[184]
-#define SWIGTYPE_p_std__functionT_double_fdouble_doubleF_t swig_types[185]
-#define SWIGTYPE_p_std__functionT_double_fgum__Instantiation_const_RF_t swig_types[186]
-#define SWIGTYPE_p_std__invalid_argument swig_types[187]
-#define SWIGTYPE_p_std__optionalT_bool_t swig_types[188]
-#define SWIGTYPE_p_std__pairT_gum__Instantiation_double_t swig_types[189]
-#define SWIGTYPE_p_std__size_t swig_types[190]
-#define SWIGTYPE_p_std__vectorT_PythonLoadListener_std__allocatorT_PythonLoadListener_t_t swig_types[191]
-#define SWIGTYPE_p_std__vectorT_gum__DiscreteVariable_const_p_std__allocatorT_gum__DiscreteVariable_const_p_t_t swig_types[192]
-#define SWIGTYPE_p_std__vectorT_std__size_t_std__allocatorT_std__size_t_t_t swig_types[193]
-#define SWIGTYPE_p_std__vectorT_std__vectorT_std__string_std__allocatorT_std__string_t_t_std__allocatorT_std__vectorT_std__string_std__allocatorT_std__string_t_t_t_t swig_types[194]
-#define SWIGTYPE_p_swig__SwigPyIterator swig_types[195]
-#define SWIGTYPE_p_value_type swig_types[196]
-#define SWIGTYPE_p_void swig_types[197]
-static swig_type_info *swig_types[199];
-static swig_module_info swig_module = {swig_types, 198, 0, 0, 0, 0};
+#define SWIGTYPE_p_gum__BNMutilationT_double_t swig_types[27]
+#define SWIGTYPE_p_gum__BNdistanceT_double_t swig_types[28]
+#define SWIGTYPE_p_gum__BayesNetFragmentT_double_t swig_types[29]
+#define SWIGTYPE_p_gum__BayesNetT_double_t swig_types[30]
+#define SWIGTYPE_p_gum__CPDAG swig_types[31]
+#define SWIGTYPE_p_gum__CPTError swig_types[32]
+#define SWIGTYPE_p_gum__CausalImpactT_double_t swig_types[33]
+#define SWIGTYPE_p_gum__ChainGraph swig_types[34]
+#define SWIGTYPE_p_gum__CliqueGraph swig_types[35]
+#define SWIGTYPE_p_gum__Configuration swig_types[36]
+#define SWIGTYPE_p_gum__DAG swig_types[37]
+#define SWIGTYPE_p_gum__DAGmodel swig_types[38]
+#define SWIGTYPE_p_gum__DatabaseError swig_types[39]
+#define SWIGTYPE_p_gum__DefaultInLabel swig_types[40]
+#define SWIGTYPE_p_gum__DiGraph swig_types[41]
+#define SWIGTYPE_p_gum__DiGraphListener swig_types[42]
+#define SWIGTYPE_p_gum__DiscreteGraphicalModel swig_types[43]
+#define SWIGTYPE_p_gum__DiscreteVariable swig_types[44]
+#define SWIGTYPE_p_gum__DiscretizedVariableT_double_t swig_types[45]
+#define SWIGTYPE_p_gum__DuplicateElement swig_types[46]
+#define SWIGTYPE_p_gum__DuplicateLabel swig_types[47]
+#define SWIGTYPE_p_gum__DuplicateScheduleMultiDim swig_types[48]
+#define SWIGTYPE_p_gum__Edge swig_types[49]
+#define SWIGTYPE_p_gum__EdgeGraphPart swig_types[50]
+#define SWIGTYPE_p_gum__EssentialGraph swig_types[51]
+#define SWIGTYPE_p_gum__ExactBNdistanceT_double_t swig_types[52]
+#define SWIGTYPE_p_gum__Exception swig_types[53]
+#define SWIGTYPE_p_gum__FactoryError swig_types[54]
+#define SWIGTYPE_p_gum__FactoryInvalidState swig_types[55]
+#define SWIGTYPE_p_gum__FastSyntaxCheck swig_types[56]
+#define SWIGTYPE_p_gum__FatalError swig_types[57]
+#define SWIGTYPE_p_gum__FormatNotFound swig_types[58]
+#define SWIGTYPE_p_gum__GibbsBNdistanceT_double_t swig_types[59]
+#define SWIGTYPE_p_gum__GibbsSamplingT_double_t swig_types[60]
+#define SWIGTYPE_p_gum__GraphError swig_types[61]
+#define SWIGTYPE_p_gum__GraphicalModel swig_types[62]
+#define SWIGTYPE_p_gum__HedgeException swig_types[63]
+#define SWIGTYPE_p_gum__IApproximationSchemeConfiguration swig_types[64]
+#define SWIGTYPE_p_gum__IBayesNetT_double_t swig_types[65]
+#define SWIGTYPE_p_gum__IDiscretizedVariable swig_types[66]
+#define SWIGTYPE_p_gum__IOError swig_types[67]
+#define SWIGTYPE_p_gum__ImmutableGraphT_gum__ChainGraph_t swig_types[68]
+#define SWIGTYPE_p_gum__ImmutableGraphT_gum__MarkedGraph_t swig_types[69]
+#define SWIGTYPE_p_gum__ImmutableGraphT_gum__PDAG_t swig_types[70]
+#define SWIGTYPE_p_gum__ImmutableMixedGraphT_gum__ChainGraph_t swig_types[71]
+#define SWIGTYPE_p_gum__ImmutableMixedGraphT_gum__PDAG_t swig_types[72]
+#define SWIGTYPE_p_gum__ImportanceSamplingT_double_t swig_types[73]
+#define SWIGTYPE_p_gum__IncompatibleEvidence swig_types[74]
+#define SWIGTYPE_p_gum__IncompatibleScorePrior swig_types[75]
+#define SWIGTYPE_p_gum__Instantiation swig_types[76]
+#define SWIGTYPE_p_gum__IntegerVariable swig_types[77]
+#define SWIGTYPE_p_gum__InvalidArc swig_types[78]
+#define SWIGTYPE_p_gum__InvalidArgument swig_types[79]
+#define SWIGTYPE_p_gum__InvalidArgumentsNumber swig_types[80]
+#define SWIGTYPE_p_gum__InvalidDirectedCycle swig_types[81]
+#define SWIGTYPE_p_gum__InvalidEdge swig_types[82]
+#define SWIGTYPE_p_gum__InvalidNode swig_types[83]
+#define SWIGTYPE_p_gum__InvalidPartiallyDirectedCycle swig_types[84]
+#define SWIGTYPE_p_gum__IteratorError swig_types[85]
+#define SWIGTYPE_p_gum__LabelizedVariable swig_types[86]
+#define SWIGTYPE_p_gum__LazyPropagationT_double_t swig_types[87]
+#define SWIGTYPE_p_gum__LearningError swig_types[88]
+#define SWIGTYPE_p_gum__ListConstIteratorSafeT_Debug_t swig_types[89]
+#define SWIGTYPE_p_gum__ListConstIteratorT_Debug_t swig_types[90]
+#define SWIGTYPE_p_gum__Listener swig_types[91]
+#define SWIGTYPE_p_gum__LoopyBeliefPropagationT_double_t swig_types[92]
+#define SWIGTYPE_p_gum__LoopySamplingInferenceT_double_gum__GibbsSampling_t swig_types[93]
+#define SWIGTYPE_p_gum__LoopySamplingInferenceT_double_gum__ImportanceSampling_t swig_types[94]
+#define SWIGTYPE_p_gum__LoopySamplingInferenceT_double_gum__MonteCarloSampling_t swig_types[95]
+#define SWIGTYPE_p_gum__LoopySamplingInferenceT_double_gum__WeightedSampling_t swig_types[96]
+#define SWIGTYPE_p_gum__MAG swig_types[97]
+#define SWIGTYPE_p_gum__MCBNDistanceT_double_t swig_types[98]
+#define SWIGTYPE_p_gum__MPDAG swig_types[99]
+#define SWIGTYPE_p_gum__MarkedGraph swig_types[100]
+#define SWIGTYPE_p_gum__MarkovBlanket swig_types[101]
+#define SWIGTYPE_p_gum__MarkovRandomFieldT_double_t swig_types[102]
+#define SWIGTYPE_p_gum__MeekRules swig_types[103]
+#define SWIGTYPE_p_gum__MissingValueInDatabase swig_types[104]
+#define SWIGTYPE_p_gum__MissingVariableInDatabase swig_types[105]
+#define SWIGTYPE_p_gum__MixedGraph swig_types[106]
+#define SWIGTYPE_p_gum__MonteCarloSamplingT_double_t swig_types[107]
+#define SWIGTYPE_p_gum__MultiDimAdressable swig_types[108]
+#define SWIGTYPE_p_gum__MultiDimArrayT_double_t swig_types[109]
+#define SWIGTYPE_p_gum__MultiDimContainerT_double_t swig_types[110]
+#define SWIGTYPE_p_gum__MultiDimDecoratorT_double_t swig_types[111]
+#define SWIGTYPE_p_gum__MultiDimImplementationT_double_t swig_types[112]
+#define SWIGTYPE_p_gum__MultiDimInterface swig_types[113]
+#define SWIGTYPE_p_gum__MultiDimWithOffsetT_double_t swig_types[114]
+#define SWIGTYPE_p_gum__NoChild swig_types[115]
+#define SWIGTYPE_p_gum__NoNeighbour swig_types[116]
+#define SWIGTYPE_p_gum__NoParent swig_types[117]
+#define SWIGTYPE_p_gum__NodeGraphPart swig_types[118]
+#define SWIGTYPE_p_gum__NodePropertyT_std__size_t_t swig_types[119]
+#define SWIGTYPE_p_gum__NotFound swig_types[120]
+#define SWIGTYPE_p_gum__NotImplementedYet swig_types[121]
+#define SWIGTYPE_p_gum__NullElement swig_types[122]
+#define SWIGTYPE_p_gum__NumericalDiscreteVariable swig_types[123]
+#define SWIGTYPE_p_gum__OperationNotAllowed swig_types[124]
+#define SWIGTYPE_p_gum__OutOfBounds swig_types[125]
+#define SWIGTYPE_p_gum__PAG swig_types[126]
+#define SWIGTYPE_p_gum__PDAG swig_types[127]
+#define SWIGTYPE_p_gum__PRMTypeError swig_types[128]
+#define SWIGTYPE_p_gum__PossiblyIncompatibleScorePrior swig_types[129]
+#define SWIGTYPE_p_gum__RandomGeneratorGuard swig_types[130]
+#define SWIGTYPE_p_gum__RangeVariable swig_types[131]
+#define SWIGTYPE_p_gum__ScheduleMultiDimError swig_types[132]
+#define SWIGTYPE_p_gum__ScheduleOperationError swig_types[133]
+#define SWIGTYPE_p_gum__ScheduledInference swig_types[134]
+#define SWIGTYPE_p_gum__SequenceT_gum__DiscreteVariable_const_p_t swig_types[135]
+#define SWIGTYPE_p_gum__SetIteratorSafeT_int_t swig_types[136]
+#define SWIGTYPE_p_gum__SetIteratorT_int_t swig_types[137]
+#define SWIGTYPE_p_gum__SetT_gum__Arc_t swig_types[138]
+#define SWIGTYPE_p_gum__SetT_gum__Arc_t__const_iterator swig_types[139]
+#define SWIGTYPE_p_gum__SetT_gum__DiscreteVariable_const_p_t swig_types[140]
+#define SWIGTYPE_p_gum__SetT_gum__Edge_t swig_types[141]
+#define SWIGTYPE_p_gum__SetT_gum__Edge_t__const_iterator swig_types[142]
+#define SWIGTYPE_p_gum__SetT_std__size_t_t swig_types[143]
+#define SWIGTYPE_p_gum__SetT_std__size_t_t__const_iterator swig_types[144]
+#define SWIGTYPE_p_gum__ShaferShenoyInferenceT_double_t swig_types[145]
+#define SWIGTYPE_p_gum__ShaferShenoyMRFInferenceT_double_t swig_types[146]
+#define SWIGTYPE_p_gum__SizeError swig_types[147]
+#define SWIGTYPE_p_gum__StructuralMetrics swig_types[148]
+#define SWIGTYPE_p_gum__SyntaxError swig_types[149]
+#define SWIGTYPE_p_gum__TensorT_double_t swig_types[150]
+#define SWIGTYPE_p_gum__ThreadNumberManager swig_types[151]
+#define SWIGTYPE_p_gum__Triangulation swig_types[152]
+#define SWIGTYPE_p_gum__TypeError swig_types[153]
+#define SWIGTYPE_p_gum__UGmodel swig_types[154]
+#define SWIGTYPE_p_gum__UnavailableScheduleOperation swig_types[155]
+#define SWIGTYPE_p_gum__UndefinedElement swig_types[156]
+#define SWIGTYPE_p_gum__UndefinedIteratorKey swig_types[157]
+#define SWIGTYPE_p_gum__UndefinedIteratorValue swig_types[158]
+#define SWIGTYPE_p_gum__UndiGraph swig_types[159]
+#define SWIGTYPE_p_gum__UnexecutedScheduleOperation swig_types[160]
+#define SWIGTYPE_p_gum__UnknownLabelInDatabase swig_types[161]
+#define SWIGTYPE_p_gum__UnknownScheduleMultiDim swig_types[162]
+#define SWIGTYPE_p_gum__UnknownScheduleOperation swig_types[163]
+#define SWIGTYPE_p_gum__Variable swig_types[164]
+#define SWIGTYPE_p_gum__VariableEliminationT_double_t swig_types[165]
+#define SWIGTYPE_p_gum__VariableNodeMap swig_types[166]
+#define SWIGTYPE_p_gum__WeightedSamplingT_double_t swig_types[167]
+#define SWIGTYPE_p_gum__WrongClassElement swig_types[168]
+#define SWIGTYPE_p_gum__dot__DotOptions swig_types[169]
+#define SWIGTYPE_p_gum__dot__Rgb swig_types[170]
+#define SWIGTYPE_p_gum__learning__BNDatabaseGeneratorT_double_t swig_types[171]
+#define SWIGTYPE_p_gum__learning__BNLearnerT_double_t swig_types[172]
+#define SWIGTYPE_p_gum__learning__DatabaseTable swig_types[173]
+#define SWIGTYPE_p_gum__learning__IBNLearner swig_types[174]
+#define SWIGTYPE_p_iterator swig_types[175]
+#define SWIGTYPE_p_iterator_category swig_types[176]
+#define SWIGTYPE_p_iterator_safe swig_types[177]
+#define SWIGTYPE_p_node_const_iterator swig_types[178]
+#define SWIGTYPE_p_node_const_iterator_safe swig_types[179]
+#define SWIGTYPE_p_node_iterator swig_types[180]
+#define SWIGTYPE_p_node_iterator_safe swig_types[181]
+#define SWIGTYPE_p_second_type swig_types[182]
+#define SWIGTYPE_p_size_type swig_types[183]
+#define SWIGTYPE_p_std__exception swig_types[184]
+#define SWIGTYPE_p_std__functionT_double_fdoubleF_t swig_types[185]
+#define SWIGTYPE_p_std__functionT_double_fdouble_doubleF_t swig_types[186]
+#define SWIGTYPE_p_std__functionT_double_fgum__Instantiation_const_RF_t swig_types[187]
+#define SWIGTYPE_p_std__invalid_argument swig_types[188]
+#define SWIGTYPE_p_std__optionalT_bool_t swig_types[189]
+#define SWIGTYPE_p_std__pairT_gum__Instantiation_double_t swig_types[190]
+#define SWIGTYPE_p_std__size_t swig_types[191]
+#define SWIGTYPE_p_std__vectorT_PythonLoadListener_std__allocatorT_PythonLoadListener_t_t swig_types[192]
+#define SWIGTYPE_p_std__vectorT_gum__DiscreteVariable_const_p_std__allocatorT_gum__DiscreteVariable_const_p_t_t swig_types[193]
+#define SWIGTYPE_p_std__vectorT_std__size_t_std__allocatorT_std__size_t_t_t swig_types[194]
+#define SWIGTYPE_p_std__vectorT_std__vectorT_std__string_std__allocatorT_std__string_t_t_std__allocatorT_std__vectorT_std__string_std__allocatorT_std__string_t_t_t_t swig_types[195]
+#define SWIGTYPE_p_swig__SwigPyIterator swig_types[196]
+#define SWIGTYPE_p_value_type swig_types[197]
+#define SWIGTYPE_p_void swig_types[198]
+static swig_type_info *swig_types[200];
+static swig_module_info swig_module = {swig_types, 199, 0, 0, 0, 0};
 #define SWIG_TypeQuery(name) SWIG_TypeQueryModule(&swig_module, &swig_module, name)
 #define SWIG_MangledTypeQuery(name) SWIG_MangledTypeQueryModule(&swig_module, &swig_module, name)
 
@@ -6029,7 +6030,7 @@ SWIGINTERN void gum_Instantiation__cppfromdict(gum::Instantiation *self,PyObject
           }
           v = namesToVars[name]->index(label);  // may throw gum::OutOfBounds
         } else {
-          v = gum::Idx(PyLong_AsLong(value));
+          v = gum::Idx(PyAgrumHelper::longFromPyObject(value));
         }
         if (v >= namesToVars[name]->domainSize()) {
           GUM_ERROR(gum::InvalidArgument,
@@ -9546,8 +9547,7 @@ SWIGINTERN gum::learning::BNLearner< double > &gum_learning_BNLearner_Sl_double_
       for (Py_ssize_t j = 0; j < nbNodes; j++) {
         PyObject* row = PyList_GetItem(rows, j);   // borrowed
         if (PyLong_Check(row) != 0) {
-          const long id = PyLong_AsLong(row);
-          if (id == -1 && PyErr_Occurred()) throw PythonErrorAlreadySet();
+          const long id = PyAgrumHelper::longFromPyObject(row);
           ranks.insert(gum::NodeId(id), i);
           continue;
         }
@@ -9576,8 +9576,7 @@ SWIGINTERN gum::learning::BNLearner< double > &gum_learning_BNLearner_Sl_double_
     while (PyObject* next = PyIter_Next(iter.get())) {
       PyAgrumHelper::PyOwnedRef item(next);
       if (PyLong_Check(item.get()) != 0) {
-        const long id = PyLong_AsLong(item.get());
-        if (id == -1 && PyErr_Occurred()) throw PythonErrorAlreadySet();
+        const long id = PyAgrumHelper::longFromPyObject(item.get());
         order.insert(gum::NodeId(id));
         continue;
       }
@@ -9604,8 +9603,7 @@ SWIGINTERN gum::learning::BNLearner< double > &gum_learning_BNLearner_Sl_double_
     for (Py_ssize_t i = 0; i < size; i++) {
       PyObject* row = PyList_GetItem(l, i);   // borrowed
       if (PyLong_Check(row) != 0) {
-        const long id = PyLong_AsLong(row);
-        if (id == -1 && PyErr_Occurred()) throw PythonErrorAlreadySet();
+        const long id = PyAgrumHelper::longFromPyObject(row);
         v.push_back(gum::NodeId(id));
         continue;
       }
@@ -29339,7 +29337,11 @@ SWIGINTERN PyObject *_wrap_LabelizedVariable_addLabel(PyObject *self, PyObject *
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__LabelizedVariable, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -47003,7 +47005,11 @@ SWIGINTERN PyObject *_wrap__ImmutableGraphChainGraph_graph(PyObject *self, PyObj
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__ChainGraph, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -47934,7 +47940,11 @@ SWIGINTERN PyObject *_wrap__ImmutableGraphPDAG_graph(PyObject *self, PyObject *a
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__PDAG, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -53542,7 +53552,11 @@ SWIGINTERN PyObject *_wrap__ImmutableGraphMarkedGraph_graph(PyObject *self, PyOb
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__MarkedGraph, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -63165,7 +63179,11 @@ SWIGINTERN PyObject *_wrap_Instantiation_variable__SWIG_0(PyObject *self, Py_ssi
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -63224,7 +63242,11 @@ SWIGINTERN PyObject *_wrap_Instantiation_variable__SWIG_1(PyObject *self, Py_ssi
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -63323,7 +63345,11 @@ SWIGINTERN PyObject *_wrap_Instantiation_chgVal__SWIG_0(PyObject *self, Py_ssize
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__Instantiation, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -63377,7 +63403,11 @@ SWIGINTERN PyObject *_wrap_Instantiation_chgVal__SWIG_1(PyObject *self, Py_ssize
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__Instantiation, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -63444,7 +63474,11 @@ SWIGINTERN PyObject *_wrap_Instantiation_chgVal__SWIG_2(PyObject *self, Py_ssize
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__Instantiation, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -63530,7 +63564,11 @@ SWIGINTERN PyObject *_wrap_Instantiation_chgVal__SWIG_3(PyObject *self, Py_ssize
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__Instantiation, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -63668,7 +63706,11 @@ SWIGINTERN PyObject *_wrap_Instantiation_setVals(PyObject *self, PyObject *args)
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__Instantiation, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -63888,7 +63930,11 @@ SWIGINTERN PyObject *_wrap_Instantiation_variablesSequence(PyObject *self, PyObj
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__SequenceT_gum__DiscreteVariable_const_p_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -64956,7 +65002,11 @@ SWIGINTERN PyObject *_wrap_Instantiation___iadd__(PyObject *self, PyObject *args
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_OWN);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -65003,7 +65053,11 @@ SWIGINTERN PyObject *_wrap_Instantiation___isub__(PyObject *self, PyObject *args
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_OWN);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -65827,7 +65881,11 @@ SWIGINTERN PyObject *_wrap_GraphicalModel__variableNodeMap(PyObject *self, PyObj
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__VariableNodeMap, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -66603,7 +66661,11 @@ SWIGINTERN PyObject *_wrap_GraphicalModel_variable(PyObject *self, PyObject *arg
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -66761,7 +66823,11 @@ SWIGINTERN PyObject *_wrap_GraphicalModel_variableFromName(PyObject *self, PyObj
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -67287,7 +67353,11 @@ SWIGINTERN PyObject *_wrap_DiscreteGraphicalModel__variableNodeMap(PyObject *sel
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__VariableNodeMap, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -67334,7 +67404,11 @@ SWIGINTERN PyObject *_wrap_DiscreteGraphicalModel_variable(PyObject *self, PyObj
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -67492,7 +67566,11 @@ SWIGINTERN PyObject *_wrap_DiscreteGraphicalModel_variableFromName(PyObject *sel
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -72017,6 +72095,38 @@ fail:
 }
 
 
+SWIGINTERN PyObject *_wrap_new_ApproximationScheme__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::ApproximationScheme *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::ApproximationScheme *result = 0 ;
+  
+  (void)self;
+  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1, SWIGTYPE_p_gum__ApproximationScheme,  0  | 0);
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "new_ApproximationScheme" "', argument " "1"" of type '" "gum::ApproximationScheme const &""'"); 
+  }
+  if (!argp1) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "new_ApproximationScheme" "', argument " "1"" of type '" "gum::ApproximationScheme const &""'"); 
+  }
+  arg1 = reinterpret_cast< gum::ApproximationScheme * >(argp1);
+  {
+    try {
+      result = (gum::ApproximationScheme *)new gum::ApproximationScheme((gum::ApproximationScheme const &)*arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__ApproximationScheme, SWIG_POINTER_NEW |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
 SWIGINTERN PyObject *_wrap_new_ApproximationScheme(PyObject *self, PyObject *args) {
   Py_ssize_t argc;
   PyObject *argv[2] = {
@@ -72031,6 +72141,17 @@ SWIGINTERN PyObject *_wrap_new_ApproximationScheme(PyObject *self, PyObject *arg
     SWIG_fail;
   }
   if (argc == 1) {
+    int _v = 0;
+    {
+      int res = SWIG_ConvertPtr(argv[0], 0, SWIGTYPE_p_gum__ApproximationScheme, SWIG_POINTER_NO_NULL | 0);
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_2;
+    return _wrap_new_ApproximationScheme__SWIG_2(self, argc, argv);
+  }
+check_2:
+  
+  if (argc == 1) {
     PyObject *retobj = _wrap_new_ApproximationScheme__SWIG_1(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
@@ -72040,7 +72161,8 @@ fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'new_ApproximationScheme'.\n"
     "  Possible C/C++ prototypes are:\n"
     "    gum::ApproximationScheme::ApproximationScheme()\n"
-    "    gum::ApproximationScheme::ApproximationScheme(bool)\n");
+    "    gum::ApproximationScheme::ApproximationScheme(bool)\n"
+    "    gum::ApproximationScheme::ApproximationScheme(gum::ApproximationScheme const &)\n");
   return 0;
 }
 
@@ -74332,7 +74454,11 @@ SWIGINTERN PyObject *_wrap_DiscretizedVariable_addTick(PyObject *self, PyObject 
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscretizedVariableT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -75471,7 +75597,11 @@ SWIGINTERN PyObject *_wrap_MultiDimContainer_getMasterRef__SWIG_0(PyObject *self
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__MultiDimAdressable, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -75509,7 +75639,11 @@ SWIGINTERN PyObject *_wrap_MultiDimContainer_getMasterRef__SWIG_1(PyObject *self
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__MultiDimAdressable, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -76449,7 +76583,11 @@ SWIGINTERN PyObject *_wrap_Tensor_random(PyObject *self, PyObject *args) {
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -76489,7 +76627,11 @@ SWIGINTERN PyObject *_wrap_Tensor_randomDistribution(PyObject *self, PyObject *a
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -76537,7 +76679,11 @@ SWIGINTERN PyObject *_wrap_Tensor_randomCPT__SWIG_0(PyObject *self, Py_ssize_t n
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -76575,7 +76721,11 @@ SWIGINTERN PyObject *_wrap_Tensor_randomCPT__SWIG_1(PyObject *self, Py_ssize_t n
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -76650,7 +76800,11 @@ SWIGINTERN PyObject *_wrap_Tensor_noising(PyObject *self, PyObject *args) {
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -77677,7 +77831,11 @@ SWIGINTERN PyObject *_wrap_Tensor_fillWith__SWIG_0(PyObject *self, Py_ssize_t no
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -77757,7 +77915,11 @@ SWIGINTERN PyObject *_wrap_Tensor_fillWith__SWIG_1(PyObject *self, Py_ssize_t no
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -77814,7 +77976,11 @@ SWIGINTERN PyObject *_wrap_Tensor_fillWith__SWIG_2(PyObject *self, Py_ssize_t no
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -77862,7 +78028,11 @@ SWIGINTERN PyObject *_wrap_Tensor_fillWith__SWIG_3(PyObject *self, Py_ssize_t no
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -77956,7 +78126,11 @@ SWIGINTERN PyObject *_wrap_Tensor_abs(PyObject *self, PyObject *args) {
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -77996,7 +78170,11 @@ SWIGINTERN PyObject *_wrap_Tensor_sq(PyObject *self, PyObject *args) {
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -78036,7 +78214,11 @@ SWIGINTERN PyObject *_wrap_Tensor_log2(PyObject *self, PyObject *args) {
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -78076,7 +78258,11 @@ SWIGINTERN PyObject *_wrap_Tensor_sgn(PyObject *self, PyObject *args) {
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -78240,7 +78426,11 @@ SWIGINTERN PyObject *_wrap_Tensor_normalize(PyObject *self, PyObject *args) {
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -78329,7 +78519,11 @@ SWIGINTERN PyObject *_wrap_Tensor_normalizeAsCPT__SWIG_0(PyObject *self, Py_ssiz
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -78367,7 +78561,11 @@ SWIGINTERN PyObject *_wrap_Tensor_normalizeAsCPT__SWIG_1(PyObject *self, Py_ssiz
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -78442,7 +78640,11 @@ SWIGINTERN PyObject *_wrap_Tensor_scale(PyObject *self, PyObject *args) {
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -78489,7 +78691,11 @@ SWIGINTERN PyObject *_wrap_Tensor_translate(PyObject *self, PyObject *args) {
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -78529,7 +78735,11 @@ SWIGINTERN PyObject *_wrap_Tensor_inverse(PyObject *self, PyObject *args) {
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -79120,7 +79330,11 @@ SWIGINTERN PyObject *_wrap_Tensor___iadd____SWIG_0(PyObject *self, Py_ssize_t no
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -79168,7 +79382,11 @@ SWIGINTERN PyObject *_wrap_Tensor___iadd____SWIG_1(PyObject *self, Py_ssize_t no
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -79251,7 +79469,11 @@ SWIGINTERN PyObject *_wrap_Tensor___imul____SWIG_0(PyObject *self, Py_ssize_t no
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -79299,7 +79521,11 @@ SWIGINTERN PyObject *_wrap_Tensor___imul____SWIG_1(PyObject *self, Py_ssize_t no
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -79382,7 +79608,11 @@ SWIGINTERN PyObject *_wrap_Tensor___isub____SWIG_0(PyObject *self, Py_ssize_t no
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -79430,7 +79660,11 @@ SWIGINTERN PyObject *_wrap_Tensor___isub____SWIG_1(PyObject *self, Py_ssize_t no
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -79513,7 +79747,11 @@ SWIGINTERN PyObject *_wrap_Tensor___itruediv____SWIG_0(PyObject *self, Py_ssize_
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -79561,7 +79799,11 @@ SWIGINTERN PyObject *_wrap_Tensor___itruediv____SWIG_1(PyObject *self, Py_ssize_
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -81236,7 +81478,11 @@ SWIGINTERN PyObject *_wrap_Tensor_variable__SWIG_0(PyObject *self, Py_ssize_t no
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -81287,7 +81533,11 @@ SWIGINTERN PyObject *_wrap_Tensor_variable__SWIG_1(PyObject *self, Py_ssize_t no
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   if (SWIG_IsNewObj(res2)) delete arg2;
@@ -88376,7 +88626,11 @@ SWIGINTERN PyObject *_wrap_IBayesNet_cpt(PyObject *self, PyObject *args) {
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -90088,7 +90342,11 @@ SWIGINTERN PyObject *_wrap_BayesNet_cpt__SWIG_0(PyObject *self, Py_ssize_t nobjs
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -90147,7 +90405,11 @@ SWIGINTERN PyObject *_wrap_BayesNet_cpt__SWIG_1(PyObject *self, Py_ssize_t nobjs
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -90723,7 +90985,11 @@ SWIGINTERN PyObject *_wrap_BayesNet_variable__SWIG_0(PyObject *self, Py_ssize_t 
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -93686,7 +93952,11 @@ SWIGINTERN PyObject *_wrap_BayesNet__variableNodeMap(PyObject *self, PyObject *a
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__VariableNodeMap, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -93732,7 +94002,11 @@ SWIGINTERN PyObject *_wrap_BayesNet_variable__SWIG_1(PyObject *self, Py_ssize_t 
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -93869,7 +94143,11 @@ SWIGINTERN PyObject *_wrap_BayesNet_variableFromName(PyObject *self, PyObject *a
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -96468,7 +96746,11 @@ SWIGINTERN PyObject *_wrap_BayesNetFragment_cpt__SWIG_0(PyObject *self, Py_ssize
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -96527,7 +96809,11 @@ SWIGINTERN PyObject *_wrap_BayesNetFragment_cpt__SWIG_1(PyObject *self, Py_ssize
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -96609,7 +96895,11 @@ SWIGINTERN PyObject *_wrap_BayesNetFragment__variableNodeMap(PyObject *self, PyO
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__VariableNodeMap, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -96655,7 +96945,11 @@ SWIGINTERN PyObject *_wrap_BayesNetFragment_variable__SWIG_0(PyObject *self, Py_
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -96714,7 +97008,11 @@ SWIGINTERN PyObject *_wrap_BayesNetFragment_variable__SWIG_1(PyObject *self, Py_
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -96914,7 +97212,11 @@ SWIGINTERN PyObject *_wrap_BayesNetFragment_variableFromName(PyObject *self, PyO
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -98577,6 +98879,522 @@ SWIGINTERN PyObject *BayesNetFragment_swigregister(PyObject *SWIGUNUSEDPARM(self
 }
 
 SWIGINTERN PyObject *BayesNetFragment_swiginit(PyObject *SWIGUNUSEDPARM(self), PyObject *args) {
+  return SWIG_Python_InitShadowInstance(args);
+}
+
+SWIGINTERN PyObject *_wrap_new__BNMutilation(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::BayesNet< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  gum::BNMutilation< double > *result = 0 ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1, SWIGTYPE_p_gum__BayesNetT_double_t,  0  | 0);
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "new__BNMutilation" "', argument " "1"" of type '" "gum::BayesNet< double > const &""'"); 
+  }
+  if (!argp1) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "new__BNMutilation" "', argument " "1"" of type '" "gum::BayesNet< double > const &""'"); 
+  }
+  arg1 = reinterpret_cast< gum::BayesNet< double > * >(argp1);
+  {
+    try {
+      result = (gum::BNMutilation< double > *)new gum::BNMutilation< double >((gum::BayesNet< double > const &)*arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__BNMutilationT_double_t, SWIG_POINTER_NEW |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_delete__BNMutilation(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::BNMutilation< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BNMutilationT_double_t, SWIG_POINTER_DISOWN |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "delete__BNMutilation" "', argument " "1"" of type '" "gum::BNMutilation< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::BNMutilation< double > * >(argp1);
+  {
+    try {
+      delete arg1;
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap__BNMutilation_addIntervention__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::BNMutilation< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  std::vector< double,std::allocator< double > > *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  std::vector< double > _tmp_vd3 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BNMutilationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "_BNMutilation_addIntervention" "', argument " "1"" of type '" "gum::BNMutilation< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::BNMutilation< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "_BNMutilation_addIntervention" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    if (!PySequence_Check(swig_obj[2]) || PyUnicode_Check(swig_obj[2])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[2]);
+    _tmp_vd3.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[2], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd3.push_back(_val);
+    }
+    arg3 = &_tmp_vd3;
+  }
+  {
+    try {
+      (arg1)->addIntervention(SWIG_STD_MOVE(*(&arg2)),(std::vector< double,std::allocator< double > > const &)*arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap__BNMutilation_addIntervention__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::BNMutilation< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  std::vector< double,std::allocator< double > > *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  std::vector< double > _tmp_vd3 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BNMutilationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "_BNMutilation_addIntervention" "', argument " "1"" of type '" "gum::BNMutilation< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::BNMutilation< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    if (!PySequence_Check(swig_obj[2]) || PyUnicode_Check(swig_obj[2])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[2]);
+    _tmp_vd3.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[2], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd3.push_back(_val);
+    }
+    arg3 = &_tmp_vd3;
+  }
+  {
+    try {
+      (arg1)->addIntervention(SWIG_STD_MOVE(*(&arg2)),(std::vector< double,std::allocator< double > > const &)*arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap__BNMutilation_addIntervention(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[4] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "_BNMutilation_addIntervention", 0, 3, argv))) SWIG_fail;
+  --argc;
+  if (argc == 3) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    PyObject *retobj = _wrap__BNMutilation_addIntervention__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_1:
+  
+  if (argc == 3) {
+    PyObject *retobj = _wrap__BNMutilation_addIntervention__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function '_BNMutilation_addIntervention'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::BNMutilation< double >::addIntervention(gum::NodeId,std::vector< double,std::allocator< double > > const &)\n"
+    "    gum::BNMutilation< double >::addIntervention(std::string_view,std::vector< double,std::allocator< double > > const &)\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap__BNMutilation_addObservation__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::BNMutilation< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  std::vector< double,std::allocator< double > > *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  std::vector< double > _tmp_vd3 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BNMutilationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "_BNMutilation_addObservation" "', argument " "1"" of type '" "gum::BNMutilation< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::BNMutilation< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "_BNMutilation_addObservation" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    if (!PySequence_Check(swig_obj[2]) || PyUnicode_Check(swig_obj[2])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[2]);
+    _tmp_vd3.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[2], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd3.push_back(_val);
+    }
+    arg3 = &_tmp_vd3;
+  }
+  {
+    try {
+      (arg1)->addObservation(SWIG_STD_MOVE(*(&arg2)),(std::vector< double,std::allocator< double > > const &)*arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap__BNMutilation_addObservation__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::BNMutilation< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  std::vector< double,std::allocator< double > > *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  std::vector< double > _tmp_vd3 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BNMutilationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "_BNMutilation_addObservation" "', argument " "1"" of type '" "gum::BNMutilation< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::BNMutilation< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    if (!PySequence_Check(swig_obj[2]) || PyUnicode_Check(swig_obj[2])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[2]);
+    _tmp_vd3.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[2], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd3.push_back(_val);
+    }
+    arg3 = &_tmp_vd3;
+  }
+  {
+    try {
+      (arg1)->addObservation(SWIG_STD_MOVE(*(&arg2)),(std::vector< double,std::allocator< double > > const &)*arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap__BNMutilation_addObservation(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[4] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "_BNMutilation_addObservation", 0, 3, argv))) SWIG_fail;
+  --argc;
+  if (argc == 3) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    PyObject *retobj = _wrap__BNMutilation_addObservation__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_1:
+  
+  if (argc == 3) {
+    PyObject *retobj = _wrap__BNMutilation_addObservation__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function '_BNMutilation_addObservation'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::BNMutilation< double >::addObservation(gum::NodeId,std::vector< double,std::allocator< double > > const &)\n"
+    "    gum::BNMutilation< double >::addObservation(std::string_view,std::vector< double,std::allocator< double > > const &)\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap__BNMutilation_mutilatedBN(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::BNMutilation< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  gum::BayesNet< double > result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BNMutilationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "_BNMutilation_mutilatedBN" "', argument " "1"" of type '" "gum::BNMutilation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::BNMutilation< double > * >(argp1);
+  {
+    try {
+      result = ((gum::BNMutilation< double > const *)arg1)->mutilatedBN();
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::BayesNet< double >(result)), SWIGTYPE_p_gum__BayesNetT_double_t, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap__BNMutilation_evidenceNodes(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::BNMutilation< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  SwigValueWrapper< gum::Set< std::size_t > > result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BNMutilationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "_BNMutilation_evidenceNodes" "', argument " "1"" of type '" "gum::BNMutilation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::BNMutilation< double > * >(argp1);
+  {
+    try {
+      result = ((gum::BNMutilation< double > const *)arg1)->evidenceNodes();
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
+    if (!resultobj) SWIG_fail;
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap__BNMutilation_evidence(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::BNMutilation< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  PyObject *swig_obj[2] ;
+  SwigValueWrapper< std::vector< double,std::allocator< double > > > result;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "_BNMutilation_evidence", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BNMutilationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "_BNMutilation_evidence" "', argument " "1"" of type '" "gum::BNMutilation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::BNMutilation< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "_BNMutilation_evidence" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    try {
+      result = ((gum::BNMutilation< double > const *)arg1)->evidence(SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    std::vector<double> _v = std::move(result);
+    resultobj = PyAgrumHelper::PyTupleFrom(_v, PyFloat_FromDouble);
+    if (!resultobj) SWIG_fail;
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_BNMutilation_swigregister(PyObject *SWIGUNUSEDPARM(self), PyObject *args) {
+  PyObject *obj = NULL;
+  if (!SWIG_Python_UnpackTuple(args, "swigregister", 1, 1, &obj)) return NULL;
+  SWIG_TypeNewClientData(SWIGTYPE_p_gum__BNMutilationT_double_t, SWIG_NewClientData(obj));
+  return SWIG_Py_Void();
+}
+
+SWIGINTERN PyObject *_BNMutilation_swiginit(PyObject *SWIGUNUSEDPARM(self), PyObject *args) {
   return SWIG_Python_InitShadowInstance(args);
 }
 
@@ -101752,7 +102570,11 @@ SWIGINTERN PyObject *_wrap_LazyPropagation_BN(PyObject *self, PyObject *args) {
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IBayesNetT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -105381,7 +106203,11 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyInference_BN(PyObject *self, PyObject *ar
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IBayesNetT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -108995,7 +109821,11 @@ SWIGINTERN PyObject *_wrap_VariableElimination_BN(PyObject *self, PyObject *args
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IBayesNetT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -110802,7 +111632,11 @@ SWIGINTERN PyObject *_wrap_GibbsSampling__asIApproximationSchemeConfiguration(Py
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IApproximationSchemeConfiguration, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -113146,7 +113980,11 @@ SWIGINTERN PyObject *_wrap_GibbsSampling_BN(PyObject *self, PyObject *args) {
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IBayesNetT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -113192,7 +114030,11 @@ SWIGINTERN PyObject *_wrap_GibbsSampling_currentPosterior__SWIG_0(PyObject *self
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -113243,7 +114085,11 @@ SWIGINTERN PyObject *_wrap_GibbsSampling_currentPosterior__SWIG_1(PyObject *self
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   if (SWIG_IsNewObj(res2)) delete arg2;
@@ -114657,7 +115503,11 @@ SWIGINTERN PyObject *_wrap_ImportanceSampling__asIApproximationSchemeConfigurati
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IApproximationSchemeConfiguration, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -117001,7 +117851,11 @@ SWIGINTERN PyObject *_wrap_ImportanceSampling_BN(PyObject *self, PyObject *args)
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IBayesNetT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -117047,7 +117901,11 @@ SWIGINTERN PyObject *_wrap_ImportanceSampling_currentPosterior__SWIG_0(PyObject 
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -117098,7 +117956,11 @@ SWIGINTERN PyObject *_wrap_ImportanceSampling_currentPosterior__SWIG_1(PyObject 
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   if (SWIG_IsNewObj(res2)) delete arg2;
@@ -118376,7 +119238,11 @@ SWIGINTERN PyObject *_wrap_WeightedSampling__asIApproximationSchemeConfiguration
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IApproximationSchemeConfiguration, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -120720,7 +121586,11 @@ SWIGINTERN PyObject *_wrap_WeightedSampling_BN(PyObject *self, PyObject *args) {
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IBayesNetT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -120766,7 +121636,11 @@ SWIGINTERN PyObject *_wrap_WeightedSampling_currentPosterior__SWIG_0(PyObject *s
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -120817,7 +121691,11 @@ SWIGINTERN PyObject *_wrap_WeightedSampling_currentPosterior__SWIG_1(PyObject *s
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   if (SWIG_IsNewObj(res2)) delete arg2;
@@ -122095,7 +122973,11 @@ SWIGINTERN PyObject *_wrap_MonteCarloSampling__asIApproximationSchemeConfigurati
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IApproximationSchemeConfiguration, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -124439,7 +125321,11 @@ SWIGINTERN PyObject *_wrap_MonteCarloSampling_BN(PyObject *self, PyObject *args)
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IBayesNetT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -124485,7 +125371,11 @@ SWIGINTERN PyObject *_wrap_MonteCarloSampling_currentPosterior__SWIG_0(PyObject 
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -124536,7 +125426,11 @@ SWIGINTERN PyObject *_wrap_MonteCarloSampling_currentPosterior__SWIG_1(PyObject 
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   if (SWIG_IsNewObj(res2)) delete arg2;
@@ -125882,7 +126776,11 @@ SWIGINTERN PyObject *_wrap_LoopyImportanceSampling__asIApproximationSchemeConfig
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IApproximationSchemeConfiguration, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -128226,7 +129124,11 @@ SWIGINTERN PyObject *_wrap_LoopyImportanceSampling_BN(PyObject *self, PyObject *
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IBayesNetT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -128272,7 +129174,11 @@ SWIGINTERN PyObject *_wrap_LoopyImportanceSampling_currentPosterior__SWIG_0(PyOb
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -128323,7 +129229,11 @@ SWIGINTERN PyObject *_wrap_LoopyImportanceSampling_currentPosterior__SWIG_1(PyOb
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   if (SWIG_IsNewObj(res2)) delete arg2;
@@ -129669,7 +130579,11 @@ SWIGINTERN PyObject *_wrap_LoopyWeightedSampling__asIApproximationSchemeConfigur
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IApproximationSchemeConfiguration, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -132013,7 +132927,11 @@ SWIGINTERN PyObject *_wrap_LoopyWeightedSampling_BN(PyObject *self, PyObject *ar
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IBayesNetT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -132059,7 +132977,11 @@ SWIGINTERN PyObject *_wrap_LoopyWeightedSampling_currentPosterior__SWIG_0(PyObje
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -132110,7 +133032,11 @@ SWIGINTERN PyObject *_wrap_LoopyWeightedSampling_currentPosterior__SWIG_1(PyObje
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   if (SWIG_IsNewObj(res2)) delete arg2;
@@ -133456,7 +134382,11 @@ SWIGINTERN PyObject *_wrap_LoopyGibbsSampling__asIApproximationSchemeConfigurati
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IApproximationSchemeConfiguration, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -135800,7 +136730,11 @@ SWIGINTERN PyObject *_wrap_LoopyGibbsSampling_BN(PyObject *self, PyObject *args)
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IBayesNetT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -135846,7 +136780,11 @@ SWIGINTERN PyObject *_wrap_LoopyGibbsSampling_currentPosterior__SWIG_0(PyObject 
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -135897,7 +136835,11 @@ SWIGINTERN PyObject *_wrap_LoopyGibbsSampling_currentPosterior__SWIG_1(PyObject 
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   if (SWIG_IsNewObj(res2)) delete arg2;
@@ -137447,7 +138389,11 @@ SWIGINTERN PyObject *_wrap_LoopyMonteCarloSampling__asIApproximationSchemeConfig
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IApproximationSchemeConfiguration, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -139791,7 +140737,11 @@ SWIGINTERN PyObject *_wrap_LoopyMonteCarloSampling_BN(PyObject *self, PyObject *
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IBayesNetT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -139837,7 +140787,11 @@ SWIGINTERN PyObject *_wrap_LoopyMonteCarloSampling_currentPosterior__SWIG_0(PyOb
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -139888,7 +140842,11 @@ SWIGINTERN PyObject *_wrap_LoopyMonteCarloSampling_currentPosterior__SWIG_1(PyOb
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   if (SWIG_IsNewObj(res2)) delete arg2;
@@ -141166,7 +142124,11 @@ SWIGINTERN PyObject *_wrap_LoopyBeliefPropagation__asIApproximationSchemeConfigu
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IApproximationSchemeConfiguration, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -143510,7 +144472,11 @@ SWIGINTERN PyObject *_wrap_LoopyBeliefPropagation_BN(PyObject *self, PyObject *a
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IBayesNetT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -143605,6 +144571,38 @@ fail:
 }
 
 
+SWIGINTERN PyObject *_wrap_new_ExactBNdistance__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::ExactBNdistance< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::ExactBNdistance< double > *result = 0 ;
+  
+  (void)self;
+  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1, SWIGTYPE_p_gum__ExactBNdistanceT_double_t,  0  | 0);
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "new_ExactBNdistance" "', argument " "1"" of type '" "gum::ExactBNdistance< double > const &""'"); 
+  }
+  if (!argp1) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "new_ExactBNdistance" "', argument " "1"" of type '" "gum::ExactBNdistance< double > const &""'"); 
+  }
+  arg1 = reinterpret_cast< gum::ExactBNdistance< double > * >(argp1);
+  {
+    try {
+      result = (gum::ExactBNdistance< double > *)new gum::ExactBNdistance< double >((gum::ExactBNdistance< double > const &)*arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__ExactBNdistanceT_double_t, SWIG_POINTER_NEW |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
 SWIGINTERN PyObject *_wrap_new_ExactBNdistance(PyObject *self, PyObject *args) {
   Py_ssize_t argc;
   PyObject *argv[3] = {
@@ -143613,6 +144611,17 @@ SWIGINTERN PyObject *_wrap_new_ExactBNdistance(PyObject *self, PyObject *args) {
   
   if (!(argc = SWIG_Python_UnpackTuple(args, "new_ExactBNdistance", 0, 2, argv))) SWIG_fail;
   --argc;
+  if (argc == 1) {
+    int _v = 0;
+    {
+      int res = SWIG_ConvertPtr(argv[0], 0, SWIGTYPE_p_gum__ExactBNdistanceT_double_t, SWIG_POINTER_NO_NULL | 0);
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_1;
+    return _wrap_new_ExactBNdistance__SWIG_2(self, argc, argv);
+  }
+check_1:
+  
   if (argc == 1) {
     PyObject *retobj = _wrap_new_ExactBNdistance__SWIG_1(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
@@ -143628,7 +144637,8 @@ fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'new_ExactBNdistance'.\n"
     "  Possible C/C++ prototypes are:\n"
     "    gum::ExactBNdistance< double >::ExactBNdistance(gum::IBayesNet< double > const &,gum::IBayesNet< double > const &)\n"
-    "    gum::ExactBNdistance< double >::ExactBNdistance(gum::BNdistance< double > const &)\n");
+    "    gum::ExactBNdistance< double >::ExactBNdistance(gum::BNdistance< double > const &)\n"
+    "    gum::ExactBNdistance< double >::ExactBNdistance(gum::ExactBNdistance< double > const &)\n");
   return 0;
 }
 
@@ -144883,7 +145893,11 @@ SWIGINTERN PyObject *_wrap_GibbsBNdistance__asIApproximationSchemeConfiguration(
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IApproximationSchemeConfiguration, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -146141,7 +147155,11 @@ SWIGINTERN PyObject *_wrap_MCBNDistance__asIApproximationSchemeConfiguration(PyO
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IApproximationSchemeConfiguration, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -147499,7 +148517,11 @@ SWIGINTERN PyObject *_wrap_BNDatabaseGenerator_bn(PyObject *self, PyObject *args
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__BayesNetT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -148672,7 +149694,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_setInitialDAG(PyObject *self, PyObject *arg
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -148726,7 +149752,11 @@ SWIGINTERN PyObject *_wrap_BNLearner__useEM__SWIG_0(PyObject *self, Py_ssize_t n
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -148772,7 +149802,11 @@ SWIGINTERN PyObject *_wrap_BNLearner__useEM__SWIG_1(PyObject *self, Py_ssize_t n
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -148854,7 +149888,11 @@ SWIGINTERN PyObject *_wrap_BNLearner__useEMWithRateCriterion__SWIG_0(PyObject *s
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -148900,7 +149938,11 @@ SWIGINTERN PyObject *_wrap_BNLearner__useEMWithRateCriterion__SWIG_1(PyObject *s
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -148982,7 +150024,11 @@ SWIGINTERN PyObject *_wrap_BNLearner__useEMWithDiffCriterion__SWIG_0(PyObject *s
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -149028,7 +150074,11 @@ SWIGINTERN PyObject *_wrap_BNLearner__useEMWithDiffCriterion__SWIG_1(PyObject *s
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -149096,7 +150146,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_forbidEM(PyObject *self, PyObject *args) {
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -149143,7 +150197,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_EMsetEpsilon(PyObject *self, PyObject *args
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -149183,7 +150241,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_EMdisableEpsilon(PyObject *self, PyObject *
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -149223,7 +150285,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_EMenableEpsilon(PyObject *self, PyObject *a
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -149270,7 +150336,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_EMsetMinEpsilonRate(PyObject *self, PyObjec
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -149310,7 +150380,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_EMdisableMinEpsilonRate(PyObject *self, PyO
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -149350,7 +150424,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_EMenableMinEpsilonRate(PyObject *self, PyOb
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -149397,7 +150475,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_EMsetMaxIter(PyObject *self, PyObject *args
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -149437,7 +150519,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_EMdisableMaxIter(PyObject *self, PyObject *
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -149477,7 +150563,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_EMenableMaxIter(PyObject *self, PyObject *a
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -149524,7 +150614,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_EMsetMaxTime(PyObject *self, PyObject *args
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -149564,7 +150658,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_EMdisableMaxTime(PyObject *self, PyObject *
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -149604,7 +150702,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_EMenableMaxTime(PyObject *self, PyObject *a
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -149651,7 +150753,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_EMsetPeriodSize(PyObject *self, PyObject *a
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -149729,7 +150835,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_EMsetVerbosity(PyObject *self, PyObject *ar
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -149769,7 +150879,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_useScoreAIC(PyObject *self, PyObject *args)
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -149809,7 +150923,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_useScoreBD(PyObject *self, PyObject *args) 
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -149849,7 +150967,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_useScoreBDeu(PyObject *self, PyObject *args
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -149889,7 +151011,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_useScoreBIC(PyObject *self, PyObject *args)
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -149929,7 +151055,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_useScorefNML(PyObject *self, PyObject *args
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -149969,7 +151099,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_useScoreK2(PyObject *self, PyObject *args) 
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -150009,7 +151143,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_useScoreLog2Likelihood(PyObject *self, PyOb
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -150049,7 +151187,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_useNoPrior(PyObject *self, PyObject *args) 
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -150095,7 +151237,11 @@ SWIGINTERN PyObject *_wrap_BNLearner__useBDeuPrior__SWIG_0(PyObject *self, Py_ss
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -150133,7 +151279,11 @@ SWIGINTERN PyObject *_wrap_BNLearner__useBDeuPrior__SWIG_1(PyObject *self, Py_ss
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -150207,7 +151357,11 @@ SWIGINTERN PyObject *_wrap_BNLearner__useSmoothingPrior__SWIG_0(PyObject *self, 
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -150245,7 +151399,11 @@ SWIGINTERN PyObject *_wrap_BNLearner__useSmoothingPrior__SWIG_1(PyObject *self, 
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -150340,7 +151498,11 @@ SWIGINTERN PyObject *_wrap_BNLearner__useDirichletPrior__SWIG_0(PyObject *self, 
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -150405,7 +151567,11 @@ SWIGINTERN PyObject *_wrap_BNLearner__useDirichletPrior__SWIG_1(PyObject *self, 
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -150468,7 +151634,11 @@ SWIGINTERN PyObject *_wrap_BNLearner__useDirichletPrior__SWIG_2(PyObject *self, 
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -150517,7 +151687,11 @@ SWIGINTERN PyObject *_wrap_BNLearner__useDirichletPrior__SWIG_3(PyObject *self, 
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -150611,7 +151785,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_useGreedyHillClimbing(PyObject *self, PyObj
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -150651,7 +151829,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_useExtendedGreedyHillClimbing(PyObject *sel
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -150691,7 +151873,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_useGreedyThickThinning(PyObject *self, PyOb
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -150738,7 +151924,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_setGreedyThickThinningReversals(PyObject *s
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -150823,7 +152013,11 @@ SWIGINTERN PyObject *_wrap_BNLearner__useLocalSearchWithTabuList__SWIG_0(PyObjec
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -150869,7 +152063,11 @@ SWIGINTERN PyObject *_wrap_BNLearner__useLocalSearchWithTabuList__SWIG_1(PyObjec
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -150907,7 +152105,11 @@ SWIGINTERN PyObject *_wrap_BNLearner__useLocalSearchWithTabuList__SWIG_2(PyObjec
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -150981,7 +152183,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_useMIIC(PyObject *self, PyObject *args) {
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -151021,7 +152227,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_usePC(PyObject *self, PyObject *args) {
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -151061,7 +152271,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_useFCI(PyObject *self, PyObject *args) {
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -151101,7 +152315,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_useFCIChi2Test(PyObject *self, PyObject *ar
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -151141,7 +152359,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_useFCIG2Test(PyObject *self, PyObject *args
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -151188,7 +152410,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_setFCIAlpha(PyObject *self, PyObject *args)
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -151235,7 +152461,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_setFCIMaxPathLength(PyObject *self, PyObjec
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -151282,7 +152512,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_setFCIExhaustiveSepSet(PyObject *self, PyOb
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -151360,7 +152594,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_setFCIErrorOnInvalidPAG(PyObject *self, PyO
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -151431,7 +152669,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_useChi2Test(PyObject *self, PyObject *args)
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -151471,7 +152713,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_useG2Test(PyObject *self, PyObject *args) {
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -151518,7 +152764,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_setPCAlpha(PyObject *self, PyObject *args) 
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -151565,7 +152815,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_setPCStable(PyObject *self, PyObject *args)
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -151612,7 +152866,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_setPCMaxCondSetSize(PyObject *self, PyObjec
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -151659,7 +152917,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_setPCUnshieldedColliderSorted(PyObject *sel
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -151699,7 +152961,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_useNMLCorrection(PyObject *self, PyObject *
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -151739,7 +153005,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_useMDLCorrection(PyObject *self, PyObject *
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -151779,7 +153049,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_useNoCorrection(PyObject *self, PyObject *a
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -151826,7 +153100,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_setMaxIndegree(PyObject *self, PyObject *ar
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -151873,7 +153151,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_setErrorOnExceededMaxIndegree(PyObject *sel
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -151922,7 +153204,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_setSliceOrder__SWIG_0(PyObject *self, Py_ss
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -151971,7 +153257,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_setSliceOrder__SWIG_1(PyObject *self, Py_ss
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -152020,7 +153310,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_addForbiddenArc__SWIG_0(PyObject *self, Py_
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -152074,7 +153368,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_addForbiddenArc__SWIG_1(PyObject *self, Py_
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -152154,7 +153452,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_addForbiddenArc__SWIG_2(PyObject *self, Py_
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -152264,7 +153566,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_eraseForbiddenArc__SWIG_0(PyObject *self, P
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -152318,7 +153624,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_eraseForbiddenArc__SWIG_1(PyObject *self, P
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -152398,7 +153708,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_eraseForbiddenArc__SWIG_2(PyObject *self, P
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -152508,7 +153822,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_addMandatoryArc__SWIG_0(PyObject *self, Py_
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -152562,7 +153880,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_addMandatoryArc__SWIG_1(PyObject *self, Py_
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -152642,7 +153964,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_addMandatoryArc__SWIG_2(PyObject *self, Py_
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -152752,7 +154078,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_eraseMandatoryArc__SWIG_0(PyObject *self, P
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -152806,7 +154136,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_eraseMandatoryArc__SWIG_1(PyObject *self, P
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -152886,7 +154220,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_eraseMandatoryArc__SWIG_2(PyObject *self, P
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -152996,7 +154334,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_addPossibleEdge__SWIG_0(PyObject *self, Py_
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -153050,7 +154392,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_addPossibleEdge__SWIG_1(PyObject *self, Py_
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -153130,7 +154476,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_addPossibleEdge__SWIG_2(PyObject *self, Py_
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -153240,7 +154590,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_erasePossibleEdge__SWIG_0(PyObject *self, P
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -153294,7 +154648,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_erasePossibleEdge__SWIG_1(PyObject *self, P
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -153374,7 +154732,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_erasePossibleEdge__SWIG_2(PyObject *self, P
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -153485,7 +154847,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_setPossibleSkeleton(PyObject *self, PyObjec
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -153531,7 +154897,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_addNoParentNode__SWIG_0(PyObject *self, Py_
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -153590,7 +154960,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_addNoParentNode__SWIG_1(PyObject *self, Py_
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -153678,7 +155052,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_eraseNoParentNode__SWIG_0(PyObject *self, P
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -153737,7 +155115,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_eraseNoParentNode__SWIG_1(PyObject *self, P
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -153825,7 +155207,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_addNoChildrenNode__SWIG_0(PyObject *self, P
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -153884,7 +155270,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_addNoChildrenNode__SWIG_1(PyObject *self, P
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -153972,7 +155362,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_eraseNoChildrenNode__SWIG_0(PyObject *self,
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -154031,7 +155425,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_eraseNoChildrenNode__SWIG_1(PyObject *self,
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -154120,7 +155518,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_allowArcAdditions(PyObject *self, PyObject 
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -154167,7 +155569,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_allowArcDeletions(PyObject *self, PyObject 
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -154214,7 +155620,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_allowArcReversals(PyObject *self, PyObject 
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -154261,7 +155671,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_allowArcTriangleDeletions(PyObject *self, P
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -154640,7 +156054,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_setSliceOrder__SWIG_2(PyObject *self, Py_ss
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -154727,7 +156145,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_setTotalOrder(PyObject *self, PyObject *arg
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -154768,7 +156190,11 @@ SWIGINTERN PyObject *_wrap_BNLearner_useK2(PyObject *self, PyObject *args) {
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__learning__BNLearnerT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -155804,7 +157230,11 @@ SWIGINTERN PyObject *_wrap_BNLearner__asIApproximationSchemeConfiguration(PyObje
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IApproximationSchemeConfiguration, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -165492,15 +166922,13 @@ static PyMethodDef SwigMethods[] = {
 	 { "Instantiation___str__", _wrap_Instantiation___str__, METH_O, NULL},
 	 { "Instantiation_reorder", _wrap_Instantiation_reorder, METH_VARARGS, "\n"
 		"\n"
-		"Reorder vars of this instantiation giving the order in v (or i).\n"
+		"Reorder the variables of this instantiation in the order given by v.\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"i : pyagrum.Instantiation\n"
-		"  The sequence of variables with which to reorder this Instantiation.\n"
-		"v : list[pyagrum.DiscreteVariable | str]\n"
-		"    The new order of variables (or names) for this Instantiation. The variables and names which are not in this\n"
-		"    Instantiation are ignored.\n"
+		"v : pyagrum.Instantiation | list[pyagrum.DiscreteVariable | str]\n"
+		"  An Instantiation (its order of the variables), or the new order of variables (or names). The variables and names\n"
+		"  which are not in this Instantiation are ignored.\n"
 		"\n"
 		"Raises\n"
 		"------\n"
@@ -165798,11 +167226,11 @@ static PyMethodDef SwigMethods[] = {
 		"Parameters\n"
 		"----------\n"
 		"X : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"Y : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"Z : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"\n"
 		"Raises\n"
 		"------\n"
@@ -166057,15 +167485,15 @@ static PyMethodDef SwigMethods[] = {
 		"Parameters\n"
 		"----------\n"
 		"nodes : int | str | list[int | str]\n"
-		"  the list of of nodeIds or names\n"
+		"  the list of nodeIds or names\n"
 		"\n"
 		"Warnings\n"
 		"--------\n"
-		"  `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.graph\n"
+		"  `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
-		"gum.UndiGraph\n"
+		"pyagrum.UndiGraph\n"
 		"  the moralized ancestral graph of the nodes\n"
 		"\n"
 		""},
@@ -166076,11 +167504,11 @@ static PyMethodDef SwigMethods[] = {
 		"Parameters\n"
 		"----------\n"
 		"X : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"Y : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"Z : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"\n"
 		"Raises\n"
 		"------\n"
@@ -166263,11 +167691,11 @@ static PyMethodDef SwigMethods[] = {
 		"Parameters\n"
 		"----------\n"
 		"X : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"Y : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"Z : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"\n"
 		"Raises\n"
 		"------\n"
@@ -166601,7 +168029,10 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Raises\n"
 		"------\n"
-		"gum.NotAllowed\n"
+		"pyagrum.InvalidArgument\n"
+		"  if the description is malformed\n"
+		"pyagrum.DefaultInLabel\n"
+		"  if a label of a numerical variable is infinite\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
@@ -167796,7 +169227,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"varnames : str or iterable of str\n"
+		"varnames : str | Iterable[str]\n"
 		"  the set of vars to eliminate\n"
 		"\n"
 		"Returns\n"
@@ -167816,7 +169247,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"varnames : str or iterable of str\n"
+		"varnames : str | Iterable[str]\n"
 		"  the set of vars to eliminate\n"
 		"\n"
 		"Returns\n"
@@ -167836,7 +169267,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"varnames : str or iterable of str\n"
+		"varnames : str | Iterable[str]\n"
 		"  the set of vars to eliminate\n"
 		"\n"
 		"Returns\n"
@@ -167856,7 +169287,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"varnames : str or iterable of str\n"
+		"varnames : str | Iterable[str]\n"
 		"  the set of vars to eliminate\n"
 		"\n"
 		"Returns\n"
@@ -167875,7 +169306,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"varnames : str or iterable of str\n"
+		"varnames : str | Iterable[str]\n"
 		"  the set of vars to keep\n"
 		"\n"
 		"Returns\n"
@@ -167890,7 +169321,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"varnames : str or iterable of str\n"
+		"varnames : str | Iterable[str]\n"
 		"  the set of vars to keep\n"
 		"\n"
 		"Returns\n"
@@ -167905,7 +169336,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"varnames : str or iterable of str\n"
+		"varnames : str | Iterable[str]\n"
 		"  the set of vars to keep\n"
 		"\n"
 		"Returns\n"
@@ -167920,7 +169351,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"varnames : str or iterable of str\n"
+		"varnames : str | Iterable[str]\n"
 		"  the set of vars to keep\n"
 		"\n"
 		"Returns\n"
@@ -169634,15 +171065,15 @@ static PyMethodDef SwigMethods[] = {
 		"Parameters\n"
 		"----------\n"
 		"nodes : int | str | list[int | str]\n"
-		"  the list of of nodeIds or names\n"
+		"  the list of nodeIds or names\n"
 		"\n"
 		"Warnings\n"
 		"--------\n"
-		"  `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.graph\n"
+		"  `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
-		"gum.UndiGraph\n"
+		"pyagrum.UndiGraph\n"
 		"  the moralized ancestral graph of the nodes\n"
 		"\n"
 		""},
@@ -169672,11 +171103,11 @@ static PyMethodDef SwigMethods[] = {
 		"Parameters\n"
 		"----------\n"
 		"X : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"Y : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"Z : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"\n"
 		"Raises\n"
 		"------\n"
@@ -170509,15 +171940,15 @@ static PyMethodDef SwigMethods[] = {
 		"Parameters\n"
 		"----------\n"
 		"nodes : int | str | list[int | str]\n"
-		"  the list of of nodeIds or names\n"
+		"  the list of nodeIds or names\n"
 		"\n"
 		"Warnings\n"
 		"--------\n"
-		"  `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.graph\n"
+		"  `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
-		"gum.UndiGraph\n"
+		"pyagrum.UndiGraph\n"
 		"  the moralized ancestral graph of the nodes\n"
 		"\n"
 		""},
@@ -170547,11 +171978,11 @@ static PyMethodDef SwigMethods[] = {
 		"Parameters\n"
 		"----------\n"
 		"X : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"Y : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"Z : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"\n"
 		"Raises\n"
 		"------\n"
@@ -171250,15 +172681,15 @@ static PyMethodDef SwigMethods[] = {
 		"Parameters\n"
 		"----------\n"
 		"nodes : int | str | list[int | str]\n"
-		"  the list of of nodeIds or names\n"
+		"  the list of nodeIds or names\n"
 		"\n"
 		"Warnings\n"
 		"--------\n"
-		"  `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.graph\n"
+		"  `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
-		"gum.UndiGraph\n"
+		"pyagrum.UndiGraph\n"
 		"  the moralized ancestral graph of the nodes\n"
 		"\n"
 		""},
@@ -171288,11 +172719,11 @@ static PyMethodDef SwigMethods[] = {
 		"Parameters\n"
 		"----------\n"
 		"X : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"Y : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"Z : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"\n"
 		"Raises\n"
 		"------\n"
@@ -171307,6 +172738,15 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "BayesNetFragment_swigregister", BayesNetFragment_swigregister, METH_O, NULL},
 	 { "BayesNetFragment_swiginit", BayesNetFragment_swiginit, METH_VARARGS, NULL},
+	 { "new__BNMutilation", _wrap_new__BNMutilation, METH_O, NULL},
+	 { "delete__BNMutilation", _wrap_delete__BNMutilation, METH_O, NULL},
+	 { "_BNMutilation_addIntervention", _wrap__BNMutilation_addIntervention, METH_VARARGS, NULL},
+	 { "_BNMutilation_addObservation", _wrap__BNMutilation_addObservation, METH_VARARGS, NULL},
+	 { "_BNMutilation_mutilatedBN", _wrap__BNMutilation_mutilatedBN, METH_O, NULL},
+	 { "_BNMutilation_evidenceNodes", _wrap__BNMutilation_evidenceNodes, METH_O, NULL},
+	 { "_BNMutilation_evidence", _wrap__BNMutilation_evidence, METH_VARARGS, NULL},
+	 { "_BNMutilation_swigregister", _BNMutilation_swigregister, METH_O, NULL},
+	 { "_BNMutilation_swiginit", _BNMutilation_swiginit, METH_VARARGS, NULL},
 	 { "new_LazyPropagation", _wrap_new_LazyPropagation, METH_VARARGS, NULL},
 	 { "delete_LazyPropagation", _wrap_delete_LazyPropagation, METH_O, NULL},
 	 { "LazyPropagation_setTriangulation", _wrap_LazyPropagation_setTriangulation, METH_VARARGS, "\n"
@@ -171361,6 +172801,11 @@ static PyMethodDef SwigMethods[] = {
 		"-------\n"
 		"float\n"
 		"  the probability of evidence\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.IncompatibleEvidence\n"
+		"  If the evidence is impossible (its probability is 0)\n"
 		"\n"
 		""},
 	 { "LazyPropagation_mpe", _wrap_LazyPropagation_mpe, METH_O, "\n"
@@ -172013,6 +173458,11 @@ static PyMethodDef SwigMethods[] = {
 		"-------\n"
 		"float\n"
 		"  the probability of evidence\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.IncompatibleEvidence\n"
+		"  If the evidence is impossible (its probability is 0)\n"
 		"\n"
 		""},
 	 { "ShaferShenoyInference_setEvidence", _wrap_ShaferShenoyInference_setEvidence, METH_VARARGS, NULL},
@@ -173864,7 +175314,8 @@ static PyMethodDef SwigMethods[] = {
 		"Raises\n"
 		"------\n"
 		"pyagrum.NotFound\n"
-		"  If the node does not belong to the Bayesian network, or if no estimation exists yet (inference not started)\n"
+		"  If the node does not belong to the Bayesian network, or if it is not observed and no estimation exists yet\n"
+		"  (inference not started)\n"
 		"\n"
 		""},
 	 { "GibbsSampling_nbrDrawnVar", _wrap_GibbsSampling_nbrDrawnVar, METH_O, "\n"
@@ -174524,7 +175975,8 @@ static PyMethodDef SwigMethods[] = {
 		"Raises\n"
 		"------\n"
 		"pyagrum.NotFound\n"
-		"  If the node does not belong to the Bayesian network, or if no estimation exists yet (inference not started)\n"
+		"  If the node does not belong to the Bayesian network, or if it is not observed and no estimation exists yet\n"
+		"  (inference not started)\n"
 		"\n"
 		""},
 	 { "ImportanceSampling_swigregister", ImportanceSampling_swigregister, METH_O, NULL},
@@ -175152,7 +176604,8 @@ static PyMethodDef SwigMethods[] = {
 		"Raises\n"
 		"------\n"
 		"pyagrum.NotFound\n"
-		"  If the node does not belong to the Bayesian network, or if no estimation exists yet (inference not started)\n"
+		"  If the node does not belong to the Bayesian network, or if it is not observed and no estimation exists yet\n"
+		"  (inference not started)\n"
 		"\n"
 		""},
 	 { "WeightedSampling_swigregister", WeightedSampling_swigregister, METH_O, NULL},
@@ -175780,7 +177233,8 @@ static PyMethodDef SwigMethods[] = {
 		"Raises\n"
 		"------\n"
 		"pyagrum.NotFound\n"
-		"  If the node does not belong to the Bayesian network, or if no estimation exists yet (inference not started)\n"
+		"  If the node does not belong to the Bayesian network, or if it is not observed and no estimation exists yet\n"
+		"  (inference not started)\n"
 		"\n"
 		""},
 	 { "MonteCarloSampling_swigregister", MonteCarloSampling_swigregister, METH_O, NULL},
@@ -176424,7 +177878,8 @@ static PyMethodDef SwigMethods[] = {
 		"Raises\n"
 		"------\n"
 		"pyagrum.NotFound\n"
-		"  If the node does not belong to the Bayesian network, or if no estimation exists yet (inference not started)\n"
+		"  If the node does not belong to the Bayesian network, or if it is not observed and no estimation exists yet\n"
+		"  (inference not started)\n"
 		"\n"
 		""},
 	 { "LoopyImportanceSampling_swigregister", LoopyImportanceSampling_swigregister, METH_O, NULL},
@@ -177068,7 +178523,8 @@ static PyMethodDef SwigMethods[] = {
 		"Raises\n"
 		"------\n"
 		"pyagrum.NotFound\n"
-		"  If the node does not belong to the Bayesian network, or if no estimation exists yet (inference not started)\n"
+		"  If the node does not belong to the Bayesian network, or if it is not observed and no estimation exists yet\n"
+		"  (inference not started)\n"
 		"\n"
 		""},
 	 { "LoopyWeightedSampling_swigregister", LoopyWeightedSampling_swigregister, METH_O, NULL},
@@ -177712,7 +179168,8 @@ static PyMethodDef SwigMethods[] = {
 		"Raises\n"
 		"------\n"
 		"pyagrum.NotFound\n"
-		"  If the node does not belong to the Bayesian network, or if no estimation exists yet (inference not started)\n"
+		"  If the node does not belong to the Bayesian network, or if it is not observed and no estimation exists yet\n"
+		"  (inference not started)\n"
 		"\n"
 		""},
 	 { "LoopyGibbsSampling_nbrDrawnVar", _wrap_LoopyGibbsSampling_nbrDrawnVar, METH_O, "\n"
@@ -178406,7 +179863,8 @@ static PyMethodDef SwigMethods[] = {
 		"Raises\n"
 		"------\n"
 		"pyagrum.NotFound\n"
-		"  If the node does not belong to the Bayesian network, or if no estimation exists yet (inference not started)\n"
+		"  If the node does not belong to the Bayesian network, or if it is not observed and no estimation exists yet\n"
+		"  (inference not started)\n"
 		"\n"
 		""},
 	 { "LoopyMonteCarloSampling_swigregister", LoopyMonteCarloSampling_swigregister, METH_O, NULL},
@@ -179755,6 +181213,9 @@ static PyMethodDef SwigMethods[] = {
 		"------\n"
 		"pyagrum.OperationNotAllowed\n"
 		"    If a column of the database is constant: its variable would have a single state.\n"
+		"pyagrum.SizeError\n"
+		"    If a CPT would have more than ``pyagrum.config['learning', 'maxCPTSize']`` parameters (read when the\n"
+		"    learner is created): limit the number of parents with `pyagrum.BNLearner.setMaxIndegree`.\n"
 		"\n"
 		""},
 	 { "BNLearner_learnParameters", _wrap_BNLearner_learnParameters, METH_VARARGS, "\n"
@@ -179802,8 +181263,11 @@ static PyMethodDef SwigMethods[] = {
 		"    to also take into account this implicit prior for parameter learning. By\n"
 		"    default (``take_into_account_score=True``), we will learn parameters by taking\n"
 		"    into account the prior specified by methods usePriorXXX() + the implicit prior\n"
-		"    of the score (if any). If ``take_into_account_score=False``, we just take into\n"
-		"    account the prior specified by ``usePriorXXX()``.\n"
+		"    of the score (if any), but only if the learner has already used its score,\n"
+		"    i.e. after a structure learning (e.g. `pyagrum.BNLearner.learnBN`) or a call to\n"
+		"    `pyagrum.BNLearner.score`; on a learner that has not, only the prior specified\n"
+		"    by ``usePriorXXX()`` is used. If ``take_into_account_score=False``, we just take\n"
+		"    into account the prior specified by ``usePriorXXX()``.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
@@ -179818,6 +181282,9 @@ static PyMethodDef SwigMethods[] = {
 		"    If the database contains some missing values and EM is not used for the learning\n"
 		"pyagrum.OperationNotAllowed\n"
 		"    If EM is used but no stopping criterion has been selected\n"
+		"pyagrum.SizeError\n"
+		"    If a CPT would have more than ``pyagrum.config['learning', 'maxCPTSize']`` parameters (read when the\n"
+		"    learner is created).\n"
 		"pyagrum.UnknownLabelInDatabase\n"
 		"    If a label is found in the database that do not correspond to the variable\n"
 		"\n"
@@ -181344,12 +182811,17 @@ static PyMethodDef SwigMethods[] = {
 		"    the name of the variable at the LHS of the conditioning bar\n"
 		"\n"
 		"knowing : list of str\n"
-		"    the list of names of the conditioning variables\n"
+		"    the list of names of the conditioning variables (a repetition is ignored)\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"float\n"
 		"    the value of the score\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.DuplicateElement\n"
+		"  if the variable is also in ``knowing``\n"
 		"\n"
 		""},
 	 { "BNLearner__mutualInformation", _wrap_BNLearner__mutualInformation, METH_VARARGS, NULL},
@@ -181368,6 +182840,11 @@ static PyMethodDef SwigMethods[] = {
 		"-------\n"
 		"list of float\n"
 		"        the pseudo-count as a list of float\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.DuplicateElement\n"
+		"  if a variable is given twice in ``vars``\n"
 		"\n"
 		""},
 	 { "BNLearner_nbRows", _wrap_BNLearner_nbRows, METH_O, "\n"
@@ -182401,6 +183878,7 @@ static swig_type_info _swigt__p_gum__ApproximationScheme = {"_p_gum__Approximati
 static swig_type_info _swigt__p_gum__Arc = {"_p_gum__Arc", "gum::Arc *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_gum__ArcGraphPart = {"_p_gum__ArcGraphPart", "gum::ArcGraphPart *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_gum__ArgumentError = {"_p_gum__ArgumentError", "gum::ArgumentError *", 0, 0, (void*)0, 0};
+static swig_type_info _swigt__p_gum__BNMutilationT_double_t = {"_p_gum__BNMutilationT_double_t", "gum::BNMutilation< double > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_gum__BNdistanceT_double_t = {"_p_gum__BNdistanceT_double_t", "gum::BNdistance< double > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_gum__BayesNetFragmentT_double_t = {"_p_gum__BayesNetFragmentT_double_t", "gum::BayesNetFragment< double > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_gum__BayesNetT_double_t = {"_p_gum__BayesNetT_double_t", "gum::BayesNet< double > *", 0, 0, (void*)0, 0};
@@ -182601,6 +184079,7 @@ static swig_type_info *swig_type_initial[] = {
   &_swigt__p_gum__Arc,
   &_swigt__p_gum__ArcGraphPart,
   &_swigt__p_gum__ArgumentError,
+  &_swigt__p_gum__BNMutilationT_double_t,
   &_swigt__p_gum__BNdistanceT_double_t,
   &_swigt__p_gum__BayesNetFragmentT_double_t,
   &_swigt__p_gum__BayesNetT_double_t,
@@ -182801,6 +184280,7 @@ static swig_cast_info _swigc__p_gum__ApproximationScheme[] = {  {&_swigt__p_gum_
 static swig_cast_info _swigc__p_gum__Arc[] = {  {&_swigt__p_gum__Arc, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__ArcGraphPart[] = {  {&_swigt__p_gum__ArcGraphPart, 0, 0, 0},  {&_swigt__p_gum__ChainGraph, _p_gum__ChainGraphTo_p_gum__ArcGraphPart, 0, 0},  {&_swigt__p_gum__DAG, _p_gum__DAGTo_p_gum__ArcGraphPart, 0, 0},  {&_swigt__p_gum__DiGraph, _p_gum__DiGraphTo_p_gum__ArcGraphPart, 0, 0},  {&_swigt__p_gum__MixedGraph, _p_gum__MixedGraphTo_p_gum__ArcGraphPart, 0, 0},  {&_swigt__p_gum__PDAG, _p_gum__PDAGTo_p_gum__ArcGraphPart, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__ArgumentError[] = {  {&_swigt__p_gum__ArgumentError, 0, 0, 0},  {&_swigt__p_gum__DuplicateElement, _p_gum__DuplicateElementTo_p_gum__ArgumentError, 0, 0},  {&_swigt__p_gum__DuplicateLabel, _p_gum__DuplicateLabelTo_p_gum__ArgumentError, 0, 0},  {&_swigt__p_gum__InvalidArgument, _p_gum__InvalidArgumentTo_p_gum__ArgumentError, 0, 0},  {&_swigt__p_gum__InvalidArgumentsNumber, _p_gum__InvalidArgumentsNumberTo_p_gum__ArgumentError, 0, 0},  {&_swigt__p_gum__OutOfBounds, _p_gum__OutOfBoundsTo_p_gum__ArgumentError, 0, 0},{0, 0, 0, 0}};
+static swig_cast_info _swigc__p_gum__BNMutilationT_double_t[] = {  {&_swigt__p_gum__BNMutilationT_double_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__BNdistanceT_double_t[] = {  {&_swigt__p_gum__BNdistanceT_double_t, 0, 0, 0},  {&_swigt__p_gum__ExactBNdistanceT_double_t, _p_gum__ExactBNdistanceT_double_tTo_p_gum__BNdistanceT_double_t, 0, 0},  {&_swigt__p_gum__GibbsBNdistanceT_double_t, _p_gum__GibbsBNdistanceT_double_tTo_p_gum__BNdistanceT_double_t, 0, 0},  {&_swigt__p_gum__MCBNDistanceT_double_t, _p_gum__MCBNDistanceT_double_tTo_p_gum__BNdistanceT_double_t, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__BayesNetFragmentT_double_t[] = {  {&_swigt__p_gum__BayesNetFragmentT_double_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__BayesNetT_double_t[] = {  {&_swigt__p_gum__BayesNetT_double_t, 0, 0, 0},{0, 0, 0, 0}};
@@ -183001,6 +184481,7 @@ static swig_cast_info *swig_cast_initial[] = {
   _swigc__p_gum__Arc,
   _swigc__p_gum__ArcGraphPart,
   _swigc__p_gum__ArgumentError,
+  _swigc__p_gum__BNMutilationT_double_t,
   _swigc__p_gum__BNdistanceT_double_t,
   _swigc__p_gum__BayesNetFragmentT_double_t,
   _swigc__p_gum__BayesNetT_double_t,

@@ -143,6 +143,42 @@ class BNCLassifierTestCase(pyAgrumTestCase):
         bnc2 = pickle.loads(pickle.dumps(bnc))
         self.assertEqual(list(bnc2.predict(X)), list(expected))
 
+  def testOnlyConstantColumnsAreRefused(self):
+    # no feature left: the classifier would predict the prior in silence
+    X = pd.DataFrame({"c1": [0] * 20, "c2": [1] * 20})
+    y = [0, 1] * 10
+    bnc = skbn.createBNClassifier()
+    with warnings.catch_warnings():
+      warnings.simplefilter("ignore", UserWarning)  # the constant columns are removed
+      with self.assertRaisesRegex(ValueError, "constant"):
+        bnc.fit(X, y)
+
+  def testIdsAreThePositionsOfTheColumns(self):
+    bn0 = gum.fastBN("X1{A|B}->Y{y0|y1}<-X2{a|b}")
+    bn0.cpt("X1").fillWith([0.5, 0.5])
+    bn0.cpt("X2").fillWith([0.5, 0.5])
+    df, _ = gum.generateSample(bn0, 200)
+    df["C"] = "B"  # a constant column: its id is unused, the other ids do not move
+    df = df[["X1", "C", "Y", "X2"]]
+
+    with warnings.catch_warnings():
+      warnings.simplefilter("ignore", UserWarning)
+      bnc = skbn.createBNClassifier(learningMethod="NaiveBayes")
+      bnc.fitFromTabular(df, "Y")  # the positions in df, the target included
+      self.assertEqual({bnc.bn_.idFromName(n): n for n in bnc.bn_.names()}, {0: "X1", 2: "Y", 3: "X2"})
+
+      bnc.fit(df.drop(columns="Y"), df["Y"])  # the positions in X, the target after them
+      self.assertEqual({bnc.bn_.idFromName(n): n for n in bnc.bn_.names()}, {0: "X1", 2: "X2", 3: "Y"})
+
+      # the skeleton is read with these ids: only X1-Y is possible
+      sk = gum.UndiGraph()
+      for i in range(4):
+        sk.addNodeWithId(i)
+      sk.addEdge(0, 2)
+      bnc = skbn.createBNClassifier(learningMethod="GHC", possibleSkeleton=sk)
+      bnc.fitFromTabular(df, "Y")
+      self.assertLessEqual(set(bnc.bn_.arcs()), {(0, 2), (2, 0)})
+
   def testPickling(self):
     bn = gum.fastBN("X1{A|B}->X2{a|b|c}->Y{y0|y1}<-X1;X3[3]->Y<-X4{A|B}")
     # a random CPT may be almost deterministic, and then give a constant column in the sample, which a

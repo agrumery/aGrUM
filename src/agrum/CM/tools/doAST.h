@@ -97,7 +97,7 @@ namespace gum {
     ASTtree(const ASTtree&)            = delete;
     ASTtree& operator=(const ASTtree&) = delete;
 
-    ASTtree(ASTtree&&) noexcept { GUM_CONS_MOV(ASTtree) }
+    ASTtree(ASTtree&& from) noexcept;
 
     ASTtree& operator=(ASTtree&&) noexcept = default;
 

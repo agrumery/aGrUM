@@ -49,6 +49,13 @@ from .pyAgrumTestSuite import addTests, pyAgrumTestCase
 
 class TestMixtureLearning(pyAgrumTestCase):
   def _gen_df(self, bn, n=300):
+    # a random CPT may be almost deterministic and give a constant column in a small sample, which no learner accepts
+    # (a variable needs at least 2 states): the CPTs of a copy are mixed with the uniform distribution (each value has
+    # a probability of at least 1/(2 * domain size))
+    bn = gum.BayesNet(bn)
+    for node in bn.nodes():
+      cpt = bn.cpt(node)
+      cpt.fillWith(cpt * 0.5 + 0.5 / bn.variable(node).domainSize())
     gen = gum.BNDatabaseGenerator(bn)
     gen.drawSamples(n)
     return gen.to_pandas()

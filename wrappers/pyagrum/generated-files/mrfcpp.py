@@ -367,11 +367,11 @@ class IMarkovRandomField(pyagrum.pyagrumcpp.UGmodel):
         Parameters
         ----------
         X : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
         Y : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
         Z : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
 
         Raises
         ------
@@ -1000,11 +1000,11 @@ class MarkovRandomField(IMarkovRandomField):
         Parameters
         ----------
         X : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
         Y : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
         Z : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
 
         Raises
         ------
@@ -1389,6 +1389,11 @@ class ShaferShenoyMRFInference(object):
         -------
         float
           the probability of evidence
+
+        Raises
+        ------
+        pyagrum.IncompatibleEvidence
+          If the evidence is impossible (its probability is 0)
 
         """
         return _mrfcpp.ShaferShenoyMRFInference_evidenceProbability(self)

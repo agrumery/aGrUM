@@ -46,7 +46,9 @@ exactly 0 for two identical networks, with :math:`m = (p + q)/2`:
    KL(P \| Q) = \sum_{x:\, p, q > 0} p \left(\log_2 p - \log_2 q\right), \qquad
    JS(P, Q) = \frac{1}{2} \sum_x \left( p \left(\log_2 p - \log_2 m\right) + q \left(\log_2 q - \log_2 m\right) \right)
 
-(a null probability gives a null term), and, since :math:`\rho = 1 - H^2/2` when :math:`P` and :math:`Q` sum to 1,
+(in :math:`KL`, the configurations with :math:`p > 0` and :math:`q = 0` are left out of the sum, counted by
+``errorPQ``, and make ``klPQ`` infinite as above; in :math:`JS`, a null probability gives a null term), and, since
+:math:`\rho = 1 - H^2/2` when :math:`P` and :math:`Q` sum to 1,
 
 .. math::
 

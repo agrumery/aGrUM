@@ -37,6 +37,8 @@
  *   gitlab   : https://gitlab.com/agrumery/agrum                           *
  *                                                                          *
  ****************************************************************************/
+
+#pragma once
 #include <chrono>
 #include <fstream>
 #include <iostream>

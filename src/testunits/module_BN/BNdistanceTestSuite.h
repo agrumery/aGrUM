@@ -43,6 +43,7 @@
 
 #define TESTKL_MAX_ITER_GIBBS_KL 15
 #define TESTKL_MAX_ITER_MC_KL    15
+#include <algorithm>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -282,16 +283,19 @@ namespace gum_tests {
       // very rough approximation in order to not penalize TestSuite
       kl.setEpsilon(GUM_SMALL_ERROR);
       kl.setMinEpsilonRate(GUM_SMALL_ERROR);
-      if (fabs(kl.klPQ() - 0.241864114) >= 1e-1) continue;                             // next try
-      if (fabs(kl.klQP() - 0.399826689) >= 1e-1) continue;                             // next try
-      if (kl.errorPQ() != static_cast< gum::Size >(0)) continue;                       // next try
-      if (kl.errorQP() != static_cast< gum::Size >(0)) continue;                       // next try
-      if (fabs(kl.hellinger() - 0.321089688) >= 1e-1) continue;                        // next try
-      if (fabs(kl.jsd() - 0.0696153) >= 1e-1) continue;                                // next try
-      if (fabs(kl.bhattacharya() - 0.0529255) >= 1e-1) continue;                       // next try
-      if (kl.history().size() - kl.nbrIterations() / kl.periodSize() >= 2) continue;   // next try
+      if (fabs(kl.klPQ() - 0.241864114) >= 1e-1) continue;         // next try
+      if (fabs(kl.klQP() - 0.399826689) >= 1e-1) continue;         // next try
+      if (kl.errorPQ() != static_cast< gum::Size >(0)) continue;   // next try
+      if (kl.errorQP() != static_cast< gum::Size >(0)) continue;   // next try
+      if (fabs(kl.hellinger() - 0.321089688) >= 1e-1) continue;    // next try
+      if (fabs(kl.jsd() - 0.0696153) >= 1e-1) continue;            // next try
+      if (fabs(kl.bhattacharya() - 0.0529255) >= 1e-1) continue;   // next try
+      // |history size - number of periods| < 2 (in Size, a difference would wrap around)
+      if (const auto h = kl.history().size(), p = kl.nbrIterations() / kl.periodSize();
+          std::max(h, p) - std::min(h, p) >= 2)
+        continue;   // next try
 
-      break;   // everything is ok : can stop the loop
+      break;        // everything is ok : can stop the loop
     }
   }
 
@@ -321,16 +325,19 @@ namespace gum_tests {
       // very rough approximation in order to not penalize TestSuite
       kl.setEpsilon(GUM_SMALL_ERROR);
       kl.setMinEpsilonRate(GUM_SMALL_ERROR);
-      if (fabs(kl.klPQ() - 0.241864114) >= 1e-1) continue;                             // next try
-      if (fabs(kl.klQP() - 0.399826689) >= 1e-1) continue;                             // next try
-      if (kl.errorPQ() != static_cast< gum::Size >(0)) continue;                       // next try
-      if (kl.errorQP() != static_cast< gum::Size >(0)) continue;                       // next try
-      if (fabs(kl.hellinger() - 0.321089688) >= 1e-1) continue;                        // next try
-      if (fabs(kl.jsd() - 0.0696153) >= 1e-1) continue;                                // next try
-      if (fabs(kl.bhattacharya() - 0.0529255) >= 1e-1) continue;                       // next try
-      if (kl.history().size() - kl.nbrIterations() / kl.periodSize() >= 2) continue;   // next try
+      if (fabs(kl.klPQ() - 0.241864114) >= 1e-1) continue;         // next try
+      if (fabs(kl.klQP() - 0.399826689) >= 1e-1) continue;         // next try
+      if (kl.errorPQ() != static_cast< gum::Size >(0)) continue;   // next try
+      if (kl.errorQP() != static_cast< gum::Size >(0)) continue;   // next try
+      if (fabs(kl.hellinger() - 0.321089688) >= 1e-1) continue;    // next try
+      if (fabs(kl.jsd() - 0.0696153) >= 1e-1) continue;            // next try
+      if (fabs(kl.bhattacharya() - 0.0529255) >= 1e-1) continue;   // next try
+      // |history size - number of periods| < 2 (in Size, a difference would wrap around)
+      if (const auto h = kl.history().size(), p = kl.nbrIterations() / kl.periodSize();
+          std::max(h, p) - std::min(h, p) >= 2)
+        continue;   // next try
 
-      break;   // everything is ok : can stop the loop
+      break;        // everything is ok : can stop the loop
     }
   }
 
@@ -466,7 +473,7 @@ namespace gum_tests {
     auto q = gum::BayesNet< double >::fastPrototype("A");
     q.cpt("A").fillWith({0.0, 1.0});
 
-    const auto check = [&p, &q](auto& algo, double epsilon) {
+    const auto check = [](auto& algo, double epsilon) {
       algo.setEpsilon(epsilon);
       algo.disableMinEpsilonRate();
       algo.setMaxIter(1000000);

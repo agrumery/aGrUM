@@ -58,6 +58,8 @@
 
 namespace gum {
 
+  class Exception;
+
   /**
    * @class ParseError
    * @headerfile errorsContainer.h <agrum/base/core/errorsContainer.h>
@@ -255,6 +257,13 @@ namespace gum {
      * @param filename The exception's file.
      */
     void addException(std::string_view msg, std::string_view filename);
+
+    /**
+     * @brief Adds an exception raised while reading a file, as an error.
+     * @param e The exception: the message is its type followed by its content (if any).
+     * @param filename The error's file.
+     */
+    void addException(const gum::Exception& e, std::string_view filename);
 
     /**
      * @brief Returns the number of errors and warnings.

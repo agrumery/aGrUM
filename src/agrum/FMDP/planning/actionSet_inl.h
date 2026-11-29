@@ -58,9 +58,11 @@ namespace gum {
   }
 
   INLINE ActionSet& ActionSet::operator=(const ActionSet& src) {
-    _actionSeq_ = new Sequence< Idx >();
-    for (auto idi = src.beginSafe(); idi != src.endSafe(); ++idi)
-      _actionSeq_->insert(*idi);
+    if (this != &src) {
+      _actionSeq_->clear();
+      for (auto idi = src.beginSafe(); idi != src.endSafe(); ++idi)
+        _actionSeq_->insert(*idi);
+    }
     return *this;
   }
 

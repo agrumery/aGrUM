@@ -105,6 +105,16 @@ namespace gum {
     IApproximationSchemeConfiguration();
 
     /**
+     * Copy constructor (counted by the debug mode).
+     * @param from The configuration to copy.
+     */
+    IApproximationSchemeConfiguration(const IApproximationSchemeConfiguration& from);
+
+    /// Copy operator.
+    IApproximationSchemeConfiguration& operator=(const IApproximationSchemeConfiguration& from)
+        = default;
+
+    /**
      * @brief Class destructor.
      */
     virtual ~IApproximationSchemeConfiguration();

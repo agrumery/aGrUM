@@ -293,7 +293,8 @@ namespace gum {
      * variable is automatically generated.
      *
      * @param variable The variable added by copy.
-     * @param aContent The content used for the variable tensor.
+     * @param aContent The content used for the variable tensor. Its ownership is transferred to
+     * the influence diagram, even if an exception is raised (it is then deleted).
      * @param id The chosen id. If 0, the NodeGraphPart will choose.
      * @warning give an id (not 0) should be reserved for rare and specific
      *situations !!!
@@ -311,7 +312,8 @@ namespace gum {
      * variable is automatically generated.
      *
      * @param variable The variable added by copy.
-     * @param aContent The content used for the variable utility.
+     * @param aContent The content used for the variable utility. Its ownership is transferred to
+     * the influence diagram, even if an exception is raised (it is then deleted).
      * @param id The chosen id. If 0, the NodeGraphPart will choose.
      * @warning give an id (not 0) should be reserved for rare and specific
      *situations !!!

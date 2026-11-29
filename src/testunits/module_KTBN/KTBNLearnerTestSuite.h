@@ -333,6 +333,11 @@ namespace gum_tests {
     CHECK_EQ(ldom.domainSize("X"), gum::Size(3));
     CHECK_EQ(ldom.domainSize("Y"), gum::Size(3));
     _checkTemporalValidity_(_learn_(ldom));
+    // the same with induced types (the default): the typed domains also come from every trajectory
+    Learner ltyped(dir, "ktbnl_dom", 2, 2);
+    CHECK_EQ(ltyped.domainSize("X"), gum::Size(3));
+    CHECK_EQ(ltyped.domainSize("Y"), gum::Size(3));
+    _checkTemporalValidity_(_learn_(ltyped));
   }
 
   GUM_TEST(ColumnConstantInEveryTrajectoryIsRefused) {

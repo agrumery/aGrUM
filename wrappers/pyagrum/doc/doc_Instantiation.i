@@ -316,15 +316,13 @@ bool:
 
 %feature("docstring") gum::Instantiation::reorder
 "
-Reorder vars of this instantiation giving the order in v (or i).
+Reorder the variables of this instantiation in the order given by v.
 
 Parameters
 ----------
-i : pyagrum.Instantiation
-  The sequence of variables with which to reorder this Instantiation.
-v : list[pyagrum.DiscreteVariable | str]
-    The new order of variables (or names) for this Instantiation. The variables and names which are not in this
-    Instantiation are ignored.
+v : pyagrum.Instantiation | list[pyagrum.DiscreteVariable | str]
+  An Instantiation (its order of the variables), or the new order of variables (or names). The variables and names
+  which are not in this Instantiation are ignored.
 
 Raises
 ------

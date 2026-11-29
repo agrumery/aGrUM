@@ -5326,7 +5326,11 @@ SWIGINTERN PyObject *_wrap_PRMexplorer_cpf(PyObject *self, PyObject *args) {
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;

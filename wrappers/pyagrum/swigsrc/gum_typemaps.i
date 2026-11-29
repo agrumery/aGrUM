@@ -625,7 +625,11 @@ typedef PyObject PyAgrumDict;
     Py_INCREF($result);
   } else {
     $result = SWIG_NewPointerObj(SWIG_as_voidptr($1), $1_descriptor, $owner);
-    if (PyObject_SetAttrString($result, "_owner", swig_obj[0]) < 0) SWIG_fail;
+    if ($result == nullptr) SWIG_fail;
+    if (PyObject_SetAttrString($result, "_owner", swig_obj[0]) < 0) {
+      Py_DECREF($result);   // SWIG_fail does not release it
+      SWIG_fail;
+    }
   }
 }
 %enddef
@@ -633,7 +637,11 @@ typedef PyObject PyAgrumDict;
 %define SAFE_CONST_POINTER_RESULT(TYPE)
 %typemap(out) const TYPE* {
   $result = SWIG_NewPointerObj(SWIG_as_voidptr($1), $1_descriptor, $owner);
-  if ($1 != nullptr && PyObject_SetAttrString($result, "_owner", swig_obj[0]) < 0) SWIG_fail;
+  if ($result == nullptr) SWIG_fail;
+  if ($1 != nullptr && PyObject_SetAttrString($result, "_owner", swig_obj[0]) < 0) {
+    Py_DECREF($result);   // SWIG_fail does not release it
+    SWIG_fail;
+  }
 }
 %enddef
 

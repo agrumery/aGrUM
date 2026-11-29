@@ -5843,7 +5843,11 @@ SWIGINTERN PyObject *_wrap_InfluenceDiagram_cpt__SWIG_0(PyObject *self, Py_ssize
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -5902,7 +5906,11 @@ SWIGINTERN PyObject *_wrap_InfluenceDiagram_cpt__SWIG_1(PyObject *self, Py_ssize
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -5990,7 +5998,11 @@ SWIGINTERN PyObject *_wrap_InfluenceDiagram_utility__SWIG_0(PyObject *self, Py_s
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -6049,7 +6061,11 @@ SWIGINTERN PyObject *_wrap_InfluenceDiagram_utility__SWIG_1(PyObject *self, Py_s
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -6630,7 +6646,11 @@ SWIGINTERN PyObject *_wrap_InfluenceDiagram_variable__SWIG_0(PyObject *self, Py_
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -8923,7 +8943,11 @@ SWIGINTERN PyObject *_wrap_InfluenceDiagram_variable__SWIG_1(PyObject *self, Py_
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -9060,7 +9084,11 @@ SWIGINTERN PyObject *_wrap_InfluenceDiagram_variableFromName(PyObject *self, PyO
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -10533,7 +10561,11 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyLIMIDInference_posterior__SWIG_0(PyObject
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -10592,7 +10624,11 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyLIMIDInference_posterior__SWIG_1(PyObject
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -10644,7 +10680,11 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyLIMIDInference_posteriorUtility__SWIG_0(P
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -10703,7 +10743,11 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyLIMIDInference_posteriorUtility__SWIG_1(P
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -12893,7 +12937,11 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyLIMIDInference_influenceDiagram(PyObject 
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__InfluenceDiagramT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -13502,15 +13550,15 @@ static PyMethodDef SwigMethods[] = {
 		"Parameters\n"
 		"----------\n"
 		"nodes : int | str | list[int | str]\n"
-		"  the list of of nodeIds or names\n"
+		"  the list of nodeIds or names\n"
 		"\n"
 		"Warnings\n"
 		"--------\n"
-		"  `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.graph\n"
+		"  `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
-		"gum.UndiGraph\n"
+		"pyagrum.UndiGraph\n"
 		"  the moralized ancestral graph of the nodes\n"
 		"\n"
 		""},
@@ -13540,11 +13588,11 @@ static PyMethodDef SwigMethods[] = {
 		"Parameters\n"
 		"----------\n"
 		"X : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"Y : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"Z : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"\n"
 		"Raises\n"
 		"------\n"

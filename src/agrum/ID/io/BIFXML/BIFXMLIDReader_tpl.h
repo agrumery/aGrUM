@@ -162,19 +162,18 @@ namespace gum {
       const auto nodeType = currentVar.attribute("TYPE");
       if (fast == "") {
         // if no fast syntax, we create a variable with the default}
-        // Instanciation de la variable
-        auto newVar = new LabelizedVariable(varName, description, 0);
+        // Instanciation de la variable (not allocated: the diagram may refuse it)
+        LabelizedVariable newVar(varName, description, 0);
 
         // Getting variable outcomes
         for (const auto& outcome: currentVar.children("OUTCOME")) {
-          newVar->addLabel(outcome.textOrDefault(""));
+          newVar.addLabel(outcome.textOrDefault(""));
         }
 
         // Add the variable to the id
-        if (nodeType == "decision") _infdiag_->addDecisionNode(*newVar);
-        else if (nodeType == "utility") _infdiag_->addUtilityNode(*newVar);
-        else _infdiag_->addChanceNode(*newVar);
-        delete newVar;
+        if (nodeType == "decision") _infdiag_->addDecisionNode(newVar);
+        else if (nodeType == "utility") _infdiag_->addUtilityNode(newVar);
+        else _infdiag_->addChanceNode(newVar);
       } else {
         auto newVar = gum::fastVariable(fast, (nodeType == "utility") ? 1 : 2);
         newVar->setDescription(description);

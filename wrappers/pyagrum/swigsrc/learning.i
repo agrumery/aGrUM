@@ -142,8 +142,7 @@
       for (Py_ssize_t j = 0; j < nbNodes; j++) {
         PyObject* row = PyList_GetItem(rows, j);   // borrowed
         if (PyLong_Check(row) != 0) {
-          const long id = PyLong_AsLong(row);
-          if (id == -1 && PyErr_Occurred()) throw PythonErrorAlreadySet();
+          const long id = PyAgrumHelper::longFromPyObject(row);
           ranks.insert(gum::NodeId(id), i);
           continue;
         }
@@ -174,8 +173,7 @@
     while (PyObject* next = PyIter_Next(iter.get())) {
       PyAgrumHelper::PyOwnedRef item(next);
       if (PyLong_Check(item.get()) != 0) {
-        const long id = PyLong_AsLong(item.get());
-        if (id == -1 && PyErr_Occurred()) throw PythonErrorAlreadySet();
+        const long id = PyAgrumHelper::longFromPyObject(item.get());
         order.insert(gum::NodeId(id));
         continue;
       }
@@ -203,8 +201,7 @@
     for (Py_ssize_t i = 0; i < size; i++) {
       PyObject* row = PyList_GetItem(l, i);   // borrowed
       if (PyLong_Check(row) != 0) {
-        const long id = PyLong_AsLong(row);
-        if (id == -1 && PyErr_Occurred()) throw PythonErrorAlreadySet();
+        const long id = PyAgrumHelper::longFromPyObject(row);
         v.push_back(gum::NodeId(id));
         continue;
       }
@@ -251,29 +248,39 @@ def pseudoCount(self,vars):
     Returns
     -------
     a Tensor containing this pseudo-counts
+
+    Raises
+    ------
+    pyagrum.DuplicateElement
+      if a variable is given twice in ``vars``
     """
+    lv=[i if type(i) is str else self.nameFromId(i) for i in vars]
+    counts=self.rawPseudoCount(lv)
     p=pyagrum.Tensor()
-    lv=list()
-    for i in vars:
-        if type(i) is str:
-            name=i
-        else:
-            name=self.nameFromId(i)
-        p.add(pyagrum.RangeVariable(name,name,0,self.domainSize(i)-1))
-        lv.append(name)
-    p.fillWith(self.rawPseudoCount(lv))
+    for name in lv:
+        p.add(pyagrum.RangeVariable(name,name,0,self.domainSize(name)-1))
+    p.fillWith(counts)
     return p
 
 def fitParameters(self, bn, take_into_account_score=True):
   """
   Fit the parameters of a BayesNet in place using this learner's database.
 
+  When the database contains missing values and EM has been selected (`pyagrum.BNLearner.useEM`,
+  `pyagrum.BNLearner.useEMWithRateCriterion` or `pyagrum.BNLearner.useEMWithDiffCriterion`), the CPTs
+  are learnt using the EM algorithm. EM first initializes the CPTs: a CPT of bn that contains only zeroes
+  is estimated from the database without taking into account the missing values, any other CPT is used
+  as is. Then each CPT is randomly perturbed: ``new_CPT = (1-alpha) * CPT + alpha * random_CPT``, where
+  alpha is the noise factor set by `pyagrum.BNLearner.useEM`.
+
   Parameters
   ----------
   bn : pyagrum.BayesNet
       the network whose CPTs will be filled (structure must match the database variables)
   take_into_account_score : bool
-      if True, include the implicit prior of the structure-learning score (e.g. K2) in parameter learning
+      if True, include the implicit prior of the structure-learning score (e.g. K2) in parameter learning,
+      but only if the learner has already used its score, i.e. after a structure learning
+      (e.g. `pyagrum.BNLearner.learnBN`) or a call to `pyagrum.BNLearner.score`
 
   Returns
   -------
@@ -453,7 +460,9 @@ def useDirichletPrior(self, source, weight: float | None = None) -> "pyagrum.BNL
   Parameters
   ----------
   source : str|pyagrum.BayesNet
-    the Dirichlet related source (filename of a database or a Bayesian network)
+    the Dirichlet related source (filename of a database or a Bayesian network). The variables of a
+    Bayesian network are found by their names: each column of the database must be one of them, with
+    the same labels in the same order.
   weight : float, optional
     the weight of the prior (the 'size' of the corresponding 'virtual database'), which must not be negative.
     By default, it is ``pyagrum.config['learning', 'priorWeight']`` (1.0).
@@ -467,6 +476,10 @@ def useDirichletPrior(self, source, weight: float | None = None) -> "pyagrum.BNL
   ------
   pyagrum.OutOfBounds
     if ``weight`` is negative.
+  pyagrum.NotFound
+    if a column of the database is not a variable of the Bayesian network.
+  pyagrum.InvalidArgument
+    if a variable of the Bayesian network does not have the labels of its column.
   """
   if weight is None:
     self._useDirichletPrior(source)

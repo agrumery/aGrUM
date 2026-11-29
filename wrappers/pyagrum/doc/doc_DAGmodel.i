@@ -365,15 +365,15 @@ build a UndiGraph by moralizing the Ancestral Graph of a list of nodes
 Parameters
 ----------
 nodes : int | str | list[int | str]
-  the list of of nodeIds or names
+  the list of nodeIds or names
 
 Warnings
 --------
-  `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.graph
+  `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.
 
 Returns
 -------
-gum.UndiGraph
+pyagrum.UndiGraph
   the moralized ancestral graph of the nodes
 "
 

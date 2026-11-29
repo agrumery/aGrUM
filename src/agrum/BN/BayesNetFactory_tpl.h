@@ -368,9 +368,11 @@ namespace gum {
         GUM_ERROR(OperationNotAllowed, "Unknown variable type for variable " + _stringBag_[0])
       }
 
-      if (_impl_ != 0) {
-        _varNameMap_.insert(var->name(), _bn_->add(*var, _impl_));
-        _impl_ = 0;
+      if (_impl_ != nullptr) {
+        // the BayesNet owns the implementation as soon as it is given, even if add raises
+        const auto impl = _impl_;
+        _impl_          = nullptr;
+        _varNameMap_.insert(var->name(), _bn_->add(*var, impl));
       } else {
         _varNameMap_.insert(var->name(), _bn_->add(*var));
       }

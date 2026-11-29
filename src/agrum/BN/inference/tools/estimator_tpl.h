@@ -72,8 +72,7 @@ namespace gum {
     for (gum::NodeGraphPartIterator iter = bn->nodes().begin(); iter != bn->nodes().end(); ++iter)
       estimator_.insert(bn->variable(*iter).name(),
                         std::vector< GUM_SCALAR >(bn->variable(*iter).domainSize(), 0.0));
-
-    GUM_CONSTRUCTOR(Estimator);
+    // already counted by the delegated constructor
   }
 
   template < GUM_Numeric GUM_SCALAR >

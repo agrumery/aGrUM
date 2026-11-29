@@ -86,13 +86,15 @@ namespace gum {
 
     /// copy constructor
     template < GUM_Numeric GUM_SCALAR >
-    BNLearner< GUM_SCALAR >::BNLearner(const BNLearner< GUM_SCALAR >& src) : IBNLearner(src) {
+    BNLearner< GUM_SCALAR >::BNLearner(const BNLearner< GUM_SCALAR >& src) :
+        IBNLearner(src), _prior_bn_(src._prior_bn_) {
       GUM_CONSTRUCTOR(BNLearner);
     }
 
     /// move constructor
     template < GUM_Numeric GUM_SCALAR >
-    BNLearner< GUM_SCALAR >::BNLearner(BNLearner< GUM_SCALAR >&& src) : IBNLearner(src) {
+    BNLearner< GUM_SCALAR >::BNLearner(BNLearner< GUM_SCALAR >&& src) :
+        IBNLearner(src), _prior_bn_(std::move(src._prior_bn_)) {
       GUM_CONSTRUCTOR(BNLearner);
     }
 
@@ -114,6 +116,7 @@ namespace gum {
     BNLearner< GUM_SCALAR >&
         BNLearner< GUM_SCALAR >::operator=(const BNLearner< GUM_SCALAR >& src) {
       IBNLearner::operator=(src);
+      _prior_bn_ = src._prior_bn_;
       return *this;
     }
 
@@ -122,6 +125,7 @@ namespace gum {
     BNLearner< GUM_SCALAR >&
         BNLearner< GUM_SCALAR >::operator=(BNLearner< GUM_SCALAR >&& src) noexcept {
       IBNLearner::operator=(std::move(src));
+      _prior_bn_ = std::move(src._prior_bn_);
       return *this;
     }
 
@@ -146,20 +150,17 @@ namespace gum {
       // if the dag contains no node, this is compatible with the database
       if (dag.size() == 0) return;
 
-      // check that the dag corresponds to the database
-      std::vector< NodeId > ids;
-      ids.reserve(dag.sizeNodes());
+      // check that the nodes of the dag are nodes of the learner (the ids of the template BN, which
+      // are not necessarily the columns of the database)
+      const auto&           nodeId2cols = scoreDatabase_.nodeId2Columns();
+      std::vector< NodeId > bad_ids;
       for (const auto node: dag)
-        ids.push_back(node);
-      std::sort(ids.begin(), ids.end());
+        if (!nodeId2cols.existsFirst(node)) bad_ids.push_back(node);
+      std::sort(bad_ids.begin(), bad_ids.end());
 
-      if (ids.back() >= scoreDatabase_.names().size()) {
-        std::string           str = "Learning parameters corresponding to the dag is impossible "
-                                    "because the database does not contain the following nodeID";
-        std::vector< NodeId > bad_ids;
-        for (const auto node: ids) {
-          if (node >= scoreDatabase_.names().size()) bad_ids.push_back(node);
-        }
+      if (!bad_ids.empty()) {
+        std::string str = "Learning parameters corresponding to the dag is impossible "
+                          "because the database does not contain the following nodeID";
         if (bad_ids.size() > 1) str += 's';
         str += ": ";
         bool deja = false;
@@ -403,9 +404,9 @@ namespace gum {
                         "");
 
       std::string vars = "";
-      for (NodeId i = 0; i < db.nbVariables(); i++) {
+      for (std::size_t i = 0; i < db.nbVariables(); i++) {   // the columns of the database
         if (i > 0) vars += ", ";
-        vars += nameFromId(i) + "[" + std::to_string(db.domainSize(i)) + "]";
+        vars += db.variable(i).name() + "[" + std::to_string(db.domainSize(i)) + "]";
       }
       vals.emplace_back("Variables", vars, "");
       vals.emplace_back("Induced types", inducedTypes_ ? "True" : "False", "");
@@ -767,10 +768,17 @@ namespace gum {
                                                   priorDatabase_->nodeId2Columns());
           break;
 
-        case BNLearnerPriorType::DIRICHLET_FROM_BAYESNET :
-          prior_
-              = new DirichletPriorFromBN< GUM_SCALAR >(scoreDatabase_.databaseTable(), &_prior_bn_);
+        case BNLearnerPriorType::DIRICHLET_FROM_BAYESNET : {
+          // the variables of the prior BN are found by their names (checked by useDirichletPrior)
+          Bijection< NodeId, NodeId > nodeId2priorId;
+          const auto&                 nodeId2cols = scoreDatabase_.nodeId2Columns();
+          for (auto iter = nodeId2cols.begin(); iter != nodeId2cols.end(); ++iter)
+            nodeId2priorId.insert(iter.first(), _prior_bn_.idFromName(nameFromId(iter.first())));
+          prior_ = new DirichletPriorFromBN< GUM_SCALAR >(scoreDatabase_.databaseTable(),
+                                                          &_prior_bn_,
+                                                          nodeId2priorId);
           break;
+        }
 
         case BNLearnerPriorType::BDEU :
           prior_ = new BDeuPrior(scoreDatabase_.databaseTable(), scoreDatabase_.nodeId2Columns());
@@ -1026,10 +1034,34 @@ namespace gum {
     BNLearner< GUM_SCALAR >&
         BNLearner< GUM_SCALAR >::useDirichletPrior(const gum::BayesNet< GUM_SCALAR >& bn,
                                                    double                             weight) {
+      _checkPriorBN_(bn);
       _prior_bn_ = bn;
       priorType_ = BNLearnerPriorType::DIRICHLET_FROM_BAYESNET;
       _setPriorWeight_(weight);
       return *this;
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    void BNLearner< GUM_SCALAR >::_checkPriorBN_(const BayesNet< GUM_SCALAR >& bn) const {
+      const auto& nodeId2cols = scoreDatabase_.nodeId2Columns();
+      for (auto iter = nodeId2cols.begin(); iter != nodeId2cols.end(); ++iter) {
+        const auto& name = nameFromId(iter.first());
+        if (!bn.exists(name))
+          GUM_ERROR(NotFound,
+                    "column '" << name << "' is not a variable of the prior Bayesian network")
+
+        const auto& var = bn.variable(name);
+        const auto* col = dynamic_cast< const DiscreteVariable* >(
+            &scoreDatabase_.databaseTable().variable(iter.second()));
+        bool same = (col != nullptr) && (col->domainSize() == var.domainSize());
+        for (Idx i = 0; same && i < var.domainSize(); ++i)
+          same = (col->label(i) == var.label(i));
+        if (!same)
+          GUM_ERROR(InvalidArgument,
+                    "the variable '" << name
+                                     << "' of the prior Bayesian network does not have the labels "
+                                        "of its column in the database")
+      }
     }
 
     template < GUM_Numeric GUM_SCALAR >

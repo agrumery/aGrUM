@@ -177,16 +177,15 @@ namespace gum {
 
       if (fast == "") {
         // if no fast syntax, we create a variable with the default}
-        // Instanciation de la variable
-        auto newVar = new LabelizedVariable(varName, description, 0);
+        // Instanciation de la variable (not allocated: the Bayes net may refuse it)
+        LabelizedVariable newVar(varName, description, 0);
 
         // Getting variable outcomes
         for (const auto& outcome: currentVar.children("OUTCOME"))
-          newVar->addLabel(outcome.textOrDefault(""));
+          newVar.addLabel(outcome.textOrDefault(""));
 
-        // Add the variable to the bn and then delete newVar (add makes a copy)
-        _bn_->add(*newVar);
-        delete newVar;
+        // Add the variable to the bn (add makes a copy)
+        _bn_->add(newVar);
       } else {
         auto newVar = gum::fastVariable(fast, 2);
         newVar->setDescription(description);

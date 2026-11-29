@@ -399,10 +399,16 @@ namespace gum::learning {
     /// returns the names of the variables in the database
     const std::vector< std::string >& names() const;
 
-    /// returns the domain sizes of the variables in the database
+    /// returns the domain sizes of the variables in the database, by column
     const std::vector< std::size_t >& domainSizes() const;
-    Size                              domainSize(NodeId var) const;
-    Size                              domainSize(std::string_view var) const;
+
+    /// returns the domain size of the variable of a node
+    /** @throw NotFound if var is not a node of the learner */
+    Size domainSize(NodeId var) const;
+
+    /// returns the domain size of a variable given by its name
+    /** @throw MissingVariableInDatabase if no column of the database has this name */
+    Size domainSize(std::string_view var) const;
 
     /// returns the node id corresponding to a variable name
     /**
@@ -484,16 +490,20 @@ namespace gum::learning {
      * @param id2 second variable
      * @param knowing list of observed variables
      * @return a std::pair<double,double>
-     * @throw DuplicateElement if a variable is given twice (a repetition in knowing is ignored)
+     * @throw DuplicateElement if id1 is id2, or if one of them is in knowing (a repetition in
+     * knowing is ignored)
      */
     std::pair< double, double >
         chi2(NodeId id1, NodeId id2, const std::vector< NodeId >& knowing = {});
     /**
-     * Return the <statistic,pvalue> pair for the BNLearner
-     * @param id1 first variable
-     * @param id2 second variable
-     * @param knowing list of observed variables
+     * Return the <statistic,pvalue> pair for chi2 test in the database
+     * @param name1 name of the first variable
+     * @param name2 name of the second variable
+     * @param knowing names of the observed variables
      * @return a std::pair<double,double>
+     * @throw MissingVariableInDatabase if a name is not a column of the database
+     * @throw DuplicateElement if name1 is name2, or if one of them is in knowing (a repetition
+     * in knowing is ignored)
      */
     std::pair< double, double > chi2(std::string_view                  name1,
                                      std::string_view                  name2,
@@ -505,16 +515,20 @@ namespace gum::learning {
      * @param id2 second variable
      * @param knowing list of observed variables
      * @return a std::pair<double,double>
-     * @throw DuplicateElement if a variable is given twice (a repetition in knowing is ignored)
+     * @throw DuplicateElement if id1 is id2, or if one of them is in knowing (a repetition in
+     * knowing is ignored)
      */
     std::pair< double, double >
         G2(NodeId id1, NodeId id2, const std::vector< NodeId >& knowing = {});
     /**
-     * Return the <statistic,pvalue> pair for for G2 test in the database
-     * @param id1 first variable
-     * @param id2 second variable
-     * @param knowing list of observed variables
+     * Return the <statistic,pvalue> pair for G2 test in the database
+     * @param name1 name of the first variable
+     * @param name2 name of the second variable
+     * @param knowing names of the observed variables
      * @return a std::pair<double,double>
+     * @throw MissingVariableInDatabase if a name is not a column of the database
+     * @throw DuplicateElement if name1 is name2, or if one of them is in knowing (a repetition
+     * in knowing is ignored)
      */
     std::pair< double, double > G2(std::string_view                  name1,
                                    std::string_view                  name2,
@@ -526,7 +540,8 @@ namespace gum::learning {
      * @param vars a vector of NodeIds
      * @param knowing an optional vector of conditioning NodeIds
      * @return the log2-likelihood (base 2, as ScoreLog2Likelihood)
-     * @throw DuplicateElement if a variable is given twice (a repetition in knowing is ignored)
+     * @throw DuplicateElement if a variable is given twice in vars, or both in vars and knowing
+     * (a repetition in knowing is ignored)
      */
     double logLikelihood(const std::vector< NodeId >& vars,
                          const std::vector< NodeId >& knowing = {});
@@ -537,6 +552,9 @@ namespace gum::learning {
      * @param vars a vector of name of rows
      * @param knowing an optional vector of conditioning rows
      * @return the log2-likelihood (base 2, as ScoreLog2Likelihood)
+     * @throw MissingVariableInDatabase if a name is not a column of the database
+     * @throw DuplicateElement if a variable is given twice in vars, or both in vars and knowing
+     * (a repetition in knowing is ignored)
      */
     double logLikelihood(const std::vector< std::string >& vars,
                          const std::vector< std::string >& knowing = {});
@@ -551,7 +569,8 @@ namespace gum::learning {
      * @param id2 nodeId
      * @param knowing an optional vector of conditioning NodeIds
      * @return a double
-     * @throw DuplicateElement if a variable is given twice (a repetition in knowing is ignored)
+     * @throw DuplicateElement if id1 is id2, or if one of them is in knowing (a repetition in
+     * knowing is ignored)
      */
     double mutualInformation(NodeId id1, NodeId id2, const std::vector< NodeId >& knowing = {});
 
@@ -565,6 +584,9 @@ namespace gum::learning {
      * @param var2 name of a row
      * @param knowing an optional vector of conditioning rows
      * @return a double
+     * @throw MissingVariableInDatabase if a name is not a column of the database
+     * @throw DuplicateElement if var1 is var2, or if one of them is in knowing (a repetition in
+     * knowing is ignored)
      */
     double mutualInformation(std::string_view                  var1,
                              std::string_view                  var2,
@@ -582,7 +604,8 @@ namespace gum::learning {
      * @param id2 nodeId
      * @param knowing an optional vector of conditioning NodeIds
      * @return a double
-     * @throw DuplicateElement if a variable is given twice (a repetition in knowing is ignored)
+     * @throw DuplicateElement if id1 is id2, or if one of them is in knowing (a repetition in
+     * knowing is ignored)
      */
     double correctedMutualInformation(NodeId                       id1,
                                       NodeId                       id2,
@@ -595,12 +618,13 @@ namespace gum::learning {
      * @warning This function returns the mutual information corrected using defined correction
      * (useNML, useMDL) and prior
      *
-     * @warning This function returns the bare mutual information (without prior or correction)
-     *
      * @param var1 name of a row
      * @param var2 name of a row
      * @param knowing an optional vector of conditioning rows
      * @return a double
+     * @throw MissingVariableInDatabase if a name is not a column of the database
+     * @throw DuplicateElement if var1 is var2, or if one of them is in knowing (a repetition in
+     * knowing is ignored)
      */
     double correctedMutualInformation(std::string_view                  var1,
                                       std::string_view                  var2,
@@ -611,8 +635,9 @@ namespace gum::learning {
      * variable given a set of other variables
      * @param var the NodeId of the LHS variable
      * @param knowing an optional vector of conditioning variables, specified
-     * by their NodeIds
+     * by their NodeIds (a repetition in knowing is ignored)
      * @return a double corresponding to the value of the score
+     * @throw DuplicateElement if var is in knowing
      */
     double score(NodeId vars, const std::vector< NodeId >& knowing = {});
 
@@ -622,22 +647,25 @@ namespace gum::learning {
      * The score used is the one currently selected in the BNLearner
      * @param var the name of the variable
      * @param knowing an optional vector of conditioning variables, specified
-     * by their names
+     * by their names (a repetition in knowing is ignored)
      * @return a double corresponding to the value of the score
+     * @throw DuplicateElement if var is in knowing
      */
     double score(std::string_view vars, const std::vector< std::string >& knowing = {});
 
     /**
      * Return the pseudo-counts of NodeIds vars in the base in a raw array
-     * @param vars a vector of
+     * @param vars a vector of NodeIds
      * @return a std::vector<double> containing the contingency table
+     * @throw DuplicateElement if a variable is given twice in vars
      */
     std::vector< double > rawPseudoCount(const std::vector< NodeId >& vars);
 
     /**
      * Return the pseudoconts of vars in the base in a raw array
-     * @param vars a vector of name
+     * @param vars a vector of names
      * @return a std::vector<double> containing the contingency table
+     * @throw DuplicateElement if a variable is given twice in vars
      */
     std::vector< double > rawPseudoCount(const std::vector< std::string >& vars);
     /**

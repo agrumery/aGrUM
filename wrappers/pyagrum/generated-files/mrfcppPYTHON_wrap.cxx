@@ -5107,7 +5107,11 @@ SWIGINTERN PyObject *_wrap_IMarkovRandomField_factor__SWIG_0(PyObject *self, Py_
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -6213,7 +6217,11 @@ SWIGINTERN PyObject *_wrap_IMarkovRandomField_factor__SWIG_1(PyObject *self, Py_
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -6944,7 +6952,11 @@ SWIGINTERN PyObject *_wrap_MarkovRandomField_factor__SWIG_0(PyObject *self, Py_s
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -7013,7 +7025,11 @@ SWIGINTERN PyObject *_wrap_MarkovRandomField_factor__SWIG_1(PyObject *self, Py_s
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -7624,7 +7640,11 @@ SWIGINTERN PyObject *_wrap_MarkovRandomField_variable__SWIG_0(PyObject *self, Py
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -8119,7 +8139,11 @@ SWIGINTERN PyObject *_wrap_MarkovRandomField_addFactor__SWIG_0(PyObject *self, P
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -8178,7 +8202,11 @@ SWIGINTERN PyObject *_wrap_MarkovRandomField_addFactor__SWIG_1(PyObject *self, P
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -8227,7 +8255,11 @@ SWIGINTERN PyObject *_wrap_MarkovRandomField_addFactor__SWIG_2(PyObject *self, P
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -8665,7 +8697,11 @@ SWIGINTERN PyObject *_wrap_MarkovRandomField__variableNodeMap(PyObject *self, Py
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__VariableNodeMap, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -8711,7 +8747,11 @@ SWIGINTERN PyObject *_wrap_MarkovRandomField_variable__SWIG_1(PyObject *self, Py
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -8848,7 +8888,11 @@ SWIGINTERN PyObject *_wrap_MarkovRandomField_variableFromName(PyObject *self, Py
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -9144,7 +9188,11 @@ SWIGINTERN PyObject *_wrap_MarkovRandomField_factor__SWIG_2(PyObject *self, Py_s
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -9970,7 +10018,11 @@ SWIGINTERN PyObject *_wrap_MarkovRandomField_addFactor__SWIG_3(PyObject *self, P
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -13375,7 +13427,11 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyMRFInference_MRF(PyObject *self, PyObject
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IMarkovRandomFieldT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -13897,11 +13953,11 @@ static PyMethodDef SwigMethods[] = {
 		"Parameters\n"
 		"----------\n"
 		"X : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"Y : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"Z : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"\n"
 		"Raises\n"
 		"------\n"
@@ -14335,11 +14391,11 @@ static PyMethodDef SwigMethods[] = {
 		"Parameters\n"
 		"----------\n"
 		"X : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"Y : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"Z : int | str | list[int | str]\n"
-		"      a list of of nodeIds or names\n"
+		"  a list of nodeIds or names\n"
 		"\n"
 		"Raises\n"
 		"------\n"
@@ -14525,6 +14581,11 @@ static PyMethodDef SwigMethods[] = {
 		"-------\n"
 		"float\n"
 		"  the probability of evidence\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.IncompatibleEvidence\n"
+		"  If the evidence is impossible (its probability is 0)\n"
 		"\n"
 		""},
 	 { "ShaferShenoyMRFInference_setEvidence", _wrap_ShaferShenoyMRFInference_setEvidence, METH_VARARGS, NULL},

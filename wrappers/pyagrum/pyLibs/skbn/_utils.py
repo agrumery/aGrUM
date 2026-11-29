@@ -38,6 +38,7 @@
 #                                                                          #
 ############################################################################
 
+import numbers
 from typing import Any
 
 import pandas
@@ -197,10 +198,11 @@ def _ImplementConstraints(constraints: dict[str, Any], learner: pyagrum.BNLearne
       constraints: dict()
           A dictionary designating the constraints that we want to put on the structure of the Bayesian network.
           Ignored if using a learning algorithm where the structure is fixed, such as TAN or NaiveBayes.
-          The keys of the dictionary should be the strings "PossibleEdges", "MandatoryArcs" and "ForbiddenArcs".
+          The keys of the dictionary should be the strings "PossibleEdges", "MandatoryArcs", "ForbiddenArcs" and
+          "MaxIndegree".
           The format of the values should be a tuple of strings (tail,head) which designates the string arc from tail to
           head. For example, if we put the value ("x0"."y") in MandatoryArcs, the network will surely have an arc
-          going from x0 to y.
+          going from x0 to y. The value of MaxIndegree is the maximal number of parents of a node (an int >= 1).
           Note: PossibleEdge between nodes x and y allows for either (x,y) or (y,x) (or none of them) to be added to
           the Bayesian network, while the others are not symmetric.
       learner:
@@ -220,10 +222,15 @@ def _ImplementConstraints(constraints: dict[str, Any], learner: pyagrum.BNLearne
     elif key == "PossibleEdges":
       for tail, head in constraints[key]:
         learner.addPossibleEdge(tail, head)
+    elif key == "MaxIndegree":
+      maxIndegree = constraints[key]
+      if isinstance(maxIndegree, bool) or not isinstance(maxIndegree, numbers.Integral) or maxIndegree < 1:
+        raise ValueError(f"Invalid value for MaxIndegree in constraints: {maxIndegree!r} (an int >= 1 is expected)")
+      learner.setMaxIndegree(int(maxIndegree))
     else:
       raise ValueError(
-        "Invalid syntax: the only keys in the constraints dictionary should be \
-                             MandatoryArcs, PossibleEdges and ForbiddenArcs"
+        "Invalid syntax: the only keys in the constraints dictionary should be "
+        "MandatoryArcs, PossibleEdges, ForbiddenArcs and MaxIndegree"
       )
 
 

@@ -345,6 +345,32 @@ class BNLearnerCSVTestCase(pyAgrumTestCase):
     for args in (([a, a],), ([a], [a])):
       with self.assertRaisesRegex(gum.DuplicateElement, "column '"):
         learner.logLikelihood(*args)
+    self.assertEqual(learner.score(a, [c, c]), learner.score(a, [c]))
+    with self.assertRaisesRegex(gum.DuplicateElement, "column '"):
+      learner.score(a, [c, a])
+    for f in (learner.rawPseudoCount, learner.pseudoCount):
+      with self.assertRaisesRegex(gum.DuplicateElement, "column '"):
+        f([a, b, a])
+
+  def test_dirichletPriorFromBNIsReadByNames(self):
+    with tempfile.TemporaryDirectory() as tmp:
+      csv = os.path.join(tmp, "data.csv")
+      with open(csv, "w") as f:
+        f.write("A,B,C\n" + "0,0,0\n0,1,1\n1,0,1\n1,1,1\n" * 40 + "0,0,1\n0,1,0\n1,0,0\n1,1,0\n" * 5)
+      prior = gum.fastBN("A->C<-B")  # ids A=0, C=1, B=2 while the columns are A, B, C
+      same = gum.fastBN("A;B;C;A->C<-B")  # ids A=0, B=1, C=2
+      for name in "ABC":
+        same.cpt(name).fillWith(prior.cpt(name))
+      first, second = (gum.BNLearner(csv).useDirichletPrior(p, 100).learnParameters(same.dag()) for p in (prior, same))
+      for name in "ABC":
+        other = gum.Tensor(first.cpt(name)).fillWith(second.cpt(name))
+        self.assertLess(float((first.cpt(name) - other).abs().max()), 1e-10)
+
+      learner = gum.BNLearner(csv)
+      with self.assertRaises(gum.NotFound):
+        learner.useDirichletPrior(gum.fastBN("A->C"))
+      with self.assertRaises(gum.InvalidArgument):
+        learner.useDirichletPrior(gum.fastBN("A->C<-B{yes|no}"))
 
   def test_totalOrder_with_names(self):
     learner = gum.BNLearner(self.agrumSrcDir("asia3.csv"))
@@ -1447,6 +1473,18 @@ class BNLearnerCSVTestCase(pyAgrumTestCase):
       doc = getattr(gum.BNLearner, name).__doc__
       for key in keys:
         self.assertIn(key, doc, f"{name} does not document {key}")
+
+  def testIntTooLargeRaisesOverflowError(self):
+    learner = gum.BNLearner(self.agrumSrcDir("asia.csv"))
+    for f in (
+      lambda: learner.setPossibleEdges({(0, 2**70)}),
+      lambda: learner.setTotalOrder([0, 2**70]),
+      lambda: learner.setSliceOrder([[0], [2**70]]),
+      lambda: learner.mutualInformation(0, 2**70),
+    ):
+      with self.assertRaises(OverflowError):
+        f()
+    self.assertEqual(learner.idFromName(learner.nameFromId(1)), 1)  # no Python error left pending
 
   def testLabelNotInUTF8RaisesUnicodeDecodeError(self):
     # the labels are read from the CSV file by aGrUM, as bytes: in latin-1, "café" is not valid UTF-8

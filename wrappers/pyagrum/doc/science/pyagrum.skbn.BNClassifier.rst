@@ -5,7 +5,8 @@ structure is learned by `pyagrum.BNLearner` (MIIC :cite:`verny2017learning` by d
 search) or has a fixed form: naive Bayes (:math:`Y` parent of every feature), the Chow-Liu tree
 :cite:`chow1968approximating` over the features and the class, rooted at :math:`Y`, or the tree-augmented naive Bayes
 (TAN) :cite:`friedman1997bayesian`. Without prior given, the parameters are estimated with a smoothing prior of
-weight 0.01.
+weight 0.01. The id of a node is the position of its column in the data (the target, outside ``X`` in ``fit``, comes
+after its columns), so that a structural constraint given by ids keeps its meaning when a constant column is removed.
 
 **TAN.** The selective TAN of :cite:`blanco2005feature` is learned with the level :math:`\alpha` given by
 ``TANSignificance`` (default: the key ``skbn.tanSignificance`` of `pyagrum.config`, 0.01). The features

@@ -669,32 +669,44 @@ def _strip_skip_website_markers(app, docname, source):
 _SHARED_NAV_BUILDERS = ("html",)  # builders whose page urls are "<docname>.html"
 
 
+def _shared_nav_file(app):
+  return os.path.join(app.outdir, "_static", "nav.js")
+
+
+def _remove_shared_nav(app):
+  # a nav.js left by a former build must not hide a build which did not write it
+  if app.builder.name in _SHARED_NAV_BUILDERS and os.path.exists(_shared_nav_file(app)):
+    os.remove(_shared_nav_file(app))
+
+
 def _shared_nav_context(app, pagename, templatename, context, doctree):
   context["shared_nav"] = app.builder.name in _SHARED_NAV_BUILDERS
+  if context["shared_nav"] and pagename == app.config.root_doc:
+    # the toctree() function of the templates, rendered for the root document: all the links are relative to the root
+    # of the documentation. Written here, by the process which writes the root document (-j auto: maybe not the main
+    # one); the root document is written at each build (sphinx-build -a, see Makefile)
+    opts = app.config.html_theme_options
+    fragment = context["toctree"](
+      collapse=False,
+      maxdepth=int(opts.get("navigation_depth", 4)),
+      includehidden=bool(opts.get("includehidden", True)),
+      titles_only=bool(opts.get("titles_only", False)),
+    )
+    os.makedirs(os.path.dirname(_shared_nav_file(app)), exist_ok=True)
+    with open(_shared_nav_file(app), "w", encoding="utf-8") as f:
+      f.write(f"window.PYAGRUM_NAV = {json.dumps(fragment)};\n")
 
 
-def _write_shared_nav(app, exception):
-  if exception is not None or app.builder.name not in _SHARED_NAV_BUILDERS:
-    return
-  opts = app.config.html_theme_options
-  # rendered for the root document: all the links are relative to the root of the documentation
-  fragment = app.builder._get_local_toctree(
-    app.config.root_doc,
-    collapse=False,
-    maxdepth=int(opts.get("navigation_depth", 4)),
-    includehidden=bool(opts.get("includehidden", True)),
-    titles_only=bool(opts.get("titles_only", False)),
-  )
-  static_dir = os.path.join(app.outdir, "_static")
-  os.makedirs(static_dir, exist_ok=True)
-  with open(os.path.join(static_dir, "nav.js"), "w", encoding="utf-8") as f:
-    f.write(f"window.PYAGRUM_NAV = {json.dumps(fragment)};\n")
+def _check_shared_nav(app, exception):
+  if exception is None and app.builder.name in _SHARED_NAV_BUILDERS and not os.path.exists(_shared_nav_file(app)):
+    raise RuntimeError("the shared navigation needs the root document to be written at each build (sphinx-build -a)")
 
 
 def setup(app):
   app.connect("source-read", _strip_skip_website_markers)
+  app.connect("builder-inited", _remove_shared_nav)
   app.connect("html-page-context", _shared_nav_context)
-  app.connect("build-finished", _write_shared_nav)
+  app.connect("build-finished", _check_shared_nav)
   # app.connect('autodoc-process-docstring', process_docstring)
   # app.connect('autodoc-process-signature', process_signature)
   app.connect("autodoc-skip-member", skip)

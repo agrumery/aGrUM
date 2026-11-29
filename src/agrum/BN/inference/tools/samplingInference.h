@@ -103,8 +103,8 @@ namespace gum {
      * In order to ensure that the tensor may still exist even if the Inference
      * object is destroyed, the user has to copy it explicitly.
      *
-     * @throw NotFound if node is not in the BN, or if no estimation exists yet (inference not
-     * started).
+     * @throw NotFound if node is not in the BN, or if it is not observed and no estimation exists
+     * yet (inference not started).
      */
     const Tensor< GUM_SCALAR >& currentPosterior(NodeId id);
 
@@ -122,8 +122,8 @@ namespace gum {
      * In order to ensure that the tensor may still exist even if the Inference
      * object is destroyed, the user has to copy it explicitly.
      *
-     * @throw NotFound if node corresponding to name is not in the BN, or if no estimation exists
-     * yet (inference not started).
+     * @throw NotFound if node corresponding to name is not in the BN, or if it is not observed and
+     * no estimation exists yet (inference not started).
      */
     const Tensor< GUM_SCALAR >& currentPosterior(std::string_view name);
     /// @}

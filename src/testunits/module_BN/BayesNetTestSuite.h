@@ -1314,4 +1314,25 @@ namespace gum_tests {
     ones.cpt("Y").fillWith(1.0);
     CHECK_EQ(ones.maxNonOneParam(), 1.0);   // no parameter different from 1
   }
+
+  GUM_TEST(RefusedVariableReleasesItsContent) {
+    // the content given to add belongs to the BN even when the variable is refused
+    // (a leak would be reported by the debug build)
+    auto bn = gum::BayesNet< double >::fastPrototype("A->B");
+
+    const gum::LabelizedVariable oneState("U", "", 1);
+    const gum::LabelizedVariable duplicate("A", "", 2);
+
+    CHECK_THROWS_AS(bn.addOR(oneState), const gum::OperationNotAllowed&);
+    CHECK_THROWS_AS(bn.addNoisyOR(oneState, 0.5), const gum::OperationNotAllowed&);
+    CHECK_THROWS_AS(bn.addLogit(oneState, 0.5, gum::NodeId(10)), const gum::OperationNotAllowed&);
+    CHECK_THROWS_AS(bn.addMAX(duplicate), const gum::DuplicateLabel&);
+    CHECK_THROWS_AS(bn.add(duplicate, new gum::MultiDimArray< double >()),
+                    const gum::DuplicateLabel&);
+    CHECK_THROWS_AS(bn.add(oneState), const gum::OperationNotAllowed&);
+
+    CHECK_EQ(bn.size(), gum::Size(2));
+    CHECK_EQ(bn.sizeArcs(), gum::Size(1));
+    CHECK_EQ(bn.cpt("B").nbrDim(), gum::Size(2));
+  }
 }   // namespace gum_tests

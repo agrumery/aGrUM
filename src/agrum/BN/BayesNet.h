@@ -258,7 +258,9 @@ namespace gum {
      *
      * @param var The variable added by copy.
      * @param aContent The gum::MultiDimImplementation to use for this
-     *                 variable's gum::Tensor implementation.
+     *                 variable's gum::Tensor implementation. Its ownership is
+     *                 transferred to the gum::BayesNet, even if an exception is
+     *                 raised (it is then deleted).
      * @return Returns the variable's id in the gum::BayesNet.
      * @throws DuplicateLabel Raised if variable.name() is already used in this
      *                        gum::BayesNet.
@@ -294,7 +296,9 @@ namespace gum {
      *
      * @param var The variable added by copy.
      * @param aContent The gum::MultiDimImplementation to use for this
-     *                 variable's gum::Tensor implementation.
+     *                 variable's gum::Tensor implementation. Its ownership is
+     *                 transferred to the gum::BayesNet, even if an exception is
+     *                 raised (it is then deleted).
      * @param id The variable's forced gum::NodeId in the gum::BayesNet.
      * @return Returns the variable's id in the gum::BayesNet.
      * @throws DuplicateElement Raised id is already used.

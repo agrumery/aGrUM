@@ -97,5 +97,23 @@ namespace gum_tests {
     gum::BayesNet< double >     net;
     gum::XDSLBNReader< double > reader(&net, GET_RESSOURCES_PATH("xdsl/oneStateVariable.xdsl"));
     CHECK_THROWS_AS(reader.proceed(), const gum::OperationNotAllowed&);
+    try {
+      reader.proceed();
+    } catch (
+        const gum::OperationNotAllowed& e) {   // the error names the variable, as the other readers
+      CHECK_NE(e.errorContent().find("the variable A has 1 state(s)"), std::string::npos);
+    }
+  }
+
+  GUM_TEST(Unexisting) {
+    gum::BayesNet< double >     net;
+    gum::XDSLBNReader< double > reader(&net, "Schmurtz");
+    CHECK_THROWS_AS(reader.proceed(), const gum::IOError&);
+    try {
+      reader.proceed();
+    } catch (const gum::IOError& e) {
+      // as the other readers (the content also gives the place of the error in the C++ sources)
+      CHECK_NE(e.errorContent().find("No such file Schmurtz"), std::string::npos);
+    }
   }
 }   // namespace gum_tests

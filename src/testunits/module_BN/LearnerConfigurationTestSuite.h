@@ -167,8 +167,8 @@ namespace gum_tests {
   }
 
   GUM_TEST(CopyStateKeepsThePriorWeight) {
-    const auto bn  = gum::BayesNet< double >::fastPrototype("A->B");
     auto       src = learner();
+    const auto bn  = src.learnBN();   // a prior over the columns of the database
     src.useDirichletPrior(bn, 3.0);
     CHECK_EQ(stateValue(src.state(), "Prior weight"), "3.000000");
 

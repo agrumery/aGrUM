@@ -365,6 +365,29 @@ class TestConfig(pyAgrumTestCase):
                 (section, option.lower()), deprecated, f"{path}:{numline} uses the deprecated key {section}.{option}"
               )
 
+  def testApproximationBurnInIsDeprecatedWithoutEffect(self):
+    # to be removed together with the key approximation.burnIn in defaults.ini
+    bn = gum.fastBN("A->B")
+    gum.config.push()
+    try:
+      for access in (
+        lambda: gum.config["approximation", "burnIn"],
+        lambda: gum.config.__setitem__(("approximation", "burnIn"), "7"),
+      ):
+        with warnings.catch_warnings(record=True) as w:
+          warnings.simplefilter("always")
+          access()
+        self.assertEqual(len(w), 1)
+        self.assertTrue(issubclass(w[0].category, DeprecationWarning))
+        self.assertIn("'approximation.burnIn' is deprecated after 3.4.0", str(w[0].message))
+      with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        self.assertEqual(gum.config["approximation", "burnIn"], "7")
+      # only the section gibbs gives the burn-in of a Gibbs sampler
+      self.assertEqual(gum.GibbsSampling(bn).burnIn(), int(gum.config["gibbs", "burnIn"]))
+    finally:
+      gum.config.pop()
+
   # keys renamed after aGrUM 3.2.1 (section, old name, section and name of the target, value)
   RENAMED_AFTER_3_2_1 = (
     ("core", "default_jgumIndent", "core", "jgumIndent", "2"),

@@ -53,7 +53,10 @@ standing for a quote), and only an optional ``+`` (empirical ticks) and an optio
 
 Raises
 ------
-gum.NotAllowed
+pyagrum.InvalidArgument
+  if the description is malformed
+pyagrum.DefaultInLabel
+  if a label of a numerical variable is infinite
 
 Parameters
 ----------

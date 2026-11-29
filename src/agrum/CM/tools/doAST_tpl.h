@@ -57,7 +57,14 @@ namespace gum {
   // ASTtree
   // ================================================================
   template < GUM_Numeric GUM_SCALAR >
-  ASTtree< GUM_SCALAR >::ASTtree(std::string_view type) : _type(type) {}
+  ASTtree< GUM_SCALAR >::ASTtree(std::string_view type) : _type(type) {
+    GUM_CONSTRUCTOR(ASTtree);
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
+  ASTtree< GUM_SCALAR >::ASTtree(ASTtree&& from) noexcept : _type(std::move(from._type)) {
+    GUM_CONS_MOV(ASTtree);
+  }
 
   template < GUM_Numeric GUM_SCALAR >
   ASTtree< GUM_SCALAR >::~ASTtree() {

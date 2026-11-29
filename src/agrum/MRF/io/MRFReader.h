@@ -94,6 +94,8 @@ namespace gum {
      * Reads a Markov random field from the file referenced by filePath into`
      * parameter MarkovRandomField.
      * @return Returns the number of error during the parsing (0 if none).
+     * @throw IOError if the file cannot be opened (the returned count only covers the errors
+     * of a readable file)
      */
     virtual Size proceed() = 0;
   };

@@ -47,6 +47,8 @@
 
 // the public toFast (with a filename) is defined below in %pythoncode
 %rename(_toFast) gum::BayesNet::toFast;
+// BNMutilation is used by pyagrum.mutilateBN only
+%rename(_BNMutilation) gum::BNMutilation<double>;
 
 // macro from graphs.i
 // an %ignore with a signature matches only the parameter types as written in the header (no gum:: qualification)

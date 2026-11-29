@@ -76,6 +76,18 @@ class TestInstantiation(pyAgrumTestCase):
     self.assertEqual(i.todict(withLabels=True), {"a": "tiede", "b": "0", "c": "0", "d": "0", "e": "0"})
     self.assertEqual(i.todict(), {"a": 1, "b": 0, "c": 0, "d": 0, "e": 0})
 
+  def testIntTooLargeRaisesOverflowError(self):
+    # an int which does not fit in a C long raises the OverflowError of Python (it crashed)
+    bn = gum.fastBN("a->b")
+    i = bn.completeInstantiation()
+    with self.assertRaises(OverflowError):
+      i.fromdict({"a": 2**70})
+    with self.assertRaises(OverflowError):
+      gum.Instantiation(bn.cpt("b")).fromdict({"a": 2**70})
+    # no Python error is left pending
+    i.fromdict({"a": 1})
+    self.assertEqual(i.todict()["a"], 1)
+
   def testOperatorEqual(self):
     bn = gum.fastBN("a{chaud|tiede|froid}->b[5]<-c->d->e;c->e")
     i = bn.completeInstantiation()

@@ -59,6 +59,7 @@ from ._MBCalcul import (
   _calcul_most_probable_for_nary_class,
   _calcul_proba_for_binary_class,
   _calcul_proba_for_nary_class,
+  _raiseNullProbabilityRows,
   compileMarkovBlanket,
 )
 from ._utils import _CalculateThreshold as CThreshold
@@ -100,9 +101,13 @@ def createBNClassifier(
   scoringType : str, default="BIC"
       Ignored for fixed-structure algorithms (Chow-Liu, TAN, NaiveBayes).
   constraints : dict, optional
+      Constraints on the structure (see `pyagrum.skbn.BNClassifier`): keys "PossibleEdges", "MandatoryArcs",
+      "ForbiddenArcs" and "MaxIndegree" (the maximal number of parents of a node).
   priorWeight : float, optional
       Weight of the prior. By default (None), ``pyagrum.config['learning', 'priorWeight']`` is used when the classifier is fitted.
   possibleSkeleton : pyagrum.UndiGraph, optional
+      The possible skeleton of the Bayesian network. Its nodes are the ids of the nodes: the positions of the
+      columns (see `pyagrum.skbn.BNClassifier`).
   DirichletCsv : str, optional
   TANSignificance : float, optional
       Level, in ]0,1], of the independence tests of the TAN classifier. By default (None),
@@ -164,6 +169,15 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
 
   The classifier can be used to predict the class of new data.
 
+  The id of a node of the Bayesian network (``bn_``, ``possibleSkeleton``, the ids in ``constraints``) is the
+  position of its column in the data given by the user:
+
+   - `pyagrum.skbn.BNClassifier.fit`: the column ``i`` of ``X`` has the id ``i``, the target the id ``X.shape[1]``;
+   - `pyagrum.skbn.BNClassifier.fitFromTabular`: the column ``j`` of ``data``, the target included, has the id ``j``.
+
+  A constant column is not a variable (it is removed, with a warning): its id is unused, the other ids do not move.
+  The ids of ``bn_`` are therefore not necessarily contiguous.
+
   Parameters
   ----------
             type_processor: pyagrum.lib.discreteTypeProcessor.DiscreteTypeProcessor
@@ -200,19 +214,23 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
             constraints: dict()
                 A dictionary designating the constraints that we want to put on the structure of the Bayesian network.
                 Ignored if using a learning algorithm where the structure is fixed such as TAN or NaiveBayes.
-                the keys of the dictionary should be the strings "PossibleEdges" , "MandatoryArcs" and  "ForbiddenArcs".
+                the keys of the dictionary should be the strings "PossibleEdges" , "MandatoryArcs", "ForbiddenArcs"
+                and "MaxIndegree".
                 The format of the values should be a tuple of strings (tail,head) which designates the string arc from
                 tail to head. For example if we put the value ("x0"."y") in MandatoryArcs the network will surely have
-                an arc going from x0 to y.
+                an arc going from x0 to y. The value of MaxIndegree is the maximal number of parents of a node (an
+                int >= 1, see `pyagrum.BNLearner.setMaxIndegree`): it bounds the size of the CPTs.
 
                 Note: PossibleEdge allows between nodes x and y allows for either (x,y) or (y,x) (or none of them)
-                to be added to the Bayesian network, while the others are not symmetric.
+                to be added to the Bayesian network, while the others are not symmetric. A node can also be given by
+                its id (the position of its column, see the ids of the nodes in `pyagrum.skbn.BNClassifier`).
 
             priorWeight: double
                 The weight used for a prior. If None, ``pyagrum.config['learning', 'priorWeight']`` is used.
 
             possibleSkeleton: pyagrum.UndiGraph
-                An undirected graph that serves as a possible skeleton for the Bayesian network
+                An undirected graph that serves as a possible skeleton for the Bayesian network. Its nodes are the
+                ids of the nodes (the positions of the columns, see `pyagrum.skbn.BNClassifier`).
 
             DirichletCsv: str
                 the file name of the csv file we want to use for the dirichlet prior. Will be ignored if prior is not
@@ -296,18 +314,22 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
             constraints: dict()
                 A dictionary designating the constraints that we want to put on the structure of the Bayesian network.
                 Ignored if using a learning algorithm where the structure is fixed such as TAN or NaiveBayes.
-                the keys of the dictionary should be the strings "PossibleEdges" , "MandatoryArcs" and  "ForbiddenArcs".
+                the keys of the dictionary should be the strings "PossibleEdges" , "MandatoryArcs", "ForbiddenArcs"
+                and "MaxIndegree".
                 The format of the values should be a tuple of strings (tail,head) which designates the string arc from
                 tail to head. For example if we put the value ("x0"."y") in MandatoryArcs the network will surely have
-                an arc going from x0 to y.
+                an arc going from x0 to y. The value of MaxIndegree is the maximal number of parents of a node (an
+                int >= 1, see `pyagrum.BNLearner.setMaxIndegree`): it bounds the size of the CPTs.
                 Note: PossibleEdges allows for both (tail,head) and (head,tail) to be added to the Bayesian network,
-                while the others are not symmetric.
+                while the others are not symmetric. A node can also be given by its id (the position of its column,
+                see the ids of the nodes in `pyagrum.skbn.BNClassifier`).
 
             priorWeight: double
                 The weight used for a prior. If None, ``pyagrum.config['learning', 'priorWeight']`` is used.
 
             possibleSkeleton: pyagrum.UndiGraph
-                An undirected graph that serves as a possible skeleton for the Bayesian network
+                An undirected graph that serves as a possible skeleton for the Bayesian network. Its nodes are the
+                ids of the nodes (the positions of the columns, see `pyagrum.skbn.BNClassifier`).
 
             DirichletCsv: str
                 the file name of the csv file we want to use for the dirichlet prior. Will be ignored if prior is not
@@ -374,8 +396,8 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     y,
   ):
     """
-    Fits the model to the training data provided. The two possible uses of this function are ``fit(X,y)``
-    and ``fit(data=...,targetName=...)``. Any other combination will raise a ValueError
+    Fits the model to the training data provided. To fit from a CSV file or a DataFrame which contains the target,
+    use `pyagrum.skbn.BNClassifier.fitFromTabular`.
 
     A constant column cannot be a random variable (a random variable needs at least 2 states): it is not a variable
     of the classifier, with a ``UserWarning``, and its values are ignored by the predictions (see
@@ -383,20 +405,33 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
 
     Parameters
     ----------
-        X: {array-like, sparse matrix} of shape (n_samples, n_features)
-            training data. Warning: Raises ValueError if either data or targetname is not None. Raises ValueError
-            if y is None.
-        y: array-like of shape (n_samples)
-            Target values. Warning: Raises ValueError if either data or targetname is not None. Raises ValueError
-            if X is None
-        data: Union[str,pandas.DataFrame]
-            the source of training data : csv filename or pandas.DataFrame. targetName is mandatory to find the class
-            in this source.
-        targetName: str
-            specifies the name of the targetVariable in the csv file. Warning: Raises ValueError if either X or y is
-            not None. Raises ValueError if data is None.
-    """
+    X : {array-like, sparse matrix} of shape (n_samples, n_features)
+        Training data.
+    y : array-like of shape (n_samples)
+        Target values.
 
+    Returns
+    -------
+    self
+        Fitted BNClassifier instance.
+
+    Raises
+    ------
+    ValueError
+        If X or y is None, or if all the columns of X are constant (no feature can be learned).
+
+    Notes
+    -----
+    The column ``i`` of ``X`` is the node of id ``i`` of ``bn_``, and the target the node of id ``X.shape[1]`` (see the
+    ids of the nodes in `pyagrum.skbn.BNClassifier`).
+    """
+    return self._fit(X, y, None)
+
+  def _fit(self, X, y, targetId):
+    """
+    fit(X, y), targetId being the position of the target among the columns of the data given to fitFromTabular (None
+    for fit: the target is after the columns of X). The id of a variable is its position in these columns.
+    """
     # The threshold used for predicting the class. THe algorithm calculates the probability of a certain class, the
     # classifier designates it as that class only if the probability is higher than the threshold.
     # The ROC curve is used to calculate the optimal threshold
@@ -409,7 +444,7 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
       raise ValueError("requires y to be passed, but the target y is None")
     if X is None or y is None:
       raise ValueError(
-        "fit() requires both X and y. To fit from a CSV or DataFrame, use fitFromData(data, targetName)."
+        "fit() requires both X and y. To fit from a CSV or DataFrame, use fitFromTabular(data, targetName)."
       )
 
     # boolean that tells us whether this classifier is obtained from an already trained model (using the function
@@ -488,14 +523,19 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
         var = gum.IntegerVariable(self.target_, self.target_, [int(v) for v in self.classes_])
     else:
       var = gum.LabelizedVariable(self.target_, self.target_, [str(v) for v in self.classes_])
-    self.bn_.add(var)
+    self.bn_.add(var, d if targetId is None else targetId)  # after the columns of X, or its column in the data
 
     # a constant column cannot be a variable: it is removed (with a warning), but it keeps its index in X
     variables = type_processor_._createVariables({variableNames[i]: X[:, i] for i in range(d)}, y, self.classes_)
+    if len(variables) == 0:
+      raise ValueError("No feature can be learned: all the columns of X are constant.")
     variableNames = [var.name() for var in variables]
     Xv = X[:, [self.variableNameIndexDictionary_[name] for name in variableNames]]
+    # the id of a variable is its position in the columns given by the user, even when a constant column is removed
+    # (the ids of possibleSkeleton): the column i of X, or of the data given to fitFromTabular without its target
     for var in variables:
-      self.bn_.add(var)
+      i = self.variableNameIndexDictionary_[var.name()]
+      self.bn_.add(var, i if targetId is None or i < targetId else i + 1)
 
     csvfile = tempfile.NamedTemporaryFile(delete=False)
     tmpfilename = csvfile.name
@@ -569,13 +609,19 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     Raises
     ------
     ValueError
-        If data is None, targetName is None, or data is neither a str nor a DataFrame.
+        If data is None, targetName is None, data is neither a str nor a DataFrame, or all the columns of data
+        but the target are constant.
 
     Warns
     -----
     UserWarning
         If a column of data is constant: it cannot be a variable and is removed (see
         `pyagrum.skbn.BNClassifier.fit`).
+
+    Notes
+    -----
+    The column ``j`` of ``data``, the target included, is the node of id ``j`` of ``bn_`` (see the ids of the nodes
+    in `pyagrum.skbn.BNClassifier`).
     """
     if data is None:
       raise ValueError("Data must be specified.")
@@ -586,13 +632,16 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
 
     if isinstance(data, str):
       X, y = self.XYfromCSV(data, True, targetName)
+      columns = pandas.read_csv(data, nrows=0).columns.tolist()
     elif isinstance(data, pandas.DataFrame):
       y = data[targetName]
       X = data.drop(targetName, axis=1)
+      columns = data.columns.tolist()
     else:
       raise ValueError("data must be a csv filename or a pandas.DataFrame.")
 
-    return self.fit(X, y)
+    # the id of a variable is its column in data, the target included
+    return self._fit(X, y, columns.index(targetName))
 
   def fromTrainedModel(
     self, bn, targetAttribute, targetModality="", copy=False, threshold=0.5, variableList=None, dtype=str
@@ -626,6 +675,12 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
         The type of the classes: str (default), int, numpy.int32 or numpy.int64. With str, ``predict`` gives strings
         even if the labels of the target are numbers: use an integer type to compare them with integers (for instance
         in ``score``). If targetModality is given and dtype is str, ``predict`` gives booleans (True for targetModality).
+
+    Raises
+    ------
+    ValueError
+        If targetAttribute is not a variable of bn, targetModality is not a label of it, variableList does not give
+        the other variables of bn, or dtype is not supported (or cannot represent the labels of the target).
     """
 
     self.fromModel_ = True
@@ -667,13 +722,15 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
       non_target_names = [n for n in names if n != self.target_]
       self.variableNameIndexDictionary_ = {name: i for i, name in enumerate(non_target_names)}
 
-    if targetModality != "":
-      self.label_ = targetModality
-    else:
-      self.label_ = ""
+    target_labels = bn.variable(self.target_).labels()
+    if targetModality != "" and targetModality not in target_labels:
+      raise ValueError(
+        f"targetModality '{targetModality}' is not a label of '{self.target_}' (labels: {list(target_labels)})."
+      )
+    self.label_ = targetModality
 
     if dtype not in (str, int, numpy.int32, numpy.int64):
-      raise ValueError(f"dtype={dtype} non supporté dans fromTrainedModel. Utilisez str (défaut) ou int.")
+      raise ValueError(f"dtype={dtype} is not supported by fromTrainedModel: use str (default) or int.")
 
     raw_classes = numpy.array(
       [self.bn_.variable(self.target_).label(i) for i in range(self.bn_.variable(self.target_).domainSize())]
@@ -681,7 +738,9 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     try:
       self.classes_ = raw_classes.astype(dtype)
     except (ValueError, TypeError):
-      raise ValueError(f"Impossible de convertir les classes en {dtype}: les labels du BN sont {raw_classes.tolist()}.")
+      raise ValueError(
+        f"The classes cannot be converted to {dtype}: the labels of the target are {raw_classes.tolist()}."
+      )
 
     # targetModality against all the other modalities: binary classifier
     if self.label_ != "" and len(self.classes_) > 2:
@@ -772,11 +831,20 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
 
     Parameters
     ----------
-        X: str,{array-like, sparse matrix} of shape (n_samples, n_features) or str
-            test data, can be either dataFrame, matrix or name of a csv file
-    returns:
-        y: array-like of shape (n_samples,)
-            Predicted classes
+    X : str or {array-like, sparse matrix} of shape (n_samples, n_features)
+        test data, can be either dataFrame, matrix or name of a csv file
+
+    Returns
+    -------
+    array-like of shape (n_samples,)
+        Predicted classes
+
+    Raises
+    ------
+    pyagrum.IncompatibleEvidence
+        If rows of X have a null probability in the model (for instance a Bayesian network given to
+        `pyagrum.skbn.BNClassifier.fromTrainedModel` with null parameters): every row is computed, the error gives
+        the indices of these rows.
     """
     sklearn.utils.validation.check_is_fitted(self)
 
@@ -833,9 +901,16 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     returned_list = []
     I = self.MarkovBlanket_.completeInstantiation()
     I.erase(self.target_)
-    for x in X:
-      vals, _ = _calcul_most_probable_for_nary_class(x, I, dictName, self.MarkovBlanket_, self.target_)
+    null_rows = []
+    for row, x in enumerate(X):
+      most_probable = _calcul_most_probable_for_nary_class(x, I, dictName, self.MarkovBlanket_, self.target_)
+      if most_probable is None:  # every row is computed before raising
+        null_rows.append(row)
+        continue
+      vals, _ = most_probable
       returned_list.append(self.MarkovBlanket_.variable(self.target_).label(vals[0][0][self.target_]))
+    if null_rows:
+      _raiseNullProbabilityRows(self.target_, null_rows)
 
     return returned_list
 
@@ -861,16 +936,20 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     label1 = self.label_
     I = self.MarkovBlanket_.completeInstantiation()
     returned_list = []
-    for x in X:
-      res = round(
-        _calcul_proba_for_binary_class(x, label1, labels, I, dictName, self.MarkovBlanket_, self.target_),
-        self.significant_digit,
-      )
+    null_rows = []
+    for row, x in enumerate(X):
+      p = _calcul_proba_for_binary_class(x, label1, labels, I, dictName, self.MarkovBlanket_, self.target_)
+      if p is None:  # every row is computed before raising
+        null_rows.append(row)
+        continue
+      res = round(p, self.significant_digit)
 
       if res >= self.threshold_:
         returned_list.append(label1)
       else:
         returned_list.append(label0)
+    if null_rows:
+      _raiseNullProbabilityRows(self.target_, null_rows)
 
     return returned_list
 
@@ -896,6 +975,12 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     -------
     array-like of shape (n_samples,)
       Predicted probability for each classes
+
+    Raises
+    ------
+    pyagrum.IncompatibleEvidence
+        If rows of X have a null probability in the model: every row is computed, the error gives the indices of
+        these rows (see `pyagrum.skbn.BNClassifier.predict`).
     """
     sklearn.utils.validation.check_is_fitted(self)
 
@@ -906,12 +991,14 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     labels = self._other_labels
     I = self.MarkovBlanket_.completeInstantiation()
 
+    null_rows = []  # every row is computed before raising
     if len(self.classes_) == 2 and self.label_:
-      for x in vals:
-        res = round(
-          _calcul_proba_for_binary_class(x, label1, labels, I, dictName, self.MarkovBlanket_, self.target_),
-          self.significant_digit,
-        )
+      for row, x in enumerate(vals):
+        p = _calcul_proba_for_binary_class(x, label1, labels, I, dictName, self.MarkovBlanket_, self.target_)
+        if p is None:
+          null_rows.append(row)
+          continue
+        res = round(p, self.significant_digit)
         if self.threshold_ != 0.5:
           res_cal = (
             (0.5 + 0.5 * (res - self.threshold_) / (1 - self.threshold_))
@@ -924,10 +1011,14 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     else:
       local_inst = gum.Instantiation(I)
       local_inst.erase(self.target_)
-      for x in vals:
-        returned_list.append(
-          _calcul_proba_for_nary_class(x, local_inst, dictName, self.MarkovBlanket_, self.target_).tolist()
-        )
+      for row, x in enumerate(vals):
+        p = _calcul_proba_for_nary_class(x, local_inst, dictName, self.MarkovBlanket_, self.target_)
+        if p is None:
+          null_rows.append(row)
+          continue
+        returned_list.append(p.tolist())
+    if null_rows:
+      _raiseNullProbabilityRows(self.target_, null_rows)
 
     probas = numpy.array(returned_list)
     if not self.fromModel_:

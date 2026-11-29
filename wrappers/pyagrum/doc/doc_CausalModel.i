@@ -445,18 +445,6 @@ Parameters
 options : pyagrum.DotOptions, optional
     what is given to the drawing beyond the look of `pyagrum.config` (size, label, colors of some
     nodes, width of some arcs...).
-SHOW_LATENT_NAMES : bool, optional
-    Deprecated: use ``pyagrum.config['causal', 'showLatentNames']``.
-    If True, display the names of latent nodes in the graph.
-NODE_BG : str, optional
-    Deprecated: use ``pyagrum.config['causal', 'nodeBgColor']``.
-    Background colour for all the nodes (hex or CSS colour name).
-NODE_FG : str, optional
-    Deprecated: use ``pyagrum.config['causal', 'nodeFgColor']``.
-    Text colour for all the nodes.
-EDGE_COL : str, optional
-    Deprecated: use ``pyagrum.config['dot', 'arcColor']``.
-    Edge colour.
 
 Returns
 -------

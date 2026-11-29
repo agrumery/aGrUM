@@ -242,6 +242,19 @@ class DiscreteTypeProcessorTestCase(pyAgrumTestCase):
       template = discretizer.discretizedTemplate(tmpfilename)
     self.assertEqual(template.toFast(), "var1{False|True};var4{False|True}")
 
+  def testConstantColumnWithAMethodIsRemoved(self):
+    # a method asked for a constant column cannot discretize it: the column is removed, as without parameters
+    X = pd.DataFrame({"x": [0.1 * i for i in range(20)], "c": [3.14] * 20})
+    y = np.array([0, 1] * 10)
+    for method, param in (("quantile", 5), ("uniform", 5), ("kmeans", 5), ("NML", 5), ("CAIM", None), ("MDLP", None)):
+      with self.subTest(method=method):
+        discretizer = DiscreteTypeProcessor()
+        discretizer.setDiscretizationParameters("c", method, param)
+        self.assertEqual(discretizer.audit(X, y)["c"]["type"], "Constant")
+        with self.assertWarnsRegex(UserWarning, "constant columns c"):
+          template = discretizer.discretizedTemplate(X, y)
+        self.assertEqual(template.names(), {"x"})
+
   def testConstantColumnWithAGivenDomainIsKept(self):
     X = pd.DataFrame({"x1": ["a", "b", "a", "b"], "x2": ["a", "a", "a", "a"], "x3": [1.5, 1.5, 1.5, 1.5]})
     discretizer = DiscreteTypeProcessor()

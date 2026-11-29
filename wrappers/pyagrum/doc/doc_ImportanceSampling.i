@@ -63,5 +63,5 @@ The draws incompatible with the hard evidence are rejected. ``makeInference()`` 
   ``sampling.maxConsecutiveRejections`` (read when the inference is created), or if the time limit
   (`pyagrum.ImportanceSampling.setMaxTime`) is reached before any compatible draw. The evidence then has a
   null or very small probability: an exact inference such as `pyagrum.LazyPropagation` can tell
-  (``evidenceProbability()`` is positive or not).
+  (``evidenceProbability()`` raises `pyagrum.IncompatibleEvidence` for an impossible evidence).
 "

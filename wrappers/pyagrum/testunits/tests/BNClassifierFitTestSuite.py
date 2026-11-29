@@ -365,6 +365,21 @@ class BNClassifierFitTestCase(pyAgrumTestCase):
     for name in clf.bn_.names():
       self.assertTrue(np.allclose(explicit.bn_.cpt(name).toarray(), clf.bn_.cpt(name).toarray()))
 
+  def testMaxIndegreeBoundsTheNumberOfParents(self):
+    X, y = _make_binary(n_samples=200, n_features=6)
+    for method in ("MIIC", "GHC"):
+      clf = skbn.createBNClassifier(learningMethod=method, constraints={"MaxIndegree": 1})
+      clf.fit(X, y)
+      self.assertLessEqual(max(len(clf.bn_.parents(n)) for n in clf.bn_.nodes()), 1)
+
+  def testInvalidMaxIndegreeIsRefusedByFit(self):
+    X, y = _make_binary()
+    for value in (0, 2.5, True, "3"):
+      # stored as is by the constructor (scikit-learn), refused by fit
+      clf = skbn.createBNClassifier(constraints={"MaxIndegree": value})
+      with self.assertRaises(ValueError):
+        clf.fit(X, y)
+
 
 ts = unittest.TestSuite()
 addTests(ts, BNClassifierFitTestCase)

@@ -204,13 +204,13 @@ namespace gum::learning {
                          const bool                        induceTypes) :
       inducedTypes_(induceTypes), scoreDatabase_(filename, missing_symbols, induceTypes),
       filename_(filename) {
-    noPrior_ = new NoPrior(scoreDatabase_.databaseTable());
+    noPrior_ = new NoPrior(scoreDatabase_.databaseTable(), scoreDatabase_.nodeId2Columns());
 
     GUM_CONSTRUCTOR(IBNLearner)
   }
 
   IBNLearner::IBNLearner(const DatabaseTable& db) : scoreDatabase_(db) {
-    noPrior_ = new NoPrior(scoreDatabase_.databaseTable());
+    noPrior_ = new NoPrior(scoreDatabase_.databaseTable(), scoreDatabase_.nodeId2Columns());
     GUM_CONSTRUCTOR(IBNLearner)
   }
 
@@ -242,7 +242,7 @@ namespace gum::learning {
       ranges_(from.ranges_), priorDbname_(from.priorDbname_), initialDag_(from.initialDag_),
       filename_(from.filename_), tabuListSize_(from.tabuListSize_),
       nbDecreasingChanges_(from.nbDecreasingChanges_) {
-    noPrior_ = new NoPrior(scoreDatabase_.databaseTable());
+    noPrior_ = new NoPrior(scoreDatabase_.databaseTable(), scoreDatabase_.nodeId2Columns());
 
     GUM_CONS_CPY(IBNLearner)
   }
@@ -277,7 +277,7 @@ namespace gum::learning {
       priorDbname_(std::move(from.priorDbname_)), initialDag_(std::move(from.initialDag_)),
       filename_(std::move(from.filename_)), tabuListSize_(from.tabuListSize_),
       nbDecreasingChanges_(std::move(from.nbDecreasingChanges_)) {
-    noPrior_ = new NoPrior(scoreDatabase_.databaseTable());
+    noPrior_ = new NoPrior(scoreDatabase_.databaseTable(), scoreDatabase_.nodeId2Columns());
 
     GUM_CONS_MOV(IBNLearner)
   }
@@ -644,17 +644,19 @@ namespace gum::learning {
     DiGraph    forbiddenGraph;
     DAG        mandatoryGraph;
 
-    for (Size i = 0; i < scoreDatabase_.databaseTable().nbVariables(); ++i) {
-      mgraph.addNodeWithId(i);
-      forbiddenGraph.addNodeWithId(i);
-      mandatoryGraph.addNodeWithId(i);
+    // the nodes are those of the template BN (its ids may not be contiguous), or the columns
+    const auto& nodeId2cols = scoreDatabase_.nodeId2Columns();
+    for (auto iter = nodeId2cols.begin(); iter != nodeId2cols.end(); ++iter) {
+      mgraph.addNodeWithId(iter.first());
+      forbiddenGraph.addNodeWithId(iter.first());
+      mandatoryGraph.addNodeWithId(iter.first());
     }
 
     const EdgeSet& possible_edges = constraintPossibleEdges_.edges();
     if (possible_edges.empty()) {
       for (const NodeId i: mgraph.nodes()) {
-        for (NodeId j = 0; j < i; ++j) {
-          mgraph.addEdge(j, i);   // contiguous node ids
+        for (const NodeId j: mgraph.nodes()) {
+          if (j < i) mgraph.addEdge(j, i);
         }
       }
     } else {
@@ -946,9 +948,10 @@ namespace gum::learning {
     // the constraint-based algorithms orient the undirected edges looking for small CPTs
     const auto nodeDomainSizes = [this] {
       NodeProperty< Size > res;
-      const auto&          sizes = scoreDatabase_.domainSizes();
-      for (NodeId node = 0; node < sizes.size(); ++node)
-        res.insert(node, sizes[node]);
+      const auto&          sizes       = scoreDatabase_.domainSizes();   // by column
+      const auto&          nodeId2cols = scoreDatabase_.nodeId2Columns();
+      for (auto iter = nodeId2cols.begin(); iter != nodeId2cols.end(); ++iter)
+        res.insert(iter.first(), sizes[iter.second()]);
       return res;
     };
 
@@ -1304,7 +1307,10 @@ namespace gum::learning {
       IBNLearner::chi2(const NodeId id1, const NodeId id2, const std::vector< NodeId >& knowing) {
     const auto conditioning = distinctKnowing_({id1, id2}, knowing);
     createPrior_();
-    gum::learning::IndepTestChi2 chi2score(scoreDatabase_.parser(), *prior_, databaseRanges());
+    gum::learning::IndepTestChi2 chi2score(scoreDatabase_.parser(),
+                                           *prior_,
+                                           databaseRanges(),
+                                           scoreDatabase_.nodeId2Columns());
 
     return chi2score.statistics(id1, id2, conditioning);
   }
@@ -1324,7 +1330,10 @@ namespace gum::learning {
       IBNLearner::G2(const NodeId id1, const NodeId id2, const std::vector< NodeId >& knowing) {
     const auto conditioning = distinctKnowing_({id1, id2}, knowing);
     createPrior_();
-    gum::learning::IndepTestG2 g2score(scoreDatabase_.parser(), *prior_, databaseRanges());
+    gum::learning::IndepTestG2 g2score(scoreDatabase_.parser(),
+                                       *prior_,
+                                       databaseRanges(),
+                                       scoreDatabase_.nodeId2Columns());
     return g2score.statistics(id1, id2, conditioning);
   }
 
@@ -1343,7 +1352,10 @@ namespace gum::learning {
                                    const std::vector< NodeId >& knowing) {
     const auto conditioning = distinctKnowing_(vars, knowing);
     createPrior_();
-    gum::learning::ScoreLog2Likelihood ll2score(scoreDatabase_.parser(), *prior_, databaseRanges());
+    gum::learning::ScoreLog2Likelihood ll2score(scoreDatabase_.parser(),
+                                                *prior_,
+                                                databaseRanges(),
+                                                scoreDatabase_.nodeId2Columns());
 
     std::vector< NodeId > total(vars);
     total.insert(total.end(), conditioning.begin(), conditioning.end());
@@ -1376,7 +1388,8 @@ namespace gum::learning {
     createPrior_();
     gum::learning::CorrectedMutualInformation cmi(scoreDatabase_.parser(),
                                                   *prior_,
-                                                  databaseRanges());
+                                                  databaseRanges(),
+                                                  scoreDatabase_.nodeId2Columns());
 
     switch (kmodeMiic_) {
       using enum gum::learning::CorrectedMutualInformation::KModeTypes;
@@ -1412,7 +1425,10 @@ namespace gum::learning {
                                        const std::vector< NodeId >& knowing) {
     const auto conditioning = distinctKnowing_({id1, id2}, knowing);
     const auto prior = NoPrior(scoreDatabase_.databaseTable(), scoreDatabase_.nodeId2Columns());
-    gum::learning::CorrectedMutualInformation cmi(scoreDatabase_.parser(), prior, databaseRanges());
+    gum::learning::CorrectedMutualInformation cmi(scoreDatabase_.parser(),
+                                                  prior,
+                                                  databaseRanges(),
+                                                  scoreDatabase_.nodeId2Columns());
     cmi.useNoCorr();
 
     if (conditioning.empty()) return cmi.score(id1, id2) / scoreDatabase_.weight();
@@ -1432,10 +1448,11 @@ namespace gum::learning {
   }
 
   double IBNLearner::score(const NodeId var, const std::vector< NodeId >& knowing) {
+    const auto conditioning = distinctKnowing_({var}, knowing);
     createPrior_();
     createScore_();
 
-    return score_->score(var, knowing);
+    return score_->score(var, conditioning);
   }
 
   double IBNLearner::score(std::string_view var, const std::vector< std::string >& knowing) {
@@ -1457,10 +1474,13 @@ namespace gum::learning {
     if (vars.empty()) {
       GUM_ERROR(OutOfBounds, "BNLearner::rawPseudoCount called with an empty vector of variables")
     }
-    Tensor< double > res;
+    distinctKnowing_(vars, {});   // only checks that no variable is repeated
 
     createPrior_();
-    gum::learning::PseudoCount count(scoreDatabase_.parser(), *prior_, databaseRanges());
+    gum::learning::PseudoCount count(scoreDatabase_.parser(),
+                                     *prior_,
+                                     databaseRanges(),
+                                     scoreDatabase_.nodeId2Columns());
     return count.get(vars);
   }
 
@@ -1477,7 +1497,7 @@ namespace gum::learning {
   void IBNLearner::useDatabaseRanges(
       const std::vector< std::pair< std::size_t, std::size_t > >& new_ranges) {
     // use a score to detect whether the ranges are ok
-    ScoreLog2Likelihood score(scoreDatabase_.parser(), *noPrior_);
+    ScoreLog2Likelihood score(scoreDatabase_.parser(), *noPrior_, scoreDatabase_.nodeId2Columns());
     score.setRanges(new_ranges);
     ranges_ = score.ranges();
   }

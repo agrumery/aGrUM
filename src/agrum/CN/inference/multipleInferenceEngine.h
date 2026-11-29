@@ -108,6 +108,14 @@ namespace gum {
                                            const std::vector< GUM_SCALAR >& vertex,
                                            const bool&                      elimRedund);
 
+      /**
+       * @brief Delete the objects owned by the threads (Bayes nets, evidence, inference engines,
+       * optimal nets) and empty their vectors.
+       *
+       * Called by the destructor, by initThreadsData_ (a new inference) and by eraseAllEvidence.
+       */
+      void _freeThreadsData_();
+
       protected:
       /** Threads lower marginals, one per thread. */
       _margis_ l_marginalMin_;

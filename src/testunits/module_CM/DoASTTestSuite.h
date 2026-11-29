@@ -660,5 +660,19 @@ namespace gum_tests {
     CHECK_EQ(nod2.toLatex(), "P\\left(y\\mid z1,z3\\right)");
   }
 
+  // a moved node keeps its type (and its rendering)
+  GUM_TEST(MovedNodeKeepsItsType) {
+    auto                    bn = gum::BayesNet< double >::fastPrototype("A->B->C;A->C");
+    gum::Set< std::string > sA, sB;
+    sA.insert("A");
+    sB.insert("B");
+    gum::ASTplus< double > op(std::make_unique< gum::ASTposteriorProba< double > >(bn, sA, sB),
+                              std::make_unique< gum::ASTposteriorProba< double > >(bn, sB, sA));
+    const std::string      expected = op.toString();
+    gum::ASTplus< double > moved(std::move(op));
+    CHECK_EQ(moved.type(), "+");
+    CHECK_EQ(moved.toString(), expected);
+  }
+
 
 }   // namespace gum_tests

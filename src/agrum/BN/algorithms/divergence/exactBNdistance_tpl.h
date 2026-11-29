@@ -71,6 +71,10 @@ namespace gum {
   }
 
   template < GUM_Numeric GUM_SCALAR >
+  ExactBNdistance< GUM_SCALAR >::ExactBNdistance(const ExactBNdistance< GUM_SCALAR >& from) :
+      ExactBNdistance(static_cast< const BNdistance< GUM_SCALAR >& >(from)) {}
+
+  template < GUM_Numeric GUM_SCALAR >
   ExactBNdistance< GUM_SCALAR >::~ExactBNdistance() {
     GUM_DESTRUCTOR(ExactBNdistance);
   }

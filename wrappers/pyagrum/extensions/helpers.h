@@ -118,6 +118,14 @@ namespace PyAgrumHelper {
     return name;
   }
 
+  // the value of a Python int as a C long: too large, the Python OverflowError is kept and
+  // PythonErrorAlreadySet is thrown (PyLong_AsLong alone gives -1 with the error still pending)
+  long longFromPyObject(PyObject* o) {
+    const long res = PyLong_AsLong(o);
+    if (res == -1 && PyErr_Occurred()) throw PythonErrorAlreadySet();
+    return res;
+  }
+
   // filling a Set of DiscreteVariable* from a list of string, in the context of a
   // tensor.
   void fillDVSetFromPyObject(const gum::Tensor< double >*              pot,
@@ -302,7 +310,7 @@ namespace PyAgrumHelper {
         if (!(PyLong_Check(value))) {
           GUM_ERROR(gum::InvalidArgument, "A value is neither an int nor a string")
         }
-        v = gum::Idx(PyLong_AsLong(value));
+        v = gum::Idx(longFromPyObject(value));
       } else {
         v = namesToVars[name]->index(label);
       }
@@ -335,7 +343,7 @@ namespace PyAgrumHelper {
       }
 
       const auto& variable
-          = (name != "") ? map->variable(name) : map->variable(gum::NodeId(PyLong_AsLong(key)));
+          = (name != "") ? map->variable(name) : map->variable(gum::NodeId(longFromPyObject(key)));
 
       std::string label = stringFromPyObject(value);
       gum::Idx    v;
@@ -343,7 +351,7 @@ namespace PyAgrumHelper {
         if (!(PyLong_Check(value))) {
           GUM_ERROR(gum::InvalidArgument, "A value is neither an int nor a string")
         }
-        v = gum::Idx(PyLong_AsLong(value));
+        v = gum::Idx(longFromPyObject(value));
       } else {
         v = variable.index(label);
       }
@@ -371,7 +379,7 @@ namespace PyAgrumHelper {
     if (name != "") {
       return nodeIdFromName(name, names);
     } else if (PyLong_Check(n)) {
-      return gum::NodeId(PyLong_AsLong(n));
+      return gum::NodeId(longFromPyObject(n));
     } else {
       GUM_ERROR(gum::InvalidArgument, "A value is neither a node name nor an node id");
     }
@@ -406,7 +414,7 @@ namespace PyAgrumHelper {
     if (name != "") {
       return name;
     } else if (PyLong_Check(n)) {
-      return map.name(gum::NodeId(PyLong_AsLong(n)));
+      return map.name(gum::NodeId(longFromPyObject(n)));
     } else {
       GUM_ERROR(gum::InvalidArgument, "A value is neither a node name nor an node id");
     }
@@ -424,7 +432,7 @@ namespace PyAgrumHelper {
 
     // if seq is just a nodeId
     if (PyLong_Check(seq)) {
-      names.push_back(map.name(gum::NodeId(PyLong_AsLong(seq))));
+      names.push_back(map.name(gum::NodeId(longFromPyObject(seq))));
       return;
     }
 
@@ -455,7 +463,7 @@ namespace PyAgrumHelper {
       std::string val = stringFromPyObject(value);
       if (val == "") {
         if (PyLong_Check(value)) {
-          val = std::to_string(PyLong_AsLong(value));
+          val = std::to_string(longFromPyObject(value));
         } else {
           GUM_ERROR(gum::InvalidArgument, "A value is neither a string nor an integer");
         }
@@ -475,7 +483,7 @@ namespace PyAgrumHelper {
   void populateNodeSetFromIntOrPySequenceOfInt(gum::NodeSet& nodeset, PyObject* seq) {
     // if seq is just a nodeId
     if (PyLong_Check(seq)) {
-      nodeset.insert(gum::NodeId(PyLong_AsLong(seq)));
+      nodeset.insert(gum::NodeId(longFromPyObject(seq)));
       return;
     }
 
@@ -485,7 +493,7 @@ namespace PyAgrumHelper {
       while (PyObject* next = PyIter_Next(iter.get())) {
         PyOwnedRef item(next);
         if (PyLong_Check(item.get())) {
-          nodeset.insert(gum::NodeId(PyLong_AsLong(item.get())));
+          nodeset.insert(gum::NodeId(longFromPyObject(item.get())));
         } else {
           GUM_ERROR(gum::InvalidArgument, "An element of the sequence is not a node id")
         }
@@ -509,7 +517,7 @@ namespace PyAgrumHelper {
 
     // if seq is just a nodeId
     if (PyLong_Check(seq)) {
-      nodeset.insert(gum::NodeId(PyLong_AsLong(seq)));
+      nodeset.insert(gum::NodeId(longFromPyObject(seq)));
       return;
     }
 

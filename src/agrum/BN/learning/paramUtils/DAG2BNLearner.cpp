@@ -46,6 +46,7 @@
  * @author Christophe GONZALES(_at_AMU) and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
 
+#include <agrum/base/core/configuration/configuration.h>
 #include <agrum/BN/learning/paramUtils/DAG2BNLearner.h>
 
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
@@ -60,19 +61,26 @@ namespace gum {
   namespace learning {
 
     /// default constructor
-    DAG2BNLearner::DAG2BNLearner() : EMApproximationScheme() { GUM_CONSTRUCTOR(DAG2BNLearner); }
+    DAG2BNLearner::DAG2BNLearner() :
+        EMApproximationScheme(),
+        _maxCPTSize_(
+            static_cast< Size >(gum::config().typed< std::int64_t >("learning", "maxCPTSize"))) {
+      GUM_CONSTRUCTOR(DAG2BNLearner);
+    }
 
     /// copy constructor
     DAG2BNLearner::DAG2BNLearner(const DAG2BNLearner& from) :
         EMApproximationScheme(from), noiseEM_(from.noiseEM_),
-        max_nb_dec_likelihood_iter_(from.max_nb_dec_likelihood_iter_) {
+        max_nb_dec_likelihood_iter_(from.max_nb_dec_likelihood_iter_),
+        _maxCPTSize_(from._maxCPTSize_) {
       GUM_CONS_CPY(DAG2BNLearner);
     }
 
     /// move constructor
     DAG2BNLearner::DAG2BNLearner(DAG2BNLearner&& from) noexcept :
         EMApproximationScheme(std::move(from)), noiseEM_(from.noiseEM_),
-        max_nb_dec_likelihood_iter_(from.max_nb_dec_likelihood_iter_) {
+        max_nb_dec_likelihood_iter_(from.max_nb_dec_likelihood_iter_),
+        _maxCPTSize_(from._maxCPTSize_) {
       GUM_CONS_MOV(DAG2BNLearner);
     }
 
@@ -85,14 +93,18 @@ namespace gum {
     /// copy operator
     DAG2BNLearner& DAG2BNLearner::operator=(const DAG2BNLearner& from) {
       EMApproximationScheme::operator=(from);
-      noiseEM_ = from.noiseEM_;
+      noiseEM_                    = from.noiseEM_;
+      max_nb_dec_likelihood_iter_ = from.max_nb_dec_likelihood_iter_;
+      _maxCPTSize_                = from._maxCPTSize_;
       return *this;
     }
 
     /// move operator
     DAG2BNLearner& DAG2BNLearner::operator=(DAG2BNLearner&& from) noexcept {
       EMApproximationScheme::operator=(std::move(from));
-      noiseEM_ = from.noiseEM_;
+      noiseEM_                    = from.noiseEM_;
+      max_nb_dec_likelihood_iter_ = from.max_nb_dec_likelihood_iter_;
+      _maxCPTSize_                = from._maxCPTSize_;
       return *this;
     }
 

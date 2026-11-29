@@ -66,30 +66,29 @@ namespace gum {
   namespace __debug__ {
     using DEBUG_MAP = std::map< std::string, int >;
 
+    // The following singletons are never destroyed: static objects of aGrUM may be destroyed
+    // after them at exit and their destructors still record their deletion. Their initialization
+    // is thread-safe (Meyer's singletons).
     static std::mutex& _debug_mutex_() {
-      // Here, this initialization is thread-safe due to Meyer’s Singleton property
-      static std::mutex debug_mutex;
-      return debug_mutex;
+      static auto* debug_mutex = new std::mutex();
+      return *debug_mutex;
     }
 
     // this static hashtable only on debug mode.
     static DEBUG_MAP& _sizeof_() {
-      // Here, this initialization is thread-safe due to Meyer’s Singleton property
-      static DEBUG_MAP sizeOf;
-      return sizeOf;
+      static auto* sizeOf = new DEBUG_MAP();
+      return *sizeOf;
     }
 
     // this static hashtable only on debug mode.
     static DEBUG_MAP& _creation_() {
-      // Here, this initialization is thread-safe due to Meyer’s Singleton property
-      static DEBUG_MAP creation;
-      return creation;
+      static auto* creation = new DEBUG_MAP();
+      return *creation;
     }
 
     static DEBUG_MAP& _deletion_() {
-      // Here, this initialization is thread-safe due to Meyer’s Singleton property
-      static DEBUG_MAP deletion;
-      return deletion;
+      static auto* deletion = new DEBUG_MAP();
+      return *deletion;
     }
 
     std::string _getFile_(const char* f) {
@@ -214,7 +213,7 @@ namespace gum {
 
       // list of deleted objects, but not created (?)
       for (DEBUG_MAP::const_iterator xx = deletion.begin(); xx != deletion.end(); ++xx) {
-        if (auto creationValAtKey = creation.find(xx->first); creationValAtKey != creation.end()) {
+        if (auto creationValAtKey = creation.find(xx->first); creationValAtKey == creation.end()) {
           std::stringstream stream;
           fillChar = (fillChar == '_') ? ' ' : '_';
           stream << std::setfill(fillChar = (fillChar == '_') ? ' ' : '_') << "| "

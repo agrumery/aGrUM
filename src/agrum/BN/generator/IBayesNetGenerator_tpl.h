@@ -59,7 +59,6 @@ namespace gum {
   IBayesNetGenerator< GUM_SCALAR, ICPTGenerator >::IBayesNetGenerator(Size nbrNodes,
                                                                       Size maxArcs,
                                                                       Size maxModality) : dag_() {
-    GUM_CONSTRUCTOR(IBayesNetGenerator);
     nbrNodes_ = nbrNodes;
 
     _checkArcs_(nbrNodes, maxArcs);
@@ -68,6 +67,10 @@ namespace gum {
 
     maxArcs_     = maxArcs;
     maxModality_ = maxModality;
+
+    // after the checks: the destructor is not called if the constructor throws, so that
+    // GUM_CONSTRUCTOR would unbalance the counters of the debug mode
+    GUM_CONSTRUCTOR(IBayesNetGenerator);
   }
 
   template < GUM_Numeric GUM_SCALAR, template < typename > class ICPTGenerator >

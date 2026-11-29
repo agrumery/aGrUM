@@ -345,6 +345,20 @@ class TestFeatures(BayesNetTestCase):
     self.assertEqual(bn.minNonZeroParam(), 0.1)
     self.assertEqual(bn.maxNonOneParam(), 0.9)
 
+  def testMaxNonOneParamIgnoresCPTsOfOnes(self):
+    # a CPT of ones gives no parameter different from one
+    bn = gum.fastBN("A->B;C")
+    bn.cpt("A").fillWith([0.6, 0.4])
+    bn.cpt("B").fillWith([0.3, 0.7, 0.2, 0.8])
+    bn.cpt("C").fillWith(1.0)
+    self.assertEqual(bn.maxNonOneParam(), 0.8)
+
+    # only CPTs of ones: no parameter different from one, the result is 1
+    ones = gum.fastBN("X;Y")
+    ones.cpt("X").fillWith(1.0)
+    ones.cpt("Y").fillWith(1.0)
+    self.assertEqual(ones.maxNonOneParam(), 1.0)
+
   def test_fastBN_uniform(self):
     bn = gum.fastBN("a[3]->b->c;a->c", uniform=True)
     self.assertEqual(bn.cpt("a").tolist(), [1 / 3] * 3)
@@ -637,6 +651,11 @@ class TestFeatures(BayesNetTestCase):
       with self.subTest(value=value):
         self.assertRaises(ValueError, gum.mutilateBN, bn, intervention={"B": value})
     self.assertRaises(ValueError, gum.mutilateBN, bn, intervention={"B": [1]}, observation={"B": [1]})
+
+    # a soft intervention on a child of a hard value keeps its distribution
+    inter, ev = gum.mutilateBN(gum.fastBN("A->B->C"), intervention={"B": [0.25, 0.75]}, observation={"A": [1]})
+    self.assertListsAlmostEqual(inter.cpt("B").tolist(), [0.25, 0.75])
+    self.assertEqual(ev, {"B": [0.25, 0.75], "A": [0, 1]})
 
   def testMutilateBN2(self):
     bn = gum.fastBN("P2->N<-P1;A->E2<-N->E1")

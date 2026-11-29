@@ -54,23 +54,26 @@ namespace gum::learning {
 
   /// default constructor
   template < GUM_Numeric GUM_SCALAR >
-  DirichletPriorFromBN< GUM_SCALAR >::DirichletPriorFromBN(const DatabaseTable& learning_db,
-                                                           const BayesNet< GUM_SCALAR >* priorbn) :
-      Prior(learning_db), _prior_bn_(priorbn) {
+  DirichletPriorFromBN< GUM_SCALAR >::DirichletPriorFromBN(
+      const DatabaseTable&               learning_db,
+      const BayesNet< GUM_SCALAR >*      priorbn,
+      const Bijection< NodeId, NodeId >& nodeId2priorId) :
+      Prior(learning_db), _prior_bn_(priorbn), _nodeId2priorId_(nodeId2priorId) {
     GUM_CONSTRUCTOR(DirichletPriorFromBN)
   }
 
   /// copy constructor
   template < GUM_Numeric GUM_SCALAR >
   DirichletPriorFromBN< GUM_SCALAR >::DirichletPriorFromBN(const DirichletPriorFromBN& from) :
-      Prior(from), _prior_bn_(from._prior_bn_) {
+      Prior(from), _prior_bn_(from._prior_bn_), _nodeId2priorId_(from._nodeId2priorId_) {
     GUM_CONS_CPY(DirichletPriorFromBN)
   }
 
   /// move constructor
   template < GUM_Numeric GUM_SCALAR >
   DirichletPriorFromBN< GUM_SCALAR >::DirichletPriorFromBN(DirichletPriorFromBN&& from) noexcept :
-      Prior(std::move(from)), _prior_bn_(std::move(from._prior_bn_)) {
+      Prior(std::move(from)), _prior_bn_(std::move(from._prior_bn_)),
+      _nodeId2priorId_(std::move(from._nodeId2priorId_)) {
     GUM_CONS_MOV(DirichletPriorFromBN)
   }
 
@@ -93,7 +96,8 @@ namespace gum::learning {
       DirichletPriorFromBN< GUM_SCALAR >::operator=(const DirichletPriorFromBN& from) {
     if (this != &from) {
       Prior::operator=(from);
-      _prior_bn_ = from._prior_bn_;
+      _prior_bn_       = from._prior_bn_;
+      _nodeId2priorId_ = from._nodeId2priorId_;
     }
     return *this;
   }
@@ -104,7 +108,8 @@ namespace gum::learning {
       DirichletPriorFromBN< GUM_SCALAR >::operator=(DirichletPriorFromBN&& from) {
     if (this != &from) {
       Prior::operator=(std::move(from));
-      _prior_bn_ = from._prior_bn_;
+      _prior_bn_       = from._prior_bn_;
+      _nodeId2priorId_ = std::move(from._nodeId2priorId_);
     }
     return *this;
   }
@@ -129,19 +134,27 @@ namespace gum::learning {
     Prior::setWeight(weight);
   }
 
+  /// the id in the prior BN of a node of the graphical model
+  template < GUM_Numeric GUM_SCALAR >
+  NodeId DirichletPriorFromBN< GUM_SCALAR >::_priorId_(const NodeId id) const {
+    return _nodeId2priorId_.empty() ? id : _nodeId2priorId_.second(id);
+  }
+
   /// returns the prior vector all the variables in the idset
   template < GUM_Numeric GUM_SCALAR >
   void DirichletPriorFromBN< GUM_SCALAR >::addJointPseudoCount(const IdCondSet&       idset,
                                                                std::vector< double >& counts) {
     if (this->weight_ == 0.0) return;
-    const auto [X, Y] = idset.toNodeSets();
 
     gum::Instantiation Ijoint;
+    NodeSet            joint;
     for (auto i = std::size_t(0); i < idset.size(); i++) {
-      Ijoint.add(_prior_bn_->variable(idset.ids()[i]));
+      const auto id = _priorId_(idset.ids()[i]);
+      Ijoint.add(_prior_bn_->variable(id));
+      joint.insert(id);
     }
 
-    _addCountsForJoint_(Ijoint, X + Y, counts);
+    _addCountsForJoint_(Ijoint, joint, counts);
   }
 
   /// returns the prior vector over only the conditioning set of an idset
@@ -150,11 +163,14 @@ namespace gum::learning {
       const IdCondSet&       idset,
       std::vector< double >& counts) {
     if (this->weight_ == 0.0) return;
-    const auto [X, Y] = idset.toNodeSets();
     gum::Instantiation Ijoint;
-    for (auto i = idset.nbLHSIds(); i < idset.size(); i++)
-      Ijoint.add(_prior_bn_->variable(idset.ids()[i]));
-    _addCountsForJoint_(Ijoint, Y, counts);
+    NodeSet            conditioning;
+    for (auto i = idset.nbLHSIds(); i < idset.size(); i++) {
+      const auto id = _priorId_(idset.ids()[i]);
+      Ijoint.add(_prior_bn_->variable(id));
+      conditioning.insert(id);
+    }
+    _addCountsForJoint_(Ijoint, conditioning, counts);
   }
 
   template < GUM_Numeric GUM_SCALAR >

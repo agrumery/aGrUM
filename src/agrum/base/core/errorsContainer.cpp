@@ -47,6 +47,7 @@
 #include <agrum/agrum.h>
 
 #include <agrum/base/core/errorsContainer.h>
+#include <agrum/base/core/exceptions.h>
 
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 
@@ -213,6 +214,11 @@ namespace gum {
       o << error(i).toElegantString();
       o << std::endl;
     }
+  }
+
+  void ErrorsContainer::addException(const gum::Exception& e, std::string_view filename) {
+    const auto content = e.errorContent();
+    addException(content.empty() ? e.errorType() : e.errorType() + ": " + content, filename);
   }
 
 }   // namespace gum

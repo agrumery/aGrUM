@@ -9410,7 +9410,11 @@ SWIGINTERN PyObject *_wrap_CausalModel_observationalBN(PyObject *self, PyObject 
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__BayesNetT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -9988,7 +9992,11 @@ SWIGINTERN PyObject *_wrap_CausalModel_variable__SWIG_0(PyObject *self, Py_ssize
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -10047,7 +10055,11 @@ SWIGINTERN PyObject *_wrap_CausalModel_variable__SWIG_1(PyObject *self, Py_ssize
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   
@@ -11042,7 +11054,11 @@ SWIGINTERN PyObject *_wrap_CausalImpact_cm(PyObject *self, PyObject *args) {
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__CausalModelT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -12918,7 +12934,11 @@ SWIGINTERN PyObject *_wrap_Counterfactual_originalModel(PyObject *self, PyObject
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__CausalModelT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -12958,7 +12978,11 @@ SWIGINTERN PyObject *_wrap_Counterfactual_twinModel(PyObject *self, PyObject *ar
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__CausalModelT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -12998,7 +13022,11 @@ SWIGINTERN PyObject *_wrap_Counterfactual_value(PyObject *self, PyObject *args) 
       Py_INCREF(resultobj);
     } else {
       resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) SWIG_fail;
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
     }
   }
   return resultobj;
@@ -13894,18 +13922,6 @@ static PyMethodDef SwigMethods[] = {
 		"options : pyagrum.DotOptions, optional\n"
 		"    what is given to the drawing beyond the look of `pyagrum.config` (size, label, colors of some\n"
 		"    nodes, width of some arcs...).\n"
-		"SHOW_LATENT_NAMES : bool, optional\n"
-		"    Deprecated: use ``pyagrum.config['causal', 'showLatentNames']``.\n"
-		"    If True, display the names of latent nodes in the graph.\n"
-		"NODE_BG : str, optional\n"
-		"    Deprecated: use ``pyagrum.config['causal', 'nodeBgColor']``.\n"
-		"    Background colour for all the nodes (hex or CSS colour name).\n"
-		"NODE_FG : str, optional\n"
-		"    Deprecated: use ``pyagrum.config['causal', 'nodeFgColor']``.\n"
-		"    Text colour for all the nodes.\n"
-		"EDGE_COL : str, optional\n"
-		"    Deprecated: use ``pyagrum.config['dot', 'arcColor']``.\n"
-		"    Edge colour.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"

@@ -138,7 +138,7 @@
           }
           v = namesToVars[name]->index(label);  // may throw gum::OutOfBounds
         } else {
-          v = gum::Idx(PyLong_AsLong(value));
+          v = gum::Idx(PyAgrumHelper::longFromPyObject(value));
         }
         if (v >= namesToVars[name]->domainSize()) {
           GUM_ERROR(gum::InvalidArgument,

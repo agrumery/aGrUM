@@ -61,15 +61,23 @@ namespace gum_tests {
   // before.
   struct TensorDisplayConfigurationTestSuite {
     public:
-    // a binary variable with one parent of 30 values: 30 rows
-    static gum::Tensor< double > buildTensor() {
-      // a tensor only keeps pointers on its variables
-      static const gum::LabelizedVariable x("x", "", 2), p("p", "", 30);
-      gum::Tensor< double >               t;
-      t << x << p;
-      t.fillWith(0.5);
-      return t;
-    }
+    // a binary variable with one parent of 30 values: 30 rows. A tensor only keeps pointers on its
+    // variables: they live with it (no static variable, still alive when the leaks are counted)
+    struct DisplayedTensor {
+      gum::LabelizedVariable x{"x", "", 2};
+      gum::LabelizedVariable p{"p", "", 30};
+      gum::Tensor< double >  t;
+
+      DisplayedTensor() {
+        t << x << p;
+        t.fillWith(0.5);
+      }
+
+      DisplayedTensor(const DisplayedTensor&)            = delete;
+      DisplayedTensor& operator=(const DisplayedTensor&) = delete;
+    };
+
+    static std::string tensorText() { return DisplayedTensor().t.toString(); }
 
     // number of rows of values displayed (the tensor is filled with 0.5), whatever the layout of
     // the header
@@ -88,7 +96,7 @@ namespace gum_tests {
 
   GUM_TEST(TensorDisplayDefaults) {
     ConfigurationGuard guard;
-    const auto         text = TensorDisplayConfigurationTestSuite::buildTensor().toString();
+    const auto         text = TensorDisplayConfigurationTestSuite::tensorText();
 
     // 6 rows at the beginning, 6 at the end, 30 - 12 rows summarized, 4 decimals
     CHECK(TensorDisplayConfigurationTestSuite::contains(text, "[...18 more line(s) ...]"));
@@ -104,19 +112,19 @@ namespace gum_tests {
     {
       ConfigurationGuard scoped;
       conf.set("tensor", "maxRowsConsole", "2");
-      const auto text = TensorDisplayConfigurationTestSuite::buildTensor().toString();
+      const auto text = TensorDisplayConfigurationTestSuite::tensorText();
       CHECK(TensorDisplayConfigurationTestSuite::contains(text, "[...26 more line(s) ...]"));
       CHECK_EQ(TensorDisplayConfigurationTestSuite::dataRows(text), gum::Size(4));
 
       // every row is displayed as soon as there are not more than 2 * maxRows of them
       conf.set("tensor", "maxRowsConsole", "15");
-      const auto full = TensorDisplayConfigurationTestSuite::buildTensor().toString();
+      const auto full = TensorDisplayConfigurationTestSuite::tensorText();
       CHECK(!TensorDisplayConfigurationTestSuite::contains(full, "more line(s)"));
       CHECK_EQ(TensorDisplayConfigurationTestSuite::dataRows(full), gum::Size(30));
     }
 
     CHECK(TensorDisplayConfigurationTestSuite::contains(
-        TensorDisplayConfigurationTestSuite::buildTensor().toString(),
+        TensorDisplayConfigurationTestSuite::tensorText(),
         "[...18 more line(s) ...]"));
   }
 
@@ -127,26 +135,27 @@ namespace gum_tests {
     {
       ConfigurationGuard scoped;
       conf.set("tensor", "columnWidthConsole", "12");
-      const auto wide = TensorDisplayConfigurationTestSuite::buildTensor().toString();
+      const auto wide = TensorDisplayConfigurationTestSuite::tensorText();
       // (width - 5) decimals
       CHECK(TensorDisplayConfigurationTestSuite::contains(wide, "0.5000000"));
       CHECK(!TensorDisplayConfigurationTestSuite::contains(wide, "0.50000000"));
 
       conf.set("tensor", "columnWidthConsole", "6");
       CHECK(TensorDisplayConfigurationTestSuite::contains(
-          TensorDisplayConfigurationTestSuite::buildTensor().toString(),
+          TensorDisplayConfigurationTestSuite::tensorText(),
           "0.5"));
     }
 
     CHECK(!TensorDisplayConfigurationTestSuite::contains(
-        TensorDisplayConfigurationTestSuite::buildTensor().toString(),
+        TensorDisplayConfigurationTestSuite::tensorText(),
         "0.50000"));
   }
 
   GUM_TEST(TensorDisplayInvalidValuesAreRefused) {
-    ConfigurationGuard guard;
-    auto&              conf = gum::Configuration::instance();
-    auto               t    = TensorDisplayConfigurationTestSuite::buildTensor();
+    ConfigurationGuard                                   guard;
+    auto&                                                conf = gum::Configuration::instance();
+    TensorDisplayConfigurationTestSuite::DisplayedTensor displayed;
+    const auto&                                          t = displayed.t;
 
     {
       ConfigurationGuard scoped;

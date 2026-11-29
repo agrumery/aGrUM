@@ -216,22 +216,39 @@ for cls in (gum.KTBNLearner, gum.KTBNAdaptiveLearner):
     self.assertEqual(out, "A 5 10")
 
   def testFirstMemberIsNotTheCaller(self):
-    # the observational BN is the first member of a CausalModel: same address, but another object
+    # the observational BN is the first member of a CausalModel: same address, but another object, which keeps the
+    # model alive
     cm = gum.CausalModel(gum.fastBN("Z->X->Y;Z->Y"))
     obn = cm.observationalBN()
     self.assertIsInstance(obn, gum.BayesNet)
     self.assertIsNot(obn, cm)
-    self.assertIs(obn._owner, cm)
-    self.assertEqual(sorted(obn.names()), ["X", "Y", "Z"])
+    out = self._runChain("""
+      obn = gum.CausalModel(gum.fastBN("Z->X->Y;Z->Y")).observationalBN()
+      junk = [gum.fastBN("X[3]->Y->Z") for _ in range(100)]
+      print(type(obn).__name__, sorted(obn.names()))
+    """)
+    self.assertEqual(out, "BayesNet ['X', 'Y', 'Z']")
 
   def testBaseClassReferenceIsNotTheCaller(self):
-    # a reference to a base class has the address of the caller, but is a proxy of the base class
+    # a reference to a base class has the address of the caller, but is a proxy of the base class, which keeps the
+    # caller alive
     for ie in (gum.GibbsSampling(gum.fastBN("A->B")), self._credalInference()):
       with self.subTest(engine=type(ie).__name__):
-        conf = ie._asIApproximationSchemeConfiguration()
-        self.assertIsNot(conf, ie)
-        self.assertIs(conf._owner, ie)
-        gum.PythonApproximationListener(conf)
+        self.assertIsNot(ie._asIApproximationSchemeConfiguration(), ie)
+    out = self._runChain("""
+      bn = gum.fastBN("A->B")
+      cn = gum.CredalNet(bn, gum.BayesNet(bn))
+      cn.intervalToCredal()
+      cn.computeBinaryCPTMinMax()
+      for conf in (
+        gum.GibbsSampling(gum.fastBN("A->B"))._asIApproximationSchemeConfiguration(),
+        gum.CNLoopyPropagation(cn)._asIApproximationSchemeConfiguration(),
+      ):
+        junk = [gum.fastBN("X[3]->Y->Z") for _ in range(100)]
+        gum.PythonApproximationListener(conf)  # the configuration is opaque: only a listener uses it
+        print("ok", end=" ")
+    """)
+    self.assertEqual(out, "ok ok")
 
   @staticmethod
   def _credalInference():
@@ -240,13 +257,6 @@ for cls in (gum.KTBNLearner, gum.KTBNAdaptiveLearner):
     cn.intervalToCredal()
     cn.computeBinaryCPTMinMax()
     return gum.CNLoopyPropagation(cn)
-
-  def testReturnedReferenceKeepsItsOwner(self):
-    bn = gum.fastBN("A->B")
-    self.assertIs(bn.variable("A")._owner, bn)
-    self.assertIs(bn.cpt("B")._owner, bn)
-    ie = gum.LazyPropagation(bn)
-    self.assertIs(ie.BN()._owner, ie)
 
 
 ts = unittest.TestSuite()

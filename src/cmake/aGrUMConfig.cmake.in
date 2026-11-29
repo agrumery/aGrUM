@@ -31,10 +31,11 @@ set (AGRUM_VERSION_PATCH "@AGRUM_VERSION_PATCH@")
 
 include (CMakeFindDependencyMacro)
 
-if ("@GUM_THREADS@" MATCHES "stl")
-  find_dependency(Threads QUIET)
-elseif ("@GUM_THREADS@" MATCHES "omp")
-  find_dependency(OpenMP QUIET)
+# the targets link Threads::Threads whatever the thread flavor (std::mutex is always used, see the root CMakeLists.txt),
+# and OpenMP::OpenMP_CXX with the omp flavor when OpenMP was found
+find_dependency(Threads)
+if ("@GUM_THREADS@" MATCHES "omp" AND "@OpenMP_FOUND@")
+  find_dependency(OpenMP)
 endif ()
 
 # Our library dependencies (contains definitions for IMPORTED targets)

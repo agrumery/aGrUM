@@ -718,6 +718,27 @@ class TestAdjustmentConstraints(pyAgrumTestCase):
         getattr(cee, fit)()
         self.assertAlmostEqual(cee.estimateCausalEffect(), 2.0, delta=_delta)
 
+  def test_a_refused_estimator_keeps_the_fitted_one(self):
+    # an estimator is kept only once it is fitted: a refused adjustment or a failing fit keeps the former one
+    class FailingEstimator:
+      def fit(self, **kwargs):
+        raise RuntimeError("cannot fit")
+
+    cee = self._estimation()
+    cee.useRCTAdjustment("T", "Y", {"X"})
+    cee.fitDM()
+    effect = cee.estimateCausalEffect()
+
+    self.assertRaises(RuntimeError, cee.fitCustomEstimator, FailingEstimator())
+    self.assertEqual(cee.estimateCausalEffect(), effect)
+    self.assertRaises(gcee.RCTError, cee.fitWald)  # not an instrumental adjustment
+    self.assertEqual(cee.estimateCausalEffect(), effect)
+
+    cee = self._estimation()
+    cee.useUnknownAdjustment("T", "Y")
+    self.assertRaises(gcee.MisspecifiedAdjustmentError, cee.fitCustomEstimator, FailingEstimator())
+    self.assertNotIn("Estimator", str(cee))
+
   def test_changing_the_adjustment_forgets_the_previous_one(self):
     cee = self._estimation()
     cee.useRCTAdjustment("T", "Y", {"X"})

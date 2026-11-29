@@ -57,6 +57,12 @@ namespace gum {
     GUM_CONSTRUCTOR(IApproximationSchemeConfiguration);
   }
 
+  IApproximationSchemeConfiguration::IApproximationSchemeConfiguration(
+      const IApproximationSchemeConfiguration& from) :
+      onProgress(from.onProgress), onStop(from.onStop) {
+    GUM_CONS_CPY(IApproximationSchemeConfiguration);
+  }
+
   IApproximationSchemeConfiguration::~IApproximationSchemeConfiguration() {
     GUM_DESTRUCTOR(IApproximationSchemeConfiguration);
   }

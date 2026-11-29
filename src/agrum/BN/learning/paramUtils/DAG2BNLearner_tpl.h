@@ -73,8 +73,32 @@ namespace gum {
 
     /// create a BN
     template < GUM_Numeric GUM_SCALAR >
-    BayesNet< GUM_SCALAR > DAG2BNLearner::createBN(ParamEstimator& estimator, const DAG& dag) {
-      return DAG2BNLearner()._createBN_(estimator, dag, false);
+    BayesNet< GUM_SCALAR > DAG2BNLearner::createBN(ParamEstimator& estimator,
+                                                   const DAG&      dag) const {
+      return DAG2BNLearner(*this)._createBN_< GUM_SCALAR >(estimator, dag, false);
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    void DAG2BNLearner::_checkCPTSizes_(const BayesNet< GUM_SCALAR >& bn, const DAG& dag) const {
+      for (const auto id: dag) {
+        // size <= _maxCPTSize_ is kept at each step: no overflow
+        Size size     = bn.variable(id).domainSize();
+        bool tooLarge = size > _maxCPTSize_;
+        for (const auto par: dag.parents(id)) {
+          if (tooLarge) break;
+          const Size dsize = bn.variable(par).domainSize();
+          tooLarge         = size > _maxCPTSize_ / dsize;
+          size *= dsize;
+        }
+        if (tooLarge) {
+          GUM_ERROR(
+              SizeError,
+              "The CPT of " << bn.variable(id).name() << " (" << dag.parents(id).size()
+                            << " parents) would have more than " << _maxCPTSize_
+                            << " parameters (configuration key learning.maxCPTSize): limit the "
+                               "number of parents (setMaxIndegree) or raise this key.")
+        }
+      }
     }
 
     /// create a BN and compute the log-likelihood if needed
@@ -98,6 +122,9 @@ namespace gum {
           bn.add(dynamic_cast< const DiscreteVariable& >(database.variable(col)), id);
         }
       }
+
+      // the CPTs are allocated by endTopologyTransformation
+      _checkCPTSizes_(bn, dag);
 
       // add the arcs
       bn.beginTopologyTransformation();

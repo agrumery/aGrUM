@@ -76,6 +76,18 @@ namespace gum {
     GUM_CONSTRUCTOR(ApproximationScheme);
   }
 
+  ApproximationScheme::ApproximationScheme(const ApproximationScheme& from) :
+      IApproximationSchemeConfiguration(from), current_epsilon_(from.current_epsilon_),
+      last_epsilon_(from.last_epsilon_), current_rate_(from.current_rate_),
+      current_step_(from.current_step_), timer_(from.timer_), current_state_(from.current_state_),
+      history_(from.history_), eps_(from.eps_), enabled_eps_(from.enabled_eps_),
+      min_rate_eps_(from.min_rate_eps_), enabled_min_rate_eps_(from.enabled_min_rate_eps_),
+      max_time_(from.max_time_), enabled_max_time_(from.enabled_max_time_),
+      max_iter_(from.max_iter_), enabled_max_iter_(from.enabled_max_iter_), burn_in_(from.burn_in_),
+      period_size_(from.period_size_), verbosity_(from.verbosity_) {
+    GUM_CONS_CPY(ApproximationScheme);
+  }
+
   Size ApproximationScheme::sizeFromConfiguration_(const std::string& section,
                                                    const std::string& key) {
     const auto value = Configuration::instance().typed< std::int64_t >(section, key);

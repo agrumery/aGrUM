@@ -142,11 +142,11 @@ check if nodes X and nodes Y are independent given nodes Z
 Parameters
 ----------
 X : int | str | list[int | str]
-      a list of of nodeIds or names
+  a list of nodeIds or names
 Y : int | str | list[int | str]
-      a list of of nodeIds or names
+  a list of nodeIds or names
 Z : int | str | list[int | str]
-      a list of of nodeIds or names
+  a list of nodeIds or names
 
 Raises
 ------

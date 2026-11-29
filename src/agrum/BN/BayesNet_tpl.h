@@ -179,13 +179,7 @@ namespace gum {
 
   template < GUM_Numeric GUM_SCALAR >
   NodeId BayesNet< GUM_SCALAR >::add(const DiscreteVariable& var) {
-    auto ptr = new MultiDimArray< GUM_SCALAR >();
-    try {
-      return add(var, ptr);
-    } catch (Exception const&) {
-      delete ptr;
-      throw;
-    }
+    return add(var, new MultiDimArray< GUM_SCALAR >());
   }
 
   template < GUM_Numeric GUM_SCALAR >
@@ -205,20 +199,16 @@ namespace gum {
 
   template < GUM_Numeric GUM_SCALAR >
   NodeId BayesNet< GUM_SCALAR >::add(const DiscreteVariable& var, NodeId id) {
-    auto ptr = new MultiDimArray< GUM_SCALAR >();
-
-    try {
-      return add(var, ptr, id);
-    } catch (Exception const&) {
-      delete ptr;
-      throw;
-    }
+    return add(var, new MultiDimArray< GUM_SCALAR >(), id);
   }
 
   template < GUM_Numeric GUM_SCALAR >
   NodeId BayesNet< GUM_SCALAR >::add(const DiscreteVariable&               var,
                                      MultiDimImplementation< GUM_SCALAR >* aContent,
                                      NodeId                                id) {
+    // the BayesNet owns aContent from now on, even if the variable is refused
+    std::unique_ptr< MultiDimImplementation< GUM_SCALAR > > content(aContent);
+
     if (var.domainSize() < 2)
       GUM_ERROR(OperationNotAllowed,
                 "the variable " << var.name() << " has " << var.domainSize()
@@ -226,7 +216,7 @@ namespace gum {
     this->varMap_.insert(id, var);
     this->dag_.addNodeWithId(id);
 
-    auto cpt = new Tensor< GUM_SCALAR >(aContent);
+    auto cpt = new Tensor< GUM_SCALAR >(content.release());
     (*cpt) << variable(id);
     _probaMap_.insert(id, cpt);
     return id;

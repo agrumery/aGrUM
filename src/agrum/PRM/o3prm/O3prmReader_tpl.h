@@ -332,8 +332,7 @@ namespace gum {
           return _errors_.count();
 
         } catch (gum::Exception& e) {
-          GUM_SHOWERROR(e);
-          _errors_.addException(e.errorContent(), file);
+          _errors_.addException(e, file);
           return _errors_.count();
         } catch (...) {
           _errors_.addException("unknown error", file);

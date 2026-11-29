@@ -57,7 +57,32 @@ namespace gum {
 
     template < GUM_Numeric GUM_SCALAR, class BNInferenceEngine >
     MultipleInferenceEngine< GUM_SCALAR, BNInferenceEngine >::~MultipleInferenceEngine() {
+      _freeThreadsData_();
       GUM_DESTRUCTOR(MultipleInferenceEngine);
+    }
+
+    template < GUM_Numeric GUM_SCALAR, class BNInferenceEngine >
+    void MultipleInferenceEngine< GUM_SCALAR, BNInferenceEngine >::_freeThreadsData_() {
+      // the inference engines first: they use the Bayes nets and the evidence of their thread
+      for (auto engine: l_inferenceEngine_)
+        delete engine;
+      l_inferenceEngine_.clear();
+
+      for (auto evidence: workingSetE_) {
+        if (evidence == nullptr) continue;
+        for (const auto tensor: *evidence)
+          delete tensor;
+        delete evidence;
+      }
+      workingSetE_.clear();
+
+      for (auto net: l_optimalNet_)
+        delete net;
+      l_optimalNet_.clear();
+
+      for (auto bn: workingSet_)
+        delete bn;
+      workingSet_.clear();
     }
 
     template < GUM_Numeric GUM_SCALAR, class BNInferenceEngine >
@@ -65,9 +90,9 @@ namespace gum {
         const Size& num_threads,
         const bool  _storeVertices_,
         const bool  _storeBNOpt_) {
-      workingSet_.clear();
+      // the objects of a previous inference
+      _freeThreadsData_();
       workingSet_.resize(num_threads, nullptr);
-      workingSetE_.clear();
       workingSetE_.resize(num_threads, nullptr);
 
       l_marginalMin_.clear();
@@ -87,13 +112,7 @@ namespace gum {
         l_marginalSets_.resize(num_threads);
       }
 
-      if (_storeBNOpt_) {
-        for (Size ptr = 0; ptr < this->l_optimalNet_.size(); ptr++)
-          if (this->l_optimalNet_[ptr] != nullptr) delete l_optimalNet_[ptr];
-
-        l_optimalNet_.clear();
-        l_optimalNet_.resize(num_threads);
-      }
+      if (_storeBNOpt_) l_optimalNet_.resize(num_threads, nullptr);
 
       l_modal_.clear();
       l_modal_.resize(num_threads);
@@ -778,34 +797,9 @@ namespace gum {
     template < GUM_Numeric GUM_SCALAR, class BNInferenceEngine >
     void MultipleInferenceEngine< GUM_SCALAR, BNInferenceEngine >::eraseAllEvidence() {
       _infE_::eraseAllEvidence();
-      Size tsize = Size(workingSet_.size());
 
-      // delete pointers
-      for (Size bn = 0; bn < tsize; bn++) {
-        if (_infE_::storeVertices_) l_marginalSets_[bn].clear();
-
-        if (workingSet_[bn] != nullptr) delete workingSet_[bn];
-
-        if (_infE_::storeBNOpt_)
-          if (l_inferenceEngine_[bn] != nullptr) delete l_optimalNet_[bn];
-
-        if (this->workingSetE_[bn] != nullptr) {
-          for (const auto ev: *workingSetE_[bn])
-            delete ev;
-
-          delete workingSetE_[bn];
-        }
-
-        if (l_inferenceEngine_[bn] != nullptr) delete l_inferenceEngine_[bn];
-      }
-
-      // this is important, those will be resized with the correct number of
-      // threads.
-
-      workingSet_.clear();
-      workingSetE_.clear();
-      l_inferenceEngine_.clear();
-      l_optimalNet_.clear();
+      // this is important, those will be resized with the correct number of threads.
+      _freeThreadsData_();
 
       l_marginalMin_.clear();
       l_marginalMax_.clear();

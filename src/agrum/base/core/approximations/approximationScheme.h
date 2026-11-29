@@ -143,6 +143,16 @@ namespace gum {
      */
     explicit ApproximationScheme(bool verbosity);
 
+    /**
+     * @brief Copy constructor (counted by the debug mode): the parameters and the state of the
+     * source.
+     * @param from The scheme to copy.
+     */
+    ApproximationScheme(const ApproximationScheme& from);
+
+    /// Copy operator.
+    ApproximationScheme& operator=(const ApproximationScheme& from) = default;
+
     ~ApproximationScheme() override;
 
     /// @}

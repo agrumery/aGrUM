@@ -9,4 +9,4 @@ sorted(inter.names())
 # ['A', 'C']
 inter, evs = gum.mutilateBN(bn, observation={"B": [0, 1]})  # B=1 observed
 evs
-# {'B': [0, 1]}
+# {'B': [0.0, 1.0]}

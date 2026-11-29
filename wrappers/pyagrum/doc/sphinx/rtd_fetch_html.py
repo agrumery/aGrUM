@@ -65,6 +65,7 @@ API = "https://gitlab.com/api/v4/projects/agrumery%2FaGrUM"
 JOB = "build_doc"
 HTML = "build/pyAgrum/release/wrappers/pyagrum/docs"  # in the artifact of build_doc (sphinx RTDDIR)
 PIPELINES = 20  # latest pipelines of the ref searched for a successful build_doc
+TIMEOUT = 60  # seconds without answer of the server before giving up
 
 
 def fail(message: str):
@@ -78,18 +79,31 @@ def get(path: str) -> bytes:
   if token:
     request.add_unredirected_header("PRIVATE-TOKEN", token)  # not sent to the storage the artifacts redirect to
   try:
-    with urllib.request.urlopen(request) as response:  # follows the redirect of the artifacts to their storage
+    # follows the redirect of the artifacts to their storage; the timeout bounds each network operation, not the
+    # whole download
+    with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
       return response.read()
-  except urllib.error.HTTPError as error:
+  except urllib.error.HTTPError as error:  # before URLError, of which it is a subclass
     if error.code in (401, 403):
       fail(f"HTTP {error.code} on {path}: access denied (GITLAB_TOKEN missing, invalid or lacking a permission).")
     fail(f"HTTP {error.code} on {path}")
+  except urllib.error.URLError as error:
+    fail(f"Network error on {path}: {error.reason}")
+  except TimeoutError:
+    fail(f"No answer within {TIMEOUT} s on {path}")
+
+
+def getJSON(path: str):
+  try:
+    return json.loads(get(path))
+  except json.JSONDecodeError as error:
+    fail(f"Invalid JSON on {path}: {error}")
 
 
 def latestJob(ref: str) -> dict:
   query = urllib.parse.urlencode({"ref": ref, "order_by": "id", "sort": "desc", "per_page": PIPELINES})
-  for pipeline in json.loads(get(f"/pipelines?{query}")):
-    for job in json.loads(get(f"/pipelines/{pipeline['id']}/jobs?scope[]=success&per_page=100")):
+  for pipeline in getJSON(f"/pipelines?{query}"):
+    for job in getJSON(f"/pipelines/{pipeline['id']}/jobs?scope[]=success&per_page=100"):
       if job["name"] == JOB:
         return job
   # On a new tag, Read the Docs starts before build_doc is done: the rtd_build job of the CI triggers this build again

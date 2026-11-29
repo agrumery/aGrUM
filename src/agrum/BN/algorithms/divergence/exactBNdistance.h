@@ -113,6 +113,10 @@ namespace gum {
      */
     explicit ExactBNdistance(const BNdistance< GUM_SCALAR >& kl);
 
+    /** copy constructor (counted by the debug mode)
+     */
+    ExactBNdistance(const ExactBNdistance< GUM_SCALAR >& from);
+
     /** destructor */
     ~ExactBNdistance() override;
 

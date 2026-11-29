@@ -67,10 +67,10 @@ def _junctionTreeOptions(
   return options
 
 
-def _junctionTreeDot(jt: pyagrum.CliqueGraph, size: float | str | None = None) -> dot.Dot:
-  """The pydot graph of a junction tree built by an inference (the attribute ``_owner`` of the junction tree)."""
-  model = jt._owner._model
-  withNames = pyagrum.config.typed["junctionTree", "withNames"]
+def _junctionTreeDot(jt: pyagrum.CliqueGraph, size: float | str | None = None, model=None) -> dot.Dot:
+  """The pydot graph of a junction tree: the nodes are named by the variables of model if it is given (and if the
+  configuration asks for names), by their ids otherwise (a junction tree does not know its model)."""
+  withNames = model is not None and pyagrum.config.typed["junctionTree", "withNames"]
   return gds.dotFromAgrum(jt.toDot(_junctionTreeOptions(jt, model, withNames, size)))
 
 

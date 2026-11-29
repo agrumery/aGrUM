@@ -1555,7 +1555,9 @@ def getInferenceEngine(ie, inferenceCaption: str) -> str:
   return getSideBySide(getBN(ie.BN()), t, captions=[inferenceCaption, "Evidence and targets"])
 
 
-def getJT(jt: pyagrum.CliqueGraph, size: float | str | None = None) -> dot.Dot:
+def getJT(
+  jt: pyagrum.CliqueGraph, size: float | str | None = None, model: "pyagrum.GraphicalModel | None" = None
+) -> dot.Dot:
   """
   returns the pydot.Dot representation of a junction tree
 
@@ -1565,6 +1567,10 @@ def getJT(jt: pyagrum.CliqueGraph, size: float | str | None = None) -> dot.Dot:
     the junction tree
   size: str
     the size (for graphviz) of the graph
+  model: pyagrum.GraphicalModel, optional
+    the model of the junction tree (for instance ``ie.BN()`` for ``ie.junctionTree()``): its cliques and separators
+    are labelled by the names of the variables of model (if the key ``junctionTree.withNames`` of `pyagrum.config`
+    is true), by their ids without model (a junction tree does not know its model)
 
   Returns
   -------
@@ -1572,26 +1578,26 @@ def getJT(jt: pyagrum.CliqueGraph, size: float | str | None = None) -> dot.Dot:
     the pydot.Dot representation of the junction tree
 
   """
-  return _junctionTreeDot(jt, size)
+  return _junctionTreeDot(jt, size, model)
 
 
 def getCliqueGraph(cg: pyagrum.CliqueGraph, size: float | str | None = None) -> str:
-  """get a representation for clique graph. Special case for junction tree
-  (clique graph with an attribute ``_engine``)
+  """get a representation for clique graph (see `pyagrum.lib.notebook.getJT` to label a junction tree by the names of
+  the variables of its model)
 
   Parameters
-      cg (`pyagrum.CliqueGraph`): the clique graph (maybe junction tree for a _model) to
-                            represent
+  ----------
+  cg: pyagrum.CliqueGraph
+    the clique graph to represent
+  size: str
+    the size (for graphviz) of the graph
 
   Returns
   -------
-  pydot.Dot
-    the dot representation of the graph
+  str
+    the representation of the graph
   """
-  if hasattr(cg, "_engine"):
-    return getGraph(getJT(cg), size)
-  else:
-    return getDot(cg.toDot())
+  return getDot(cg.toDot(), size)
 
 
 def show(model, **kwargs) -> None:

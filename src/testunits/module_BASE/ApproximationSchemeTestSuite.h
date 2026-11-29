@@ -41,6 +41,8 @@
 #pragma once
 
 
+#include <chrono>
+
 #include <agrum/base/core/approximations/approximationScheme.h>
 #include <agrum/base/core/configuration/configuration.h>
 #include <agrum/base/core/exceptions.h>
@@ -73,8 +75,13 @@ namespace gum_tests {
     scheme.setMaxTime(1e-9);
     scheme.initApproximationScheme();
     scheme.updateApproximationScheme();
-    // the clock may not have ticked yet: its resolution can exceed the time limit
-    while (scheme.currentTime() <= scheme.maxTime()) {}
+    // the clock may not have ticked yet: its resolution can exceed the time limit (bounded wait: a
+    // clock which does not advance fails the test instead of blocking it)
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(1);
+    while (scheme.currentTime() <= scheme.maxTime()) {
+      if (std::chrono::steady_clock::now() > deadline)
+        FAIL("the time of the approximation scheme does not advance");
+    }
     CHECK(!scheme.continueApproximationScheme(1.));
     CHECK_EQ(scheme.stateApproximationScheme(),
              gum::IApproximationSchemeConfiguration::ApproximationSchemeSTATE::TimeLimit);

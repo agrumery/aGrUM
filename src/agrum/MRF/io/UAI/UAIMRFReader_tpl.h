@@ -105,14 +105,13 @@ namespace gum {
     if (_ioerror_) { GUM_ERROR(gum::IOError, "No such file " + streamName()) }
 
     if (!_parseDone_) {
+      _parseDone_ = true;   // the errors are readable even if the parser raises
       try {
         _parser_->Parse();
-        _parseDone_ = true;
         buildFromQuartets(_parser_->getQuartets());
-      } catch (gum::Exception& e) {
-        GUM_SHOWERROR(e);
-        return 1 + _parser_->errors().error_count;
-      }
+      } catch (const FatalError_&) {
+        // already in the errors
+      } catch (gum::Exception& e) { _parser_->errors().addException(e, _streamName_); }
     }
 
     return (_parser_->errors().error_count);
@@ -256,7 +255,7 @@ namespace gum {
   template < GUM_Numeric GUM_SCALAR >
   void UAIMRFReader< GUM_SCALAR >::_addFatalError_(Idx lig, Idx col, std::string_view s) {
     _parser_->errors().addError(s, _streamName_, lig, col);
-    GUM_ERROR(gum::OperationNotAllowed, s)
+    throw FatalError_{};
   }
 
   template < GUM_Numeric GUM_SCALAR >

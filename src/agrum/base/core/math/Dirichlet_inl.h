@@ -52,9 +52,11 @@ namespace gum {
 
   // default constructor
   INLINE Dirichlet::Dirichlet(const param_type& params) : _params_(params) {
-    GUM_CONSTRUCTOR(Dirichlet);
     for (const auto& a: params)
       if (a <= 0.0f) { GUM_ERROR(OutOfBounds, "Dirichlet: all alpha parameters must be > 0") }
+    // after the check: the destructor is not called if the constructor throws, so that
+    // GUM_CONSTRUCTOR would unbalance the counters of the debug mode
+    GUM_CONSTRUCTOR(Dirichlet);
   }
 
   // copy constructor

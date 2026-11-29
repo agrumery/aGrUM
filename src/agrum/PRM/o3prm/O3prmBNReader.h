@@ -52,6 +52,7 @@
 #define GUM_PRM_O3PRM_BNREADER_H
 
 #include <algorithm>
+#include <memory>
 #include <string>
 #include <string_view>
 

@@ -65,6 +65,7 @@
 %include <agrum/BN/algorithms/essentialGraph.h>
 %include <agrum/BN/algorithms/MarkovBlanket.h>
 %include <agrum/BN/algorithms/structuralMetrics.h>
+%include <agrum/BN/algorithms/BNMutilation.h>
 
 %import <agrum/base/core/approximations/IApproximationSchemeConfiguration.h>
 %include <agrum/base/core/approximations/approximationScheme.h>
@@ -101,6 +102,7 @@
 %template (IBayesNet ) gum::IBayesNet<double>;
 %template ( BayesNet ) gum::BayesNet<double>;
 %template ( BayesNetFragment ) gum::BayesNetFragment<double>;
+%template ( BNMutilation ) gum::BNMutilation<double>;
 
 //%template ( BayesNetInference ) gum::BayesNetInference<double>;
 %template ( LazyPropagation ) gum::LazyPropagation<double>;

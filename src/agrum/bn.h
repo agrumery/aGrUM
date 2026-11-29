@@ -43,6 +43,7 @@
 #define GUM_BN_H
 
 #include <agrum/base.h>
+#include <agrum/BN/algorithms/BNMutilation.h>
 #include <agrum/BN/algorithms/divergence/BNdistance.h>
 #include <agrum/BN/algorithms/divergence/exactBNdistance.h>
 #include <agrum/BN/algorithms/divergence/GibbsBNdistance.h>

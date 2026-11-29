@@ -57,7 +57,6 @@ namespace gum_tests {
   struct ScoreBDTestSuite {
     protected:
     gum::GammaLog2 _gammalog2_;
-    bool           _gum_destructor_increased_{false};
 
     [[nodiscard]] double _score_(const std::vector< double >& N_ijk,
                                  const std::vector< double >& N_ij) const {
@@ -650,14 +649,6 @@ namespace gum_tests {
       CHECK(_equal_(xscore_3, score4->score(node2, cond3)));
 
       delete score4;
-    }
-
-    ~ScoreBDTestSuite() {
-      if (!_gum_destructor_increased_) {
-        GUM_DESTRUCTOR(GammaLog2);
-
-        _gum_destructor_increased_ = true;
-      }
     }
   };
 

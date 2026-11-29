@@ -876,11 +876,11 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         Parameters
         ----------
         nodes : int | str | list[int | str]
-          the list of of nodeIds or names
+          the list of nodeIds or names
 
         Warnings
         --------
-          `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.graph
+          `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.
 
         Returns
         -------
@@ -920,11 +920,11 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         Parameters
         ----------
         X : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
         Y : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
         Z : int | str | list[int | str]
-              a list of of nodeIds or names
+          a list of nodeIds or names
 
         Raises
         ------

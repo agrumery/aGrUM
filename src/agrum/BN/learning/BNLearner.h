@@ -415,6 +415,9 @@ namespace gum::learning {
     /// use the Dirichlet prior from a database with the default weight (key `priorWeight`)
     BNLearner< GUM_SCALAR >& useDirichletPrior(std::string_view filename);
 
+    /// use the Dirichlet prior from a BN, whose variables are found by their names
+    /// @throw NotFound if a column of the database is not a variable of bn
+    /// @throw InvalidArgument if a variable of bn and its column do not have the same labels
     BNLearner< GUM_SCALAR >& useDirichletPrior(const gum::BayesNet< GUM_SCALAR >& bn,
                                                double                             weight);
 
@@ -575,6 +578,11 @@ namespace gum::learning {
 
     private:
     BayesNet< GUM_SCALAR > _prior_bn_;
+
+    /// checks that every column of the database is a variable of bn, with the same labels
+    /// @throw NotFound if a column of the database is not a variable of bn
+    /// @throw InvalidArgument if a variable of bn and its column do not have the same labels
+    void _checkPriorBN_(const BayesNet< GUM_SCALAR >& bn) const;
 
     /// read the first line of a file to find column names
     NodeProperty< Sequence< std::string > > _labelsFromBN_(std::string_view              filename,

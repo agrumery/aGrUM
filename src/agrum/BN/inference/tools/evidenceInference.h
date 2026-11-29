@@ -91,7 +91,8 @@ namespace gum {
     // ############################################################################
     /// @{
 
-    /// returns the probability P(e) of the evidence enterred into the BN
+    /// returns the probability P(e) of the evidence entered into the BN
+    /** @throw IncompatibleEvidence if the evidence is impossible (P(e) = 0) */
     virtual GUM_SCALAR evidenceProbability() = 0;
 
     /// @}

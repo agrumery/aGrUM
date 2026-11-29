@@ -219,7 +219,6 @@ class BNClassifierFromTrainedModelTestCase(pyAgrumTestCase):
     self.assertEqual(clf.variableNameIndexDictionary_, {name: i for i, name in enumerate(names)})
 
   def _checkModality(self, struct):
-    gum.initRandom(3)
     bn = gum.fastBN(struct)
     features = [bn.variable(i).name() for i in sorted(bn.nodes()) if bn.variable(i).name() != "Y"]
     rows = list(itertools.product(*[bn.variable(n).labels() for n in features]))
@@ -263,24 +262,48 @@ class BNClassifierFromTrainedModelTestCase(pyAgrumTestCase):
       self.assertEqual(clf.classes_.tolist(), [False, True])
 
   def testRocOfAMulticlassTarget(self):
-    gum.initRandom(3)
     bn = gum.fastBN("Y[3]->A[4];Y->B[4];Y->C[4]")
     bn.cpt("Y").fillWith(1).normalize()
     with tempfile.TemporaryDirectory() as folder:
       csvfile = os.path.join(folder, "roc.csv")
       gum.generateSample(bn, 1000, csvfile, show_progress=False)
       df = pd.read_csv(csvfile, dtype=str)
+      # one posterior for each distinct evidence: the posterior of the same evidence may differ in the last digits
+      # with the previous evidence of the inference, and roc_auc_score would no longer see these rows as ties
       ie = gum.LazyPropagation(bn)
-      posteriors = []
+      posteriors, cache = [], {}
       for row in df.drop(columns="Y").to_dict("records"):
-        ie.setEvidence(row)
-        ie.makeInference()
-        posteriors.append(ie.posterior("Y").tolist())
+        key = tuple(row.values())
+        if key not in cache:
+          ie.setEvidence(row)
+          ie.makeInference()
+          cache[key] = ie.posterior("Y").tolist()
+        posteriors.append(cache[key])
       for i, label in enumerate(bn.variable("Y").labels()):
         points = np.array(bn2roc.getROCpoints(bn, csvfile, target="Y", label=label))
         auc = sklearn.metrics.auc(points[:, 0], points[:, 1])
         exact = sklearn.metrics.roc_auc_score(df["Y"] == label, np.array(posteriors)[:, i])
-        self.assertAlmostEqual(auc, exact, delta=1e-2)
+        self.assertAlmostEqual(auc, exact, delta=1e-9)
+
+  def testFtmUnknownTargetModalityIsRefused(self):
+    bn = gum.fastBN("A->Y{no|yes}")
+    with self.assertRaisesRegex(ValueError, "maybe"):
+      skbn.createBNClassifier().fromTrainedModel(bn, "Y", targetModality="maybe")
+
+  def testRowsOfNullProbabilityAreReported(self):
+    # X=x1 is impossible whatever Y: the posterior of Y is not defined for the rows 1 and 3, the other rows are computed
+    X = pd.DataFrame({"X": ["x0", "x1", "x0", "x1"]})
+    for labels, targetModality in (("{no|yes}", ""), ("{no|yes}", "yes"), ("{a|b|c}", ""), ("{a|b|c}", "b")):
+      bn = gum.fastBN(f"Y{labels}->X{{x0|x1}}")
+      bn.cpt("X").fillWith(0)
+      bn.cpt("X")[:, 0] = 1
+      clf = skbn.createBNClassifier()
+      clf.fromTrainedModel(bn, "Y", targetModality=targetModality, variableList=["X"])
+      for method in ("predict", "predict_proba"):
+        with self.subTest(labels=labels, targetModality=targetModality, method=method):
+          with self.assertRaisesRegex(gum.IncompatibleEvidence, r"2 row\(s\).*rows 1, 3"):
+            getattr(clf, method)(X)
+          self.assertEqual(len(getattr(clf, method)(X.iloc[[0, 2]])), 2)  # the possible rows only
 
 
 ts = unittest.TestSuite()

@@ -80,6 +80,21 @@ class MarkovRandomFieldTestCase(pyAgrumTestCase):
     self.assertEqual(mrf.maxParam(), 1.0)
     self.assertEqual(mrf.maxNonOneParam(), 0.97)
 
+  def testMaxNonOneParamIgnoresFactorsOfOnes(self):
+    # a factor of ones gives no parameter different from one
+    mrf = gum.fastMRF("A--B;C--D")
+    mrf.factor(["A", "B"]).fillWith([0.6, 0.1, 0.2, 0.3])
+    mrf.factor(["C", "D"]).fillWith(1.0)
+    self.assertEqual(mrf.maxNonOneParam(), 0.6)
+
+    # the factors are not normalized: values greater than one are kept
+    mrf.factor(["A", "B"]).fillWith([1.0, 2.0, 3.0, 4.0])
+    self.assertEqual(mrf.maxNonOneParam(), 4.0)
+
+    # only factors of ones: no parameter different from one, the result is 1
+    mrf.factor(["A", "B"]).fillWith(1.0)
+    self.assertEqual(mrf.maxNonOneParam(), 1.0)
+
   def testCopyConstructor(self):
     mrf = gum.MarkovRandomField()
     self._fill(mrf)

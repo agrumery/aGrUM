@@ -51,6 +51,8 @@
  */
 
 // to help IDE parser
+#include <algorithm>
+
 #include <agrum/base/core/configuration/configuration.h>
 #include <agrum/base/graphs/undiGraph.h>
 #include <agrum/BN/learning/BNLearnUtils/IBNLearner.h>
@@ -80,23 +82,20 @@ namespace gum::learning {
 
   // returns the node id corresponding to a variable name
   INLINE NodeId IBNLearner::Database::idFromName(std::string_view var_name) const {
-    try {
-      const auto cols = _database_.columnsFromVariableName(var_name);
-      return _nodeId2cols_.first(cols[0]);
-    } catch (...) {
+    const auto& names = _database_.variableNames();
+    const auto  col = std::size_t(std::find(names.begin(), names.end(), var_name) - names.begin());
+    if (!_nodeId2cols_.existsSecond(col))
       GUM_ERROR(MissingVariableInDatabase,
                 "Variable " << var_name << " could not be found in the database")
-    }
+    return _nodeId2cols_.first(col);
   }
 
   // returns the variable name corresponding to a given node id
   INLINE const std::string& IBNLearner::Database::nameFromId(NodeId id) const {
-    try {
-      return _database_.variableName(_nodeId2cols_.second(id));
-    } catch (...) {
+    if (!_nodeId2cols_.existsFirst(id))
       GUM_ERROR(MissingVariableInDatabase,
                 "Variable of Id " << id << " could not be found in the database")
-    }
+    return _database_.variableName(_nodeId2cols_.second(id));
   }
 
   /// returns the internal database table
@@ -791,11 +790,14 @@ namespace gum::learning {
   }
 
   // returns the modalities  of a variable in the database
-  INLINE Size IBNLearner::domainSize(NodeId var) const { return scoreDatabase_.domainSizes()[var]; }
+  INLINE Size IBNLearner::domainSize(NodeId var) const {
+    // the domain sizes are given by column: var may not be the column of its variable
+    return scoreDatabase_.domainSizes()[scoreDatabase_.nodeId2Columns().second(var)];
+  }
 
   // returns the modalities  of a variables in the database
   INLINE Size IBNLearner::domainSize(std::string_view var) const {
-    return scoreDatabase_.domainSizes()[idFromName(var)];
+    return domainSize(idFromName(var));
   }
 
   /// returns the current database rows' ranges used for learning

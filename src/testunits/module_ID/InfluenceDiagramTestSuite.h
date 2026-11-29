@@ -1045,4 +1045,26 @@ namespace gum_tests {
     CHECK_NOTHROW(id.addUtilityNode(one));
     CHECK_EQ(id.size(), gum::Size(1));
   }
+
+  GUM_TEST(RefusedVariableReleasesItsContent) {
+    // the content given to addChanceNode/addUtilityNode belongs to the influence diagram even
+    // when the variable is refused (a leak would be reported by the debug build)
+    auto id = gum::InfluenceDiagram< double >::fastPrototype("A->$U");
+
+    const gum::LabelizedVariable oneState("X", "", 1);
+    const gum::LabelizedVariable twoStates("Y", "", 2);
+    const gum::LabelizedVariable duplicate("A", "", 2);
+
+    CHECK_THROWS_AS(id.addChanceNode(oneState, new gum::MultiDimArray< double >()),
+                    const gum::OperationNotAllowed&);
+    CHECK_THROWS_AS(id.addChanceNode(duplicate, new gum::MultiDimArray< double >()),
+                    const gum::DuplicateLabel&);
+    CHECK_THROWS_AS(id.addUtilityNode(twoStates, new gum::MultiDimArray< double >()),
+                    const gum::InvalidArgument&);
+    CHECK_THROWS_AS(id.addChanceNode(duplicate), const gum::DuplicateLabel&);
+    CHECK_THROWS_AS(id.addUtilityNode(twoStates), const gum::InvalidArgument&);
+
+    CHECK_EQ(id.size(), gum::Size(2));
+    CHECK_EQ(id.sizeArcs(), gum::Size(1));
+  }
 }   // namespace gum_tests

@@ -298,8 +298,8 @@ void Parser::VARIABLE_DEFINITION(Size& nbrMod, std::string& var, const std::vect
 		TRY(factory().endParentsDeclaration());
 		
 		PROBA(var, parents);
-		Size nbr=0;
-		TRY(nbr=factory().varInBN(factory().variableId(var)).domainSize());
+		Size nbr=nbrMod;
+		try { nbr=factory().varInBN(factory().variableId(var)).domainSize(); } catch (gum::NotFound&) {}
 		if (nbrMod<nbr) SemErr("Too much modalities for variable "+var);
 		if (nbrMod>nbr) SemErr("Too many modalities for variable "+var);
 		
@@ -371,47 +371,45 @@ void Parser::RAW_PROBA(const std::string& var, const std::vector<std::string>& p
 		std::vector<float> v;
 		std::vector<float> prob;
 		gum::Size i,j, k;
-		gum::Size res, max, nbLabels;
+		gum::Size res = 0, max, nbLabels = 0;
 		
-		res = factory().varInBN(factory().variableId(var)).domainSize();
-		
+		// a refused variable (or parent) is not in the factory: its error is already reported, the
+		// probabilities are only read
+		bool known = true;
+		try {
+		nbLabels = factory().varInBN(factory().variableId(var)).domainSize();
+		res      = nbLabels;
 		for(i = 0; i < parents.size(); i++){
-		res = res*(factory().varInBN(factory().variableId(parents[i])).domainSize());
+			res = res*(factory().varInBN(factory().variableId(parents[i])).domainSize());
 		}
-		
-		//v.resize(res);
-		//prob	.resize(res);
-		
+		} catch (gum::NotFound&) { known = false; }
 		
 		FLOAT_LIST(v);
-		nbLabels = factory().varInBN(factory().variableId(var)).domainSize();
+		if (known) {
+		// missing data are 0 (as in rawConditionalTable), extra data are ignored
+		if (v.size() < res) Warning("Not enough data for cpt of node "+var);
+		if (v.size() > res) Warning("Too many data for cpt of node "+var);
+		v.resize(res, 0.0f);
+		
 		max = res / nbLabels;
 		
 		j = 0;
 		k = 0;
 		for(i = 0; i < res; i++){
-		if(i%max == 0){
-			prob.push_back(v[k]);
-			k++; j=1;
-		}
-		else{
-			prob.push_back(v[j*nbLabels + k-1]);
-			j++;
-		}
+			if(i%max == 0){
+				prob.push_back(v[k]);
+				k++; j=1;
+			}
+			else{
+				prob.push_back(v[j*nbLabels + k-1]);
+				j++;
+			}
 		}
 		
 		TRY(factory().startRawProbabilityDeclaration(var));
-		     gum::Size s=(gum::Size)0;
-		     TRY(s=factory().cptDomainSize(factory().variableId(var)));
-		     if ((int)prob.size()<(int)s) {
-				Warning("Not enough data for cpt of node "+var);
-			}
-		     if ((int)prob.size()>(int)s) {
-				Warning("Too many data for cpt of node "+var);
-			}
-		     TRY(factory().rawConditionalTable(prob));
-		     TRY(factory().endRawProbabilityDeclaration());
-		
+		      TRY(factory().rawConditionalTable(prob));
+		      TRY(factory().endRawProbabilityDeclaration());
+		}
 		
 }
 

@@ -58,25 +58,35 @@ namespace gum {
   // =========================================================================
 
   template < typename Val >
-  AVLTreeNode< Val >::AVLTreeNode(const Val& val) : value(val) {}
+  AVLTreeNode< Val >::AVLTreeNode(const Val& val) : value(val) {
+    GUM_CONSTRUCTOR(AVLTreeNode);
+  }
 
   template < typename Val >
-  AVLTreeNode< Val >::AVLTreeNode(Val&& val) noexcept : value(std::move(val)) {}
+  AVLTreeNode< Val >::AVLTreeNode(Val&& val) noexcept : value(std::move(val)) {
+    GUM_CONSTRUCTOR(AVLTreeNode);
+  }
 
   template < typename Val >
   template < typename... Args >
   AVLTreeNode< Val >::AVLTreeNode(const Emplace& emplace, Args&&... args) :
-      value(std::forward< Args >(args)...) {}
+      value(std::forward< Args >(args)...) {
+    GUM_CONSTRUCTOR(AVLTreeNode);
+  }
 
   template < typename Val >
   AVLTreeNode< Val >::AVLTreeNode(const AVLTreeNode< Val >& from) :
       parent(from.parent), left_child(from.left_child), right_child(from.right_child),
-      height(from.height), value(from.value) {}
+      height(from.height), value(from.value) {
+    GUM_CONS_CPY(AVLTreeNode);
+  }
 
   template < typename Val >
   AVLTreeNode< Val >::AVLTreeNode(AVLTreeNode< Val >&& from) noexcept :
       parent(from.parent), left_child(from.left_child), right_child(from.right_child),
-      height(from.height), value(std::move(from.value)) {}
+      height(from.height), value(std::move(from.value)) {
+    GUM_CONS_MOV(AVLTreeNode);
+  }
 
   template < typename Val >
   AVLTreeNode< Val >::~AVLTreeNode() {

@@ -533,5 +533,21 @@ namespace gum_tests {
           != std::string::npos)
         found = true;
     CHECK(found);
+    // the parsing goes on after the refused variable: B is read
+    CHECK_EQ(net.size(), static_cast< gum::Size >(1));
+  }
+
+  GUM_TEST(NotEnoughDataIsAWarning) {
+    // the cpt of B (4 values) gets only 2 values: a warning, the missing values are 0
+    gum::BayesNet< double >  net;
+    gum::DSLReader< double > reader(&net, GET_RESSOURCES_PATH("DSL/notEnoughData.dsl"));
+    CHECK_EQ(reader.proceed(), static_cast< gum::Size >(0));
+    bool found = false;
+    for (gum::Idx i = 0; i < reader.errors() + reader.warnings(); ++i)
+      if (reader.errMsg(i).find("Not enough data for cpt of node B") != std::string::npos)
+        found = true;
+    CHECK(found);
+    CHECK_EQ(net.size(), static_cast< gum::Size >(2));
+    CHECK_EQ(net.cpt("B").sum(), doctest::Approx(1.0));
   }
 }   // namespace gum_tests

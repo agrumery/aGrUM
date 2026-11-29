@@ -41,6 +41,9 @@
 #pragma once
 
 
+#include <string>
+#include <vector>
+
 #include <agrum/base/multidim/implementations/multiDimArray.h>
 #include <agrum/base/multidim/instantiation.h>
 #include <agrum/base/variables/discretizedVariable.h>
@@ -442,5 +445,40 @@ namespace gum_tests {
       i.decIn(empty_ref);   // empty argument → overflow
       CHECK(i.inOverflow());
     }
+  }
+
+  GUM_TEST(IsSlave) {
+    const auto bn = gum::BayesNet< double >::fastPrototype("A->B");
+    {
+      gum::Instantiation slave(bn.cpt("B"));   // registered to the tensor
+      CHECK(slave.isSlave());
+      CHECK(slave.forgetMaster());
+      CHECK_FALSE(slave.isSlave());
+    }
+    gum::Instantiation free;
+    free.add(bn.variable("A"));
+    CHECK_FALSE(free.isSlave());
+  }
+
+  GUM_TEST(ReorderByNames) {
+    const auto         bn = gum::BayesNet< double >::fastPrototype("A->B->C;D");
+    gum::Instantiation inst;
+    for (const auto* name: {"A", "B", "C", "D"})
+      inst.add(bn.variable(name));
+    const auto order = [&inst] {
+      std::vector< std::string > res;
+      for (const auto* var: inst.variablesSequence())
+        res.push_back(var->name());
+      return res;
+    };
+
+    inst.reorder(std::vector< std::string >{"C", "unknown", "A"});   // an unknown name is ignored
+    CHECK_EQ(order(), std::vector< std::string >{"C", "A", "B", "D"});
+    CHECK_THROWS_AS(inst.reorder(std::vector< std::string >{"A", "A"}),
+                    const gum::DuplicateElement&);
+
+    gum::Instantiation slave(bn.cpt("B"));
+    CHECK_THROWS_AS(slave.reorder(std::vector< std::string >{"B", "A"}),
+                    const gum::OperationNotAllowed&);
   }
 }   // namespace gum_tests

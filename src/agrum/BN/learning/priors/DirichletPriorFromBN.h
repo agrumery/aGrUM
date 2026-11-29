@@ -71,13 +71,17 @@ namespace gum::learning {
     /// @{
 
     /// default constructor
-    /** @param bn the prior bayesian network from which computation is performed.
+    /** @param learning_db the database of the learning
+     * @param priorbn the prior bayesian network from which computation is performed.
      * This is useful to get access to the random variables
      * @param nodeId2priorId a mapping from the ids of the nodes in the graphical model to the
-     * corresponding id in the prior BN. An empty nodeId2Columns bijection means that the mapping
+     * corresponding id in the prior BN. An empty nodeId2priorId bijection means that the mapping
      * is an identity.
      */
-    DirichletPriorFromBN(const DatabaseTable& learning_db, const BayesNet< GUM_SCALAR >* priorbn);
+    DirichletPriorFromBN(const DatabaseTable&               learning_db,
+                         const BayesNet< GUM_SCALAR >*      priorbn,
+                         const Bijection< NodeId, NodeId >& nodeId2priorId
+                         = Bijection< NodeId, NodeId >());
 
     /// copy constructor
     DirichletPriorFromBN(const DirichletPriorFromBN& from);
@@ -148,6 +152,12 @@ namespace gum::learning {
 
     private:
     const BayesNet< GUM_SCALAR >* _prior_bn_;
+
+    /// the ids of the nodes of the graphical model in the prior BN (empty = identity)
+    Bijection< NodeId, NodeId > _nodeId2priorId_;
+
+    /// the id in the prior BN of a node of the graphical model
+    NodeId _priorId_(NodeId id) const;
 
     void _addCountsForJoint_(Instantiation&         Ijoint,
                              const Set< NodeId >&   joint,

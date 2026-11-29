@@ -121,6 +121,16 @@ class JunctionTreeGeneratorTestCase(pyAgrumTestCase):
     self.assertEqual(bjt.size(), 1)
     self.assertEqual(bjt.clique(0), {0, 1})
 
+  def testGetJT(self):
+    # a junction tree does not know its model: its nodes are labelled by the names of the variables of the model
+    # given to getJT, by their ids without model
+    import pyagrum.lib.notebook as gnb
+
+    bn = gum.fastBN("A->B->C;A->C")  # a single clique {A, B, C}
+    for jt in (gum.LazyPropagation(bn).junctionTree(), gum.JunctionTreeGenerator().junctionTree(bn)):
+      self.assertIn(":A,B,C", gnb.getJT(jt, model=bn).to_string())  # no rendering: graphviz is not needed
+      self.assertIn(":0,1,2", gnb.getJT(jt).to_string())
+
   def testMarkovRandomField(self):
     mrf = gum.fastMRF("A--B--C;C--D;D--E--A")
     jtg = gum.JunctionTreeGenerator()
