@@ -7103,7 +7103,9 @@ SWIGINTERN bool gum_BayesNetFragment_Sl_double_Sg__isIndependent__SWIG_1(gum::Ba
   }
 SWIGINTERN void gum_LazyPropagation_Sl_double_Sg__setEvidence(gum::LazyPropagation< double > *self,PyObject *evidces){}
 SWIGINTERN void gum_LazyPropagation_Sl_double_Sg__updateEvidence(gum::LazyPropagation< double > *self,PyObject *evidces){}
-SWIGINTERN void gum_LazyPropagation_Sl_double_Sg__setTargets(gum::LazyPropagation< double > *self,PyObject *targets){}
+SWIGINTERN void gum_LazyPropagation_Sl_double_Sg__setTargets(gum::LazyPropagation< double > *self,PyObject *targets){
+      PyAgrumHelper::setTargetsFromPyObject(*self, self->BN(), targets);
+    }
 SWIGINTERN gum::NodeSet const &gum_LazyPropagation_Sl_double_Sg__hardEvidenceNodes(gum::LazyPropagation< double > *self){
       return self->hardEvidenceNodes();
     }
@@ -7327,7 +7329,9 @@ SWIGINTERN double gum_LazyPropagation_Sl_double_Sg__maxMemory(gum::LazyPropagati
   }
 SWIGINTERN void gum_ShaferShenoyInference_Sl_double_Sg__setEvidence(gum::ShaferShenoyInference< double > *self,PyObject *evidces){}
 SWIGINTERN void gum_ShaferShenoyInference_Sl_double_Sg__updateEvidence(gum::ShaferShenoyInference< double > *self,PyObject *evidces){}
-SWIGINTERN void gum_ShaferShenoyInference_Sl_double_Sg__setTargets(gum::ShaferShenoyInference< double > *self,PyObject *targets){}
+SWIGINTERN void gum_ShaferShenoyInference_Sl_double_Sg__setTargets(gum::ShaferShenoyInference< double > *self,PyObject *targets){
+      PyAgrumHelper::setTargetsFromPyObject(*self, self->BN(), targets);
+    }
 SWIGINTERN gum::NodeSet const &gum_ShaferShenoyInference_Sl_double_Sg__hardEvidenceNodes(gum::ShaferShenoyInference< double > *self){
       return self->hardEvidenceNodes();
     }
@@ -7551,7 +7555,9 @@ SWIGINTERN double gum_ShaferShenoyInference_Sl_double_Sg__maxMemory(gum::ShaferS
   }
 SWIGINTERN void gum_VariableElimination_Sl_double_Sg__setEvidence(gum::VariableElimination< double > *self,PyObject *evidces){}
 SWIGINTERN void gum_VariableElimination_Sl_double_Sg__updateEvidence(gum::VariableElimination< double > *self,PyObject *evidces){}
-SWIGINTERN void gum_VariableElimination_Sl_double_Sg__setTargets(gum::VariableElimination< double > *self,PyObject *targets){}
+SWIGINTERN void gum_VariableElimination_Sl_double_Sg__setTargets(gum::VariableElimination< double > *self,PyObject *targets){
+      PyAgrumHelper::setTargetsFromPyObject(*self, self->BN(), targets);
+    }
 SWIGINTERN gum::NodeSet const &gum_VariableElimination_Sl_double_Sg__hardEvidenceNodes(gum::VariableElimination< double > *self){
       return self->hardEvidenceNodes();
     }
@@ -7775,7 +7781,9 @@ SWIGINTERN double gum_VariableElimination_Sl_double_Sg__maxMemory(gum::VariableE
   }
 SWIGINTERN void gum_GibbsSampling_Sl_double_Sg__setEvidence(gum::GibbsSampling< double > *self,PyObject *evidces){}
 SWIGINTERN void gum_GibbsSampling_Sl_double_Sg__updateEvidence(gum::GibbsSampling< double > *self,PyObject *evidces){}
-SWIGINTERN void gum_GibbsSampling_Sl_double_Sg__setTargets(gum::GibbsSampling< double > *self,PyObject *targets){}
+SWIGINTERN void gum_GibbsSampling_Sl_double_Sg__setTargets(gum::GibbsSampling< double > *self,PyObject *targets){
+      PyAgrumHelper::setTargetsFromPyObject(*self, self->BN(), targets);
+    }
 SWIGINTERN gum::NodeSet const &gum_GibbsSampling_Sl_double_Sg__hardEvidenceNodes(gum::GibbsSampling< double > *self){
       return self->hardEvidenceNodes();
     }
@@ -7958,7 +7966,9 @@ SWIGINTERN bool gum_GibbsSampling_Sl_double_Sg__isDrawnAtRandom(gum::GibbsSampli
 SWIGINTERN void gum_GibbsSampling_Sl_double_Sg__setDrawnAtRandom(gum::GibbsSampling< double > *self,bool _atRandom){ self->GibbsOperator<double>::setDrawnAtRandom(_atRandom); }
 SWIGINTERN void gum_ImportanceSampling_Sl_double_Sg__setEvidence(gum::ImportanceSampling< double > *self,PyObject *evidces){}
 SWIGINTERN void gum_ImportanceSampling_Sl_double_Sg__updateEvidence(gum::ImportanceSampling< double > *self,PyObject *evidces){}
-SWIGINTERN void gum_ImportanceSampling_Sl_double_Sg__setTargets(gum::ImportanceSampling< double > *self,PyObject *targets){}
+SWIGINTERN void gum_ImportanceSampling_Sl_double_Sg__setTargets(gum::ImportanceSampling< double > *self,PyObject *targets){
+      PyAgrumHelper::setTargetsFromPyObject(*self, self->BN(), targets);
+    }
 SWIGINTERN gum::NodeSet const &gum_ImportanceSampling_Sl_double_Sg__hardEvidenceNodes(gum::ImportanceSampling< double > *self){
       return self->hardEvidenceNodes();
     }
@@ -8137,7 +8147,9 @@ SWIGINTERN gum::Tensor< double > const &gum_ImportanceSampling_Sl_double_Sg__cur
 SWIGINTERN gum::Tensor< double > const &gum_ImportanceSampling_Sl_double_Sg__currentPosterior__SWIG_1(gum::ImportanceSampling< double > *self,std::string const &name){return self->gum::SamplingInference<double>::currentPosterior(name);}
 SWIGINTERN void gum_WeightedSampling_Sl_double_Sg__setEvidence(gum::WeightedSampling< double > *self,PyObject *evidces){}
 SWIGINTERN void gum_WeightedSampling_Sl_double_Sg__updateEvidence(gum::WeightedSampling< double > *self,PyObject *evidces){}
-SWIGINTERN void gum_WeightedSampling_Sl_double_Sg__setTargets(gum::WeightedSampling< double > *self,PyObject *targets){}
+SWIGINTERN void gum_WeightedSampling_Sl_double_Sg__setTargets(gum::WeightedSampling< double > *self,PyObject *targets){
+      PyAgrumHelper::setTargetsFromPyObject(*self, self->BN(), targets);
+    }
 SWIGINTERN gum::NodeSet const &gum_WeightedSampling_Sl_double_Sg__hardEvidenceNodes(gum::WeightedSampling< double > *self){
       return self->hardEvidenceNodes();
     }
@@ -8316,7 +8328,9 @@ SWIGINTERN gum::Tensor< double > const &gum_WeightedSampling_Sl_double_Sg__curre
 SWIGINTERN gum::Tensor< double > const &gum_WeightedSampling_Sl_double_Sg__currentPosterior__SWIG_1(gum::WeightedSampling< double > *self,std::string const &name){return self->gum::SamplingInference<double>::currentPosterior(name);}
 SWIGINTERN void gum_MonteCarloSampling_Sl_double_Sg__setEvidence(gum::MonteCarloSampling< double > *self,PyObject *evidces){}
 SWIGINTERN void gum_MonteCarloSampling_Sl_double_Sg__updateEvidence(gum::MonteCarloSampling< double > *self,PyObject *evidces){}
-SWIGINTERN void gum_MonteCarloSampling_Sl_double_Sg__setTargets(gum::MonteCarloSampling< double > *self,PyObject *targets){}
+SWIGINTERN void gum_MonteCarloSampling_Sl_double_Sg__setTargets(gum::MonteCarloSampling< double > *self,PyObject *targets){
+      PyAgrumHelper::setTargetsFromPyObject(*self, self->BN(), targets);
+    }
 SWIGINTERN gum::NodeSet const &gum_MonteCarloSampling_Sl_double_Sg__hardEvidenceNodes(gum::MonteCarloSampling< double > *self){
       return self->hardEvidenceNodes();
     }
@@ -8495,7 +8509,9 @@ SWIGINTERN gum::Tensor< double > const &gum_MonteCarloSampling_Sl_double_Sg__cur
 SWIGINTERN gum::Tensor< double > const &gum_MonteCarloSampling_Sl_double_Sg__currentPosterior__SWIG_1(gum::MonteCarloSampling< double > *self,std::string const &name){return self->gum::SamplingInference<double>::currentPosterior(name);}
 SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_ImportanceSampling_Sg__setEvidence(gum::LoopySamplingInference< double,gum::ImportanceSampling > *self,PyObject *evidces){}
 SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_ImportanceSampling_Sg__updateEvidence(gum::LoopySamplingInference< double,gum::ImportanceSampling > *self,PyObject *evidces){}
-SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_ImportanceSampling_Sg__setTargets(gum::LoopySamplingInference< double,gum::ImportanceSampling > *self,PyObject *targets){}
+SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_ImportanceSampling_Sg__setTargets(gum::LoopySamplingInference< double,gum::ImportanceSampling > *self,PyObject *targets){
+      PyAgrumHelper::setTargetsFromPyObject(*self, self->BN(), targets);
+    }
 SWIGINTERN gum::NodeSet const &gum_LoopySamplingInference_Sl_double_Sc_gum_ImportanceSampling_Sg__hardEvidenceNodes(gum::LoopySamplingInference< double,gum::ImportanceSampling > *self){
       return self->hardEvidenceNodes();
     }
@@ -8674,7 +8690,9 @@ SWIGINTERN gum::Tensor< double > const &gum_LoopySamplingInference_Sl_double_Sc_
 SWIGINTERN gum::Tensor< double > const &gum_LoopySamplingInference_Sl_double_Sc_gum_ImportanceSampling_Sg__currentPosterior__SWIG_1(gum::LoopySamplingInference< double,gum::ImportanceSampling > *self,std::string const &name){return self->gum::SamplingInference<double>::currentPosterior(name);}
 SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_WeightedSampling_Sg__setEvidence(gum::LoopySamplingInference< double,gum::WeightedSampling > *self,PyObject *evidces){}
 SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_WeightedSampling_Sg__updateEvidence(gum::LoopySamplingInference< double,gum::WeightedSampling > *self,PyObject *evidces){}
-SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_WeightedSampling_Sg__setTargets(gum::LoopySamplingInference< double,gum::WeightedSampling > *self,PyObject *targets){}
+SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_WeightedSampling_Sg__setTargets(gum::LoopySamplingInference< double,gum::WeightedSampling > *self,PyObject *targets){
+      PyAgrumHelper::setTargetsFromPyObject(*self, self->BN(), targets);
+    }
 SWIGINTERN gum::NodeSet const &gum_LoopySamplingInference_Sl_double_Sc_gum_WeightedSampling_Sg__hardEvidenceNodes(gum::LoopySamplingInference< double,gum::WeightedSampling > *self){
       return self->hardEvidenceNodes();
     }
@@ -8853,7 +8871,9 @@ SWIGINTERN gum::Tensor< double > const &gum_LoopySamplingInference_Sl_double_Sc_
 SWIGINTERN gum::Tensor< double > const &gum_LoopySamplingInference_Sl_double_Sc_gum_WeightedSampling_Sg__currentPosterior__SWIG_1(gum::LoopySamplingInference< double,gum::WeightedSampling > *self,std::string const &name){return self->gum::SamplingInference<double>::currentPosterior(name);}
 SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_GibbsSampling_Sg__setEvidence(gum::LoopySamplingInference< double,gum::GibbsSampling > *self,PyObject *evidces){}
 SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_GibbsSampling_Sg__updateEvidence(gum::LoopySamplingInference< double,gum::GibbsSampling > *self,PyObject *evidces){}
-SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_GibbsSampling_Sg__setTargets(gum::LoopySamplingInference< double,gum::GibbsSampling > *self,PyObject *targets){}
+SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_GibbsSampling_Sg__setTargets(gum::LoopySamplingInference< double,gum::GibbsSampling > *self,PyObject *targets){
+      PyAgrumHelper::setTargetsFromPyObject(*self, self->BN(), targets);
+    }
 SWIGINTERN gum::NodeSet const &gum_LoopySamplingInference_Sl_double_Sc_gum_GibbsSampling_Sg__hardEvidenceNodes(gum::LoopySamplingInference< double,gum::GibbsSampling > *self){
       return self->hardEvidenceNodes();
     }
@@ -9038,7 +9058,9 @@ SWIGINTERN gum::Size gum_LoopySamplingInference_Sl_double_Sc_gum_GibbsSampling_S
 SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_GibbsSampling_Sg__setBurnIn(gum::LoopySamplingInference< double,gum::GibbsSampling > *self,gum::Size b){ self->gum::GibbsSampling<double>::setBurnIn(b);}
 SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_MonteCarloSampling_Sg__setEvidence(gum::LoopySamplingInference< double,gum::MonteCarloSampling > *self,PyObject *evidces){}
 SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_MonteCarloSampling_Sg__updateEvidence(gum::LoopySamplingInference< double,gum::MonteCarloSampling > *self,PyObject *evidces){}
-SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_MonteCarloSampling_Sg__setTargets(gum::LoopySamplingInference< double,gum::MonteCarloSampling > *self,PyObject *targets){}
+SWIGINTERN void gum_LoopySamplingInference_Sl_double_Sc_gum_MonteCarloSampling_Sg__setTargets(gum::LoopySamplingInference< double,gum::MonteCarloSampling > *self,PyObject *targets){
+      PyAgrumHelper::setTargetsFromPyObject(*self, self->BN(), targets);
+    }
 SWIGINTERN gum::NodeSet const &gum_LoopySamplingInference_Sl_double_Sc_gum_MonteCarloSampling_Sg__hardEvidenceNodes(gum::LoopySamplingInference< double,gum::MonteCarloSampling > *self){
       return self->hardEvidenceNodes();
     }
@@ -9217,7 +9239,9 @@ SWIGINTERN gum::Tensor< double > const &gum_LoopySamplingInference_Sl_double_Sc_
 SWIGINTERN gum::Tensor< double > const &gum_LoopySamplingInference_Sl_double_Sc_gum_MonteCarloSampling_Sg__currentPosterior__SWIG_1(gum::LoopySamplingInference< double,gum::MonteCarloSampling > *self,std::string const &name){return self->gum::SamplingInference<double>::currentPosterior(name);}
 SWIGINTERN void gum_LoopyBeliefPropagation_Sl_double_Sg__setEvidence(gum::LoopyBeliefPropagation< double > *self,PyObject *evidces){}
 SWIGINTERN void gum_LoopyBeliefPropagation_Sl_double_Sg__updateEvidence(gum::LoopyBeliefPropagation< double > *self,PyObject *evidces){}
-SWIGINTERN void gum_LoopyBeliefPropagation_Sl_double_Sg__setTargets(gum::LoopyBeliefPropagation< double > *self,PyObject *targets){}
+SWIGINTERN void gum_LoopyBeliefPropagation_Sl_double_Sg__setTargets(gum::LoopyBeliefPropagation< double > *self,PyObject *targets){
+      PyAgrumHelper::setTargetsFromPyObject(*self, self->BN(), targets);
+    }
 SWIGINTERN gum::NodeSet const &gum_LoopyBeliefPropagation_Sl_double_Sg__hardEvidenceNodes(gum::LoopyBeliefPropagation< double > *self){
       return self->hardEvidenceNodes();
     }
@@ -76524,7 +76548,7 @@ fail:
     "    gum::Tensor< double >::Tensor(gum::MultiDimImplementation< double > *)\n"
     "    gum::Tensor< double >::Tensor(gum::MultiDimImplementation< double > *,gum::MultiDimContainer< double > const &)\n"
     "    gum::Tensor< double >::Tensor(gum::Tensor< double > const &)\n"
-    "    gum::Tensor< double >::Tensor(gum::Tensor< double > &&)\n");
+    "    gum::Tensor< double >::Tensor(gum::Tensor< double > &&) noexcept\n");
   return 0;
 }
 
@@ -171788,7 +171812,26 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "LazyPropagation_setEvidence", _wrap_LazyPropagation_setEvidence, METH_VARARGS, NULL},
 	 { "LazyPropagation_updateEvidence", _wrap_LazyPropagation_updateEvidence, METH_VARARGS, NULL},
-	 { "LazyPropagation_setTargets", _wrap_LazyPropagation_setTargets, METH_VARARGS, NULL},
+	 { "LazyPropagation_setTargets", _wrap_LazyPropagation_setTargets, METH_VARARGS, "\n"
+		"\n"
+		"Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former\n"
+		"targets.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"targets : Iterable[int | str]\n"
+		"  the ids or names of the targets\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"TypeError\n"
+		"  If targets is a single name or id instead of an iterable.\n"
+		"pyagrum.NotFound\n"
+		"  If a name is not the name of a node of the model.\n"
+		"pyagrum.UndefinedElement\n"
+		"  If an id is not the id of a node of the model.\n"
+		"\n"
+		""},
 	 { "LazyPropagation_hardEvidenceNodes", _wrap_LazyPropagation_hardEvidenceNodes, METH_O, "\n"
 		"\n"
 		"Returns\n"
@@ -172425,7 +172468,26 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "ShaferShenoyInference_setEvidence", _wrap_ShaferShenoyInference_setEvidence, METH_VARARGS, NULL},
 	 { "ShaferShenoyInference_updateEvidence", _wrap_ShaferShenoyInference_updateEvidence, METH_VARARGS, NULL},
-	 { "ShaferShenoyInference_setTargets", _wrap_ShaferShenoyInference_setTargets, METH_VARARGS, NULL},
+	 { "ShaferShenoyInference_setTargets", _wrap_ShaferShenoyInference_setTargets, METH_VARARGS, "\n"
+		"\n"
+		"Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former\n"
+		"targets.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"targets : Iterable[int | str]\n"
+		"  the ids or names of the targets\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"TypeError\n"
+		"  If targets is a single name or id instead of an iterable.\n"
+		"pyagrum.NotFound\n"
+		"  If a name is not the name of a node of the model.\n"
+		"pyagrum.UndefinedElement\n"
+		"  If an id is not the id of a node of the model.\n"
+		"\n"
+		""},
 	 { "ShaferShenoyInference_hardEvidenceNodes", _wrap_ShaferShenoyInference_hardEvidenceNodes, METH_O, "\n"
 		"\n"
 		"Returns\n"
@@ -173057,7 +173119,26 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "VariableElimination_setEvidence", _wrap_VariableElimination_setEvidence, METH_VARARGS, NULL},
 	 { "VariableElimination_updateEvidence", _wrap_VariableElimination_updateEvidence, METH_VARARGS, NULL},
-	 { "VariableElimination_setTargets", _wrap_VariableElimination_setTargets, METH_VARARGS, NULL},
+	 { "VariableElimination_setTargets", _wrap_VariableElimination_setTargets, METH_VARARGS, "\n"
+		"\n"
+		"Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former\n"
+		"targets.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"targets : Iterable[int | str]\n"
+		"  the ids or names of the targets\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"TypeError\n"
+		"  If targets is a single name or id instead of an iterable.\n"
+		"pyagrum.NotFound\n"
+		"  If a name is not the name of a node of the model.\n"
+		"pyagrum.UndefinedElement\n"
+		"  If an id is not the id of a node of the model.\n"
+		"\n"
+		""},
 	 { "VariableElimination_hardEvidenceNodes", _wrap_VariableElimination_hardEvidenceNodes, METH_O, "\n"
 		"\n"
 		"Returns\n"
@@ -173653,7 +173734,26 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "GibbsSampling_setEvidence", _wrap_GibbsSampling_setEvidence, METH_VARARGS, NULL},
 	 { "GibbsSampling_updateEvidence", _wrap_GibbsSampling_updateEvidence, METH_VARARGS, NULL},
-	 { "GibbsSampling_setTargets", _wrap_GibbsSampling_setTargets, METH_VARARGS, NULL},
+	 { "GibbsSampling_setTargets", _wrap_GibbsSampling_setTargets, METH_VARARGS, "\n"
+		"\n"
+		"Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former\n"
+		"targets.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"targets : Iterable[int | str]\n"
+		"  the ids or names of the targets\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"TypeError\n"
+		"  If targets is a single name or id instead of an iterable.\n"
+		"pyagrum.NotFound\n"
+		"  If a name is not the name of a node of the model.\n"
+		"pyagrum.UndefinedElement\n"
+		"  If an id is not the id of a node of the model.\n"
+		"\n"
+		""},
 	 { "GibbsSampling_hardEvidenceNodes", _wrap_GibbsSampling_hardEvidenceNodes, METH_O, "\n"
 		"\n"
 		"Returns\n"
@@ -174314,7 +174414,26 @@ static PyMethodDef SwigMethods[] = {
 	 { "delete_ImportanceSampling", _wrap_delete_ImportanceSampling, METH_O, NULL},
 	 { "ImportanceSampling_setEvidence", _wrap_ImportanceSampling_setEvidence, METH_VARARGS, NULL},
 	 { "ImportanceSampling_updateEvidence", _wrap_ImportanceSampling_updateEvidence, METH_VARARGS, NULL},
-	 { "ImportanceSampling_setTargets", _wrap_ImportanceSampling_setTargets, METH_VARARGS, NULL},
+	 { "ImportanceSampling_setTargets", _wrap_ImportanceSampling_setTargets, METH_VARARGS, "\n"
+		"\n"
+		"Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former\n"
+		"targets.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"targets : Iterable[int | str]\n"
+		"  the ids or names of the targets\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"TypeError\n"
+		"  If targets is a single name or id instead of an iterable.\n"
+		"pyagrum.NotFound\n"
+		"  If a name is not the name of a node of the model.\n"
+		"pyagrum.UndefinedElement\n"
+		"  If an id is not the id of a node of the model.\n"
+		"\n"
+		""},
 	 { "ImportanceSampling_hardEvidenceNodes", _wrap_ImportanceSampling_hardEvidenceNodes, METH_O, "\n"
 		"\n"
 		"Returns\n"
@@ -174943,7 +175062,26 @@ static PyMethodDef SwigMethods[] = {
 	 { "delete_WeightedSampling", _wrap_delete_WeightedSampling, METH_O, NULL},
 	 { "WeightedSampling_setEvidence", _wrap_WeightedSampling_setEvidence, METH_VARARGS, NULL},
 	 { "WeightedSampling_updateEvidence", _wrap_WeightedSampling_updateEvidence, METH_VARARGS, NULL},
-	 { "WeightedSampling_setTargets", _wrap_WeightedSampling_setTargets, METH_VARARGS, NULL},
+	 { "WeightedSampling_setTargets", _wrap_WeightedSampling_setTargets, METH_VARARGS, "\n"
+		"\n"
+		"Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former\n"
+		"targets.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"targets : Iterable[int | str]\n"
+		"  the ids or names of the targets\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"TypeError\n"
+		"  If targets is a single name or id instead of an iterable.\n"
+		"pyagrum.NotFound\n"
+		"  If a name is not the name of a node of the model.\n"
+		"pyagrum.UndefinedElement\n"
+		"  If an id is not the id of a node of the model.\n"
+		"\n"
+		""},
 	 { "WeightedSampling_hardEvidenceNodes", _wrap_WeightedSampling_hardEvidenceNodes, METH_O, "\n"
 		"\n"
 		"Returns\n"
@@ -175572,7 +175710,26 @@ static PyMethodDef SwigMethods[] = {
 	 { "delete_MonteCarloSampling", _wrap_delete_MonteCarloSampling, METH_O, NULL},
 	 { "MonteCarloSampling_setEvidence", _wrap_MonteCarloSampling_setEvidence, METH_VARARGS, NULL},
 	 { "MonteCarloSampling_updateEvidence", _wrap_MonteCarloSampling_updateEvidence, METH_VARARGS, NULL},
-	 { "MonteCarloSampling_setTargets", _wrap_MonteCarloSampling_setTargets, METH_VARARGS, NULL},
+	 { "MonteCarloSampling_setTargets", _wrap_MonteCarloSampling_setTargets, METH_VARARGS, "\n"
+		"\n"
+		"Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former\n"
+		"targets.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"targets : Iterable[int | str]\n"
+		"  the ids or names of the targets\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"TypeError\n"
+		"  If targets is a single name or id instead of an iterable.\n"
+		"pyagrum.NotFound\n"
+		"  If a name is not the name of a node of the model.\n"
+		"pyagrum.UndefinedElement\n"
+		"  If an id is not the id of a node of the model.\n"
+		"\n"
+		""},
 	 { "MonteCarloSampling_hardEvidenceNodes", _wrap_MonteCarloSampling_hardEvidenceNodes, METH_O, "\n"
 		"\n"
 		"Returns\n"
@@ -176217,7 +176374,26 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "LoopyImportanceSampling_setEvidence", _wrap_LoopyImportanceSampling_setEvidence, METH_VARARGS, NULL},
 	 { "LoopyImportanceSampling_updateEvidence", _wrap_LoopyImportanceSampling_updateEvidence, METH_VARARGS, NULL},
-	 { "LoopyImportanceSampling_setTargets", _wrap_LoopyImportanceSampling_setTargets, METH_VARARGS, NULL},
+	 { "LoopyImportanceSampling_setTargets", _wrap_LoopyImportanceSampling_setTargets, METH_VARARGS, "\n"
+		"\n"
+		"Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former\n"
+		"targets.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"targets : Iterable[int | str]\n"
+		"  the ids or names of the targets\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"TypeError\n"
+		"  If targets is a single name or id instead of an iterable.\n"
+		"pyagrum.NotFound\n"
+		"  If a name is not the name of a node of the model.\n"
+		"pyagrum.UndefinedElement\n"
+		"  If an id is not the id of a node of the model.\n"
+		"\n"
+		""},
 	 { "LoopyImportanceSampling_hardEvidenceNodes", _wrap_LoopyImportanceSampling_hardEvidenceNodes, METH_O, "\n"
 		"\n"
 		"Returns\n"
@@ -176862,7 +177038,26 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "LoopyWeightedSampling_setEvidence", _wrap_LoopyWeightedSampling_setEvidence, METH_VARARGS, NULL},
 	 { "LoopyWeightedSampling_updateEvidence", _wrap_LoopyWeightedSampling_updateEvidence, METH_VARARGS, NULL},
-	 { "LoopyWeightedSampling_setTargets", _wrap_LoopyWeightedSampling_setTargets, METH_VARARGS, NULL},
+	 { "LoopyWeightedSampling_setTargets", _wrap_LoopyWeightedSampling_setTargets, METH_VARARGS, "\n"
+		"\n"
+		"Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former\n"
+		"targets.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"targets : Iterable[int | str]\n"
+		"  the ids or names of the targets\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"TypeError\n"
+		"  If targets is a single name or id instead of an iterable.\n"
+		"pyagrum.NotFound\n"
+		"  If a name is not the name of a node of the model.\n"
+		"pyagrum.UndefinedElement\n"
+		"  If an id is not the id of a node of the model.\n"
+		"\n"
+		""},
 	 { "LoopyWeightedSampling_hardEvidenceNodes", _wrap_LoopyWeightedSampling_hardEvidenceNodes, METH_O, "\n"
 		"\n"
 		"Returns\n"
@@ -177507,7 +177702,26 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "LoopyGibbsSampling_setEvidence", _wrap_LoopyGibbsSampling_setEvidence, METH_VARARGS, NULL},
 	 { "LoopyGibbsSampling_updateEvidence", _wrap_LoopyGibbsSampling_updateEvidence, METH_VARARGS, NULL},
-	 { "LoopyGibbsSampling_setTargets", _wrap_LoopyGibbsSampling_setTargets, METH_VARARGS, NULL},
+	 { "LoopyGibbsSampling_setTargets", _wrap_LoopyGibbsSampling_setTargets, METH_VARARGS, "\n"
+		"\n"
+		"Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former\n"
+		"targets.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"targets : Iterable[int | str]\n"
+		"  the ids or names of the targets\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"TypeError\n"
+		"  If targets is a single name or id instead of an iterable.\n"
+		"pyagrum.NotFound\n"
+		"  If a name is not the name of a node of the model.\n"
+		"pyagrum.UndefinedElement\n"
+		"  If an id is not the id of a node of the model.\n"
+		"\n"
+		""},
 	 { "LoopyGibbsSampling_hardEvidenceNodes", _wrap_LoopyGibbsSampling_hardEvidenceNodes, METH_O, "\n"
 		"\n"
 		"Returns\n"
@@ -178202,7 +178416,26 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "LoopyMonteCarloSampling_setEvidence", _wrap_LoopyMonteCarloSampling_setEvidence, METH_VARARGS, NULL},
 	 { "LoopyMonteCarloSampling_updateEvidence", _wrap_LoopyMonteCarloSampling_updateEvidence, METH_VARARGS, NULL},
-	 { "LoopyMonteCarloSampling_setTargets", _wrap_LoopyMonteCarloSampling_setTargets, METH_VARARGS, NULL},
+	 { "LoopyMonteCarloSampling_setTargets", _wrap_LoopyMonteCarloSampling_setTargets, METH_VARARGS, "\n"
+		"\n"
+		"Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former\n"
+		"targets.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"targets : Iterable[int | str]\n"
+		"  the ids or names of the targets\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"TypeError\n"
+		"  If targets is a single name or id instead of an iterable.\n"
+		"pyagrum.NotFound\n"
+		"  If a name is not the name of a node of the model.\n"
+		"pyagrum.UndefinedElement\n"
+		"  If an id is not the id of a node of the model.\n"
+		"\n"
+		""},
 	 { "LoopyMonteCarloSampling_hardEvidenceNodes", _wrap_LoopyMonteCarloSampling_hardEvidenceNodes, METH_O, "\n"
 		"\n"
 		"Returns\n"
@@ -178831,7 +179064,26 @@ static PyMethodDef SwigMethods[] = {
 	 { "delete_LoopyBeliefPropagation", _wrap_delete_LoopyBeliefPropagation, METH_O, NULL},
 	 { "LoopyBeliefPropagation_setEvidence", _wrap_LoopyBeliefPropagation_setEvidence, METH_VARARGS, NULL},
 	 { "LoopyBeliefPropagation_updateEvidence", _wrap_LoopyBeliefPropagation_updateEvidence, METH_VARARGS, NULL},
-	 { "LoopyBeliefPropagation_setTargets", _wrap_LoopyBeliefPropagation_setTargets, METH_VARARGS, NULL},
+	 { "LoopyBeliefPropagation_setTargets", _wrap_LoopyBeliefPropagation_setTargets, METH_VARARGS, "\n"
+		"\n"
+		"Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former\n"
+		"targets.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"targets : Iterable[int | str]\n"
+		"  the ids or names of the targets\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"TypeError\n"
+		"  If targets is a single name or id instead of an iterable.\n"
+		"pyagrum.NotFound\n"
+		"  If a name is not the name of a node of the model.\n"
+		"pyagrum.UndefinedElement\n"
+		"  If an id is not the id of a node of the model.\n"
+		"\n"
+		""},
 	 { "LoopyBeliefPropagation_hardEvidenceNodes", _wrap_LoopyBeliefPropagation_hardEvidenceNodes, METH_O, "\n"
 		"\n"
 		"Returns\n"

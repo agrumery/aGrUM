@@ -4787,7 +4787,9 @@ SWIG_AsVal_bool (PyObject *obj, bool *val)
 
 SWIGINTERN void gum_ShaferShenoyMRFInference_Sl_double_Sg__setEvidence(gum::ShaferShenoyMRFInference< double > *self,PyObject *evidces){}
 SWIGINTERN void gum_ShaferShenoyMRFInference_Sl_double_Sg__updateEvidence(gum::ShaferShenoyMRFInference< double > *self,PyObject *evidces){}
-SWIGINTERN void gum_ShaferShenoyMRFInference_Sl_double_Sg__setTargets(gum::ShaferShenoyMRFInference< double > *self,PyObject *targets){}
+SWIGINTERN void gum_ShaferShenoyMRFInference_Sl_double_Sg__setTargets(gum::ShaferShenoyMRFInference< double > *self,PyObject *targets){
+      PyAgrumHelper::setTargetsFromPyObject(*self, self->MRF(), targets);
+    }
 SWIGINTERN gum::NodeSet const &gum_ShaferShenoyMRFInference_Sl_double_Sg__hardEvidenceNodes(gum::ShaferShenoyMRFInference< double > *self){
       return self->hardEvidenceNodes();
     }
@@ -14590,7 +14592,26 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "ShaferShenoyMRFInference_setEvidence", _wrap_ShaferShenoyMRFInference_setEvidence, METH_VARARGS, NULL},
 	 { "ShaferShenoyMRFInference_updateEvidence", _wrap_ShaferShenoyMRFInference_updateEvidence, METH_VARARGS, NULL},
-	 { "ShaferShenoyMRFInference_setTargets", _wrap_ShaferShenoyMRFInference_setTargets, METH_VARARGS, NULL},
+	 { "ShaferShenoyMRFInference_setTargets", _wrap_ShaferShenoyMRFInference_setTargets, METH_VARARGS, "\n"
+		"\n"
+		"Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former\n"
+		"targets.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"targets : Iterable[int | str]\n"
+		"  the ids or names of the targets\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"TypeError\n"
+		"  If targets is a single name or id instead of an iterable.\n"
+		"pyagrum.NotFound\n"
+		"  If a name is not the name of a node of the model.\n"
+		"pyagrum.UndefinedElement\n"
+		"  If an id is not the id of a node of the model.\n"
+		"\n"
+		""},
 	 { "ShaferShenoyMRFInference_hardEvidenceNodes", _wrap_ShaferShenoyMRFInference_hardEvidenceNodes, METH_O, "\n"
 		"\n"
 		"Returns\n"

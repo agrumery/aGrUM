@@ -56,9 +56,9 @@ from ._learningMethods import _fitNaiveBayes as BN_fitNaiveBayes
 from ._learningMethods import _fitStandard as BN_fitStandard
 from ._learningMethods import _fitTAN as BN_fitTAN
 from ._MBCalcul import (
-  _calcul_most_probable_for_nary_class,
   _calcul_proba_for_binary_class,
   _calcul_proba_for_nary_class,
+  _markovBlanketConfigurations,
   _raiseNullProbabilityRows,
   compileMarkovBlanket,
 )
@@ -898,21 +898,9 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     array-like of shape (n_samples,)
       the list of predictions as label names.
     """
-    returned_list = []
-    I = self.MarkovBlanket_.completeInstantiation()
-    I.erase(self.target_)
-    null_rows = []
-    for row, x in enumerate(X):
-      most_probable = _calcul_most_probable_for_nary_class(x, I, dictName, self.MarkovBlanket_, self.target_)
-      if most_probable is None:  # every row is computed before raising
-        null_rows.append(row)
-        continue
-      vals, _ = most_probable
-      returned_list.append(self.MarkovBlanket_.variable(self.target_).label(vals[0][0][self.target_]))
-    if null_rows:
-      _raiseNullProbabilityRows(self.target_, null_rows)
-
-    return returned_list
+    var = self.MarkovBlanket_.variable(self.target_)
+    # the first most probable label, for each row
+    return [var.label(int(i)) for i in numpy.argmax(self._posteriors(X, dictName), axis=1)]
 
   def _binary_predict(self, X, dictName) -> list[str]:
     """
@@ -931,27 +919,47 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     array-like of shape (n_samples,)
       the list of predictions
     """
-    labels = self._other_labels
-    label0 = labels[0]
+    label0 = self._other_labels[0]
     label1 = self.label_
-    I = self.MarkovBlanket_.completeInstantiation()
-    returned_list = []
-    null_rows = []
-    for row, x in enumerate(X):
-      p = _calcul_proba_for_binary_class(x, label1, labels, I, dictName, self.MarkovBlanket_, self.target_)
-      if p is None:  # every row is computed before raising
-        null_rows.append(row)
-        continue
-      res = round(p, self.significant_digit)
+    return [label1 if res >= self.threshold_ else label0 for res in self._binaryProbabilities(X, dictName)]
 
-      if res >= self.threshold_:
-        returned_list.append(label1)
-      else:
-        returned_list.append(label0)
+  def _posteriors(self, X, dictName) -> numpy.ndarray:
+    """
+    The posterior of the target for each row of X (in the order of the labels of the target), computed once per
+    distinct configuration of the Markov blanket. Raises IncompatibleEvidence (once every row is computed) if rows have
+    a null probability in the model.
+    """
+    names, configs, inverse = _markovBlanketConfigurations(X, dictName, self.MarkovBlanket_, self.target_)
+    local_inst = self.MarkovBlanket_.completeInstantiation()
+    local_inst.erase(self.target_)
+    size = self.MarkovBlanket_.variable(self.target_).domainSize()
+    posteriors = numpy.full((len(configs), size), numpy.nan)  # NaN for a null probability
+    for c, config in enumerate(configs):
+      p = _calcul_proba_for_nary_class(config, names, local_inst, self.MarkovBlanket_, self.target_)
+      if p is not None:
+        posteriors[c] = p.tolist()
+    null_rows = numpy.flatnonzero(numpy.isnan(posteriors[:, 0])[inverse]).tolist()
     if null_rows:
       _raiseNullProbabilityRows(self.target_, null_rows)
+    return posteriors[inverse]
 
-    return returned_list
+  def _binaryProbabilities(self, X, dictName) -> list[float]:
+    """
+    P(target = label_ | Markov blanket) for each row of X, rounded to ``significant_digit``, computed once per distinct
+    configuration of the Markov blanket. Raises IncompatibleEvidence (once every row is computed) if rows have a null
+    probability in the model.
+    """
+    names, configs, inverse = _markovBlanketConfigurations(X, dictName, self.MarkovBlanket_, self.target_)
+    inst = self.MarkovBlanket_.completeInstantiation()
+    labels = self._other_labels
+    probabilities = []  # one per configuration, None for a null probability
+    for config in configs:
+      p = _calcul_proba_for_binary_class(config, names, self.label_, labels, inst, self.MarkovBlanket_, self.target_)
+      probabilities.append(None if p is None else round(p, self.significant_digit))
+    null_rows = [row for row, c in enumerate(inverse) if probabilities[c] is None]
+    if null_rows:
+      _raiseNullProbabilityRows(self.target_, null_rows)
+    return [probabilities[c] for c in inverse]
 
   # ------------------interaction with sklearn, pour ROC et Precision-Recall ---------------------
 
@@ -986,19 +994,9 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
 
     vals, dictName = self._prepare_X(X)
 
-    returned_list = []
-    label1 = self.label_
-    labels = self._other_labels
-    I = self.MarkovBlanket_.completeInstantiation()
-
-    null_rows = []  # every row is computed before raising
     if len(self.classes_) == 2 and self.label_:
-      for row, x in enumerate(vals):
-        p = _calcul_proba_for_binary_class(x, label1, labels, I, dictName, self.MarkovBlanket_, self.target_)
-        if p is None:
-          null_rows.append(row)
-          continue
-        res = round(p, self.significant_digit)
+      returned_list = []
+      for res in self._binaryProbabilities(vals, dictName):
         if self.threshold_ != 0.5:
           res_cal = (
             (0.5 + 0.5 * (res - self.threshold_) / (1 - self.threshold_))
@@ -1008,19 +1006,9 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
         else:
           res_cal = res
         returned_list.append([1 - res_cal, res_cal])
+      probas = numpy.array(returned_list)
     else:
-      local_inst = gum.Instantiation(I)
-      local_inst.erase(self.target_)
-      for row, x in enumerate(vals):
-        p = _calcul_proba_for_nary_class(x, local_inst, dictName, self.MarkovBlanket_, self.target_)
-        if p is None:
-          null_rows.append(row)
-          continue
-        returned_list.append(p.tolist())
-    if null_rows:
-      _raiseNullProbabilityRows(self.target_, null_rows)
-
-    probas = numpy.array(returned_list)
+      probas = self._posteriors(vals, dictName)
     if not self.fromModel_:
       # the columns follow classes_
       if len(self.classes_) == 2:

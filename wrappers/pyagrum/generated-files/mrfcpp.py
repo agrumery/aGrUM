@@ -1457,28 +1457,28 @@ class ShaferShenoyMRFInference(object):
 
 
 
-    def setTargets(self, targets):
-        """
-        Remove all the targets and add the ones in parameter.
+    def setTargets(self, targets: object) -> None:
+        r"""
+
+        Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former
+        targets.
 
         Parameters
         ----------
-        targets : set[int | str] | list[int | str]
+        targets : Iterable[int | str]
           the ids or names of the targets
 
         Raises
         ------
+        TypeError
+          If targets is a single name or id instead of an iterable.
+        pyagrum.NotFound
+          If a name is not the name of a node of the model.
         pyagrum.UndefinedElement
-            If one target is not in the Bayes net
+          If an id is not the id of a node of the model.
+
         """
-        if isinstance(targets, str):
-            raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
-
-        self.eraseAllTargets()
-        for k in targets:
-            self.addTarget(k)
-
-
+        return _mrfcpp.ShaferShenoyMRFInference_setTargets(self, targets)
 
     def hardEvidenceNodes(self) -> set[int]:
         r"""

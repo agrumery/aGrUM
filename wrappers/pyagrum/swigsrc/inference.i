@@ -131,29 +131,6 @@ def updateEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -
     raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
 %}
 
-%feature("shadow") gum::classname::setTargets %{
-def setTargets(self, targets):
-    """
-    Remove all the targets and add the ones in parameter.
-
-    Parameters
-    ----------
-    targets : set[int | str] | list[int | str]
-      the ids or names of the targets
-
-    Raises
-    ------
-      pyagrum.UndefinedElement
-        If one target is not in the Bayes net
-    """
-    if isinstance(targets, str):
-        raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
-
-    self.eraseAllTargets()
-    for k in targets:
-        self.addTarget(k)
-%}
-
 %ignore gum::classname::evidenceImpact(NodeId target, const NodeSet& evs);
 %ignore gum::classname::evidenceImpact(const std::string& target, const std::vector<std::string>& evs);
 
@@ -161,7 +138,10 @@ def setTargets(self, targets):
 %extend gum::classname {
     void setEvidence(PyObject *evidces) {}
     void updateEvidence(PyObject *evidces) {}
-    void setTargets(PyObject* targets) {}
+
+    void setTargets(PyObject* targets) {
+      PyAgrumHelper::setTargetsFromPyObject(*self, self->BN(), targets);
+    }
 
     const gum::NodeSet& hardEvidenceNodes() {
       return self->hardEvidenceNodes();

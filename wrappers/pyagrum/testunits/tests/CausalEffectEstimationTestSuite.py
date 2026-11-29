@@ -739,6 +739,30 @@ class TestAdjustmentConstraints(pyAgrumTestCase):
     self.assertRaises(gcee.MisspecifiedAdjustmentError, cee.fitCustomEstimator, FailingEstimator())
     self.assertNotIn("Estimator", str(cee))
 
+  def test_instrument_argument_of_a_custom_estimator(self):
+    # the instrument is passed as w, or as assignment when fit has no w: fit is called once and its errors are kept
+    class FailingIVEstimator:
+      calls = 0
+
+      def fit(self, X, treatment, y, w):
+        FailingIVEstimator.calls += 1
+        raise TypeError("bad data")
+
+    class AssignmentIVEstimator:
+      def fit(self, X, assignment, treatment, y):
+        self.instrument = assignment
+
+    cee = self._estimation()
+    cee.useIVAdjustment("T", "Y", "instr")
+    with self.assertRaises(TypeError) as context:
+      cee.fitCustomEstimator(FailingIVEstimator())
+    self.assertEqual(str(context.exception), "bad data")
+    self.assertEqual(FailingIVEstimator.calls, 1)
+
+    estimator = AssignmentIVEstimator()
+    cee.fitCustomEstimator(estimator)
+    self.assertEqual(list(estimator.instrument.columns), ["instr"])
+
   def test_changing_the_adjustment_forgets_the_previous_one(self):
     cee = self._estimation()
     cee.useRCTAdjustment("T", "Y", {"X"})

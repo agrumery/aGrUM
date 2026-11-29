@@ -279,6 +279,12 @@ class KTBNDatabaseGeneratorTestCase(pyAgrumTestCase):
     with self.assertRaises(gum.InvalidArgument):
       gen.drawSamples(1, 3, self._dir, "errsep", VarOrderMode.RANDOM, False, "\n")
 
+  def testNegativeHorizonIsRefused(self):
+    gen = gum.KTBNDatabaseGenerator(_model())
+    with self.assertRaises(OverflowError):
+      gen.drawSamples([3, -1], self._dir, "errneg")
+    self.assertFalse(os.path.exists(os.path.join(self._dir, "errneg2.csv")))
+
 
 ts = unittest.TestSuite()
 addTests(ts, KTBNDatabaseGeneratorTestCase)

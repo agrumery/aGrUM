@@ -484,6 +484,17 @@ class MarkovRandomFieldTestCase(pyAgrumTestCase):
     with self.assertRaises(TypeError):
       ie.setTargets("B")
 
+  def testRefusedSetTargetsKeepsTheTargets(self):
+    # every target is checked before the former ones are erased
+    mrf = gum.fastMRF("A--B;B--C")
+    ie = gum.ShaferShenoyMRFInference(mrf)
+    ie.setTargets({"A"})
+    with self.assertRaises(gum.NotFound):
+      ie.setTargets(["B", "unknown"])
+    with self.assertRaises(gum.UndefinedElement):
+      ie.setTargets(["B", 99])
+    self.assertEqual(ie.targets(), {mrf.idFromName("A")})
+
 
 ts = unittest.TestSuite()
 addTests(ts, MarkovRandomFieldTestCase)

@@ -38,6 +38,7 @@
 #                                                                          #
 ############################################################################
 
+import inspect
 from typing import Any
 
 import numpy as np
@@ -463,22 +464,16 @@ class CausalEffectEstimation:
     match self._adjustment:
       case self._IV:
         assert self._w is not None
-        try:
-          result = estimator.fit(
-            X=self._df[[*self._X]],
-            treatment=self._df[self._T],
-            y=self._df[self._y],
-            w=self._df[[self._w]],
-            **fit_params,
-          )
-        except TypeError:
-          result = estimator.fit(
-            X=self._df[[*self._X]],
-            treatment=self._df[self._T],
-            y=self._df[self._y],
-            assignment=self._df[[self._w]],
-            **fit_params,
-          )
+        # the instrument is named w (pyagrum estimators) or assignment (causalML estimators)
+        parameters = inspect.signature(estimator.fit).parameters
+        instrument = "assignment" if "assignment" in parameters and "w" not in parameters else "w"
+        result = estimator.fit(
+          X=self._df[[*self._X]],
+          treatment=self._df[self._T],
+          y=self._df[self._y],
+          **{instrument: self._df[[self._w]]},
+          **fit_params,
+        )
 
       case self._FRONTDOOR:
         assert self._M is not None

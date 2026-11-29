@@ -21204,28 +21204,28 @@ class LazyPropagation(object):
 
 
 
-    def setTargets(self, targets):
-        """
-        Remove all the targets and add the ones in parameter.
+    def setTargets(self, targets: object) -> None:
+        r"""
+
+        Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former
+        targets.
 
         Parameters
         ----------
-        targets : set[int | str] | list[int | str]
+        targets : Iterable[int | str]
           the ids or names of the targets
 
         Raises
         ------
-          pyagrum.UndefinedElement
-            If one target is not in the Bayes net
+        TypeError
+          If targets is a single name or id instead of an iterable.
+        pyagrum.NotFound
+          If a name is not the name of a node of the model.
+        pyagrum.UndefinedElement
+          If an id is not the id of a node of the model.
+
         """
-        if isinstance(targets, str):
-            raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
-
-        self.eraseAllTargets()
-        for k in targets:
-            self.addTarget(k)
-
-
+        return _pyagrumcpp.LazyPropagation_setTargets(self, targets)
 
     def hardEvidenceNodes(self) -> set[int]:
         r"""
@@ -22135,28 +22135,28 @@ class ShaferShenoyInference(object):
 
 
 
-    def setTargets(self, targets):
-        """
-        Remove all the targets and add the ones in parameter.
+    def setTargets(self, targets: object) -> None:
+        r"""
+
+        Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former
+        targets.
 
         Parameters
         ----------
-        targets : set[int | str] | list[int | str]
+        targets : Iterable[int | str]
           the ids or names of the targets
 
         Raises
         ------
-          pyagrum.UndefinedElement
-            If one target is not in the Bayes net
+        TypeError
+          If targets is a single name or id instead of an iterable.
+        pyagrum.NotFound
+          If a name is not the name of a node of the model.
+        pyagrum.UndefinedElement
+          If an id is not the id of a node of the model.
+
         """
-        if isinstance(targets, str):
-            raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
-
-        self.eraseAllTargets()
-        for k in targets:
-            self.addTarget(k)
-
-
+        return _pyagrumcpp.ShaferShenoyInference_setTargets(self, targets)
 
     def hardEvidenceNodes(self) -> set[int]:
         r"""
@@ -23059,28 +23059,28 @@ class VariableElimination(object):
 
 
 
-    def setTargets(self, targets):
-        """
-        Remove all the targets and add the ones in parameter.
+    def setTargets(self, targets: object) -> None:
+        r"""
+
+        Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former
+        targets.
 
         Parameters
         ----------
-        targets : set[int | str] | list[int | str]
+        targets : Iterable[int | str]
           the ids or names of the targets
 
         Raises
         ------
-          pyagrum.UndefinedElement
-            If one target is not in the Bayes net
+        TypeError
+          If targets is a single name or id instead of an iterable.
+        pyagrum.NotFound
+          If a name is not the name of a node of the model.
+        pyagrum.UndefinedElement
+          If an id is not the id of a node of the model.
+
         """
-        if isinstance(targets, str):
-            raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
-
-        self.eraseAllTargets()
-        for k in targets:
-            self.addTarget(k)
-
-
+        return _pyagrumcpp.VariableElimination_setTargets(self, targets)
 
     def hardEvidenceNodes(self) -> set[int]:
         r"""
@@ -23939,28 +23939,28 @@ class GibbsSampling(object):
 
 
 
-    def setTargets(self, targets):
-        """
-        Remove all the targets and add the ones in parameter.
+    def setTargets(self, targets: object) -> None:
+        r"""
+
+        Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former
+        targets.
 
         Parameters
         ----------
-        targets : set[int | str] | list[int | str]
+        targets : Iterable[int | str]
           the ids or names of the targets
 
         Raises
         ------
-          pyagrum.UndefinedElement
-            If one target is not in the Bayes net
+        TypeError
+          If targets is a single name or id instead of an iterable.
+        pyagrum.NotFound
+          If a name is not the name of a node of the model.
+        pyagrum.UndefinedElement
+          If an id is not the id of a node of the model.
+
         """
-        if isinstance(targets, str):
-            raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
-
-        self.eraseAllTargets()
-        for k in targets:
-            self.addTarget(k)
-
-
+        return _pyagrumcpp.GibbsSampling_setTargets(self, targets)
 
     def hardEvidenceNodes(self) -> set[int]:
         r"""
@@ -24910,28 +24910,28 @@ class ImportanceSampling(object):
 
 
 
-    def setTargets(self, targets):
-        """
-        Remove all the targets and add the ones in parameter.
+    def setTargets(self, targets: object) -> None:
+        r"""
+
+        Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former
+        targets.
 
         Parameters
         ----------
-        targets : set[int | str] | list[int | str]
+        targets : Iterable[int | str]
           the ids or names of the targets
 
         Raises
         ------
-          pyagrum.UndefinedElement
-            If one target is not in the Bayes net
+        TypeError
+          If targets is a single name or id instead of an iterable.
+        pyagrum.NotFound
+          If a name is not the name of a node of the model.
+        pyagrum.UndefinedElement
+          If an id is not the id of a node of the model.
+
         """
-        if isinstance(targets, str):
-            raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
-
-        self.eraseAllTargets()
-        for k in targets:
-            self.addTarget(k)
-
-
+        return _pyagrumcpp.ImportanceSampling_setTargets(self, targets)
 
     def hardEvidenceNodes(self) -> set[int]:
         r"""
@@ -25837,28 +25837,28 @@ class WeightedSampling(object):
 
 
 
-    def setTargets(self, targets):
-        """
-        Remove all the targets and add the ones in parameter.
+    def setTargets(self, targets: object) -> None:
+        r"""
+
+        Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former
+        targets.
 
         Parameters
         ----------
-        targets : set[int | str] | list[int | str]
+        targets : Iterable[int | str]
           the ids or names of the targets
 
         Raises
         ------
-          pyagrum.UndefinedElement
-            If one target is not in the Bayes net
+        TypeError
+          If targets is a single name or id instead of an iterable.
+        pyagrum.NotFound
+          If a name is not the name of a node of the model.
+        pyagrum.UndefinedElement
+          If an id is not the id of a node of the model.
+
         """
-        if isinstance(targets, str):
-            raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
-
-        self.eraseAllTargets()
-        for k in targets:
-            self.addTarget(k)
-
-
+        return _pyagrumcpp.WeightedSampling_setTargets(self, targets)
 
     def hardEvidenceNodes(self) -> set[int]:
         r"""
@@ -26764,28 +26764,28 @@ class MonteCarloSampling(object):
 
 
 
-    def setTargets(self, targets):
-        """
-        Remove all the targets and add the ones in parameter.
+    def setTargets(self, targets: object) -> None:
+        r"""
+
+        Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former
+        targets.
 
         Parameters
         ----------
-        targets : set[int | str] | list[int | str]
+        targets : Iterable[int | str]
           the ids or names of the targets
 
         Raises
         ------
-          pyagrum.UndefinedElement
-            If one target is not in the Bayes net
+        TypeError
+          If targets is a single name or id instead of an iterable.
+        pyagrum.NotFound
+          If a name is not the name of a node of the model.
+        pyagrum.UndefinedElement
+          If an id is not the id of a node of the model.
+
         """
-        if isinstance(targets, str):
-            raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
-
-        self.eraseAllTargets()
-        for k in targets:
-            self.addTarget(k)
-
-
+        return _pyagrumcpp.MonteCarloSampling_setTargets(self, targets)
 
     def hardEvidenceNodes(self) -> set[int]:
         r"""
@@ -27700,28 +27700,28 @@ class LoopyImportanceSampling(ImportanceSampling):
 
 
 
-    def setTargets(self, targets):
-        """
-        Remove all the targets and add the ones in parameter.
+    def setTargets(self, targets: object) -> None:
+        r"""
+
+        Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former
+        targets.
 
         Parameters
         ----------
-        targets : set[int | str] | list[int | str]
+        targets : Iterable[int | str]
           the ids or names of the targets
 
         Raises
         ------
-          pyagrum.UndefinedElement
-            If one target is not in the Bayes net
+        TypeError
+          If targets is a single name or id instead of an iterable.
+        pyagrum.NotFound
+          If a name is not the name of a node of the model.
+        pyagrum.UndefinedElement
+          If an id is not the id of a node of the model.
+
         """
-        if isinstance(targets, str):
-            raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
-
-        self.eraseAllTargets()
-        for k in targets:
-            self.addTarget(k)
-
-
+        return _pyagrumcpp.LoopyImportanceSampling_setTargets(self, targets)
 
     def hardEvidenceNodes(self) -> set[int]:
         r"""
@@ -28650,28 +28650,28 @@ class LoopyWeightedSampling(WeightedSampling):
 
 
 
-    def setTargets(self, targets):
-        """
-        Remove all the targets and add the ones in parameter.
+    def setTargets(self, targets: object) -> None:
+        r"""
+
+        Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former
+        targets.
 
         Parameters
         ----------
-        targets : set[int | str] | list[int | str]
+        targets : Iterable[int | str]
           the ids or names of the targets
 
         Raises
         ------
-          pyagrum.UndefinedElement
-            If one target is not in the Bayes net
+        TypeError
+          If targets is a single name or id instead of an iterable.
+        pyagrum.NotFound
+          If a name is not the name of a node of the model.
+        pyagrum.UndefinedElement
+          If an id is not the id of a node of the model.
+
         """
-        if isinstance(targets, str):
-            raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
-
-        self.eraseAllTargets()
-        for k in targets:
-            self.addTarget(k)
-
-
+        return _pyagrumcpp.LoopyWeightedSampling_setTargets(self, targets)
 
     def hardEvidenceNodes(self) -> set[int]:
         r"""
@@ -29600,28 +29600,28 @@ class LoopyGibbsSampling(GibbsSampling):
 
 
 
-    def setTargets(self, targets):
-        """
-        Remove all the targets and add the ones in parameter.
+    def setTargets(self, targets: object) -> None:
+        r"""
+
+        Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former
+        targets.
 
         Parameters
         ----------
-        targets : set[int | str] | list[int | str]
+        targets : Iterable[int | str]
           the ids or names of the targets
 
         Raises
         ------
-          pyagrum.UndefinedElement
-            If one target is not in the Bayes net
+        TypeError
+          If targets is a single name or id instead of an iterable.
+        pyagrum.NotFound
+          If a name is not the name of a node of the model.
+        pyagrum.UndefinedElement
+          If an id is not the id of a node of the model.
+
         """
-        if isinstance(targets, str):
-            raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
-
-        self.eraseAllTargets()
-        for k in targets:
-            self.addTarget(k)
-
-
+        return _pyagrumcpp.LoopyGibbsSampling_setTargets(self, targets)
 
     def hardEvidenceNodes(self) -> set[int]:
         r"""
@@ -30618,28 +30618,28 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
 
 
 
-    def setTargets(self, targets):
-        """
-        Remove all the targets and add the ones in parameter.
+    def setTargets(self, targets: object) -> None:
+        r"""
+
+        Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former
+        targets.
 
         Parameters
         ----------
-        targets : set[int | str] | list[int | str]
+        targets : Iterable[int | str]
           the ids or names of the targets
 
         Raises
         ------
-          pyagrum.UndefinedElement
-            If one target is not in the Bayes net
+        TypeError
+          If targets is a single name or id instead of an iterable.
+        pyagrum.NotFound
+          If a name is not the name of a node of the model.
+        pyagrum.UndefinedElement
+          If an id is not the id of a node of the model.
+
         """
-        if isinstance(targets, str):
-            raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
-
-        self.eraseAllTargets()
-        for k in targets:
-            self.addTarget(k)
-
-
+        return _pyagrumcpp.LoopyMonteCarloSampling_setTargets(self, targets)
 
     def hardEvidenceNodes(self) -> set[int]:
         r"""
@@ -31546,28 +31546,28 @@ class LoopyBeliefPropagation(object):
 
 
 
-    def setTargets(self, targets):
-        """
-        Remove all the targets and add the ones in parameter.
+    def setTargets(self, targets: object) -> None:
+        r"""
+
+        Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former
+        targets.
 
         Parameters
         ----------
-        targets : set[int | str] | list[int | str]
+        targets : Iterable[int | str]
           the ids or names of the targets
 
         Raises
         ------
-          pyagrum.UndefinedElement
-            If one target is not in the Bayes net
+        TypeError
+          If targets is a single name or id instead of an iterable.
+        pyagrum.NotFound
+          If a name is not the name of a node of the model.
+        pyagrum.UndefinedElement
+          If an id is not the id of a node of the model.
+
         """
-        if isinstance(targets, str):
-            raise TypeError("setTargets parameter must be an iterable of ids or names, not a string")
-
-        self.eraseAllTargets()
-        for k in targets:
-            self.addTarget(k)
-
-
+        return _pyagrumcpp.LoopyBeliefPropagation_setTargets(self, targets)
 
     def hardEvidenceNodes(self) -> set[int]:
         r"""

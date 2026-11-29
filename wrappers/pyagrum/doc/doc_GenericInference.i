@@ -293,6 +293,26 @@ pyagrum.UndefinedElement
   If node Id is not in the Bayesian network
 "
 
+%feature("docstring") gum::classname::setTargets
+"
+Remove all the targets and add the ones in parameter. Every target is checked first: a refused call keeps the former
+targets.
+
+Parameters
+----------
+targets : Iterable[int | str]
+  the ids or names of the targets
+
+Raises
+------
+TypeError
+  If targets is a single name or id instead of an iterable.
+pyagrum.NotFound
+  If a name is not the name of a node of the model.
+pyagrum.UndefinedElement
+  If an id is not the id of a node of the model.
+"
+
 %feature("docstring") gum::classname::evidenceImpact
 "
 Create a `pyagrum.Tensor` for P(target|evs) (for all instanciation of target and evs)

@@ -245,6 +245,16 @@ class JTInferenceTestCase(pyAgrumTestCase):
     with self.assertRaises(TypeError):
       ie.setTargets("r")
 
+  def testRefusedSetTargetsKeepsTheTargets(self):
+    # every target is checked before the former ones are erased
+    ie = self._getInference(self.bn)
+    ie.setTargets({self.c})
+    with self.assertRaises(gum.NotFound):
+      ie.setTargets(["r", "unknown"])
+    with self.assertRaises(gum.UndefinedElement):
+      ie.setTargets(["r", 99])
+    self.assertEqual(ie.targets(), {self.c})
+
   def testMaxMemoryInMegabytes(self):
     # the limit is checked only when the cliques contain more than 10^6 values in all:
     # X(i-2) -> Xi <- X(i-1) with 10 values, cliques of 10^3 values (VariableElimination keeps only a part of them

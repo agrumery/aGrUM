@@ -1123,6 +1123,14 @@ class TestGraphicalConcepts(BayesNetTestCase):
     with self.assertRaises(UnicodeEncodeError):
       gum.LabelizedVariable("X", "", ["a", "\ud800"])
 
+  def testNameWithANullCharacter(self):
+    # a name is read entirely: "A\0B" is not the name of A
+    bn = gum.fastBN("A->B->C")
+    with self.assertRaises(gum.NotFound):
+      bn.moralizedAncestralGraph(["A\x00B"])
+    with self.assertRaises(gum.NotFound):
+      bn.nodeset(["A\x00B"])
+
 
 ts = unittest.TestSuite()
 addTests(ts, TestConstructors)

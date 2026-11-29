@@ -104,18 +104,21 @@ namespace PyAgrumHelper {
   // true if stringFromPyObject reads o as a string (otherwise it returns "")
   bool isStringPyObject(PyObject* o) { return PyUnicode_Check(o) || PyBytes_Check(o); }
 
+  // the whole string is read (an embedded '\0' included); "" if o is neither a str nor a bytes
   std::string stringFromPyObject(PyObject* o) {
-    std::string name = "";
-    if (PyUnicode_Check(o)) {   // python3 string
-      PyObject* asbytes = PyUnicode_AsUTF8String(o);
+    Py_ssize_t size = 0;
+    if (PyUnicode_Check(o)) {
+      const char* utf8 = PyUnicode_AsUTF8AndSize(o, &size);
       // not encodable in UTF-8 (e.g. a lone surrogate): the UnicodeEncodeError is set
-      if (asbytes == nullptr) throw PythonErrorAlreadySet();
-      name = PyBytes_AsString(asbytes);
-      Py_DECREF(asbytes);
-    } else if (PyBytes_Check(o)) {   // other python3 string
-      name = PyBytes_AsString(o);
+      if (utf8 == nullptr) throw PythonErrorAlreadySet();
+      return std::string(utf8, static_cast< std::size_t >(size));
     }
-    return name;
+    if (PyBytes_Check(o)) {
+      char* bytes = nullptr;
+      if (PyBytes_AsStringAndSize(o, &bytes, &size) != 0) throw PythonErrorAlreadySet();
+      return std::string(bytes, static_cast< std::size_t >(size));
+    }
+    return "";
   }
 
   // the value of a Python int as a C long: too large, the Python OverflowError is kept and
@@ -553,6 +556,28 @@ namespace PyAgrumHelper {
       });
     }
     return ids;
+  }
+
+  /// replaces the targets of inference by the nodes of targets (an iterable of ids and names of
+  /// nodes of model): every node is checked before the former targets are erased, so that a refused
+  /// call keeps them
+  template < typename INFERENCE, typename MODEL >
+  void setTargetsFromPyObject(INFERENCE& inference, const MODEL& model, PyObject* targets) {
+    if (isStringPyObject(targets) || PyLong_Check(targets)) {
+      PyErr_SetString(
+          PyExc_TypeError,
+          "setTargets parameter must be an iterable of ids or names, not a single node");
+      throw PythonErrorAlreadySet();
+    }
+    gum::NodeSet ids;
+    populateNodeSetFromPySequenceOfIntOrString(ids, targets, model.variableNodeMap());
+    for (const auto id: ids)
+      if (!model.exists(id))
+        GUM_ERROR(gum::UndefinedElement, "node " << id << " does not belong to the model")
+
+    inference.eraseAllTargets();
+    for (const auto id: ids)
+      inference.addTarget(id);
   }
 
   // ---- ids <-> names in Python containers (namesFromIds/idsFromNames) ----------------------

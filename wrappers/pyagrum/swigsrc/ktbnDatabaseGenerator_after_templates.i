@@ -75,27 +75,22 @@
       bool useLabels = true,
       std::string csvSeparator = ",") {
     std::vector<gum::Size> v;
-    PyObject* iter = PyObject_GetIter(nbTimeSlices);
-    if (!iter) {
+    PyAgrumHelper::PyOwnedRef iter(PyObject_GetIter(nbTimeSlices));
+    if (iter.get() == nullptr) {
       PyErr_Clear();   // the TypeError of PyObject_GetIter is replaced by the InvalidArgument
       GUM_ERROR(gum::InvalidArgument, "nbTimeSlices must be a sequence of int");
     }
-    PyObject* item;
-    while ((item = PyIter_Next(iter)) != nullptr) {
-      if (!PyLong_Check(item)) {
-        Py_DECREF(item);
-        Py_DECREF(iter);
+    while (PyObject* next = PyIter_Next(iter.get())) {
+      PyAgrumHelper::PyOwnedRef item(next);
+      if (!PyLong_Check(item.get())) {
         GUM_ERROR(gum::InvalidArgument, "nbTimeSlices must be a sequence of int");
       }
-      const long nb = PyLong_AsLong(item);
-      Py_DECREF(item);
-      if (nb == -1 && PyErr_Occurred()) {   // too large: the OverflowError is kept
-        Py_DECREF(iter);
-        throw PythonErrorAlreadySet();
+      const std::size_t nb = PyLong_AsSize_t(item.get());
+      if (nb == static_cast< std::size_t >(-1) && PyErr_Occurred()) {
+        throw PythonErrorAlreadySet();   // negative or too large: the OverflowError is kept
       }
       v.push_back(gum::Size(nb));
     }
-    Py_DECREF(iter);
     if (PyErr_Occurred()) throw PythonErrorAlreadySet();   // the iteration raised
     return self->drawSamples(v, dirPath, csvBaseName, mode, useLabels, csvSeparator);
   }
