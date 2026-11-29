@@ -41,9 +41,8 @@
 #pragma once
 
 
-#define TESTKL_MAX_ITER_GIBBS_KL 15
-#define TESTKL_MAX_ITER_MC_KL    15
 #include <algorithm>
+#include <cmath>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -73,6 +72,45 @@ namespace gum_tests {
 
 
   };   // namespace gum_tests
+
+  // Approximate distances between bnP and bnQ, stopped by 50000 samples only. Measured on 1000
+  // seeds for both algorithms, the standard deviations are about 0.003 (klPQ), 0.02 (klQP), 0.005
+  // (hellinger) and 0.002 (jsd, bhattacharya): the tolerances are 5 (klQP) to 6 standard
+  // deviations.
+  template < typename DISTANCE >
+  void checkApproximateDistances() {
+    gum::BayesNet< double > netP;
+    {
+      gum::BIFReader< double > reader(&netP, GET_RESSOURCES_PATH("bif/bnP.bif"));
+      reader.trace(false);
+      reader.proceed();
+    }
+    gum::BayesNet< double > netQ;
+    {
+      gum::BIFReader< double > reader(&netQ, GET_RESSOURCES_PATH("bif/bnQ.bif"));
+      reader.trace(false);
+      reader.proceed();
+    }
+
+    DISTANCE kl(netP, netQ);
+    kl.setVerbosity(true);
+    kl.disableEpsilon();
+    kl.disableMinEpsilonRate();
+    kl.disableMaxTime();
+    kl.setMaxIter(50000);
+    CHECK_LT(std::fabs(kl.klPQ() - 0.241864114), 0.02);
+    CHECK_LT(std::fabs(kl.klQP() - 0.399826689), 0.1);
+    CHECK_EQ(kl.errorPQ(), static_cast< gum::Size >(0));
+    CHECK_EQ(kl.errorQP(), static_cast< gum::Size >(0));
+    CHECK_LT(std::fabs(kl.hellinger() - 0.321089688), 0.03);
+    CHECK_LT(std::fabs(kl.jsd() - 0.0696153), 0.012);
+    CHECK_LT(std::fabs(kl.bhattacharya() - 0.0529255), 0.01);
+    CHECK_EQ(kl.stateApproximationScheme(),
+             gum::IApproximationSchemeConfiguration::ApproximationSchemeSTATE::Limit);
+    CHECK_EQ(kl.nbrIterations(), static_cast< gum::Size >(50000));
+    // one entry of the history at the end of each period
+    CHECK_EQ(kl.history().size(), kl.nbrIterations() / kl.periodSize());
+  }
 
   GUM_TEST(Constructor) {
     gum::BayesNet< double > net1;
@@ -257,89 +295,9 @@ namespace gum_tests {
     CHECK((kl.bhattacharya()) == doctest::Approx(0.0529255).epsilon(1e-7));
   }
 
-  GUM_TEST(GibbsValues) {
-    gum::BayesNet< double > netP;
-    {
-      gum::BIFReader< double > reader(&netP, GET_RESSOURCES_PATH("bif/bnP.bif"));
-      reader.trace(false);
-      reader.proceed();
-    }
+  GUM_TEST(GibbsValues) { checkApproximateDistances< gum::GibbsBNdistance< double > >(); }
 
-    gum::BayesNet< double > netQ;
-    {
-      gum::BIFReader< double > reader(&netQ, GET_RESSOURCES_PATH("bif/bnQ.bif"));
-      reader.trace(false);
-      reader.proceed();
-    }
-
-    // iterations for better robustness : BNdistance may fail from time to time
-    for (int ii = 0; ii < TESTKL_MAX_ITER_GIBBS_KL; ii++) {
-      if (ii == TESTKL_MAX_ITER_GIBBS_KL - 1) {
-        FAIL(" (GibbsBNdistance failed even with several tries.)");
-        break;
-      }
-      gum::GibbsBNdistance< double > kl(netP, netQ);
-      kl.setVerbosity(true);
-      // very rough approximation in order to not penalize TestSuite
-      kl.setEpsilon(GUM_SMALL_ERROR);
-      kl.setMinEpsilonRate(GUM_SMALL_ERROR);
-      if (fabs(kl.klPQ() - 0.241864114) >= 1e-1) continue;         // next try
-      if (fabs(kl.klQP() - 0.399826689) >= 1e-1) continue;         // next try
-      if (kl.errorPQ() != static_cast< gum::Size >(0)) continue;   // next try
-      if (kl.errorQP() != static_cast< gum::Size >(0)) continue;   // next try
-      if (fabs(kl.hellinger() - 0.321089688) >= 1e-1) continue;    // next try
-      if (fabs(kl.jsd() - 0.0696153) >= 1e-1) continue;            // next try
-      if (fabs(kl.bhattacharya() - 0.0529255) >= 1e-1) continue;   // next try
-      // |history size - number of periods| < 2 (in Size, a difference would wrap around)
-      if (const auto h = kl.history().size(), p = kl.nbrIterations() / kl.periodSize();
-          std::max(h, p) - std::min(h, p) >= 2)
-        continue;   // next try
-
-      break;        // everything is ok : can stop the loop
-    }
-  }
-
-  GUM_TEST(MCValues) {
-    gum::BayesNet< double > netP;
-    {
-      gum::BIFReader< double > reader(&netP, GET_RESSOURCES_PATH("bif/bnP.bif"));
-      reader.trace(false);
-      reader.proceed();
-    }
-
-    gum::BayesNet< double > netQ;
-    {
-      gum::BIFReader< double > reader(&netQ, GET_RESSOURCES_PATH("bif/bnQ.bif"));
-      reader.trace(false);
-      reader.proceed();
-    }
-
-    // iterations for better robustness : BNdistance may fail from time to time
-    for (int ii = 0; ii < TESTKL_MAX_ITER_MC_KL; ii++) {
-      if (ii == TESTKL_MAX_ITER_MC_KL - 1) {
-        FAIL(" (MCBNDistance failed even with several tries.)");
-        break;
-      }
-      gum::MCBNDistance< double > kl(netP, netQ);
-      kl.setVerbosity(true);
-      // very rough approximation in order to not penalize TestSuite
-      kl.setEpsilon(GUM_SMALL_ERROR);
-      kl.setMinEpsilonRate(GUM_SMALL_ERROR);
-      if (fabs(kl.klPQ() - 0.241864114) >= 1e-1) continue;         // next try
-      if (fabs(kl.klQP() - 0.399826689) >= 1e-1) continue;         // next try
-      if (kl.errorPQ() != static_cast< gum::Size >(0)) continue;   // next try
-      if (kl.errorQP() != static_cast< gum::Size >(0)) continue;   // next try
-      if (fabs(kl.hellinger() - 0.321089688) >= 1e-1) continue;    // next try
-      if (fabs(kl.jsd() - 0.0696153) >= 1e-1) continue;            // next try
-      if (fabs(kl.bhattacharya() - 0.0529255) >= 1e-1) continue;   // next try
-      // |history size - number of periods| < 2 (in Size, a difference would wrap around)
-      if (const auto h = kl.history().size(), p = kl.nbrIterations() / kl.periodSize();
-          std::max(h, p) - std::min(h, p) >= 2)
-        continue;   // next try
-
-      break;        // everything is ok : can stop the loop
-    }
-  }
+  GUM_TEST(MCValues) { checkApproximateDistances< gum::MCBNDistance< double > >(); }
 
   GUM_TEST(CopyKeepsAllTheResults) {
     gum::BayesNet< double > netP;
@@ -588,6 +546,28 @@ namespace gum_tests {
     check(mc, [&mc] { mc.compute(); });
 
     gum::GibbsBNdistance< double > gibbs(netP, netQ);
+    gibbs.setBurnIn(0);
+    check(gibbs, [&gibbs] { gibbs.compute(); });
+  }
+
+  GUM_TEST(TimeLimitStopsTheComputation) {
+    const auto bn = gum::BayesNet< double >::fastPrototype("A->B->C");
+
+    // the time is checked at every iteration: 1ns is exceeded as soon as the clock advances
+    const auto check = [](gum::ApproximationScheme& algo, auto compute) {
+      algo.disableEpsilon();
+      algo.disableMinEpsilonRate();
+      algo.disableMaxIter();
+      algo.setMaxTime(1e-9);
+      compute();
+      CHECK_EQ(algo.stateApproximationScheme(),
+               gum::IApproximationSchemeConfiguration::ApproximationSchemeSTATE::TimeLimit);
+    };
+
+    gum::MCBNDistance< double > mc(bn, bn);
+    check(mc, [&mc] { mc.compute(); });
+
+    gum::GibbsBNdistance< double > gibbs(bn, bn);
     gibbs.setBurnIn(0);
     check(gibbs, [&gibbs] { gibbs.compute(); });
   }

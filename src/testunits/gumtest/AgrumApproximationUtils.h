@@ -45,6 +45,13 @@
 
 #include <agrum/agrum.h>
 
+#include <agrum/base/core/approximations/IApproximationSchemeConfiguration.h>
+#include <agrum/BN/BayesNet.h>
+#include <agrum/BN/inference/lazyPropagation.h>
+#include <agrum/BN/inference/tools/approximateInference.h>
+
+#include <testunits/gumtest/AgrumTestSuite.h>
+
 template < gum::GUM_Numeric GUM_SCALAR >
 void unsharpen(const gum::BayesNet< GUM_SCALAR >& bn) {
   for (const auto nod: bn.nodes().asNodeSet()) {
@@ -126,6 +133,38 @@ double errorAfterInvalidateTensors() {
     err = std::max(err, double((ie.posterior(name) - lazy.posterior(name)).abs().max()));
   return err;
 }
+
+namespace gum_tests {
+  using ApproximationSTATE = gum::IApproximationSchemeConfiguration::ApproximationSchemeSTATE;
+
+  // Runs an approximation scheme that can stop on a single criterion and checks that it stopped on
+  // it. Epsilon, the rate and the time limit are disabled and maxIter is set to safetyMaxIter (a
+  // criterion that never fires ends on Limit instead of running forever), then the criterion is
+  // enabled with its threshold: epsilon (Epsilon), minimal rate (Rate), number of iterations
+  // (Limit) or seconds (TimeLimit). The caller checks the number of iterations when it is known.
+  template < typename SCHEME, typename RUN >
+  void checkStopsOn(SCHEME&            scheme,
+                    ApproximationSTATE criterion,
+                    double             threshold,
+                    gum::Size          safetyMaxIter,
+                    RUN&&              run) {
+    scheme.disableEpsilon();
+    scheme.disableMinEpsilonRate();
+    scheme.disableMaxTime();
+    scheme.setMaxIter(safetyMaxIter);
+    switch (criterion) {
+      case ApproximationSTATE::Epsilon : scheme.setEpsilon(threshold); break;
+      case ApproximationSTATE::Rate : scheme.setMinEpsilonRate(threshold); break;
+      case ApproximationSTATE::Limit :
+        scheme.setMaxIter(static_cast< gum::Size >(threshold));
+        break;
+      case ApproximationSTATE::TimeLimit : scheme.setMaxTime(threshold); break;
+      default : FAIL("not a stopping criterion");
+    }
+    run();
+    CHECK_EQ(scheme.stateApproximationScheme(), criterion);
+  }
+}   // namespace gum_tests
 
 // same loop, silent and without failure: the caller checks res itself
 #define GUM_APPROX_TEST_END_ITERATION_NO_FAIL(ERRMAX) \

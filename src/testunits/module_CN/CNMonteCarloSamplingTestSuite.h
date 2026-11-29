@@ -53,6 +53,7 @@
 #include <agrum/CN/credalNet.h>
 #include <agrum/CN/inference/CNMonteCarloSampling.h>
 
+#include <testunits/gumtest/AgrumApproximationUtils.h>
 #include <testunits/gumtest/AgrumTestSuite.h>
 #include <testunits/gumtest/utils.h>
 
@@ -548,4 +549,36 @@ namespace gum_tests {
       }
   }
 
+  // the sampling stops on each criterion enabled by the user (the limit of iterations is checked by
+  // CNMonteCarloSamplingKeepsTheUserCriteria). The criteria are checked after each period of 10
+  // samples, whatever the samples: the error (largest change of a bound) is finite, hence below an
+  // epsilon of 1e10 at the first check; the rate is computed from the second check on, and a finite
+  // rate (or the minimal rate itself when no bound changed) is below 1e100; a period lasts more
+  // than 1e-9 s
+  GUM_TEST(CNMonteCarloSamplingStopsOnEachCriterion) {
+    initCNet();
+    for (const auto criterion: {gum_tests::ApproximationSTATE::Epsilon,
+                                gum_tests::ApproximationSTATE::Rate,
+                                gum_tests::ApproximationSTATE::TimeLimit}) {
+      gum::credal::CNMonteCarloSampling< double > mcs(*cn);
+      mcs.setPeriodSize(10);
+      const auto run = [&mcs] { mcs.makeInference(); };
+      switch (criterion) {
+        case gum_tests::ApproximationSTATE::Epsilon :
+          gum_tests::checkStopsOn(mcs, criterion, 1e10, 100000, run);
+          CHECK_EQ(mcs.nbrIterations(), static_cast< gum::Size >(10));
+          break;
+        case gum_tests::ApproximationSTATE::Rate :
+          // disabled by default, it can be enabled
+          gum_tests::checkStopsOn(mcs, criterion, 1e100, 100000, run);
+          CHECK_EQ(mcs.nbrIterations(), static_cast< gum::Size >(20));
+          break;
+        default :
+          gum_tests::checkStopsOn(mcs, criterion, 1e-9, 100000, run);
+          CHECK_EQ(mcs.nbrIterations(), static_cast< gum::Size >(10));
+          break;
+      }
+    }
+    clearCNet();
+  }
 }   // namespace gum_tests

@@ -59,6 +59,7 @@
 #include <agrum/BN/inference/MonteCarloSampling.h>
 #include <agrum/BN/inference/weightedSampling.h>
 
+#include <testunits/gumtest/AgrumApproximationUtils.h>
 #include <testunits/gumtest/AgrumTestSuite.h>
 #include <testunits/gumtest/utils.h>
 
@@ -144,6 +145,56 @@ namespace gum_tests {
       engine.setMaxIter(10 * period);
       engine.makeInference();
       CHECK_EQ(engine.nbrIterations(), 10 * period);
+    }
+
+    // a small network with a loop and without null probability (a null probability may give an
+    // infinite error to the loopy belief propagation)
+    static gum::BayesNet< double > buildLoopyBN() {
+      auto bn = gum::BayesNet< double >::fastPrototype("a->b->d;a->c->d");
+      bn.cpt("a").fillWith({0.3, 0.7});
+      bn.cpt("b").fillWith({0.8, 0.2, 0.25, 0.75});
+      bn.cpt("c").fillWith({0.6, 0.4, 0.1, 0.9});
+      bn.cpt("d").fillWith({0.9, 0.1, 0.4, 0.6, 0.3, 0.7, 0.05, 0.95});
+      return bn;
+    }
+
+    // A sampler stops on each of the given criteria, with periods of 100 samples. The thresholds
+    // fire at the first check whatever the samples: the error (length of the confidence interval of
+    // the estimator) is finite once a sample is drawn, hence below an epsilon of 1e10; the rate is
+    // computed from the second check on, and a finite rate (or the minimal rate itself when the
+    // error is 0) is below 1e100; a draw lasts more than 1e-9 s (and the time limit is checked
+    // after a draw: at least one sample, no IncompatibleEvidence). epsilonAt and rateAt are the
+    // expected numbers of iterations.
+    template < typename ENGINE, typename SETUP >
+    static void checkSamplerStops(const gum::BayesNet< double >&              bn,
+                                  std::initializer_list< ApproximationSTATE > criteria,
+                                  gum::Size                                   epsilonAt,
+                                  gum::Size                                   rateAt,
+                                  SETUP&&                                     setup) {
+      for (const auto criterion: criteria) {
+        ENGINE engine(&bn);
+        engine.setPeriodSize(100);
+        setup(engine);
+        switch (criterion) {
+          case ApproximationSTATE::Epsilon :
+            checkStopsOn(engine, criterion, 1e10, 100000, [&] { engine.makeInference(); });
+            CHECK_EQ(engine.nbrIterations(), epsilonAt);
+            break;
+          case ApproximationSTATE::Rate :
+            checkStopsOn(engine, criterion, 1e100, 100000, [&] { engine.makeInference(); });
+            CHECK_EQ(engine.nbrIterations(), rateAt);
+            break;
+          case ApproximationSTATE::Limit :
+            // checked at every iteration, not only at the end of a period
+            checkStopsOn(engine, criterion, 250, 100000, [&] { engine.makeInference(); });
+            CHECK_EQ(engine.nbrIterations(), gum::Size(250));
+            break;
+          default :
+            checkStopsOn(engine, criterion, 1e-9, 100000, [&] { engine.makeInference(); });
+            CHECK_GE(engine.nbrIterations(), gum::Size(1));
+            break;
+        }
+      }
     }
   };
 
@@ -418,5 +469,76 @@ namespace gum_tests {
     other.generateCPTs();
     gum::GibbsBNdistance< double > distance(bn, other);
     check(distance, [&] { distance.compute(); });
+  }
+
+  GUM_TEST(SamplersStopOnEachCriterion) {
+    ConfigurationGuard guard;
+    const auto         bn      = buildLoopyBN();
+    const auto         nothing = [](auto&) {};
+    using S                    = ApproximationSTATE;
+
+    // already checked elsewhere: epsilon of Monte Carlo (DeterministicBNDoesNotStopAfterAFewSamples
+    // in MonteCarloSamplingTestSuite), epsilon and limit of Gibbs
+    // (StoppingCriteriaOfGibbsStartAfterTheBurnIn)
+    checkSamplerStops< gum::MonteCarloSampling< double > >(bn,
+                                                           {S::Rate, S::Limit, S::TimeLimit},
+                                                           100,
+                                                           200,
+                                                           nothing);
+    checkSamplerStops< gum::WeightedSampling< double > >(
+        bn,
+        {S::Epsilon, S::Rate, S::Limit, S::TimeLimit},
+        100,
+        200,
+        nothing);
+    checkSamplerStops< gum::ImportanceSampling< double > >(
+        bn,
+        {S::Epsilon, S::Rate, S::Limit, S::TimeLimit},
+        100,
+        200,
+        nothing);
+    checkSamplerStops< gum::GibbsSampling< double > >(bn,
+                                                      {S::Rate, S::TimeLimit},
+                                                      100,
+                                                      200,
+                                                      nothing);
+  }
+
+  GUM_TEST(LoopySamplersStopOnEachCriterion) {
+    ConfigurationGuard guard;
+    const auto         bn = buildLoopyBN();
+    using S               = ApproximationSTATE;
+
+    // Epsilon and rate are suspended until the samples outnumber the virtual samples of the LBP
+    // prior (250 here instead of 5000): the checks at 100 and 200 are skipped, both criteria fire
+    // at 300 (the rate compares the errors at 200 and 300: the error is recorded even while the
+    // criteria are suspended). The limits on time and iterations are never suspended.
+    const auto prior = [](auto& engine) { engine.setVirtualLBPSize(250); };
+    const auto all   = {S::Epsilon, S::Rate, S::Limit, S::TimeLimit};
+    checkSamplerStops< gum::HybridMonteCarloSampling< double > >(bn, all, 300, 300, prior);
+    checkSamplerStops< gum::HybridWeightedSampling< double > >(bn, all, 300, 300, prior);
+    checkSamplerStops< gum::HybridImportanceSampling< double > >(bn, all, 300, 300, prior);
+    checkSamplerStops< gum::HybridGibbsSampling< double > >(bn, all, 300, 300, prior);
+  }
+
+  GUM_TEST(LoopyBeliefPropagationStopsOnEachCriterion) {
+    ConfigurationGuard guard;
+    // a network with a loop: the propagation is not exact after one sweep (as on a tree). It is
+    // deterministic (fixed CPTs, fixed order of the nodes), its error is finite (no null
+    // probability): it is below an epsilon of 1e10 at the first check, and the rate (computed from
+    // the second iteration on) is below 1e100 at the second one
+    const auto                            bn = buildLoopyBN();
+    gum::LoopyBeliefPropagation< double > lbp(&bn);
+    lbp.setPeriodSize(1);
+    const auto run = [&] { lbp.makeInference(); };
+
+    checkStopsOn(lbp, ApproximationSTATE::Epsilon, 1e10, 1000, run);
+    CHECK_EQ(lbp.nbrIterations(), gum::Size(1));
+    checkStopsOn(lbp, ApproximationSTATE::Rate, 1e100, 1000, run);
+    CHECK_EQ(lbp.nbrIterations(), gum::Size(2));
+    checkStopsOn(lbp, ApproximationSTATE::Limit, 3, 1000, run);
+    CHECK_EQ(lbp.nbrIterations(), gum::Size(3));
+    // disabled by default, it can be enabled
+    checkStopsOn(lbp, ApproximationSTATE::TimeLimit, 1e-9, 1000, run);
   }
 }   // namespace gum_tests

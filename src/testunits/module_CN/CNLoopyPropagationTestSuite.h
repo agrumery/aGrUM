@@ -53,6 +53,7 @@
 #include <agrum/CN/credalNet.h>
 #include <agrum/CN/inference/CNLoopyPropagation.h>
 
+#include <testunits/gumtest/AgrumApproximationUtils.h>
 #include <testunits/gumtest/AgrumTestSuite.h>
 #include <testunits/gumtest/utils.h>
 
@@ -652,6 +653,30 @@ namespace gum_tests {
       CHECK_EQ(lp.periodSize(), static_cast< gum::Size >(2));
       CHECK(lp.verbosity());
     }
+    clearCNet();
+  }
+
+  GUM_TEST(L2UStopsOnEachCriterion) {
+    // the ordered messages: the default inference type also stops when no message changes. The
+    // propagation is deterministic and its error (largest change of a bound) lies in [0,1]: below
+    // an epsilon of 1e10 at the first iteration; the rate is computed from the second iteration on,
+    // and a finite rate (or the minimal rate itself when no bound changed) is below 1e100
+    initCNet();
+    gum::credal::CNLoopyPropagation< double > lp(*cn);
+    lp.inferenceType(gum::credal::CNLoopyPropagation< double >::InferenceType::ordered);
+    lp.setPeriodSize(1);
+    const auto run = [&lp] { lp.makeInference(); };
+
+    gum_tests::checkStopsOn(lp, gum_tests::ApproximationSTATE::Epsilon, 1e10, 1000, run);
+    CHECK_EQ(lp.nbrIterations(), static_cast< gum::Size >(1));
+    gum_tests::checkStopsOn(lp, gum_tests::ApproximationSTATE::Rate, 1e100, 1000, run);
+    CHECK_EQ(lp.nbrIterations(), static_cast< gum::Size >(2));
+    gum_tests::checkStopsOn(lp, gum_tests::ApproximationSTATE::Limit, 3, 1000, run);
+    CHECK_EQ(lp.nbrIterations(), static_cast< gum::Size >(3));
+    // no timeout by default, it can be enabled
+    gum_tests::checkStopsOn(lp, gum_tests::ApproximationSTATE::TimeLimit, 1e-9, 1000, run);
+    CHECK_GE(lp.nbrIterations(), static_cast< gum::Size >(1));
+
     clearCNet();
   }
 }   // namespace gum_tests

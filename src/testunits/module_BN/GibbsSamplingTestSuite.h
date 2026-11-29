@@ -464,12 +464,32 @@ namespace gum_tests {
   }
 
   GUM_TEST(BugGibbs) {
-    auto         bn           = gum::BayesNet< double >::fastPrototype("d->g->l;s<-i->g");
-    const double RELEVANT_ERR = 0.02;
-    const double EPSILON      = 1e-2;
-    const double RATE         = 1e-6;
+    // student network (Koller & Friedman) with fixed, non-degenerate CPTs: an almost deterministic
+    // random CPT makes Gibbs mix arbitrarily slowly, and then no sample size bounds the error
+    auto       bn = gum::BayesNet< double >::fastPrototype("d->g->l;s<-i->g");
+    const auto val
+        = [&bn](const gum::Instantiation& I, const char* name) { return I.val(bn.variable(name)); };
+    const auto fill = [&bn](const char* node, auto&& proba_of_1) {
+      auto&              cpt = bn.cpt(node);
+      gum::Instantiation I(cpt);
+      for (I.setFirst(); !I.end(); I.inc()) {
+        const double p = proba_of_1(I);
+        cpt.set(I, I.val(bn.variable(node)) == 1 ? p : 1 - p);
+      }
+    };
+    fill("d", [](const gum::Instantiation&) { return 0.4; });
+    fill("i", [](const gum::Instantiation&) { return 0.3; });
+    fill("g", [&val](const gum::Instantiation& I) {
+      constexpr double p[2][2] = {{0.3, 0.05}, {0.9, 0.5}};   // p[i][d]
+      return p[val(I, "i")][val(I, "d")];
+    });
+    fill("l", [&val](const gum::Instantiation& I) { return val(I, "g") == 1 ? 0.6 : 0.1; });
+    fill("s", [&val](const gum::Instantiation& I) { return val(I, "i") == 1 ? 0.8 : 0.05; });
 
-    // the stopping criteria do not bound the error: one run may exceed RELEVANT_ERR, retried
+    // stopped by 40000 samples only. Largest error over the nodes, measured on 1000 seeds for each
+    // evidence: median 0.007 to 0.009, 99% quantile 0.019 to 0.024, max 0.031; the tail decreases
+    // by a factor 10 every 0.007: RELEVANT_ERR is exceeded less than once in 10^5 runs
+    const double                                           RELEVANT_ERR = 0.05;
     const std::vector< std::map< std::string, gum::Idx > > evidences{{}, {{"d", 1}}, {{"g", 1}}};
     for (const auto& evidence: evidences) {
       gum::LazyPropagation< double > lazy(&bn);
@@ -477,15 +497,16 @@ namespace gum_tests {
         lazy.addEvidence(name, value);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::GibbsSampling< double > inf(&bn);
-        for (const auto& [name, value]: evidence)
-          inf.addEvidence(name, value);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON);
-        inf.setMinEpsilonRate(RATE);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(RELEVANT_ERR)
+      gum::GibbsSampling< double > inf(&bn);
+      for (const auto& [name, value]: evidence)
+        inf.addEvidence(name, value);
+      inf.setVerbosity(false);
+      inf.disableEpsilon();
+      inf.disableMinEpsilonRate();
+      inf.disableMaxTime();
+      inf.setMaxIter(40000);
+      inf.makeInference();
+      CHECK(compareInference(__FILE__, __LINE__, bn, lazy, inf, RELEVANT_ERR));
     }
   }
 

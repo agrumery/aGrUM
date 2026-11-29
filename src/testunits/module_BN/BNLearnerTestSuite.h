@@ -58,6 +58,7 @@
 #include <agrum/BN/database/BNDatabaseGenerator.h>
 #include <agrum/BN/learning/BNLearner.h>
 
+#include <testunits/gumtest/AgrumApproximationUtils.h>
 #include <testunits/gumtest/AgrumTestSuite.h>
 #include <testunits/gumtest/utils.h>
 
@@ -971,6 +972,46 @@ namespace gum_tests {
         CHECK_EQ(learner.stateApproximationScheme(),
                  gum::IApproximationSchemeConfiguration::ApproximationSchemeSTATE::Limit);
         CHECK_EQ(learner.nbrIterations(), static_cast< gum::Size >(1));
+      }
+    }
+  }
+
+  // The score-based searches stop on each criterion enabled by the user (their constructors disable
+  // all of them but epsilon=0 for the hill climbings; the limit of iterations is checked by
+  // ApproximationSettersReachEveryStructureAlgorithm). The error is the variation of the score of
+  // the best change: the greedy searches check it only when it is positive, the local search with
+  // tabu list after every change (positive or not). Deterministic: the database and the searches
+  // are, and the thresholds fire at the first check whatever the error (finite, below an epsilon of
+  // 1e100), the second one for the rate (computed from the second check on; a finite rate, or the
+  // minimal rate itself when the error is not positive, is below 1e100); the search of the first
+  // change lasts more than 1e-9 s. asia3.csv gives more than 2 positive changes.
+  GUM_TEST(ScoreBasedSearchesStopOnEachCriterion) {
+    using S = gum_tests::ApproximationSTATE;
+    for (int algo = 0; algo < 3; ++algo) {
+      CAPTURE(algo);
+      // number of iterations at the first check: before the first change for the greedy searches,
+      // after it for the tabu list
+      const gum::Size first = (algo == 2) ? 1 : 0;
+      for (const auto criterion: {S::Epsilon, S::Rate, S::TimeLimit}) {
+        gum::learning::BNLearner< double > learner(GET_RESSOURCES_PATH("csv/asia3.csv"));
+        switch (algo) {
+          case 0 : learner.useGreedyHillClimbing(); break;
+          case 1 : learner.useGreedyThickThinning(); break;
+          default : learner.useLocalSearchWithTabuList(); break;
+        }
+        learner.setPeriodSize(1);
+        const auto run = [&learner] { learner.learnDAG(); };
+        switch (criterion) {
+          case S::Epsilon :
+            gum_tests::checkStopsOn(learner, criterion, 1e100, 1000, run);
+            CHECK_EQ(learner.nbrIterations(), first);
+            break;
+          case S::Rate :
+            gum_tests::checkStopsOn(learner, criterion, 1e100, 1000, run);
+            CHECK_EQ(learner.nbrIterations(), first + 1);
+            break;
+          default : gum_tests::checkStopsOn(learner, criterion, 1e-9, 1000, run); break;
+        }
       }
     }
   }
