@@ -126,7 +126,8 @@ class TestCtbnLearner(pyAgrumTestCase):
     nbrep = 2
     minRep = 1
     for i in range(nbrep):
-      ie.writeTrajectoryCSV(self.agrumSrcDir("trajectory_learn_3.csv"), timeHorizon=10, burnIn=1)
+      # the learner only knows the visited states: with timeHorizon=10, a state was missed about once in 1700 runs
+      ie.writeTrajectoryCSV(self.agrumSrcDir("trajectory_learn_3.csv"), timeHorizon=100, burnIn=1)
       learner = ct.Learner(self.agrumSrcDir("trajectory_learn_3.csv"))
       ctbnLearned = learner.learnCTBN()
       if len(ctbn.variables()) == len(ctbnLearned.variables()):
