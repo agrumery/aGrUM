@@ -43,6 +43,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <map>
 #include <string>
 #include <tuple>
@@ -612,6 +613,20 @@ namespace gum_tests {
     const auto p = toVector(mid.posterior("X", 3));
     CHECK(p[2] < 1e-12);                          // ruled out by the likelihood
     CHECK(std::fabs(p[0] + p[1] - 1.0) < 1e-9);   // and the rest renormalised
+  }
+
+  GUM_TEST(NonFiniteSoftObservationIsRefused) {
+    gum::KTBN< double > m(2);
+    m.addTemporal("X", 2);
+    m.addArc("X", 0, "X", 1);
+    m.generateCPTs();
+
+    gum::KTBNInference< double > ie(&m);
+    const double                 nan = std::numeric_limits< double >::quiet_NaN();
+    const double                 inf = std::numeric_limits< double >::infinity();
+    for (const auto& value: {std::vector< double >{nan, 1.0}, std::vector< double >{inf, 0.0}})
+      CHECK_THROWS_AS(ie.addObservation("X", 1, value), const gum::InvalidArgument&);
+    CHECK_FALSE(ie.hasObservation());
   }
 
   GUM_TEST(ObservationApiContract) {

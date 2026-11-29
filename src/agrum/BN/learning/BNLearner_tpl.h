@@ -94,7 +94,7 @@ namespace gum {
     /// move constructor
     template < GUM_Numeric GUM_SCALAR >
     BNLearner< GUM_SCALAR >::BNLearner(BNLearner< GUM_SCALAR >&& src) :
-        IBNLearner(src), _prior_bn_(std::move(src._prior_bn_)) {
+        IBNLearner(std::move(src)), _prior_bn_(std::move(src._prior_bn_)) {
       GUM_CONSTRUCTOR(BNLearner);
     }
 

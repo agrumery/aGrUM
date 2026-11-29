@@ -242,8 +242,8 @@ namespace gum {
 
 
     protected:
-    /// returns a function restoring the current marginal and joint targets and evidence
-    std::function< void() > stateRestorer_() override;
+    /// returns a function restoring the current marginal and joint targets
+    std::function< void() > targetsRestorer_() override;
 
     /// check if the vars form a possible computable joint (can be redefined by
     /// subclass)

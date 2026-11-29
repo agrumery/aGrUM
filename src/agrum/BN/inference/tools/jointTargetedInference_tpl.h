@@ -359,9 +359,9 @@ namespace gum {
   }
 
   template < GUM_Numeric GUM_SCALAR >
-  std::function< void() > JointTargetedInference< GUM_SCALAR >::stateRestorer_() {
+  std::function< void() > JointTargetedInference< GUM_SCALAR >::targetsRestorer_() {
     return [this,
-            marginal = MarginalTargetedInference< GUM_SCALAR >::stateRestorer_(),
+            marginal = MarginalTargetedInference< GUM_SCALAR >::targetsRestorer_(),
             joints   = _joint_targets_]() {
       eraseAllJointTargets();
       marginal();

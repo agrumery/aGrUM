@@ -2091,6 +2091,60 @@ namespace gum_tests {
     } catch (gum::Exception& e) { GUM_SHOWERROR(e); }
   }
 
+  GUM_TEST(MPEWithACliqueWithoutNewVariable) {
+    // the binary join tree of a star has cliques whose variables all have a value when they are
+    // reached by the diffusion of the MPE
+    const auto bn = gum::BayesNet< double >::fastPrototype("A->B;A->C;A->D;A->E");
+
+    const auto            idA = bn.idFromName("A");
+    gum::Tensor< double > joint(bn.cpt(idA));
+    for (const auto node: bn.nodes())
+      if (node != idA) joint *= bn.cpt(node);
+    const auto joint_argmax = joint.argmax();
+
+    for (const bool binary: {true, false}) {
+      gum::LazyPropagation< double > ie(&bn, gum::FindBarrenNodesType::FIND_BARREN_NODES, binary);
+      const auto                     mpe = ie.mpeLog2Posterior();
+      CHECK_EQ(mpe.first, *(joint_argmax.first.begin()));
+      CHECK_EQ(mpe.second,
+               doctest::Approx(std::log2(joint_argmax.second)).epsilon(GUM_SMALL_ERROR));
+
+      // a hard evidence on the center
+      ie.addEvidence("A", 1);
+      gum::Instantiation a;
+      a.add(bn.variable(idA));
+      a.chgVal(bn.variable(idA), 1);
+      const auto conditional_argmax = joint.extract(a).argmax();
+      const auto conditional_mpe    = ie.mpe();
+      for (const auto node: {"B", "C", "D", "E"})
+        CHECK_EQ(conditional_mpe.val(bn.variable(node)),
+                 conditional_argmax.first.begin()->val(bn.variable(node)));
+      CHECK_EQ(conditional_mpe.val(bn.variable("A")), gum::Idx(1));
+    }
+  }
+
+  GUM_TEST(PosteriorAfterMPE) {
+    // mpe() keeps the evidence and the targets: the next posteriors are the same as before
+    const auto bn = gum::BayesNet< double >::fastPrototype("A->B->C;A->D->C;D->E;E->F");
+    gum::LazyPropagation< double > ie(&bn);
+    ie.addEvidence("A", 1);
+    ie.addEvidence("E", 0);
+    ie.addTarget("C");
+    const auto before = ie.posterior("C");
+
+    const auto mpe = ie.mpe();
+    CHECK_EQ(mpe.val(bn.variable("A")), gum::Idx(1));
+    CHECK_EQ(mpe.val(bn.variable("E")), gum::Idx(0));
+    CHECK_EQ(ie.targets(), gum::NodeSet{bn.idFromName("C")});
+    CHECK_EQ(ie.nbrHardEvidence(), gum::Size(2));
+    GUM_CHECK_TENSOR_ALMOST_EQUALS(before, ie.posterior("C"));
+
+    gum::LazyPropagation< double > reference(&bn);
+    reference.addEvidence("A", 1);
+    reference.addEvidence("E", 0);
+    GUM_CHECK_TENSOR_ALMOST_EQUALS(reference.posterior("C"), ie.posterior("C"));
+  }
+
   GUM_TEST(MPEWithTargets) {
     auto bn = gum::BayesNet< double >::fastPrototype("A->B->C;A->D->C;D->E");
     for (const auto node: bn.internalDag())

@@ -334,11 +334,8 @@ namespace gum {
   }
 
   template < GUM_Numeric GUM_SCALAR >
-  std::function< void() > MarginalTargetedMRFInference< GUM_SCALAR >::stateRestorer_() {
-    return [this,
-            evidence     = GraphicalModelInference< GUM_SCALAR >::stateRestorer_(),
-            targetedMode = _targeted_mode_,
-            targets      = _targets_]() {
+  std::function< void() > MarginalTargetedMRFInference< GUM_SCALAR >::targetsRestorer_() {
+    return [this, targetedMode = _targeted_mode_, targets = _targets_]() {
       // only the marginal targets (eraseAllTargets may also erase other kinds of targets)
       MarginalTargetedMRFInference< GUM_SCALAR >::eraseAllTargets();
       if (targetedMode) {
@@ -348,7 +345,6 @@ namespace gum {
         _targeted_mode_ = false;
         _setAllMarginalTargets_();
       }
-      evidence();
     };
   }
 

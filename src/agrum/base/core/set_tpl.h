@@ -126,6 +126,14 @@ namespace gum {
     return *this;
   }
 
+  // increments the iterator (postfix)
+  template < typename Key >
+  SetIteratorSafe< Key > SetIteratorSafe< Key >::operator++(int) {
+    SetIteratorSafe< Key > previous(*this);
+    ++_ht_iter_;
+    return previous;
+  }
+
   // makes the iterator point to i elements further in the set
   template < typename Key >
   SetIteratorSafe< Key >& SetIteratorSafe< Key >::operator+=(Size nb) noexcept {
@@ -225,6 +233,14 @@ namespace gum {
     // will not segfault.
     ++_ht_iter_;
     return *this;
+  }
+
+  // increments the iterator (postfix)
+  template < typename Key >
+  SetIterator< Key > SetIterator< Key >::operator++(int) noexcept {
+    SetIterator< Key > previous(*this);
+    ++_ht_iter_;
+    return previous;
   }
 
   // makes the iterator point to i elements further in the set

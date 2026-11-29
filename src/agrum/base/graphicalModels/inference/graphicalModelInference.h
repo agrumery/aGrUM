@@ -50,12 +50,15 @@
 #define GUM_GRAPHICALMODELINFERENCE_H
 
 
+#include <algorithm>
 #include <exception>
 #include <functional>
+#include <vector>
 
 #include <agrum/agrum.h>
 
 #include <agrum/base/graphicalModels/graphicalModel.h>
+#include <agrum/base/graphicalModels/inference/evidenceValues.h>
 #include <agrum/base/multidim/tensor.h>
 
 namespace gum {
@@ -256,7 +259,7 @@ namespace gum {
     /**
      * @throw UndefinedElement if id does not belong to the Bayesian network
      * @throw InvalidArgument if id already has an evidence
-     * @throw FatalError if vals=[0,0,...,0]
+     * @throw InvalidArgument if a value of vals is negative or not finite, or if vals=[0,...,0]
      * @throw InvalidArgument if the size of vals is different from the domain
      *        size of node id
      */
@@ -266,7 +269,7 @@ namespace gum {
     /**
      * @throw UndefinedElement if id does not belong to the Bayesian network
      * @throw InvalidArgument if nodeName already has an evidence
-     * @throw FatalError if vals=[0,0,...,0]
+     * @throw InvalidArgument if a value of vals is negative or not finite, or if vals=[0,...,0]
      * @throw InvalidArgument if the size of vals is different from the domain
      *        size of node nodeName
      */
@@ -280,7 +283,7 @@ namespace gum {
      * does not belong to the Bayesian network
      * @throw InvalidArgument if the node of the tensor already has an
      * evidence
-     * @throw FatalError if pot=[0,0,...,0]
+     * @throw InvalidArgument if a value of pot is negative or not finite, or if pot=[0,...,0]
      */
     virtual void addEvidence(const Tensor< GUM_SCALAR >& pot) final;
 
@@ -291,7 +294,7 @@ namespace gum {
      * does not belong to the Bayesian network
      * @throw InvalidArgument if the node of the tensor already has an
      * evidence
-     * @throw FatalError if pot=[0,0,...,0]
+     * @throw InvalidArgument if a value of pot is negative or not finite, or if pot=[0,...,0]
      */
     virtual void addEvidence(Tensor< GUM_SCALAR >&& pot) final;
 
@@ -302,7 +305,7 @@ namespace gum {
      * does not belong to the Bayesian network
      * @throw InvalidArgument if the node of some tensor already has an
      * evidence
-     * @throw FatalError if pot=[0,0,...,0]
+     * @throw InvalidArgument if a value of pot is negative or not finite, or if pot=[0,...,0]
      */
     virtual void addSetOfEvidence(const Set< const Tensor< GUM_SCALAR >* >& potset) final;
 
@@ -313,7 +316,7 @@ namespace gum {
      * does not belong to the Bayesian network
      * @throw InvalidArgument if the node of some tensor already has an
      * evidence
-     * @throw FatalError if pot=[0,0,...,0]
+     * @throw InvalidArgument if a value of pot is negative or not finite, or if pot=[0,...,0]
      */
     virtual void addListOfEvidence(const List< const Tensor< GUM_SCALAR >* >& potlist) final;
 
@@ -353,7 +356,7 @@ namespace gum {
     /**
      * @throw UndefinedElement if id does not belong to the Bayesian network
      * @throw InvalidArgument if the node does not already have an evidence
-     * @throw FatalError if vals=[0,0,...,0]
+     * @throw InvalidArgument if a value of vals is negative or not finite, or if vals=[0,...,0]
      * @throw InvalidArgument if the size of vals is different from the domain
      *        size of node id
      */
@@ -363,7 +366,7 @@ namespace gum {
     /**
      * @throw UndefinedElement if nodeName does not belong to the Bayesian network
      * @throw InvalidArgument if the node does not already have an evidence
-     * @throw FatalError if vals=[0,0,...,0]
+     * @throw InvalidArgument if a value of vals is negative or not finite, or if vals=[0,...,0]
      * @throw InvalidArgument if the size of vals is different from the domain
      *        size of node id
      */
@@ -377,38 +380,46 @@ namespace gum {
      *        does not belong to the Bayesian network
      * @throw InvalidArgument if the node of the tensor does not already
      *        have an evidence
-     * @throw FatalError if pot=[0,0,...,0]
+     * @throw InvalidArgument if a value of pot is negative or not finite, or if pot=[0,...,0]
      */
     virtual void chgEvidence(const Tensor< GUM_SCALAR >& pot) final;
 
     /// removes all the evidence entered into the network
     virtual void eraseAllEvidence() final;
 
-    /// removed the evidence, if any, corresponding to node id
+    /// removes the evidence, if any, corresponding to node id
+    /// (an id that is not a node of the model is not an error: nothing is removed)
     virtual void eraseEvidence(NodeId id) final;
 
-    /// removed the evidence, if any, corresponding to node of name nodeName
+    /// removes the evidence, if any, corresponding to node of name nodeName
+    /// @throw NotFound if nodeName is not the name of a node of the model
     virtual void eraseEvidence(std::string_view nodeName) final;
 
     /// indicates whether some node(s) have received evidence
     virtual bool hasEvidence() const final;
 
     /// indicates whether node id has received an evidence
+    /// (false for an id that is not a node of the model)
     virtual bool hasEvidence(NodeId id) const final;
 
     /// indicates whether node id has received a hard evidence
+    /// (false for an id that is not a node of the model)
     virtual bool hasHardEvidence(NodeId id) const final;
 
     /// indicates whether node id has received a soft evidence
+    /// (false for an id that is not a node of the model)
     virtual bool hasSoftEvidence(NodeId id) const final;
-    /// indicates whether node id has received an evidence
 
+    /// indicates whether node nodeName has received an evidence
+    /// @throw NotFound if nodeName is not the name of a node of the model
     virtual bool hasEvidence(std::string_view nodeName) const final;
 
-    /// indicates whether node id has received a hard evidence
+    /// indicates whether node nodeName has received a hard evidence
+    /// @throw NotFound if nodeName is not the name of a node of the model
     virtual bool hasHardEvidence(std::string_view nodeName) const final;
 
-    /// indicates whether node id has received a soft evidence
+    /// indicates whether node nodeName has received a soft evidence
+    /// @throw NotFound if nodeName is not the name of a node of the model
     virtual bool hasSoftEvidence(std::string_view nodeName) const final;
 
     /// returns the number of evidence entered into the Bayesian network
@@ -436,12 +447,26 @@ namespace gum {
 
 
     protected:
+    /// the part of the state of the inference engine restored by a StateGuard_
+    enum class RestoredState_ : char { TargetsAndEvidence, TargetsOnly };
+
+    /**
+     * @brief Returns a function restoring the current targets of the inference engine.
+     *
+     * Nothing to restore in this class: derived classes restore their own targets.
+     */
+    virtual std::function< void() > targetsRestorer_();
+
+    /// returns a function restoring the current evidence of the inference engine
+    std::function< void() > evidenceRestorer_();
+
     /**
      * @brief Returns a function restoring the current state of the inference engine.
      *
-     * The state is the evidence. Derived classes add their own state (e.g. the targets).
+     * The targets (see targetsRestorer_), then, unless state is TargetsOnly, the evidence (see
+     * evidenceRestorer_). Restoring the evidence, even unchanged, outdates the inference.
      */
-    virtual std::function< void() > stateRestorer_();
+    std::function< void() > stateRestorer_(RestoredState_ state);
 
     /// restores the state of the inference engine (see stateRestorer_) when destroyed
     /**
@@ -452,7 +477,8 @@ namespace gum {
      */
     class StateGuard_ {
       public:
-      explicit StateGuard_(GraphicalModelInference< GUM_SCALAR >& inference);
+      explicit StateGuard_(GraphicalModelInference< GUM_SCALAR >& inference,
+                           RestoredState_ state = RestoredState_::TargetsAndEvidence);
       ~StateGuard_() noexcept(false);
 
       StateGuard_(const StateGuard_&)            = delete;
@@ -576,7 +602,8 @@ namespace gum {
     /// create the internal structure for a hard evidence
     Tensor< GUM_SCALAR > _createHardEvidence_(NodeId id, Idx val) const;
 
-    /// checks whether a tensor corresponds to a hard evidence or not
+    /// checks the values of an evidence and whether it is a hard evidence (val is then its value)
+    /// @throw InvalidArgument if a value is negative or not finite, or if all the values are 0
     bool _isHardEvidence_(const Tensor< GUM_SCALAR >& pot, Idx& val) const;
 
     /// computes the domain sizes of the random variables

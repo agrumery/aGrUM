@@ -56,6 +56,7 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <vector>
 
 #include <agrum/agrum.h>
 
@@ -123,6 +124,10 @@ namespace gum {
     std::string _preambule_(const IBayesNet< GUM_SCALAR >& bn);
 
     std::string _cptBloc_(const IBayesNet< GUM_SCALAR >& bn, NodeId node);
+
+    // the scope of the CPT of node in the UAI format: its parents, then node (the reversed
+    // sequence of the variables of the CPT)
+    std::vector< NodeId > _scope_(const IBayesNet< GUM_SCALAR >& bn, NodeId node);
   };
 
 

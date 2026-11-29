@@ -41,6 +41,7 @@
 #pragma once
 
 
+#include <limits>
 #include <vector>
 
 #include <agrum/BN/algorithms/BNMutilation.h>
@@ -184,6 +185,25 @@ namespace gum_tests {
     m.addObservation("A", V{});
     CHECK_THROWS_AS(m.addObservation("A", V{}), const gum::DuplicateElement&);
     CHECK_THROWS_AS(m.addIntervention("A", V{}), const gum::InvalidArgument&);
+  }
+
+  GUM_TEST(NonFiniteValuesAreRefused) {
+    const auto                  bn = gum::BayesNet< double >::fastPrototype("A->B->C");
+    gum::BNMutilation< double > m(bn);
+    using V          = std::vector< double >;
+    const double nan = std::numeric_limits< double >::quiet_NaN();
+    const double inf = std::numeric_limits< double >::infinity();
+    for (const auto& value: {V{nan, 1}, V{inf, 0}, V{0.5, inf}}) {
+      CHECK_THROWS_AS(m.addIntervention("B", value), const gum::InvalidArgument&);
+      CHECK_THROWS_AS(m.addObservation("B", value), const gum::InvalidArgument&);
+    }
+  }
+
+  GUM_TEST(ToleranceFollowsThePrecision) {
+    // ten times 0.1f does not sum exactly to 1 in float: still a distribution
+    const auto bn = gum::BayesNet< float >::fastPrototype("A->B{0|1|2|3|4|5|6|7|8|9}");
+    gum::BNMutilation< float > m(bn);
+    GUM_CHECK_ASSERT_THROWS_NOTHING(m.addIntervention("B", std::vector< float >(10, 0.1f)));
   }
 
   GUM_TEST(ObservationsKeepThePosteriors) {

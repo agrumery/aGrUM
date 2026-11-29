@@ -84,6 +84,7 @@ Coco/R itself) does not fall under the GNU General Public License.
 #endif
 
 #include <algorithm>
+#include <cstdint>
 
 #include <agrum/agrum.h>
 
@@ -108,12 +109,15 @@ namespace gum {
   }
 
   wchar_t* coco_string_create(const wchar_t* value, int startIndex, int length) {
-    // the substring is clamped to value: an empty string if it is outside
+    // the substring is clamped to value: an empty string if it is outside.
+    // value may not be null-terminated (Scanner's tval): never read beyond startIndex + length
     int len = 0;
-    if (value) {
-      const int valueLen = int(wcslen(value));
-      startIndex         = std::clamp(startIndex, 0, valueLen);
-      len                = std::clamp(length, 0, valueLen - startIndex);
+    if (value && length > 0) {
+      startIndex                  = std::max(startIndex, 0);
+      const std::int64_t lim      = std::int64_t(startIndex) + length;
+      const int          valueLen = int(std::find(value, value + lim, L'\0') - value);
+      startIndex                  = std::min(startIndex, valueLen);
+      len                         = std::min(length, valueLen - startIndex);
     }
 
     wchar_t* data = new wchar_t[len + 1];
@@ -156,7 +160,7 @@ namespace gum {
 
     wchar_t* newData = new wchar_t[dataLen + 1];
 
-    for (int i = 0; i <= dataLen; i++) {
+    for (int i = 0; i < dataLen; i++) {
       wchar_t ch = data[startIndex + i];
 
       if ((L'A' <= ch) && (ch <= L'Z')) {

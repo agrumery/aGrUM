@@ -293,6 +293,35 @@ namespace gum_tests {
     GUM_CHECK_ASSERT_THROWS_NOTHING(delete factory);
   }
 
+  GUM_TEST(InvalidVariableDeclarationRaises) {
+    // the variable being declared is released when the declaration raises (checked by the
+    // debug build)
+    gum::BayesNet< double >        bn;
+    gum::BayesNetFactory< double > factory(&bn);
+
+    // a name already in the network, added after the creation of the factory: only add raises
+    bn.add(gum::LabelizedVariable("X", "", 2));
+    factory.startVariableDeclaration();
+    factory.variableName("X");
+    factory.addModality("a");
+    factory.addModality("b");
+    CHECK_THROWS_AS(factory.endVariableDeclaration(), const gum::DuplicateLabel&);
+  }
+
+  GUM_TEST(InvalidDiscretizedVariableDeclarationRaises) {
+    gum::BayesNet< double >        bn;
+    gum::BayesNetFactory< double > factory(&bn);
+
+    // twice the same tick
+    factory.startVariableDeclaration();
+    factory.variableName("D");
+    factory.variableType(gum::VarType::DISCRETIZED);
+    factory.addTick(1.0);
+    factory.addTick(2.0);
+    factory.addTick(1.0);
+    CHECK_THROWS_AS(factory.endVariableDeclaration(), const gum::DefaultInLabel&);
+  }
+
   GUM_TEST(DefiningWithAlltypes) {
     gum::BayesNetFactory< double >* factory = nullptr;
     GUM_CHECK_ASSERT_THROWS_NOTHING(factory = new gum::BayesNetFactory< double >(__bn_d));

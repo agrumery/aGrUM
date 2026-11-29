@@ -696,6 +696,12 @@ namespace gum {
     SetIteratorSafe< Key >& operator++() noexcept;
 
     /**
+     * @brief Increments the iterator (postfix, required by the std::ranges concepts).
+     * @return The iterator before the increment.
+     */
+    SetIteratorSafe< Key > operator++(int);
+
+    /**
      * @brief Makes the iterator point to i elements further in the set.
      * @param i The number of increments.
      * @return Returns this iterator.
@@ -895,6 +901,12 @@ namespace gum {
      * @return This iterator.
      */
     SetIterator< Key >& operator++() noexcept;
+
+    /**
+     * @brief Increments the iterator (postfix, required by the std::ranges concepts).
+     * @return The iterator before the increment.
+     */
+    SetIterator< Key > operator++(int) noexcept;
 
     /**
      * @brief Makes the iterator point to i elements further in the set.

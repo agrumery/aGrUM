@@ -49,8 +49,10 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <numeric>
 
+#include <agrum/base/graphicalModels/inference/evidenceValues.h>
 #include <agrum/BN/algorithms/BNMutilation.h>
 
 namespace gum {
@@ -78,23 +80,20 @@ namespace gum {
       GUM_ERROR(InvalidArgument,
                 "The value given for '" << var.name() << "' has " << value.size()
                                         << " numbers instead of " << n << ".")
-    if (std::any_of(value.begin(), value.end(), [](const GUM_SCALAR v) { return v < 0; }))
-      GUM_ERROR(InvalidArgument,
-                "The value given for '" << var.name() << "' has a negative number.")
+    checkEvidenceValues(value, "value given for '" + var.name() + "'");
 
-    const bool is_likelihood = std::all_of(value.begin(), value.end(), [](const GUM_SCALAR v) {
+    const bool is_likelihood = std::ranges::all_of(value, [](const GUM_SCALAR v) {
       return v == GUM_SCALAR(0) || v == GUM_SCALAR(1);
     });
     const auto sum           = std::accumulate(value.begin(), value.end(), GUM_SCALAR(0));
-    // the same tolerance as math.isclose in Python
+    // the same tolerance as math.isclose in Python, but never below the precision of GUM_SCALAR
+    const auto tolerance
+        = std::max(GUM_SCALAR(1e-9), GUM_SCALAR(4) * std::numeric_limits< GUM_SCALAR >::epsilon());
     if (!is_likelihood
-        && std::abs(sum - GUM_SCALAR(1))
-               > GUM_SCALAR(1e-9) * std::max(GUM_SCALAR(1), std::abs(sum)))
+        && std::abs(sum - GUM_SCALAR(1)) > tolerance * std::max(GUM_SCALAR(1), std::abs(sum)))
       GUM_ERROR(InvalidArgument,
                 "The value given for '"
                     << var.name() << "' is neither a distribution (sum = 1) nor a 0/1 likelihood.")
-    if (sum == GUM_SCALAR(0))
-      GUM_ERROR(InvalidArgument, "The likelihood given for '" << var.name() << "' is null.")
 
     return value;
   }

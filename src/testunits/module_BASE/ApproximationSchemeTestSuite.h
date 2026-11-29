@@ -44,6 +44,7 @@
 #include <chrono>
 
 #include <agrum/base/core/approximations/approximationScheme.h>
+#include <agrum/base/core/approximations/approximationSchemeListener.h>
 #include <agrum/base/core/configuration/configuration.h>
 #include <agrum/base/core/exceptions.h>
 
@@ -68,6 +69,45 @@ namespace gum_tests {
       CHECK(!scheme.verbosity());
     }
   };
+
+  // counts the notifications it receives
+  class CountingListener: public gum::ApproximationSchemeListener {
+    public:
+    explicit CountingListener(gum::IApproximationSchemeConfiguration& sch) :
+        gum::ApproximationSchemeListener(sch) {}
+
+    void whenProgress(const void*, const gum::Size, const double, const double) override {
+      ++nbProgress;
+    }
+
+    void whenStop(const void*, std::string_view) override { ++nbStop; }
+
+    int nbProgress = 0;
+    int nbStop     = 0;
+  };
+
+  GUM_TEST(AnAssignmentKeepsTheListenersOfEachScheme) {
+    ConfigurationGuard       guard;
+    gum::ApproximationScheme source;
+    gum::ApproximationScheme target;
+    CountingListener         sourceListener(source);
+    CountingListener         targetListener(target);
+    source.setMaxIter(7);
+
+    target = source;
+    CHECK_EQ(target.maxIter(), gum::Size(7));
+
+    source.onStop(&source, "source");
+    target.onStop(&target, "target");
+    CHECK_EQ(sourceListener.nbStop, 1);
+    CHECK_EQ(targetListener.nbStop, 1);
+
+    // a move assignment does not take the listeners either
+    target = std::move(source);
+    target.onProgress(&target, 1, 0., 0.);
+    CHECK_EQ(sourceListener.nbProgress, 0);
+    CHECK_EQ(targetListener.nbProgress, 1);
+  }
 
   GUM_TEST(HistoryHasAnEntryForTheIterationStoppedByTheTimeLimit) {
     ConfigurationGuard       guard;

@@ -129,6 +129,17 @@ namespace gum_tests {
     public:
   };   // class BNLearnerTestSuite
 
+  GUM_TEST(_moveConstructor) {
+    gum::learning::BNLearner< double > learner(GET_RESSOURCES_PATH("csv/asia3.csv"));
+    learner.useGreedyHillClimbing();
+    const auto dag = gum::learning::BNLearner< double >(learner).learnDAG();
+
+    gum::learning::BNLearner< double > moved(std::move(learner));
+    CHECK_EQ(moved.nbRows(), gum::Size(934));
+    CHECK_EQ(moved.nbCols(), gum::Size(8));
+    CHECK_EQ(moved.learnDAG(), dag);
+  }
+
   GUM_TEST(_asia) {
     gum::learning::BNLearner< double > learner(GET_RESSOURCES_PATH("csv/asia3.csv"));
 

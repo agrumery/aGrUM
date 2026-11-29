@@ -323,45 +323,43 @@ namespace gum {
     if (state() != factory_state::VARIABLE) {
       _illegalStateError_("endVariableDeclaration");
     } else if (_foo_flag_ && (_stringBag_.size() > 4)) {
-      DiscreteVariable* var = nullptr;
+      // owned until the end of the declaration: no leak if a label, a tick or add raises
+      std::unique_ptr< DiscreteVariable > var;
 
       // if the current variable is a LabelizedVariable
       if (_stringBag_[2] == "L") {
-        const auto l = new LabelizedVariable(_stringBag_[0], (_bar_flag_) ? _stringBag_[1] : "", 0);
-
+        auto l = std::make_unique< LabelizedVariable >(_stringBag_[0],
+                                                       (_bar_flag_) ? _stringBag_[1] : "",
+                                                       0);
         for (size_t i = 3; i < _stringBag_.size(); ++i) {
           l->addLabel(_stringBag_[i]);
         }
-
-        var = l;
-        // if the current variable is a RangeVariable
+        var = std::move(l);
+        // if the current variable is an IntegerVariable
       } else if (_stringBag_[2] == "I") {
         // try to create the domain of the variable
         std::vector< int > domain;
         for (size_t i = 3; i < _stringBag_.size(); ++i) {
           domain.push_back(std::stoi(_stringBag_[i]));
         }
-
-        const auto v
-            = new IntegerVariable(_stringBag_[0], _bar_flag_ ? _stringBag_[1] : "", domain);
-        var = v;
+        var = std::make_unique< IntegerVariable >(_stringBag_[0],
+                                                  _bar_flag_ ? _stringBag_[1] : "",
+                                                  domain);
+        // if the current variable is a RangeVariable
       } else if (_stringBag_[2] == "R") {
-        const auto r = new RangeVariable(_stringBag_[0],
-                                         _bar_flag_ ? _stringBag_[1] : "",
-                                         std::stol(_stringBag_[3]),
-                                         std::stol(_stringBag_[4]));
-
-        var = r;
+        var = std::make_unique< RangeVariable >(_stringBag_[0],
+                                                _bar_flag_ ? _stringBag_[1] : "",
+                                                std::stol(_stringBag_[3]),
+                                                std::stol(_stringBag_[4]));
         // if the current variable is a DiscretizedVariable
       } else if (_stringBag_[2] == "D") {
-        auto d = new DiscretizedVariable< GUM_SCALAR >(_stringBag_[0],
-                                                       _bar_flag_ ? _stringBag_[1] : "");
-
+        auto d = std::make_unique< DiscretizedVariable< GUM_SCALAR > >(_stringBag_[0],
+                                                                       _bar_flag_ ? _stringBag_[1]
+                                                                                  : "");
         for (size_t i = 3; i < _stringBag_.size(); ++i) {
           d->addTick(std::stof(_stringBag_[i]));
         }
-
-        var = d;
+        var = std::move(d);
       }
 
       if (var == nullptr) {
@@ -378,8 +376,6 @@ namespace gum {
       }
 
       NodeId retVal = _varNameMap_[var->name()];
-
-      delete var;
 
       _resetParts_();
       _states_.pop_back();

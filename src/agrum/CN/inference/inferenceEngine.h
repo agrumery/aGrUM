@@ -263,6 +263,16 @@ namespace gum {
       void dynamicExpectations_();
       /// @}
 
+      /**
+       * Checks an evidence before it is stored.
+       * @param id The node of the evidence.
+       * @param vals The likelihood of the evidence.
+       * @throw UndefinedElement if id does not belong to the Bayesian network
+       * @throw InvalidArgument if the size of vals is not the domain size of the node, if a value
+       * of vals is negative or not finite, or if vals=[0,...,0]
+       */
+      void checkEvidence_(NodeId id, const std::vector< GUM_SCALAR >& vals) const;
+
       public:
       /// @name Constructors / Destructors
       /// @{
@@ -364,7 +374,7 @@ namespace gum {
 
       /// adds a new hard evidence on node named nodeName
       /**
-       * @throw UndefinedElement if nodeName does not belong to the Bayesian network
+       * @throw NotFound if nodeName does not belong to the Bayesian network
        * @throw InvalidArgument if val is not a value for id
        * @throw InvalidArgument if nodeName already has an evidence
        */
@@ -380,7 +390,7 @@ namespace gum {
 
       /// adds a new hard evidence on node named nodeName
       /**
-       * @throw UndefinedElement if nodeName does not belong to the Bayesian network
+       * @throw NotFound if nodeName does not belong to the Bayesian network
        * @throw InvalidArgument if val is not a value for id
        * @throw InvalidArgument if nodeName already has an evidence
        */
@@ -390,7 +400,7 @@ namespace gum {
       /**
        * @throw UndefinedElement if id does not belong to the Bayesian network
        * @throw InvalidArgument if id already has an evidence
-       * @throw FatalError if vals=[0,0,...,0]
+       * @throw InvalidArgument if a value of vals is negative or not finite, or if vals=[0,...,0]
        * @throw InvalidArgument if the size of vals is different from the domain
        *        size of node id
        */
@@ -398,9 +408,9 @@ namespace gum {
 
       /// adds a new evidence on node named nodeName (might be soft or hard)
       /**
-       * @throw UndefinedElement if id does not belong to the Bayesian network
+       * @throw NotFound if nodeName does not belong to the Bayesian network
        * @throw InvalidArgument if nodeName already has an evidence
-       * @throw FatalError if vals=[0,0,...,0]
+       * @throw InvalidArgument if a value of vals is negative or not finite, or if vals=[0,...,0]
        * @throw InvalidArgument if the size of vals is different from the domain
        *        size of node nodeName
        */
@@ -414,7 +424,7 @@ namespace gum {
        * does not belong to the Bayesian network
        * @throw InvalidArgument if the node of the tensor already has an
        * evidence
-       * @throw FatalError if pot=[0,0,...,0]
+       * @throw InvalidArgument if a value of pot is negative or not finite, or if pot=[0,...,0]
        */
       virtual void addEvidence(const Tensor< GUM_SCALAR >& pot) final;
 
@@ -437,20 +447,27 @@ namespace gum {
       void insertModals(const std::map< std::string, std::vector< GUM_SCALAR > >& modals);
 
       /**
-       * Insert evidence from file.
+       * Insert evidence from file (the former evidence is erased).
        * @param path The path to the evidence file.
+       * @throw IOError if the file can not be read
+       * @throw NotFound if a name does not belong to the Bayesian network
+       * @throw InvalidArgument if a likelihood is invalid (see addEvidence): nothing is changed
        */
       virtual void insertEvidenceFile(std::string_view path);
 
       /**
-       * Insert evidence from map.
+       * Insert evidence from map (the former evidence is erased).
        * @param eviMap The map variable name - likelihood.
+       * @throw NotFound if a name does not belong to the Bayesian network
+       * @throw InvalidArgument if a likelihood is invalid (see addEvidence): nothing is changed
        */
       void insertEvidence(const std::map< std::string, std::vector< GUM_SCALAR > >& eviMap);
 
       /**
-       * Insert evidence from Property.
+       * Insert evidence from Property (the former evidence is erased).
        * @param evidence The on nodes Property containing likelihoods.
+       * @throw UndefinedElement if a node does not belong to the Bayesian network
+       * @throw InvalidArgument if a likelihood is invalid (see addEvidence): nothing is changed
        */
       void insertEvidence(const NodeProperty< std::vector< GUM_SCALAR > >& evidence);
 

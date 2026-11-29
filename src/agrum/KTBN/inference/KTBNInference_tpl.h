@@ -55,6 +55,7 @@
 #include <numbers>
 #include <sstream>
 
+#include <agrum/base/graphicalModels/inference/evidenceValues.h>
 #include <agrum/KTBN/inference/KTBNInference.h>
 
 namespace gum {
@@ -263,16 +264,7 @@ namespace gum {
       GUM_ERROR(InvalidArgument,
                 "Soft observation on '" << _encode_(b, slice) << "' needs " << v.domainSize()
                                         << " values, got " << likelihood.size() << ".")
-    GUM_SCALAR total = GUM_SCALAR(0);
-    for (const auto x: likelihood) {
-      if (x < GUM_SCALAR(0))
-        GUM_ERROR(InvalidArgument,
-                  "Soft observation on '" << _encode_(b, slice) << "' has a negative entry.")
-      total += x;
-    }
-    if (total <= GUM_SCALAR(0))
-      GUM_ERROR(InvalidArgument,
-                "Soft observation on '" << _encode_(b, slice) << "' is all zeros: impossible.")
+    checkEvidenceValues(likelihood, "soft observation on '" + _encode_(b, slice) + "'");
     _observations_[_encode_(b, slice)] = likelihood;
     _done_                             = false;
   }

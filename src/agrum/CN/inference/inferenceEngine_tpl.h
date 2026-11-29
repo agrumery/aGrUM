@@ -47,10 +47,16 @@
  */
 
 #include <algorithm>
+#include <cstdlib>
+#include <map>
+#include <sstream>
+#include <string>
+#include <vector>
 
 #include <agrum/agrum.h>
 
 #include <agrum/base/core/configuration/configuration.h>
+#include <agrum/base/graphicalModels/inference/evidenceValues.h>
 #include <agrum/CN/inference/inferenceEngine.h>
 
 namespace gum {
@@ -247,35 +253,20 @@ namespace gum {
     template < GUM_Numeric GUM_SCALAR >
     void InferenceEngine< GUM_SCALAR >::insertEvidence(
         const std::map< std::string, std::vector< GUM_SCALAR > >& eviMap) {
-      if (!evidence_.empty()) evidence_.clear();
-
-      for (auto it = eviMap.cbegin(), theEnd = eviMap.cend(); it != theEnd; ++it) {
-        if (!credalNet_->current_bn().exists(it->first)) continue;
-
-        NodeId id = credalNet_->current_bn().idFromName(it->first);
-
-        evidence_.insert(id, it->second);
-      }
-
-      // forces the computation of the begin iterator to avoid subsequent data races
-      // @TODO make HashTableConstIterator constructors thread safe
-      evidence_.begin();
+      NodeProperty< std::vector< GUM_SCALAR > > evidence;
+      for (const auto& [name, vals]: eviMap)
+        evidence.insert(credalNet_->current_bn().idFromName(name), vals);   // NotFound
+      insertEvidence(evidence);
     }
 
-    // check that observed variables DO exists in the network (otherwise Lazy
-    // report
-    // an error and app crash)
     template < GUM_Numeric GUM_SCALAR >
     void InferenceEngine< GUM_SCALAR >::insertEvidence(
         const NodeProperty< std::vector< GUM_SCALAR > >& evidence) {
-      if (!evidence_.empty()) evidence_.clear();
+      // everything is checked before the former evidence is erased
+      for (const auto& [id, vals]: evidence)
+        checkEvidence_(id, vals);
 
-      // use cbegin() to get const_iterator when available in aGrUM hashtables
-      for (const auto& elt: evidence) {
-        if (!credalNet_->current_bn().exists(elt.first)) continue;
-
-        evidence_.insert(elt.first, elt.second);
-      }
+      evidence_ = evidence;
 
       // forces the computation of the begin iterator to avoid subsequent data races
       // @TODO make HashTableConstIterator constructors thread safe
@@ -294,53 +285,27 @@ namespace gum {
                       << path);
       }
 
-      if (!evidence_.empty()) evidence_.clear();
-
-      std::string line, tmp;
-      char *      cstr, *p;
-
-      while (evi_stream.good() && std::strcmp(line.c_str(), "[EVIDENCE]") != 0) {
+      std::string line;
+      while (evi_stream.good() && line != "[EVIDENCE]") {
         getline(evi_stream, line);
       }
 
+      // each line: the name of a variable, then its likelihood
+      std::map< std::string, std::vector< GUM_SCALAR > > eviMap;
       while (evi_stream.good()) {
         getline(evi_stream, line);
+        if (line == "[QUERY]") break;
 
-        if (std::strcmp(line.c_str(), "[QUERY]") == 0) break;
-
-        if (line.size() == 0) continue;
-
-        cstr = new char[line.size() + 1];
-        strcpy(cstr, line.c_str());
-
-        p   = strtok(cstr, " ");
-        tmp = p;
-
-        // if user input is wrong
-        NodeId node = -1;
-
-        if (!credalNet_->current_bn().exists(tmp)) continue;
-        node = credalNet_->current_bn().idFromName(tmp);
-
+        std::istringstream        words(line);
+        std::string               name;
         std::vector< GUM_SCALAR > values;
-        p = strtok(nullptr, " ");
+        if (!(words >> name)) continue;   // an empty line
+        for (std::string word; words >> word;)
+          values.push_back(GUM_SCALAR(std::atof(word.c_str())));
+        eviMap[name] = std::move(values);
+      }
 
-        while (p != nullptr) {
-          values.push_back(GUM_SCALAR(atof(p)));
-          p = strtok(nullptr, " ");
-        }   // end of : line
-
-        evidence_.insert(node, values);
-
-        delete[] p;
-        delete[] cstr;
-      }   // end of : file
-
-      evi_stream.close();
-
-      // forces the computation of the begin iterator to avoid subsequent data races
-      // @TODO make HashTableConstIterator constructors thread safe
-      evidence_.begin();
+      insertEvidence(eviMap);
     }
 
     template < GUM_Numeric GUM_SCALAR >
@@ -1146,8 +1111,27 @@ namespace gum {
     }
 
     template < GUM_Numeric GUM_SCALAR >
+    void
+        InferenceEngine< GUM_SCALAR >::checkEvidence_(NodeId                           id,
+                                                      const std::vector< GUM_SCALAR >& vals) const {
+      const auto& bn = credalNet_->current_bn();
+      if (!bn.exists(id)) GUM_ERROR(UndefinedElement, id << " is not a node of the network.")
+      const auto& var = bn.variable(id);
+      if (vals.size() != var.domainSize())
+        GUM_ERROR(InvalidArgument,
+                  "The evidence on '" << var.name() << "' has " << vals.size()
+                                      << " values instead of " << var.domainSize() << ".")
+      checkEvidenceValues(vals, "evidence on '" + var.name() + "'");
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
     void InferenceEngine< GUM_SCALAR >::addEvidence(NodeId                           id,
                                                     const std::vector< GUM_SCALAR >& vals) {
+      checkEvidence_(id, vals);
+      if (evidence_.exists(id))
+        GUM_ERROR(InvalidArgument,
+                  "'" << credalNet_->current_bn().variable(id).name()
+                      << "' already has an evidence.")
       evidence_.insert(id, vals);
       // forces the computation of the begin iterator to avoid subsequent data races
       // @TODO make HashTableConstIterator constructors thread safe
@@ -1157,7 +1141,12 @@ namespace gum {
     /// adds a new hard evidence on node id
     template < GUM_Numeric GUM_SCALAR >
     void InferenceEngine< GUM_SCALAR >::addEvidence(NodeId id, const Idx val) {
-      std::vector< GUM_SCALAR > vals(this->credalNet_->current_bn().variable(id).domainSize(), 0);
+      if (!credalNet_->current_bn().exists(id))
+        GUM_ERROR(UndefinedElement, id << " is not a node of the network.")
+      const auto& var = credalNet_->current_bn().variable(id);
+      if (val >= var.domainSize())
+        GUM_ERROR(InvalidArgument, "'" << var.name() << "' has fewer possible values than " << val)
+      std::vector< GUM_SCALAR > vals(var.domainSize(), 0);
       vals[val] = 1;
       addEvidence(id, vals);
     }

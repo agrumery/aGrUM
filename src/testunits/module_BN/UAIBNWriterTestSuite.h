@@ -42,6 +42,7 @@
 
 
 #include <iostream>
+#include <sstream>
 #include <string>
 
 #include <agrum/base/variables/labelizedVariable.h>
@@ -135,5 +136,42 @@ namespace gum_tests {
     CHECK_EQ(nbErr, static_cast< gum::Size >(0));
 
     CHECK_EQ(*bn, net);
+  }
+
+  GUM_TEST(TheLastVariableOfAScopeVariesFastest) {
+    // UAI format: in the table of P(Z | X, Y) written with the scope "Y X Z", Z varies fastest,
+    // then X, then Y
+    auto net = gum::BayesNet< double >::fastPrototype("X->Z;Y");
+    net.addArc(net.idFromName("Y"), net.idFromName("Z"));
+    gum::Instantiation inst(net.cpt("Z"));
+    for (gum::Idx a = 0; a < 2; ++a)
+      for (gum::Idx b = 0; b < 2; ++b) {
+        const double p = 0.1 * double(1 + 2 * a + b);   // P(Z=0 | X=a, Y=b)
+        inst.chgVal(net.variable("X"), a);
+        inst.chgVal(net.variable("Y"), b);
+        inst.chgVal(net.variable("Z"), 0);
+        net.cpt("Z").set(inst, p);
+        inst.chgVal(net.variable("Z"), 1);
+        net.cpt("Z").set(inst, 1 - p);
+      }
+
+    std::stringstream          out;
+    gum::UAIBNWriter< double > writer;
+    writer.write(out, net);
+    const std::string text = out.str();
+
+    const std::string scope = "3 " + std::to_string(net.idFromName("Y")) + " "
+                            + std::to_string(net.idFromName("X")) + " "
+                            + std::to_string(net.idFromName("Z"));
+    CHECK_NE(text.find(scope), std::string::npos);
+    // rows (Y=0,X=0), (Y=0,X=1), (Y=1,X=0), (Y=1,X=1)
+    const auto r1 = text.find("0.1 0.9");
+    const auto r2 = text.find("0.3 0.7");
+    const auto r3 = text.find("0.2 0.8");
+    const auto r4 = text.find("0.4 0.6");
+    CHECK_NE(r4, std::string::npos);
+    CHECK(r1 < r2);
+    CHECK(r2 < r3);
+    CHECK(r3 < r4);
   }
 }   // namespace gum_tests

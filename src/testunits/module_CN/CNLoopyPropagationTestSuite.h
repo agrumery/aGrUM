@@ -43,7 +43,10 @@
 
 #include <fstream>
 #include <iostream>
+#include <limits>
+#include <map>
 #include <string>
+#include <vector>
 
 #include <agrum/base/core/approximations/approximationSchemeListener.h>
 #include <agrum/base/core/configuration/configuration.h>
@@ -479,6 +482,28 @@ namespace gum_tests {
     CHECK_EQ(proba(lp.marginalMin(bn.idFromName("B")), 1),
              doctest::Approx(0.5405405405).epsilon(1e-6));
     CHECK_EQ(proba(lp.marginalMax(bn.idFromName("B")), 1), doctest::Approx(0.875).epsilon(1e-6));
+  }
+
+  GUM_TEST(InvalidEvidenceIsRefused) {
+    auto                             bn = gum::BayesNet< double >::fastPrototype("A->B->C");
+    gum::credal::CredalNet< double > cnet(bn, bn);
+    cnet.intervalToCredal();
+    cnet.computeBinaryCPTMinMax();
+    gum::credal::CNLoopyPropagation< double > lp(cnet);
+
+    const double nan = std::numeric_limits< double >::quiet_NaN();
+    const double inf = std::numeric_limits< double >::infinity();
+    using V          = std::vector< double >;
+    for (const auto& values: {V{nan, 1.0}, V{inf, 0.0}, V{-0.5, 1.5}, V{0.0, 0.0}, V{1.0}}) {
+      CHECK_THROWS_AS(lp.addEvidence("A", values), const gum::InvalidArgument&);
+      CHECK_THROWS_AS(lp.insertEvidence(std::map< std::string, V >{{"A", values}}),
+                      const gum::InvalidArgument&);
+    }
+    // a hard evidence outside the domain of the variable
+    CHECK_THROWS_AS(lp.addEvidence("A", gum::Idx(2)), const gum::InvalidArgument&);
+    // an unknown variable
+    CHECK_THROWS_AS(lp.insertEvidence(std::map< std::string, V >{{"Z", V{0.0, 1.0}}}),
+                    const gum::NotFound&);
   }
 
   GUM_TEST(L2URaisesOnImpossibleEvidence) {

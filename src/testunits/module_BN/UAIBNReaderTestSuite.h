@@ -41,8 +41,11 @@
 #pragma once
 
 
+#include <fstream>
 #include <iostream>
 #include <string>
+#include <tuple>
+#include <utility>
 
 #include <agrum/base/variables/labelizedVariable.h>
 #include <agrum/BN/BayesNet.h>
@@ -534,5 +537,71 @@ namespace gum_tests {
       if (reader.errMsg(i).find("Number of modalities should be at least 2") != std::string::npos)
         found = true;
     CHECK(found);
+  }
+
+  // the reader on a UAI file given as a string: the number of errors and the first message
+  static std::pair< gum::Size, std::string > readUAIString(gum::BayesNet< double >& net,
+                                                           const std::string&       name,
+                                                           const std::string&       text) {
+    const std::string file = GET_RESSOURCES_PATH("outputs/" + name + ".uai");
+    {
+      std::ofstream out(file);
+      out << text;
+    }
+    gum::UAIBNReader< double > reader(&net, file);
+    const auto                 nbErr = reader.proceed();
+    return {nbErr, reader.errors() > 0 ? reader.errMsg(0) : std::string()};
+  }
+
+  GUM_TEST(TheLastVariableOfAScopeVariesFastest) {
+    // UAI format: "3 0 1 2" is P(2 | 0, 1); in its table, 2 varies fastest, then 1, then 0
+    gum::BayesNet< double > net;
+    const auto [nbErr, msg] = readUAIString(net,
+                                            "uai_two_parents",
+                                            "BAYES\n3\n2 2 2\n3\n1 0\n1 1\n3 0 1 2\n\n"
+                                            "2\n0.5 0.5\n\n2\n0.5 0.5\n\n"
+                                            "8\n0.1 0.9\n0.2 0.8\n0.3 0.7\n0.4 0.6\n");
+    CHECK_EQ(nbErr, gum::Size(0));
+    gum::Instantiation inst(net.cpt("2"));
+    for (gum::Idx a = 0; a < 2; ++a)
+      for (gum::Idx b = 0; b < 2; ++b) {
+        inst.chgVal(net.variable("0"), a);
+        inst.chgVal(net.variable("1"), b);
+        inst.chgVal(net.variable("2"), 0);
+        CHECK(net.cpt("2")[inst] == doctest::Approx(0.1 * double(1 + 2 * a + b)));
+      }
+  }
+
+  GUM_TEST(TheFunctionsFollowTheOrderOfThePreamble) {
+    // the CPT of the node 1 is given before the one of the node 0
+    gum::BayesNet< double > net;
+    const auto [nbErr, msg]
+        = readUAIString(net,
+                        "uai_reversed",
+                        "BAYES\n2\n2 2\n2\n2 0 1\n1 0\n\n4\n0.9 0.1\n0.3 0.7\n\n2\n0.2 0.8\n");
+    CHECK_EQ(nbErr, gum::Size(0));
+    CHECK(net.cpt("0").max() == doctest::Approx(0.8));
+    CHECK(net.dag().existsArc(net.idFromName("0"), net.idFromName("1")));
+    gum::Instantiation inst(net.cpt("1"));
+    inst.chgVal(net.variable("0"), 1);
+    inst.chgVal(net.variable("1"), 1);
+    CHECK(net.cpt("1")[inst] == doctest::Approx(0.7));
+  }
+
+  GUM_TEST(AnInvalidPreambleIsOneFatalError) {
+    const std::string head = "BAYES\n2\n2 2\n2\n";
+    const std::string tail = "\n2\n0.5 0.5\n\n4\n0.5 0.5\n0.5 0.5\n";
+    for (const auto& [name, preamble, message]:
+         {std::tuple< std::string, std::string, std::string >{"uai_bad_parent",
+                                                              "1 0\n2 5 1\n",
+                                                              "Not enough variables"},
+          {"uai_bad_node", "1 0\n2 0 7\n", "Not enough variables"},
+          {"uai_no_variable", "1 0\n0 0 1\n", "0 is not possible here"},
+          {"uai_twice", "1 0\n1 0\n", "Parents already defined"}}) {
+      gum::BayesNet< double > net;
+      const auto [nbErr, msg] = readUAIString(net, name, head + preamble + tail);
+      CHECK_EQ(nbErr, gum::Size(1));
+      CHECK_NE(msg.find(message), std::string::npos);
+    }
   }
 }   // namespace gum_tests

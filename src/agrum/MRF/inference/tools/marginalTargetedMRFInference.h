@@ -255,8 +255,8 @@ namespace gum {
     void setTargetedMode_();
     bool isTargetedMode_() const;
 
-    /// returns a function restoring the current marginal targets and evidence
-    std::function< void() > stateRestorer_() override;
+    /// returns a function restoring the current marginal targets
+    std::function< void() > targetsRestorer_() override;
 
     private:
     /// whether the actual targets are default

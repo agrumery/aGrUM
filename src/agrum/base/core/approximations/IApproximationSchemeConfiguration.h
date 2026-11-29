@@ -110,9 +110,11 @@ namespace gum {
      */
     IApproximationSchemeConfiguration(const IApproximationSchemeConfiguration& from);
 
-    /// Copy operator.
-    IApproximationSchemeConfiguration& operator=(const IApproximationSchemeConfiguration& from)
-        = default;
+    /**
+     * Copy operator: the signals are not copied, each object keeps its own listeners.
+     * @param from The configuration to copy.
+     */
+    IApproximationSchemeConfiguration& operator=(const IApproximationSchemeConfiguration& from);
 
     /**
      * @brief Class destructor.

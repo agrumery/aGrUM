@@ -155,42 +155,59 @@ namespace gum {
     if (nbrPot != nbrNode)
       _addWarning_(lig(), col(), "Number of CPTs should be the same as number of nodes");
 
-    Set< NodeId > s;
+    // the scope of each function, in the order of the preamble: the parents, then the node
+    std::vector< std::vector< NodeId > > scopes;
+    Set< NodeId >                        s;
     for (NodeId i = 0; i < nbrPot; i++) {
       incCurrent();
       Size nbrPar = (Size)getInt();
-      if (nbrPar == 0) _addError_(lig(), col(), "0 is not possible here");
+      if (nbrPar == 0) _addFatalError_(lig(), col(), "0 is not possible here");
 
-      std::vector< NodeId > papas;
-      for (NodeId j = 1; j < nbrPar; j++) {
+      std::vector< NodeId > scope;
+      for (NodeId j = 0; j < nbrPar; j++) {
         incCurrent();
-        NodeId papa = (NodeId)getInt();
-        if (papa >= nbrNode) _addError_(lig(), col(), "Not enough variables in the BayesNet");
-        papas.push_back(papa);
+        NodeId node = (NodeId)getInt();
+        if (node >= nbrNode) _addFatalError_(lig(), col(), "Not enough variables in the BayesNet");
+        scope.push_back(node);
       }
 
-      incCurrent();
-      NodeId nodePot = (Size)getInt();
-      if (nodePot >= nbrNode) _addError_(lig(), col(), "Not enough variables in the BayesNet");
-      if (s.contains(nodePot)) _addError_(lig(), col(), "Parents already defined");
+      const NodeId nodePot = scope.back();
+      if (s.contains(nodePot)) _addFatalError_(lig(), col(), "Parents already defined");
       s.insert(nodePot);
 
-      for (const auto papa: papas) {
-        _bn_->addArc(papa, nodePot);
+      for (Idx j = 0; j + 1 < scope.size(); ++j) {
+        _bn_->addArc(scope[j], nodePot);
       }
+      scopes.push_back(std::move(scope));
     }
 
+    // the functions are given in the order of the preamble and, in a function, the last variable
+    // of the scope varies fastest: it is the first variable of a tensor
     std::vector< GUM_SCALAR > v;
-    for (NodeId i = 0; i < nbrPot; i++) {
+    for (const auto& scope: scopes) {
+      const auto& cpt = _bn_->cpt(scope.back());
       incCurrent();
       Size nbrParam = (Size)getInt();
-      if (nbrParam != _bn_->cpt(i).domainSize())
+      if (nbrParam != cpt.domainSize())
         _addFatalError_(lig(), col(), "Size does not fit between parents and parameters");
       for (Idx j = 0; j < nbrParam; j++) {
         incCurrent();
         v.push_back(getVal());
       }
-      _bn_->cpt(i).fillWith(v);
+      // a scope that is the reversed sequence of the variables of the CPT (as written by aGrUM)
+      // gives the values in the order of the CPT; otherwise, they are mapped through a tensor
+      bool sameOrder = true;
+      for (Idx k = 0; k < scope.size() && sameOrder; ++k)
+        sameOrder = (&cpt.variable(k) == &_bn_->variable(scope[scope.size() - 1 - k]));
+      if (sameOrder) {
+        cpt.fillWith(v);
+      } else {
+        Tensor< GUM_SCALAR > table;
+        for (auto node = scope.rbegin(); node != scope.rend(); ++node)
+          table.add(_bn_->variable(*node));
+        table.fillWith(v);
+        cpt.fillWith(table);
+      }
       v.clear();
     }
 

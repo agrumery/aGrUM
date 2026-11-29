@@ -40,6 +40,8 @@
 
 #pragma once
 
+#include <memory>
+
 #include <agrum/base/core/cocoR/common.h>
 
 #include <testunits/gumtest/AgrumTestSuite.h>
@@ -67,6 +69,20 @@ namespace gum_tests {
     check(gum::coco_string_create(L"abcde", 7), L"");         // idem, to the end of the string
     check(gum::coco_string_create(L"abcde", 3, 10), L"de");   // length beyond the end
     check(gum::coco_string_create(L"abcde", -2, 2), L"ab");   // negative start
+  }
+
+  GUM_TEST(CreateFromNonTerminatedBuffer) {
+    // the scanners pass their token buffer, which is not null-terminated
+    auto buffer = std::make_unique< wchar_t[] >(3);
+    buffer[0]   = L'a';
+    buffer[1]   = L'b';
+    buffer[2]   = L'c';
+    wchar_t* s  = gum::coco_string_create(buffer.get(), 0, 3);
+    CHECK(gum::coco_string_equal(s, L"abc"));
+    gum::coco_string_delete(s);
+    s = gum::coco_string_create(buffer.get(), 1, 2);
+    CHECK(gum::coco_string_equal(s, L"bc"));
+    gum::coco_string_delete(s);
   }
 
   GUM_TEST(CreateLower) {

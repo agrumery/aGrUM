@@ -63,6 +63,12 @@ namespace gum {
     GUM_CONS_CPY(IApproximationSchemeConfiguration);
   }
 
+  IApproximationSchemeConfiguration& IApproximationSchemeConfiguration::operator=(
+      const IApproximationSchemeConfiguration& /*from*/) {
+    // a listener follows an object, not its value: onProgress and onStop are kept
+    return *this;
+  }
+
   IApproximationSchemeConfiguration::~IApproximationSchemeConfiguration() {
     GUM_DESTRUCTOR(IApproximationSchemeConfiguration);
   }

@@ -41,11 +41,14 @@
 #pragma once
 
 
+#include <algorithm>
 #include <iostream>
+#include <ranges>
 #include <string>
 
 #include <agrum/base/core/list.h>
 #include <agrum/base/core/set.h>
+#include <agrum/base/graphs/graphElements.h>
 
 #include <testunits/gumtest/AgrumTestSuite.h>
 #include <testunits/gumtest/utils.h>
@@ -665,5 +668,25 @@ namespace gum_tests {
     CHECK(!t3.isStrictSupersetOf(t1));
     CHECK(!t3.isStrictSupersetOf(t2));
     CHECK(!t3.isStrictSupersetOf(t3));
+  }
+
+  GUM_TEST(StdRanges) {
+    static_assert(std::ranges::forward_range< gum::Set< int > >);
+    static_assert(std::ranges::forward_range< const gum::NodeSet >);
+
+    const gum::NodeSet set{1, 3, 5};
+    CHECK(std::ranges::any_of(set, [](const gum::NodeId n) { return n == 3; }));
+    CHECK(!std::ranges::any_of(set, [](const gum::NodeId n) { return n == 2; }));
+    CHECK(std::ranges::all_of(set, [](const gum::NodeId n) { return n % 2 == 1; }));
+
+    auto it   = set.begin();
+    auto prev = it++;
+    CHECK(prev == set.begin());
+    CHECK(it != set.begin());
+
+    auto safe      = set.beginSafe();
+    auto safe_prev = safe++;
+    CHECK(safe_prev == set.beginSafe());
+    CHECK(safe != set.beginSafe());
   }
 }   // namespace gum_tests

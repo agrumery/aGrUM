@@ -42,6 +42,7 @@
 
 
 #include <iostream>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -601,6 +602,21 @@ namespace gum_tests {
         // all the configurations have the same probability: P(e) = 0.1^3
         CHECK_EQ(ie.evidenceProbability(), doctest::Approx(1e-3));
       }
+    }
+  }
+
+  // the values of an evidence must be finite and non-negative, and not all null
+  GUM_TEST(InvalidEvidenceIsRefused) {
+    const auto   mn  = gum::MarkovRandomField< double >::fastPrototype("A--B--C");
+    const double nan = std::numeric_limits< double >::quiet_NaN();
+    const double inf = std::numeric_limits< double >::infinity();
+    for (const auto& values: {std::vector< double >{nan, 1.0},
+                              std::vector< double >{inf, 0.0},
+                              std::vector< double >{-0.5, 1.5},
+                              std::vector< double >{0.0, 0.0}}) {
+      gum::ShaferShenoyMRFInference< double > ie(&mn);
+      CHECK_THROWS_AS(ie.addEvidence("A", values), const gum::InvalidArgument&);
+      CHECK(!ie.hasEvidence("A"));
     }
   }
 

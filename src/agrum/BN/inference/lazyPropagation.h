@@ -49,6 +49,7 @@
 #ifndef GUM_LAZY_PROPAGATION_H
 #define GUM_LAZY_PROPAGATION_H
 
+#include <algorithm>
 #include <utility>
 
 #include <agrum/agrum.h>

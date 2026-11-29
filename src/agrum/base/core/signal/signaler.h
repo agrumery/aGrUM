@@ -171,6 +171,9 @@ namespace gum {
       BasicSignaler(const BasicSignaler& other);
 
       public:
+      /// No assignment: a connector belongs to one signaler (it would be deleted twice).
+      BasicSignaler& operator=(const BasicSignaler&) = delete;
+
       /// Destructor: detaches from all targets and deletes connectors.
       ~BasicSignaler() override;
 
@@ -240,6 +243,9 @@ namespace gum {
 
     /// Copy constructor.
     Signaler(const Signaler& other);
+
+    /// No assignment: the listeners follow a signaler, they are not copied by an assignment.
+    Signaler& operator=(const Signaler&) = delete;
 
     /// Destructor.
     ~Signaler() override { GUM_DESTRUCTOR(Signaler); }

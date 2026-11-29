@@ -38,6 +38,7 @@
 #                                                                          #
 ############################################################################
 
+import os
 import time
 
 from .ActBuilder import ActBuilder
@@ -54,6 +55,9 @@ class ActBuilderDocSphinx(ActBuilder):
 
   def build(self) -> bool:
     self.run_start()
+    # the documentation goes to the build tree of pyAgrum (compiled in Release below), not to the
+    # default build/ of the Sphinx Makefile (absolute path computed from the root of the sources)
+    docs_root = os.path.abspath(os.path.join(cfg.buildDir, "pyAgrum", cfg.buildPath["Release"], "wrappers", "pyagrum"))
     compilation = None
     if self.current["build"] != "doc-only":
       t0 = time.time()
@@ -74,13 +78,13 @@ class ActBuilderDocSphinx(ActBuilder):
     safe_cd(self.current, "wrappers")
     safe_cd(self.current, "pyagrum")
     safe_cd(self.current, "doc")
-    self.execFromLine("make")
+    self.execFromLine(f'make RTDDIR="{docs_root}/docs" DOCTREESDIR="{docs_root}/doctrees"')
     safe_cd(self.current, "..")
     safe_cd(self.current, "..")
     safe_cd(self.current, "..")
     self.run_done("Sphinxing pyAgrum")
 
-    self.conclude_doc(f"{cfg.buildDir}/pyAgrum/release/wrappers/pyagrum/docs", time.time() - t0, compilation)
+    self.conclude_doc(f"{docs_root}/docs", time.time() - t0, compilation)
     self.run_done()
 
     return True

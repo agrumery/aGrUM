@@ -123,21 +123,11 @@ namespace gum {
     str << bn.size() << std::endl;   // number of tensors
 
     for (auto node: bn.nodes()) {
-      const auto& p = bn.cpt(node);
-      str << p.nbrDim() << " ";
-      // P(X|Y,Z) has to be written "Y Z X". So we need to keep the first var (X)
-      // in order to print it at last
-      NodeId first   = 0;
-      bool   isFirst = true;
-      for (auto k: p.variablesSequence()) {
-        if (isFirst) {
-          isFirst = false;
-          first   = bn.idFromName(k->name());
-        } else {
-          str << bn.idFromName(k->name()) << " ";
-        }
-      }
-      str << std::format("{}   # {}\n", first, bn.variable(node).name());
+      const auto scope = _scope_(bn, node);
+      str << scope.size();
+      for (const auto k: scope)
+        str << " " << k;
+      str << std::format("   # {}\n", bn.variable(node).name());
     }
     str << std::endl;
 
@@ -148,9 +138,12 @@ namespace gum {
   std::string UAIBNWriter< GUM_SCALAR >::_cptBloc_(const IBayesNet< GUM_SCALAR >& bn, NodeId node) {
     std::stringstream str;
 
-    const auto& p = bn.cpt(node);
-    str << p.domainSize();
+    // the scope is the reversed sequence of the variables of the CPT: the order of the UAI table
+    // (the last variable of the scope varies fastest) is the order of the CPT itself
+    const auto&   p = bn.cpt(node);
     Instantiation I(p);
+
+    str << p.domainSize();
     for (I.setFirst(); !I.end(); ++I) {
       if (I.val(0) == 0) str << std::endl << "  ";
       str << p[I] << " ";
@@ -158,6 +151,21 @@ namespace gum {
     str << std::endl;
 
     return str.str();
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
+  std::vector< NodeId > UAIBNWriter< GUM_SCALAR >::_scope_(const IBayesNet< GUM_SCALAR >& bn,
+                                                           NodeId                         node) {
+    // the reversed sequence of the variables of the CPT, whose first variable is node
+    const auto&           p = bn.cpt(node);
+    std::vector< NodeId > scope;
+    for (Idx k = p.nbrDim(); k > 0; --k)
+      scope.push_back(bn.idFromName(p.variable(k - 1).name()));
+    if (scope.back() != node)
+      GUM_ERROR(FatalError,
+                "The first variable of the CPT of '" << bn.variable(node).name() << "' is not '"
+                                                     << bn.variable(node).name() << "'.")
+    return scope;
   }
 
 } /* namespace gum */

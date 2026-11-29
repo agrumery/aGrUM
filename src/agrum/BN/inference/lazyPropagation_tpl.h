@@ -2382,8 +2382,10 @@ namespace gum {
     } const restorer{*this, old_projection_op, projection_op_changed};
 
     // make all nodes targets and remove all the target sets: the targets of the user are
-    // restored by the guard (also if an exception is raised)
-    const typename GraphicalModelInference< GUM_SCALAR >::StateGuard_ guard(*this);
+    // restored by the guard (also if an exception is raised). The evidence is not changed: not
+    // restoring it keeps the junction tree for the next inferences
+    using GMI = GraphicalModelInference< GUM_SCALAR >;
+    const typename GMI::StateGuard_ guard(*this, GMI::RestoredState_::TargetsOnly);
     if (this->isInTargetMode()) {
       this->eraseAllTargets();
       this->addAllTargets();
@@ -2410,17 +2412,25 @@ namespace gum {
           // were sent by all its neighbors. Then extract only the variables
           // that have no value yet
           auto clique_nodes = _JT_->clique(clique);
-          auto pot          = unnormalizedJointPosterior_(clique_nodes);
-          auto pot_argmax   = pot->extract(instantiations).argmax();
-          delete pot;
-          const auto& new_instantiation = *(pot_argmax.first.begin());
 
-          // update the instantiation of the MPE variables
-          for (const auto node: clique_nodes) {
-            const auto& variable = this->BN().variable(node);
-            if (!instantiations.contains(variable)) {
-              instantiations.add(variable);
-              instantiations.chgVal(variable, new_instantiation.val(variable));
+          // a clique (e.g. one added by the binary join tree) may only contain variables that
+          // already have a value: nothing to compute, the diffusion goes on
+          const bool has_new_variable = std::ranges::any_of(clique_nodes, [&](const NodeId node) {
+            return !instantiations.contains(this->BN().variable(node));
+          });
+          if (has_new_variable) {
+            auto pot        = unnormalizedJointPosterior_(clique_nodes);
+            auto pot_argmax = pot->extract(instantiations).argmax();
+            delete pot;
+            const auto& new_instantiation = *(pot_argmax.first.begin());
+
+            // update the instantiation of the MPE variables
+            for (const auto node: clique_nodes) {
+              const auto& variable = this->BN().variable(node);
+              if (!instantiations.contains(variable)) {
+                instantiations.add(variable);
+                instantiations.chgVal(variable, new_instantiation.val(variable));
+              }
             }
           }
 

@@ -203,26 +203,19 @@ namespace gum {
   template < GUM_Numeric GUM_SCALAR >
   bool GraphicalModelInference< GUM_SCALAR >::_isHardEvidence_(const Tensor< GUM_SCALAR >& pot,
                                                                Idx& val) const {
-    // checking if pot is determininstic
-    bool          notZero = false;
+    std::vector< GUM_SCALAR > values;
+    values.reserve(pot.domainSize());
     Instantiation I(pot);
+    for (I.setFirst(); !I.end(); I.inc())
+      values.push_back(pot[I]);
+    checkEvidenceValues(values, "evidence on '" + pot.variable(0).name() + "'");
 
-    for (I.setFirst(); !I.end(); I.inc()) {
-      if (pot[I] != GUM_SCALAR(0.0)) {
-        if (notZero) {   // we already met a non-zero value
-          return false;
-        } else {
-          val     = I.val(0);
-          notZero = true;   // this is the first met non-zero value
-        }
-      }
-    }
-
-    if (!notZero) {   // we met no non-zero value
-      GUM_ERROR(FatalError, "Evidence of impossibility (vector of 0s)")
-    }
-
-    return true;   // pot is deterministic
+    // pot is deterministic if it has only one non-zero value
+    if (std::ranges::count_if(values, [](const GUM_SCALAR v) { return v != GUM_SCALAR(0); }) != 1)
+      return false;
+    val = Idx(std::ranges::find_if(values, [](const GUM_SCALAR v) { return v != GUM_SCALAR(0); })
+              - values.begin());
+    return true;
   }
 
   // adds a new hard evidence on node id
@@ -656,7 +649,12 @@ namespace gum {
   }
 
   template < GUM_Numeric GUM_SCALAR >
-  std::function< void() > GraphicalModelInference< GUM_SCALAR >::stateRestorer_() {
+  std::function< void() > GraphicalModelInference< GUM_SCALAR >::targetsRestorer_() {
+    return []() {};
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
+  std::function< void() > GraphicalModelInference< GUM_SCALAR >::evidenceRestorer_() {
     NodeProperty< Tensor< GUM_SCALAR > > evidence;
     for (const auto& ev: this->evidence())
       evidence.insert(ev.first, *(ev.second));
@@ -668,9 +666,22 @@ namespace gum {
   }
 
   template < GUM_Numeric GUM_SCALAR >
+  std::function< void() >
+      GraphicalModelInference< GUM_SCALAR >::stateRestorer_(const RestoredState_ state) {
+    auto targets = targetsRestorer_();
+    if (state == RestoredState_::TargetsOnly) return targets;
+    return [targets = std::move(targets), evidence = evidenceRestorer_()]() {
+      targets();
+      evidence();
+    };
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
   GraphicalModelInference< GUM_SCALAR >::StateGuard_::StateGuard_(
-      GraphicalModelInference< GUM_SCALAR >& inference) :
-      _restore_(inference.stateRestorer_()), _uncaught_exceptions_(std::uncaught_exceptions()) {}
+      GraphicalModelInference< GUM_SCALAR >& inference,
+      const RestoredState_                   state) :
+      _restore_(inference.stateRestorer_(state)),
+      _uncaught_exceptions_(std::uncaught_exceptions()) {}
 
   template < GUM_Numeric GUM_SCALAR >
   GraphicalModelInference< GUM_SCALAR >::StateGuard_::~StateGuard_() noexcept(false) {

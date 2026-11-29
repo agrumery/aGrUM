@@ -49,6 +49,7 @@
 #ifndef GUM_BAYESNET_FACTORY_H
 #define GUM_BAYESNET_FACTORY_H
 
+#include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
