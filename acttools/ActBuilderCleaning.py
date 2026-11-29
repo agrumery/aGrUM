@@ -45,6 +45,7 @@ import shutil
 import time
 
 from .ActBuilder import ActBuilder, warn
+from .configuration import cfg
 from .utils import notif
 
 
@@ -91,10 +92,10 @@ class ActBuilderCleaning(ActBuilder):
           if not self.current["dry_run"]:
             self._rmtree_or_empty(fichier)
           ops += 1
-    if os.path.isdir("build"):
-      notif("Removing build")
+    if os.path.isdir(cfg.buildDir):
+      notif(f"Removing {cfg.buildDir}")
       if not self.current["dry_run"]:
-        self._rmtree_or_empty("build")
+        self._rmtree_or_empty(cfg.buildDir)
       ops += 1
     if self.current["action"] == "purge":
       self.run_start("purging atg files")

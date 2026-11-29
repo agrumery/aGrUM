@@ -221,9 +221,9 @@ class ActBuilder:
         notif(f"┃ post    ┃ ⏱️ {tp:8.2f}s ┃")
       notif("┗─────────┻──────────────┛")
 
-  def conclude_doc(self, html_dir: str, elapsed: float):
+  def conclude_doc(self, html_dir: str, elapsed: float, compilation: float | None = None):
     """
-    Print a summary of a documentation build: generation time, number of html pages,
+    Print a summary of a documentation build: compilation time (if any), generation time, number of html pages,
     number of files and total size of the generated documentation.
 
     Parameters
@@ -232,6 +232,8 @@ class ActBuilder:
       The folder containing the generated documentation.
     elapsed : float
       The generation time (in seconds).
+    compilation : float | None
+      The time (in seconds) of the compilation done before the generation, if any.
     """
     if self.current["dry_run"]:
       return
@@ -255,7 +257,9 @@ class ActBuilder:
 
     notif(f"Documentation in [[{os.path.abspath(html_dir)}]]")
     notif("┏────────────┳──────────────┓")
-    notif(f"┃ time       ┃ {elapsed:11.2f}s ┃")
+    if compilation is not None:
+      notif(f"┃ compile    ┃ {compilation:11.2f}s ┃")
+    notif(f"┃ generation ┃ {elapsed:11.2f}s ┃")
     notif(f"┃ html pages ┃ {nb_html:12d} ┃")
     notif(f"┃ files      ┃ {nb_files:12d} ┃")
     notif(f"┃ total size ┃ {human_size:9.1f} {unit:<2} ┃")

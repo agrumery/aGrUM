@@ -41,6 +41,7 @@
 import time
 
 from .ActBuilder import ActBuilder
+from .configuration import cfg
 from .utils import safe_cd
 
 
@@ -52,9 +53,10 @@ class ActBuilderDocSphinx(ActBuilder):
     return True
 
   def build(self) -> bool:
-    t0 = time.time()
     self.run_start()
+    compilation = None
     if self.current["build"] != "doc-only":
+      t0 = time.time()
       self.run_start("Compiling pyAgrum")
       buildcurrent = self.current.copy()
       buildcurrent["action"] = "lib"
@@ -65,7 +67,9 @@ class ActBuilderDocSphinx(ActBuilder):
       b = ActBuilderPyAgrum(buildcurrent)
       b.build()
       self.run_done("Compiling pyAgrum")
+      compilation = time.time() - t0
 
+    t0 = time.time()
     self.run_start("Sphinxing pyAgrum")
     safe_cd(self.current, "wrappers")
     safe_cd(self.current, "pyagrum")
@@ -76,7 +80,7 @@ class ActBuilderDocSphinx(ActBuilder):
     safe_cd(self.current, "..")
     self.run_done("Sphinxing pyAgrum")
 
-    self.conclude_doc("build/pyAgrum/release/wrappers/pyagrum/docs", time.time() - t0)
+    self.conclude_doc(f"{cfg.buildDir}/pyAgrum/release/wrappers/pyagrum/docs", time.time() - t0, compilation)
     self.run_done()
 
     return True

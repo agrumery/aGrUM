@@ -44,7 +44,7 @@ import platform
 
 from .configuration import cfg, configure_cli_options, configure_colors, init_params
 from .invocation import show_invocation
-from .utils import about, critic, error, notif
+from .utils import about, critic, error, notif, set_build_dir
 
 
 def extract_cmd_from_args(current: dict[str, str | bool], args: set[str]) -> None:
@@ -198,6 +198,7 @@ def main() -> int:
   options = cfg.parser.parse_intermixed_args()
   extract_cmd_from_args(current, options.cmds)
   update_options_from_args(current, options)
+  set_build_dir(current["build_dir"])
 
   # Resolve per-target modules/tests: if not explicitly provided on CLI, use the target-specific stored value.
   # Exception: for the 'test' action, -m given alone (without -t) drops the persisted -t, since a test

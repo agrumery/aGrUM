@@ -44,7 +44,7 @@ import sys
 
 from .ActBuilder import ActBuilder
 from .ActBuilderWheel import ActBuilderWheel
-from .utils import safe_cd
+from .utils import cd_build_dir, safe_cd
 
 
 class ActBuilderPipInstall(ActBuilder):
@@ -57,7 +57,7 @@ class ActBuilderPipInstall(ActBuilder):
   def build(self) -> bool:
     self.run_start()
 
-    safe_cd(self.current, "build")
+    cd_build_dir(self.current)
     safe_cd(self.current, "wheel")
     tmp = os.getcwd()
     safe_cd(self.current, "..")

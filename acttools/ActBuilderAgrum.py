@@ -48,7 +48,7 @@ import time
 
 from .ActBuilder import ActBuilder, cmake_compiler_flags
 from .configuration import cfg
-from .utils import critic, cross_platform_rel_path, error, notif, safe_cd, setifyString
+from .utils import cd_build_dir, critic, cross_platform_rel_path, error, notif, safe_cd, setifyString
 
 
 def test_name(filename: str) -> str:
@@ -117,7 +117,18 @@ class ActBuilderAgrum(ActBuilder):
     super().__init__(current)
 
   def check_consistency(self) -> bool:
+    # act test aGrUM -m client: the client of the installed aGrUM (src/testunits/installedClient) instead of gumTest
+    self.client = self.current["action"] == "test" and self.current["modules"].lower() == "client"
+    self._root = os.getcwd()  # the root of the repository (build() changes the current directory)
+    if "client" in setifyString(self.current["modules"].lower()) and self.current["modules"].lower() != "client":
+      error("The module [[client]] is exclusive: act test release aGrUM -m client (not combined with other modules)")
+      return False
     match self.current["modules"].lower():
+      case "client":
+        if not self.client:
+          error("The module [[client]] is only a test: act test release aGrUM -m client")
+          return False
+        self.modules = set(cfg.modules.keys())  # the whole library is installed
       case "all":
         self.modules = set(cfg.modules.keys())
       case "quick":
@@ -132,7 +143,7 @@ class ActBuilderAgrum(ActBuilder):
       print_tests(self.modules)
       return False
 
-    if self.current["action"] == "test":
+    if self.current["action"] == "test" and not self.client:
       alltests = {
         test_name(testname): cross_platform_rel_path(testname, "src/testunits")
         for mn in self.modules
@@ -177,7 +188,7 @@ class ActBuilderAgrum(ActBuilder):
     else:
       line += " -DUSE_NANODBC=OFF"
 
-    line += " -DCMAKE_INSTALL_PREFIX=" + '"' + self.current["destination"] + '"'
+    line += " -DCMAKE_INSTALL_PREFIX=" + '"' + (self.clientPrefix if self.client else self.current["destination"]) + '"'
 
     # defaults to lib64 on manylinux images
     if "Linux" in platform.system():
@@ -223,7 +234,7 @@ class ActBuilderAgrum(ActBuilder):
 
   def build_makeForMsBuildSystem(self) -> str:
     line = cfg.msbuild
-    match self.current["action"]:
+    match "install" if self.client else self.current["action"]:
       case "test":
         line += f' agrum.sln /t:gumTest /p:Configuration="{self.current["mode"]}"'
       case "install":
@@ -241,7 +252,7 @@ class ActBuilderAgrum(ActBuilder):
   def build_makeForMakeSystem(self) -> str:
     line = cfg.make
 
-    match self.current["action"]:
+    match "install" if self.client else self.current["action"]:
       case "test":
         line += " gumTest"
       case "install":
@@ -262,9 +273,50 @@ class ActBuilderAgrum(ActBuilder):
     else:
       return self.build_makeForMakeSystem()
 
+  def _clientDir(self, name: str) -> str:
+    """An absolute directory of the client test in the build directory of the current mode."""
+    return os.path.join(self._root, cfg.buildDir, "aGrUM", cfg.buildPath[self.current["mode"]], name)
+
+  @property
+  def clientPrefix(self) -> str:
+    """Where aGrUM is installed for the client test."""
+    return self._clientDir("installedPrefix")
+
+  @property
+  def clientBuildDir(self) -> str:
+    """Where the client is built."""
+    return self._clientDir("installedClient")
+
+  @property
+  def clientSource(self) -> str:
+    """The sources of the client."""
+    return os.path.join(self._root, "src", "testunits", "installedClient")
+
+  def _runInstalledClient(self) -> bool:
+    """Configures, builds and runs src/testunits/installedClient against the aGrUM installed in self.clientPrefix:
+    the exported CMake targets must be enough to compile, link and run a client program (issue #212, found on
+    Windows: the CI job windows_conda_forge runs the same client against the conda package)."""
+    build_dir = self.clientBuildDir
+    shutil.rmtree(build_dir, ignore_errors=True)
+    configure = (
+      f'{cfg.cmake} -S "{self.clientSource}" -B "{build_dir}" -DCMAKE_BUILD_TYPE={self.current["mode"]}'
+      f' "-DCMAKE_PREFIX_PATH={self.clientPrefix}"' + cmake_compiler_flags(self.current)
+    )
+    if 0 != self.execFromLine(configure.replace("\\", "/"), checkRC=False):
+      return False
+    if 0 != self.execFromLine(f'{cfg.cmake} --build "{build_dir}" --config {self.current["mode"]}', checkRC=False):
+      return False
+    if cfg.os_platform == "win32":
+      exe = os.path.join(build_dir, self.current["mode"], "installedClient.exe")
+      if not os.path.exists(exe):  # single-configuration generators (mingw64)
+        exe = os.path.join(build_dir, "installedClient.exe")
+    else:
+      exe = os.path.join(build_dir, "installedClient")
+    return 0 == self.execFromLine(f'"{exe}"', checkRC=False)
+
   def build_post(self) -> str:
     line = ""
-    if self.current["action"] == "test":
+    if self.current["action"] == "test" and not self.client:
       if cfg.os_platform == "win32":
         if self.current["compiler"] == "mingw64":
           line = "src\\gumTest.exe"
@@ -317,7 +369,7 @@ class ActBuilderAgrum(ActBuilder):
     prefix = "build ⮕ " + self.current["mode"] + " ⮕️ "
     self.run_start(prefix)
 
-    safe_cd(self.current, "build")
+    cd_build_dir(self.current)
     safe_cd(self.current, "aGrUM")
     safe_cd(self.current, cfg.buildPath[self.current["mode"]])
 
@@ -351,6 +403,10 @@ class ActBuilderAgrum(ActBuilder):
 
     if not err and self.current["action"] == "install":
       self.install_gum_cppnb_package()
+
+    if not err and self.client:
+      self.run_start(prefix + "client")
+      err = not self._runInstalledClient()
 
     self.conclude(gc, gm, gb)
     if not err:

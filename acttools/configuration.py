@@ -263,6 +263,7 @@ def init_params() -> None:
     "no_gil": False,  # used to disable the GIL in the python wrapper
     "force_swig": False,  # force SWIG to regenerate wrappers
     "test_build_path": "local",  # "local" or "installed" — which pyAgrum build to test
+    "build_dir": "build",  # the build directory (a folder at the root of aGrUM)
   }
 
   if cfg.os_platform == "Windows":
@@ -307,6 +308,7 @@ def init_params() -> None:
     "svg",
     "force_swig",
     "only",
+    "build_dir",
   ]
   cfg.mains = ["action", "target", "mode"]
   cfg.specialActions = ["show", "clean", "purge", "guideline"]
@@ -530,7 +532,7 @@ def configure_cli_options(current: dict[str, str | bool]) -> None:
     "--check",
     help=(
       "act guideline: select checks using +/- syntax "
-      "(checks: cpp,python,lint,header,coverage,deps,tidy,pyrefly,pureheader,inline,pygum,pyannot,pytyping,examples,"
+      "(checks: cpp,python,lint,header,coverage,deps,tidy,pyrefly,pureheader,guards,inline,pygum,pyannot,pytyping,examples,"
       "swigrefs,all). "
       "Default: all checks except tidy, inline, pygum and pytyping (slow, or require a prior build: "
       "compile_commands.json for tidy/inline, generated SWIG wrap files for pygum, installed pyagrum and mypy "
@@ -546,7 +548,7 @@ def configure_cli_options(current: dict[str, str | bool]) -> None:
     help=(
       "act guideline: restrict inspected/modified files to those matching this "
       "glob pattern (e.g. --source '*graph*.h'). Applies only to file-list-based "
-      "checks (cpp/header/format/pureheader)."
+      "checks (cpp/header/format/pureheader/guards)."
     ),
     dest="source",
     default=None,
@@ -600,6 +602,16 @@ def configure_cli_options(current: dict[str, str | bool]) -> None:
     action="store_true",
     dest="force_swig",
     default=False,
+  )
+  cfg.parser.add_argument(
+    "--build-dir",
+    help=(
+      "build directory: a folder at the root of aGrUM (default: build), for builds that do not interact "
+      "(not saved as default)."
+    ),
+    dest="build_dir",
+    default="build",
+    metavar="FOLDER",
   )
   cfg.parser.add_argument(
     "--test_build_path",

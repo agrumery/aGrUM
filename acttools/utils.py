@@ -87,6 +87,36 @@ def safe_cd(current: dict[str, str | bool], folder: str):
   os.chdir(folder)
 
 
+# written in a build directory created by act: a build directory is ignored by git and by the source scans
+_BUILD_DIR_MARKER = ".act_build_dir"
+
+
+def set_build_dir(folder: str) -> None:
+  """Set the build directory of act (--build-dir): the name of a folder at the root of aGrUM."""
+  if folder in {"", ".", ".."} or "/" in folder or "\\" in folder:
+    critic(f"--build-dir [[{folder}]] must be the name of a folder at the root of aGrUM")
+  cfg.buildDir = folder
+
+
+def cd_build_dir(current: dict[str, str | bool]) -> None:
+  """cd (from the root of aGrUM) into the build directory, created with a .gitignore if needed."""
+  if not os.path.exists(cfg.buildDir):
+    os.mkdir(cfg.buildDir)
+    for name, content in ((_BUILD_DIR_MARKER, ""), (".gitignore", "*\n")):
+      with open(os.path.join(cfg.buildDir, name), "w", encoding="utf-8") as f:
+        f.write(content)
+  safe_cd(current, cfg.buildDir)
+
+
+def is_in_build_dir(path: str, root: str = ".") -> bool:
+  """True if path (in root, the root of aGrUM) is in a build directory: build, cmake-build-* or created by act."""
+  parts = Path(os.path.relpath(path, root)).parts
+  if not parts:
+    return False
+  top = parts[0]
+  return top == "build" or top.startswith("cmake-build-") or os.path.isfile(os.path.join(root, top, _BUILD_DIR_MARKER))
+
+
 def printutf8(s: str, end="\n"):
   """
   Print a string in utf-8 encoding, handling potential encoding issues.
@@ -241,7 +271,7 @@ def srcPyIpynbAgrum() -> Iterator[str]:
 
 def srcCmakeAgrum() -> Iterator[str]:
   for f in recglob(".", "CMakeLists.txt"):
-    if not f.startswith("build/") and not f.startswith("cmake-build-"):
+    if not is_in_build_dir(f):
       yield f
 
 

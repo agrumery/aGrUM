@@ -45,7 +45,7 @@ import time
 
 from .ActBuilderAgrum import ActBuilderAgrum
 from .configuration import cfg
-from .utils import error, safe_cd, warn
+from .utils import cd_build_dir, error, safe_cd, warn
 
 
 class ActBuilderDocDoxygen(ActBuilderAgrum):
@@ -75,11 +75,11 @@ class ActBuilderDocDoxygen(ActBuilderAgrum):
     t0 = time.time()
 
     # remove the previous documentation so that the summary only counts the generated files
-    html_dir = os.path.join("build", "aGrUM", cfg.buildPath[self.current["mode"]], "docs", "html")
+    html_dir = os.path.join(cfg.buildDir, "aGrUM", cfg.buildPath[self.current["mode"]], "docs", "html")
     if not self.current["dry_run"]:
       shutil.rmtree(html_dir, ignore_errors=True)
 
-    safe_cd(self.current, "build")
+    cd_build_dir(self.current)
     safe_cd(self.current, "aGrUM")
     safe_cd(self.current, cfg.buildPath[self.current["mode"]])
 

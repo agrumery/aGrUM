@@ -71,6 +71,7 @@ def go():
   parser.add_argument("test_build_path", nargs="?", default="local", choices=["installed", "local"], type=str.lower)
   parser.add_argument("-m", dest="module", default="")
   parser.add_argument("-t", dest="suite", default="all")
+  parser.add_argument("--build-dir", dest="build_dir", default="build")  # the build directory of act
   args, _ = parser.parse_known_args(sys.argv[1:])
 
   mod = args.mode
@@ -99,7 +100,9 @@ def go():
     )
     sys.exit(1)
 
-  logfilename = cwd + "/../../../pyAgrumTests.log"
+  # in the root of aGrUM for the default build directory, in the build directory otherwise
+  logdir = "/../../.." if args.build_dir == "build" else "/../.."
+  logfilename = cwd + logdir + "/pyAgrumTests.log"
   notif(f"log : {logfilename}")
 
   log = logging.getLogger("pyAgrum")
@@ -129,11 +132,10 @@ def go():
   sys.path.insert(0, os.path.join(os.getcwd(), "tests"))
   sys.path.insert(0, os.getcwd())
 
+  libagrum = None  # the tested pyAgrum: the installed one, or the one of a local build
+  dll_dirs = []
   if islocal:
-    if mod == "debug":
-      build_dir = os.path.abspath("../../../build/pyAgrum/debug")
-    else:
-      build_dir = os.path.abspath("../../../build/pyAgrum/release")
+    build_dir = os.path.abspath(f"../../../{args.build_dir}/pyAgrum/{mod}")
     libagrum = os.path.join(build_dir, "wrappers")
     sys.path.insert(0, libagrum)  # to force using local pyAgrum for the tests (and not installed one)
 
@@ -151,6 +153,7 @@ def go():
       for dirpath, _, filenames in os.walk(build_dir):
         if any(f.lower().endswith(".dll") for f in filenames):
           os.add_dll_directory(dirpath)
+          dll_dirs.append(dirpath)
 
   import pyagrum as gum
 
@@ -177,7 +180,10 @@ def go():
     from utils.testsOnNotebooks import runNotebooks
 
     try:
-      total_errs += runNotebooks(name_filter=test_suite if test_suite else None)
+      # the kernels of the notebooks import the same pyAgrum as the tests
+      total_errs += runNotebooks(
+        name_filter=test_suite if test_suite else None, wrappers_path=libagrum, dll_dirs=dll_dirs
+      )
     except Exception as e:
       log.warning(f"Error in NotebookTestSuite : {e}")
       total_errs += 1

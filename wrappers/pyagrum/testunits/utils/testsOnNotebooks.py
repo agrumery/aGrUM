@@ -44,6 +44,7 @@ import logging
 import os
 import random
 import sys
+import tempfile
 import time
 import traceback
 import warnings
@@ -64,10 +65,23 @@ _NB_NAME_WIDTH = 44
 _NOISY_LOGGERS = ("nbconvert", "jupyter_client", "jupyter_core", "traitlets")
 
 
-def processNotebook(notebook_filename: str) -> tuple[int, str, float]:
+def _dllCell(dll_dirs: list[str]) -> str:
+  """The first cell of a tested notebook on Windows: the DLLs of the build are not found from PATH (see gumTest.py)."""
+  return f"import os\nfor _dir in {dll_dirs!r}:\n  os.add_dll_directory(_dir)"
+
+
+def processNotebook(
+  notebook_filename: str, wrappers_path: str | None = None, dll_dirs: list[str] | None = None
+) -> tuple[int, str, float]:
+  """Runs a notebook; with wrappers_path (a local build), its kernel imports the pyAgrum of this build instead of the
+  installed one."""
   # Silence noisy loggers — we are in a worker subprocess.
   for name in _NOISY_LOGGERS:
     logging.getLogger(name).setLevel(logging.CRITICAL)
+  if wrappers_path is not None:
+    # the kernel inherits the environment of this worker: pyAgrum is found in the build from the start of the kernel,
+    # also if an IPython startup file imports it before the first cell
+    os.environ["PYTHONPATH"] = os.pathsep.join(p for p in (wrappers_path, os.environ.get("PYTHONPATH")) if p)
 
   err = 0
   MAX_KERNEL_RETRIES = 3
@@ -79,18 +93,19 @@ def processNotebook(notebook_filename: str) -> tuple[int, str, float]:
         ep.log_output = False
         with open(notebook_filename, encoding="utf-8") as f:
           nb = nbformat.read(f, as_version=4)
-        nb["cells"].insert(
-          0,
-          nbformat.from_dict(
-            {
-              "outputs": [],
-              "execution_count": 1,
-              "metadata": {"collapsed": False, "editable": True, "deletable": True},
-              "cell_type": "code",
-              "source": 'import os,sys\nsys.path.insert(0, os.path.abspath("../../../build/pyAgrum/release/wrappers"))',
-            }
-          ),
-        )
+        if dll_dirs:
+          nb["cells"].insert(
+            0,
+            nbformat.from_dict(
+              {
+                "outputs": [],
+                "execution_count": 1,
+                "metadata": {"collapsed": False, "editable": True, "deletable": True},
+                "cell_type": "code",
+                "source": _dllCell(dll_dirs),
+              }
+            ),
+          )
         # Redirect fds 1 and 2 to /dev/null so kernel subprocess warnings
         # (e.g. IPKernelApp TCP encryption) don't pollute the display.
         _devnull_fd = os.open(os.devnull, os.O_WRONLY)
@@ -129,7 +144,10 @@ def _nb_line(icon: str, dur_str: str, name: str) -> str:
   return f"  {icon} [{dur_str}] {name[:_NB_NAME_WIDTH]:{_NB_NAME_WIDTH}}"
 
 
-def runNotebooks(lonb: list[str] = None, name_filter: str = None):
+def runNotebooks(
+  lonb: list[str] = None, name_filter: str = None, wrappers_path: str | None = None, dll_dirs: list[str] | None = None
+):
+  """Runs the notebooks; wrappers_path and dll_dirs: see processNotebook (None: the installed pyAgrum)."""
   # 80-Applications_ipywidgets.ipynb requires ipywidgets and a live kernel display;
   # it cannot run headlessly under nbconvert.
   excludes = {"80-Applications_ipywidgets.ipynb"}
@@ -185,13 +203,24 @@ def runNotebooks(lonb: list[str] = None, name_filter: str = None):
         print(_nb_line("💤", "        ", os.path.basename(f.filename)))
     print(_SEP)
 
-  with concurrent.futures.ProcessPoolExecutor() as executor:
-    for notebook_filename in lonb:
-      fut = executor.submit(processNotebook, notebook_filename)
-      fut.add_done_callback(done)
-      fut.filename = notebook_filename
-      futures.append(fut)
-    concurrent.futures.wait(futures)
+  # the kernels (started by the workers, which inherit this environment) ignore the IPython profiles of the user: a
+  # startup file importing pyagrum or gnb would hide a missing import in a notebook (as on the CI)
+  previous_ipythondir = os.environ.get("IPYTHONDIR")
+  with tempfile.TemporaryDirectory(prefix="pyagrum_nb_ipython_") as ipythondir:
+    os.environ["IPYTHONDIR"] = ipythondir
+    try:
+      with concurrent.futures.ProcessPoolExecutor() as executor:
+        for notebook_filename in lonb:
+          fut = executor.submit(processNotebook, notebook_filename, wrappers_path, dll_dirs)
+          fut.add_done_callback(done)
+          fut.filename = notebook_filename
+          futures.append(fut)
+        concurrent.futures.wait(futures)
+    finally:
+      if previous_ipythondir is None:
+        del os.environ["IPYTHONDIR"]
+      else:
+        os.environ["IPYTHONDIR"] = previous_ipythondir
 
   errs = 0
   total_time = 0

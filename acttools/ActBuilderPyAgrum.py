@@ -46,7 +46,7 @@ import time
 
 from .ActBuilder import ActBuilder, cmake_compiler_flags
 from .configuration import cfg
-from .utils import critic, error, notif, safe_cd
+from .utils import cd_build_dir, critic, error, is_in_build_dir, notif, safe_cd
 
 
 def _load_pyagrum_test_modules() -> set[str]:
@@ -215,6 +215,7 @@ class ActBuilderPyAgrum(ActBuilder):
     line = ""
     if self.current["action"] == "test":
       gumTest = "gumTest.py " + self.current["mode"] + " " + self.current["test_build_path"]
+      gumTest += f" --build-dir {cfg.buildDir}"
 
       mod_arg = "all" if self.current["modules"] in {"", "all"} else self.current["modules"].lower()
       test_arg = "all" if self.current["tests"] in {"", "all"} else self.current["tests"]
@@ -251,12 +252,11 @@ class ActBuilderPyAgrum(ActBuilder):
     if os.path.exists(check_cache):
       cache_mtime = max(cache_mtime, os.path.getmtime(check_cache))
     source_root = os.path.normpath(os.path.join("..", "..", ".."))
-    # The build tree lives at <source_root>/build/ — exclude it to avoid false
-    # positives from .cmake files that cmake itself writes into the build tree.
-    build_prefix = os.path.join(source_root, "build") + os.sep
+    # The build trees (this one and the other ones) are excluded to avoid false
+    # positives from .cmake files that cmake itself writes into a build tree.
     for pattern in ("CMakeLists.txt", "*.cmake"):
       for cmake_file in glob.glob(os.path.join(source_root, "**", pattern), recursive=True):
-        if os.path.normpath(cmake_file).startswith(build_prefix):
+        if is_in_build_dir(cmake_file, source_root):
           continue
         if os.path.getmtime(cmake_file) > cache_mtime:
           return True
@@ -266,7 +266,7 @@ class ActBuilderPyAgrum(ActBuilder):
     prefix = "build ⮕ " + self.current["mode"] + " ⮕ "
     self.run_start(prefix)
 
-    safe_cd(self.current, "build")
+    cd_build_dir(self.current)
     safe_cd(self.current, "pyAgrum")
     safe_cd(self.current, cfg.buildPath[self.current["mode"]])
 
