@@ -134,8 +134,8 @@ Raises
     If val is not a value for the node
   pyagrum.InvalidArgument
     If the size of vals is different from the domain side of the node
-  pyagrum.FatalError
-    If vals is a vector of 0s
+  pyagrum.InvalidArgument
+    If vals has a negative or non-finite value, or is a vector of 0s
   pyagrum.UndefinedElement
     If the node does not belong to the Bayesian network
 "
@@ -164,8 +164,8 @@ pyagrum.InvalidArgument
   If val is not a value for the node
 pyagrum.InvalidArgument
   If the size of vals is different from the domain side of the node
-pyagrum.FatalError
-  If vals is a vector of 0s
+pyagrum.InvalidArgument
+  If vals has a negative or non-finite value, or is a vector of 0s
 pyagrum.UndefinedElement
   If the node does not belong to the Bayesian network
 "
@@ -191,7 +191,7 @@ nodeName : str
 Raises
 ------
 pyagrum.NotFound
-  If the node does not belong to the Bayesian network
+  If nodeName is not the name of a node (an unknown node Id is not an error: nothing is removed)
 "
 
 
@@ -223,7 +223,7 @@ bool
 Raises
 ------
 pyagrum.NotFound
-  If the node does not belong to the Bayesian network
+  If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 "
 
 %feature("docstring") gum::ShaferShenoyLIMIDInference::hasHardEvidence
@@ -243,7 +243,7 @@ bool
 Raises
 ------
 pyagrum.NotFound
-  If the node does not belong to the Bayesian network
+  If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 "
 
 %feature("docstring") gum::ShaferShenoyLIMIDInference::hasSoftEvidence
@@ -263,7 +263,7 @@ bool
 Raises
 ------
 pyagrum.NotFound
-  If the node does not belong to the Bayesian network
+  If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 "
 
 

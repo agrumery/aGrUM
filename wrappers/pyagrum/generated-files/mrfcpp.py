@@ -1413,8 +1413,8 @@ class ShaferShenoyMRFInference(object):
             If one value is not a value for the node
         pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-        pyagrum.FatalError
-            If one value is a vector of 0s
+        pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
         pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -1441,8 +1441,8 @@ class ShaferShenoyMRFInference(object):
             If one value is not a value for the node
         pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-        pyagrum.FatalError
-            If one value is a vector of 0s
+        pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
         pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -1772,8 +1772,8 @@ class ShaferShenoyMRFInference(object):
             If val is not a value for the node
           pyagrum.InvalidArgument
             If the size of vals is different from the domain side of the node
-          pyagrum.FatalError
-            If vals is a vector of 0s
+          pyagrum.InvalidArgument
+            If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not added)
           pyagrum.FatalError
             If the evidence is soft and the inference is a sampling one (the evidence is not added)
           pyagrum.UndefinedElement
@@ -1808,8 +1808,8 @@ class ShaferShenoyMRFInference(object):
           If val is not a value for the node
         pyagrum.InvalidArgument
           If the size of vals is different from the domain side of the node
-        pyagrum.FatalError
-          If vals is a vector of 0s
+        pyagrum.InvalidArgument
+          If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not changed)
         pyagrum.FatalError
           If the evidence is soft and the inference is a sampling one (the evidence is not changed)
         pyagrum.UndefinedElement
@@ -1838,7 +1838,7 @@ class ShaferShenoyMRFInference(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _mrfcpp.ShaferShenoyMRFInference_hasEvidence(self, *args)
@@ -1878,7 +1878,7 @@ class ShaferShenoyMRFInference(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: nothing is removed)
 
         """
         return _mrfcpp.ShaferShenoyMRFInference_eraseEvidence(self, *args)
@@ -1901,7 +1901,7 @@ class ShaferShenoyMRFInference(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _mrfcpp.ShaferShenoyMRFInference_hasHardEvidence(self, *args)
@@ -1924,7 +1924,7 @@ class ShaferShenoyMRFInference(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _mrfcpp.ShaferShenoyMRFInference_hasSoftEvidence(self, *args)

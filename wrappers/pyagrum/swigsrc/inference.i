@@ -67,8 +67,8 @@ def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> N
         If one value is not a value for the node
     pyagrum.InvalidArgument
         If the size of a value is different from the domain side of the node
-    pyagrum.FatalError
-        If one value is a vector of 0s
+    pyagrum.InvalidArgument
+        If one value has a negative or non-finite value, or is a vector of 0s
     pyagrum.FatalError
         If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
         their loopy versions)
@@ -104,8 +104,8 @@ def updateEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -
         If one value is not a value for the node
       pyagrum.InvalidArgument
         If the size of a value is different from the domain side of the node
-      pyagrum.FatalError
-        If one value is a vector of 0s
+      pyagrum.InvalidArgument
+        If one value has a negative or non-finite value, or is a vector of 0s
       pyagrum.FatalError
         If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
         their loopy versions)
@@ -295,8 +295,9 @@ IMPROVE_EXACT_INFERENCE_API(VariableElimination)
 // The relevant tensors finder type is deprecated after 3.4.0 (the d-separation analysis is always
 // Bayes-Ball): the C++ constructors taking it and setRelevantTensorsFinderType are not wrapped.
 // In Python, both types are ints: an old call classname(bn, type, ...) emits the DeprecationWarning
-// and drops type, so that it is not taken for a FindBarrenNodesType.
-%define DEPRECATED_RELEVANT_TENSORS_FINDER_TYPE(classname)
+// and drops type, so that it is not taken for a FindBarrenNodesType. nbargs is the number of
+// arguments of the new complete signature (bn, barren_type[, use_binary_join_tree]).
+%define DEPRECATED_RELEVANT_TENSORS_FINDER_TYPE(classname, nbargs)
 %ignore gum::classname<double>::classname(const IBayesNet< double >*, RelevantTensorsFinderType);
 %ignore gum::classname<double>::classname(const IBayesNet< double >*, RelevantTensorsFinderType, FindBarrenNodesType);
 %ignore gum::classname<double>::classname(const IBayesNet< double >*, RelevantTensorsFinderType, FindBarrenNodesType, bool);
@@ -305,10 +306,18 @@ IMPROVE_EXACT_INFERENCE_API(VariableElimination)
   if len(args) > 1:
     import warnings
 
-    warnings.warn("the relevant tensors finder type (second argument) is deprecated after 3.4.0: "
-                  "the d-separation analysis is always Bayes-Ball, the type is ignored",
-                  DeprecationWarning, stacklevel=2)
-    args = (args[0],) + args[2:]
+    old_call = (len(args) > nbargs  # one argument more than the new signature
+                or (len(args) == 3 and not isinstance(args[2], bool))  # a type, not a bool, in 3rd
+                or args[1] not in (0, 1))  # a finder type that is not a barren nodes type
+    if old_call:
+      warnings.warn("the relevant tensors finder type (second argument) is deprecated after 3.4.0: "
+                    "the d-separation analysis is always Bayes-Ball, the type is ignored",
+                    DeprecationWarning, stacklevel=2)
+      args = (args[0],) + args[2:]
+    elif len(args) == 2:
+      warnings.warn("the second argument is read as the barren nodes type (the relevant tensors "
+                    "finder type is deprecated after 3.4.0): use setFindBarrenNodesType to avoid "
+                    "this warning", DeprecationWarning, stacklevel=2)
 %}
 %extend gum::classname<double> {
 %pythoncode {
@@ -333,9 +342,9 @@ def setRelevantTensorsFinderType(self, rel_type: int) -> None:
 }
 }
 %enddef
-DEPRECATED_RELEVANT_TENSORS_FINDER_TYPE(LazyPropagation)
-DEPRECATED_RELEVANT_TENSORS_FINDER_TYPE(ShaferShenoyInference)
-DEPRECATED_RELEVANT_TENSORS_FINDER_TYPE(VariableElimination)
+DEPRECATED_RELEVANT_TENSORS_FINDER_TYPE(LazyPropagation, 3)
+DEPRECATED_RELEVANT_TENSORS_FINDER_TYPE(ShaferShenoyInference, 3)
+DEPRECATED_RELEVANT_TENSORS_FINDER_TYPE(VariableElimination, 2)
 
 
 %define IMPROVE_APPROX_INFERENCE_API(constructor,classname...)

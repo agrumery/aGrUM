@@ -62,8 +62,8 @@ def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[pyagrum.Tenso
         If one value is not a value for the node
       pyagrum.InvalidArgument
         If the size of a value is different from the domain side of the node
-      pyagrum.FatalError
-        If one value is a vector of 0s
+      pyagrum.InvalidArgument
+        If one value has a negative or non-finite value, or is a vector of 0s
       pyagrum.UndefinedElement
         If one node does not belong to the influence diagram
     """
@@ -90,8 +90,8 @@ def updateEvidence(self, evidces: dict[typing.Any, typing.Any] | list[pyagrum.Te
         If one value is not a value for the node
       pyagrum.InvalidArgument
         If the size of a value is different from the domain side of the node
-      pyagrum.FatalError
-        If one value is a vector of 0s
+      pyagrum.InvalidArgument
+        If one value has a negative or non-finite value, or is a vector of 0s
       pyagrum.UndefinedElement
         If one node does not belong to the Bayesian network
     """

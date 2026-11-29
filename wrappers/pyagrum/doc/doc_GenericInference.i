@@ -130,8 +130,8 @@ Raises
     If val is not a value for the node
   pyagrum.InvalidArgument
     If the size of vals is different from the domain side of the node
-  pyagrum.FatalError
-    If vals is a vector of 0s
+  pyagrum.InvalidArgument
+    If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not added)
   pyagrum.FatalError
     If the evidence is soft and the inference is a sampling one (the evidence is not added)
   pyagrum.UndefinedElement
@@ -201,8 +201,8 @@ pyagrum.InvalidArgument
   If val is not a value for the node
 pyagrum.InvalidArgument
   If the size of vals is different from the domain side of the node
-pyagrum.FatalError
-  If vals is a vector of 0s
+pyagrum.InvalidArgument
+  If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not changed)
 pyagrum.FatalError
   If the evidence is soft and the inference is a sampling one (the evidence is not changed)
 pyagrum.UndefinedElement
@@ -254,7 +254,7 @@ nodeName : str
 Raises
 ------
 pyagrum.NotFound
-  If the node does not belong to the Bayesian network
+  If nodeName is not the name of a node (an unknown node Id is not an error: nothing is removed)
 "
 
 %feature("docstring") gum::classname::eraseJointTarget
@@ -376,7 +376,7 @@ bool
 Raises
 ------
 pyagrum.NotFound
-  If the node does not belong to the Bayesian network
+  If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 "
 
 %feature("docstring") gum::classname::hasHardEvidence
@@ -396,7 +396,7 @@ bool
 Raises
 ------
 pyagrum.NotFound
-  If the node does not belong to the Bayesian network
+  If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 "
 
 %feature("docstring") gum::classname::hasSoftEvidence
@@ -416,7 +416,7 @@ bool
 Raises
 ------
 pyagrum.NotFound
-  If the node does not belong to the Bayesian network
+  If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 "
 
 %feature("docstring") gum::classname::isJointTarget

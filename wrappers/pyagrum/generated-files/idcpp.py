@@ -1453,8 +1453,8 @@ class ShaferShenoyLIMIDInference(object):
             If one value is not a value for the node
           pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-          pyagrum.FatalError
-            If one value is a vector of 0s
+          pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
           pyagrum.UndefinedElement
             If one node does not belong to the influence diagram
         """
@@ -1481,8 +1481,8 @@ class ShaferShenoyLIMIDInference(object):
             If one value is not a value for the node
           pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-          pyagrum.FatalError
-            If one value is a vector of 0s
+          pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
           pyagrum.UndefinedElement
             If one node does not belong to the Bayesian network
         """
@@ -1575,8 +1575,8 @@ class ShaferShenoyLIMIDInference(object):
             If val is not a value for the node
           pyagrum.InvalidArgument
             If the size of vals is different from the domain side of the node
-          pyagrum.FatalError
-            If vals is a vector of 0s
+          pyagrum.InvalidArgument
+            If vals has a negative or non-finite value, or is a vector of 0s
           pyagrum.UndefinedElement
             If the node does not belong to the Bayesian network
 
@@ -1607,8 +1607,8 @@ class ShaferShenoyLIMIDInference(object):
           If val is not a value for the node
         pyagrum.InvalidArgument
           If the size of vals is different from the domain side of the node
-        pyagrum.FatalError
-          If vals is a vector of 0s
+        pyagrum.InvalidArgument
+          If vals has a negative or non-finite value, or is a vector of 0s
         pyagrum.UndefinedElement
           If the node does not belong to the Bayesian network
 
@@ -1635,7 +1635,7 @@ class ShaferShenoyLIMIDInference(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _idcpp.ShaferShenoyLIMIDInference_hasEvidence(self, *args)
@@ -1675,7 +1675,7 @@ class ShaferShenoyLIMIDInference(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: nothing is removed)
 
         """
         return _idcpp.ShaferShenoyLIMIDInference_eraseEvidence(self, *args)
@@ -1698,7 +1698,7 @@ class ShaferShenoyLIMIDInference(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _idcpp.ShaferShenoyLIMIDInference_hasHardEvidence(self, *args)
@@ -1721,7 +1721,7 @@ class ShaferShenoyLIMIDInference(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _idcpp.ShaferShenoyLIMIDInference_hasSoftEvidence(self, *args)

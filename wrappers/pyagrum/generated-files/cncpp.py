@@ -655,8 +655,8 @@ class CNMonteCarloSampling(object):
          If one value is not a value for the node
       pyagrum.InvalidArgument
          If the size of a value is different from the domain side of the node
-      pyagrum.FatalError
-         If one value is a vector of 0s
+      pyagrum.InvalidArgument
+         If one value has a negative or non-finite value, or is a vector of 0s
       pyagrum.UndefinedElement
          If one node does not belong to the Bayesian network
       """
@@ -1226,8 +1226,8 @@ class CNLoopyPropagation(object):
          If one value is not a value for the node
       pyagrum.InvalidArgument
          If the size of a value is different from the domain side of the node
-      pyagrum.FatalError
-         If one value is a vector of 0s
+      pyagrum.InvalidArgument
+         If one value has a negative or non-finite value, or is a vector of 0s
       pyagrum.UndefinedElement
          If one node does not belong to the Bayesian network
       """

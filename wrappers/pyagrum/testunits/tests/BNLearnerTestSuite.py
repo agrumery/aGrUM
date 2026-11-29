@@ -582,6 +582,24 @@ class BNLearnerCSVTestCase(pyAgrumTestCase):
     self.assertAlmostEqual(stat, 15.2205, delta=1e-3)
     self.assertAlmostEqual(pvalue, 0.0005, delta=1e-4)
 
+  def test_knowingIsAColumnOrAListOfColumns(self):
+    learner = gum.BNLearner(self.agrumSrcDir("chi2.csv"))  # columns A, B, C, D
+    B = learner.idFromName("B")
+
+    # a string is one column, not a list of single-letter columns
+    with self.assertRaises(gum.MissingVariableInDatabase):
+      learner.chi2("A", "C", knowing="BD")
+    with self.assertRaises(gum.MissingVariableInDatabase):
+      learner.logLikelihood("AC")
+
+    expected = learner.chi2("A", "C", ["B"])
+    for knowing in ("B", B, [B], ("B",)):
+      self.assertEqual(learner.chi2("A", "C", knowing=knowing), expected)
+
+    # the column 0 is a conditioning column, not an empty list
+    self.assertEqual(learner.mutualInformation(1, 2, knowing=0), learner.mutualInformation(1, 2, [0]))
+    self.assertNotEqual(learner.mutualInformation(1, 2, knowing=0), learner.mutualInformation(1, 2))
+
   def test_loglikelihood(self):
     learner = gum.BNLearner(self.agrumSrcDir("chi2.csv"))
     self.assertEqual(learner.nbRows(), 500)

@@ -504,20 +504,19 @@ namespace PyAgrumHelper {
     }
   }
 
-  template < typename NAMES >
-  void populateNodeSetFromPySequenceOfIntOrString(gum::NodeSet& nodeset,
-                                                  PyObject*     seq,
-                                                  const NAMES&  names) {
+  /// calls add(id) for each node of seq: a name, an id, or an iterable of names and ids
+  template < typename NAMES, typename ADD >
+  void forEachNodeIdOfPySequenceOfIntOrString(PyObject* seq, const NAMES& names, ADD add) {
     // if seq is just a string
     const std::string name = PyAgrumHelper::stringFromPyObject(seq);
     if (name != "") {
-      nodeset.insert(nodeIdFromName(name, names));
+      add(nodeIdFromName(name, names));
       return;
     }
 
     // if seq is just a nodeId
     if (PyLong_Check(seq)) {
-      nodeset.insert(gum::NodeId(longFromPyObject(seq)));
+      add(gum::NodeId(longFromPyObject(seq)));
       return;
     }
 
@@ -526,12 +525,34 @@ namespace PyAgrumHelper {
     if (iter.get() != NULL) {
       while (PyObject* next = PyIter_Next(iter.get())) {
         PyOwnedRef item(next);
-        nodeset.insert(nodeIdFromNameOrIndex(item.get(), names));
+        add(nodeIdFromNameOrIndex(item.get(), names));
       }
       if (PyErr_Occurred()) throw PythonErrorAlreadySet();   // the iteration raised
     } else {
       GUM_ERROR(gum::InvalidArgument, "Argument <seq> is not a list nor a set")
     }
+  }
+
+  template < typename NAMES >
+  void populateNodeSetFromPySequenceOfIntOrString(gum::NodeSet& nodeset,
+                                                  PyObject*     seq,
+                                                  const NAMES&  names) {
+    forEachNodeIdOfPySequenceOfIntOrString(seq, names, [&nodeset](gum::NodeId id) {
+      nodeset.insert(id);
+    });
+  }
+
+  /// the ids of seq (see forEachNodeIdOfPySequenceOfIntOrString), in order; None gives no id
+  template < typename NAMES >
+  std::vector< gum::NodeId > nodeIdVectorFromPySequenceOfIntOrString(PyObject*    seq,
+                                                                     const NAMES& names) {
+    std::vector< gum::NodeId > ids;
+    if (seq != Py_None) {
+      forEachNodeIdOfPySequenceOfIntOrString(seq, names, [&ids](gum::NodeId id) {
+        ids.push_back(id);
+      });
+    }
+    return ids;
   }
 
   // ---- ids <-> names in Python containers (namesFromIds/idsFromNames) ----------------------

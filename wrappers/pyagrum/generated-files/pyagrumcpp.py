@@ -21002,10 +21002,18 @@ class LazyPropagation(object):
         if len(args) > 1:
           import warnings
 
-          warnings.warn("the relevant tensors finder type (second argument) is deprecated after 3.4.0: "
-                        "the d-separation analysis is always Bayes-Ball, the type is ignored",
-                        DeprecationWarning, stacklevel=2)
-          args = (args[0],) + args[2:]
+          old_call = (len(args) > 3#one argument more than the new signature
+                      or (len(args) == 3 and not isinstance(args[2], bool))#a type, not a bool, in 3rd
+                      or args[1] not in (0, 1))#a finder type that is not a barren nodes type
+          if old_call:
+            warnings.warn("the relevant tensors finder type (second argument) is deprecated after 3.4.0: "
+                          "the d-separation analysis is always Bayes-Ball, the type is ignored",
+                          DeprecationWarning, stacklevel=2)
+            args = (args[0],) + args[2:]
+          elif len(args) == 2:
+            warnings.warn("the second argument is read as the barren nodes type (the relevant tensors "
+                          "finder type is deprecated after 3.4.0): use setFindBarrenNodesType to avoid "
+                          "this warning", DeprecationWarning, stacklevel=2)
 
 
         _pyagrumcpp.LazyPropagation_swiginit(self, _pyagrumcpp.new_LazyPropagation(*args))
@@ -21131,8 +21139,8 @@ class LazyPropagation(object):
             If one value is not a value for the node
         pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-        pyagrum.FatalError
-            If one value is a vector of 0s
+        pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
         pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
@@ -21168,8 +21176,8 @@ class LazyPropagation(object):
             If one value is not a value for the node
           pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-          pyagrum.FatalError
-            If one value is a vector of 0s
+          pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
           pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
@@ -21461,8 +21469,8 @@ class LazyPropagation(object):
             If val is not a value for the node
           pyagrum.InvalidArgument
             If the size of vals is different from the domain side of the node
-          pyagrum.FatalError
-            If vals is a vector of 0s
+          pyagrum.InvalidArgument
+            If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not added)
           pyagrum.FatalError
             If the evidence is soft and the inference is a sampling one (the evidence is not added)
           pyagrum.UndefinedElement
@@ -21497,8 +21505,8 @@ class LazyPropagation(object):
           If val is not a value for the node
         pyagrum.InvalidArgument
           If the size of vals is different from the domain side of the node
-        pyagrum.FatalError
-          If vals is a vector of 0s
+        pyagrum.InvalidArgument
+          If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not changed)
         pyagrum.FatalError
           If the evidence is soft and the inference is a sampling one (the evidence is not changed)
         pyagrum.UndefinedElement
@@ -21527,7 +21535,7 @@ class LazyPropagation(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.LazyPropagation_hasEvidence(self, *args)
@@ -21567,7 +21575,7 @@ class LazyPropagation(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: nothing is removed)
 
         """
         return _pyagrumcpp.LazyPropagation_eraseEvidence(self, *args)
@@ -21590,7 +21598,7 @@ class LazyPropagation(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.LazyPropagation_hasHardEvidence(self, *args)
@@ -21613,7 +21621,7 @@ class LazyPropagation(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.LazyPropagation_hasSoftEvidence(self, *args)
@@ -21951,10 +21959,18 @@ class ShaferShenoyInference(object):
         if len(args) > 1:
           import warnings
 
-          warnings.warn("the relevant tensors finder type (second argument) is deprecated after 3.4.0: "
-                        "the d-separation analysis is always Bayes-Ball, the type is ignored",
-                        DeprecationWarning, stacklevel=2)
-          args = (args[0],) + args[2:]
+          old_call = (len(args) > 3#one argument more than the new signature
+                      or (len(args) == 3 and not isinstance(args[2], bool))#a type, not a bool, in 3rd
+                      or args[1] not in (0, 1))#a finder type that is not a barren nodes type
+          if old_call:
+            warnings.warn("the relevant tensors finder type (second argument) is deprecated after 3.4.0: "
+                          "the d-separation analysis is always Bayes-Ball, the type is ignored",
+                          DeprecationWarning, stacklevel=2)
+            args = (args[0],) + args[2:]
+          elif len(args) == 2:
+            warnings.warn("the second argument is read as the barren nodes type (the relevant tensors "
+                          "finder type is deprecated after 3.4.0): use setFindBarrenNodesType to avoid "
+                          "this warning", DeprecationWarning, stacklevel=2)
 
 
         _pyagrumcpp.ShaferShenoyInference_swiginit(self, _pyagrumcpp.new_ShaferShenoyInference(*args))
@@ -22054,8 +22070,8 @@ class ShaferShenoyInference(object):
             If one value is not a value for the node
         pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-        pyagrum.FatalError
-            If one value is a vector of 0s
+        pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
         pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
@@ -22091,8 +22107,8 @@ class ShaferShenoyInference(object):
             If one value is not a value for the node
           pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-          pyagrum.FatalError
-            If one value is a vector of 0s
+          pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
           pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
@@ -22384,8 +22400,8 @@ class ShaferShenoyInference(object):
             If val is not a value for the node
           pyagrum.InvalidArgument
             If the size of vals is different from the domain side of the node
-          pyagrum.FatalError
-            If vals is a vector of 0s
+          pyagrum.InvalidArgument
+            If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not added)
           pyagrum.FatalError
             If the evidence is soft and the inference is a sampling one (the evidence is not added)
           pyagrum.UndefinedElement
@@ -22420,8 +22436,8 @@ class ShaferShenoyInference(object):
           If val is not a value for the node
         pyagrum.InvalidArgument
           If the size of vals is different from the domain side of the node
-        pyagrum.FatalError
-          If vals is a vector of 0s
+        pyagrum.InvalidArgument
+          If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not changed)
         pyagrum.FatalError
           If the evidence is soft and the inference is a sampling one (the evidence is not changed)
         pyagrum.UndefinedElement
@@ -22450,7 +22466,7 @@ class ShaferShenoyInference(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.ShaferShenoyInference_hasEvidence(self, *args)
@@ -22490,7 +22506,7 @@ class ShaferShenoyInference(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: nothing is removed)
 
         """
         return _pyagrumcpp.ShaferShenoyInference_eraseEvidence(self, *args)
@@ -22513,7 +22529,7 @@ class ShaferShenoyInference(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.ShaferShenoyInference_hasHardEvidence(self, *args)
@@ -22536,7 +22552,7 @@ class ShaferShenoyInference(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.ShaferShenoyInference_hasSoftEvidence(self, *args)
@@ -22878,10 +22894,18 @@ class VariableElimination(object):
         if len(args) > 1:
           import warnings
 
-          warnings.warn("the relevant tensors finder type (second argument) is deprecated after 3.4.0: "
-                        "the d-separation analysis is always Bayes-Ball, the type is ignored",
-                        DeprecationWarning, stacklevel=2)
-          args = (args[0],) + args[2:]
+          old_call = (len(args) > 2#one argument more than the new signature
+                      or (len(args) == 3 and not isinstance(args[2], bool))#a type, not a bool, in 3rd
+                      or args[1] not in (0, 1))#a finder type that is not a barren nodes type
+          if old_call:
+            warnings.warn("the relevant tensors finder type (second argument) is deprecated after 3.4.0: "
+                          "the d-separation analysis is always Bayes-Ball, the type is ignored",
+                          DeprecationWarning, stacklevel=2)
+            args = (args[0],) + args[2:]
+          elif len(args) == 2:
+            warnings.warn("the second argument is read as the barren nodes type (the relevant tensors "
+                          "finder type is deprecated after 3.4.0): use setFindBarrenNodesType to avoid "
+                          "this warning", DeprecationWarning, stacklevel=2)
 
 
         _pyagrumcpp.VariableElimination_swiginit(self, _pyagrumcpp.new_VariableElimination(*args))
@@ -22970,8 +22994,8 @@ class VariableElimination(object):
             If one value is not a value for the node
         pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-        pyagrum.FatalError
-            If one value is a vector of 0s
+        pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
         pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
@@ -23007,8 +23031,8 @@ class VariableElimination(object):
             If one value is not a value for the node
           pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-          pyagrum.FatalError
-            If one value is a vector of 0s
+          pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
           pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
@@ -23300,8 +23324,8 @@ class VariableElimination(object):
             If val is not a value for the node
           pyagrum.InvalidArgument
             If the size of vals is different from the domain side of the node
-          pyagrum.FatalError
-            If vals is a vector of 0s
+          pyagrum.InvalidArgument
+            If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not added)
           pyagrum.FatalError
             If the evidence is soft and the inference is a sampling one (the evidence is not added)
           pyagrum.UndefinedElement
@@ -23336,8 +23360,8 @@ class VariableElimination(object):
           If val is not a value for the node
         pyagrum.InvalidArgument
           If the size of vals is different from the domain side of the node
-        pyagrum.FatalError
-          If vals is a vector of 0s
+        pyagrum.InvalidArgument
+          If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not changed)
         pyagrum.FatalError
           If the evidence is soft and the inference is a sampling one (the evidence is not changed)
         pyagrum.UndefinedElement
@@ -23366,7 +23390,7 @@ class VariableElimination(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.VariableElimination_hasEvidence(self, *args)
@@ -23406,7 +23430,7 @@ class VariableElimination(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: nothing is removed)
 
         """
         return _pyagrumcpp.VariableElimination_eraseEvidence(self, *args)
@@ -23429,7 +23453,7 @@ class VariableElimination(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.VariableElimination_hasHardEvidence(self, *args)
@@ -23452,7 +23476,7 @@ class VariableElimination(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.VariableElimination_hasSoftEvidence(self, *args)
@@ -23850,8 +23874,8 @@ class GibbsSampling(object):
             If one value is not a value for the node
         pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-        pyagrum.FatalError
-            If one value is a vector of 0s
+        pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
         pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
@@ -23887,8 +23911,8 @@ class GibbsSampling(object):
             If one value is not a value for the node
           pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-          pyagrum.FatalError
-            If one value is a vector of 0s
+          pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
           pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
@@ -24376,8 +24400,8 @@ class GibbsSampling(object):
             If val is not a value for the node
           pyagrum.InvalidArgument
             If the size of vals is different from the domain side of the node
-          pyagrum.FatalError
-            If vals is a vector of 0s
+          pyagrum.InvalidArgument
+            If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not added)
           pyagrum.FatalError
             If the evidence is soft and the inference is a sampling one (the evidence is not added)
           pyagrum.UndefinedElement
@@ -24412,8 +24436,8 @@ class GibbsSampling(object):
           If val is not a value for the node
         pyagrum.InvalidArgument
           If the size of vals is different from the domain side of the node
-        pyagrum.FatalError
-          If vals is a vector of 0s
+        pyagrum.InvalidArgument
+          If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not changed)
         pyagrum.FatalError
           If the evidence is soft and the inference is a sampling one (the evidence is not changed)
         pyagrum.UndefinedElement
@@ -24442,7 +24466,7 @@ class GibbsSampling(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.GibbsSampling_hasEvidence(self, *args)
@@ -24482,7 +24506,7 @@ class GibbsSampling(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: nothing is removed)
 
         """
         return _pyagrumcpp.GibbsSampling_eraseEvidence(self, *args)
@@ -24505,7 +24529,7 @@ class GibbsSampling(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.GibbsSampling_hasHardEvidence(self, *args)
@@ -24528,7 +24552,7 @@ class GibbsSampling(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.GibbsSampling_hasSoftEvidence(self, *args)
@@ -24821,8 +24845,8 @@ class ImportanceSampling(object):
             If one value is not a value for the node
         pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-        pyagrum.FatalError
-            If one value is a vector of 0s
+        pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
         pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
@@ -24858,8 +24882,8 @@ class ImportanceSampling(object):
             If one value is not a value for the node
           pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-          pyagrum.FatalError
-            If one value is a vector of 0s
+          pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
           pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
@@ -25347,8 +25371,8 @@ class ImportanceSampling(object):
             If val is not a value for the node
           pyagrum.InvalidArgument
             If the size of vals is different from the domain side of the node
-          pyagrum.FatalError
-            If vals is a vector of 0s
+          pyagrum.InvalidArgument
+            If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not added)
           pyagrum.FatalError
             If the evidence is soft and the inference is a sampling one (the evidence is not added)
           pyagrum.UndefinedElement
@@ -25383,8 +25407,8 @@ class ImportanceSampling(object):
           If val is not a value for the node
         pyagrum.InvalidArgument
           If the size of vals is different from the domain side of the node
-        pyagrum.FatalError
-          If vals is a vector of 0s
+        pyagrum.InvalidArgument
+          If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not changed)
         pyagrum.FatalError
           If the evidence is soft and the inference is a sampling one (the evidence is not changed)
         pyagrum.UndefinedElement
@@ -25413,7 +25437,7 @@ class ImportanceSampling(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.ImportanceSampling_hasEvidence(self, *args)
@@ -25453,7 +25477,7 @@ class ImportanceSampling(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: nothing is removed)
 
         """
         return _pyagrumcpp.ImportanceSampling_eraseEvidence(self, *args)
@@ -25476,7 +25500,7 @@ class ImportanceSampling(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.ImportanceSampling_hasHardEvidence(self, *args)
@@ -25499,7 +25523,7 @@ class ImportanceSampling(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.ImportanceSampling_hasSoftEvidence(self, *args)
@@ -25748,8 +25772,8 @@ class WeightedSampling(object):
             If one value is not a value for the node
         pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-        pyagrum.FatalError
-            If one value is a vector of 0s
+        pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
         pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
@@ -25785,8 +25809,8 @@ class WeightedSampling(object):
             If one value is not a value for the node
           pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-          pyagrum.FatalError
-            If one value is a vector of 0s
+          pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
           pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
@@ -26274,8 +26298,8 @@ class WeightedSampling(object):
             If val is not a value for the node
           pyagrum.InvalidArgument
             If the size of vals is different from the domain side of the node
-          pyagrum.FatalError
-            If vals is a vector of 0s
+          pyagrum.InvalidArgument
+            If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not added)
           pyagrum.FatalError
             If the evidence is soft and the inference is a sampling one (the evidence is not added)
           pyagrum.UndefinedElement
@@ -26310,8 +26334,8 @@ class WeightedSampling(object):
           If val is not a value for the node
         pyagrum.InvalidArgument
           If the size of vals is different from the domain side of the node
-        pyagrum.FatalError
-          If vals is a vector of 0s
+        pyagrum.InvalidArgument
+          If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not changed)
         pyagrum.FatalError
           If the evidence is soft and the inference is a sampling one (the evidence is not changed)
         pyagrum.UndefinedElement
@@ -26340,7 +26364,7 @@ class WeightedSampling(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.WeightedSampling_hasEvidence(self, *args)
@@ -26380,7 +26404,7 @@ class WeightedSampling(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: nothing is removed)
 
         """
         return _pyagrumcpp.WeightedSampling_eraseEvidence(self, *args)
@@ -26403,7 +26427,7 @@ class WeightedSampling(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.WeightedSampling_hasHardEvidence(self, *args)
@@ -26426,7 +26450,7 @@ class WeightedSampling(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.WeightedSampling_hasSoftEvidence(self, *args)
@@ -26675,8 +26699,8 @@ class MonteCarloSampling(object):
             If one value is not a value for the node
         pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-        pyagrum.FatalError
-            If one value is a vector of 0s
+        pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
         pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
@@ -26712,8 +26736,8 @@ class MonteCarloSampling(object):
             If one value is not a value for the node
           pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-          pyagrum.FatalError
-            If one value is a vector of 0s
+          pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
           pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
@@ -27201,8 +27225,8 @@ class MonteCarloSampling(object):
             If val is not a value for the node
           pyagrum.InvalidArgument
             If the size of vals is different from the domain side of the node
-          pyagrum.FatalError
-            If vals is a vector of 0s
+          pyagrum.InvalidArgument
+            If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not added)
           pyagrum.FatalError
             If the evidence is soft and the inference is a sampling one (the evidence is not added)
           pyagrum.UndefinedElement
@@ -27237,8 +27261,8 @@ class MonteCarloSampling(object):
           If val is not a value for the node
         pyagrum.InvalidArgument
           If the size of vals is different from the domain side of the node
-        pyagrum.FatalError
-          If vals is a vector of 0s
+        pyagrum.InvalidArgument
+          If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not changed)
         pyagrum.FatalError
           If the evidence is soft and the inference is a sampling one (the evidence is not changed)
         pyagrum.UndefinedElement
@@ -27267,7 +27291,7 @@ class MonteCarloSampling(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.MonteCarloSampling_hasEvidence(self, *args)
@@ -27307,7 +27331,7 @@ class MonteCarloSampling(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: nothing is removed)
 
         """
         return _pyagrumcpp.MonteCarloSampling_eraseEvidence(self, *args)
@@ -27330,7 +27354,7 @@ class MonteCarloSampling(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.MonteCarloSampling_hasHardEvidence(self, *args)
@@ -27353,7 +27377,7 @@ class MonteCarloSampling(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.MonteCarloSampling_hasSoftEvidence(self, *args)
@@ -27611,8 +27635,8 @@ class LoopyImportanceSampling(ImportanceSampling):
             If one value is not a value for the node
         pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-        pyagrum.FatalError
-            If one value is a vector of 0s
+        pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
         pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
@@ -27648,8 +27672,8 @@ class LoopyImportanceSampling(ImportanceSampling):
             If one value is not a value for the node
           pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-          pyagrum.FatalError
-            If one value is a vector of 0s
+          pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
           pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
@@ -28151,8 +28175,8 @@ class LoopyImportanceSampling(ImportanceSampling):
             If val is not a value for the node
           pyagrum.InvalidArgument
             If the size of vals is different from the domain side of the node
-          pyagrum.FatalError
-            If vals is a vector of 0s
+          pyagrum.InvalidArgument
+            If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not added)
           pyagrum.FatalError
             If the evidence is soft and the inference is a sampling one (the evidence is not added)
           pyagrum.UndefinedElement
@@ -28187,8 +28211,8 @@ class LoopyImportanceSampling(ImportanceSampling):
           If val is not a value for the node
         pyagrum.InvalidArgument
           If the size of vals is different from the domain side of the node
-        pyagrum.FatalError
-          If vals is a vector of 0s
+        pyagrum.InvalidArgument
+          If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not changed)
         pyagrum.FatalError
           If the evidence is soft and the inference is a sampling one (the evidence is not changed)
         pyagrum.UndefinedElement
@@ -28217,7 +28241,7 @@ class LoopyImportanceSampling(ImportanceSampling):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.LoopyImportanceSampling_hasEvidence(self, *args)
@@ -28257,7 +28281,7 @@ class LoopyImportanceSampling(ImportanceSampling):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: nothing is removed)
 
         """
         return _pyagrumcpp.LoopyImportanceSampling_eraseEvidence(self, *args)
@@ -28280,7 +28304,7 @@ class LoopyImportanceSampling(ImportanceSampling):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.LoopyImportanceSampling_hasHardEvidence(self, *args)
@@ -28303,7 +28327,7 @@ class LoopyImportanceSampling(ImportanceSampling):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.LoopyImportanceSampling_hasSoftEvidence(self, *args)
@@ -28561,8 +28585,8 @@ class LoopyWeightedSampling(WeightedSampling):
             If one value is not a value for the node
         pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-        pyagrum.FatalError
-            If one value is a vector of 0s
+        pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
         pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
@@ -28598,8 +28622,8 @@ class LoopyWeightedSampling(WeightedSampling):
             If one value is not a value for the node
           pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-          pyagrum.FatalError
-            If one value is a vector of 0s
+          pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
           pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
@@ -29101,8 +29125,8 @@ class LoopyWeightedSampling(WeightedSampling):
             If val is not a value for the node
           pyagrum.InvalidArgument
             If the size of vals is different from the domain side of the node
-          pyagrum.FatalError
-            If vals is a vector of 0s
+          pyagrum.InvalidArgument
+            If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not added)
           pyagrum.FatalError
             If the evidence is soft and the inference is a sampling one (the evidence is not added)
           pyagrum.UndefinedElement
@@ -29137,8 +29161,8 @@ class LoopyWeightedSampling(WeightedSampling):
           If val is not a value for the node
         pyagrum.InvalidArgument
           If the size of vals is different from the domain side of the node
-        pyagrum.FatalError
-          If vals is a vector of 0s
+        pyagrum.InvalidArgument
+          If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not changed)
         pyagrum.FatalError
           If the evidence is soft and the inference is a sampling one (the evidence is not changed)
         pyagrum.UndefinedElement
@@ -29167,7 +29191,7 @@ class LoopyWeightedSampling(WeightedSampling):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.LoopyWeightedSampling_hasEvidence(self, *args)
@@ -29207,7 +29231,7 @@ class LoopyWeightedSampling(WeightedSampling):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: nothing is removed)
 
         """
         return _pyagrumcpp.LoopyWeightedSampling_eraseEvidence(self, *args)
@@ -29230,7 +29254,7 @@ class LoopyWeightedSampling(WeightedSampling):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.LoopyWeightedSampling_hasHardEvidence(self, *args)
@@ -29253,7 +29277,7 @@ class LoopyWeightedSampling(WeightedSampling):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.LoopyWeightedSampling_hasSoftEvidence(self, *args)
@@ -29511,8 +29535,8 @@ class LoopyGibbsSampling(GibbsSampling):
             If one value is not a value for the node
         pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-        pyagrum.FatalError
-            If one value is a vector of 0s
+        pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
         pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
@@ -29548,8 +29572,8 @@ class LoopyGibbsSampling(GibbsSampling):
             If one value is not a value for the node
           pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-          pyagrum.FatalError
-            If one value is a vector of 0s
+          pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
           pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
@@ -30051,8 +30075,8 @@ class LoopyGibbsSampling(GibbsSampling):
             If val is not a value for the node
           pyagrum.InvalidArgument
             If the size of vals is different from the domain side of the node
-          pyagrum.FatalError
-            If vals is a vector of 0s
+          pyagrum.InvalidArgument
+            If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not added)
           pyagrum.FatalError
             If the evidence is soft and the inference is a sampling one (the evidence is not added)
           pyagrum.UndefinedElement
@@ -30087,8 +30111,8 @@ class LoopyGibbsSampling(GibbsSampling):
           If val is not a value for the node
         pyagrum.InvalidArgument
           If the size of vals is different from the domain side of the node
-        pyagrum.FatalError
-          If vals is a vector of 0s
+        pyagrum.InvalidArgument
+          If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not changed)
         pyagrum.FatalError
           If the evidence is soft and the inference is a sampling one (the evidence is not changed)
         pyagrum.UndefinedElement
@@ -30117,7 +30141,7 @@ class LoopyGibbsSampling(GibbsSampling):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.LoopyGibbsSampling_hasEvidence(self, *args)
@@ -30157,7 +30181,7 @@ class LoopyGibbsSampling(GibbsSampling):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: nothing is removed)
 
         """
         return _pyagrumcpp.LoopyGibbsSampling_eraseEvidence(self, *args)
@@ -30180,7 +30204,7 @@ class LoopyGibbsSampling(GibbsSampling):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.LoopyGibbsSampling_hasHardEvidence(self, *args)
@@ -30203,7 +30227,7 @@ class LoopyGibbsSampling(GibbsSampling):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.LoopyGibbsSampling_hasSoftEvidence(self, *args)
@@ -30529,8 +30553,8 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
             If one value is not a value for the node
         pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-        pyagrum.FatalError
-            If one value is a vector of 0s
+        pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
         pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
@@ -30566,8 +30590,8 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
             If one value is not a value for the node
           pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-          pyagrum.FatalError
-            If one value is a vector of 0s
+          pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
           pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
@@ -31069,8 +31093,8 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
             If val is not a value for the node
           pyagrum.InvalidArgument
             If the size of vals is different from the domain side of the node
-          pyagrum.FatalError
-            If vals is a vector of 0s
+          pyagrum.InvalidArgument
+            If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not added)
           pyagrum.FatalError
             If the evidence is soft and the inference is a sampling one (the evidence is not added)
           pyagrum.UndefinedElement
@@ -31105,8 +31129,8 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
           If val is not a value for the node
         pyagrum.InvalidArgument
           If the size of vals is different from the domain side of the node
-        pyagrum.FatalError
-          If vals is a vector of 0s
+        pyagrum.InvalidArgument
+          If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not changed)
         pyagrum.FatalError
           If the evidence is soft and the inference is a sampling one (the evidence is not changed)
         pyagrum.UndefinedElement
@@ -31135,7 +31159,7 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.LoopyMonteCarloSampling_hasEvidence(self, *args)
@@ -31175,7 +31199,7 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: nothing is removed)
 
         """
         return _pyagrumcpp.LoopyMonteCarloSampling_eraseEvidence(self, *args)
@@ -31198,7 +31222,7 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.LoopyMonteCarloSampling_hasHardEvidence(self, *args)
@@ -31221,7 +31245,7 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.LoopyMonteCarloSampling_hasSoftEvidence(self, *args)
@@ -31457,8 +31481,8 @@ class LoopyBeliefPropagation(object):
             If one value is not a value for the node
         pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-        pyagrum.FatalError
-            If one value is a vector of 0s
+        pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
         pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
@@ -31494,8 +31518,8 @@ class LoopyBeliefPropagation(object):
             If one value is not a value for the node
           pyagrum.InvalidArgument
             If the size of a value is different from the domain side of the node
-          pyagrum.FatalError
-            If one value is a vector of 0s
+          pyagrum.InvalidArgument
+            If one value has a negative or non-finite value, or is a vector of 0s
           pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
@@ -31983,8 +32007,8 @@ class LoopyBeliefPropagation(object):
             If val is not a value for the node
           pyagrum.InvalidArgument
             If the size of vals is different from the domain side of the node
-          pyagrum.FatalError
-            If vals is a vector of 0s
+          pyagrum.InvalidArgument
+            If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not added)
           pyagrum.FatalError
             If the evidence is soft and the inference is a sampling one (the evidence is not added)
           pyagrum.UndefinedElement
@@ -32019,8 +32043,8 @@ class LoopyBeliefPropagation(object):
           If val is not a value for the node
         pyagrum.InvalidArgument
           If the size of vals is different from the domain side of the node
-        pyagrum.FatalError
-          If vals is a vector of 0s
+        pyagrum.InvalidArgument
+          If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not changed)
         pyagrum.FatalError
           If the evidence is soft and the inference is a sampling one (the evidence is not changed)
         pyagrum.UndefinedElement
@@ -32049,7 +32073,7 @@ class LoopyBeliefPropagation(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.LoopyBeliefPropagation_hasEvidence(self, *args)
@@ -32089,7 +32113,7 @@ class LoopyBeliefPropagation(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: nothing is removed)
 
         """
         return _pyagrumcpp.LoopyBeliefPropagation_eraseEvidence(self, *args)
@@ -32112,7 +32136,7 @@ class LoopyBeliefPropagation(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.LoopyBeliefPropagation_hasHardEvidence(self, *args)
@@ -32135,7 +32159,7 @@ class LoopyBeliefPropagation(object):
         Raises
         ------
         pyagrum.NotFound
-          If the node does not belong to the Bayesian network
+          If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
 
         """
         return _pyagrumcpp.LoopyBeliefPropagation_hasSoftEvidence(self, *args)
@@ -34881,11 +34905,20 @@ class BNLearner(object):
     def __str__(self) -> str:
         return _pyagrumcpp.BNLearner___str__(self)
 
-    def _chi2(self, var1: str, var2: str, knw: tuple[str, ...]) -> tuple[float, float]:
-        return _pyagrumcpp.BNLearner__chi2(self, var1, var2, knw)
+    def _chi2(self, col1: object, col2: object, knowing: object) -> tuple[float, float]:
+        return _pyagrumcpp.BNLearner__chi2(self, col1, col2, knowing)
 
-    def _G2(self, var1: str, var2: str, knw: tuple[str, ...]) -> tuple[float, float]:
-        return _pyagrumcpp.BNLearner__G2(self, var1, var2, knw)
+    def _G2(self, col1: object, col2: object, knowing: object) -> tuple[float, float]:
+        return _pyagrumcpp.BNLearner__G2(self, col1, col2, knowing)
+
+    def _logLikelihood(self, cols: object, knowing: object) -> float:
+        return _pyagrumcpp.BNLearner__logLikelihood(self, cols, knowing)
+
+    def _mutualInformation(self, col1: object, col2: object, knowing: object) -> float:
+        return _pyagrumcpp.BNLearner__mutualInformation(self, col1, col2, knowing)
+
+    def _correctedMutualInformation(self, col1: object, col2: object, knowing: object) -> float:
+        return _pyagrumcpp.BNLearner__correctedMutualInformation(self, col1, col2, knowing)
 
     def _EM_warning(self) -> bool:
         return _pyagrumcpp.BNLearner__EM_warning(self)
@@ -35261,10 +35294,7 @@ class BNLearner(object):
       return self
 
 
-    def _columnNames(self, columns):
-      return [self.nameFromId(c) if isinstance(c, int) else c for c in (columns or [])]
-
-    def chi2(self, col1: int | str, col2: int | str, knowing: list[int | str] | None = None) -> tuple[float, float]:
+    def chi2(self, col1: int | str, col2: int | str, knowing: int | str | list[int | str] | None = None) -> tuple[float, float]:
       """
       Compute the chi2 statistic and p-value of two columns of the database, given a list of other columns.
 
@@ -35276,8 +35306,8 @@ class BNLearner(object):
         the id or the name of the first column
       col2 : int | str
         the id or the name of the second column
-      knowing : list[int | str], optional
-        the ids or the names of the conditioning columns (a repetition is ignored)
+      knowing : int | str | list[int | str], optional
+        the id or the name of a conditioning column, or a list of them (a repetition is ignored)
 
       Returns
       -------
@@ -35291,9 +35321,9 @@ class BNLearner(object):
       pyagrum.DuplicateElement
         if ``col1`` is ``col2``, or if one of them is in ``knowing``
       """
-      return self._chi2(*self._columnNames([col1, col2]), self._columnNames(knowing))
+      return self._chi2(col1, col2, knowing)
 
-    def G2(self, col1: int | str, col2: int | str, knowing: list[int | str] | None = None) -> tuple[float, float]:
+    def G2(self, col1: int | str, col2: int | str, knowing: int | str | list[int | str] | None = None) -> tuple[float, float]:
       """
       Compute the G2 statistic and p-value of two columns of the database, given a list of other columns.
 
@@ -35305,8 +35335,8 @@ class BNLearner(object):
         the id or the name of the first column
       col2 : int | str
         the id or the name of the second column
-      knowing : list[int | str], optional
-        the ids or the names of the conditioning columns (a repetition is ignored)
+      knowing : int | str | list[int | str], optional
+        the id or the name of a conditioning column, or a list of them (a repetition is ignored)
 
       Returns
       -------
@@ -35320,18 +35350,18 @@ class BNLearner(object):
       pyagrum.DuplicateElement
         if ``col1`` is ``col2``, or if one of them is in ``knowing``
       """
-      return self._G2(*self._columnNames([col1, col2]), self._columnNames(knowing))
+      return self._G2(col1, col2, knowing)
 
-    def logLikelihood(self, cols: list[int | str], knowing: list[int | str] | None = None) -> float:
+    def logLikelihood(self, cols: int | str | list[int | str], knowing: int | str | list[int | str] | None = None) -> float:
       """
       Compute the log-likelihood of some columns of the database, given a list of other columns.
 
       Parameters
       ----------
-      cols : list[int | str]
-        the ids or the names of the columns of interest
-      knowing : list[int | str], optional
-        the ids or the names of the conditioning columns (a repetition is ignored)
+      cols : int | str | list[int | str]
+        the id or the name of a column of interest, or a list of them
+      knowing : int | str | list[int | str], optional
+        the id or the name of a conditioning column, or a list of them (a repetition is ignored)
 
       Returns
       -------
@@ -35345,9 +35375,9 @@ class BNLearner(object):
       pyagrum.DuplicateElement
         if a column is given twice in ``cols``, or both in ``cols`` and ``knowing``
       """
-      return self._logLikelihood(self._columnNames(cols), self._columnNames(knowing))
+      return self._logLikelihood(cols, knowing)
 
-    def mutualInformation(self, col1: int | str, col2: int | str, knowing: list[int | str] | None = None) -> float:
+    def mutualInformation(self, col1: int | str, col2: int | str, knowing: int | str | list[int | str] | None = None) -> float:
       """
       Compute the (log2) mutual information between two columns, given a list of other columns.
 
@@ -35362,8 +35392,8 @@ class BNLearner(object):
         the id or the name of the first column
       col2 : int | str
         the id or the name of the second column
-      knowing : list[int | str], optional
-        the ids or the names of the conditioning columns (a repetition is ignored)
+      knowing : int | str | list[int | str], optional
+        the id or the name of a conditioning column, or a list of them (a repetition is ignored)
 
       Returns
       -------
@@ -35377,9 +35407,9 @@ class BNLearner(object):
       pyagrum.DuplicateElement
         if ``col1`` is ``col2``, or if one of them is in ``knowing``
       """
-      return self._mutualInformation(*self._columnNames([col1, col2]), self._columnNames(knowing))
+      return self._mutualInformation(col1, col2, knowing)
 
-    def correctedMutualInformation(self, col1: int | str, col2: int | str, knowing: list[int | str] | None = None) -> float:
+    def correctedMutualInformation(self, col1: int | str, col2: int | str, knowing: int | str | list[int | str] | None = None) -> float:
       """
       Compute the corrected (log2) mutual information between two columns, given a list of other columns.
 
@@ -35396,8 +35426,8 @@ class BNLearner(object):
         the id or the name of the first column
       col2 : int | str
         the id or the name of the second column
-      knowing : list[int | str], optional
-        the ids or the names of the conditioning columns (a repetition is ignored)
+      knowing : int | str | list[int | str], optional
+        the id or the name of a conditioning column, or a list of them (a repetition is ignored)
 
       Returns
       -------
@@ -35411,7 +35441,7 @@ class BNLearner(object):
       pyagrum.DuplicateElement
         if ``col1`` is ``col2``, or if one of them is in ``knowing``
       """
-      return self._correctedMutualInformation(*self._columnNames([col1, col2]), self._columnNames(knowing))
+      return self._correctedMutualInformation(col1, col2, knowing)
 
 
 
@@ -35988,9 +36018,6 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_hasMissingValues(self)
 
-    def _logLikelihood(self, *args) -> float:
-        return _pyagrumcpp.BNLearner__logLikelihood(self, *args)
-
     def score(self, *args) -> float:
         r"""
 
@@ -36016,12 +36043,6 @@ class BNLearner(object):
 
         """
         return _pyagrumcpp.BNLearner_score(self, *args)
-
-    def _mutualInformation(self, *args) -> float:
-        return _pyagrumcpp.BNLearner__mutualInformation(self, *args)
-
-    def _correctedMutualInformation(self, *args) -> float:
-        return _pyagrumcpp.BNLearner__correctedMutualInformation(self, *args)
 
     def rawPseudoCount(self, *args) -> tuple[float, ...]:
         r"""

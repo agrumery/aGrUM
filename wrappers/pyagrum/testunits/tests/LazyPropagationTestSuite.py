@@ -39,6 +39,7 @@
 ############################################################################
 
 import unittest
+import warnings
 
 import pyagrum as gum
 
@@ -155,6 +156,18 @@ class LazyPropagationTestCase(pyAgrumTestCase):
     JMI = ie2.jointMutualInformation({0, 1, 2, 3})
     self.assertAlmostEqual(JMI, byHandJMI)
 
+  def testInvalidEvidenceIsRefused(self):
+    # the values of an evidence must be finite and non-negative, and not all null
+    bn = gum.fastBN("A->B->C")
+    nan, inf = float("nan"), float("inf")
+    for engine in (gum.LazyPropagation, gum.ShaferShenoyInference, gum.VariableElimination, gum.GibbsSampling):
+      for values in ([nan, 1], [inf, 0], [-0.5, 1.5], [0, 0]):
+        with self.subTest(engine=engine.__name__, values=values):
+          ie = engine(bn)
+          with self.assertRaises(gum.InvalidArgument):
+            ie.setEvidence({"A": values})
+          self.assertFalse(ie.hasEvidence("A"))
+
   def testRelevantTensorsFinderTypeIsDeprecated(self):
     # deprecated after 3.4.0: the type is ignored, the d-separation analysis is always Bayes-Ball
     bn = gum.fastBN("A->B->C;D->E")
@@ -168,6 +181,26 @@ class LazyPropagationTestCase(pyAgrumTestCase):
         ie.setRelevantTensorsFinderType(3)
       ie.addEvidence("B", 1)
       self.assertEqual(ie.posterior("C").tolist(), reference.posterior("C").tolist())
+
+  def testBarrenNodesTypeIsNotTakenForAFinderType(self):
+    # barren nodes type: 0 = FIND_NO_BARREN_NODES, 1 = FIND_BARREN_NODES
+    bn = gum.fastBN("A->B->C;D->E")
+    for engine in (gum.LazyPropagation, gum.ShaferShenoyInference):
+      with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        engine(bn, 1, False)
+      with self.assertWarns(DeprecationWarning):
+        engine(bn, 2, 1, True)  # old call
+
+    for engine in (gum.LazyPropagation, gum.ShaferShenoyInference, gum.VariableElimination):
+      # ambiguous: read as the barren nodes type, with a warning
+      with self.assertWarnsRegex(DeprecationWarning, "read as the barren nodes type"):
+        engine(bn, 0)
+      with self.assertWarnsRegex(DeprecationWarning, "the type is ignored"):
+        engine(bn, 3)  # only a finder type
+      with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        engine(bn).setFindBarrenNodesType(0)
 
 
 ts = unittest.TestSuite()

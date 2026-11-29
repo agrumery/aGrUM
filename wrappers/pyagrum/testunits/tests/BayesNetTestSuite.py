@@ -647,7 +647,8 @@ class TestFeatures(BayesNetTestCase):
     self.assertTrue(inter.existsArc("B", "C"))
     self.assertListsAlmostEqual(inter.cpt("B").tolist(), [0.5, 0.5, 0])
 
-    for value in (["x"], [3], [-0.5, 0.5, 1], [0.2, 0.2, 0.2], [0, 0, 0], [0.5]):
+    nan, inf = float("nan"), float("inf")
+    for value in (["x"], [3], [-0.5, 0.5, 1], [0.2, 0.2, 0.2], [0, 0, 0], [0.5], [nan, 0, 1], [inf, 0, 0]):
       with self.subTest(value=value):
         self.assertRaises(ValueError, gum.mutilateBN, bn, intervention={"B": value})
     self.assertRaises(ValueError, gum.mutilateBN, bn, intervention={"B": [1]}, observation={"B": [1]})
