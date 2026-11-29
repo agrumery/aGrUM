@@ -70,4 +70,9 @@ namespace gum_tests {
     CHECK(errors.error(1).msg.starts_with("Operation not allowed"));
   }
 
+  GUM_TEST(ExceptionMessage) {
+    CHECK_EQ(gum::Exception("content", "Type").message(), "Type: content");
+    CHECK_EQ(gum::Exception("", "Type").message(), "Type");
+  }
+
 } /* namespace gum_tests */

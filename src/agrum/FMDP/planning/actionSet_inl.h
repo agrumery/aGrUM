@@ -50,11 +50,9 @@ namespace gum {
     _actionSeq_ = new Sequence< Idx >();
   }
 
-  INLINE ActionSet::ActionSet(const ActionSet& src) {
-    GUM_CONSTRUCTOR(ActionSet);
-    _actionSeq_ = new Sequence< Idx >();
-    for (auto idi = src.beginSafe(); idi != src.endSafe(); ++idi)
-      _actionSeq_->insert(*idi);
+  INLINE ActionSet::ActionSet(const ActionSet& src) :
+      _actionSeq_(new Sequence< Idx >(*src._actionSeq_)) {
+    GUM_CONS_CPY(ActionSet);
   }
 
   INLINE ActionSet& ActionSet::operator=(const ActionSet& src) {

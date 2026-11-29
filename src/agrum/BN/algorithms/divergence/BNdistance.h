@@ -167,6 +167,9 @@ namespace gum {
     /// true if a parameter of p is null: some configurations may then have a null probability in p
     bool pHasNullParameter_() const;
 
+    /// the map from each variable of p_ to the variable of q_ with the same name
+    HashTable< const DiscreteVariable*, const DiscreteVariable* > variableMap_() const;
+
     const IBayesNet< GUM_SCALAR >& p_;
     const IBayesNet< GUM_SCALAR >& q_;
 

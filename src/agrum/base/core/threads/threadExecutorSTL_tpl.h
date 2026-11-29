@@ -68,9 +68,6 @@ namespace gum {
       if (nb_threads <= 1) {
         exec_func(0, 1, std::forward< ARGS >(func_args)...);
       } else {
-        // indicate that we start a new threadExecutor
-        ++nbRunningThreadsExecutors_;
-
         // here, we shall create the threads, but also one std::exception_ptr
         // for each thread. This will allow us to catch the exception raised
         // by the threads
@@ -87,11 +84,13 @@ namespace gum {
           } catch (...) { exc = std::current_exception(); }
         };
 
+        // indicate that we start a new threadExecutor (after the allocations, which may raise)
+        ++nbRunningThreadsExecutors_;
+
         // launch the threads
         for (std::size_t i = std::size_t(0); i < nb_threads; ++i) {
           threads.push_back(
               std::thread(real_exec_func, i, std::ref(func_exceptions[i]), std::ref(func_args)...));
-          //                                     std::ref(std::forward< ARGS >(func_args))...));
         }
 
         // wait for the threads to complete their executions
@@ -122,9 +121,6 @@ namespace gum {
           throw;
         }
       } else {
-        // indicate that we start a new threadExecutor
-        ++nbRunningThreadsExecutors_;
-
         // here, we shall create the threads, but also one std::exception_ptr
         // for each thread. This will allow us to catch the exception raised
         // by the threads
@@ -141,12 +137,13 @@ namespace gum {
           } catch (...) { exc = std::current_exception(); }
         };
 
+        // indicate that we start a new threadExecutor (after the allocations, which may raise)
+        ++nbRunningThreadsExecutors_;
 
         // launch the threads
         for (std::size_t i = std::size_t(0); i < nb_threads; ++i) {
           threads.push_back(
               std::thread(real_exec_func, i, std::ref(func_exceptions[i]), std::ref(func_args)...));
-          //                                     std::ref(std::forward< ARGS >(func_args))...));
         }
 
         // wait for the threads to complete their executions

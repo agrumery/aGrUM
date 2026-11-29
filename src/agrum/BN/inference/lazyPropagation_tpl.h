@@ -532,23 +532,12 @@ namespace gum {
     // 3/ if we wish to exploit d-separation, remove all the nodes that are
     // d-separated from our targets. Of course, if all the nodes are targets,
     // no need to perform a d-separation analysis
-    _is_jt_pruned_ = false;
-    if (_dsep_pruning_ && (this->nbrTargets() != bn.internalDag().size())) {
-      NodeSet requisite_nodes;
-      BayesBall::requisiteNodes(bn.internalDag(),
-                                target_nodes,
-                                this->hardEvidenceNodes(),
-                                this->softEvidenceNodes(),
-                                requisite_nodes);
-
-      // remove all the nodes that are not requisite
-      for (auto iter = _graph_.beginSafe(); iter != _graph_.endSafe(); ++iter) {
-        if (!requisite_nodes.contains(*iter) && !this->hardEvidenceNodes().contains(*iter)) {
-          _graph_.eraseNode(*iter);
-          _is_jt_pruned_ = true;
-        }
-      }
-    }
+    _is_jt_pruned_ = _dsep_pruning_ && (this->nbrTargets() != bn.internalDag().size())
+                  && BayesBall::eraseNonRequisiteNodes(bn.internalDag(),
+                                                       target_nodes,
+                                                       this->hardEvidenceNodes(),
+                                                       this->softEvidenceNodes(),
+                                                       _graph_);
 
     // 4/ add edges so that each node and its parents in the BN form a clique
     for (const auto node: _graph_) {

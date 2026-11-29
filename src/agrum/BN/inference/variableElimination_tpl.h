@@ -233,21 +233,11 @@ namespace gum {
       _graph_.addNodeWithId(node);
 
     // 2/ remove the nodes that are not requisite (the barren nodes among them)
-    {
-      NodeSet requisite_nodes;
-      BayesBall::requisiteNodes(bn.internalDag(),
-                                targets,
-                                this->hardEvidenceNodes(),
-                                this->softEvidenceNodes(),
-                                requisite_nodes);
-
-      // remove all the nodes that are not requisite
-      for (auto iter = _graph_.beginSafe(); iter != _graph_.endSafe(); ++iter) {
-        if (!requisite_nodes.contains(*iter) && !this->hardEvidenceNodes().contains(*iter)) {
-          _graph_.eraseNode(*iter);
-        }
-      }
-    }
+    BayesBall::eraseNonRequisiteNodes(bn.internalDag(),
+                                      targets,
+                                      this->hardEvidenceNodes(),
+                                      this->softEvidenceNodes(),
+                                      _graph_);
 
     // 3/ add edges so that each node and its parents in the BN form a clique
     for (const auto node: _graph_) {

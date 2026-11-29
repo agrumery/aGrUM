@@ -261,6 +261,16 @@ namespace gum_tests {
     CHECK(requisite.size() >= 5);
   }
 
+// BayesBall::relevantTensors is deprecated after 3.4.0: its behaviour is still tested until its
+// removal
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(_MSC_VER)
+#  pragma warning(push)
+#  pragma warning(disable : 4996)
+#endif
+
   GUM_TEST(RelevantTensors) {
     std::string file = GET_RESSOURCES_PATH("bif/asia.bif");
 
@@ -330,5 +340,49 @@ namespace gum_tests {
 
     for (const auto pot: pots)
       delete pot;
+  }
+
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic pop
+#elif defined(_MSC_VER)
+#  pragma warning(pop)
+#endif
+
+  GUM_TEST(EraseNonRequisiteNodes) {
+    // chain a->b->c, plus d->e unconnected to the query
+    gum::DAG dag;
+    auto     a = dag.addNode();
+    auto     b = dag.addNode();
+    auto     c = dag.addNode();
+    auto     d = dag.addNode();
+    auto     e = dag.addNode();
+    dag.addArc(a, b);
+    dag.addArc(b, c);
+    dag.addArc(d, e);
+
+    gum::UndiGraph graph;
+    for (const auto node: dag)
+      graph.addNodeWithId(node);
+
+    // query c, hard evidence on b and e (e is not requisite but must be kept)
+    const gum::NodeSet query{c}, hard{b, e}, soft;
+    CHECK(gum::BayesBall::eraseNonRequisiteNodes(dag, query, hard, soft, graph));
+    CHECK(graph.asNodeSet() == (gum::NodeSet{b, c, e}));
+
+    gum::NodeSet requisite;
+    gum::BayesBall::requisiteNodes(dag, query, hard, soft, requisite);
+    CHECK(graph.asNodeSet() == requisite + hard);
+
+    // nothing left to erase
+    CHECK_FALSE(gum::BayesBall::eraseNonRequisiteNodes(dag, query, hard, soft, graph));
+    CHECK(graph.asNodeSet() == (gum::NodeSet{b, c, e}));
+
+    // soft evidence: no blocking, every ancestor of c is requisite
+    gum::UndiGraph full;
+    for (const auto node: dag)
+      full.addNodeWithId(node);
+    CHECK(
+        gum::BayesBall::eraseNonRequisiteNodes(dag, query, gum::NodeSet{}, gum::NodeSet{b}, full));
+    CHECK(full.asNodeSet() == (gum::NodeSet{a, b, c}));
   }
 }   // namespace gum_tests

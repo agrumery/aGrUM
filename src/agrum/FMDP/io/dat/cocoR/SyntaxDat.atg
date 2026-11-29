@@ -51,7 +51,7 @@
 #include <agrum/FMDP/IfmdpFactory.h>
 // =====================================================================
 #undef TRY
-#define  TRY(inst) try { inst; } catch (gum::Exception& e) { SemErr(e.errorContent().empty() ? e.errorType() : e.errorType() + ": " + e.errorContent());}
+#define  TRY(inst) try { inst; } catch (gum::Exception& e) { SemErr(e.message());}
 // =====================================================================
 
 

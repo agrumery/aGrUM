@@ -97,9 +97,29 @@ namespace gum {
                                const NodeSet& softEvidence,
                                NodeSet&       requisite);
 
+    /** @brief erase from graph the nodes of dag that are not requisite for the query given the
+     * evidence, except the hard evidence nodes
+     *
+     * The requisite nodes are those computed by requisiteNodes(). The hard evidence nodes are
+     * kept even when they are not requisite.
+     *
+     * @pre the nodes of graph are nodes of dag
+     * @return true if at least one node has been erased from graph
+     */
+    static bool eraseNonRequisiteNodes(const DAG&     dag,
+                                       const NodeSet& query,
+                                       const NodeSet& hardEvidence,
+                                       const NodeSet& softEvidence,
+                                       UndiGraph&     graph);
+
     /** @brief update a set of tensors, keeping only those d-connected with
-     * query variables given evidence */
+     * query variables given evidence
+     *
+     * @deprecated deprecated after 3.4.0: no longer used by the inferences, use requisiteNodes()
+     */
     template < GUM_Numeric GUM_SCALAR, class TABLE >
+    [[deprecated("BayesBall::relevantTensors is deprecated after 3.4.0, use "
+                 "BayesBall::requisiteNodes")]]
     static void relevantTensors(const IBayesNet< GUM_SCALAR >& bn,
                                 const NodeSet&                 query,
                                 const NodeSet&                 hardEvidence,

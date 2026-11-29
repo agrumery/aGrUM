@@ -692,6 +692,9 @@ rtd_build:
   stage: deploy
   needs: [build_doc]
   tags: ["docker", "linux"]
+  # a curl call only: no file of the repository is needed
+  variables:
+    GIT_STRATEGY: none
   rules:
     - if: '$WHEELS_ONLY == "true"'
       when: never
@@ -727,6 +730,9 @@ trigger_release:
   stage: deploy
   tags: ["docker", "linux"]
   interruptible: false
+  # a curl call only: no file of the repository is needed
+  variables:
+    GIT_STRATEGY: none
   rules:
     - if: '$WHEELS_ONLY == "true"'
       when: never

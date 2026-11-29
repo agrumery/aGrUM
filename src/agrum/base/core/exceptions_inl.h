@@ -53,6 +53,10 @@ namespace gum {
 
   GUM_NODISCARD INLINE std::string Exception::errorType() const { return type_; }
 
+  GUM_NODISCARD INLINE std::string Exception::message() const {
+    return msg_.empty() ? type_ : type_ + ": " + msg_;
+  }
+
   GUM_NODISCARD INLINE std::string Exception::errorCallStack() const { return callstack_; }
 
 #ifdef GUM_FOR_SWIG

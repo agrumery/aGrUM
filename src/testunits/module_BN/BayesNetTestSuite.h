@@ -1204,6 +1204,16 @@ namespace gum_tests {
     CHECK_EQ(bn, bn3);
   }
 
+// BayesNet::contextualize is deprecated after 3.4.0: its behaviour is still tested until its
+// removal
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(_MSC_VER)
+#  pragma warning(push)
+#  pragma warning(disable : 4996)
+#endif
+
   GUM_TEST(contextulizedBN) {
     auto bn = gum::BayesNet< double >::fastPrototype("E<-A{chaud|froid}->B<-C<-D->A<-F;E<-D->B");
     gum::Instantiation Iobs;
@@ -1233,6 +1243,12 @@ namespace gum_tests {
     CHECK_EQ(bn2.size(), gum::Size(6));
     CHECK_EQ(bn2.sizeArcs(), gum::Size(1));
   }
+
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic pop
+#elif defined(_MSC_VER)
+#  pragma warning(pop)
+#endif
 
   GUM_TEST(ConnectedComponents) {
     // A isolated, B->C connected: 2 components

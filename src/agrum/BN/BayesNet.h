@@ -651,7 +651,13 @@ namespace gum {
      * but a new BN with copied variables and modified structure and CPTs.
      *
      * @throw ArgumentError if the observations and interventions are not mutually exclusive
+     *
+     * @deprecated deprecated after 3.4.0: use BNMutilation (a hard intervention removes the
+     * variable instead of keeping it with a deterministic CPT)
      */
+    [[deprecated(
+        "BayesNet::contextualize is deprecated after 3.4.0, use BNMutilation (a hard "
+        "intervention removes the variable instead of keeping it with a deterministic CPT)")]]
     BayesNet< GUM_SCALAR > contextualize(const gum::Instantiation& observations,
                                          const gum::Instantiation& interventions) const;
 

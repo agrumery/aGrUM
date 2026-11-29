@@ -217,8 +217,7 @@ namespace gum {
   }
 
   void ErrorsContainer::addException(const gum::Exception& e, std::string_view filename) {
-    const auto content = e.errorContent();
-    addException(content.empty() ? e.errorType() : e.errorType() + ": " + content, filename);
+    addException(e.message(), filename);
   }
 
 }   // namespace gum

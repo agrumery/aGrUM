@@ -1423,10 +1423,9 @@ namespace gum::learning {
   double IBNLearner::mutualInformation(const NodeId                 id1,
                                        const NodeId                 id2,
                                        const std::vector< NodeId >& knowing) {
-    const auto conditioning = distinctKnowing_({id1, id2}, knowing);
-    const auto prior = NoPrior(scoreDatabase_.databaseTable(), scoreDatabase_.nodeId2Columns());
+    const auto                                conditioning = distinctKnowing_({id1, id2}, knowing);
     gum::learning::CorrectedMutualInformation cmi(scoreDatabase_.parser(),
-                                                  prior,
+                                                  *noPrior_,
                                                   databaseRanges(),
                                                   scoreDatabase_.nodeId2Columns());
     cmi.useNoCorr();

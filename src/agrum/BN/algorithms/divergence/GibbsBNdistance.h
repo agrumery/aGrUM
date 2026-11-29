@@ -53,8 +53,7 @@
 #ifndef GUM_GIBBS_KL2_H
 #define GUM_GIBBS_KL2_H
 
-#include <agrum/base/core/approximations/approximationScheme.h>
-#include <agrum/BN/algorithms/divergence/BNdistance.h>
+#include <agrum/BN/algorithms/divergence/approximateBNdistance.h>
 #include <agrum/BN/inference/tools/gibbsOperator.h>
 
 namespace gum {
@@ -98,8 +97,7 @@ namespace gum {
 
   template < GUM_Numeric GUM_SCALAR >
   class GibbsBNdistance:
-      public BNdistance< GUM_SCALAR >,
-      public ApproximationScheme,
+      public ApproximateBNdistance< GUM_SCALAR >,
       public GibbsOperator< GUM_SCALAR > {
     public:
     /* no default constructor */
@@ -134,22 +132,11 @@ namespace gum {
     Size burnIn() const;
 
     protected:
-    void computeKL_() final;
+    /// a first sample drawn by Monte Carlo, then the burn-in steps of the chain
+    void initSampling_(Instantiation& I) final;
 
-    /// a parameter of the scheme changed: the results are outdated
-    void onApproximationSchemeChanged_() final;
-
-    using BNdistance< GUM_SCALAR >::p_;
-    using BNdistance< GUM_SCALAR >::q_;
-    using BNdistance< GUM_SCALAR >::hellinger_;
-    using BNdistance< GUM_SCALAR >::bhattacharya_;
-    using BNdistance< GUM_SCALAR >::jsd_;
-
-    using BNdistance< GUM_SCALAR >::klPQ_;
-    using BNdistance< GUM_SCALAR >::klQP_;
-
-    using BNdistance< GUM_SCALAR >::errorPQ_;
-    using BNdistance< GUM_SCALAR >::errorQP_;
+    /// the next step of the Gibbs chain
+    void nextSample_(Instantiation& I) final;
   };
 
 

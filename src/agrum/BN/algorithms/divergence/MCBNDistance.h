@@ -52,8 +52,7 @@
 #ifndef GUM_MC_KL_H
 #define GUM_MC_KL_H
 
-#include <agrum/base/core/approximations/approximationScheme.h>
-#include <agrum/BN/algorithms/divergence/BNdistance.h>
+#include <agrum/BN/algorithms/divergence/approximateBNdistance.h>
 
 namespace gum {
 
@@ -98,7 +97,7 @@ namespace gum {
    */
 
   template < GUM_Numeric GUM_SCALAR >
-  class MCBNDistance: public BNdistance< GUM_SCALAR >, public ApproximationScheme {
+  class MCBNDistance: public ApproximateBNdistance< GUM_SCALAR > {
     public:
     /* no default constructor */
 
@@ -117,26 +116,21 @@ namespace gum {
     ~MCBNDistance() override;
 
     protected:
-    void computeKL_() final;
+    /// computes the topological order of p_ used by the samples
+    void initSampling_(Instantiation& I) final;
 
-    /// a parameter of the scheme changed: the results are outdated
-    void onApproximationSchemeChanged_() final;
+    /// a new independent sample
+    void nextSample_(Instantiation& I) final;
 
     /// draws an instantiation of p_'s variables, independently, following
     /// topoOrder (no evidence to handle in this hierarchy)
     Instantiation drawSample_(const Sequence< NodeId >& topoOrder) const;
 
     using BNdistance< GUM_SCALAR >::p_;
-    using BNdistance< GUM_SCALAR >::q_;
-    using BNdistance< GUM_SCALAR >::hellinger_;
-    using BNdistance< GUM_SCALAR >::bhattacharya_;
-    using BNdistance< GUM_SCALAR >::jsd_;
 
-    using BNdistance< GUM_SCALAR >::klPQ_;
-    using BNdistance< GUM_SCALAR >::klQP_;
-
-    using BNdistance< GUM_SCALAR >::errorPQ_;
-    using BNdistance< GUM_SCALAR >::errorQP_;
+    private:
+    /// the topological order of p_ (computed by initSampling_())
+    Sequence< NodeId > _topoOrder_;
   };
 
 

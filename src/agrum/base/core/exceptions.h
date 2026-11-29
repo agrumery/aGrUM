@@ -164,6 +164,12 @@ namespace gum {
     GUM_NODISCARD std::string errorType() const;
 
     /**
+     * @brief Returns the error type followed by the message content (if any).
+     * @return "type: content", or "type" if the content is empty.
+     */
+    GUM_NODISCARD std::string message() const;
+
+    /**
      * @brief Returns the error call stack.
      * @return Returns the error call stack.
      */

@@ -139,6 +139,17 @@ namespace gum {
   }
 
   template < GUM_Numeric GUM_SCALAR >
+  HashTable< const DiscreteVariable*, const DiscreteVariable* >
+      BNdistance< GUM_SCALAR >::variableMap_() const {
+    HashTable< const DiscreteVariable*, const DiscreteVariable* > map;
+    for (const auto node: p_.nodes()) {
+      const auto& var = p_.variable(node);
+      map.insert(&var, &q_.variableFromName(var.name()));
+    }
+    return map;
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
   const IBayesNet< GUM_SCALAR >& BNdistance< GUM_SCALAR >::p() const {
     return p_;
   }

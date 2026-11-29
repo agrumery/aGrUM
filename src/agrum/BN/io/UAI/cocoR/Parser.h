@@ -41,7 +41,7 @@ Coco/R itself) does not fall under the GNU General Public License.
 #include <agrum/base/core/cast_unicode.h>
 
 #undef TRY
-#define  TRY(inst) try { inst; } catch (gum::Exception& e) { SemErr(e.errorContent().empty() ? e.errorType() : e.errorType() + ": " + e.errorContent());}
+#define  TRY(inst) try { inst; } catch (gum::Exception& e) { SemErr(e.message());}
 
 #include <iostream>
 #include <string>

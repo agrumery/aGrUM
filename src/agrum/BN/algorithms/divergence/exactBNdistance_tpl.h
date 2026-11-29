@@ -87,12 +87,7 @@ namespace gum {
     auto Ip = p_.completeInstantiation();
     auto Iq = q_.completeInstantiation();
 
-    // map between p_ variables and q_ variables (using name of vars)
-    HashTable< const DiscreteVariable*, const DiscreteVariable* > map;
-
-    for (Idx ite = 0; ite < Ip.nbrDim(); ++ite) {
-      map.insert(&Ip.variable(ite), &q_.variableFromName(Ip.variable(ite).name()));
-    }
+    const auto map = this->variableMap_();
     GUM_SCALAR pp, pq, pmid, lpp, lpq, lpmid;
     for (Ip.setFirst(); !Ip.end(); ++Ip) {
       Iq.setValsFrom(map, Ip);

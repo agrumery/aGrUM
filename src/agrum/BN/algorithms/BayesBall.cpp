@@ -68,4 +68,21 @@ namespace gum {
     requisite = graph::requisiteNodes(dag, query, hardEvidence, softEvidence);
   }
 
+  bool BayesBall::eraseNonRequisiteNodes(const DAG&     dag,
+                                         const NodeSet& query,
+                                         const NodeSet& hardEvidence,
+                                         const NodeSet& softEvidence,
+                                         UndiGraph&     graph) {
+    const NodeSet requisite = graph::requisiteNodes(dag, query, hardEvidence, softEvidence);
+
+    bool erased = false;
+    for (auto iter = graph.beginSafe(); iter != graph.endSafe(); ++iter) {
+      if (!requisite.contains(*iter) && !hardEvidence.contains(*iter)) {
+        graph.eraseNode(*iter);
+        erased = true;
+      }
+    }
+    return erased;
+  }
+
 } /* namespace gum */

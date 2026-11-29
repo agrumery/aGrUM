@@ -100,12 +100,14 @@ namespace gum {
 
   template < GUM_Numeric GUM_SCALAR >
   Idx BNMutilation< GUM_SCALAR >::_hardIndex_(const std::vector< GUM_SCALAR >& value) {
-    const auto one = std::find(value.begin(), value.end(), GUM_SCALAR(1));
-    if (one == value.end()) return value.size();
-    const auto ones  = std::count(value.begin(), value.end(), GUM_SCALAR(1));
-    const auto zeros = std::count(value.begin(), value.end(), GUM_SCALAR(0));
-    if (ones != 1 || std::size_t(ones + zeros) != value.size()) return value.size();
-    return Idx(one - value.begin());
+    Idx index = value.size();
+    for (Idx i = 0; i < value.size(); ++i) {
+      if (value[i] == GUM_SCALAR(1)) {
+        if (index != value.size()) return value.size();   // a second 1: not hard
+        index = i;
+      } else if (value[i] != GUM_SCALAR(0)) return value.size();
+    }
+    return index;
   }
 
   template < GUM_Numeric GUM_SCALAR >
@@ -151,12 +153,6 @@ namespace gum {
   BayesNet< GUM_SCALAR > BNMutilation< GUM_SCALAR >::mutilatedBN() const {
     BayesNet< GUM_SCALAR > res(_bn_);
 
-    // an intervention removes the arcs from the parents
-    for (const auto& [node, value]: _interventions_)
-      for (const auto par: _bn_.parents(node))
-        res.eraseArc(par, node);
-
-    // a hard value removes the arcs towards the children
     Instantiation hard;   // the hard values, on the variables of _bn_
     NodeSet       hard_nodes;
     for (const auto* values: {&_interventions_, &_observations_})
@@ -165,18 +161,20 @@ namespace gum {
           hard.add(_bn_.variable(node));
           hard.chgVal(_bn_.variable(node), idx);
           hard_nodes.insert(node);
-          for (const auto child: _bn_.children(node))
-            if (res.existsArc(node, child)) res.eraseArc(node, child);
         }
 
-    // a soft intervention replaces the CPT by the normalized value
+    // a hard value removes the arcs towards the children
+    for (const auto node: hard_nodes)
+      for (const auto child: _bn_.children(node))
+        if (res.existsArc(node, child)) res.eraseArc(node, child);
+
+    // a soft intervention removes the arcs from the parents and replaces the CPT by the
+    // normalized value (a hard intervention removes the variable, see below)
     for (const auto& [node, value]: _interventions_)
       if (!hard_nodes.contains(node)) {
-        const auto                sum = std::accumulate(value.begin(), value.end(), GUM_SCALAR(0));
-        std::vector< GUM_SCALAR > normalized(value);
-        for (auto& v: normalized)
-          v /= sum;
-        res.cpt(node).fillWith(normalized);
+        for (const auto par: _bn_.parents(node))
+          if (res.existsArc(par, node)) res.eraseArc(par, node);
+        res.cpt(node).fillWith(value).normalize();
       }
 
     // the CPT of a child of a hard value is taken at the hard values of its parents (a child with

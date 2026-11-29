@@ -63,9 +63,10 @@ on existing code.
           constant column raises `OperationNotAllowed`.
         - **Names of nodes** accepted by `ancestors`/`descendants`, `EssentialGraph`, `MarkovBlanket`,
           `VariableElimination::junctionTree`, `Instantiation::reorder`.
-        - **New `BNMutilation`**: the Bayesian network modified by interventions and observations.
-        - **Exact inferences**: Bayes-Ball pruning always (`RelevantTensorsFinderType` and `dSeparationAlgorithm`
-          deprecated after 3.4.0).
+        - **New `BNMutilation`**: the Bayesian network modified by interventions and observations
+          (`BayesNet::contextualize` deprecated after 3.4.0).
+        - **Exact inferences**: Bayes-Ball pruning always (`RelevantTensorsFinderType`, `dSeparationAlgorithm` and
+          `BayesBall::relevantTensors` deprecated after 3.4.0).
         - **Approximation schemes**: the burn-in of Gibbs is done once, before every stopping criterion
           (`approximation.burnIn` and `remainingBurnIn()` deprecated after 3.4.0).
         - **Learning**: new key `learning.maxCPTSize`; the min diff and min rate criteria of EM can be enabled
