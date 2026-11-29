@@ -384,7 +384,7 @@ class TestCausalModel(pyAgrumTestCase):
       cm.idsFromNames("Z")
 
   def testWrongArgumentTypesRaise(self):
-    # these calls terminated Python (exception of C++ in the conversion of the arguments)
+    # a C++ exception in the conversion of the arguments must raise, not terminate Python
     cm = gum.CausalModel(gum.fastBN("A->B->C"))
     for call in (
       lambda: gum.causalImpact(cm, on=[1], doing="A"),

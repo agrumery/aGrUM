@@ -387,7 +387,7 @@ class TestLoopyMakeInference(pyAgrumTestCase):
         with self.assertWarnsRegex(DeprecationWarning, "deprecated after 3.4.0"):
           ie.makeInference_()
         expected = ie.posterior("B").tolist()
-        # it raised DuplicateElement after an inference
+        # a second call must not raise DuplicateElement
         with self.assertWarns(DeprecationWarning):
           ie.makeInference_()
         self.assertEqual(ie.posterior("B").tolist(), expected)
@@ -422,7 +422,7 @@ class TestChangedParameters(pyAgrumTestCase):
 
 class TestMaxIter(pyAgrumTestCase):
   def testMaxIterIsNotRoundedToThePeriod(self):
-    # maxIter was checked only at the start of a period: 1200 iterations for maxIter=1000 and periodSize=300
+    # maxIter is checked at each iteration, not only at the start of a period (1200 for 1000 with periodSize=300)
     bn = gum.fastBN("a->b->c->d")
     for name in ("MonteCarloSampling", "WeightedSampling", "ImportanceSampling", "GibbsSampling", "LoopyGibbsSampling"):
       with self.subTest(engine=name):
@@ -440,7 +440,7 @@ class TestMaxIter(pyAgrumTestCase):
 
 class TestBurnIn(pyAgrumTestCase):
   def testStoppingCriteriaStartAfterTheBurnIn(self):
-    # the epsilon and rate criteria waited for burnIn more samples, maxTime counted the burn-in
+    # the epsilon and rate criteria do not wait for burnIn more samples, maxTime does not count the burn-in
     bn = gum.fastBN("a->b->c")
     other = gum.fastBN("a->b->c")
     for engine, run in (

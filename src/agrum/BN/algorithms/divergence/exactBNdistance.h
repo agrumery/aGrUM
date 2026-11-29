@@ -80,9 +80,8 @@ namespace gum {
    *
    * A negative rounding residue is replaced by 0.
    *
-   * KL and JSD use base-2 logarithms: KL(P||Q) is the sum of P*log2(P/Q). This term
-   * is not computable when Q=0 and P!=0: KL keeps working but counts these
-   * errors (errorPQ() and errorQP()).
+   * The term p_i*log2(p_i/q_i) is not computable when q_i=0 and p_i!=0: KL keeps working but
+   * counts these errors (errorPQ() and errorQP()).
    *
    * @warning This ExactBNdistance should be use only if
    *difficulty()==complexity::CORRECT or at most complexity::DIFFICULT ...

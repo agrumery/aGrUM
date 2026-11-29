@@ -77,7 +77,7 @@ class TestInstantiation(pyAgrumTestCase):
     self.assertEqual(i.todict(), {"a": 1, "b": 0, "c": 0, "d": 0, "e": 0})
 
   def testIntTooLargeRaisesOverflowError(self):
-    # an int which does not fit in a C long raises the OverflowError of Python (it crashed)
+    # an int which does not fit in a C long raises the OverflowError of Python
     bn = gum.fastBN("a->b")
     i = bn.completeInstantiation()
     with self.assertRaises(OverflowError):

@@ -467,8 +467,7 @@ namespace gum {
     Idx  val;
     bool is_hard_evidence = _isHardEvidence_(pot, val);
 
-    // the inference state will be different
-    // whether evidence change from Hard to Soft or not.
+    // a change between hard and soft evidence changes the inference state
     const bool hasChangedSoftHard = (is_hard_evidence != hasHardEvidence(id));
 
     // the inference engine may refuse the change: the stored evidence is kept in this case

@@ -798,7 +798,7 @@ namespace gum {
     void MultipleInferenceEngine< GUM_SCALAR, BNInferenceEngine >::eraseAllEvidence() {
       _infE_::eraseAllEvidence();
 
-      // this is important, those will be resized with the correct number of threads.
+      // rebuilt with the current number of threads by the next inference (initThreadsData_)
       _freeThreadsData_();
 
       l_marginalMin_.clear();

@@ -177,7 +177,7 @@ namespace gum {
 
       if (fast == "") {
         // if no fast syntax, we create a variable with the default}
-        // Instanciation de la variable (not allocated: the Bayes net may refuse it)
+        // on the stack: no leak if the Bayes net refuses it
         LabelizedVariable newVar(varName, description, 0);
 
         // Getting variable outcomes

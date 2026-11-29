@@ -53,7 +53,6 @@ namespace gum {
     INLINE void EMApproximationScheme::setEpsilon(double eps) {
       if (eps <= 0) GUM_ERROR(OutOfBounds, "EM's min diff epsilon value must be strictly positive")
       ApproximationScheme::setEpsilon(eps);
-      ApproximationScheme::disableMinEpsilonRate();
     }
 
     INLINE void EMApproximationScheme::setMinDiffEpsilon(double eps) { setEpsilon(eps); }
@@ -62,17 +61,6 @@ namespace gum {
       if (rate <= 0.0)
         GUM_ERROR(OutOfBounds, "EM's min log-likelihood evolution rate must be strictly positive")
       ApproximationScheme::setMinEpsilonRate(rate);
-      ApproximationScheme::disableEpsilon();
-    }
-
-    INLINE void EMApproximationScheme::enableEpsilon() {
-      ApproximationScheme::enableEpsilon();
-      ApproximationScheme::disableMinEpsilonRate();
-    }
-
-    INLINE void EMApproximationScheme::enableMinEpsilonRate() {
-      ApproximationScheme::enableMinEpsilonRate();
-      ApproximationScheme::disableEpsilon();
     }
 
   }   // namespace learning

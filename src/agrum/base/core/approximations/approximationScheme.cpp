@@ -78,12 +78,12 @@ namespace gum {
 
   ApproximationScheme::ApproximationScheme(const ApproximationScheme& from) :
       IApproximationSchemeConfiguration(from), current_epsilon_(from.current_epsilon_),
-      last_epsilon_(from.last_epsilon_), current_rate_(from.current_rate_),
-      current_step_(from.current_step_), timer_(from.timer_), current_state_(from.current_state_),
-      history_(from.history_), eps_(from.eps_), enabled_eps_(from.enabled_eps_),
-      min_rate_eps_(from.min_rate_eps_), enabled_min_rate_eps_(from.enabled_min_rate_eps_),
-      max_time_(from.max_time_), enabled_max_time_(from.enabled_max_time_),
-      max_iter_(from.max_iter_), enabled_max_iter_(from.enabled_max_iter_), burn_in_(from.burn_in_),
+      current_rate_(from.current_rate_), current_step_(from.current_step_), timer_(from.timer_),
+      current_state_(from.current_state_), history_(from.history_), eps_(from.eps_),
+      enabled_eps_(from.enabled_eps_), min_rate_eps_(from.min_rate_eps_),
+      enabled_min_rate_eps_(from.enabled_min_rate_eps_), max_time_(from.max_time_),
+      enabled_max_time_(from.enabled_max_time_), max_iter_(from.max_iter_),
+      enabled_max_iter_(from.enabled_max_iter_), burn_in_(from.burn_in_),
       period_size_(from.period_size_), verbosity_(from.verbosity_) {
     GUM_CONS_CPY(ApproximationScheme);
   }
@@ -117,6 +117,15 @@ namespace gum {
   void ApproximationScheme::onApproximationSchemeChanged_() {}
 
   bool ApproximationScheme::continueApproximationScheme(double error) {
+    // the rate is the relative change of the error between two periods (none for the first one);
+    // current_epsilon_ still holds the error of the previous period
+    double rate = -1.0;
+    if (startOfPeriod() && current_epsilon_ >= 0.)
+      rate = (error > 0.) ? std::fabs((error - current_epsilon_) / error) : min_rate_eps_;
+    return continueApproximationScheme(error, rate);
+  }
+
+  bool ApproximationScheme::continueApproximationScheme(double error, double rate) {
     // For coherence, we fix the time used in the method
 
     double timer_step = timer_.step();
@@ -152,9 +161,7 @@ namespace gum {
           "state of the approximation scheme is not correct : " << messageApproximationScheme());
     }
 
-    last_epsilon_    = current_epsilon_;
-    current_epsilon_ = error;   // eps rate isEnabled needs it so affectation was
-    // moved from eps isEnabled below
+    current_epsilon_ = error;
 
     if (enabled_eps_) {
       if (current_epsilon_ <= eps_) {
@@ -163,18 +170,8 @@ namespace gum {
       }
     }
 
-    if (last_epsilon_ >= 0.) {
-      if (current_epsilon_ > .0) {
-        // ! current_epsilon_ can be 0. AND epsilon
-        // isEnabled can be disabled !
-        current_rate_ = std::fabs((current_epsilon_ - last_epsilon_) / current_epsilon_);
-      }
-      // limit with current eps ---> 0 is | 1 - ( last_eps / 0 ) | --->
-      // infinity the else means a return false if we isEnabled the rate below,
-      // as we would have returned false if epsilon isEnabled was enabled
-      else {
-        current_rate_ = min_rate_eps_;
-      }
+    if (rate >= 0.) {
+      current_rate_ = rate;
 
       if (enabled_min_rate_eps_) {
         if (current_rate_ <= min_rate_eps_) {

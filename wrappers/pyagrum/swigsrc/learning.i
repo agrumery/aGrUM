@@ -346,7 +346,8 @@ def useEMWithRateCriterion(self, epsilon: float, noise: float | None = None) -> 
   epsilon : float
     epsilon sets the approximation stopping criterion: EM stops whenever the absolute
     value of the relative difference between two consecutive log-likelihoods drops below
-    epsilon. Note that epsilon should be strictly positive.
+    epsilon (the min difference criterion is disabled). Note that epsilon should be strictly
+    positive.
   noise : float, optional
     During EM's initialization, the CPTs are randomly perturbed using the following formula:
     new_CPT = (1-noise) * CPT + noise * random_CPT. Parameter noise must belong
@@ -378,7 +379,8 @@ def useEMWithDiffCriterion(self, epsilon: float, noise: float | None = None) -> 
   epsilon : float
     epsilon sets the approximation stopping criterion: EM stops whenever the
     difference between two consecutive log-likelihoods drops below
-    epsilon. Note that epsilon should be strictly positive.
+    epsilon (the min evolution rate criterion is disabled). Note that epsilon should be
+    strictly positive.
   noise : float, optional
     During EM's initialization, the CPTs are randomly perturbed using the following formula:
     new_CPT = (1-noise) * CPT + noise * random_CPT. Parameter noise must belong

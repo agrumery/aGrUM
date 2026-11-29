@@ -33772,11 +33772,6 @@ class BNLearner(object):
         pyagrum.BNLearner
                 the BNLearner itself, so that we can chain useXXX() methods.
 
-        Warnings
-        --------
-        Setting the min difference between two consecutive log-likelihoods as a stopping
-        criterion disables the min log-likelihood evolution rate as a stopping criterion.
-
         """
         return _pyagrumcpp.BNLearner_EMenableEpsilon(self)
 
@@ -33800,11 +33795,6 @@ class BNLearner(object):
         ------
         pyagrum.OutOfBounds
             If rate <= 0.
-
-        Warnings
-        --------
-        Setting this stopping criterion disables the min log-likelihood difference criterion
-        (if this one was enabled).
 
         """
         return _pyagrumcpp.BNLearner_EMsetMinEpsilonRate(self, rate)
@@ -33833,10 +33823,6 @@ class BNLearner(object):
         -------
         pyagrum.BNLearner
                 the BNLearner itself, so that we can chain useXXX() methods.
-
-        Warnings
-        --------
-        Setting this stopping criterion disables the min log-likelihood difference criterion.
 
         """
         return _pyagrumcpp.BNLearner_EMenableMinEpsilonRate(self)
@@ -35103,7 +35089,8 @@ class BNLearner(object):
       epsilon : float
         epsilon sets the approximation stopping criterion: EM stops whenever the absolute
         value of the relative difference between two consecutive log-likelihoods drops below
-        epsilon. Note that epsilon should be strictly positive.
+        epsilon (the min difference criterion is disabled). Note that epsilon should be strictly
+        positive.
       noise : float, optional
         During EM's initialization, the CPTs are randomly perturbed using the following formula:
         new_CPT = (1-noise) * CPT + noise * random_CPT. Parameter noise must belong
@@ -35135,7 +35122,8 @@ class BNLearner(object):
       epsilon : float
         epsilon sets the approximation stopping criterion: EM stops whenever the
         difference between two consecutive log-likelihoods drops below
-        epsilon. Note that epsilon should be strictly positive.
+        epsilon (the min evolution rate criterion is disabled). Note that epsilon should be
+        strictly positive.
       noise : float, optional
         During EM's initialization, the CPTs are randomly perturbed using the following formula:
         new_CPT = (1-noise) * CPT + noise * random_CPT. Parameter noise must belong
@@ -36230,9 +36218,8 @@ class BNLearner(object):
         r"""
 
         Returns a list containing the values recorded after each
-        expectation/maximization iteration of the EM parameter learning algorithm:
-        the opposite of the log-likelihood with the rate criterion (``useEMWithRateCriterion()``),
-        its variation with the difference criterion (``useEMWithDiffCriterion()``).
+        expectation/maximization iteration of the EM parameter learning algorithm: the absolute
+        difference between two consecutive log-likelihoods.
 
         The list has ``EMnbrIterations()`` values, whatever the reason why EM stopped, as long as
         the period size is left at its default value of 1 (see ``EMsetPeriodSize()``).

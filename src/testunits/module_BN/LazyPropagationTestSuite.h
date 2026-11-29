@@ -2219,10 +2219,9 @@ namespace gum_tests {
   }
 
   GUM_TEST(MpeRestoresTheProjectionAfterAnException) {
-    // mpe() uses max projections: if its inference fails (here, out of memory), the next
-    // inferences must still compute the marginals with sum projections. The memory limit is
-    // checked only when the cliques contain more than 10^6 values in all (101^3 here, an
-    // observed node would count for one value)
+    // after a failed mpe() (max projections, here out of memory), the next inferences must use sum
+    // projections. The memory limit is checked only above 10^6 values in the cliques (101^3 here;
+    // an observed node counts for one value)
     auto bn = gum::BayesNet< double >::fastPrototype("A[101]->C[101]<-B[101];C->D");
     gum::LazyPropagation< double > ie(&bn);
     ie.addEvidence("D", 1);
@@ -2238,10 +2237,9 @@ namespace gum_tests {
 
   template < template < typename > class ENGINE >
   static void checkEvidenceProbabilityRestoresTheFinder() {
-    // evidenceProbability() uses FIND_ALL: if its inference fails (here, out of memory), the
-    // next junction trees must still be pruned by the relevant tensors finder of the user
-    // (E->F is d-separated from the target A). The memory limit is checked only when the
-    // cliques contain more than 10^6 values in all (101^3 here)
+    // after a failed evidenceProbability() (FIND_ALL, here out of memory), the next junction trees
+    // must be pruned by the user's relevant tensors finder (E->F is d-separated from the target A).
+    // The memory limit is checked only above 10^6 values in the cliques (101^3 here)
     const auto bn    = gum::BayesNet< double >::fastPrototype("A[101]->C[101]<-B[101];C->D;E->F");
     const auto setup = [](ENGINE< double >& inference) {
       inference.setFindBarrenNodesType(gum::FindBarrenNodesType::FIND_NO_BARREN_NODES);

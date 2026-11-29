@@ -6,5 +6,5 @@ learner = gum.BNLearner("data.csv")
 learner.useEM(1e-4, 0.0)  # no random noise at initialization
 learner.EMsetVerbosity(True)  # needed to record the history
 bn = learner.learnParameters(gum.fastDAG("A->B"))
-[round(x, 4) for x in learner.EMHistory()]
-# [121.3685, 121.3685]
+[round(x, 4) for x in learner.EMHistory()]  # differences between consecutive log-likelihoods
+# [5.8473, 0.0]

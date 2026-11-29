@@ -123,8 +123,8 @@ namespace gum {
       DAG2BNLearner& setNoise(const double noise);
 
       /// create a BN from a DAG using a one pass generator (typically ML)
-      /** @throws SizeError if a CPT would have more than the parameters of the configuration key
-       * learning.maxCPTSize (read when the DAG2BNLearner is created) */
+      /** @throws SizeError if a CPT would have more than learning.maxCPTSize parameters (key read
+       * at construction) */
       template < GUM_Numeric GUM_SCALAR = double >
       BayesNet< GUM_SCALAR > createBN(ParamEstimator& estimator, const DAG& dag) const;
 
@@ -136,7 +136,7 @@ namespace gum {
        *        condition is met (max of relative error on every parameter<epsilon)
        * @param dag the graphical structure of the returned BN
        * @return a BN learnt by EM whose graphical structure is dag
-       * @throws SizeError if a CPT would have more than the parameters of learning.maxCPTSize
+       * @throws SizeError if a CPT would have more than learning.maxCPTSize parameters
        */
       template < GUM_Numeric GUM_SCALAR = double >
       BayesNet< GUM_SCALAR > createBNwithEM(ParamEstimator& bootstrap_estimator,
@@ -225,7 +225,7 @@ namespace gum {
        */
       unsigned int max_nb_dec_likelihood_iter_{3};
 
-      /// the largest CPT (number of parameters) created (learning.maxCPTSize at the construction)
+      /// max number of parameters of a created CPT (learning.maxCPTSize, read at construction)
       Size _maxCPTSize_;
 
       /// @throws SizeError if the CPT of a node of dag (whose variables are those of bn) would have

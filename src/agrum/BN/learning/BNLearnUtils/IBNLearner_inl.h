@@ -453,6 +453,7 @@ namespace gum::learning {
     if (epsilon > 0) {
       useEM_ = true;
       dag2BN_.setMinEpsilonRate(epsilon);
+      dag2BN_.disableEpsilon();
       dag2BN_.setNoise(noise);
     } else {
       useEM_ = false;   // epsilon == 0
@@ -486,6 +487,7 @@ namespace gum::learning {
       GUM_ERROR(OutOfBounds, "EM's noise must belong to interval [0,1]");
     useEM_ = true;
     dag2BN_.setEpsilon(epsilon);
+    dag2BN_.disableMinEpsilonRate();
     dag2BN_.setNoise(noise);
   }
 
@@ -791,7 +793,7 @@ namespace gum::learning {
 
   // returns the modalities  of a variable in the database
   INLINE Size IBNLearner::domainSize(NodeId var) const {
-    // the domain sizes are given by column: var may not be the column of its variable
+    // domainSizes() is indexed by column, not by node id
     return scoreDatabase_.domainSizes()[scoreDatabase_.nodeId2Columns().second(var)];
   }
 

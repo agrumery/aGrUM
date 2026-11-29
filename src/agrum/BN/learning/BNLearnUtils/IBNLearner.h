@@ -711,8 +711,8 @@ namespace gum::learning {
      * @brief use The EM algorithm to learn parameters with the rate stopping criterion
      * @param epsilon epsilon sets the approximation stopping criterion: EM stops
      * whenever the absolute value of the relative difference between two
-     * consecutive log-likelihoods drops below epsilon. Note that, for using EM,
-     * epsilon should be strictly positive.
+     * consecutive log-likelihoods drops below epsilon (the min diff criterion is disabled).
+     * Note that, for using EM, epsilon should be strictly positive.
      * @param noise When EM starts, it initializes all the CPTs of the Bayes
      * net. EM adds a noise to these CPTs by mixing their values with some
      * random noise. The formula used is, up to some normalizing constant:
@@ -730,7 +730,8 @@ namespace gum::learning {
      * @brief use The EM algorithm to learn parameters with the diff stopping criterion
      * @param epsilon epsilon sets the approximation stopping criterion: EM stops
      * whenever the difference between two consecutive log-likelihoods drops below
-     * epsilon. Note that, for using EM, epsilon should be strictly positive.
+     * epsilon (the min rate criterion is disabled). Note that, for using EM, epsilon should be
+     * strictly positive.
      * @param noise When EM starts, it initializes all the CPTs of the Bayes
      * net. EM adds a noise to these CPTs by mixing their values with some
      * random noise. The formula used is, up to some normalizing constant:
@@ -1595,7 +1596,6 @@ namespace gum::learning {
      * @brief sets the stopping criterion of EM as being the minimal difference between two
      * consecutive log-likelihoods
      * @param eps the log-likelihood difference below which EM stops its iterations
-     * @warning setting this stopping criterion disables the min rate criterion (if it was enabled)
      * @throw OutOfBounds if eps <= 0
      */
     void EMsetEpsilon(double eps);
@@ -1613,7 +1613,6 @@ namespace gum::learning {
 
     /**
      * @brief Enable the log-likelihood min diff stopping criterion in EM
-     * @warning setting this stopping criterion disables the min rate criterion (if it was enabled)
      */
     void EMenableEpsilon();
 
@@ -1623,7 +1622,6 @@ namespace gum::learning {
     /**
      * @brief sets the stopping criterion of EM as being the minimal log-likelihood's evolution rate
      * @param rate the log-likelihood evolution rate below which EM stops its iterations
-     * @warning setting this stopping criterion disables the min diff criterion (if it was enabled)
      * @throw OutOfBounds if rate<=0
      */
     void EMsetMinEpsilonRate(double rate);
@@ -1640,7 +1638,6 @@ namespace gum::learning {
 
     /**
      * @brief Enable the log-likelihood evolution rate stopping criterion
-     * @warning setting this stopping criterion disables the min diff criterion (if it was enabled)
      */
     void EMenableMinEpsilonRate();
 

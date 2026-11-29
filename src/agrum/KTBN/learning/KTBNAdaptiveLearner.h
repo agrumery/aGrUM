@@ -188,11 +188,10 @@ namespace gum {
        * @brief Variable-schema constructor — types and domains supplied via a BN.
        *
        * The adaptive counterpart of gum::learning::KTBNLearner's BN constructor.
-       * Use it when a variable's full domain is not guaranteed to appear in the
-       * trajectories (the CSV constructor reads the domains from the data), or to
-       * give the variable types. Each per-k KTBNLearner is built from @p bn so
-       * every variable's type and domain is fixed up front; @c induceTypes and the
-       * domain inference are bypassed entirely.
+       * Use it when a variable's full domain may not appear in the trajectories (the
+       * CSV constructor reads the domains from the data), or to give the variable
+       * types. Each per-k KTBNLearner is built from @p bn: @c induceTypes and the
+       * domain inference are bypassed.
        *
        * @param dirPath        Directory holding the trajectory CSV files.
        * @param csvBaseName    Stem of each file name (index and @c .csv appended).
@@ -553,9 +552,8 @@ namespace gum {
       /// forced false) when a schema BN is supplied
       bool _induceTypes_;
 
-      /// optional variable-schema BN (set by the BN constructor): when present,
-      /// each per-k KTBNLearner is built from it so the variable domains are fixed
-      /// explicitly instead of inferred from the trajectories. Null in CSV mode.
+      /// optional variable-schema BN (set by the BN constructor): each per-k
+      /// KTBNLearner is built from it. Null in CSV mode.
       std::unique_ptr< BayesNet< GUM_SCALAR > > _prior_bn_;
 
       // ----- recorded state parameters (replayed on each candidate k) -----

@@ -292,6 +292,7 @@ namespace gum {
       bool                   must_return_best_bn    = false;
       unsigned int           nb_dec_likelihood_iter = 0;
       double                 delta                  = 0;
+      double                 rate                   = 0;
 
       do {
         // bugfix for parallel execution of VariableElimination
@@ -325,10 +326,12 @@ namespace gum {
         current_log_likelihood = log_likelihood_EM_;
 
         bn = std::move(new_bn);
+        // min diff criterion on |delta|, min rate criterion on its relative change |delta / LL|.
         // continueApproximationScheme first: each iteration has its entry in the history
-      } while (
-          continueApproximationScheme(this->isEnabledMinEpsilonRate() ? -log_likelihood_EM_ : delta)
-          && nb_dec_likelihood_iter <= max_nb_dec_likelihood_iter_);
+        rate = (current_log_likelihood != 0.) ? std::fabs(delta / current_log_likelihood)
+                                              : std::fabs(delta);
+      } while (continueApproximationScheme(std::fabs(delta), rate)
+               && nb_dec_likelihood_iter <= max_nb_dec_likelihood_iter_);
 
       stopApproximationScheme();   // just to be sure of the approximationScheme
                                    // has been notified of the end of loop

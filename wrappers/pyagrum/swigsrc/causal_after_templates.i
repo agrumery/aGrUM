@@ -193,8 +193,7 @@ ADD_NODE_NAME_CONVERSIONS(gum::CausalModel<double>)
 // CausalModel<double>::connectedComponentsList / connectedComponentsCount
 //
 // connectedComponents() returns a NodeProperty<NodeId> (dict[int,int], node -> index of its
-// component) -- same shape as gum::DAGmodel/DiGraph/MixedGraph. Reuse the exact convenience
-// wrappers already defined for those classes (swigsrc/graphs.i) rather than reinventing them.
+// component), as for DAGmodel/DiGraph/MixedGraph: same wrappers as in swigsrc/graphs.i.
 // ---------------------------------------------------------------------------
 %extend gum::CausalModel<double> {
 %pythoncode %{

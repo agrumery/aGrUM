@@ -150,8 +150,8 @@ namespace gum {
       // if the dag contains no node, this is compatible with the database
       if (dag.size() == 0) return;
 
-      // check that the nodes of the dag are nodes of the learner (the ids of the template BN, which
-      // are not necessarily the columns of the database)
+      // the nodes of the dag must be nodes of the learner (ids of the template BN, not necessarily
+      // the columns of the database)
       const auto&           nodeId2cols = scoreDatabase_.nodeId2Columns();
       std::vector< NodeId > bad_ids;
       for (const auto node: dag)

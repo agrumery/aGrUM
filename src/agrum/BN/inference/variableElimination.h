@@ -141,9 +141,8 @@ namespace gum {
     void setFindBarrenNodesType(FindBarrenNodesType type);
 
     /// returns the join tree used to compute the posterior of node id
-    /** The junction tree is rebuilt for this single target, taking into
-     * account the current evidence (barren nodes and d-separated tensors are
-     * pruned according to the finder types).
+    /** The junction tree is rebuilt for this single target and the current evidence (barren
+     * and d-separated nodes pruned).
      * @param id the node whose posterior would be computed
      * @return a pointer to the junction tree, owned by the inference engine
      * and valid until the next call to junctionTree or the next computation

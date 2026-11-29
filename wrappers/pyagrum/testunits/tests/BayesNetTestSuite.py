@@ -1113,7 +1113,7 @@ class TestGraphicalConcepts(BayesNetTestCase):
       bn.contextualize({1.5: 1})
 
   def testNameWithALoneSurrogate(self):
-    # a str that cannot be encoded in UTF-8 raises UnicodeEncodeError (it crashed Python)
+    # a str that cannot be encoded in UTF-8 raises UnicodeEncodeError
     bn = gum.fastBN("A->B->C")
     with self.assertRaises(UnicodeEncodeError):
       bn.moralizedAncestralGraph(["\ud800"])  # sequence of ids or names read by an extension

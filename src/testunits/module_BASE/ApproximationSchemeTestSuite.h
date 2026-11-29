@@ -75,8 +75,8 @@ namespace gum_tests {
     scheme.setMaxTime(1e-9);
     scheme.initApproximationScheme();
     scheme.updateApproximationScheme();
-    // the clock may not have ticked yet: its resolution can exceed the time limit (bounded wait: a
-    // clock which does not advance fails the test instead of blocking it)
+    // the clock resolution may exceed the time limit: wait (at most 1s, then fail) until it
+    // advances
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(1);
     while (scheme.currentTime() <= scheme.maxTime()) {
       if (std::chrono::steady_clock::now() > deadline)

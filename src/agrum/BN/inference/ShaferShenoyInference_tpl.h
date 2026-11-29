@@ -2428,8 +2428,7 @@ namespace gum {
 
   template < GUM_Numeric GUM_SCALAR >
   GUM_SCALAR ShaferShenoyInference< GUM_SCALAR >::evidenceProbability() {
-    // the d-separation analysis must not remove any node: if the current junction tree lacks
-    // pruned nodes, it may lead to incorrect results, so we shall discard it
+    // all the nodes are needed: no d-separation pruning, and a pruned junction tree is discarded
     _dsep_pruning_ = false;
     if (_is_jt_pruned_) {
       _is_new_jt_needed_ = true;

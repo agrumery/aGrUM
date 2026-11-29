@@ -68,8 +68,8 @@ namespace gum {
     maxArcs_     = maxArcs;
     maxModality_ = maxModality;
 
-    // after the checks: the destructor is not called if the constructor throws, so that
-    // GUM_CONSTRUCTOR would unbalance the counters of the debug mode
+    // after the checks: a throwing constructor skips the destructor, which would unbalance the
+    // debug-mode counters
     GUM_CONSTRUCTOR(IBayesNetGenerator);
   }
 

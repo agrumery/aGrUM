@@ -113,7 +113,7 @@ class BNCLassifierTestCase(pyAgrumTestCase):
       classif3.fit(x_train_asia, y_train_asia)
 
   def testConstantColumnIsRemoved(self):
-    # issue #213: a variable with a single state used to be accepted, then could not be read back (pickle)
+    # issue #213: a variable with a single state is refused (pickle could not read it back)
     bn = gum.BayesNet()
     with self.assertRaises(gum.OperationNotAllowed):
       bn.add(gum.LabelizedVariable("X4", "X4", ["B"]))

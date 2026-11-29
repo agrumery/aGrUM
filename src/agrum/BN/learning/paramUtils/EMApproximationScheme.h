@@ -77,48 +77,24 @@ namespace gum {
       ~EMApproximationScheme() override;
 
       /**
-       * @brief sets the stopping criterion of EM as being the minimal difference between two
-       * consecutive log-likelihoods
+       * @brief sets and enables the min diff criterion: EM stops when the absolute difference
+       * between two consecutive log-likelihoods is below eps
        * @param eps the log-likelihood difference below which EM stops its iterations
-       * @warning setting this stopping criterion disables the min rate criterion (if it was
-       * enabled)
        * @throw OutOfBounds Raised if eps <= 0
        */
       void setEpsilon(double eps) override;
 
-      /**
-       * @brief sets the stopping criterion of EM as being the minimal difference between two
-       * consecutive log-likelihoods
-       * @param eps the log-likelihood difference below which EM stops its iterations
-       * @warning setting this stopping criterion disables the min rate criterion (if it was
-       * enabled)
-       * @throw OutOfBounds Raised if eps <= 0
-       */
+      /// same as setEpsilon()
+      /// @throw OutOfBounds Raised if eps <= 0
       void setMinDiffEpsilon(double eps);
 
       /**
-       * @brief sets the stopping criterion of EM as being the minimal log-likelihood's evolution
-       * rate
+       * @brief sets and enables the min rate criterion: EM stops when the absolute relative
+       * difference between two consecutive log-likelihoods is below rate
        * @param rate the log-likelihood evolution rate below which EM stops its iterations
-       * @warning setting this stopping criterion disables the min diff criterion (if it was
-       * enabled)
-       * @throw OutOfBounds if rate<0
+       * @throw OutOfBounds if rate <= 0
        */
       void setMinEpsilonRate(double rate) override;
-
-      /**
-       * @brief enables the min diff criterion
-       * @warning enabling this stopping criterion disables the min rate criterion (if it was
-       * enabled): the EM loop of DAG2BNLearner checks only one of them
-       */
-      void enableEpsilon() override;
-
-      /**
-       * @brief enables the min rate criterion
-       * @warning enabling this stopping criterion disables the min diff criterion (if it was
-       * enabled): the EM loop of DAG2BNLearner checks only one of them
-       */
-      void enableMinEpsilonRate() override;
     };
 
   }   // namespace learning

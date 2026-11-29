@@ -1516,33 +1516,72 @@ namespace gum_tests {
     CHECK_THROWS_AS(learner.EM(), const gum::NotFound&);
   }
 
-  GUM_TEST(_EMStoppingCriteriaAreExclusive) {
-    // EM checks either the log-likelihood difference or its evolution rate, never both: enabling
-    // one of them disables the other, as setting its value does
+  GUM_TEST(_EMStoppingCriteriaAreIndependent) {
     gum::learning::BNLearner< double > learner(GET_RESSOURCES_PATH("csv/asia3.csv"));
     CHECK(learner.EMisEnabledMinEpsilonRate());
     CHECK(!learner.EMisEnabledEpsilon());
 
     learner.EMenableEpsilon();
     CHECK(learner.EMisEnabledEpsilon());
-    CHECK(!learner.EMisEnabledMinEpsilonRate());
-
-    learner.EMenableMinEpsilonRate();
     CHECK(learner.EMisEnabledMinEpsilonRate());
-    CHECK(!learner.EMisEnabledEpsilon());
 
-    learner.EMsetEpsilon(1e-3);
+    learner.EMdisableMinEpsilonRate();
+    learner.EMsetMinEpsilonRate(1e-3);
+    CHECK(learner.EMisEnabledEpsilon());
+    CHECK(learner.EMisEnabledMinEpsilonRate());
+
+    learner.EMdisableEpsilon();
+    CHECK(!learner.EMisEnabledEpsilon());
+    CHECK(learner.EMisEnabledMinEpsilonRate());
+
+    // useEMWith...Criterion: this criterion only
+    learner.useEMWithDiffCriterion(1e-3);
     CHECK(learner.EMisEnabledEpsilon());
     CHECK(!learner.EMisEnabledMinEpsilonRate());
-
-    learner.EMsetMinEpsilonRate(1e-3);
+    learner.useEMWithRateCriterion(1e-3);
     CHECK(learner.EMisEnabledMinEpsilonRate());
     CHECK(!learner.EMisEnabledEpsilon());
+  }
 
-    // disabling does not enable the other one
-    learner.EMdisableMinEpsilonRate();
-    CHECK(!learner.EMisEnabledMinEpsilonRate());
-    CHECK(!learner.EMisEnabledEpsilon());
+  GUM_TEST(_EMStopsOnEachCriterion) {
+    const auto bn = gum::BayesNet< double >::fastPrototype("A{0|1}->B{0|1}->C{0|1}");
+
+    using STATE = gum::learning::IBNLearner::ApproximationSchemeSTATE;
+    // all the criteria disabled, then configure enables some of them; the thresholds are reached
+    // at the first iteration (or at once for the time), before any stop on decreases (more than 3
+    // needed)
+    const auto run = [&bn](auto&& configure) {
+      gum::learning::BNLearner< double > learner(GET_RESSOURCES_PATH("csv/EMdecreasing.csv"),
+                                                 bn,
+                                                 std::vector< std::string >{"?"});
+      learner.useEM(1e-3);
+      learner.useSmoothingPrior();
+      learner.EMdisableEpsilon();
+      learner.EMdisableMinEpsilonRate();
+      learner.EMdisableMaxIter();
+      learner.EMdisableMaxTime();
+      configure(learner);
+      learner.learnParameters(bn.dag(), false);
+      return std::pair{learner.EMState(), learner.EMnbrIterations()};
+    };
+
+    CHECK_EQ(run([](auto& l) { l.EMsetEpsilon(1e100); }).first, STATE::Epsilon);
+    CHECK_EQ(run([](auto& l) { l.EMsetMinEpsilonRate(1e100); }).first, STATE::Rate);
+    // both enabled: each one may stop EM, whatever the other
+    CHECK_EQ(run([](auto& l) {
+               l.EMsetEpsilon(1e100);
+               l.EMsetMinEpsilonRate(1e-300);
+             }).first,
+             STATE::Epsilon);
+    CHECK_EQ(run([](auto& l) {
+               l.EMsetEpsilon(1e-300);
+               l.EMsetMinEpsilonRate(1e100);
+             }).first,
+             STATE::Rate);
+    const auto [limit_state, limit_iterations] = run([](auto& l) { l.EMsetMaxIter(2); });
+    CHECK_EQ(limit_state, STATE::Limit);
+    CHECK_EQ(limit_iterations, gum::Size(2));
+    CHECK_EQ(run([](auto& l) { l.EMsetMaxTime(1e-9); }).first, STATE::TimeLimit);
   }
 
   GUM_TEST(_EM2) {
@@ -2859,8 +2898,8 @@ namespace gum_tests {
       for (const auto& name: names)
         CHECK_EQ(bn.idFromName(name), holes.idFromName(name));   // the ids of the template are kept
       if (miic) {
-        // the orientation of the edges which are not in a v-structure (here, all of them) depends
-        // on the order of the nodes in hash tables, hence on their ids: the same skeleton
+        // edges outside v-structures (here, all) are oriented by the hash table order of the nodes,
+        // hence by their ids: only the skeletons are compared
         const auto skeleton = [&arcsByName](const gum::BayesNet< double >& b) {
           std::set< std::set< std::string > > res;
           for (const auto& [t, h]: arcsByName(b))

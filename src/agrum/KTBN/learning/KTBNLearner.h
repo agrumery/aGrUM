@@ -673,14 +673,10 @@ namespace gum {
                    Size                              nbSamples,
                    const std::vector< std::string >& missingSymbols);
 
-      /// checks @c k \>= 2, then delegates the actual scan to the shared
-      /// IKTBNLearner::_scanConstantColumns_() (also used by
-      /// KTBNAdaptiveLearner, hence not duplicated here). The check happens
-      /// first and here, not inside the shared scan: called once, in the
-      /// member-initialiser list of the atemporal-inferring constructor,
-      /// before _prior_ktbn_ exists — before the equivalent check in
-      /// _buildPriorFromCSV_ runs — so without it here too, a
-      /// bad @p k would only be caught after a wasted scan of every trajectory.
+      /// checks @c k \>= 2, then runs the shared IKTBNLearner::_scanConstantColumns_(). Called in
+      /// the member-initialiser list of the atemporal-inferring constructor, before
+      /// _buildPriorFromCSV_ checks @p k: checking it here avoids scanning every trajectory with a
+      /// bad @p k.
       static std::set< std::string >
           _inferAtemporalVars_(std::string_view                  dirPath,
                                std::string_view                  csvBaseName,
@@ -688,12 +684,10 @@ namespace gum {
                                Size                              k,
                                const std::vector< std::string >& missingSymbols);
 
-      /// called in the member-initialiser list of the k-CSV constructor: reads
-      /// the @p nbSamples trajectory CSVs into one database to type the base
-      /// variables (domain = labels of every trajectory; induceTypes promotes
-      /// numeric columns to range/integer), builds and returns a KTBN with the
-      /// right temporal/atemporal classification. Must be static because it is
-      /// called before the object exists.
+      /// called in the member-initialiser list of the k-CSV constructor (hence static): reads the
+      /// @p nbSamples trajectory CSVs into one database to type the base variables (domain = labels
+      /// of every trajectory; induceTypes promotes numeric columns to range/integer) and returns
+      /// the KTBN with its temporal/atemporal classification.
       /// @throws InvalidArgument if @p k \< 2, @p nbSamples == 0, the headers differ or
       /// an atemporal name is not a column
       /// @throws IOError if a trajectory file is missing

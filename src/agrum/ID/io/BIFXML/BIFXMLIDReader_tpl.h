@@ -162,7 +162,7 @@ namespace gum {
       const auto nodeType = currentVar.attribute("TYPE");
       if (fast == "") {
         // if no fast syntax, we create a variable with the default}
-        // Instanciation de la variable (not allocated: the diagram may refuse it)
+        // the variable, not allocated: the diagram may refuse it
         LabelizedVariable newVar(varName, description, 0);
 
         // Getting variable outcomes

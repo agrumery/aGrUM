@@ -169,7 +169,6 @@ namespace gum::learning {
       // its declaration) — this initialiser-list call runs before the
       // delegated-to constructor's own body, so that check cannot be left to
       // _buildPriorFromCSV_ the way the explicit constructor leaves it.
-      // Delegates to the explicit-atemporalVars constructor for the rest.
       KTBNLearner(dirPath,
                   csvBaseName,
                   nbSamples,
@@ -963,8 +962,8 @@ namespace gum::learning {
 
     // The domains are read from every trajectory: an atemporal variable is constant within a
     // trajectory, so trajectory 1 alone would show a single value for it. _build_() reads the
-    // trajectories again: this function runs in the member-initialiser list, before the
-    // object (and hence _build_()) exists.
+    // trajectories again: this function runs in the member-initialiser list, before the object
+    // exists.
     namespace fs       = std::filesystem;
     const auto csvFile = [&](Size i) {
       return (fs::path{dirPath} / (std::string{csvBaseName} + std::to_string(i + 1) + ".csv"))

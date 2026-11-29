@@ -811,9 +811,8 @@ class DiscreteTypeProcessor:
         raise ValueError(f"The variable {variableName} is not numeric and cannot be discretized!")
 
     method = self.discretizationParametersDictionary[variableName]["method"]
-    # a constant column ("Constant" for audit) cannot be discretized from its values, whatever the method asked: it
-    # gives a variable with a single state, as without parameters for this column (removed, with a warning, by
-    # _createVariables)
+    # a constant column ("Constant" for audit) is not discretized, whatever the method: as without parameters, it
+    # gives a single-state variable, removed with a warning by _createVariables
     constant = self._isConstant(variableName, X)
 
     if method == "NoDiscretization" or constant:

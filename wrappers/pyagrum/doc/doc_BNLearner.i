@@ -1178,11 +1178,6 @@ Returns
 -------
 pyagrum.BNLearner
         the BNLearner itself, so that we can chain useXXX() methods.
-
-Warnings
---------
-Setting the min difference between two consecutive log-likelihoods as a stopping
-criterion disables the min log-likelihood evolution rate as a stopping criterion.
 "
 
 
@@ -1224,11 +1219,6 @@ Raises
 ------
 pyagrum.OutOfBounds
     If rate <= 0.
-
-Warnings
---------
-Setting this stopping criterion disables the min log-likelihood difference criterion
-(if this one was enabled).
 "
 
 
@@ -1253,10 +1243,6 @@ Returns
 -------
 pyagrum.BNLearner
         the BNLearner itself, so that we can chain useXXX() methods.
-
-Warnings
---------
-Setting this stopping criterion disables the min log-likelihood difference criterion.
 "
 
 
@@ -1482,9 +1468,8 @@ Returns the number of iterations performed by the EM parameter learning algorith
 %feature("docstring") gum::learning::IBNLearner::EMHistory
 "
 Returns a list containing the values recorded after each
-expectation/maximization iteration of the EM parameter learning algorithm:
-the opposite of the log-likelihood with the rate criterion (``useEMWithRateCriterion()``),
-its variation with the difference criterion (``useEMWithDiffCriterion()``).
+expectation/maximization iteration of the EM parameter learning algorithm: the absolute
+difference between two consecutive log-likelihoods.
 
 The list has ``EMnbrIterations()`` values, whatever the reason why EM stopped, as long as
 the period size is left at its default value of 1 (see ``EMsetPeriodSize()``).

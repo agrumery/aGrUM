@@ -407,6 +407,20 @@ namespace gum {
 
     protected:
     /**
+     * @brief Update the scheme w.r.t the new error, with a rate computed by the caller.
+     *
+     * Same as continueApproximationScheme(error), but the min rate criterion compares @p rate
+     * instead of the relative change of @p error: the two criteria may then follow different
+     * quantities (EM: the difference of the log-likelihoods and its relative change).
+     *
+     * @param error The new error value (min epsilon criterion and history).
+     * @param rate The new rate, used only at the start of a period; negative = no rate yet.
+     * @return false if state become != ApproximationSchemeSTATE::Continue
+     * @throw OperationNotAllowed Raised if state != ApproximationSchemeSTATE::Continue.
+     */
+    bool continueApproximationScheme(double error, double rate);
+
+    /**
      * @brief Set the parameters of the scheme from a section of gum::Configuration.
      *
      * The keys `epsilon`, `minEpsilonRate`, `maxIter` and `periodSize` of the section are read
@@ -487,9 +501,6 @@ namespace gum {
 
     /// Current epsilon.
     double current_epsilon_{-1.};
-
-    /// Last epsilon value.
-    double last_epsilon_{-1.};
 
     /// Current rate.
     double current_rate_{-1.};

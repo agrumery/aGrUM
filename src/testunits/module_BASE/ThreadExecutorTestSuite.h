@@ -87,13 +87,10 @@ namespace gum_tests {
     CHECK_EQ(sizeSeenByUndo_< gum::threadsOMP::ThreadExecutor >(), std::size_t(3));
   }
 
-  // Both executors are tested explicitly, whatever the thread flavor of the build (GUM_THREADS
-  // only selects which of them gum::ThreadExecutor is an alias of). threadsOMP::ThreadExecutor is
-  // compiled even when openMP is not available, e.g., when openMP is requested but CMake does not
-  // find it: the build then silently falls back to the STL flavor. In that case, the openMP
-  // executor runs exec_func only once, as thread 0 of 1 thread, so thread 1 never sees the
-  // arguments: the expected sizes are {3, 0} and the test checks that this single call still
-  // receives the whole vector.
+  // Both executors are tested whatever GUM_THREADS (it only selects the alias gum::ThreadExecutor).
+  // threadsOMP::ThreadExecutor is compiled even without openMP (e.g. requested but not found by
+  // CMake: the build silently falls back to STL); it then runs exec_func once, as thread 0 of 1:
+  // expected sizes {3, 0}, the single call still receiving the whole vector.
   GUM_TEST(ExecuteOrUndoGivesTheArgumentsToEveryThread) {
     const std::vector< std::size_t > expected(2, 3);
     CHECK_EQ(sizesSeenByThreads_< gum::threadsSTL::ThreadExecutor >(), expected);
