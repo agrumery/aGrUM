@@ -73,7 +73,8 @@ namespace gum::learning {
   template < GUM_Numeric GUM_SCALAR >
   DirichletPriorFromBN< GUM_SCALAR >::DirichletPriorFromBN(DirichletPriorFromBN&& from) noexcept :
       Prior(std::move(from)), _prior_bn_(std::move(from._prior_bn_)),
-      _nodeId2priorId_(std::move(from._nodeId2priorId_)) {
+      _nodeId2priorId_(std::move(from._nodeId2priorId_)),
+      _posteriors_(std::move(from._posteriors_)) {
     GUM_CONS_MOV(DirichletPriorFromBN)
   }
 
@@ -98,6 +99,7 @@ namespace gum::learning {
       Prior::operator=(from);
       _prior_bn_       = from._prior_bn_;
       _nodeId2priorId_ = from._nodeId2priorId_;
+      _posteriors_.clear();
     }
     return *this;
   }
@@ -110,6 +112,7 @@ namespace gum::learning {
       Prior::operator=(std::move(from));
       _prior_bn_       = from._prior_bn_;
       _nodeId2priorId_ = std::move(from._nodeId2priorId_);
+      _posteriors_     = std::move(from._posteriors_);
     }
     return *this;
   }
@@ -189,26 +192,28 @@ namespace gum::learning {
       return;
     }
 
-    LazyPropagation lazy(_prior_bn_);
-
-    Tensor< GUM_SCALAR > p;
-    if (joint.size() == 1) {
-      const auto& target = *joint.begin();
-      lazy.addTarget(target);
-      lazy.makeInference();
-      p = lazy.posterior(target);
-    } else {
-      lazy.addJointTarget(joint);
-      lazy.makeInference();
-      p = lazy.jointPosterior(joint);
-    }
-    if (weight_ != 1) p.scale(weight_);
-
+    const auto& p = _posterior_(joint);
     Ijoint.setFirst();
     for (auto i = std::size_t(0); i < size; ++i) {
-      counts[i] += p[Ijoint];
+      counts[i] += weight_ * p[Ijoint];
       Ijoint.inc();
     }
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
+  const Tensor< GUM_SCALAR >&
+      DirichletPriorFromBN< GUM_SCALAR >::_posterior_(const NodeSet& joint) {
+    if (_posteriors_.exists(joint)) return _posteriors_[joint];
+
+    // a new inference for each set: its targets are exactly the asked nodes (pruning kept)
+    LazyPropagation< GUM_SCALAR > lazy(_prior_bn_);
+    if (joint.size() == 1) {
+      const auto node = *joint.begin();
+      lazy.addTarget(node);
+      return _posteriors_.insert(joint, lazy.posterior(node)).second;
+    }
+    lazy.addJointTarget(joint);
+    return _posteriors_.insert(joint, lazy.jointPosterior(joint)).second;
   }
 }   // namespace gum::learning
 

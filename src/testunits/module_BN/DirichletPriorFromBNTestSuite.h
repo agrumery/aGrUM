@@ -244,6 +244,14 @@ namespace gum_tests {
     CHECK_EQ(prior4->weight(), 100.0);
     _test_prior_(*prior4);
     delete (prior4);
+
+    // a new weight applies to the pseudo-counts already computed
+    prior.setWeight(10.0);
+    gum::learning::IdCondSet idset(0, 1, std::vector< gum::NodeId >(), true);
+    std::vector< double >    vect(9, 1.0);
+    prior.addJointPseudoCount(idset, vect);
+    CHECK(fabs(vect[0] - (1.0 + (10.0 / 3.0 * 0.2))) < 1e-5);
+    CHECK(fabs(vect[8] - (1.0 + (10.0 / 3.0 * 0.5))) < 1e-5);
   }
 
 

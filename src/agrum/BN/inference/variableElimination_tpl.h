@@ -216,14 +216,14 @@ namespace gum {
     // following way in order to take into account the barren nodes and the
     // nodes that received evidence:
     // 1/ we create an undirected graph containing only the nodes and no edge
-    // 2/ if we take into account barren nodes, remove them from the graph
-    // 3/ if we take d-separation into account, remove the d-separated nodes
-    // 4/ add edges so that each node and its parents in the BN form a clique
-    // 5/ add edges so that joint targets form a clique of the moral graph
-    // 6/ remove the nodes that received hard evidence (by step 4/, their
+    // 2/ remove the nodes that are not requisite (Bayes-Ball): this removes the barren nodes too,
+    //    since a requisite node is a target, an evidence node or one of their ancestors
+    // 3/ add edges so that each node and its parents in the BN form a clique
+    // 4/ add edges so that joint targets form a clique of the moral graph
+    // 5/ remove the nodes that received hard evidence (by step 3/, their
     //    parents are linked by edges, which is necessary for inference)
     //
-    // At the end of step 6/, we have our moral graph and we can triangulate it
+    // At the end of step 5/, we have our moral graph and we can triangulate it
     // to get the new junction tree
 
     // 1/ create an undirected graph containing only the nodes and no edge
@@ -232,35 +232,7 @@ namespace gum {
     for (const auto node: bn.internalDag())
       _graph_.addNodeWithId(node);
 
-    // 2/ if we wish to exploit barren nodes, we shall remove them from the
-    // BN. To do so: we identify all the nodes that are not targets and have
-    // received no evidence and such that their descendants are neither
-    // targets nor evidence nodes. Such nodes can be safely discarded from
-    // the BN without altering the inference output
-    if (_barren_nodes_type_ == FindBarrenNodesType::FIND_BARREN_NODES) {
-      // check that all the nodes are not targets, otherwise, there is no
-      // barren node
-      if (targets.size() != bn.size()) {
-        BarrenNodesFinder finder(&bn.internalDag());
-        finder.setTargets(&targets);
-
-        NodeSet evidence_nodes(this->evidence().size());
-        for (const auto& pair: this->evidence()) {
-          evidence_nodes.insert(pair.first);
-        }
-        finder.setEvidence(&evidence_nodes);
-
-        NodeSet barren_nodes = finder.barrenNodes();
-
-        // remove the barren nodes from the moral graph
-        for (const auto node: barren_nodes) {
-          _graph_.eraseNode(node);
-        }
-      }
-    }
-
-    // 3/ if we wish to exploit d-separation, remove all the nodes that are
-    // d-separated from our targets
+    // 2/ remove the nodes that are not requisite (the barren nodes among them)
     {
       NodeSet requisite_nodes;
       BayesBall::requisiteNodes(bn.internalDag(),
@@ -277,7 +249,7 @@ namespace gum {
       }
     }
 
-    // 4/ add edges so that each node and its parents in the BN form a clique
+    // 3/ add edges so that each node and its parents in the BN form a clique
     for (const auto node: _graph_) {
       const NodeSet& parents = bn.parents(node);
       for (auto iter1 = parents.cbegin(); iter1 != parents.cend(); ++iter1) {
@@ -300,7 +272,7 @@ namespace gum {
       }
     }
 
-    // 5/ if targets contains several nodes, we shall add new edges into the
+    // 4/ if targets contains several nodes, we shall add new edges into the
     // moral graph in order to ensure that there exists a clique containing
     // their joint distribution
     for (auto iter1 = targets.cbegin(); iter1 != targets.cend(); ++iter1) {
@@ -310,7 +282,7 @@ namespace gum {
       }
     }
 
-    // 6/ remove all the nodes that received hard evidence
+    // 5/ remove all the nodes that received hard evidence
     const auto& hard_ev_nodes = this->hardEvidenceNodes();
     for (const auto node: hard_ev_nodes) {
       _graph_.eraseNode(node);

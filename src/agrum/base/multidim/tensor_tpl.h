@@ -95,7 +95,7 @@ namespace gum {
 
   /// move constructor
   template < GUM_Numeric GUM_SCALAR >
-  Tensor< GUM_SCALAR >::Tensor(Tensor< GUM_SCALAR >&& from) :
+  Tensor< GUM_SCALAR >::Tensor(Tensor< GUM_SCALAR >&& from) noexcept :
       MultiDimDecorator< GUM_SCALAR >(std::move(from)) {
     GUM_CONS_MOV(Tensor)
   }
@@ -131,7 +131,7 @@ namespace gum {
 
   // operator= (move)
   template < GUM_Numeric GUM_SCALAR >
-  Tensor< GUM_SCALAR >& Tensor< GUM_SCALAR >::operator=(Tensor< GUM_SCALAR >&& src) {
+  Tensor< GUM_SCALAR >& Tensor< GUM_SCALAR >::operator=(Tensor< GUM_SCALAR >&& src) noexcept {
     GUM_OP_MOV(Tensor)
     if (&src == this) return *this;
     MultiDimDecorator< GUM_SCALAR >::operator=(std::move(src));

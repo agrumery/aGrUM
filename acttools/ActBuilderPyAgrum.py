@@ -38,7 +38,6 @@
 #                                                                          #
 ############################################################################
 
-import glob
 import importlib.util
 import os
 import platform
@@ -46,7 +45,7 @@ import time
 
 from .ActBuilder import ActBuilder, cmake_compiler_flags
 from .configuration import cfg
-from .utils import cd_build_dir, critic, error, is_in_build_dir, notif, safe_cd
+from .utils import cd_build_dir, critic, error, notif, safe_cd, walk_sources
 
 
 def _load_pyagrum_test_modules() -> set[str]:
@@ -252,15 +251,11 @@ class ActBuilderPyAgrum(ActBuilder):
     if os.path.exists(check_cache):
       cache_mtime = max(cache_mtime, os.path.getmtime(check_cache))
     source_root = os.path.normpath(os.path.join("..", "..", ".."))
-    # The build trees (this one and the other ones) are excluded to avoid false
-    # positives from .cmake files that cmake itself writes into a build tree.
-    for pattern in ("CMakeLists.txt", "*.cmake"):
-      for cmake_file in glob.glob(os.path.join(source_root, "**", pattern), recursive=True):
-        if is_in_build_dir(cmake_file, source_root):
-          continue
-        if os.path.getmtime(cmake_file) > cache_mtime:
-          return True
-    return False
+    # The build trees (this one and the other ones) are not walked: cmake itself writes .cmake files into them.
+    return any(
+      os.path.getmtime(cmake_file) > cache_mtime
+      for cmake_file in walk_sources(source_root, ("CMakeLists.txt", "*.cmake"))
+    )
 
   def build(self):
     prefix = "build ⮕ " + self.current["mode"] + " ⮕ "
@@ -290,7 +285,7 @@ class ActBuilderPyAgrum(ActBuilder):
         self.run_start(prefix + "force-swig (touching .i files)")
         now = time.time()
         source_root = os.path.join("..", "..", "..")
-        for fichier in glob.glob(os.path.join(source_root, "**", "*.i"), recursive=True):
+        for fichier in walk_sources(source_root, ("*.i",)):
           os.utime(fichier, (now, now))
           notif(f"  + touched : {fichier}")
       if not err and self.current["build"] != "no-make":

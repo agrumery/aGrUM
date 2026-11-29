@@ -136,8 +136,8 @@ namespace gum {
     /**
      * move constructor & assignement
      **/
-    Tensor(Tensor< GUM_SCALAR >&& from);
-    Tensor< GUM_SCALAR >& operator=(Tensor< GUM_SCALAR >&& src);
+    Tensor(Tensor< GUM_SCALAR >&& from) noexcept;
+    Tensor< GUM_SCALAR >& operator=(Tensor< GUM_SCALAR >&& src) noexcept;
 
 
     /**

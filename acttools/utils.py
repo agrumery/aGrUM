@@ -117,6 +117,22 @@ def is_in_build_dir(path: str, root: str = ".") -> bool:
   return top == "build" or top.startswith("cmake-build-") or os.path.isfile(os.path.join(root, top, _BUILD_DIR_MARKER))
 
 
+def walk_sources(root: str, masks: tuple[str, ...]) -> Iterator[str]:
+  """
+  The files of the sources of aGrUM (root is its root) whose name matches one of the masks: the build directories
+  (see is_in_build_dir) are not walked, nor the hidden files and directories (as glob).
+  """
+  for dirpath, dirnames, filenames in os.walk(root):
+    dirnames[:] = [
+      d
+      for d in dirnames
+      if not d.startswith(".") and not (dirpath == root and is_in_build_dir(os.path.join(root, d), root))
+    ]
+    for name in filenames:
+      if not name.startswith(".") and any(fnmatch.fnmatch(name, mask) for mask in masks):
+        yield os.path.join(dirpath, name)
+
+
 def printutf8(s: str, end="\n"):
   """
   Print a string in utf-8 encoding, handling potential encoding issues.

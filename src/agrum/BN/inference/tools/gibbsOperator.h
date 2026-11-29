@@ -160,6 +160,9 @@ namespace gum {
     Size nbr_;
     bool atRandom_;
 
+    /// number of transitions done after the first sample, before the first iteration (burn-in)
+    Size burn_in_{0};
+
     void updateSamplingNodes_();
 
     private:

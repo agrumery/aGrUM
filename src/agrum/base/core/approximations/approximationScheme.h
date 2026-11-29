@@ -541,10 +541,6 @@ namespace gum {
     /// If true, the maximum iterations stopping criterion is enabled.
     bool enabled_max_iter_;
 
-    /// Number of steps done before the first iteration of the scheme, without checking any stopping
-    /// criterion (only used by the Markov chain samplers).
-    Size burn_in_;
-
     /// Checking criteria frequency.
     Size period_size_;
 

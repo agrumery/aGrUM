@@ -232,8 +232,7 @@ namespace gum {
         initApproximationScheme();
         stopApproximationScheme();
 
-        auto bn_copy(bn);
-        return bn_copy;
+        return std::move(bn);
       }
 
       if (!this->isEnabledMinEpsilonRate() && !this->isEnabledEpsilon() && !this->isEnabledMaxIter()

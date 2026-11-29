@@ -755,13 +755,11 @@ namespace gum {
           break;
 
         case BNLearnerPriorType::DIRICHLET_FROM_DATABASE :
-          if (priorDatabase_ != nullptr) {
-            delete priorDatabase_;
-            priorDatabase_ = nullptr;
+          // the prior database is read once per useDirichletPrior(filename)
+          if (priorDatabase_ == nullptr) {
+            priorDatabase_
+                = new Database(priorDbname_, scoreDatabase_, scoreDatabase_.missingSymbols());
           }
-
-          priorDatabase_
-              = new Database(priorDbname_, scoreDatabase_, scoreDatabase_.missingSymbols());
 
           prior_ = new DirichletPriorFromDatabase(scoreDatabase_.databaseTable(),
                                                   priorDatabase_->parser(),

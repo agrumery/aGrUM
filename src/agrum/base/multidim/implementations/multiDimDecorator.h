@@ -110,7 +110,7 @@ namespace gum {
     /**
      * @brief assignment operator.
      */
-    MultiDimDecorator< GUM_ELEMENT >& operator=(MultiDimDecorator&& from);
+    MultiDimDecorator< GUM_ELEMENT >& operator=(MultiDimDecorator&& from) noexcept;
 
     /**
      * @brief Class destructor.

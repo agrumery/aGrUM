@@ -779,14 +779,19 @@ if(PYAGRUM_TRIM_CORE_EXPORTS AND NOT MINGW AND NOT BUILD_SHARED_LIBS)
   endif()
 endif()
 
-# pyLibs copied once outside gum_add_python_module, at execution time, so it's
+# pyLibs copied once outside gum_add_python_module, at configure time, so it's
 # available without a build step and calling the macro per module doesn't
 # re-copy the same tree.
 execute_process(COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/pyLibs" "${CMAKE_CURRENT_BINARY_DIR}")
-foreach(_pylib causal causalEffectEstimation skbn qBNSampling clg ctbn explain graph)
-  execute_process(COMMAND ${CMAKE_COMMAND} -E copy_directory
-    "${CMAKE_CURRENT_SOURCE_DIR}/pyLibs/${_pylib}" "${CMAKE_CURRENT_BINARY_DIR}/${_pylib}")
-endforeach()
+# ... and copied again by every build in which a file of pyLibs changed (configure may be skipped)
+file(GLOB_RECURSE PYAGRUM_PYLIBS_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/pyLibs/*")
+set(_PYLIBS_COPY_STAMP "${CMAKE_CURRENT_BINARY_DIR}/pylibs_copy.stamp")
+add_custom_command(OUTPUT ${_PYLIBS_COPY_STAMP}
+  COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/pyLibs" "${CMAKE_CURRENT_BINARY_DIR}"
+  COMMAND ${CMAKE_COMMAND} -E touch ${_PYLIBS_COPY_STAMP}
+  DEPENDS ${PYAGRUM_PYLIBS_SOURCES}
+  COMMENT "pyAgrum: copying pyLibs")
+add_custom_target(pyagrum_pylibs_copy ALL DEPENDS ${_PYLIBS_COPY_STAMP})
 
 # updating generated cat requirements.txt from pyagrum/requirements.txt and pyAgrum/optional_requirements.txt
 set(PYAGRUM_REQUIREMENTS_LIST

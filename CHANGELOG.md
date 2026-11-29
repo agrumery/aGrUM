@@ -1,8 +1,8 @@
 # aGrUM Changelog
 
-## Changelog for 3.4.1
+## Changelog for 3.5.0
 
-Started as a bug-fix release, 3.4.1 brings several significant changes, none of them with a large impact
+Started as a bug-fix release, 3.5.0 brings several significant changes, none of them with a large impact
 on existing code.
 
 - pyAgrum
@@ -32,13 +32,28 @@ on existing code.
         - **mutilateBN**: values by index or by labels, normalized soft interventions, ids as keys; invalid values
           (also NaN or infinite) raise `ValueError`.
         - **CausalEffectEstimation**: instruments with long names, adjustments checked by every `fit*`, clearer
-          errors pointing to the right estimator.
+          errors; a `TypeError` raised by the `fit` of an IV estimator is no longer hidden by a retry.
+        - **KTBNDatabaseGenerator**: a negative length in `drawSamples` raises `OverflowError` (the CSV file was
+          written endlessly).
+        - **setTargets** of the inferences: every target is checked first, a refused call keeps the former targets
+          (they were half replaced); 3 times faster (20 names: 0.96 µs instead of 2.99 µs).
         - **Evidence**: a refused evidence is not stored; a negative, NaN or infinite value is refused by every
           inference (`InvalidArgument`).
         - **BNLearner statistics**: a string given as `knowing` is one column (`"AB"` conditioned on `A` and `B`),
           `knowing=0` is the column 0 (it was ignored).
         - Smaller fixes: missing files raise `GumIOError` for every format, `str` of a `ctbn.CIM`,
           `PRMexplorer.cpf()`, `getJT`, `JunctionTreeGenerator` with an MRF, documentation of several classes.
+
+    - Optimizations
+
+        - **BNLearner with a Dirichlet prior from a database**: the prior file is read once per `useDirichletPrior`
+          instead of once per statistic or score (`chi2` on alarm: 124 µs instead of 7.2 ms).
+        - **BNLearner with a Dirichlet prior from a BN**: the pseudo-counts already computed are reused during a
+          learning (`learnBN` on alarm: -10% with BIC, -31% with BD).
+        - **Strings given to pyAgrum**: read without an intermediate bytes object (`Instantiation.fromdict` with 40
+          strings: 1.30 µs instead of 1.78 µs); a name with an embedded `\0` is no longer cut at it.
+        - **BNClassifier**: `predict`/`predict_proba` compute one posterior per distinct configuration of the Markov
+          blanket (10,000 rows: 4 ms instead of 53 ms on asia, 14 ms instead of 156 ms on alarm; same results).
 
 - aGrUM
 
@@ -77,15 +92,19 @@ on existing code.
           min diff criterion on a decrease, `KTBNLearner` domains from every trajectory.
         - **Memory**: leaks (refused aggregators, credal threads, XML/O3PRM readers, `BayesNetFactory`...), reads
           beyond the scanners' buffer, double delete when assigning a scheme with a listener; debug builds fixed.
-        - Smaller fixes: `BayesNetFragment` by name, `SimplicialSet`, `maxNonOneParam()`; the CMake package gives
-          `AGRUM_BUILD_SHARED_LIBS` (#212); `act doc --build-dir` writes in the given build directory.
+        - Smaller fixes: `BayesNetFragment` by name, `SimplicialSet`, `maxNonOneParam()`; CMake package with
+          `AGRUM_BUILD_SHARED_LIBS` (#212); `act doc --build-dir`; pyLibs copied by every build of pyAgrum.
 
     - Optimizations
 
         - **Exact inferences**: `LazyPropagation::mpe()` keeps the junction tree: a posterior after `mpe()` costs
           75% of a full inference instead of 107%.
-        - **Learning**: the move constructor of `BNLearner` no longer copies the database (2 µs instead of 120 µs
-          for 10,000 rows).
+        - **Learning**: `BNLearner` moved without copy (2 µs instead of 120 µs); Dirichlet prior: CSV read once
+          (`chi2` on alarm: 124 µs instead of 7.2 ms), BN posteriors reused (`learnBN` on alarm: -10% to -31%).
+        - **Tensor**: moves are `noexcept`, a growing `std::vector< Tensor >` moves its tensors instead of copying
+          them (2000 `push_back` of 1000-entry tensors: 0.67 ms instead of 1.66 ms).
+        - **act**: the build directories are no longer walked to know whether cmake must run (16 ms instead of 371 ms
+          for each `act lib`/`test` of pyAgrum) or for `--force-swig`.
 
 ## Changelog for 3.4.0
 

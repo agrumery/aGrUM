@@ -502,8 +502,9 @@ namespace gum {
     // BN. To do so: we identify all the nodes that are not targets and have
     // received no evidence and such that their descendants are neither
     // targets nor evidence nodes. Such nodes can be safely discarded from
-    // the BN without altering the inference output
-    if ((this->nbrTargets() != bn.internalDag().size())
+    // the BN without altering the inference output. With d-separation pruning (step 3/), this
+    // step is useless: a requisite node is a target, an evidence node or one of their ancestors
+    if (!_dsep_pruning_ && (this->nbrTargets() != bn.internalDag().size())
         && (_barren_nodes_type_ == FindBarrenNodesType::FIND_BARREN_NODES)) {
       // check that all the nodes are not targets, otherwise, there is no
       // barren node

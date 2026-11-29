@@ -101,8 +101,8 @@ namespace gum {
   }
 
   template < typename GUM_ELEMENT >
-  MultiDimDecorator< GUM_ELEMENT >&
-      MultiDimDecorator< GUM_ELEMENT >::operator=(MultiDimDecorator< GUM_ELEMENT >&& from) {
+  MultiDimDecorator< GUM_ELEMENT >& MultiDimDecorator< GUM_ELEMENT >::operator=(
+      MultiDimDecorator< GUM_ELEMENT >&& from) noexcept {
     MultiDimContainer< GUM_ELEMENT >::operator=(std::move(from));
     GUM_OP_MOV(MultiDimDecorator);
 

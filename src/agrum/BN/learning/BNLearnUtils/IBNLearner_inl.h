@@ -745,6 +745,8 @@ namespace gum::learning {
 
     priorDbname_ = filename;
     priorType_   = BNLearnerPriorType::DIRICHLET_FROM_DATABASE;
+    delete priorDatabase_;   // the file is read again by the next createPrior_()
+    priorDatabase_ = nullptr;
     _setPriorWeight_(weight);
 
     checkScorePriorCompatibility();

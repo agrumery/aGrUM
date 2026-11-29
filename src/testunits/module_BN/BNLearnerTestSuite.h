@@ -45,6 +45,7 @@
 #include <algorithm>
 #include <cfenv>
 #include <cmath>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <set>
@@ -1658,6 +1659,39 @@ namespace gum_tests {
     GUM_CHECK_ASSERT_THROWS_NOTHING(learner.learnParameters(bn));
     GUM_CHECK_ASSERT_THROWS_NOTHING(learner.learnParameters(bn, false));
     GUM_CHECK_ASSERT_THROWS_NOTHING(learner.EMnbrIterations());
+  }
+
+  GUM_TEST(_statisticsWithAPriorDatabase) {
+    gum::learning::BNLearner< double > learner(GET_RESSOURCES_PATH("csv/asia.csv"));
+    const std::string                  asia = GET_RESSOURCES_PATH("csv/asia.csv");
+    const std::string prior_file = GET_RESSOURCES_PATH("outputs/bnlearner_prior_database.csv");
+    const auto        writePrior = [&prior_file]() {
+      std::ofstream out(prior_file);
+      out << "smoking,lung_cancer,bronchitis,visit_to_Asia,tuberculosis,tuberculos_or_cancer,"
+             "dyspnoea,positive_XraY\n"
+          << "1,0,0,0,0,0,0,0\n0,1,1,1,1,1,1,1\n0,1,0,0,0,0,0,0\n";
+    };
+
+    learner.useDirichletPrior(asia, 1.0);
+    const auto chi2_asia = learner.chi2("smoking", "lung_cancer").first;
+    CHECK(learner.chi2("smoking", "lung_cancer").first == chi2_asia);
+
+    writePrior();
+    learner.useDirichletPrior(prior_file, 1.0);
+    const auto chi2_prior = learner.chi2("smoking", "lung_cancer").first;
+    CHECK(chi2_prior != doctest::Approx(chi2_asia));
+    CHECK(learner.chi2("smoking", "lung_cancer").first == chi2_prior);
+
+    learner.useDirichletPrior(asia, 1.0);
+    CHECK(learner.chi2("smoking", "lung_cancer").first == chi2_asia);
+
+    // a file changed on disk is read again by useDirichletPrior
+    std::filesystem::copy_file(asia, prior_file, std::filesystem::copy_options::overwrite_existing);
+    learner.useDirichletPrior(prior_file, 1.0);
+    CHECK(learner.chi2("smoking", "lung_cancer").first == chi2_asia);
+    writePrior();
+    learner.useDirichletPrior(prior_file, 1.0);
+    CHECK(learner.chi2("smoking", "lung_cancer").first == chi2_prior);
   }
 
   GUM_TEST(_chi2) {

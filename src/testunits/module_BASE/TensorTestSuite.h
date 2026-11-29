@@ -108,6 +108,13 @@ namespace gum_tests {
     CHECK_THROWS_AS(p << a << other_a, const gum::DuplicateElement&);
   }
 
+  GUM_TEST(NoexceptMoves) {
+    // a vector of tensors moves them instead of copying them when it grows
+    CHECK(std::is_nothrow_move_constructible_v< gum::Tensor< double > >);
+    CHECK(std::is_nothrow_move_assignable_v< gum::Tensor< double > >);
+    CHECK(std::is_nothrow_move_assignable_v< gum::MultiDimDecorator< double > >);
+  }
+
   GUM_TEST(CreationWithVars) {
     gum::LabelizedVariable a("a", "first var", 2);
     gum::LabelizedVariable b("b", "second var", 4);

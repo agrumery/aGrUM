@@ -156,8 +156,14 @@ namespace gum::learning {
     /// the ids of the nodes of the graphical model in the prior BN (empty = identity)
     Bijection< NodeId, NodeId > _nodeId2priorId_;
 
+    /// the posteriors (without weight) already computed, by set of nodes of the prior BN
+    HashTable< NodeSet, Tensor< GUM_SCALAR > > _posteriors_;
+
     /// the id in the prior BN of a node of the graphical model
     NodeId _priorId_(NodeId id) const;
+
+    /// the (joint) posterior of a set of nodes of the prior BN, without weight
+    const Tensor< GUM_SCALAR >& _posterior_(const NodeSet& joint);
 
     void _addCountsForJoint_(Instantiation&         Ijoint,
                              const Set< NodeId >&   joint,

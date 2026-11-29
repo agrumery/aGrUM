@@ -64,7 +64,7 @@ namespace gum {
   ApproximationScheme::ApproximationScheme(bool verbosity) :
       current_state_(ApproximationSchemeSTATE::Undefined), eps_(0.), enabled_eps_(true),
       min_rate_eps_(0.), enabled_min_rate_eps_(true), max_time_(1.), enabled_max_time_(false),
-      max_iter_(static_cast< Size >(1)), enabled_max_iter_(true), burn_in_(static_cast< Size >(0)),
+      max_iter_(static_cast< Size >(1)), enabled_max_iter_(true),
       period_size_(static_cast< Size >(1)), verbosity_(verbosity) {
     // the verbosity is the argument, the other parameters come from the configuration
     setFromConfiguration_("approximation", true, false);
@@ -83,8 +83,8 @@ namespace gum {
       enabled_eps_(from.enabled_eps_), min_rate_eps_(from.min_rate_eps_),
       enabled_min_rate_eps_(from.enabled_min_rate_eps_), max_time_(from.max_time_),
       enabled_max_time_(from.enabled_max_time_), max_iter_(from.max_iter_),
-      enabled_max_iter_(from.enabled_max_iter_), burn_in_(from.burn_in_),
-      period_size_(from.period_size_), verbosity_(from.verbosity_) {
+      enabled_max_iter_(from.enabled_max_iter_), period_size_(from.period_size_),
+      verbosity_(from.verbosity_) {
     GUM_CONS_CPY(ApproximationScheme);
   }
 

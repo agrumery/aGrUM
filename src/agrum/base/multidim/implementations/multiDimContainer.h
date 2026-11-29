@@ -133,9 +133,9 @@ namespace gum {
     /**
      * @brief Class move constructor.
      */
-    MultiDimContainer(MultiDimContainer< GUM_ELEMENT >&&);
+    MultiDimContainer(MultiDimContainer< GUM_ELEMENT >&&) noexcept;
 
-    MultiDimContainer& operator=(MultiDimContainer< GUM_ELEMENT >&& src);
+    MultiDimContainer& operator=(MultiDimContainer< GUM_ELEMENT >&& src) noexcept;
 
     /**
      * @brief Destructor.
