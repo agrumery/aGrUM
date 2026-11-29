@@ -50,45 +50,15 @@
 
 %define IMPROVE_MARKOVNET_API(classname)
 IMPROVE_UNDIRECTED_GRAPHICAL_MODEL_API(classname)
+ADD_INDEPENDENCE_API(classname)
 
 %extend classname {
-  gum::NodeSet minimalCondSet(gum::NodeId target,PyObject* list) const {
-    gum::NodeSet soids;
-    PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(soids,list,self->variableNodeMap());
-    return self->minimalCondSet(target, soids);
-  };
-
-
-  gum::NodeSet minimalCondSet(PyObject* targets,PyObject* list) const {
-    gum::NodeSet sotargets;
-    PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sotargets,targets,self->variableNodeMap());
-
-    gum::NodeSet soids;
-    PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(soids,list,self->variableNodeMap());
-    return self->minimalCondSet(sotargets, soids);
-  };
-
-
   const gum::Tensor<double>& factor(PyObject* nodeseq) const {
     gum::NodeSet idx;
     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(idx,nodeseq,self->variableNodeMap());
 
     return self->factor(idx);
   };
-
-   bool isIndependent(PyObject* X,PyObject* Y,PyObject* Z) {
-     gum::NodeSet nx,ny,nz;
-     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(nx,X,self->variableNodeMap());
-     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(ny,Y,self->variableNodeMap());
-     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(nz,Z,self->variableNodeMap());
-     return self->isIndependent(nx,ny,nz);
-   }
-   bool isIndependent(PyObject* X,PyObject* Y) {
-     gum::NodeSet nx,ny,nz;
-     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(nx,X,self->variableNodeMap());
-     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(ny,Y,self->variableNodeMap());
-     return self->isIndependent(nx,ny,nz);
-   }
 }
 %enddef
 IMPROVE_MARKOVNET_API(gum::IMarkovRandomField);

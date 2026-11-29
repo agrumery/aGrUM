@@ -3905,49 +3905,50 @@ namespace Swig {
 #define SWIGTYPE_p_char swig_types[11]
 #define SWIGTYPE_p_difference_type swig_types[12]
 #define SWIGTYPE_p_first_type swig_types[13]
-#define SWIGTYPE_p_gum__ApproximationScheme swig_types[14]
-#define SWIGTYPE_p_gum__BayesNetT_double_t swig_types[15]
-#define SWIGTYPE_p_gum__CausalImpactT_double_t swig_types[16]
-#define SWIGTYPE_p_gum__CliqueGraph swig_types[17]
-#define SWIGTYPE_p_gum__DiscreteVariable swig_types[18]
-#define SWIGTYPE_p_gum__DiscretizedVariableT_double_t swig_types[19]
-#define SWIGTYPE_p_gum__GibbsBNdistanceT_double_t swig_types[20]
-#define SWIGTYPE_p_gum__IApproximationSchemeConfiguration swig_types[21]
-#define SWIGTYPE_p_gum__IDiscretizedVariable swig_types[22]
-#define SWIGTYPE_p_gum__Instantiation swig_types[23]
-#define SWIGTYPE_p_gum__IntegerVariable swig_types[24]
-#define SWIGTYPE_p_gum__LabelizedVariable swig_types[25]
-#define SWIGTYPE_p_gum__MCBNDistanceT_double_t swig_types[26]
-#define SWIGTYPE_p_gum__NumericalDiscreteVariable swig_types[27]
-#define SWIGTYPE_p_gum__RangeVariable swig_types[28]
-#define SWIGTYPE_p_gum__SetT_gum__Arc_t swig_types[29]
-#define SWIGTYPE_p_gum__SetT_gum__Arc_t__const_iterator swig_types[30]
-#define SWIGTYPE_p_gum__SetT_gum__DiscreteVariable_const_p_t swig_types[31]
-#define SWIGTYPE_p_gum__SetT_gum__Edge_t swig_types[32]
-#define SWIGTYPE_p_gum__SetT_gum__Edge_t__const_iterator swig_types[33]
-#define SWIGTYPE_p_gum__SetT_std__size_t_t swig_types[34]
-#define SWIGTYPE_p_gum__SetT_std__size_t_t__const_iterator swig_types[35]
-#define SWIGTYPE_p_gum__TensorT_double_t swig_types[36]
-#define SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t swig_types[37]
-#define SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t swig_types[38]
-#define SWIGTYPE_p_gum__credal__CredalNetT_double_t swig_types[39]
-#define SWIGTYPE_p_gum__dot__DotOptions swig_types[40]
-#define SWIGTYPE_p_gum__learning__BNLearnerT_double_t swig_types[41]
-#define SWIGTYPE_p_gum__learning__IBNLearner swig_types[42]
-#define SWIGTYPE_p_iterator swig_types[43]
-#define SWIGTYPE_p_iterator_category swig_types[44]
-#define SWIGTYPE_p_iterator_safe swig_types[45]
-#define SWIGTYPE_p_msg swig_types[46]
-#define SWIGTYPE_p_node_const_iterator swig_types[47]
-#define SWIGTYPE_p_node_const_iterator_safe swig_types[48]
-#define SWIGTYPE_p_node_iterator swig_types[49]
-#define SWIGTYPE_p_node_iterator_safe swig_types[50]
-#define SWIGTYPE_p_second_type swig_types[51]
-#define SWIGTYPE_p_size_type swig_types[52]
-#define SWIGTYPE_p_std__size_t swig_types[53]
-#define SWIGTYPE_p_value_type swig_types[54]
-static swig_type_info *swig_types[56];
-static swig_module_info swig_module = {swig_types, 55, 0, 0, 0, 0};
+#define SWIGTYPE_p_gum__ApproximateBNdistanceT_double_t swig_types[14]
+#define SWIGTYPE_p_gum__ApproximationScheme swig_types[15]
+#define SWIGTYPE_p_gum__BayesNetT_double_t swig_types[16]
+#define SWIGTYPE_p_gum__CausalImpactT_double_t swig_types[17]
+#define SWIGTYPE_p_gum__CliqueGraph swig_types[18]
+#define SWIGTYPE_p_gum__DiscreteVariable swig_types[19]
+#define SWIGTYPE_p_gum__DiscretizedVariableT_double_t swig_types[20]
+#define SWIGTYPE_p_gum__GibbsBNdistanceT_double_t swig_types[21]
+#define SWIGTYPE_p_gum__IApproximationSchemeConfiguration swig_types[22]
+#define SWIGTYPE_p_gum__IDiscretizedVariable swig_types[23]
+#define SWIGTYPE_p_gum__Instantiation swig_types[24]
+#define SWIGTYPE_p_gum__IntegerVariable swig_types[25]
+#define SWIGTYPE_p_gum__LabelizedVariable swig_types[26]
+#define SWIGTYPE_p_gum__MCBNDistanceT_double_t swig_types[27]
+#define SWIGTYPE_p_gum__NumericalDiscreteVariable swig_types[28]
+#define SWIGTYPE_p_gum__RangeVariable swig_types[29]
+#define SWIGTYPE_p_gum__SetT_gum__Arc_t swig_types[30]
+#define SWIGTYPE_p_gum__SetT_gum__Arc_t__const_iterator swig_types[31]
+#define SWIGTYPE_p_gum__SetT_gum__DiscreteVariable_const_p_t swig_types[32]
+#define SWIGTYPE_p_gum__SetT_gum__Edge_t swig_types[33]
+#define SWIGTYPE_p_gum__SetT_gum__Edge_t__const_iterator swig_types[34]
+#define SWIGTYPE_p_gum__SetT_std__size_t_t swig_types[35]
+#define SWIGTYPE_p_gum__SetT_std__size_t_t__const_iterator swig_types[36]
+#define SWIGTYPE_p_gum__TensorT_double_t swig_types[37]
+#define SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t swig_types[38]
+#define SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t swig_types[39]
+#define SWIGTYPE_p_gum__credal__CredalNetT_double_t swig_types[40]
+#define SWIGTYPE_p_gum__dot__DotOptions swig_types[41]
+#define SWIGTYPE_p_gum__learning__BNLearnerT_double_t swig_types[42]
+#define SWIGTYPE_p_gum__learning__IBNLearner swig_types[43]
+#define SWIGTYPE_p_iterator swig_types[44]
+#define SWIGTYPE_p_iterator_category swig_types[45]
+#define SWIGTYPE_p_iterator_safe swig_types[46]
+#define SWIGTYPE_p_msg swig_types[47]
+#define SWIGTYPE_p_node_const_iterator swig_types[48]
+#define SWIGTYPE_p_node_const_iterator_safe swig_types[49]
+#define SWIGTYPE_p_node_iterator swig_types[50]
+#define SWIGTYPE_p_node_iterator_safe swig_types[51]
+#define SWIGTYPE_p_second_type swig_types[52]
+#define SWIGTYPE_p_size_type swig_types[53]
+#define SWIGTYPE_p_std__size_t swig_types[54]
+#define SWIGTYPE_p_value_type swig_types[55]
+static swig_type_info *swig_types[57];
+static swig_module_info swig_module = {swig_types, 56, 0, 0, 0, 0};
 #define SWIG_TypeQuery(name) SWIG_TypeQueryModule(&swig_module, &swig_module, name)
 #define SWIG_MangledTypeQuery(name) SWIG_MangledTypeQueryModule(&swig_module, &swig_module, name)
 
@@ -12687,14 +12688,17 @@ static void *_p_gum__NumericalDiscreteVariableTo_p_gum__DiscreteVariable(void *x
 static void *_p_gum__RangeVariableTo_p_gum__DiscreteVariable(void *x, int *SWIGUNUSEDPARM(newmemory)) {
     return (void *)((gum::DiscreteVariable *)  ((gum::RangeVariable *) x));
 }
+static void *_p_gum__ApproximateBNdistanceT_double_tTo_p_gum__IApproximationSchemeConfiguration(void *x, int *SWIGUNUSEDPARM(newmemory)) {
+    return (void *)((gum::IApproximationSchemeConfiguration *) (gum::ApproximationScheme *) ((gum::ApproximateBNdistance< double > *) x));
+}
 static void *_p_gum__ApproximationSchemeTo_p_gum__IApproximationSchemeConfiguration(void *x, int *SWIGUNUSEDPARM(newmemory)) {
     return (void *)((gum::IApproximationSchemeConfiguration *)  ((gum::ApproximationScheme *) x));
 }
 static void *_p_gum__GibbsBNdistanceT_double_tTo_p_gum__IApproximationSchemeConfiguration(void *x, int *SWIGUNUSEDPARM(newmemory)) {
-    return (void *)((gum::IApproximationSchemeConfiguration *) (gum::ApproximationScheme *) ((gum::GibbsBNdistance< double > *) x));
+    return (void *)((gum::IApproximationSchemeConfiguration *) (gum::ApproximationScheme *)(gum::ApproximateBNdistance< double > *) ((gum::GibbsBNdistance< double > *) x));
 }
 static void *_p_gum__MCBNDistanceT_double_tTo_p_gum__IApproximationSchemeConfiguration(void *x, int *SWIGUNUSEDPARM(newmemory)) {
-    return (void *)((gum::IApproximationSchemeConfiguration *) (gum::ApproximationScheme *) ((gum::MCBNDistance< double > *) x));
+    return (void *)((gum::IApproximationSchemeConfiguration *) (gum::ApproximationScheme *)(gum::ApproximateBNdistance< double > *) ((gum::MCBNDistance< double > *) x));
 }
 static void *_p_gum__learning__BNLearnerT_double_tTo_p_gum__IApproximationSchemeConfiguration(void *x, int *SWIGUNUSEDPARM(newmemory)) {
     return (void *)((gum::IApproximationSchemeConfiguration *) (gum::learning::IBNLearner *) ((gum::learning::BNLearner< double > *) x));
@@ -12727,6 +12731,7 @@ static swig_type_info _swigt__p_gum__LabelizedVariable = {"_p_gum__LabelizedVari
 static swig_type_info _swigt__p_gum__NumericalDiscreteVariable = {"_p_gum__NumericalDiscreteVariable", 0, 0, 0, 0, 0};
 static swig_type_info _swigt__p_gum__RangeVariable = {"_p_gum__RangeVariable", 0, 0, 0, 0, 0};
 static swig_type_info _swigt__p_gum__IApproximationSchemeConfiguration = {"_p_gum__IApproximationSchemeConfiguration", "gum::IApproximationSchemeConfiguration *", 0, 0, (void*)0, 0};
+static swig_type_info _swigt__p_gum__ApproximateBNdistanceT_double_t = {"_p_gum__ApproximateBNdistanceT_double_t", 0, 0, 0, 0, 0};
 static swig_type_info _swigt__p_gum__ApproximationScheme = {"_p_gum__ApproximationScheme", 0, 0, 0, 0, 0};
 static swig_type_info _swigt__p_gum__GibbsBNdistanceT_double_t = {"_p_gum__GibbsBNdistanceT_double_t", 0, 0, 0, 0, 0};
 static swig_type_info _swigt__p_gum__MCBNDistanceT_double_t = {"_p_gum__MCBNDistanceT_double_t", 0, 0, 0, 0, 0};
@@ -12773,6 +12778,7 @@ static swig_type_info *swig_type_initial[] = {
   &_swigt__p_char,
   &_swigt__p_difference_type,
   &_swigt__p_first_type,
+  &_swigt__p_gum__ApproximateBNdistanceT_double_t,
   &_swigt__p_gum__ApproximationScheme,
   &_swigt__p_gum__BayesNetT_double_t,
   &_swigt__p_gum__CausalImpactT_double_t,
@@ -12840,12 +12846,13 @@ static swig_cast_info _swigc__p_gum__LabelizedVariable[] = {{&_swigt__p_gum__Lab
 static swig_cast_info _swigc__p_gum__NumericalDiscreteVariable[] = {{&_swigt__p_gum__NumericalDiscreteVariable, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__RangeVariable[] = {{&_swigt__p_gum__RangeVariable, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__DiscreteVariable[] = {  {&_swigt__p_gum__DiscreteVariable, 0, 0, 0},  {&_swigt__p_gum__DiscretizedVariableT_double_t, _p_gum__DiscretizedVariableT_double_tTo_p_gum__DiscreteVariable, 0, 0},  {&_swigt__p_gum__IDiscretizedVariable, _p_gum__IDiscretizedVariableTo_p_gum__DiscreteVariable, 0, 0},  {&_swigt__p_gum__IntegerVariable, _p_gum__IntegerVariableTo_p_gum__DiscreteVariable, 0, 0},  {&_swigt__p_gum__LabelizedVariable, _p_gum__LabelizedVariableTo_p_gum__DiscreteVariable, 0, 0},  {&_swigt__p_gum__NumericalDiscreteVariable, _p_gum__NumericalDiscreteVariableTo_p_gum__DiscreteVariable, 0, 0},  {&_swigt__p_gum__RangeVariable, _p_gum__RangeVariableTo_p_gum__DiscreteVariable, 0, 0},{0, 0, 0, 0}};
+static swig_cast_info _swigc__p_gum__ApproximateBNdistanceT_double_t[] = {{&_swigt__p_gum__ApproximateBNdistanceT_double_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__ApproximationScheme[] = {{&_swigt__p_gum__ApproximationScheme, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__GibbsBNdistanceT_double_t[] = {{&_swigt__p_gum__GibbsBNdistanceT_double_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__MCBNDistanceT_double_t[] = {{&_swigt__p_gum__MCBNDistanceT_double_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__learning__BNLearnerT_double_t[] = {{&_swigt__p_gum__learning__BNLearnerT_double_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__learning__IBNLearner[] = {{&_swigt__p_gum__learning__IBNLearner, 0, 0, 0},{0, 0, 0, 0}};
-static swig_cast_info _swigc__p_gum__IApproximationSchemeConfiguration[] = {  {&_swigt__p_gum__IApproximationSchemeConfiguration, 0, 0, 0},  {&_swigt__p_gum__ApproximationScheme, _p_gum__ApproximationSchemeTo_p_gum__IApproximationSchemeConfiguration, 0, 0},  {&_swigt__p_gum__GibbsBNdistanceT_double_t, _p_gum__GibbsBNdistanceT_double_tTo_p_gum__IApproximationSchemeConfiguration, 0, 0},  {&_swigt__p_gum__MCBNDistanceT_double_t, _p_gum__MCBNDistanceT_double_tTo_p_gum__IApproximationSchemeConfiguration, 0, 0},  {&_swigt__p_gum__learning__BNLearnerT_double_t, _p_gum__learning__BNLearnerT_double_tTo_p_gum__IApproximationSchemeConfiguration, 0, 0},  {&_swigt__p_gum__learning__IBNLearner, _p_gum__learning__IBNLearnerTo_p_gum__IApproximationSchemeConfiguration, 0, 0},{0, 0, 0, 0}};
+static swig_cast_info _swigc__p_gum__IApproximationSchemeConfiguration[] = {  {&_swigt__p_gum__IApproximationSchemeConfiguration, 0, 0, 0},  {&_swigt__p_gum__ApproximateBNdistanceT_double_t, _p_gum__ApproximateBNdistanceT_double_tTo_p_gum__IApproximationSchemeConfiguration, 0, 0},  {&_swigt__p_gum__ApproximationScheme, _p_gum__ApproximationSchemeTo_p_gum__IApproximationSchemeConfiguration, 0, 0},  {&_swigt__p_gum__GibbsBNdistanceT_double_t, _p_gum__GibbsBNdistanceT_double_tTo_p_gum__IApproximationSchemeConfiguration, 0, 0},  {&_swigt__p_gum__MCBNDistanceT_double_t, _p_gum__MCBNDistanceT_double_tTo_p_gum__IApproximationSchemeConfiguration, 0, 0},  {&_swigt__p_gum__learning__BNLearnerT_double_t, _p_gum__learning__BNLearnerT_double_tTo_p_gum__IApproximationSchemeConfiguration, 0, 0},  {&_swigt__p_gum__learning__IBNLearner, _p_gum__learning__IBNLearnerTo_p_gum__IApproximationSchemeConfiguration, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__Instantiation[] = {  {&_swigt__p_gum__Instantiation, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__SetT_gum__Arc_t[] = {  {&_swigt__p_gum__SetT_gum__Arc_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__SetT_gum__Arc_t__const_iterator[] = {  {&_swigt__p_gum__SetT_gum__Arc_t__const_iterator, 0, 0, 0},{0, 0, 0, 0}};
@@ -12887,6 +12894,7 @@ static swig_cast_info *swig_cast_initial[] = {
   _swigc__p_char,
   _swigc__p_difference_type,
   _swigc__p_first_type,
+  _swigc__p_gum__ApproximateBNdistanceT_double_t,
   _swigc__p_gum__ApproximationScheme,
   _swigc__p_gum__BayesNetT_double_t,
   _swigc__p_gum__CausalImpactT_double_t,

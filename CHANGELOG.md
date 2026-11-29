@@ -10,7 +10,8 @@ on existing code.
     - New features and behaviour changes
 
         - **Nodes by ids, names or both** in many more methods (`BNLearner.useK2`, `setTotalOrder`, `knowing` of
-          the statistics, `Counterfactual`, `qBNMC`...); `setTargets` and the projections of `Tensor` take any iterable.
+          the statistics, `Counterfactual`, `qBNMC`...); `setTargets`, the projections of `Tensor`,
+          `BNLearner.useK2` and `setSliceOrder` take any iterable.
         - **Exact inferences**: `VariableElimination` gets the methods of the other exact inferences; the nodes
           d-separated from the targets are always removed (see deprecations).
         - **BNClassifier**: the id of a node is the position of its column; constant columns are removed with a
@@ -18,7 +19,8 @@ on existing code.
         - **Learning**: `learnBN`/`learnParameters` raise `SizeError` for a CPT larger than
           `pyagrum.config['learning', 'maxCPTSize']` (10 GB, the process was killed by the system).
         - **mutilateBN** now relies on the C++ `BNMutilation`.
-        - Deprecated after 3.4.0: `KTBNModality`, `PythonLoadListener`, `Instantiation.isMutable()`,
+        - Deprecated after 3.4.0: `BayesNet.contextualize()` (use `mutilateBN`), `KTBNModality`,
+          `PythonLoadListener`, `Instantiation.isMutable()`,
           `setRelevantTensorsFinderType()` and the finder argument of the exact inferences, `nbBins` of `audit`.
 
     - Bug fixes

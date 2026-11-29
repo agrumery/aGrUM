@@ -53,6 +53,37 @@
 %ignore gum::learning::BNLearner::EM();
 %ignore gum::learning::DAG2BNLearner::approximationScheme();
 
+%{
+// the ids of an iterable (not a string, an int or None) of ids or names of columns of learner;
+// TypeError for any other argument or item (a template: this code precedes the declaration of
+// BNLearner in the wrapper)
+template < typename LEARNER >
+static std::vector< gum::NodeId > _learnerNodeIds_(PyObject* seq, const LEARNER& learner) {
+  const char* expected = "an iterable of ids or names of columns is expected";
+  if (seq == Py_None || PyLong_Check(seq) != 0 || PyAgrumHelper::stringFromPyObject(seq) != "") {
+    PyErr_SetString(PyExc_TypeError, expected);
+    throw PythonErrorAlreadySet();
+  }
+  PyAgrumHelper::PyOwnedRef iter(PyObject_GetIter(seq));
+  if (iter.get() == nullptr) throw PythonErrorAlreadySet();   // TypeError: not iterable
+  std::vector< gum::NodeId > ids;
+  while (PyObject* next = PyIter_Next(iter.get())) {
+    PyAgrumHelper::PyOwnedRef item(next);
+    if (PyLong_Check(item.get()) != 0) {
+      ids.push_back(gum::NodeId(PyAgrumHelper::longFromPyObject(item.get())));
+      continue;
+    }
+    const std::string name = PyAgrumHelper::stringFromPyObject(item.get());
+    if (name == "") {
+      PyErr_SetString(PyExc_TypeError, expected);
+      throw PythonErrorAlreadySet();
+    }
+    ids.push_back(learner.idFromName(name));
+  }
+  if (PyErr_Occurred()) throw PythonErrorAlreadySet();   // the iteration raised
+  return ids;
+}
+%}
 
 
 
@@ -144,100 +175,35 @@
       ($self->EMStateApproximationScheme() == gum::learning::BNLearner< double >::ApproximationSchemeSTATE::Stopped);
   }
 
+  // the slices are iterables of nodes, given by ids or names, in an iterable
   gum::learning::BNLearner< double >& setSliceOrder(PyObject * l) {
+    PyAgrumHelper::PyOwnedRef iter(PyObject_GetIter(l));
+    if (iter.get() == nullptr) throw PythonErrorAlreadySet();   // TypeError: not iterable
     gum::NodeProperty< gum::Size > ranks;
-
-    if (PyList_Check(l) == 0) {
-      PyErr_SetString(PyExc_TypeError,
-                      "arg must be a list (of lists of int or string)");
-      throw PythonErrorAlreadySet();
+    gum::Size                      rank = 0;
+    while (PyObject* next = PyIter_Next(iter.get())) {
+      PyAgrumHelper::PyOwnedRef slice(next);
+      for (const auto id: _learnerNodeIds_(slice.get(), *$self))
+        ranks.insert(id, rank);
+      ++rank;
     }
-
-    const Py_ssize_t nbRows = PyList_Size(l);
-    for (Py_ssize_t i = 0; i < nbRows; i++) {
-      PyObject* rows = PyList_GetItem(l, i);   // borrowed
-      if (PyList_Check(rows) == 0) {
-        PyErr_SetString(PyExc_TypeError,
-                        "arg must be a list of lists (of int or string)");
-        throw PythonErrorAlreadySet();
-      }
-
-      const Py_ssize_t nbNodes = PyList_Size(rows);
-      for (Py_ssize_t j = 0; j < nbNodes; j++) {
-        PyObject* row = PyList_GetItem(rows, j);   // borrowed
-        if (PyLong_Check(row) != 0) {
-          const long id = PyAgrumHelper::longFromPyObject(row);
-          ranks.insert(gum::NodeId(id), i);
-          continue;
-        }
-        std::string n=PyAgrumHelper::stringFromPyObject(row);
-        if (n!="") {
-          ranks.insert($self->idFromName(n),i);
-          continue;
-        }
-
-        PyErr_SetString(PyExc_TypeError,
-                        "arg must be a list of lists of int or string");
-        throw PythonErrorAlreadySet();
-      }
-    }
+    if (PyErr_Occurred()) throw PythonErrorAlreadySet();   // the iteration raised
     $self->setSliceOrder(ranks);
-    return  *$self;
+    return *$self;
   }
 
   // the nodes may be given by ids or names (an iterable, but not a string)
   gum::learning::BNLearner< double >& setTotalOrder(PyObject * l) {
-    if (PyAgrumHelper::stringFromPyObject(l) != "") {
-      PyErr_SetString(PyExc_TypeError, "arg must be a list of int or string, not a string");
-      throw PythonErrorAlreadySet();
-    }
-    PyAgrumHelper::PyOwnedRef iter(PyObject_GetIter(l));
-    if (iter.get() == nullptr) throw PythonErrorAlreadySet();   // TypeError: not iterable
     gum::Sequence< gum::NodeId > order;
-    while (PyObject* next = PyIter_Next(iter.get())) {
-      PyAgrumHelper::PyOwnedRef item(next);
-      if (PyLong_Check(item.get()) != 0) {
-        const long id = PyAgrumHelper::longFromPyObject(item.get());
-        order.insert(gum::NodeId(id));
-        continue;
-      }
-      const std::string name = PyAgrumHelper::stringFromPyObject(item.get());
-      if (name == "") {
-        PyErr_SetString(PyExc_TypeError, "arg must be a list of int or string");
-        throw PythonErrorAlreadySet();
-      }
-      order.insert($self->idFromName(name));
-    }
-    if (PyErr_Occurred()) throw PythonErrorAlreadySet();   // the iteration raised
+    for (const auto id: _learnerNodeIds_(l, *$self))
+      order.insert(id);
     $self->setTotalOrder(order);
     return *$self;
   }
 
+  // the nodes may be given by ids or names (an iterable, but not a string)
   gum::learning::BNLearner< double >& useK2(PyObject * l) {
-    std::vector< gum::NodeId > v;
-
-    if (PyList_Check(l) == 0) {
-      PyErr_SetString(PyExc_TypeError, "arg must be a list");
-      throw PythonErrorAlreadySet();
-    }
-
-    const Py_ssize_t size = PyList_Size(l);
-    for (Py_ssize_t i = 0; i < size; i++) {
-      PyObject* row = PyList_GetItem(l, i);   // borrowed
-      if (PyLong_Check(row) != 0) {
-        const long id = PyAgrumHelper::longFromPyObject(row);
-        v.push_back(gum::NodeId(id));
-        continue;
-      }
-      const std::string name = PyAgrumHelper::stringFromPyObject(row);
-      if (name == "") {
-        PyErr_SetString(PyExc_TypeError, "arg must be a list of int or string");
-        throw PythonErrorAlreadySet();
-      }
-      v.push_back($self->idFromName(name));
-    }
-
-    $self->useK2(v);
+    $self->useK2(_learnerNodeIds_(l, *$self));
     return *$self;
   }
 

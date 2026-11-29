@@ -618,6 +618,17 @@ class GumException(Exception):
         """
         return _pyagrumcpp.GumException_errorType(self)
 
+    def message(self) -> str:
+        r"""
+
+        Returns
+        -------
+        str
+            the error type followed by the error content (if any), as ``type: content``
+
+        """
+        return _pyagrumcpp.GumException_message(self)
+
     def errorCallStack(self) -> str:
         r"""
 
@@ -18558,29 +18569,7 @@ class IBayesNet(DAGmodel):
       return len(set(self.connectedComponents().values()))
 
 
-    def moralizedAncestralGraph(self, nodes: object) -> "pyagrum.UndiGraph":
-        r"""
-
-        build a UndiGraph by moralizing the Ancestral Graph of a list of nodes
-
-        Parameters
-        ----------
-        nodes : int | str | list[int | str]
-          the list of nodeIds or names
-
-        Warnings
-        --------
-          `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.
-
-        Returns
-        -------
-        pyagrum.UndiGraph
-          the moralized ancestral graph of the nodes
-
-        """
-        return _pyagrumcpp.IBayesNet_moralizedAncestralGraph(self, nodes)
-
-    def minimalCondSet(self, *args) -> set[int]:
+    def minimalCondSet(self, targets: object, list: object) -> set[int]:
         r"""
 
         Returns, given one or many targets and a list of variables, the minimal set of those needed to calculate the target/targets.
@@ -18600,7 +18589,7 @@ class IBayesNet(DAGmodel):
             The minimal set of variables
 
         """
-        return _pyagrumcpp.IBayesNet_minimalCondSet(self, *args)
+        return _pyagrumcpp.IBayesNet_minimalCondSet(self, targets, list)
 
     def isIndependent(self, *args) -> bool:
         r"""
@@ -18628,6 +18617,28 @@ class IBayesNet(DAGmodel):
 
         """
         return _pyagrumcpp.IBayesNet_isIndependent(self, *args)
+
+    def moralizedAncestralGraph(self, nodes: object) -> "pyagrum.UndiGraph":
+        r"""
+
+        build a UndiGraph by moralizing the Ancestral Graph of a list of nodes
+
+        Parameters
+        ----------
+        nodes : int | str | list[int | str]
+          the list of nodeIds or names
+
+        Warnings
+        --------
+          `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.
+
+        Returns
+        -------
+        pyagrum.UndiGraph
+          the moralized ancestral graph of the nodes
+
+        """
+        return _pyagrumcpp.IBayesNet_moralizedAncestralGraph(self, nodes)
 
     def __repr__(self) -> str:
         return _pyagrumcpp.IBayesNet___repr__(self)
@@ -19685,29 +19696,7 @@ class BayesNet(IBayesNet):
       return len(set(self.connectedComponents().values()))
 
 
-    def moralizedAncestralGraph(self, nodes: object) -> "pyagrum.UndiGraph":
-        r"""
-
-        build a UndiGraph by moralizing the Ancestral Graph of a list of nodes
-
-        Parameters
-        ----------
-        nodes : int | str | list[int | str]
-          the list of nodeIds or names
-
-        Warnings
-        --------
-          `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.
-
-        Returns
-        -------
-        pyagrum.UndiGraph
-          the moralized ancestral graph of the nodes
-
-        """
-        return _pyagrumcpp.BayesNet_moralizedAncestralGraph(self, nodes)
-
-    def minimalCondSet(self, *args) -> set[int]:
+    def minimalCondSet(self, targets: object, list: object) -> set[int]:
         r"""
 
         Returns, given one or many targets and a list of variables, the minimal set of those needed to calculate the target/targets.
@@ -19727,7 +19716,7 @@ class BayesNet(IBayesNet):
             The minimal set of variables
 
         """
-        return _pyagrumcpp.BayesNet_minimalCondSet(self, *args)
+        return _pyagrumcpp.BayesNet_minimalCondSet(self, targets, list)
 
     def isIndependent(self, *args) -> bool:
         r"""
@@ -19755,6 +19744,28 @@ class BayesNet(IBayesNet):
 
         """
         return _pyagrumcpp.BayesNet_isIndependent(self, *args)
+
+    def moralizedAncestralGraph(self, nodes: object) -> "pyagrum.UndiGraph":
+        r"""
+
+        build a UndiGraph by moralizing the Ancestral Graph of a list of nodes
+
+        Parameters
+        ----------
+        nodes : int | str | list[int | str]
+          the list of nodeIds or names
+
+        Warnings
+        --------
+          `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.
+
+        Returns
+        -------
+        pyagrum.UndiGraph
+          the moralized ancestral graph of the nodes
+
+        """
+        return _pyagrumcpp.BayesNet_moralizedAncestralGraph(self, nodes)
 
     def addVariables(self,listFastVariables,default_nbr_mod=2):
        """
@@ -20179,7 +20190,20 @@ class BayesNet(IBayesNet):
       ------
       pyagrum.InvalidArgument
         if arguments are not dicts
+
+      Warnings
+      --------
+      contextualize is deprecated after 3.4.0, use `pyagrum.mutilateBN` instead (a hard intervention removes the
+      variable instead of keeping it with a deterministic CPT).
       """
+      import warnings
+
+      warnings.warn(
+        "contextualize is deprecated after 3.4.0, use pyagrum.mutilateBN instead (a hard intervention removes the "
+        "variable instead of keeping it with a deterministic CPT)",
+        DeprecationWarning,
+        stacklevel=2,
+      )
       if observations is None:
         observations = Instantiation() if isinstance(interventions, Instantiation) else {}
       if interventions is None:
@@ -20845,29 +20869,7 @@ class BayesNetFragment(IBayesNet, ):
       return len(set(self.connectedComponents().values()))
 
 
-    def moralizedAncestralGraph(self, nodes: object) -> "pyagrum.UndiGraph":
-        r"""
-
-        build a UndiGraph by moralizing the Ancestral Graph of a list of nodes
-
-        Parameters
-        ----------
-        nodes : int | str | list[int | str]
-          the list of nodeIds or names
-
-        Warnings
-        --------
-          `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.
-
-        Returns
-        -------
-        pyagrum.UndiGraph
-          the moralized ancestral graph of the nodes
-
-        """
-        return _pyagrumcpp.BayesNetFragment_moralizedAncestralGraph(self, nodes)
-
-    def minimalCondSet(self, *args) -> set[int]:
+    def minimalCondSet(self, targets: object, list: object) -> set[int]:
         r"""
 
         Returns, given one or many targets and a list of variables, the minimal set of those needed to calculate the target/targets.
@@ -20887,7 +20889,7 @@ class BayesNetFragment(IBayesNet, ):
             The minimal set of variables
 
         """
-        return _pyagrumcpp.BayesNetFragment_minimalCondSet(self, *args)
+        return _pyagrumcpp.BayesNetFragment_minimalCondSet(self, targets, list)
 
     def isIndependent(self, *args) -> bool:
         r"""
@@ -20915,6 +20917,28 @@ class BayesNetFragment(IBayesNet, ):
 
         """
         return _pyagrumcpp.BayesNetFragment_isIndependent(self, *args)
+
+    def moralizedAncestralGraph(self, nodes: object) -> "pyagrum.UndiGraph":
+        r"""
+
+        build a UndiGraph by moralizing the Ancestral Graph of a list of nodes
+
+        Parameters
+        ----------
+        nodes : int | str | list[int | str]
+          the list of nodeIds or names
+
+        Warnings
+        --------
+          `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.
+
+        Returns
+        -------
+        pyagrum.UndiGraph
+          the moralized ancestral graph of the nodes
+
+        """
+        return _pyagrumcpp.BayesNetFragment_moralizedAncestralGraph(self, nodes)
 
     def addStructureListener(self,whenNodeAdded=None,whenNodeDeleted=None,whenArcAdded=None,whenArcDeleted=None):
         """
@@ -32391,7 +32415,17 @@ class ExactBNdistance(object):
 
 # Register ExactBNdistance in _pyagrumcpp:
 _pyagrumcpp.ExactBNdistance_swigregister(ExactBNdistance)
-class GibbsBNdistance(ApproximationScheme):
+class _ApproximateBNdistance(ApproximationScheme):
+    thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
+
+    def __init__(self, *args, **kwargs):
+        raise AttributeError("No constructor defined - class is abstract")
+    __repr__ = _swig_repr
+    __swig_destroy__ = _pyagrumcpp.delete__ApproximateBNdistance
+
+# Register _ApproximateBNdistance in _pyagrumcpp:
+_pyagrumcpp._ApproximateBNdistance_swigregister(_ApproximateBNdistance)
+class GibbsBNdistance(_ApproximateBNdistance):
     r"""
 
     Class representing a Gibbs-Approximated computation of divergence and distance between BNs
@@ -32840,7 +32874,7 @@ class GibbsBNdistance(ApproximationScheme):
 
 # Register GibbsBNdistance in _pyagrumcpp:
 _pyagrumcpp.GibbsBNdistance_swigregister(GibbsBNdistance)
-class MCBNDistance(ApproximationScheme):
+class MCBNDistance(_ApproximateBNdistance):
     r"""
 
     Class representing a Monte-Carlo-approximated computation of divergence and distance between BNs
@@ -34930,8 +34964,8 @@ class BNLearner(object):
 
         Parameters
         ----------
-        l : list[list[int | str]]
-                the slices, in order: each slice is a list of ids or names of variables
+        l : Iterable[Iterable[int | str]]
+                the slices, in order: each slice is an iterable (but a string) of ids or names of variables
 
         """
         return _pyagrumcpp.BNLearner_setSliceOrder(self, *args)
@@ -34946,8 +34980,8 @@ class BNLearner(object):
 
         Parameters
         ----------
-        l : list[int | str]
-                the ids or names of the variables, in order
+        l : Iterable[int | str]
+                the ids or names of the variables, in order (any iterable but a string)
 
         """
         return _pyagrumcpp.BNLearner_setTotalOrder(self, l)
@@ -34959,8 +34993,8 @@ class BNLearner(object):
 
         Parameters
         ----------
-        order : list[int | str]
-              the ids or the names of the variables
+        order : Iterable[int | str]
+              the ids or the names of the variables (any iterable but a string)
 
         Raises
         ------
@@ -36679,12 +36713,13 @@ def _mutilationValue(var: DiscreteVariable, value: typing.Any) -> list[float]:
     return [float(v) for v in value]
 
 # a set of possible values, given by their labels or their indices
+  labels = var.labels()
   indices = set()
   for v in value:
     if isinstance(v, str):
-      if v not in var.labels():
-        raise ValueError(f"'{v}' is not a label of '{var.name()}' (labels: {var.labels()}).")
-      indices.add(var.labels().index(v))
+      if v not in labels:
+        raise ValueError(f"'{v}' is not a label of '{var.name()}' (labels: {labels}).")
+      indices.add(labels.index(v))
     elif isinstance(v, numbers.Integral):
       if not 0 <= v < n:
         raise ValueError(f"{v} is not the index of a value of '{var.name()}' (domain size: {n}).")

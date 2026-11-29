@@ -356,9 +356,6 @@ class IMarkovRandomField(pyagrum.pyagrumcpp.UGmodel):
     def minimalCondSet(self, *args) -> set[int]:
         return _mrfcpp.IMarkovRandomField_minimalCondSet(self, *args)
 
-    def factor(self, *args) -> "pyagrum.Tensor":
-        return _mrfcpp.IMarkovRandomField_factor(self, *args)
-
     def isIndependent(self, *args) -> bool:
         r"""
 
@@ -385,6 +382,9 @@ class IMarkovRandomField(pyagrum.pyagrumcpp.UGmodel):
 
         """
         return _mrfcpp.IMarkovRandomField_isIndependent(self, *args)
+
+    def factor(self, *args) -> "pyagrum.Tensor":
+        return _mrfcpp.IMarkovRandomField_factor(self, *args)
 
     def __repr__(self) -> str:
         return _mrfcpp.IMarkovRandomField___repr__(self)
@@ -949,7 +949,7 @@ class MarkovRandomField(IMarkovRandomField):
       return len(set(self.connectedComponents().values()))
 
 
-    def minimalCondSet(self, *args) -> set[int]:
+    def minimalCondSet(self, targets: object, list: object) -> set[int]:
         r"""
 
         Return a minimal conditioning set of a target given source nodes in the MRF.
@@ -967,30 +967,7 @@ class MarkovRandomField(IMarkovRandomField):
             the minimal conditioning set (as node ids)
 
         """
-        return _mrfcpp.MarkovRandomField_minimalCondSet(self, *args)
-
-    def factor(self, *args) -> "pyagrum.Tensor":
-        r"""
-
-        Returns the factor of a set of variables (if existing).
-
-        Parameters
-        ----------
-        vars : set[int | str] | list[int | str]
-            the ids or names of the variables of the factor.
-
-        Returns
-        -------
-        pyagrum.Tensor
-            The factor of the set of nodes.
-
-        Raises
-        ------
-        pyagrum.NotFound
-            If no variable's id matches varId.
-
-        """
-        return _mrfcpp.MarkovRandomField_factor(self, *args)
+        return _mrfcpp.MarkovRandomField_minimalCondSet(self, targets, list)
 
     def isIndependent(self, *args) -> bool:
         r"""
@@ -1018,6 +995,29 @@ class MarkovRandomField(IMarkovRandomField):
 
         """
         return _mrfcpp.MarkovRandomField_isIndependent(self, *args)
+
+    def factor(self, *args) -> "pyagrum.Tensor":
+        r"""
+
+        Returns the factor of a set of variables (if existing).
+
+        Parameters
+        ----------
+        vars : set[int | str] | list[int | str]
+            the ids or names of the variables of the factor.
+
+        Returns
+        -------
+        pyagrum.Tensor
+            The factor of the set of nodes.
+
+        Raises
+        ------
+        pyagrum.NotFound
+            If no variable's id matches varId.
+
+        """
+        return _mrfcpp.MarkovRandomField_factor(self, *args)
 
     def loadGUM(self, name: str, binary: object=None) -> None:
         r"""

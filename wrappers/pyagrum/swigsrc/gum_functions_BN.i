@@ -393,12 +393,13 @@ def _mutilationValue(var: DiscreteVariable, value: typing.Any) -> list[float]:
     return [float(v) for v in value]
 
   # a set of possible values, given by their labels or their indices
+  labels = var.labels()
   indices = set()
   for v in value:
     if isinstance(v, str):
-      if v not in var.labels():
-        raise ValueError(f"'{v}' is not a label of '{var.name()}' (labels: {var.labels()}).")
-      indices.add(var.labels().index(v))
+      if v not in labels:
+        raise ValueError(f"'{v}' is not a label of '{var.name()}' (labels: {labels}).")
+      indices.add(labels.index(v))
     elif isinstance(v, numbers.Integral):
       if not 0 <= v < n:
         raise ValueError(f"{v} is not the index of a value of '{var.name()}' (domain size: {n}).")

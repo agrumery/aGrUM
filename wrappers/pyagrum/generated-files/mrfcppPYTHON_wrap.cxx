@@ -4437,12 +4437,7 @@ SWIGINTERN gum::NodeGraphPart const &gum_IMarkovRandomField_Sl_double_Sg__nodes(
   }
 SWIGINTERN PyObject *gum_IMarkovRandomField_Sl_double_Sg__namesFromIds(gum::IMarkovRandomField< double > const *self,PyObject *ids){ return PyAgrumHelper::namesFromIds(*self, ids); }
 SWIGINTERN PyObject *gum_IMarkovRandomField_Sl_double_Sg__idsFromNames(gum::IMarkovRandomField< double > const *self,PyObject *names){ return PyAgrumHelper::idsFromNames(*self, names); }
-SWIGINTERN gum::NodeSet gum_IMarkovRandomField_Sl_double_Sg__minimalCondSet__SWIG_2(gum::IMarkovRandomField< double > const *self,gum::NodeId target,PyObject *list){
-    gum::NodeSet soids;
-    PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(soids,list,self->variableNodeMap());
-    return self->minimalCondSet(target, soids);
-  }
-SWIGINTERN gum::NodeSet gum_IMarkovRandomField_Sl_double_Sg__minimalCondSet__SWIG_3(gum::IMarkovRandomField< double > const *self,PyObject *targets,PyObject *list){
+SWIGINTERN gum::NodeSet gum_IMarkovRandomField_Sl_double_Sg__minimalCondSet__SWIG_2(gum::IMarkovRandomField< double > const *self,PyObject *targets,PyObject *list){
     gum::NodeSet sotargets;
     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sotargets,targets,self->variableNodeMap());
 
@@ -4450,25 +4445,25 @@ SWIGINTERN gum::NodeSet gum_IMarkovRandomField_Sl_double_Sg__minimalCondSet__SWI
     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(soids,list,self->variableNodeMap());
     return self->minimalCondSet(sotargets, soids);
   }
+SWIGINTERN bool gum_IMarkovRandomField_Sl_double_Sg__isIndependent__SWIG_0(gum::IMarkovRandomField< double > *self,PyObject *X,PyObject *Y,PyObject *Z){
+    gum::NodeSet nx,ny,nz;
+    PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(nx,X,self->variableNodeMap());
+    PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(ny,Y,self->variableNodeMap());
+    PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(nz,Z,self->variableNodeMap());
+    return self->isIndependent(nx,ny,nz);
+  }
+SWIGINTERN bool gum_IMarkovRandomField_Sl_double_Sg__isIndependent__SWIG_1(gum::IMarkovRandomField< double > *self,PyObject *X,PyObject *Y){
+    gum::NodeSet nx,ny,nz;
+    PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(nx,X,self->variableNodeMap());
+    PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(ny,Y,self->variableNodeMap());
+    return self->isIndependent(nx,ny,nz);
+  }
 SWIGINTERN gum::Tensor< double > const &gum_IMarkovRandomField_Sl_double_Sg__factor__SWIG_1(gum::IMarkovRandomField< double > const *self,PyObject *nodeseq){
     gum::NodeSet idx;
     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(idx,nodeseq,self->variableNodeMap());
 
     return self->factor(idx);
   }
-SWIGINTERN bool gum_IMarkovRandomField_Sl_double_Sg__isIndependent__SWIG_0(gum::IMarkovRandomField< double > *self,PyObject *X,PyObject *Y,PyObject *Z){
-     gum::NodeSet nx,ny,nz;
-     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(nx,X,self->variableNodeMap());
-     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(ny,Y,self->variableNodeMap());
-     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(nz,Z,self->variableNodeMap());
-     return self->isIndependent(nx,ny,nz);
-   }
-SWIGINTERN bool gum_IMarkovRandomField_Sl_double_Sg__isIndependent__SWIG_1(gum::IMarkovRandomField< double > *self,PyObject *X,PyObject *Y){
-     gum::NodeSet nx,ny,nz;
-     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(nx,X,self->variableNodeMap());
-     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(ny,Y,self->variableNodeMap());
-     return self->isIndependent(nx,ny,nz);
-   }
 SWIGINTERN std::string gum_IMarkovRandomField_Sl_double_Sg____repr__(gum::IMarkovRandomField< double > const *self){
    std::stringstream s;
    s<<"(pyagrum.IMarkovRandomField@"<<std::hex<<self<<") "<<self->toString();
@@ -4501,12 +4496,7 @@ SWIGINTERN gum::NodeGraphPart const &gum_MarkovRandomField_Sl_double_Sg__nodes(g
   }
 SWIGINTERN PyObject *gum_MarkovRandomField_Sl_double_Sg__namesFromIds(gum::MarkovRandomField< double > const *self,PyObject *ids){ return PyAgrumHelper::namesFromIds(*self, ids); }
 SWIGINTERN PyObject *gum_MarkovRandomField_Sl_double_Sg__idsFromNames(gum::MarkovRandomField< double > const *self,PyObject *names){ return PyAgrumHelper::idsFromNames(*self, names); }
-SWIGINTERN gum::NodeSet gum_MarkovRandomField_Sl_double_Sg__minimalCondSet__SWIG_0(gum::MarkovRandomField< double > const *self,gum::NodeId target,PyObject *list){
-    gum::NodeSet soids;
-    PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(soids,list,self->variableNodeMap());
-    return self->minimalCondSet(target, soids);
-  }
-SWIGINTERN gum::NodeSet gum_MarkovRandomField_Sl_double_Sg__minimalCondSet__SWIG_1(gum::MarkovRandomField< double > const *self,PyObject *targets,PyObject *list){
+SWIGINTERN gum::NodeSet gum_MarkovRandomField_Sl_double_Sg__minimalCondSet(gum::MarkovRandomField< double > const *self,PyObject *targets,PyObject *list){
     gum::NodeSet sotargets;
     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sotargets,targets,self->variableNodeMap());
 
@@ -4514,25 +4504,25 @@ SWIGINTERN gum::NodeSet gum_MarkovRandomField_Sl_double_Sg__minimalCondSet__SWIG
     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(soids,list,self->variableNodeMap());
     return self->minimalCondSet(sotargets, soids);
   }
+SWIGINTERN bool gum_MarkovRandomField_Sl_double_Sg__isIndependent__SWIG_0(gum::MarkovRandomField< double > *self,PyObject *X,PyObject *Y,PyObject *Z){
+    gum::NodeSet nx,ny,nz;
+    PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(nx,X,self->variableNodeMap());
+    PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(ny,Y,self->variableNodeMap());
+    PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(nz,Z,self->variableNodeMap());
+    return self->isIndependent(nx,ny,nz);
+  }
+SWIGINTERN bool gum_MarkovRandomField_Sl_double_Sg__isIndependent__SWIG_1(gum::MarkovRandomField< double > *self,PyObject *X,PyObject *Y){
+    gum::NodeSet nx,ny,nz;
+    PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(nx,X,self->variableNodeMap());
+    PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(ny,Y,self->variableNodeMap());
+    return self->isIndependent(nx,ny,nz);
+  }
 SWIGINTERN gum::Tensor< double > const &gum_MarkovRandomField_Sl_double_Sg__factor__SWIG_2(gum::MarkovRandomField< double > const *self,PyObject *nodeseq){
     gum::NodeSet idx;
     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(idx,nodeseq,self->variableNodeMap());
 
     return self->factor(idx);
   }
-SWIGINTERN bool gum_MarkovRandomField_Sl_double_Sg__isIndependent__SWIG_0(gum::MarkovRandomField< double > *self,PyObject *X,PyObject *Y,PyObject *Z){
-     gum::NodeSet nx,ny,nz;
-     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(nx,X,self->variableNodeMap());
-     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(ny,Y,self->variableNodeMap());
-     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(nz,Z,self->variableNodeMap());
-     return self->isIndependent(nx,ny,nz);
-   }
-SWIGINTERN bool gum_MarkovRandomField_Sl_double_Sg__isIndependent__SWIG_1(gum::MarkovRandomField< double > *self,PyObject *X,PyObject *Y){
-     gum::NodeSet nx,ny,nz;
-     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(nx,X,self->variableNodeMap());
-     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(ny,Y,self->variableNodeMap());
-     return self->isIndependent(nx,ny,nz);
-   }
 
 /* Return string from Python obj. NOTE: obj must remain in scope in order
    to use the returned cptr (but only when alloc is set to SWIG_OLDOBJ) */
@@ -5991,48 +5981,6 @@ fail:
 SWIGINTERN PyObject *_wrap_IMarkovRandomField_minimalCondSet__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::IMarkovRandomField< double > *arg1 = 0 ;
-  gum::NodeId arg2 ;
-  PyObject *arg3 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  size_t val2 ;
-  int ecode2 = 0 ;
-  SwigValueWrapper< gum::Set< std::size_t > > result;
-  
-  (void)self;
-  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__IMarkovRandomFieldT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "IMarkovRandomField_minimalCondSet" "', argument " "1"" of type '" "gum::IMarkovRandomField< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::IMarkovRandomField< double > * >(argp1);
-  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "IMarkovRandomField_minimalCondSet" "', argument " "2"" of type '" "gum::NodeId""'");
-  } 
-  arg2 = static_cast< gum::NodeId >(val2);
-  arg3 = swig_obj[2];
-  {
-    try {
-      result = gum_IMarkovRandomField_Sl_double_Sg__minimalCondSet__SWIG_2((gum::IMarkovRandomField< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)),arg3);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  {
-    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
-    if (!resultobj) SWIG_fail;
-  }
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_IMarkovRandomField_minimalCondSet__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::IMarkovRandomField< double > *arg1 = 0 ;
   PyObject *arg2 = 0 ;
   PyObject *arg3 = 0 ;
   void *argp1 = 0 ;
@@ -6050,7 +5998,7 @@ SWIGINTERN PyObject *_wrap_IMarkovRandomField_minimalCondSet__SWIG_3(PyObject *s
   arg3 = swig_obj[2];
   {
     try {
-      result = gum_IMarkovRandomField_Sl_double_Sg__minimalCondSet__SWIG_3((gum::IMarkovRandomField< double > const *)arg1,arg2,arg3);
+      result = gum_IMarkovRandomField_Sl_double_Sg__minimalCondSet__SWIG_2((gum::IMarkovRandomField< double > const *)arg1,arg2,arg3);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -6157,22 +6105,7 @@ check_1:
 check_2:
   
   if (argc == 3) {
-    int _v = 0;
-    {
-      {
-        int res = SWIG_AsVal_size_t(argv[1], NULL);
-        _v = SWIG_CheckState(res);
-      }
-    }
-    if (!_v) goto check_3;
     PyObject *retobj = _wrap_IMarkovRandomField_minimalCondSet__SWIG_2(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-check_3:
-  
-  if (argc == 3) {
-    PyObject *retobj = _wrap_IMarkovRandomField_minimalCondSet__SWIG_3(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -6182,102 +6115,7 @@ fail:
     "  Possible C/C++ prototypes are:\n"
     "    gum::IMarkovRandomField< double >::minimalCondSet(gum::NodeId,gum::NodeSet const &) const\n"
     "    gum::IMarkovRandomField< double >::minimalCondSet(gum::NodeSet const &,gum::NodeSet const &) const\n"
-    "    gum::IMarkovRandomField< double >::minimalCondSet(gum::NodeId,PyObject *) const\n"
     "    gum::IMarkovRandomField< double >::minimalCondSet(PyObject *,PyObject *) const\n");
-  return 0;
-}
-
-
-SWIGINTERN PyObject *_wrap_IMarkovRandomField_factor__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::IMarkovRandomField< double > *arg1 = 0 ;
-  PyObject *arg2 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  gum::Tensor< double > *result = 0 ;
-  
-  (void)self;
-  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__IMarkovRandomFieldT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "IMarkovRandomField_factor" "', argument " "1"" of type '" "gum::IMarkovRandomField< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::IMarkovRandomField< double > * >(argp1);
-  arg2 = swig_obj[1];
-  {
-    try {
-      result = (gum::Tensor< double > *) &gum_IMarkovRandomField_Sl_double_Sg__factor__SWIG_1((gum::IMarkovRandomField< double > const *)arg1,arg2);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  {
-    if (std::is_same_v< std::remove_cv_t< gum::Tensor< double > >, std::remove_cv_t< std::remove_pointer_t< decltype(arg1) > > >
-      && static_cast< const void* >(result) == static_cast< const void* >(arg1)) {
-      resultobj = swig_obj[0];
-      Py_INCREF(resultobj);
-    } else {
-      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
-      if (resultobj == nullptr) SWIG_fail;
-      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
-        Py_DECREF(resultobj);   // SWIG_fail does not release it
-        SWIG_fail;
-      }
-    }
-  }
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_IMarkovRandomField_factor(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[3] = {
-    0
-  };
-  
-  if (!(argc = SWIG_Python_UnpackTuple(args, "IMarkovRandomField_factor", 0, 2, argv))) SWIG_fail;
-  --argc;
-  if (argc == 2) {
-    int _v = 0;
-    {
-      {
-        if (PySet_Check(argv[1]) || PyFrozenSet_Check(argv[1])) {
-          _v = 1;
-          PyObject* _tc_iter = PyObject_GetIter(argv[1]);
-          if (_tc_iter) {
-            PyObject* _tc_item;
-            while (_v && (_tc_item = PyIter_Next(_tc_iter)) != nullptr) {
-              if (PyUnicode_Check(_tc_item)) {
-                _v = 0; 
-              }
-              Py_DECREF(_tc_item);
-            }
-            Py_DECREF(_tc_iter);
-          }
-        } else {
-          _v = 0;
-        }
-      }
-    }
-    if (!_v) goto check_1;
-    return _wrap_IMarkovRandomField_factor__SWIG_0(self, argc, argv);
-  }
-check_1:
-  
-  if (argc == 2) {
-    PyObject *retobj = _wrap_IMarkovRandomField_factor__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  
-fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'IMarkovRandomField_factor'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    gum::IMarkovRandomField< double >::factor(gum::NodeSet const &) const\n"
-    "    gum::IMarkovRandomField< double >::factor(PyObject *) const\n");
   return 0;
 }
 
@@ -6374,6 +6212,100 @@ fail:
     "  Possible C/C++ prototypes are:\n"
     "    gum::IMarkovRandomField< double >::isIndependent(PyObject *,PyObject *,PyObject *)\n"
     "    gum::IMarkovRandomField< double >::isIndependent(PyObject *,PyObject *)\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_IMarkovRandomField_factor__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::IMarkovRandomField< double > *arg1 = 0 ;
+  PyObject *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::Tensor< double > *result = 0 ;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__IMarkovRandomFieldT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "IMarkovRandomField_factor" "', argument " "1"" of type '" "gum::IMarkovRandomField< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::IMarkovRandomField< double > * >(argp1);
+  arg2 = swig_obj[1];
+  {
+    try {
+      result = (gum::Tensor< double > *) &gum_IMarkovRandomField_Sl_double_Sg__factor__SWIG_1((gum::IMarkovRandomField< double > const *)arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    if (std::is_same_v< std::remove_cv_t< gum::Tensor< double > >, std::remove_cv_t< std::remove_pointer_t< decltype(arg1) > > >
+      && static_cast< const void* >(result) == static_cast< const void* >(arg1)) {
+      resultobj = swig_obj[0];
+      Py_INCREF(resultobj);
+    } else {
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
+    }
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_IMarkovRandomField_factor(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "IMarkovRandomField_factor", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        if (PySet_Check(argv[1]) || PyFrozenSet_Check(argv[1])) {
+          _v = 1;
+          PyObject* _tc_iter = PyObject_GetIter(argv[1]);
+          if (_tc_iter) {
+            PyObject* _tc_item;
+            while (_v && (_tc_item = PyIter_Next(_tc_iter)) != nullptr) {
+              if (PyUnicode_Check(_tc_item)) {
+                _v = 0; 
+              }
+              Py_DECREF(_tc_item);
+            }
+            Py_DECREF(_tc_iter);
+          }
+        } else {
+          _v = 0;
+        }
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_IMarkovRandomField_factor__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_IMarkovRandomField_factor__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'IMarkovRandomField_factor'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::IMarkovRandomField< double >::factor(gum::NodeSet const &) const\n"
+    "    gum::IMarkovRandomField< double >::factor(PyObject *) const\n");
   return 0;
 }
 
@@ -9043,59 +8975,18 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_MarkovRandomField_minimalCondSet__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::MarkovRandomField< double > *arg1 = 0 ;
-  gum::NodeId arg2 ;
-  PyObject *arg3 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  size_t val2 ;
-  int ecode2 = 0 ;
-  SwigValueWrapper< gum::Set< std::size_t > > result;
-  
-  (void)self;
-  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__MarkovRandomFieldT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "MarkovRandomField_minimalCondSet" "', argument " "1"" of type '" "gum::MarkovRandomField< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::MarkovRandomField< double > * >(argp1);
-  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "MarkovRandomField_minimalCondSet" "', argument " "2"" of type '" "gum::NodeId""'");
-  } 
-  arg2 = static_cast< gum::NodeId >(val2);
-  arg3 = swig_obj[2];
-  {
-    try {
-      result = gum_MarkovRandomField_Sl_double_Sg__minimalCondSet__SWIG_0((gum::MarkovRandomField< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)),arg3);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  {
-    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
-    if (!resultobj) SWIG_fail;
-  }
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_MarkovRandomField_minimalCondSet__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_MarkovRandomField_minimalCondSet(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::MarkovRandomField< double > *arg1 = 0 ;
   PyObject *arg2 = 0 ;
   PyObject *arg3 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
+  PyObject *swig_obj[3] ;
   SwigValueWrapper< gum::Set< std::size_t > > result;
   
   (void)self;
-  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  if (!SWIG_Python_UnpackTuple(args, "MarkovRandomField_minimalCondSet", 3, 3, swig_obj)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__MarkovRandomFieldT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "MarkovRandomField_minimalCondSet" "', argument " "1"" of type '" "gum::MarkovRandomField< double > const *""'"); 
@@ -9105,7 +8996,7 @@ SWIGINTERN PyObject *_wrap_MarkovRandomField_minimalCondSet__SWIG_1(PyObject *se
   arg3 = swig_obj[2];
   {
     try {
-      result = gum_MarkovRandomField_Sl_double_Sg__minimalCondSet__SWIG_1((gum::MarkovRandomField< double > const *)arg1,arg2,arg3);
+      result = gum_MarkovRandomField_Sl_double_Sg__minimalCondSet((gum::MarkovRandomField< double > const *)arg1,arg2,arg3);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -9121,40 +9012,98 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_MarkovRandomField_minimalCondSet(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_MarkovRandomField_isIndependent__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::MarkovRandomField< double > *arg1 = 0 ;
+  PyObject *arg2 = 0 ;
+  PyObject *arg3 = 0 ;
+  PyObject *arg4 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 4) || (nobjs > 4)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__MarkovRandomFieldT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "MarkovRandomField_isIndependent" "', argument " "1"" of type '" "gum::MarkovRandomField< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::MarkovRandomField< double > * >(argp1);
+  arg2 = swig_obj[1];
+  arg3 = swig_obj[2];
+  arg4 = swig_obj[3];
+  {
+    try {
+      result = (bool)gum_MarkovRandomField_Sl_double_Sg__isIndependent__SWIG_0(arg1,arg2,arg3,arg4);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_MarkovRandomField_isIndependent__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::MarkovRandomField< double > *arg1 = 0 ;
+  PyObject *arg2 = 0 ;
+  PyObject *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__MarkovRandomFieldT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "MarkovRandomField_isIndependent" "', argument " "1"" of type '" "gum::MarkovRandomField< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::MarkovRandomField< double > * >(argp1);
+  arg2 = swig_obj[1];
+  arg3 = swig_obj[2];
+  {
+    try {
+      result = (bool)gum_MarkovRandomField_Sl_double_Sg__isIndependent__SWIG_1(arg1,arg2,arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_MarkovRandomField_isIndependent(PyObject *self, PyObject *args) {
   Py_ssize_t argc;
-  PyObject *argv[4] = {
+  PyObject *argv[5] = {
     0
   };
   
-  if (!(argc = SWIG_Python_UnpackTuple(args, "MarkovRandomField_minimalCondSet", 0, 3, argv))) SWIG_fail;
+  if (!(argc = SWIG_Python_UnpackTuple(args, "MarkovRandomField_isIndependent", 0, 4, argv))) SWIG_fail;
   --argc;
   if (argc == 3) {
-    int _v = 0;
-    {
-      {
-        int res = SWIG_AsVal_size_t(argv[1], NULL);
-        _v = SWIG_CheckState(res);
-      }
-    }
-    if (!_v) goto check_1;
-    PyObject *retobj = _wrap_MarkovRandomField_minimalCondSet__SWIG_0(self, argc, argv);
+    PyObject *retobj = _wrap_MarkovRandomField_isIndependent__SWIG_1(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
-check_1:
-  
-  if (argc == 3) {
-    PyObject *retobj = _wrap_MarkovRandomField_minimalCondSet__SWIG_1(self, argc, argv);
+  if (argc == 4) {
+    PyObject *retobj = _wrap_MarkovRandomField_isIndependent__SWIG_0(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
   
 fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'MarkovRandomField_minimalCondSet'.\n"
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'MarkovRandomField_isIndependent'.\n"
     "  Possible C/C++ prototypes are:\n"
-    "    gum::MarkovRandomField< double >::minimalCondSet(gum::NodeId,PyObject *) const\n"
-    "    gum::MarkovRandomField< double >::minimalCondSet(PyObject *,PyObject *) const\n");
+    "    gum::MarkovRandomField< double >::isIndependent(PyObject *,PyObject *,PyObject *)\n"
+    "    gum::MarkovRandomField< double >::isIndependent(PyObject *,PyObject *)\n");
   return 0;
 }
 
@@ -9276,102 +9225,6 @@ fail:
     "    gum::MarkovRandomField< double >::factor(gum::NodeSet const &) const\n"
     "    gum::MarkovRandomField< double >::factor(std::vector< std::string,std::allocator< std::string > > const &) const\n"
     "    gum::MarkovRandomField< double >::factor(PyObject *) const\n");
-  return 0;
-}
-
-
-SWIGINTERN PyObject *_wrap_MarkovRandomField_isIndependent__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::MarkovRandomField< double > *arg1 = 0 ;
-  PyObject *arg2 = 0 ;
-  PyObject *arg3 = 0 ;
-  PyObject *arg4 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  bool result;
-  
-  (void)self;
-  if ((nobjs < 4) || (nobjs > 4)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__MarkovRandomFieldT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "MarkovRandomField_isIndependent" "', argument " "1"" of type '" "gum::MarkovRandomField< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::MarkovRandomField< double > * >(argp1);
-  arg2 = swig_obj[1];
-  arg3 = swig_obj[2];
-  arg4 = swig_obj[3];
-  {
-    try {
-      result = (bool)gum_MarkovRandomField_Sl_double_Sg__isIndependent__SWIG_0(arg1,arg2,arg3,arg4);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_From_bool(static_cast< bool >(result));
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_MarkovRandomField_isIndependent__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::MarkovRandomField< double > *arg1 = 0 ;
-  PyObject *arg2 = 0 ;
-  PyObject *arg3 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  bool result;
-  
-  (void)self;
-  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__MarkovRandomFieldT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "MarkovRandomField_isIndependent" "', argument " "1"" of type '" "gum::MarkovRandomField< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::MarkovRandomField< double > * >(argp1);
-  arg2 = swig_obj[1];
-  arg3 = swig_obj[2];
-  {
-    try {
-      result = (bool)gum_MarkovRandomField_Sl_double_Sg__isIndependent__SWIG_1(arg1,arg2,arg3);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_From_bool(static_cast< bool >(result));
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_MarkovRandomField_isIndependent(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[5] = {
-    0
-  };
-  
-  if (!(argc = SWIG_Python_UnpackTuple(args, "MarkovRandomField_isIndependent", 0, 4, argv))) SWIG_fail;
-  --argc;
-  if (argc == 3) {
-    PyObject *retobj = _wrap_MarkovRandomField_isIndependent__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  if (argc == 4) {
-    PyObject *retobj = _wrap_MarkovRandomField_isIndependent__SWIG_0(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  
-fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'MarkovRandomField_isIndependent'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    gum::MarkovRandomField< double >::isIndependent(PyObject *,PyObject *,PyObject *)\n"
-    "    gum::MarkovRandomField< double >::isIndependent(PyObject *,PyObject *)\n");
   return 0;
 }
 
@@ -13947,7 +13800,6 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "IMarkovRandomField_minimalCondSet", _wrap_IMarkovRandomField_minimalCondSet, METH_VARARGS, NULL},
-	 { "IMarkovRandomField_factor", _wrap_IMarkovRandomField_factor, METH_VARARGS, NULL},
 	 { "IMarkovRandomField_isIndependent", _wrap_IMarkovRandomField_isIndependent, METH_VARARGS, "\n"
 		"\n"
 		"check if nodes X and nodes Y are independent given nodes Z\n"
@@ -13972,6 +13824,7 @@ static PyMethodDef SwigMethods[] = {
 		"  True if X and Y are independent given Z in the model\n"
 		"\n"
 		""},
+	 { "IMarkovRandomField_factor", _wrap_IMarkovRandomField_factor, METH_VARARGS, NULL},
 	 { "IMarkovRandomField___repr__", _wrap_IMarkovRandomField___repr__, METH_O, NULL},
 	 { "IMarkovRandomField___str__", _wrap_IMarkovRandomField___str__, METH_O, NULL},
 	 { "IMarkovRandomField_swigregister", IMarkovRandomField_swigregister, METH_O, NULL},
@@ -14366,26 +14219,6 @@ static PyMethodDef SwigMethods[] = {
 		"    the minimal conditioning set (as node ids)\n"
 		"\n"
 		""},
-	 { "MarkovRandomField_factor", _wrap_MarkovRandomField_factor, METH_VARARGS, "\n"
-		"\n"
-		"Returns the factor of a set of variables (if existing).\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"vars : set[int | str] | list[int | str]\n"
-		"    the ids or names of the variables of the factor.\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"pyagrum.Tensor\n"
-		"    The factor of the set of nodes.\n"
-		"\n"
-		"Raises\n"
-		"------\n"
-		"pyagrum.NotFound\n"
-		"    If no variable's id matches varId.\n"
-		"\n"
-		""},
 	 { "MarkovRandomField_isIndependent", _wrap_MarkovRandomField_isIndependent, METH_VARARGS, "\n"
 		"\n"
 		"check if nodes X and nodes Y are independent given nodes Z\n"
@@ -14408,6 +14241,26 @@ static PyMethodDef SwigMethods[] = {
 		"-------\n"
 		"bool\n"
 		"  True if X and Y are independent given Z in the model\n"
+		"\n"
+		""},
+	 { "MarkovRandomField_factor", _wrap_MarkovRandomField_factor, METH_VARARGS, "\n"
+		"\n"
+		"Returns the factor of a set of variables (if existing).\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"vars : set[int | str] | list[int | str]\n"
+		"    the ids or names of the variables of the factor.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"pyagrum.Tensor\n"
+		"    The factor of the set of nodes.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If no variable's id matches varId.\n"
 		"\n"
 		""},
 	 { "MarkovRandomField_loadGUM", _wrap_MarkovRandomField_loadGUM, METH_VARARGS, "\n"

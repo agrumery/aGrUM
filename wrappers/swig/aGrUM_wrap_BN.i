@@ -89,6 +89,7 @@
 
 %import <agrum/BN/algorithms/divergence/BNdistance.h>
 %include <agrum/BN/algorithms/divergence/exactBNdistance.h>
+%include <agrum/BN/algorithms/divergence/approximateBNdistance.h>
 %include <agrum/BN/algorithms/divergence/GibbsBNdistance.h>
 %include <agrum/BN/algorithms/divergence/MCBNDistance.h>
 
@@ -121,6 +122,8 @@
 %template ( LoopyBeliefPropagation ) gum::LoopyBeliefPropagation<double>;
 
 %template ( ExactBNdistance ) gum::ExactBNdistance<double>;
+// abstract base of the approximate distances: kept for the inheritance, not part of the API
+%template ( _ApproximateBNdistance ) gum::ApproximateBNdistance<double>;
 %template ( GibbsBNdistance ) gum::GibbsBNdistance<double>;
 %template ( MCBNDistance ) gum::MCBNDistance<double>;
 

@@ -93,24 +93,9 @@
 ADD_METHODS_FOR_ALL_GUM_GRAPHCLASS(classname);
 %enddef
 
-%define IMPROVE_DIRECTED_GRAPHICAL_MODEL_API(classname)
-
-IMPROVE_GRAPHICAL_MODEL_API(classname);
-
+// minimalCondSet and isIndependent, the nodes being given by an id, a name or a sequence of them
+%define ADD_INDEPENDENCE_API(classname)
 %extend classname {
-   gum::UndiGraph moralizedAncestralGraph(PyObject* nodes) {
-     gum::NodeSet sonodes;
-     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sonodes,nodes,self->variableNodeMap());
-     return self->moralizedAncestralGraph(sonodes);
-   };
-
-  gum::NodeSet minimalCondSet(gum::NodeId target,PyObject* list) const {
-    gum::NodeSet soids;
-    PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(soids,list,self->variableNodeMap());
-    return self->minimalCondSet(target, soids);
-  };
-
-
   gum::NodeSet minimalCondSet(PyObject* targets,PyObject* list) const {
     gum::NodeSet sotargets;
     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sotargets,targets,self->variableNodeMap());
@@ -133,6 +118,20 @@ IMPROVE_GRAPHICAL_MODEL_API(classname);
     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(ny,Y,self->variableNodeMap());
     return self->isIndependent(nx,ny,nz);
   }
+}
+%enddef
+
+%define IMPROVE_DIRECTED_GRAPHICAL_MODEL_API(classname)
+
+IMPROVE_GRAPHICAL_MODEL_API(classname);
+ADD_INDEPENDENCE_API(classname);
+
+%extend classname {
+   gum::UndiGraph moralizedAncestralGraph(PyObject* nodes) {
+     gum::NodeSet sonodes;
+     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sonodes,nodes,self->variableNodeMap());
+     return self->moralizedAncestralGraph(sonodes);
+   };
 }
 %enddef
 

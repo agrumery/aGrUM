@@ -60,6 +60,14 @@ str
     the error type
 "
 
+%feature("docstring") gum::Exception::message
+"
+Returns
+-------
+str
+    the error type followed by the error content (if any), as ``type: content``
+"
+
 %feature("docstring") gum::Exception::errorCallStack
 "
 Returns

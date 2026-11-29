@@ -180,8 +180,29 @@ ADD_BN_STRUCTURE_LISTENER(gum::BayesNetFragment);
 // and default indent to None: the library then uses pyagrum.config["core","jgumIndent"]
 // (see gum::defaultJgumIndent()), while an explicit indent is always used as is.
 %rename(_saveGUM) gum::BayesNet::saveGUM;
-// the public contextualize (with named arguments) is defined in %pythoncode
-%rename(_contextualize) gum::BayesNet::contextualize;
+// the public contextualize (deprecated, with named arguments) is defined in %pythoncode; the deprecated C++
+// method is called by pyagrumBNContextualize only (without the deprecation warning of the compiler)
+%ignore gum::BayesNet::contextualize;
+%{
+#include <agrum/BN/BayesNet.h>
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(_MSC_VER)
+#  pragma warning(push)
+#  pragma warning(disable : 4996)
+#endif
+static gum::BayesNet< double > pyagrumBNContextualize(const gum::BayesNet< double >& bn,
+                                                      const gum::Instantiation&     observations,
+                                                      const gum::Instantiation&     interventions) {
+  return bn.contextualize(observations, interventions);
+}
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic pop
+#elif defined(_MSC_VER)
+#  pragma warning(pop)
+#endif
+%}
 %rename(_saveGUMstring) gum::BayesNet::saveGUMstring;
 
 %extend gum::BayesNet {
@@ -402,16 +423,17 @@ ADD_BN_STRUCTURE_LISTENER(gum::BayesNetFragment);
     writer.write( name, *self );
   };
 
-  gum::BayesNet contextualize(PyObject* observations,PyObject* interventions) {
-    if (PyDict_Check(observations) && PyDict_Check(interventions)) {
-      gum::Instantiation instObservations;
-      gum::Instantiation instInterventions;
-      PyAgrumHelper::fillInstantiationFromPyObjectAndBN(self, instObservations, observations);
-      PyAgrumHelper::fillInstantiationFromPyObjectAndBN(self, instInterventions, interventions);
-      return self->contextualize(instObservations,instInterventions);
-    } else {
-      GUM_ERROR(gum::InvalidArgument,"arg is neither a dict or an pyagrum.Instantiation.");
-    }
+  gum::BayesNet _contextualize(PyObject* observations,PyObject* interventions) {
+    gum::Instantiation instObservations;
+    gum::Instantiation instInterventions;
+    PyAgrumHelper::fillInstantiationFromPyObjectAndBN(self, instObservations, observations);
+    PyAgrumHelper::fillInstantiationFromPyObjectAndBN(self, instInterventions, interventions);
+    return pyagrumBNContextualize(*self, instObservations, instInterventions);
+  };
+
+  gum::BayesNet _contextualize(const gum::Instantiation& observations,
+                               const gum::Instantiation& interventions) {
+    return pyagrumBNContextualize(*self, observations, interventions);
   };
 
   // contextualize: both arguments may also be Instantiations, the missing one is of the same type
@@ -436,7 +458,20 @@ def contextualize(self, observations: dict | None = None, interventions: dict | 
   ------
   pyagrum.InvalidArgument
     if arguments are not dicts
+
+  Warnings
+  --------
+  contextualize is deprecated after 3.4.0, use `pyagrum.mutilateBN` instead (a hard intervention removes the
+  variable instead of keeping it with a deterministic CPT).
   """
+  import warnings
+
+  warnings.warn(
+    "contextualize is deprecated after 3.4.0, use pyagrum.mutilateBN instead (a hard intervention removes the "
+    "variable instead of keeping it with a deterministic CPT)",
+    DeprecationWarning,
+    stacklevel=2,
+  )
   if observations is None:
     observations = Instantiation() if isinstance(interventions, Instantiation) else {}
   if interventions is None:

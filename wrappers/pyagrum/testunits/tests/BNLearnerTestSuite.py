@@ -277,6 +277,18 @@ class BNLearnerCSVTestCase(pyAgrumTestCase):
     with self.assertRaises(gum.MissingVariableInDatabase):
       learner.useK2([SMOKING, "unknown"])
 
+  def test_orders_accept_any_iterable(self):
+    def learned(setter, arg):
+      learner = gum.BNLearner(self.agrumSrcDir("asia3.csv"))
+      getattr(learner, setter)(arg)
+      return learner.learnDAG().arcs()
+
+    order = [VISIT_ASIA, TUBERCULOSIS, SMOKING, BRONCHITIS, LUNG, T_OR_C, POSITIVE_XRAY, DYSPNOEA]
+    self.assertEqual(learned("useK2", order), learned("useK2", tuple(order)))
+    self.assertEqual(learned("useK2", order), learned("useK2", iter(order)))
+    slices = [[SMOKING, LUNG], [BRONCHITIS, VISIT_ASIA], [TUBERCULOSIS]]
+    self.assertEqual(learned("setSliceOrder", slices), learned("setSliceOrder", tuple(tuple(s) for s in slices)))
+
   def test_setTotalOrder_with_ids_or_names(self):
     names = gum.BNLearner(self.agrumSrcDir("asia3.csv")).names()
     byName = gum.BNLearner(self.agrumSrcDir("asia3.csv")).setTotalOrder(list(names)).learnDAG()

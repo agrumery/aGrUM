@@ -868,29 +868,7 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
       return len(set(self.connectedComponents().values()))
 
 
-    def moralizedAncestralGraph(self, nodes: object) -> "pyagrum.UndiGraph":
-        r"""
-
-        build a UndiGraph by moralizing the Ancestral Graph of a list of nodes
-
-        Parameters
-        ----------
-        nodes : int | str | list[int | str]
-          the list of nodeIds or names
-
-        Warnings
-        --------
-          `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.
-
-        Returns
-        -------
-        pyagrum.UndiGraph
-          the moralized ancestral graph of the nodes
-
-        """
-        return _idcpp.InfluenceDiagram_moralizedAncestralGraph(self, nodes)
-
-    def minimalCondSet(self, *args) -> set[int]:
+    def minimalCondSet(self, targets: object, list: object) -> set[int]:
         r"""
 
         Return a minimal conditioning set of a target node (or set of nodes) given a set of source nodes in the DAG model.
@@ -910,7 +888,7 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
             the minimal conditioning set (as node ids)
 
         """
-        return _idcpp.InfluenceDiagram_minimalCondSet(self, *args)
+        return _idcpp.InfluenceDiagram_minimalCondSet(self, targets, list)
 
     def isIndependent(self, *args) -> bool:
         r"""
@@ -938,6 +916,28 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
 
         """
         return _idcpp.InfluenceDiagram_isIndependent(self, *args)
+
+    def moralizedAncestralGraph(self, nodes: object) -> "pyagrum.UndiGraph":
+        r"""
+
+        build a UndiGraph by moralizing the Ancestral Graph of a list of nodes
+
+        Parameters
+        ----------
+        nodes : int | str | list[int | str]
+          the list of nodeIds or names
+
+        Warnings
+        --------
+          `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.
+
+        Returns
+        -------
+        pyagrum.UndiGraph
+          the moralized ancestral graph of the nodes
+
+        """
+        return _idcpp.InfluenceDiagram_moralizedAncestralGraph(self, nodes)
 
     def loadGUM(self, name: str, binary: object=None) -> None:
         r"""

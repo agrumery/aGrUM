@@ -3914,184 +3914,185 @@ namespace Swig {
 #define SWIGTYPE_p_difference_type swig_types[20]
 #define SWIGTYPE_p_first_type swig_types[21]
 #define SWIGTYPE_p_gum__AbstractScheduleMultiDim swig_types[22]
-#define SWIGTYPE_p_gum__ApproximationScheme swig_types[23]
-#define SWIGTYPE_p_gum__Arc swig_types[24]
-#define SWIGTYPE_p_gum__ArcGraphPart swig_types[25]
-#define SWIGTYPE_p_gum__ArgumentError swig_types[26]
-#define SWIGTYPE_p_gum__BNMutilationT_double_t swig_types[27]
-#define SWIGTYPE_p_gum__BNdistanceT_double_t swig_types[28]
-#define SWIGTYPE_p_gum__BayesNetFragmentT_double_t swig_types[29]
-#define SWIGTYPE_p_gum__BayesNetT_double_t swig_types[30]
-#define SWIGTYPE_p_gum__CPDAG swig_types[31]
-#define SWIGTYPE_p_gum__CPTError swig_types[32]
-#define SWIGTYPE_p_gum__CausalImpactT_double_t swig_types[33]
-#define SWIGTYPE_p_gum__ChainGraph swig_types[34]
-#define SWIGTYPE_p_gum__CliqueGraph swig_types[35]
-#define SWIGTYPE_p_gum__Configuration swig_types[36]
-#define SWIGTYPE_p_gum__DAG swig_types[37]
-#define SWIGTYPE_p_gum__DAGmodel swig_types[38]
-#define SWIGTYPE_p_gum__DatabaseError swig_types[39]
-#define SWIGTYPE_p_gum__DefaultInLabel swig_types[40]
-#define SWIGTYPE_p_gum__DiGraph swig_types[41]
-#define SWIGTYPE_p_gum__DiGraphListener swig_types[42]
-#define SWIGTYPE_p_gum__DiscreteGraphicalModel swig_types[43]
-#define SWIGTYPE_p_gum__DiscreteVariable swig_types[44]
-#define SWIGTYPE_p_gum__DiscretizedVariableT_double_t swig_types[45]
-#define SWIGTYPE_p_gum__DuplicateElement swig_types[46]
-#define SWIGTYPE_p_gum__DuplicateLabel swig_types[47]
-#define SWIGTYPE_p_gum__DuplicateScheduleMultiDim swig_types[48]
-#define SWIGTYPE_p_gum__Edge swig_types[49]
-#define SWIGTYPE_p_gum__EdgeGraphPart swig_types[50]
-#define SWIGTYPE_p_gum__EssentialGraph swig_types[51]
-#define SWIGTYPE_p_gum__ExactBNdistanceT_double_t swig_types[52]
-#define SWIGTYPE_p_gum__Exception swig_types[53]
-#define SWIGTYPE_p_gum__FactoryError swig_types[54]
-#define SWIGTYPE_p_gum__FactoryInvalidState swig_types[55]
-#define SWIGTYPE_p_gum__FastSyntaxCheck swig_types[56]
-#define SWIGTYPE_p_gum__FatalError swig_types[57]
-#define SWIGTYPE_p_gum__FormatNotFound swig_types[58]
-#define SWIGTYPE_p_gum__GibbsBNdistanceT_double_t swig_types[59]
-#define SWIGTYPE_p_gum__GibbsSamplingT_double_t swig_types[60]
-#define SWIGTYPE_p_gum__GraphError swig_types[61]
-#define SWIGTYPE_p_gum__GraphicalModel swig_types[62]
-#define SWIGTYPE_p_gum__HedgeException swig_types[63]
-#define SWIGTYPE_p_gum__IApproximationSchemeConfiguration swig_types[64]
-#define SWIGTYPE_p_gum__IBayesNetT_double_t swig_types[65]
-#define SWIGTYPE_p_gum__IDiscretizedVariable swig_types[66]
-#define SWIGTYPE_p_gum__IOError swig_types[67]
-#define SWIGTYPE_p_gum__ImmutableGraphT_gum__ChainGraph_t swig_types[68]
-#define SWIGTYPE_p_gum__ImmutableGraphT_gum__MarkedGraph_t swig_types[69]
-#define SWIGTYPE_p_gum__ImmutableGraphT_gum__PDAG_t swig_types[70]
-#define SWIGTYPE_p_gum__ImmutableMixedGraphT_gum__ChainGraph_t swig_types[71]
-#define SWIGTYPE_p_gum__ImmutableMixedGraphT_gum__PDAG_t swig_types[72]
-#define SWIGTYPE_p_gum__ImportanceSamplingT_double_t swig_types[73]
-#define SWIGTYPE_p_gum__IncompatibleEvidence swig_types[74]
-#define SWIGTYPE_p_gum__IncompatibleScorePrior swig_types[75]
-#define SWIGTYPE_p_gum__Instantiation swig_types[76]
-#define SWIGTYPE_p_gum__IntegerVariable swig_types[77]
-#define SWIGTYPE_p_gum__InvalidArc swig_types[78]
-#define SWIGTYPE_p_gum__InvalidArgument swig_types[79]
-#define SWIGTYPE_p_gum__InvalidArgumentsNumber swig_types[80]
-#define SWIGTYPE_p_gum__InvalidDirectedCycle swig_types[81]
-#define SWIGTYPE_p_gum__InvalidEdge swig_types[82]
-#define SWIGTYPE_p_gum__InvalidNode swig_types[83]
-#define SWIGTYPE_p_gum__InvalidPartiallyDirectedCycle swig_types[84]
-#define SWIGTYPE_p_gum__IteratorError swig_types[85]
-#define SWIGTYPE_p_gum__LabelizedVariable swig_types[86]
-#define SWIGTYPE_p_gum__LazyPropagationT_double_t swig_types[87]
-#define SWIGTYPE_p_gum__LearningError swig_types[88]
-#define SWIGTYPE_p_gum__ListConstIteratorSafeT_Debug_t swig_types[89]
-#define SWIGTYPE_p_gum__ListConstIteratorT_Debug_t swig_types[90]
-#define SWIGTYPE_p_gum__Listener swig_types[91]
-#define SWIGTYPE_p_gum__LoopyBeliefPropagationT_double_t swig_types[92]
-#define SWIGTYPE_p_gum__LoopySamplingInferenceT_double_gum__GibbsSampling_t swig_types[93]
-#define SWIGTYPE_p_gum__LoopySamplingInferenceT_double_gum__ImportanceSampling_t swig_types[94]
-#define SWIGTYPE_p_gum__LoopySamplingInferenceT_double_gum__MonteCarloSampling_t swig_types[95]
-#define SWIGTYPE_p_gum__LoopySamplingInferenceT_double_gum__WeightedSampling_t swig_types[96]
-#define SWIGTYPE_p_gum__MAG swig_types[97]
-#define SWIGTYPE_p_gum__MCBNDistanceT_double_t swig_types[98]
-#define SWIGTYPE_p_gum__MPDAG swig_types[99]
-#define SWIGTYPE_p_gum__MarkedGraph swig_types[100]
-#define SWIGTYPE_p_gum__MarkovBlanket swig_types[101]
-#define SWIGTYPE_p_gum__MarkovRandomFieldT_double_t swig_types[102]
-#define SWIGTYPE_p_gum__MeekRules swig_types[103]
-#define SWIGTYPE_p_gum__MissingValueInDatabase swig_types[104]
-#define SWIGTYPE_p_gum__MissingVariableInDatabase swig_types[105]
-#define SWIGTYPE_p_gum__MixedGraph swig_types[106]
-#define SWIGTYPE_p_gum__MonteCarloSamplingT_double_t swig_types[107]
-#define SWIGTYPE_p_gum__MultiDimAdressable swig_types[108]
-#define SWIGTYPE_p_gum__MultiDimArrayT_double_t swig_types[109]
-#define SWIGTYPE_p_gum__MultiDimContainerT_double_t swig_types[110]
-#define SWIGTYPE_p_gum__MultiDimDecoratorT_double_t swig_types[111]
-#define SWIGTYPE_p_gum__MultiDimImplementationT_double_t swig_types[112]
-#define SWIGTYPE_p_gum__MultiDimInterface swig_types[113]
-#define SWIGTYPE_p_gum__MultiDimWithOffsetT_double_t swig_types[114]
-#define SWIGTYPE_p_gum__NoChild swig_types[115]
-#define SWIGTYPE_p_gum__NoNeighbour swig_types[116]
-#define SWIGTYPE_p_gum__NoParent swig_types[117]
-#define SWIGTYPE_p_gum__NodeGraphPart swig_types[118]
-#define SWIGTYPE_p_gum__NodePropertyT_std__size_t_t swig_types[119]
-#define SWIGTYPE_p_gum__NotFound swig_types[120]
-#define SWIGTYPE_p_gum__NotImplementedYet swig_types[121]
-#define SWIGTYPE_p_gum__NullElement swig_types[122]
-#define SWIGTYPE_p_gum__NumericalDiscreteVariable swig_types[123]
-#define SWIGTYPE_p_gum__OperationNotAllowed swig_types[124]
-#define SWIGTYPE_p_gum__OutOfBounds swig_types[125]
-#define SWIGTYPE_p_gum__PAG swig_types[126]
-#define SWIGTYPE_p_gum__PDAG swig_types[127]
-#define SWIGTYPE_p_gum__PRMTypeError swig_types[128]
-#define SWIGTYPE_p_gum__PossiblyIncompatibleScorePrior swig_types[129]
-#define SWIGTYPE_p_gum__RandomGeneratorGuard swig_types[130]
-#define SWIGTYPE_p_gum__RangeVariable swig_types[131]
-#define SWIGTYPE_p_gum__ScheduleMultiDimError swig_types[132]
-#define SWIGTYPE_p_gum__ScheduleOperationError swig_types[133]
-#define SWIGTYPE_p_gum__ScheduledInference swig_types[134]
-#define SWIGTYPE_p_gum__SequenceT_gum__DiscreteVariable_const_p_t swig_types[135]
-#define SWIGTYPE_p_gum__SetIteratorSafeT_int_t swig_types[136]
-#define SWIGTYPE_p_gum__SetIteratorT_int_t swig_types[137]
-#define SWIGTYPE_p_gum__SetT_gum__Arc_t swig_types[138]
-#define SWIGTYPE_p_gum__SetT_gum__Arc_t__const_iterator swig_types[139]
-#define SWIGTYPE_p_gum__SetT_gum__DiscreteVariable_const_p_t swig_types[140]
-#define SWIGTYPE_p_gum__SetT_gum__Edge_t swig_types[141]
-#define SWIGTYPE_p_gum__SetT_gum__Edge_t__const_iterator swig_types[142]
-#define SWIGTYPE_p_gum__SetT_std__size_t_t swig_types[143]
-#define SWIGTYPE_p_gum__SetT_std__size_t_t__const_iterator swig_types[144]
-#define SWIGTYPE_p_gum__ShaferShenoyInferenceT_double_t swig_types[145]
-#define SWIGTYPE_p_gum__ShaferShenoyMRFInferenceT_double_t swig_types[146]
-#define SWIGTYPE_p_gum__SizeError swig_types[147]
-#define SWIGTYPE_p_gum__StructuralMetrics swig_types[148]
-#define SWIGTYPE_p_gum__SyntaxError swig_types[149]
-#define SWIGTYPE_p_gum__TensorT_double_t swig_types[150]
-#define SWIGTYPE_p_gum__ThreadNumberManager swig_types[151]
-#define SWIGTYPE_p_gum__Triangulation swig_types[152]
-#define SWIGTYPE_p_gum__TypeError swig_types[153]
-#define SWIGTYPE_p_gum__UGmodel swig_types[154]
-#define SWIGTYPE_p_gum__UnavailableScheduleOperation swig_types[155]
-#define SWIGTYPE_p_gum__UndefinedElement swig_types[156]
-#define SWIGTYPE_p_gum__UndefinedIteratorKey swig_types[157]
-#define SWIGTYPE_p_gum__UndefinedIteratorValue swig_types[158]
-#define SWIGTYPE_p_gum__UndiGraph swig_types[159]
-#define SWIGTYPE_p_gum__UnexecutedScheduleOperation swig_types[160]
-#define SWIGTYPE_p_gum__UnknownLabelInDatabase swig_types[161]
-#define SWIGTYPE_p_gum__UnknownScheduleMultiDim swig_types[162]
-#define SWIGTYPE_p_gum__UnknownScheduleOperation swig_types[163]
-#define SWIGTYPE_p_gum__Variable swig_types[164]
-#define SWIGTYPE_p_gum__VariableEliminationT_double_t swig_types[165]
-#define SWIGTYPE_p_gum__VariableNodeMap swig_types[166]
-#define SWIGTYPE_p_gum__WeightedSamplingT_double_t swig_types[167]
-#define SWIGTYPE_p_gum__WrongClassElement swig_types[168]
-#define SWIGTYPE_p_gum__dot__DotOptions swig_types[169]
-#define SWIGTYPE_p_gum__dot__Rgb swig_types[170]
-#define SWIGTYPE_p_gum__learning__BNDatabaseGeneratorT_double_t swig_types[171]
-#define SWIGTYPE_p_gum__learning__BNLearnerT_double_t swig_types[172]
-#define SWIGTYPE_p_gum__learning__DatabaseTable swig_types[173]
-#define SWIGTYPE_p_gum__learning__IBNLearner swig_types[174]
-#define SWIGTYPE_p_iterator swig_types[175]
-#define SWIGTYPE_p_iterator_category swig_types[176]
-#define SWIGTYPE_p_iterator_safe swig_types[177]
-#define SWIGTYPE_p_node_const_iterator swig_types[178]
-#define SWIGTYPE_p_node_const_iterator_safe swig_types[179]
-#define SWIGTYPE_p_node_iterator swig_types[180]
-#define SWIGTYPE_p_node_iterator_safe swig_types[181]
-#define SWIGTYPE_p_second_type swig_types[182]
-#define SWIGTYPE_p_size_type swig_types[183]
-#define SWIGTYPE_p_std__exception swig_types[184]
-#define SWIGTYPE_p_std__functionT_double_fdoubleF_t swig_types[185]
-#define SWIGTYPE_p_std__functionT_double_fdouble_doubleF_t swig_types[186]
-#define SWIGTYPE_p_std__functionT_double_fgum__Instantiation_const_RF_t swig_types[187]
-#define SWIGTYPE_p_std__invalid_argument swig_types[188]
-#define SWIGTYPE_p_std__optionalT_bool_t swig_types[189]
-#define SWIGTYPE_p_std__pairT_gum__Instantiation_double_t swig_types[190]
-#define SWIGTYPE_p_std__size_t swig_types[191]
-#define SWIGTYPE_p_std__vectorT_PythonLoadListener_std__allocatorT_PythonLoadListener_t_t swig_types[192]
-#define SWIGTYPE_p_std__vectorT_gum__DiscreteVariable_const_p_std__allocatorT_gum__DiscreteVariable_const_p_t_t swig_types[193]
-#define SWIGTYPE_p_std__vectorT_std__size_t_std__allocatorT_std__size_t_t_t swig_types[194]
-#define SWIGTYPE_p_std__vectorT_std__vectorT_std__string_std__allocatorT_std__string_t_t_std__allocatorT_std__vectorT_std__string_std__allocatorT_std__string_t_t_t_t swig_types[195]
-#define SWIGTYPE_p_swig__SwigPyIterator swig_types[196]
-#define SWIGTYPE_p_value_type swig_types[197]
-#define SWIGTYPE_p_void swig_types[198]
-static swig_type_info *swig_types[200];
-static swig_module_info swig_module = {swig_types, 199, 0, 0, 0, 0};
+#define SWIGTYPE_p_gum__ApproximateBNdistanceT_double_t swig_types[23]
+#define SWIGTYPE_p_gum__ApproximationScheme swig_types[24]
+#define SWIGTYPE_p_gum__Arc swig_types[25]
+#define SWIGTYPE_p_gum__ArcGraphPart swig_types[26]
+#define SWIGTYPE_p_gum__ArgumentError swig_types[27]
+#define SWIGTYPE_p_gum__BNMutilationT_double_t swig_types[28]
+#define SWIGTYPE_p_gum__BNdistanceT_double_t swig_types[29]
+#define SWIGTYPE_p_gum__BayesNetFragmentT_double_t swig_types[30]
+#define SWIGTYPE_p_gum__BayesNetT_double_t swig_types[31]
+#define SWIGTYPE_p_gum__CPDAG swig_types[32]
+#define SWIGTYPE_p_gum__CPTError swig_types[33]
+#define SWIGTYPE_p_gum__CausalImpactT_double_t swig_types[34]
+#define SWIGTYPE_p_gum__ChainGraph swig_types[35]
+#define SWIGTYPE_p_gum__CliqueGraph swig_types[36]
+#define SWIGTYPE_p_gum__Configuration swig_types[37]
+#define SWIGTYPE_p_gum__DAG swig_types[38]
+#define SWIGTYPE_p_gum__DAGmodel swig_types[39]
+#define SWIGTYPE_p_gum__DatabaseError swig_types[40]
+#define SWIGTYPE_p_gum__DefaultInLabel swig_types[41]
+#define SWIGTYPE_p_gum__DiGraph swig_types[42]
+#define SWIGTYPE_p_gum__DiGraphListener swig_types[43]
+#define SWIGTYPE_p_gum__DiscreteGraphicalModel swig_types[44]
+#define SWIGTYPE_p_gum__DiscreteVariable swig_types[45]
+#define SWIGTYPE_p_gum__DiscretizedVariableT_double_t swig_types[46]
+#define SWIGTYPE_p_gum__DuplicateElement swig_types[47]
+#define SWIGTYPE_p_gum__DuplicateLabel swig_types[48]
+#define SWIGTYPE_p_gum__DuplicateScheduleMultiDim swig_types[49]
+#define SWIGTYPE_p_gum__Edge swig_types[50]
+#define SWIGTYPE_p_gum__EdgeGraphPart swig_types[51]
+#define SWIGTYPE_p_gum__EssentialGraph swig_types[52]
+#define SWIGTYPE_p_gum__ExactBNdistanceT_double_t swig_types[53]
+#define SWIGTYPE_p_gum__Exception swig_types[54]
+#define SWIGTYPE_p_gum__FactoryError swig_types[55]
+#define SWIGTYPE_p_gum__FactoryInvalidState swig_types[56]
+#define SWIGTYPE_p_gum__FastSyntaxCheck swig_types[57]
+#define SWIGTYPE_p_gum__FatalError swig_types[58]
+#define SWIGTYPE_p_gum__FormatNotFound swig_types[59]
+#define SWIGTYPE_p_gum__GibbsBNdistanceT_double_t swig_types[60]
+#define SWIGTYPE_p_gum__GibbsSamplingT_double_t swig_types[61]
+#define SWIGTYPE_p_gum__GraphError swig_types[62]
+#define SWIGTYPE_p_gum__GraphicalModel swig_types[63]
+#define SWIGTYPE_p_gum__HedgeException swig_types[64]
+#define SWIGTYPE_p_gum__IApproximationSchemeConfiguration swig_types[65]
+#define SWIGTYPE_p_gum__IBayesNetT_double_t swig_types[66]
+#define SWIGTYPE_p_gum__IDiscretizedVariable swig_types[67]
+#define SWIGTYPE_p_gum__IOError swig_types[68]
+#define SWIGTYPE_p_gum__ImmutableGraphT_gum__ChainGraph_t swig_types[69]
+#define SWIGTYPE_p_gum__ImmutableGraphT_gum__MarkedGraph_t swig_types[70]
+#define SWIGTYPE_p_gum__ImmutableGraphT_gum__PDAG_t swig_types[71]
+#define SWIGTYPE_p_gum__ImmutableMixedGraphT_gum__ChainGraph_t swig_types[72]
+#define SWIGTYPE_p_gum__ImmutableMixedGraphT_gum__PDAG_t swig_types[73]
+#define SWIGTYPE_p_gum__ImportanceSamplingT_double_t swig_types[74]
+#define SWIGTYPE_p_gum__IncompatibleEvidence swig_types[75]
+#define SWIGTYPE_p_gum__IncompatibleScorePrior swig_types[76]
+#define SWIGTYPE_p_gum__Instantiation swig_types[77]
+#define SWIGTYPE_p_gum__IntegerVariable swig_types[78]
+#define SWIGTYPE_p_gum__InvalidArc swig_types[79]
+#define SWIGTYPE_p_gum__InvalidArgument swig_types[80]
+#define SWIGTYPE_p_gum__InvalidArgumentsNumber swig_types[81]
+#define SWIGTYPE_p_gum__InvalidDirectedCycle swig_types[82]
+#define SWIGTYPE_p_gum__InvalidEdge swig_types[83]
+#define SWIGTYPE_p_gum__InvalidNode swig_types[84]
+#define SWIGTYPE_p_gum__InvalidPartiallyDirectedCycle swig_types[85]
+#define SWIGTYPE_p_gum__IteratorError swig_types[86]
+#define SWIGTYPE_p_gum__LabelizedVariable swig_types[87]
+#define SWIGTYPE_p_gum__LazyPropagationT_double_t swig_types[88]
+#define SWIGTYPE_p_gum__LearningError swig_types[89]
+#define SWIGTYPE_p_gum__ListConstIteratorSafeT_Debug_t swig_types[90]
+#define SWIGTYPE_p_gum__ListConstIteratorT_Debug_t swig_types[91]
+#define SWIGTYPE_p_gum__Listener swig_types[92]
+#define SWIGTYPE_p_gum__LoopyBeliefPropagationT_double_t swig_types[93]
+#define SWIGTYPE_p_gum__LoopySamplingInferenceT_double_gum__GibbsSampling_t swig_types[94]
+#define SWIGTYPE_p_gum__LoopySamplingInferenceT_double_gum__ImportanceSampling_t swig_types[95]
+#define SWIGTYPE_p_gum__LoopySamplingInferenceT_double_gum__MonteCarloSampling_t swig_types[96]
+#define SWIGTYPE_p_gum__LoopySamplingInferenceT_double_gum__WeightedSampling_t swig_types[97]
+#define SWIGTYPE_p_gum__MAG swig_types[98]
+#define SWIGTYPE_p_gum__MCBNDistanceT_double_t swig_types[99]
+#define SWIGTYPE_p_gum__MPDAG swig_types[100]
+#define SWIGTYPE_p_gum__MarkedGraph swig_types[101]
+#define SWIGTYPE_p_gum__MarkovBlanket swig_types[102]
+#define SWIGTYPE_p_gum__MarkovRandomFieldT_double_t swig_types[103]
+#define SWIGTYPE_p_gum__MeekRules swig_types[104]
+#define SWIGTYPE_p_gum__MissingValueInDatabase swig_types[105]
+#define SWIGTYPE_p_gum__MissingVariableInDatabase swig_types[106]
+#define SWIGTYPE_p_gum__MixedGraph swig_types[107]
+#define SWIGTYPE_p_gum__MonteCarloSamplingT_double_t swig_types[108]
+#define SWIGTYPE_p_gum__MultiDimAdressable swig_types[109]
+#define SWIGTYPE_p_gum__MultiDimArrayT_double_t swig_types[110]
+#define SWIGTYPE_p_gum__MultiDimContainerT_double_t swig_types[111]
+#define SWIGTYPE_p_gum__MultiDimDecoratorT_double_t swig_types[112]
+#define SWIGTYPE_p_gum__MultiDimImplementationT_double_t swig_types[113]
+#define SWIGTYPE_p_gum__MultiDimInterface swig_types[114]
+#define SWIGTYPE_p_gum__MultiDimWithOffsetT_double_t swig_types[115]
+#define SWIGTYPE_p_gum__NoChild swig_types[116]
+#define SWIGTYPE_p_gum__NoNeighbour swig_types[117]
+#define SWIGTYPE_p_gum__NoParent swig_types[118]
+#define SWIGTYPE_p_gum__NodeGraphPart swig_types[119]
+#define SWIGTYPE_p_gum__NodePropertyT_std__size_t_t swig_types[120]
+#define SWIGTYPE_p_gum__NotFound swig_types[121]
+#define SWIGTYPE_p_gum__NotImplementedYet swig_types[122]
+#define SWIGTYPE_p_gum__NullElement swig_types[123]
+#define SWIGTYPE_p_gum__NumericalDiscreteVariable swig_types[124]
+#define SWIGTYPE_p_gum__OperationNotAllowed swig_types[125]
+#define SWIGTYPE_p_gum__OutOfBounds swig_types[126]
+#define SWIGTYPE_p_gum__PAG swig_types[127]
+#define SWIGTYPE_p_gum__PDAG swig_types[128]
+#define SWIGTYPE_p_gum__PRMTypeError swig_types[129]
+#define SWIGTYPE_p_gum__PossiblyIncompatibleScorePrior swig_types[130]
+#define SWIGTYPE_p_gum__RandomGeneratorGuard swig_types[131]
+#define SWIGTYPE_p_gum__RangeVariable swig_types[132]
+#define SWIGTYPE_p_gum__ScheduleMultiDimError swig_types[133]
+#define SWIGTYPE_p_gum__ScheduleOperationError swig_types[134]
+#define SWIGTYPE_p_gum__ScheduledInference swig_types[135]
+#define SWIGTYPE_p_gum__SequenceT_gum__DiscreteVariable_const_p_t swig_types[136]
+#define SWIGTYPE_p_gum__SetIteratorSafeT_int_t swig_types[137]
+#define SWIGTYPE_p_gum__SetIteratorT_int_t swig_types[138]
+#define SWIGTYPE_p_gum__SetT_gum__Arc_t swig_types[139]
+#define SWIGTYPE_p_gum__SetT_gum__Arc_t__const_iterator swig_types[140]
+#define SWIGTYPE_p_gum__SetT_gum__DiscreteVariable_const_p_t swig_types[141]
+#define SWIGTYPE_p_gum__SetT_gum__Edge_t swig_types[142]
+#define SWIGTYPE_p_gum__SetT_gum__Edge_t__const_iterator swig_types[143]
+#define SWIGTYPE_p_gum__SetT_std__size_t_t swig_types[144]
+#define SWIGTYPE_p_gum__SetT_std__size_t_t__const_iterator swig_types[145]
+#define SWIGTYPE_p_gum__ShaferShenoyInferenceT_double_t swig_types[146]
+#define SWIGTYPE_p_gum__ShaferShenoyMRFInferenceT_double_t swig_types[147]
+#define SWIGTYPE_p_gum__SizeError swig_types[148]
+#define SWIGTYPE_p_gum__StructuralMetrics swig_types[149]
+#define SWIGTYPE_p_gum__SyntaxError swig_types[150]
+#define SWIGTYPE_p_gum__TensorT_double_t swig_types[151]
+#define SWIGTYPE_p_gum__ThreadNumberManager swig_types[152]
+#define SWIGTYPE_p_gum__Triangulation swig_types[153]
+#define SWIGTYPE_p_gum__TypeError swig_types[154]
+#define SWIGTYPE_p_gum__UGmodel swig_types[155]
+#define SWIGTYPE_p_gum__UnavailableScheduleOperation swig_types[156]
+#define SWIGTYPE_p_gum__UndefinedElement swig_types[157]
+#define SWIGTYPE_p_gum__UndefinedIteratorKey swig_types[158]
+#define SWIGTYPE_p_gum__UndefinedIteratorValue swig_types[159]
+#define SWIGTYPE_p_gum__UndiGraph swig_types[160]
+#define SWIGTYPE_p_gum__UnexecutedScheduleOperation swig_types[161]
+#define SWIGTYPE_p_gum__UnknownLabelInDatabase swig_types[162]
+#define SWIGTYPE_p_gum__UnknownScheduleMultiDim swig_types[163]
+#define SWIGTYPE_p_gum__UnknownScheduleOperation swig_types[164]
+#define SWIGTYPE_p_gum__Variable swig_types[165]
+#define SWIGTYPE_p_gum__VariableEliminationT_double_t swig_types[166]
+#define SWIGTYPE_p_gum__VariableNodeMap swig_types[167]
+#define SWIGTYPE_p_gum__WeightedSamplingT_double_t swig_types[168]
+#define SWIGTYPE_p_gum__WrongClassElement swig_types[169]
+#define SWIGTYPE_p_gum__dot__DotOptions swig_types[170]
+#define SWIGTYPE_p_gum__dot__Rgb swig_types[171]
+#define SWIGTYPE_p_gum__learning__BNDatabaseGeneratorT_double_t swig_types[172]
+#define SWIGTYPE_p_gum__learning__BNLearnerT_double_t swig_types[173]
+#define SWIGTYPE_p_gum__learning__DatabaseTable swig_types[174]
+#define SWIGTYPE_p_gum__learning__IBNLearner swig_types[175]
+#define SWIGTYPE_p_iterator swig_types[176]
+#define SWIGTYPE_p_iterator_category swig_types[177]
+#define SWIGTYPE_p_iterator_safe swig_types[178]
+#define SWIGTYPE_p_node_const_iterator swig_types[179]
+#define SWIGTYPE_p_node_const_iterator_safe swig_types[180]
+#define SWIGTYPE_p_node_iterator swig_types[181]
+#define SWIGTYPE_p_node_iterator_safe swig_types[182]
+#define SWIGTYPE_p_second_type swig_types[183]
+#define SWIGTYPE_p_size_type swig_types[184]
+#define SWIGTYPE_p_std__exception swig_types[185]
+#define SWIGTYPE_p_std__functionT_double_fdoubleF_t swig_types[186]
+#define SWIGTYPE_p_std__functionT_double_fdouble_doubleF_t swig_types[187]
+#define SWIGTYPE_p_std__functionT_double_fgum__Instantiation_const_RF_t swig_types[188]
+#define SWIGTYPE_p_std__invalid_argument swig_types[189]
+#define SWIGTYPE_p_std__optionalT_bool_t swig_types[190]
+#define SWIGTYPE_p_std__pairT_gum__Instantiation_double_t swig_types[191]
+#define SWIGTYPE_p_std__size_t swig_types[192]
+#define SWIGTYPE_p_std__vectorT_PythonLoadListener_std__allocatorT_PythonLoadListener_t_t swig_types[193]
+#define SWIGTYPE_p_std__vectorT_gum__DiscreteVariable_const_p_std__allocatorT_gum__DiscreteVariable_const_p_t_t swig_types[194]
+#define SWIGTYPE_p_std__vectorT_std__size_t_std__allocatorT_std__size_t_t_t swig_types[195]
+#define SWIGTYPE_p_std__vectorT_std__vectorT_std__string_std__allocatorT_std__string_t_t_std__allocatorT_std__vectorT_std__string_std__allocatorT_std__string_t_t_t_t swig_types[196]
+#define SWIGTYPE_p_swig__SwigPyIterator swig_types[197]
+#define SWIGTYPE_p_value_type swig_types[198]
+#define SWIGTYPE_p_void swig_types[199]
+static swig_type_info *swig_types[201];
+static swig_module_info swig_module = {swig_types, 200, 0, 0, 0, 0};
 #define SWIG_TypeQuery(name) SWIG_TypeQueryModule(&swig_module, &swig_module, name)
 #define SWIG_MangledTypeQuery(name) SWIG_MangledTypeQueryModule(&swig_module, &swig_module, name)
 
@@ -6709,7 +6710,58 @@ namespace gum {
   }
 
 
+#include <agrum/BN/BayesNet.h>
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(_MSC_VER)
+#  pragma warning(push)
+#  pragma warning(disable : 4996)
+#endif
+static gum::BayesNet< double > pyagrumBNContextualize(const gum::BayesNet< double >& bn,
+                                                      const gum::Instantiation&     observations,
+                                                      const gum::Instantiation&     interventions) {
+  return bn.contextualize(observations, interventions);
+}
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic pop
+#elif defined(_MSC_VER)
+#  pragma warning(pop)
+#endif
+
+
 #include "extensions/InformationTheory.h"
+
+
+// the ids of an iterable (not a string, an int or None) of ids or names of columns of learner;
+// TypeError for any other argument or item (a template: this code precedes the declaration of
+// BNLearner in the wrapper)
+template < typename LEARNER >
+static std::vector< gum::NodeId > _learnerNodeIds_(PyObject* seq, const LEARNER& learner) {
+  const char* expected = "an iterable of ids or names of columns is expected";
+  if (seq == Py_None || PyLong_Check(seq) != 0 || PyAgrumHelper::stringFromPyObject(seq) != "") {
+    PyErr_SetString(PyExc_TypeError, expected);
+    throw PythonErrorAlreadySet();
+  }
+  PyAgrumHelper::PyOwnedRef iter(PyObject_GetIter(seq));
+  if (iter.get() == nullptr) throw PythonErrorAlreadySet();   // TypeError: not iterable
+  std::vector< gum::NodeId > ids;
+  while (PyObject* next = PyIter_Next(iter.get())) {
+    PyAgrumHelper::PyOwnedRef item(next);
+    if (PyLong_Check(item.get()) != 0) {
+      ids.push_back(gum::NodeId(PyAgrumHelper::longFromPyObject(item.get())));
+      continue;
+    }
+    const std::string name = PyAgrumHelper::stringFromPyObject(item.get());
+    if (name == "") {
+      PyErr_SetString(PyExc_TypeError, expected);
+      throw PythonErrorAlreadySet();
+    }
+    ids.push_back(learner.idFromName(name));
+  }
+  if (PyErr_Occurred()) throw PythonErrorAlreadySet();   // the iteration raised
+  return ids;
+}
 
 
 #include <agrum/bn.h>
@@ -6770,17 +6822,7 @@ SWIGINTERN gum::NodeGraphPart const &gum_IBayesNet_Sl_double_Sg__nodes(gum::IBay
   }
 SWIGINTERN PyObject *gum_IBayesNet_Sl_double_Sg__namesFromIds(gum::IBayesNet< double > const *self,PyObject *ids){ return PyAgrumHelper::namesFromIds(*self, ids); }
 SWIGINTERN PyObject *gum_IBayesNet_Sl_double_Sg__idsFromNames(gum::IBayesNet< double > const *self,PyObject *names){ return PyAgrumHelper::idsFromNames(*self, names); }
-SWIGINTERN gum::UndiGraph gum_IBayesNet_Sl_double_Sg__moralizedAncestralGraph(gum::IBayesNet< double > *self,PyObject *nodes){
-     gum::NodeSet sonodes;
-     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sonodes,nodes,self->variableNodeMap());
-     return self->moralizedAncestralGraph(sonodes);
-   }
-SWIGINTERN gum::NodeSet gum_IBayesNet_Sl_double_Sg__minimalCondSet__SWIG_0(gum::IBayesNet< double > const *self,gum::NodeId target,PyObject *list){
-    gum::NodeSet soids;
-    PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(soids,list,self->variableNodeMap());
-    return self->minimalCondSet(target, soids);
-  }
-SWIGINTERN gum::NodeSet gum_IBayesNet_Sl_double_Sg__minimalCondSet__SWIG_1(gum::IBayesNet< double > const *self,PyObject *targets,PyObject *list){
+SWIGINTERN gum::NodeSet gum_IBayesNet_Sl_double_Sg__minimalCondSet(gum::IBayesNet< double > const *self,PyObject *targets,PyObject *list){
     gum::NodeSet sotargets;
     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sotargets,targets,self->variableNodeMap());
 
@@ -6801,6 +6843,11 @@ SWIGINTERN bool gum_IBayesNet_Sl_double_Sg__isIndependent__SWIG_1(gum::IBayesNet
     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(ny,Y,self->variableNodeMap());
     return self->isIndependent(nx,ny,nz);
   }
+SWIGINTERN gum::UndiGraph gum_IBayesNet_Sl_double_Sg__moralizedAncestralGraph(gum::IBayesNet< double > *self,PyObject *nodes){
+     gum::NodeSet sonodes;
+     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sonodes,nodes,self->variableNodeMap());
+     return self->moralizedAncestralGraph(sonodes);
+   }
 SWIGINTERN std::string gum_IBayesNet_Sl_double_Sg____repr__(gum::IBayesNet< double > const *self){
    std::stringstream s;
    s<<"(pyagrum.IBayesNet@"<<std::hex<<self<<") "<<self->toString();
@@ -6817,17 +6864,7 @@ SWIGINTERN gum::NodeGraphPart const &gum_BayesNet_Sl_double_Sg__nodes(gum::Bayes
   }
 SWIGINTERN PyObject *gum_BayesNet_Sl_double_Sg__namesFromIds(gum::BayesNet< double > const *self,PyObject *ids){ return PyAgrumHelper::namesFromIds(*self, ids); }
 SWIGINTERN PyObject *gum_BayesNet_Sl_double_Sg__idsFromNames(gum::BayesNet< double > const *self,PyObject *names){ return PyAgrumHelper::idsFromNames(*self, names); }
-SWIGINTERN gum::UndiGraph gum_BayesNet_Sl_double_Sg__moralizedAncestralGraph(gum::BayesNet< double > *self,PyObject *nodes){
-     gum::NodeSet sonodes;
-     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sonodes,nodes,self->variableNodeMap());
-     return self->moralizedAncestralGraph(sonodes);
-   }
-SWIGINTERN gum::NodeSet gum_BayesNet_Sl_double_Sg__minimalCondSet__SWIG_0(gum::BayesNet< double > const *self,gum::NodeId target,PyObject *list){
-    gum::NodeSet soids;
-    PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(soids,list,self->variableNodeMap());
-    return self->minimalCondSet(target, soids);
-  }
-SWIGINTERN gum::NodeSet gum_BayesNet_Sl_double_Sg__minimalCondSet__SWIG_1(gum::BayesNet< double > const *self,PyObject *targets,PyObject *list){
+SWIGINTERN gum::NodeSet gum_BayesNet_Sl_double_Sg__minimalCondSet(gum::BayesNet< double > const *self,PyObject *targets,PyObject *list){
     gum::NodeSet sotargets;
     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sotargets,targets,self->variableNodeMap());
 
@@ -6848,6 +6885,11 @@ SWIGINTERN bool gum_BayesNet_Sl_double_Sg__isIndependent__SWIG_1(gum::BayesNet< 
     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(ny,Y,self->variableNodeMap());
     return self->isIndependent(nx,ny,nz);
   }
+SWIGINTERN gum::UndiGraph gum_BayesNet_Sl_double_Sg__moralizedAncestralGraph(gum::BayesNet< double > *self,PyObject *nodes){
+     gum::NodeSet sonodes;
+     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sonodes,nodes,self->variableNodeMap());
+     return self->moralizedAncestralGraph(sonodes);
+   }
 SWIGINTERN void gum_BayesNet_Sl_double_Sg__loadGUM__SWIG_0(gum::BayesNet< double > *self,std::string name,PyObject *l=nullptr,PyObject *binary=nullptr){
       std::stringstream stream;
       try {
@@ -7043,16 +7085,15 @@ SWIGINTERN void gum_BayesNet_Sl_double_Sg__saveUAI__SWIG_0(gum::BayesNet< double
     writer.setAllowModification(allowModificationWhenSaving);
     writer.write( name, *self );
   }
-SWIGINTERN gum::BayesNet< double > gum_BayesNet_Sl_double_Sg__contextualize__SWIG_1(gum::BayesNet< double > *self,PyObject *observations,PyObject *interventions){
-    if (PyDict_Check(observations) && PyDict_Check(interventions)) {
-      gum::Instantiation instObservations;
-      gum::Instantiation instInterventions;
-      PyAgrumHelper::fillInstantiationFromPyObjectAndBN(self, instObservations, observations);
-      PyAgrumHelper::fillInstantiationFromPyObjectAndBN(self, instInterventions, interventions);
-      return self->contextualize(instObservations,instInterventions);
-    } else {
-           {                                       std::ostringstream err_stream;        err_stream << "arg is neither a dict or an pyagrum.Instantiation.";                    throw(gum::InvalidArgument(err_stream.str()));      };
-    }
+SWIGINTERN gum::BayesNet< double > gum_BayesNet_Sl_double_Sg___contextualize__SWIG_0(gum::BayesNet< double > *self,PyObject *observations,PyObject *interventions){
+    gum::Instantiation instObservations;
+    gum::Instantiation instInterventions;
+    PyAgrumHelper::fillInstantiationFromPyObjectAndBN(self, instObservations, observations);
+    PyAgrumHelper::fillInstantiationFromPyObjectAndBN(self, instInterventions, interventions);
+    return pyagrumBNContextualize(*self, instObservations, instInterventions);
+  }
+SWIGINTERN gum::BayesNet< double > gum_BayesNet_Sl_double_Sg___contextualize__SWIG_1(gum::BayesNet< double > *self,gum::Instantiation const &observations,gum::Instantiation const &interventions){
+    return pyagrumBNContextualize(*self, observations, interventions);
   }
 SWIGINTERN std::string gum_BayesNet_Sl_double_Sg____repr__(gum::BayesNet< double > const *self){
    std::stringstream s;
@@ -7070,17 +7111,7 @@ SWIGINTERN gum::NodeGraphPart const &gum_BayesNetFragment_Sl_double_Sg__nodes(gu
   }
 SWIGINTERN PyObject *gum_BayesNetFragment_Sl_double_Sg__namesFromIds(gum::BayesNetFragment< double > const *self,PyObject *ids){ return PyAgrumHelper::namesFromIds(*self, ids); }
 SWIGINTERN PyObject *gum_BayesNetFragment_Sl_double_Sg__idsFromNames(gum::BayesNetFragment< double > const *self,PyObject *names){ return PyAgrumHelper::idsFromNames(*self, names); }
-SWIGINTERN gum::UndiGraph gum_BayesNetFragment_Sl_double_Sg__moralizedAncestralGraph(gum::BayesNetFragment< double > *self,PyObject *nodes){
-     gum::NodeSet sonodes;
-     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sonodes,nodes,self->variableNodeMap());
-     return self->moralizedAncestralGraph(sonodes);
-   }
-SWIGINTERN gum::NodeSet gum_BayesNetFragment_Sl_double_Sg__minimalCondSet__SWIG_0(gum::BayesNetFragment< double > const *self,gum::NodeId target,PyObject *list){
-    gum::NodeSet soids;
-    PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(soids,list,self->variableNodeMap());
-    return self->minimalCondSet(target, soids);
-  }
-SWIGINTERN gum::NodeSet gum_BayesNetFragment_Sl_double_Sg__minimalCondSet__SWIG_1(gum::BayesNetFragment< double > const *self,PyObject *targets,PyObject *list){
+SWIGINTERN gum::NodeSet gum_BayesNetFragment_Sl_double_Sg__minimalCondSet(gum::BayesNetFragment< double > const *self,PyObject *targets,PyObject *list){
     gum::NodeSet sotargets;
     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sotargets,targets,self->variableNodeMap());
 
@@ -7101,6 +7132,11 @@ SWIGINTERN bool gum_BayesNetFragment_Sl_double_Sg__isIndependent__SWIG_1(gum::Ba
     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(ny,Y,self->variableNodeMap());
     return self->isIndependent(nx,ny,nz);
   }
+SWIGINTERN gum::UndiGraph gum_BayesNetFragment_Sl_double_Sg__moralizedAncestralGraph(gum::BayesNetFragment< double > *self,PyObject *nodes){
+     gum::NodeSet sonodes;
+     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sonodes,nodes,self->variableNodeMap());
+     return self->moralizedAncestralGraph(sonodes);
+   }
 SWIGINTERN void gum_LazyPropagation_Sl_double_Sg__setEvidence(gum::LazyPropagation< double > *self,PyObject *evidces){}
 SWIGINTERN void gum_LazyPropagation_Sl_double_Sg__updateEvidence(gum::LazyPropagation< double > *self,PyObject *evidces){}
 SWIGINTERN void gum_LazyPropagation_Sl_double_Sg__setTargets(gum::LazyPropagation< double > *self,PyObject *targets){
@@ -9569,96 +9605,29 @@ SWIGINTERN bool gum_learning_BNLearner_Sl_double_Sg___EM_warning(gum::learning::
       (self->EMStateApproximationScheme() == gum::learning::BNLearner< double >::ApproximationSchemeSTATE::Stopped);
   }
 SWIGINTERN gum::learning::BNLearner< double > &gum_learning_BNLearner_Sl_double_Sg__setSliceOrder__SWIG_2(gum::learning::BNLearner< double > *self,PyObject *l){
-    gum::NodeProperty< gum::Size > ranks;
-
-    if (PyList_Check(l) == 0) {
-      PyErr_SetString(PyExc_TypeError,
-                      "arg must be a list (of lists of int or string)");
-      throw PythonErrorAlreadySet();
-    }
-
-    const Py_ssize_t nbRows = PyList_Size(l);
-    for (Py_ssize_t i = 0; i < nbRows; i++) {
-      PyObject* rows = PyList_GetItem(l, i);   // borrowed
-      if (PyList_Check(rows) == 0) {
-        PyErr_SetString(PyExc_TypeError,
-                        "arg must be a list of lists (of int or string)");
-        throw PythonErrorAlreadySet();
-      }
-
-      const Py_ssize_t nbNodes = PyList_Size(rows);
-      for (Py_ssize_t j = 0; j < nbNodes; j++) {
-        PyObject* row = PyList_GetItem(rows, j);   // borrowed
-        if (PyLong_Check(row) != 0) {
-          const long id = PyAgrumHelper::longFromPyObject(row);
-          ranks.insert(gum::NodeId(id), i);
-          continue;
-        }
-        std::string n=PyAgrumHelper::stringFromPyObject(row);
-        if (n!="") {
-          ranks.insert(self->idFromName(n),i);
-          continue;
-        }
-
-        PyErr_SetString(PyExc_TypeError,
-                        "arg must be a list of lists of int or string");
-        throw PythonErrorAlreadySet();
-      }
-    }
-    self->setSliceOrder(ranks);
-    return  *self;
-  }
-SWIGINTERN gum::learning::BNLearner< double > &gum_learning_BNLearner_Sl_double_Sg__setTotalOrder(gum::learning::BNLearner< double > *self,PyObject *l){
-    if (PyAgrumHelper::stringFromPyObject(l) != "") {
-      PyErr_SetString(PyExc_TypeError, "arg must be a list of int or string, not a string");
-      throw PythonErrorAlreadySet();
-    }
     PyAgrumHelper::PyOwnedRef iter(PyObject_GetIter(l));
     if (iter.get() == nullptr) throw PythonErrorAlreadySet();   // TypeError: not iterable
-    gum::Sequence< gum::NodeId > order;
+    gum::NodeProperty< gum::Size > ranks;
+    gum::Size                      rank = 0;
     while (PyObject* next = PyIter_Next(iter.get())) {
-      PyAgrumHelper::PyOwnedRef item(next);
-      if (PyLong_Check(item.get()) != 0) {
-        const long id = PyAgrumHelper::longFromPyObject(item.get());
-        order.insert(gum::NodeId(id));
-        continue;
-      }
-      const std::string name = PyAgrumHelper::stringFromPyObject(item.get());
-      if (name == "") {
-        PyErr_SetString(PyExc_TypeError, "arg must be a list of int or string");
-        throw PythonErrorAlreadySet();
-      }
-      order.insert(self->idFromName(name));
+      PyAgrumHelper::PyOwnedRef slice(next);
+      for (const auto id: _learnerNodeIds_(slice.get(), *self))
+        ranks.insert(id, rank);
+      ++rank;
     }
     if (PyErr_Occurred()) throw PythonErrorAlreadySet();   // the iteration raised
+    self->setSliceOrder(ranks);
+    return *self;
+  }
+SWIGINTERN gum::learning::BNLearner< double > &gum_learning_BNLearner_Sl_double_Sg__setTotalOrder(gum::learning::BNLearner< double > *self,PyObject *l){
+    gum::Sequence< gum::NodeId > order;
+    for (const auto id: _learnerNodeIds_(l, *self))
+      order.insert(id);
     self->setTotalOrder(order);
     return *self;
   }
 SWIGINTERN gum::learning::BNLearner< double > &gum_learning_BNLearner_Sl_double_Sg__useK2(gum::learning::BNLearner< double > *self,PyObject *l){
-    std::vector< gum::NodeId > v;
-
-    if (PyList_Check(l) == 0) {
-      PyErr_SetString(PyExc_TypeError, "arg must be a list");
-      throw PythonErrorAlreadySet();
-    }
-
-    const Py_ssize_t size = PyList_Size(l);
-    for (Py_ssize_t i = 0; i < size; i++) {
-      PyObject* row = PyList_GetItem(l, i);   // borrowed
-      if (PyLong_Check(row) != 0) {
-        const long id = PyAgrumHelper::longFromPyObject(row);
-        v.push_back(gum::NodeId(id));
-        continue;
-      }
-      const std::string name = PyAgrumHelper::stringFromPyObject(row);
-      if (name == "") {
-        PyErr_SetString(PyExc_TypeError, "arg must be a list of int or string");
-        throw PythonErrorAlreadySet();
-      }
-      v.push_back(self->idFromName(name));
-    }
-
-    self->useK2(v);
+    self->useK2(_learnerNodeIds_(l, *self));
     return *self;
   }
 SWIGINTERN std::vector< gum::Arc,std::allocator< gum::Arc > > gum_learning_BNLearner_Sl_double_Sg__latentVariables(gum::learning::BNLearner< double > *self){
@@ -13223,6 +13192,37 @@ SWIGINTERN PyObject *_wrap_GumException_errorType(PyObject *self, PyObject *args
   {
     try {
       result = ((gum::Exception const *)arg1)->errorType();
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_std_string(static_cast< std::string >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_GumException_message(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::Exception *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  std::string result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__Exception, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "GumException_message" "', argument " "1"" of type '" "gum::Exception const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::Exception * >(argp1);
+  {
+    try {
+      result = ((gum::Exception const *)arg1)->message();
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -89549,151 +89549,40 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_IBayesNet_moralizedAncestralGraph(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::IBayesNet< double > *arg1 = 0 ;
-  PyObject *arg2 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[2] ;
-  gum::UndiGraph result;
-  
-  (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "IBayesNet_moralizedAncestralGraph", 2, 2, swig_obj)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__IBayesNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "IBayesNet_moralizedAncestralGraph" "', argument " "1"" of type '" "gum::IBayesNet< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::IBayesNet< double > * >(argp1);
-  arg2 = swig_obj[1];
-  {
-    try {
-      result = gum_IBayesNet_Sl_double_Sg__moralizedAncestralGraph(arg1,arg2);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_NewPointerObj((new gum::UndiGraph(result)), SWIGTYPE_p_gum__UndiGraph, SWIG_POINTER_OWN |  0 );
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_IBayesNet_minimalCondSet__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::IBayesNet< double > *arg1 = 0 ;
-  gum::NodeId arg2 ;
-  PyObject *arg3 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  size_t val2 ;
-  int ecode2 = 0 ;
-  SwigValueWrapper< gum::Set< std::size_t > > result;
-  
-  (void)self;
-  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__IBayesNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "IBayesNet_minimalCondSet" "', argument " "1"" of type '" "gum::IBayesNet< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::IBayesNet< double > * >(argp1);
-  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "IBayesNet_minimalCondSet" "', argument " "2"" of type '" "gum::NodeId""'");
-  } 
-  arg2 = static_cast< gum::NodeId >(val2);
-  arg3 = swig_obj[2];
-  {
-    try {
-      result = gum_IBayesNet_Sl_double_Sg__minimalCondSet__SWIG_0((gum::IBayesNet< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)),arg3);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  {
-    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
-    if (!resultobj) SWIG_fail;
-  }
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_IBayesNet_minimalCondSet__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::IBayesNet< double > *arg1 = 0 ;
-  PyObject *arg2 = 0 ;
-  PyObject *arg3 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  SwigValueWrapper< gum::Set< std::size_t > > result;
-  
-  (void)self;
-  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__IBayesNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "IBayesNet_minimalCondSet" "', argument " "1"" of type '" "gum::IBayesNet< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::IBayesNet< double > * >(argp1);
-  arg2 = swig_obj[1];
-  arg3 = swig_obj[2];
-  {
-    try {
-      result = gum_IBayesNet_Sl_double_Sg__minimalCondSet__SWIG_1((gum::IBayesNet< double > const *)arg1,arg2,arg3);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  {
-    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
-    if (!resultobj) SWIG_fail;
-  }
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
 SWIGINTERN PyObject *_wrap_IBayesNet_minimalCondSet(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[4] = {
-    0
-  };
+  PyObject *resultobj = 0;
+  gum::IBayesNet< double > *arg1 = 0 ;
+  PyObject *arg2 = 0 ;
+  PyObject *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[3] ;
+  SwigValueWrapper< gum::Set< std::size_t > > result;
   
-  if (!(argc = SWIG_Python_UnpackTuple(args, "IBayesNet_minimalCondSet", 0, 3, argv))) SWIG_fail;
-  --argc;
-  if (argc == 3) {
-    int _v = 0;
-    {
-      {
-        int res = SWIG_AsVal_size_t(argv[1], NULL);
-        _v = SWIG_CheckState(res);
-      }
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "IBayesNet_minimalCondSet", 3, 3, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__IBayesNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "IBayesNet_minimalCondSet" "', argument " "1"" of type '" "gum::IBayesNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::IBayesNet< double > * >(argp1);
+  arg2 = swig_obj[1];
+  arg3 = swig_obj[2];
+  {
+    try {
+      result = gum_IBayesNet_Sl_double_Sg__minimalCondSet((gum::IBayesNet< double > const *)arg1,arg2,arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
     }
-    if (!_v) goto check_1;
-    PyObject *retobj = _wrap_IBayesNet_minimalCondSet__SWIG_0(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
   }
-check_1:
-  
-  if (argc == 3) {
-    PyObject *retobj = _wrap_IBayesNet_minimalCondSet__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
+  {
+    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
+    if (!resultobj) SWIG_fail;
   }
-  
+  return resultobj;
 fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'IBayesNet_minimalCondSet'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    gum::IBayesNet< double >::minimalCondSet(gum::NodeId,PyObject *) const\n"
-    "    gum::IBayesNet< double >::minimalCondSet(PyObject *,PyObject *) const\n");
-  return 0;
+  return NULL;
 }
 
 
@@ -89790,6 +89679,38 @@ fail:
     "    gum::IBayesNet< double >::isIndependent(PyObject *,PyObject *,PyObject *)\n"
     "    gum::IBayesNet< double >::isIndependent(PyObject *,PyObject *)\n");
   return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_IBayesNet_moralizedAncestralGraph(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::IBayesNet< double > *arg1 = 0 ;
+  PyObject *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[2] ;
+  gum::UndiGraph result;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "IBayesNet_moralizedAncestralGraph", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__IBayesNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "IBayesNet_moralizedAncestralGraph" "', argument " "1"" of type '" "gum::IBayesNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::IBayesNet< double > * >(argp1);
+  arg2 = swig_obj[1];
+  {
+    try {
+      result = gum_IBayesNet_Sl_double_Sg__moralizedAncestralGraph(arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::UndiGraph(result)), SWIGTYPE_p_gum__UndiGraph, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
 }
 
 
@@ -93751,57 +93672,6 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_BayesNet__contextualize__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::BayesNet< double > *arg1 = 0 ;
-  gum::Instantiation *arg2 = 0 ;
-  gum::Instantiation *arg3 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  void *argp2 = 0 ;
-  int res2 = 0 ;
-  void *argp3 = 0 ;
-  int res3 = 0 ;
-  gum::BayesNet< double > result;
-  
-  (void)self;
-  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNet__contextualize" "', argument " "1"" of type '" "gum::BayesNet< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::BayesNet< double > * >(argp1);
-  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_gum__Instantiation,  0  | 0);
-  if (!SWIG_IsOK(res2)) {
-    SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "BayesNet__contextualize" "', argument " "2"" of type '" "gum::Instantiation const &""'"); 
-  }
-  if (!argp2) {
-    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BayesNet__contextualize" "', argument " "2"" of type '" "gum::Instantiation const &""'"); 
-  }
-  arg2 = reinterpret_cast< gum::Instantiation * >(argp2);
-  res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_gum__Instantiation,  0  | 0);
-  if (!SWIG_IsOK(res3)) {
-    SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "BayesNet__contextualize" "', argument " "3"" of type '" "gum::Instantiation const &""'"); 
-  }
-  if (!argp3) {
-    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BayesNet__contextualize" "', argument " "3"" of type '" "gum::Instantiation const &""'"); 
-  }
-  arg3 = reinterpret_cast< gum::Instantiation * >(argp3);
-  {
-    try {
-      result = ((gum::BayesNet< double > const *)arg1)->contextualize((gum::Instantiation const &)*arg2,(gum::Instantiation const &)*arg3);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_NewPointerObj((new gum::BayesNet< double >(result)), SWIGTYPE_p_gum__BayesNetT_double_t, SWIG_POINTER_OWN |  0 );
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
 SWIGINTERN PyObject *_wrap_BayesNet_dag(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::BayesNet< double > *arg1 = 0 ;
@@ -94327,151 +94197,40 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_BayesNet_moralizedAncestralGraph(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::BayesNet< double > *arg1 = 0 ;
-  PyObject *arg2 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[2] ;
-  gum::UndiGraph result;
-  
-  (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "BayesNet_moralizedAncestralGraph", 2, 2, swig_obj)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNet_moralizedAncestralGraph" "', argument " "1"" of type '" "gum::BayesNet< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::BayesNet< double > * >(argp1);
-  arg2 = swig_obj[1];
-  {
-    try {
-      result = gum_BayesNet_Sl_double_Sg__moralizedAncestralGraph(arg1,arg2);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_NewPointerObj((new gum::UndiGraph(result)), SWIGTYPE_p_gum__UndiGraph, SWIG_POINTER_OWN |  0 );
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_BayesNet_minimalCondSet__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::BayesNet< double > *arg1 = 0 ;
-  gum::NodeId arg2 ;
-  PyObject *arg3 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  size_t val2 ;
-  int ecode2 = 0 ;
-  SwigValueWrapper< gum::Set< std::size_t > > result;
-  
-  (void)self;
-  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNet_minimalCondSet" "', argument " "1"" of type '" "gum::BayesNet< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::BayesNet< double > * >(argp1);
-  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "BayesNet_minimalCondSet" "', argument " "2"" of type '" "gum::NodeId""'");
-  } 
-  arg2 = static_cast< gum::NodeId >(val2);
-  arg3 = swig_obj[2];
-  {
-    try {
-      result = gum_BayesNet_Sl_double_Sg__minimalCondSet__SWIG_0((gum::BayesNet< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)),arg3);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  {
-    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
-    if (!resultobj) SWIG_fail;
-  }
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_BayesNet_minimalCondSet__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::BayesNet< double > *arg1 = 0 ;
-  PyObject *arg2 = 0 ;
-  PyObject *arg3 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  SwigValueWrapper< gum::Set< std::size_t > > result;
-  
-  (void)self;
-  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNet_minimalCondSet" "', argument " "1"" of type '" "gum::BayesNet< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::BayesNet< double > * >(argp1);
-  arg2 = swig_obj[1];
-  arg3 = swig_obj[2];
-  {
-    try {
-      result = gum_BayesNet_Sl_double_Sg__minimalCondSet__SWIG_1((gum::BayesNet< double > const *)arg1,arg2,arg3);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  {
-    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
-    if (!resultobj) SWIG_fail;
-  }
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
 SWIGINTERN PyObject *_wrap_BayesNet_minimalCondSet(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[4] = {
-    0
-  };
+  PyObject *resultobj = 0;
+  gum::BayesNet< double > *arg1 = 0 ;
+  PyObject *arg2 = 0 ;
+  PyObject *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[3] ;
+  SwigValueWrapper< gum::Set< std::size_t > > result;
   
-  if (!(argc = SWIG_Python_UnpackTuple(args, "BayesNet_minimalCondSet", 0, 3, argv))) SWIG_fail;
-  --argc;
-  if (argc == 3) {
-    int _v = 0;
-    {
-      {
-        int res = SWIG_AsVal_size_t(argv[1], NULL);
-        _v = SWIG_CheckState(res);
-      }
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "BayesNet_minimalCondSet", 3, 3, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNet_minimalCondSet" "', argument " "1"" of type '" "gum::BayesNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::BayesNet< double > * >(argp1);
+  arg2 = swig_obj[1];
+  arg3 = swig_obj[2];
+  {
+    try {
+      result = gum_BayesNet_Sl_double_Sg__minimalCondSet((gum::BayesNet< double > const *)arg1,arg2,arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
     }
-    if (!_v) goto check_1;
-    PyObject *retobj = _wrap_BayesNet_minimalCondSet__SWIG_0(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
   }
-check_1:
-  
-  if (argc == 3) {
-    PyObject *retobj = _wrap_BayesNet_minimalCondSet__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
+  {
+    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
+    if (!resultobj) SWIG_fail;
   }
-  
+  return resultobj;
 fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'BayesNet_minimalCondSet'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    gum::BayesNet< double >::minimalCondSet(gum::NodeId,PyObject *) const\n"
-    "    gum::BayesNet< double >::minimalCondSet(PyObject *,PyObject *) const\n");
-  return 0;
+  return NULL;
 }
 
 
@@ -94568,6 +94327,38 @@ fail:
     "    gum::BayesNet< double >::isIndependent(PyObject *,PyObject *,PyObject *)\n"
     "    gum::BayesNet< double >::isIndependent(PyObject *,PyObject *)\n");
   return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_BayesNet_moralizedAncestralGraph(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::BayesNet< double > *arg1 = 0 ;
+  PyObject *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[2] ;
+  gum::UndiGraph result;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "BayesNet_moralizedAncestralGraph", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNet_moralizedAncestralGraph" "', argument " "1"" of type '" "gum::BayesNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::BayesNet< double > * >(argp1);
+  arg2 = swig_obj[1];
+  {
+    try {
+      result = gum_BayesNet_Sl_double_Sg__moralizedAncestralGraph(arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::UndiGraph(result)), SWIGTYPE_p_gum__UndiGraph, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
 }
 
 
@@ -96343,7 +96134,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_BayesNet__contextualize__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_BayesNet__contextualize__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::BayesNet< double > *arg1 = 0 ;
   PyObject *arg2 = 0 ;
@@ -96363,7 +96154,58 @@ SWIGINTERN PyObject *_wrap_BayesNet__contextualize__SWIG_1(PyObject *self, Py_ss
   arg3 = swig_obj[2];
   {
     try {
-      result = gum_BayesNet_Sl_double_Sg__contextualize__SWIG_1(arg1,arg2,arg3);
+      result = gum_BayesNet_Sl_double_Sg___contextualize__SWIG_0(arg1,arg2,arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::BayesNet< double >(result)), SWIGTYPE_p_gum__BayesNetT_double_t, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_BayesNet__contextualize__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::BayesNet< double > *arg1 = 0 ;
+  gum::Instantiation *arg2 = 0 ;
+  gum::Instantiation *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  void *argp2 = 0 ;
+  int res2 = 0 ;
+  void *argp3 = 0 ;
+  int res3 = 0 ;
+  gum::BayesNet< double > result;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNet__contextualize" "', argument " "1"" of type '" "gum::BayesNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::BayesNet< double > * >(argp1);
+  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_gum__Instantiation,  0  | 0);
+  if (!SWIG_IsOK(res2)) {
+    SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "BayesNet__contextualize" "', argument " "2"" of type '" "gum::Instantiation const &""'"); 
+  }
+  if (!argp2) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BayesNet__contextualize" "', argument " "2"" of type '" "gum::Instantiation const &""'"); 
+  }
+  arg2 = reinterpret_cast< gum::Instantiation * >(argp2);
+  res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_gum__Instantiation,  0  | 0);
+  if (!SWIG_IsOK(res3)) {
+    SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "BayesNet__contextualize" "', argument " "3"" of type '" "gum::Instantiation const &""'"); 
+  }
+  if (!argp3) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "BayesNet__contextualize" "', argument " "3"" of type '" "gum::Instantiation const &""'"); 
+  }
+  arg3 = reinterpret_cast< gum::Instantiation * >(argp3);
+  {
+    try {
+      result = gum_BayesNet_Sl_double_Sg___contextualize__SWIG_1(arg1,(gum::Instantiation const &)*arg2,(gum::Instantiation const &)*arg3);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -96396,12 +96238,12 @@ SWIGINTERN PyObject *_wrap_BayesNet__contextualize(PyObject *self, PyObject *arg
       _v = SWIG_CheckState(res);
     }
     if (!_v) goto check_1;
-    return _wrap_BayesNet__contextualize__SWIG_0(self, argc, argv);
+    return _wrap_BayesNet__contextualize__SWIG_1(self, argc, argv);
   }
 check_1:
   
   if (argc == 3) {
-    PyObject *retobj = _wrap_BayesNet__contextualize__SWIG_1(self, argc, argv);
+    PyObject *retobj = _wrap_BayesNet__contextualize__SWIG_0(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -96409,8 +96251,8 @@ check_1:
 fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'BayesNet__contextualize'.\n"
     "  Possible C/C++ prototypes are:\n"
-    "    gum::BayesNet< double >::contextualize(gum::Instantiation const &,gum::Instantiation const &) const\n"
-    "    gum::BayesNet< double >::contextualize(PyObject *,PyObject *)\n");
+    "    gum::BayesNet< double >::_contextualize(PyObject *,PyObject *)\n"
+    "    gum::BayesNet< double >::_contextualize(gum::Instantiation const &,gum::Instantiation const &)\n");
   return 0;
 }
 
@@ -98658,151 +98500,40 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_BayesNetFragment_moralizedAncestralGraph(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::BayesNetFragment< double > *arg1 = 0 ;
-  PyObject *arg2 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[2] ;
-  gum::UndiGraph result;
-  
-  (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "BayesNetFragment_moralizedAncestralGraph", 2, 2, swig_obj)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetFragmentT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNetFragment_moralizedAncestralGraph" "', argument " "1"" of type '" "gum::BayesNetFragment< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::BayesNetFragment< double > * >(argp1);
-  arg2 = swig_obj[1];
-  {
-    try {
-      result = gum_BayesNetFragment_Sl_double_Sg__moralizedAncestralGraph(arg1,arg2);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_NewPointerObj((new gum::UndiGraph(result)), SWIGTYPE_p_gum__UndiGraph, SWIG_POINTER_OWN |  0 );
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_BayesNetFragment_minimalCondSet__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::BayesNetFragment< double > *arg1 = 0 ;
-  gum::NodeId arg2 ;
-  PyObject *arg3 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  size_t val2 ;
-  int ecode2 = 0 ;
-  SwigValueWrapper< gum::Set< std::size_t > > result;
-  
-  (void)self;
-  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetFragmentT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNetFragment_minimalCondSet" "', argument " "1"" of type '" "gum::BayesNetFragment< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::BayesNetFragment< double > * >(argp1);
-  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "BayesNetFragment_minimalCondSet" "', argument " "2"" of type '" "gum::NodeId""'");
-  } 
-  arg2 = static_cast< gum::NodeId >(val2);
-  arg3 = swig_obj[2];
-  {
-    try {
-      result = gum_BayesNetFragment_Sl_double_Sg__minimalCondSet__SWIG_0((gum::BayesNetFragment< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)),arg3);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  {
-    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
-    if (!resultobj) SWIG_fail;
-  }
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_BayesNetFragment_minimalCondSet__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::BayesNetFragment< double > *arg1 = 0 ;
-  PyObject *arg2 = 0 ;
-  PyObject *arg3 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  SwigValueWrapper< gum::Set< std::size_t > > result;
-  
-  (void)self;
-  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetFragmentT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNetFragment_minimalCondSet" "', argument " "1"" of type '" "gum::BayesNetFragment< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::BayesNetFragment< double > * >(argp1);
-  arg2 = swig_obj[1];
-  arg3 = swig_obj[2];
-  {
-    try {
-      result = gum_BayesNetFragment_Sl_double_Sg__minimalCondSet__SWIG_1((gum::BayesNetFragment< double > const *)arg1,arg2,arg3);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  {
-    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
-    if (!resultobj) SWIG_fail;
-  }
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
 SWIGINTERN PyObject *_wrap_BayesNetFragment_minimalCondSet(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[4] = {
-    0
-  };
+  PyObject *resultobj = 0;
+  gum::BayesNetFragment< double > *arg1 = 0 ;
+  PyObject *arg2 = 0 ;
+  PyObject *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[3] ;
+  SwigValueWrapper< gum::Set< std::size_t > > result;
   
-  if (!(argc = SWIG_Python_UnpackTuple(args, "BayesNetFragment_minimalCondSet", 0, 3, argv))) SWIG_fail;
-  --argc;
-  if (argc == 3) {
-    int _v = 0;
-    {
-      {
-        int res = SWIG_AsVal_size_t(argv[1], NULL);
-        _v = SWIG_CheckState(res);
-      }
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "BayesNetFragment_minimalCondSet", 3, 3, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetFragmentT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNetFragment_minimalCondSet" "', argument " "1"" of type '" "gum::BayesNetFragment< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::BayesNetFragment< double > * >(argp1);
+  arg2 = swig_obj[1];
+  arg3 = swig_obj[2];
+  {
+    try {
+      result = gum_BayesNetFragment_Sl_double_Sg__minimalCondSet((gum::BayesNetFragment< double > const *)arg1,arg2,arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
     }
-    if (!_v) goto check_1;
-    PyObject *retobj = _wrap_BayesNetFragment_minimalCondSet__SWIG_0(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
   }
-check_1:
-  
-  if (argc == 3) {
-    PyObject *retobj = _wrap_BayesNetFragment_minimalCondSet__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
+  {
+    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
+    if (!resultobj) SWIG_fail;
   }
-  
+  return resultobj;
 fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'BayesNetFragment_minimalCondSet'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    gum::BayesNetFragment< double >::minimalCondSet(gum::NodeId,PyObject *) const\n"
-    "    gum::BayesNetFragment< double >::minimalCondSet(PyObject *,PyObject *) const\n");
-  return 0;
+  return NULL;
 }
 
 
@@ -98899,6 +98630,38 @@ fail:
     "    gum::BayesNetFragment< double >::isIndependent(PyObject *,PyObject *,PyObject *)\n"
     "    gum::BayesNetFragment< double >::isIndependent(PyObject *,PyObject *)\n");
   return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_BayesNetFragment_moralizedAncestralGraph(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::BayesNetFragment< double > *arg1 = 0 ;
+  PyObject *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[2] ;
+  gum::UndiGraph result;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "BayesNetFragment_moralizedAncestralGraph", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__BayesNetFragmentT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "BayesNetFragment_moralizedAncestralGraph" "', argument " "1"" of type '" "gum::BayesNetFragment< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::BayesNetFragment< double > * >(argp1);
+  arg2 = swig_obj[1];
+  {
+    try {
+      result = gum_BayesNetFragment_Sl_double_Sg__moralizedAncestralGraph(arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::UndiGraph(result)), SWIGTYPE_p_gum__UndiGraph, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
 }
 
 
@@ -144754,6 +144517,43 @@ SWIGINTERN PyObject *ExactBNdistance_swiginit(PyObject *SWIGUNUSEDPARM(self), Py
   return SWIG_Python_InitShadowInstance(args);
 }
 
+SWIGINTERN PyObject *_wrap_delete__ApproximateBNdistance(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::ApproximateBNdistance< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__ApproximateBNdistanceT_double_t, SWIG_POINTER_DISOWN |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "delete__ApproximateBNdistance" "', argument " "1"" of type '" "gum::ApproximateBNdistance< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::ApproximateBNdistance< double > * >(argp1);
+  {
+    try {
+      delete arg1;
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_ApproximateBNdistance_swigregister(PyObject *SWIGUNUSEDPARM(self), PyObject *args) {
+  PyObject *obj = NULL;
+  if (!SWIG_Python_UnpackTuple(args, "swigregister", 1, 1, &obj)) return NULL;
+  SWIG_TypeNewClientData(SWIGTYPE_p_gum__ApproximateBNdistanceT_double_t, SWIG_NewClientData(obj));
+  return SWIG_Py_Void();
+}
+
 SWIGINTERN PyObject *_wrap_new_GibbsBNdistance__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::IBayesNet< double > *arg1 = 0 ;
@@ -159127,6 +158927,14 @@ static PyMethodDef SwigMethods[] = {
 		"    the error type\n"
 		"\n"
 		""},
+	 { "GumException_message", _wrap_GumException_message, METH_O, "\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"str\n"
+		"    the error type followed by the error content (if any), as ``type: content``\n"
+		"\n"
+		""},
 	 { "GumException_errorCallStack", _wrap_GumException_errorCallStack, METH_O, "\n"
 		"\n"
 		"Returns\n"
@@ -170040,25 +169848,6 @@ static PyMethodDef SwigMethods[] = {
 		"namesFromIds : the converse conversion\n"
 		"\n"
 		""},
-	 { "IBayesNet_moralizedAncestralGraph", _wrap_IBayesNet_moralizedAncestralGraph, METH_VARARGS, "\n"
-		"\n"
-		"build a UndiGraph by moralizing the Ancestral Graph of a list of nodes\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"nodes : int | str | list[int | str]\n"
-		"  the list of nodeIds or names\n"
-		"\n"
-		"Warnings\n"
-		"--------\n"
-		"  `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"pyagrum.UndiGraph\n"
-		"  the moralized ancestral graph of the nodes\n"
-		"\n"
-		""},
 	 { "IBayesNet_minimalCondSet", _wrap_IBayesNet_minimalCondSet, METH_VARARGS, "\n"
 		"\n"
 		"Returns, given one or many targets and a list of variables, the minimal set of those needed to calculate the target/targets.\n"
@@ -170100,6 +169889,25 @@ static PyMethodDef SwigMethods[] = {
 		"-------\n"
 		"bool\n"
 		"  True if X and Y are independent given Z in the model\n"
+		"\n"
+		""},
+	 { "IBayesNet_moralizedAncestralGraph", _wrap_IBayesNet_moralizedAncestralGraph, METH_VARARGS, "\n"
+		"\n"
+		"build a UndiGraph by moralizing the Ancestral Graph of a list of nodes\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"nodes : int | str | list[int | str]\n"
+		"  the list of nodeIds or names\n"
+		"\n"
+		"Warnings\n"
+		"--------\n"
+		"  `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"pyagrum.UndiGraph\n"
+		"  the moralized ancestral graph of the nodes\n"
 		"\n"
 		""},
 	 { "IBayesNet___repr__", _wrap_IBayesNet___repr__, METH_O, NULL},
@@ -170915,25 +170723,6 @@ static PyMethodDef SwigMethods[] = {
 		"namesFromIds : the converse conversion\n"
 		"\n"
 		""},
-	 { "BayesNet_moralizedAncestralGraph", _wrap_BayesNet_moralizedAncestralGraph, METH_VARARGS, "\n"
-		"\n"
-		"build a UndiGraph by moralizing the Ancestral Graph of a list of nodes\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"nodes : int | str | list[int | str]\n"
-		"  the list of nodeIds or names\n"
-		"\n"
-		"Warnings\n"
-		"--------\n"
-		"  `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"pyagrum.UndiGraph\n"
-		"  the moralized ancestral graph of the nodes\n"
-		"\n"
-		""},
 	 { "BayesNet_minimalCondSet", _wrap_BayesNet_minimalCondSet, METH_VARARGS, "\n"
 		"\n"
 		"Returns, given one or many targets and a list of variables, the minimal set of those needed to calculate the target/targets.\n"
@@ -170975,6 +170764,25 @@ static PyMethodDef SwigMethods[] = {
 		"-------\n"
 		"bool\n"
 		"  True if X and Y are independent given Z in the model\n"
+		"\n"
+		""},
+	 { "BayesNet_moralizedAncestralGraph", _wrap_BayesNet_moralizedAncestralGraph, METH_VARARGS, "\n"
+		"\n"
+		"build a UndiGraph by moralizing the Ancestral Graph of a list of nodes\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"nodes : int | str | list[int | str]\n"
+		"  the list of nodeIds or names\n"
+		"\n"
+		"Warnings\n"
+		"--------\n"
+		"  `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"pyagrum.UndiGraph\n"
+		"  the moralized ancestral graph of the nodes\n"
 		"\n"
 		""},
 	 { "BayesNet_loadGUM", _wrap_BayesNet_loadGUM, METH_VARARGS, "\n"
@@ -171656,25 +171464,6 @@ static PyMethodDef SwigMethods[] = {
 		"namesFromIds : the converse conversion\n"
 		"\n"
 		""},
-	 { "BayesNetFragment_moralizedAncestralGraph", _wrap_BayesNetFragment_moralizedAncestralGraph, METH_VARARGS, "\n"
-		"\n"
-		"build a UndiGraph by moralizing the Ancestral Graph of a list of nodes\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"nodes : int | str | list[int | str]\n"
-		"  the list of nodeIds or names\n"
-		"\n"
-		"Warnings\n"
-		"--------\n"
-		"  `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"pyagrum.UndiGraph\n"
-		"  the moralized ancestral graph of the nodes\n"
-		"\n"
-		""},
 	 { "BayesNetFragment_minimalCondSet", _wrap_BayesNetFragment_minimalCondSet, METH_VARARGS, "\n"
 		"\n"
 		"Returns, given one or many targets and a list of variables, the minimal set of those needed to calculate the target/targets.\n"
@@ -171716,6 +171505,25 @@ static PyMethodDef SwigMethods[] = {
 		"-------\n"
 		"bool\n"
 		"  True if X and Y are independent given Z in the model\n"
+		"\n"
+		""},
+	 { "BayesNetFragment_moralizedAncestralGraph", _wrap_BayesNetFragment_moralizedAncestralGraph, METH_VARARGS, "\n"
+		"\n"
+		"build a UndiGraph by moralizing the Ancestral Graph of a list of nodes\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"nodes : int | str | list[int | str]\n"
+		"  the list of nodeIds or names\n"
+		"\n"
+		"Warnings\n"
+		"--------\n"
+		"  `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"pyagrum.UndiGraph\n"
+		"  the moralized ancestral graph of the nodes\n"
 		"\n"
 		""},
 	 { "BayesNetFragment_swigregister", BayesNetFragment_swigregister, METH_O, NULL},
@@ -179688,6 +179496,8 @@ static PyMethodDef SwigMethods[] = {
 	 { "ExactBNdistance__compute", _wrap_ExactBNdistance__compute, METH_VARARGS, NULL},
 	 { "ExactBNdistance_swigregister", ExactBNdistance_swigregister, METH_O, NULL},
 	 { "ExactBNdistance_swiginit", ExactBNdistance_swiginit, METH_VARARGS, NULL},
+	 { "delete__ApproximateBNdistance", _wrap_delete__ApproximateBNdistance, METH_O, NULL},
+	 { "_ApproximateBNdistance_swigregister", _ApproximateBNdistance_swigregister, METH_O, NULL},
 	 { "new_GibbsBNdistance", _wrap_new_GibbsBNdistance, METH_VARARGS, NULL},
 	 { "delete_GibbsBNdistance", _wrap_delete_GibbsBNdistance, METH_O, NULL},
 	 { "GibbsBNdistance_setBurnIn", _wrap_GibbsBNdistance_setBurnIn, METH_VARARGS, "\n"
@@ -181497,8 +181307,8 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"l : list[list[int | str]]\n"
-		"        the slices, in order: each slice is a list of ids or names of variables\n"
+		"l : Iterable[Iterable[int | str]]\n"
+		"        the slices, in order: each slice is an iterable (but a string) of ids or names of variables\n"
 		"\n"
 		""},
 	 { "BNLearner_setTotalOrder", _wrap_BNLearner_setTotalOrder, METH_VARARGS, "\n"
@@ -181510,8 +181320,8 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"l : list[int | str]\n"
-		"        the ids or names of the variables, in order\n"
+		"l : Iterable[int | str]\n"
+		"        the ids or names of the variables, in order (any iterable but a string)\n"
 		"\n"
 		""},
 	 { "BNLearner_useK2", _wrap_BNLearner_useK2, METH_VARARGS, "\n"
@@ -181520,8 +181330,8 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"order : list[int | str]\n"
-		"      the ids or the names of the variables\n"
+		"order : Iterable[int | str]\n"
+		"      the ids or the names of the variables (any iterable but a string)\n"
 		"\n"
 		"Raises\n"
 		"------\n"
@@ -182251,11 +182061,20 @@ static PyMethodDef SwigMethods[] = {
 
 /* -------- TYPE CONVERSION AND EQUIVALENCE RULES (BEGIN) -------- */
 
+static void *_p_gum__GibbsBNdistanceT_double_tTo_p_gum__ApproximateBNdistanceT_double_t(void *x, int *SWIGUNUSEDPARM(newmemory)) {
+    return (void *)((gum::ApproximateBNdistance< double > *)  ((gum::GibbsBNdistance< double > *) x));
+}
+static void *_p_gum__MCBNDistanceT_double_tTo_p_gum__ApproximateBNdistanceT_double_t(void *x, int *SWIGUNUSEDPARM(newmemory)) {
+    return (void *)((gum::ApproximateBNdistance< double > *)  ((gum::MCBNDistance< double > *) x));
+}
+static void *_p_gum__ApproximateBNdistanceT_double_tTo_p_gum__ApproximationScheme(void *x, int *SWIGUNUSEDPARM(newmemory)) {
+    return (void *)((gum::ApproximationScheme *)  ((gum::ApproximateBNdistance< double > *) x));
+}
 static void *_p_gum__GibbsBNdistanceT_double_tTo_p_gum__ApproximationScheme(void *x, int *SWIGUNUSEDPARM(newmemory)) {
-    return (void *)((gum::ApproximationScheme *)  ((gum::GibbsBNdistance< double > *) x));
+    return (void *)((gum::ApproximationScheme *) (gum::ApproximateBNdistance< double > *) ((gum::GibbsBNdistance< double > *) x));
 }
 static void *_p_gum__MCBNDistanceT_double_tTo_p_gum__ApproximationScheme(void *x, int *SWIGUNUSEDPARM(newmemory)) {
-    return (void *)((gum::ApproximationScheme *)  ((gum::MCBNDistance< double > *) x));
+    return (void *)((gum::ApproximationScheme *) (gum::ApproximateBNdistance< double > *) ((gum::MCBNDistance< double > *) x));
 }
 static void *_p_gum__ChainGraphTo_p_gum__ArcGraphPart(void *x, int *SWIGUNUSEDPARM(newmemory)) {
     return (void *)((gum::ArcGraphPart *) (gum::DiGraph *)(gum::MixedGraph *)(gum::PDAG *) ((gum::ChainGraph *) x));
@@ -182287,14 +182106,11 @@ static void *_p_gum__InvalidArgumentsNumberTo_p_gum__ArgumentError(void *x, int 
 static void *_p_gum__OutOfBoundsTo_p_gum__ArgumentError(void *x, int *SWIGUNUSEDPARM(newmemory)) {
     return (void *)((gum::ArgumentError *)  ((gum::OutOfBounds *) x));
 }
+static void *_p_gum__ApproximateBNdistanceT_double_tTo_p_gum__BNdistanceT_double_t(void *x, int *SWIGUNUSEDPARM(newmemory)) {
+    return (void *)((gum::BNdistance< double > *)  ((gum::ApproximateBNdistance< double > *) x));
+}
 static void *_p_gum__ExactBNdistanceT_double_tTo_p_gum__BNdistanceT_double_t(void *x, int *SWIGUNUSEDPARM(newmemory)) {
     return (void *)((gum::BNdistance< double > *)  ((gum::ExactBNdistance< double > *) x));
-}
-static void *_p_gum__GibbsBNdistanceT_double_tTo_p_gum__BNdistanceT_double_t(void *x, int *SWIGUNUSEDPARM(newmemory)) {
-    return (void *)((gum::BNdistance< double > *)  ((gum::GibbsBNdistance< double > *) x));
-}
-static void *_p_gum__MCBNDistanceT_double_tTo_p_gum__BNdistanceT_double_t(void *x, int *SWIGUNUSEDPARM(newmemory)) {
-    return (void *)((gum::BNdistance< double > *)  ((gum::MCBNDistance< double > *) x));
 }
 static void *_p_gum__EssentialGraphTo_p_gum__CPDAG(void *x, int *SWIGUNUSEDPARM(newmemory)) {
     return (void *)((gum::CPDAG *)  ((gum::EssentialGraph *) x));
@@ -182596,14 +182412,17 @@ static void *_p_gum__IBayesNetT_double_tTo_p_gum__GraphicalModel(void *x, int *S
 static void *_p_gum__UGmodelTo_p_gum__GraphicalModel(void *x, int *SWIGUNUSEDPARM(newmemory)) {
     return (void *)((gum::GraphicalModel *) (gum::DiscreteGraphicalModel *) ((gum::UGmodel *) x));
 }
+static void *_p_gum__ApproximateBNdistanceT_double_tTo_p_gum__IApproximationSchemeConfiguration(void *x, int *SWIGUNUSEDPARM(newmemory)) {
+    return (void *)((gum::IApproximationSchemeConfiguration *) (gum::ApproximationScheme *) ((gum::ApproximateBNdistance< double > *) x));
+}
 static void *_p_gum__ApproximationSchemeTo_p_gum__IApproximationSchemeConfiguration(void *x, int *SWIGUNUSEDPARM(newmemory)) {
     return (void *)((gum::IApproximationSchemeConfiguration *)  ((gum::ApproximationScheme *) x));
 }
 static void *_p_gum__GibbsBNdistanceT_double_tTo_p_gum__IApproximationSchemeConfiguration(void *x, int *SWIGUNUSEDPARM(newmemory)) {
-    return (void *)((gum::IApproximationSchemeConfiguration *) (gum::ApproximationScheme *) ((gum::GibbsBNdistance< double > *) x));
+    return (void *)((gum::IApproximationSchemeConfiguration *) (gum::ApproximationScheme *)(gum::ApproximateBNdistance< double > *) ((gum::GibbsBNdistance< double > *) x));
 }
 static void *_p_gum__MCBNDistanceT_double_tTo_p_gum__IApproximationSchemeConfiguration(void *x, int *SWIGUNUSEDPARM(newmemory)) {
-    return (void *)((gum::IApproximationSchemeConfiguration *) (gum::ApproximationScheme *) ((gum::MCBNDistance< double > *) x));
+    return (void *)((gum::IApproximationSchemeConfiguration *) (gum::ApproximationScheme *)(gum::ApproximateBNdistance< double > *) ((gum::MCBNDistance< double > *) x));
 }
 static void *_p_gum__learning__BNLearnerT_double_tTo_p_gum__IApproximationSchemeConfiguration(void *x, int *SWIGUNUSEDPARM(newmemory)) {
     return (void *)((gum::IApproximationSchemeConfiguration *) (gum::learning::IBNLearner *) ((gum::learning::BNLearner< double > *) x));
@@ -183069,6 +182888,7 @@ static swig_type_info _swigt__p_char = {"_p_char", "char *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_difference_type = {"_p_difference_type", "difference_type *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_first_type = {"_p_first_type", "first_type *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_gum__AbstractScheduleMultiDim = {"_p_gum__AbstractScheduleMultiDim", "gum::AbstractScheduleMultiDim *", 0, 0, (void*)0, 0};
+static swig_type_info _swigt__p_gum__ApproximateBNdistanceT_double_t = {"_p_gum__ApproximateBNdistanceT_double_t", "gum::ApproximateBNdistance< double > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_gum__ApproximationScheme = {"_p_gum__ApproximationScheme", "gum::ApproximationScheme *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_gum__Arc = {"_p_gum__Arc", "gum::Arc *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_gum__ArcGraphPart = {"_p_gum__ArcGraphPart", "gum::ArcGraphPart *", 0, 0, (void*)0, 0};
@@ -183270,6 +183090,7 @@ static swig_type_info *swig_type_initial[] = {
   &_swigt__p_difference_type,
   &_swigt__p_first_type,
   &_swigt__p_gum__AbstractScheduleMultiDim,
+  &_swigt__p_gum__ApproximateBNdistanceT_double_t,
   &_swigt__p_gum__ApproximationScheme,
   &_swigt__p_gum__Arc,
   &_swigt__p_gum__ArcGraphPart,
@@ -183471,12 +183292,13 @@ static swig_cast_info _swigc__p_char[] = {  {&_swigt__p_char, 0, 0, 0},{0, 0, 0,
 static swig_cast_info _swigc__p_difference_type[] = {  {&_swigt__p_difference_type, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_first_type[] = {  {&_swigt__p_first_type, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__AbstractScheduleMultiDim[] = {  {&_swigt__p_gum__AbstractScheduleMultiDim, 0, 0, 0},{0, 0, 0, 0}};
-static swig_cast_info _swigc__p_gum__ApproximationScheme[] = {  {&_swigt__p_gum__ApproximationScheme, 0, 0, 0},  {&_swigt__p_gum__GibbsBNdistanceT_double_t, _p_gum__GibbsBNdistanceT_double_tTo_p_gum__ApproximationScheme, 0, 0},  {&_swigt__p_gum__MCBNDistanceT_double_t, _p_gum__MCBNDistanceT_double_tTo_p_gum__ApproximationScheme, 0, 0},{0, 0, 0, 0}};
+static swig_cast_info _swigc__p_gum__ApproximateBNdistanceT_double_t[] = {  {&_swigt__p_gum__ApproximateBNdistanceT_double_t, 0, 0, 0},  {&_swigt__p_gum__GibbsBNdistanceT_double_t, _p_gum__GibbsBNdistanceT_double_tTo_p_gum__ApproximateBNdistanceT_double_t, 0, 0},  {&_swigt__p_gum__MCBNDistanceT_double_t, _p_gum__MCBNDistanceT_double_tTo_p_gum__ApproximateBNdistanceT_double_t, 0, 0},{0, 0, 0, 0}};
+static swig_cast_info _swigc__p_gum__ApproximationScheme[] = {  {&_swigt__p_gum__ApproximationScheme, 0, 0, 0},  {&_swigt__p_gum__ApproximateBNdistanceT_double_t, _p_gum__ApproximateBNdistanceT_double_tTo_p_gum__ApproximationScheme, 0, 0},  {&_swigt__p_gum__GibbsBNdistanceT_double_t, _p_gum__GibbsBNdistanceT_double_tTo_p_gum__ApproximationScheme, 0, 0},  {&_swigt__p_gum__MCBNDistanceT_double_t, _p_gum__MCBNDistanceT_double_tTo_p_gum__ApproximationScheme, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__Arc[] = {  {&_swigt__p_gum__Arc, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__ArcGraphPart[] = {  {&_swigt__p_gum__ArcGraphPart, 0, 0, 0},  {&_swigt__p_gum__ChainGraph, _p_gum__ChainGraphTo_p_gum__ArcGraphPart, 0, 0},  {&_swigt__p_gum__DAG, _p_gum__DAGTo_p_gum__ArcGraphPart, 0, 0},  {&_swigt__p_gum__DiGraph, _p_gum__DiGraphTo_p_gum__ArcGraphPart, 0, 0},  {&_swigt__p_gum__MixedGraph, _p_gum__MixedGraphTo_p_gum__ArcGraphPart, 0, 0},  {&_swigt__p_gum__PDAG, _p_gum__PDAGTo_p_gum__ArcGraphPart, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__ArgumentError[] = {  {&_swigt__p_gum__ArgumentError, 0, 0, 0},  {&_swigt__p_gum__DuplicateElement, _p_gum__DuplicateElementTo_p_gum__ArgumentError, 0, 0},  {&_swigt__p_gum__DuplicateLabel, _p_gum__DuplicateLabelTo_p_gum__ArgumentError, 0, 0},  {&_swigt__p_gum__InvalidArgument, _p_gum__InvalidArgumentTo_p_gum__ArgumentError, 0, 0},  {&_swigt__p_gum__InvalidArgumentsNumber, _p_gum__InvalidArgumentsNumberTo_p_gum__ArgumentError, 0, 0},  {&_swigt__p_gum__OutOfBounds, _p_gum__OutOfBoundsTo_p_gum__ArgumentError, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__BNMutilationT_double_t[] = {  {&_swigt__p_gum__BNMutilationT_double_t, 0, 0, 0},{0, 0, 0, 0}};
-static swig_cast_info _swigc__p_gum__BNdistanceT_double_t[] = {  {&_swigt__p_gum__BNdistanceT_double_t, 0, 0, 0},  {&_swigt__p_gum__ExactBNdistanceT_double_t, _p_gum__ExactBNdistanceT_double_tTo_p_gum__BNdistanceT_double_t, 0, 0},  {&_swigt__p_gum__GibbsBNdistanceT_double_t, _p_gum__GibbsBNdistanceT_double_tTo_p_gum__BNdistanceT_double_t, 0, 0},  {&_swigt__p_gum__MCBNDistanceT_double_t, _p_gum__MCBNDistanceT_double_tTo_p_gum__BNdistanceT_double_t, 0, 0},{0, 0, 0, 0}};
+static swig_cast_info _swigc__p_gum__BNdistanceT_double_t[] = {  {&_swigt__p_gum__BNdistanceT_double_t, 0, 0, 0},  {&_swigt__p_gum__GibbsBNdistanceT_double_t, 0, 0, 0},  {&_swigt__p_gum__MCBNDistanceT_double_t, 0, 0, 0},  {&_swigt__p_gum__ApproximateBNdistanceT_double_t, _p_gum__ApproximateBNdistanceT_double_tTo_p_gum__BNdistanceT_double_t, 0, 0},  {&_swigt__p_gum__ExactBNdistanceT_double_t, _p_gum__ExactBNdistanceT_double_tTo_p_gum__BNdistanceT_double_t, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__BayesNetFragmentT_double_t[] = {  {&_swigt__p_gum__BayesNetFragmentT_double_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__BayesNetT_double_t[] = {  {&_swigt__p_gum__BayesNetT_double_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__CPDAG[] = {  {&_swigt__p_gum__CPDAG, 0, 0, 0},  {&_swigt__p_gum__EssentialGraph, _p_gum__EssentialGraphTo_p_gum__CPDAG, 0, 0},{0, 0, 0, 0}};
@@ -183513,7 +183335,7 @@ static swig_cast_info _swigc__p_gum__GibbsSamplingT_double_t[] = {  {&_swigt__p_
 static swig_cast_info _swigc__p_gum__GraphError[] = {  {&_swigt__p_gum__GraphError, 0, 0, 0},  {&_swigt__p_gum__DefaultInLabel, _p_gum__DefaultInLabelTo_p_gum__GraphError, 0, 0},  {&_swigt__p_gum__InvalidArc, _p_gum__InvalidArcTo_p_gum__GraphError, 0, 0},  {&_swigt__p_gum__InvalidDirectedCycle, _p_gum__InvalidDirectedCycleTo_p_gum__GraphError, 0, 0},  {&_swigt__p_gum__InvalidEdge, _p_gum__InvalidEdgeTo_p_gum__GraphError, 0, 0},  {&_swigt__p_gum__InvalidNode, _p_gum__InvalidNodeTo_p_gum__GraphError, 0, 0},  {&_swigt__p_gum__InvalidPartiallyDirectedCycle, _p_gum__InvalidPartiallyDirectedCycleTo_p_gum__GraphError, 0, 0},  {&_swigt__p_gum__NoChild, _p_gum__NoChildTo_p_gum__GraphError, 0, 0},  {&_swigt__p_gum__NoNeighbour, _p_gum__NoNeighbourTo_p_gum__GraphError, 0, 0},  {&_swigt__p_gum__NoParent, _p_gum__NoParentTo_p_gum__GraphError, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__GraphicalModel[] = {  {&_swigt__p_gum__GraphicalModel, 0, 0, 0},  {&_swigt__p_gum__BayesNetFragmentT_double_t, _p_gum__BayesNetFragmentT_double_tTo_p_gum__GraphicalModel, 0, 0},  {&_swigt__p_gum__BayesNetT_double_t, _p_gum__BayesNetT_double_tTo_p_gum__GraphicalModel, 0, 0},  {&_swigt__p_gum__DAGmodel, _p_gum__DAGmodelTo_p_gum__GraphicalModel, 0, 0},  {&_swigt__p_gum__DiscreteGraphicalModel, _p_gum__DiscreteGraphicalModelTo_p_gum__GraphicalModel, 0, 0},  {&_swigt__p_gum__IBayesNetT_double_t, _p_gum__IBayesNetT_double_tTo_p_gum__GraphicalModel, 0, 0},  {&_swigt__p_gum__UGmodel, _p_gum__UGmodelTo_p_gum__GraphicalModel, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__HedgeException[] = {  {&_swigt__p_gum__HedgeException, 0, 0, 0},{0, 0, 0, 0}};
-static swig_cast_info _swigc__p_gum__IApproximationSchemeConfiguration[] = {  {&_swigt__p_gum__IApproximationSchemeConfiguration, 0, 0, 0},  {&_swigt__p_gum__ApproximationScheme, _p_gum__ApproximationSchemeTo_p_gum__IApproximationSchemeConfiguration, 0, 0},  {&_swigt__p_gum__GibbsBNdistanceT_double_t, _p_gum__GibbsBNdistanceT_double_tTo_p_gum__IApproximationSchemeConfiguration, 0, 0},  {&_swigt__p_gum__MCBNDistanceT_double_t, _p_gum__MCBNDistanceT_double_tTo_p_gum__IApproximationSchemeConfiguration, 0, 0},  {&_swigt__p_gum__learning__BNLearnerT_double_t, _p_gum__learning__BNLearnerT_double_tTo_p_gum__IApproximationSchemeConfiguration, 0, 0},  {&_swigt__p_gum__learning__IBNLearner, _p_gum__learning__IBNLearnerTo_p_gum__IApproximationSchemeConfiguration, 0, 0},{0, 0, 0, 0}};
+static swig_cast_info _swigc__p_gum__IApproximationSchemeConfiguration[] = {  {&_swigt__p_gum__IApproximationSchemeConfiguration, 0, 0, 0},  {&_swigt__p_gum__ApproximateBNdistanceT_double_t, _p_gum__ApproximateBNdistanceT_double_tTo_p_gum__IApproximationSchemeConfiguration, 0, 0},  {&_swigt__p_gum__ApproximationScheme, _p_gum__ApproximationSchemeTo_p_gum__IApproximationSchemeConfiguration, 0, 0},  {&_swigt__p_gum__GibbsBNdistanceT_double_t, _p_gum__GibbsBNdistanceT_double_tTo_p_gum__IApproximationSchemeConfiguration, 0, 0},  {&_swigt__p_gum__MCBNDistanceT_double_t, _p_gum__MCBNDistanceT_double_tTo_p_gum__IApproximationSchemeConfiguration, 0, 0},  {&_swigt__p_gum__learning__BNLearnerT_double_t, _p_gum__learning__BNLearnerT_double_tTo_p_gum__IApproximationSchemeConfiguration, 0, 0},  {&_swigt__p_gum__learning__IBNLearner, _p_gum__learning__IBNLearnerTo_p_gum__IApproximationSchemeConfiguration, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__IBayesNetT_double_t[] = {  {&_swigt__p_gum__IBayesNetT_double_t, 0, 0, 0},  {&_swigt__p_gum__BayesNetFragmentT_double_t, _p_gum__BayesNetFragmentT_double_tTo_p_gum__IBayesNetT_double_t, 0, 0},  {&_swigt__p_gum__BayesNetT_double_t, _p_gum__BayesNetT_double_tTo_p_gum__IBayesNetT_double_t, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__IDiscretizedVariable[] = {  {&_swigt__p_gum__IDiscretizedVariable, 0, 0, 0},  {&_swigt__p_gum__DiscretizedVariableT_double_t, _p_gum__DiscretizedVariableT_double_tTo_p_gum__IDiscretizedVariable, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__IOError[] = {  {&_swigt__p_gum__IOError, 0, 0, 0},  {&_swigt__p_gum__FormatNotFound, _p_gum__FormatNotFoundTo_p_gum__IOError, 0, 0},  {&_swigt__p_gum__SyntaxError, _p_gum__SyntaxErrorTo_p_gum__IOError, 0, 0},{0, 0, 0, 0}};
@@ -183672,6 +183494,7 @@ static swig_cast_info *swig_cast_initial[] = {
   _swigc__p_difference_type,
   _swigc__p_first_type,
   _swigc__p_gum__AbstractScheduleMultiDim,
+  _swigc__p_gum__ApproximateBNdistanceT_double_t,
   _swigc__p_gum__ApproximationScheme,
   _swigc__p_gum__Arc,
   _swigc__p_gum__ArcGraphPart,

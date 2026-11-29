@@ -41,6 +41,7 @@
 import os
 import tempfile
 import unittest
+import warnings
 
 import numpy
 
@@ -1091,27 +1092,31 @@ class TestGraphicalConcepts(BayesNetTestCase):
       mb.idsFromNames("E")
 
   def testContextualizeWithNamedArguments(self):
+    # transitory: to be removed with the deprecated contextualize
     bn = gum.fastBN("A->B->C")
-    expected = bn.contextualize({"A": 1}, {"C": 0})
-    for other in (
-      bn.contextualize(observations={"A": 1}, interventions={"C": 0}),
-      bn.contextualize(interventions={"C": 0}, observations={"A": 1}),
-      bn.contextualize({bn.idFromName("A"): 1}, {bn.idFromName("C"): "0"}),
-    ):
-      self.assertEqual(other, expected)
-    self.assertEqual(bn.contextualize({"A": 1}), bn.contextualize({"A": 1}, {}))
-    self.assertEqual(bn.contextualize(interventions={"C": 0}), bn.contextualize({}, {"C": 0}))
-    self.assertEqual(bn.contextualize(), bn.contextualize({}, {}))
-    inst = gum.Instantiation()
-    inst.add(bn.variable("A"))
-    inst.chgVal("A", 1)
-    self.assertEqual(bn.contextualize(inst), bn.contextualize({"A": 1}))
-    with self.assertRaises(gum.NotFound):
-      bn.contextualize({"Z": 1})
-    with self.assertRaises(gum.NotFound):
-      bn.contextualize({99: 1})
-    with self.assertRaises(gum.InvalidArgument):
-      bn.contextualize({1.5: 1})
+    with self.assertWarns(DeprecationWarning):
+      expected = bn.contextualize({"A": 1}, {"C": 0})
+    with warnings.catch_warnings():
+      warnings.simplefilter("ignore", DeprecationWarning)
+      for other in (
+        bn.contextualize(observations={"A": 1}, interventions={"C": 0}),
+        bn.contextualize(interventions={"C": 0}, observations={"A": 1}),
+        bn.contextualize({bn.idFromName("A"): 1}, {bn.idFromName("C"): "0"}),
+      ):
+        self.assertEqual(other, expected)
+      self.assertEqual(bn.contextualize({"A": 1}), bn.contextualize({"A": 1}, {}))
+      self.assertEqual(bn.contextualize(interventions={"C": 0}), bn.contextualize({}, {"C": 0}))
+      self.assertEqual(bn.contextualize(), bn.contextualize({}, {}))
+      inst = gum.Instantiation()
+      inst.add(bn.variable("A"))
+      inst.chgVal("A", 1)
+      self.assertEqual(bn.contextualize(inst), bn.contextualize({"A": 1}))
+      with self.assertRaises(gum.NotFound):
+        bn.contextualize({"Z": 1})
+      with self.assertRaises(gum.NotFound):
+        bn.contextualize({99: 1})
+      with self.assertRaises(gum.InvalidArgument):
+        bn.contextualize({1.5: 1})
 
   def testNameWithALoneSurrogate(self):
     # a str that cannot be encoded in UTF-8 raises UnicodeEncodeError

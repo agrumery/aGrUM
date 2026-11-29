@@ -517,8 +517,8 @@ Indicate to use the K2 algorithm (which needs a total ordering of the variables)
 
 Parameters
 ----------
-order : list[int | str]
-      the ids or the names of the variables
+order : Iterable[int | str]
+      the ids or the names of the variables (any iterable but a string)
 
 Raises
 ------
@@ -957,8 +957,8 @@ Set a partial order on the nodes.
 
 Parameters
 ----------
-l : list[list[int | str]]
-        the slices, in order: each slice is a list of ids or names of variables
+l : Iterable[Iterable[int | str]]
+        the slices, in order: each slice is an iterable (but a string) of ids or names of variables
 "
 
 
@@ -971,8 +971,8 @@ to the set.
 
 Parameters
 ----------
-l : list[int | str]
-        the ids or names of the variables, in order
+l : Iterable[int | str]
+        the ids or names of the variables, in order (any iterable but a string)
 "
 
 

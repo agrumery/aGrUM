@@ -461,35 +461,21 @@ class CausalEffectEstimation:
     assert estimator is not None, "Please give an estimator to fit."
     assert self._X is not None and self._T is not None and self._y is not None
 
+    # the data of every adjustment, completed by the instrument (IV) or the mediators (frontdoor)
+    data = {"X": self._df[[*self._X]], "treatment": self._df[self._T], "y": self._df[self._y]}
     match self._adjustment:
       case self._IV:
         assert self._w is not None
         # the instrument is named w (pyagrum estimators) or assignment (causalML estimators)
         parameters = inspect.signature(estimator.fit).parameters
         instrument = "assignment" if "assignment" in parameters and "w" not in parameters else "w"
-        result = estimator.fit(
-          X=self._df[[*self._X]],
-          treatment=self._df[self._T],
-          y=self._df[self._y],
-          **{instrument: self._df[[self._w]]},
-          **fit_params,
-        )
+        data[instrument] = self._df[[self._w]]
 
       case self._FRONTDOOR:
         assert self._M is not None
-        result = estimator.fit(
-          X=self._df[[*self._X]], treatment=self._df[self._T], y=self._df[self._y], M=self._df[[*self._M]], **fit_params
-        )
+        data["M"] = self._df[[*self._M]]
 
-      case self._BACKDOOR:
-        result = estimator.fit(X=self._df[[*self._X]], treatment=self._df[self._T], y=self._df[self._y], **fit_params)
-
-      case self._RCT:
-        result = estimator.fit(X=self._df[[*self._X]], treatment=self._df[self._T], y=self._df[self._y], **fit_params)
-
-      case _:
-        raise MisspecifiedAdjustmentError("fitting an estimator")
-
+    result = estimator.fit(**data, **fit_params)
     self._estimator = estimator
     return result
 

@@ -4510,17 +4510,7 @@ SWIGINTERN gum::NodeGraphPart const &gum_InfluenceDiagram_Sl_double_Sg__nodes(gu
   }
 SWIGINTERN PyObject *gum_InfluenceDiagram_Sl_double_Sg__namesFromIds(gum::InfluenceDiagram< double > const *self,PyObject *ids){ return PyAgrumHelper::namesFromIds(*self, ids); }
 SWIGINTERN PyObject *gum_InfluenceDiagram_Sl_double_Sg__idsFromNames(gum::InfluenceDiagram< double > const *self,PyObject *names){ return PyAgrumHelper::idsFromNames(*self, names); }
-SWIGINTERN gum::UndiGraph gum_InfluenceDiagram_Sl_double_Sg__moralizedAncestralGraph(gum::InfluenceDiagram< double > *self,PyObject *nodes){
-     gum::NodeSet sonodes;
-     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sonodes,nodes,self->variableNodeMap());
-     return self->moralizedAncestralGraph(sonodes);
-   }
-SWIGINTERN gum::NodeSet gum_InfluenceDiagram_Sl_double_Sg__minimalCondSet__SWIG_0(gum::InfluenceDiagram< double > const *self,gum::NodeId target,PyObject *list){
-    gum::NodeSet soids;
-    PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(soids,list,self->variableNodeMap());
-    return self->minimalCondSet(target, soids);
-  }
-SWIGINTERN gum::NodeSet gum_InfluenceDiagram_Sl_double_Sg__minimalCondSet__SWIG_1(gum::InfluenceDiagram< double > const *self,PyObject *targets,PyObject *list){
+SWIGINTERN gum::NodeSet gum_InfluenceDiagram_Sl_double_Sg__minimalCondSet(gum::InfluenceDiagram< double > const *self,PyObject *targets,PyObject *list){
     gum::NodeSet sotargets;
     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sotargets,targets,self->variableNodeMap());
 
@@ -4541,6 +4531,11 @@ SWIGINTERN bool gum_InfluenceDiagram_Sl_double_Sg__isIndependent__SWIG_1(gum::In
     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(ny,Y,self->variableNodeMap());
     return self->isIndependent(nx,ny,nz);
   }
+SWIGINTERN gum::UndiGraph gum_InfluenceDiagram_Sl_double_Sg__moralizedAncestralGraph(gum::InfluenceDiagram< double > *self,PyObject *nodes){
+     gum::NodeSet sonodes;
+     PyAgrumHelper::populateNodeSetFromPySequenceOfIntOrString(sonodes,nodes,self->variableNodeMap());
+     return self->moralizedAncestralGraph(sonodes);
+   }
 
 /* Return string from Python obj. NOTE: obj must remain in scope in order
    to use the returned cptr (but only when alloc is set to SWIG_OLDOBJ) */
@@ -9237,151 +9232,40 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_InfluenceDiagram_moralizedAncestralGraph(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::InfluenceDiagram< double > *arg1 = 0 ;
-  PyObject *arg2 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[2] ;
-  gum::UndiGraph result;
-  
-  (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "InfluenceDiagram_moralizedAncestralGraph", 2, 2, swig_obj)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__InfluenceDiagramT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "InfluenceDiagram_moralizedAncestralGraph" "', argument " "1"" of type '" "gum::InfluenceDiagram< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::InfluenceDiagram< double > * >(argp1);
-  arg2 = swig_obj[1];
-  {
-    try {
-      result = gum_InfluenceDiagram_Sl_double_Sg__moralizedAncestralGraph(arg1,arg2);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_NewPointerObj((new gum::UndiGraph(result)), SWIGTYPE_p_gum__UndiGraph, SWIG_POINTER_OWN |  0 );
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_InfluenceDiagram_minimalCondSet__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::InfluenceDiagram< double > *arg1 = 0 ;
-  gum::NodeId arg2 ;
-  PyObject *arg3 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  size_t val2 ;
-  int ecode2 = 0 ;
-  SwigValueWrapper< gum::Set< std::size_t > > result;
-  
-  (void)self;
-  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__InfluenceDiagramT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "InfluenceDiagram_minimalCondSet" "', argument " "1"" of type '" "gum::InfluenceDiagram< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::InfluenceDiagram< double > * >(argp1);
-  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "InfluenceDiagram_minimalCondSet" "', argument " "2"" of type '" "gum::NodeId""'");
-  } 
-  arg2 = static_cast< gum::NodeId >(val2);
-  arg3 = swig_obj[2];
-  {
-    try {
-      result = gum_InfluenceDiagram_Sl_double_Sg__minimalCondSet__SWIG_0((gum::InfluenceDiagram< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)),arg3);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  {
-    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
-    if (!resultobj) SWIG_fail;
-  }
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_InfluenceDiagram_minimalCondSet__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::InfluenceDiagram< double > *arg1 = 0 ;
-  PyObject *arg2 = 0 ;
-  PyObject *arg3 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  SwigValueWrapper< gum::Set< std::size_t > > result;
-  
-  (void)self;
-  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__InfluenceDiagramT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "InfluenceDiagram_minimalCondSet" "', argument " "1"" of type '" "gum::InfluenceDiagram< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::InfluenceDiagram< double > * >(argp1);
-  arg2 = swig_obj[1];
-  arg3 = swig_obj[2];
-  {
-    try {
-      result = gum_InfluenceDiagram_Sl_double_Sg__minimalCondSet__SWIG_1((gum::InfluenceDiagram< double > const *)arg1,arg2,arg3);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  {
-    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
-    if (!resultobj) SWIG_fail;
-  }
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
 SWIGINTERN PyObject *_wrap_InfluenceDiagram_minimalCondSet(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[4] = {
-    0
-  };
+  PyObject *resultobj = 0;
+  gum::InfluenceDiagram< double > *arg1 = 0 ;
+  PyObject *arg2 = 0 ;
+  PyObject *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[3] ;
+  SwigValueWrapper< gum::Set< std::size_t > > result;
   
-  if (!(argc = SWIG_Python_UnpackTuple(args, "InfluenceDiagram_minimalCondSet", 0, 3, argv))) SWIG_fail;
-  --argc;
-  if (argc == 3) {
-    int _v = 0;
-    {
-      {
-        int res = SWIG_AsVal_size_t(argv[1], NULL);
-        _v = SWIG_CheckState(res);
-      }
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "InfluenceDiagram_minimalCondSet", 3, 3, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__InfluenceDiagramT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "InfluenceDiagram_minimalCondSet" "', argument " "1"" of type '" "gum::InfluenceDiagram< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::InfluenceDiagram< double > * >(argp1);
+  arg2 = swig_obj[1];
+  arg3 = swig_obj[2];
+  {
+    try {
+      result = gum_InfluenceDiagram_Sl_double_Sg__minimalCondSet((gum::InfluenceDiagram< double > const *)arg1,arg2,arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
     }
-    if (!_v) goto check_1;
-    PyObject *retobj = _wrap_InfluenceDiagram_minimalCondSet__SWIG_0(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
   }
-check_1:
-  
-  if (argc == 3) {
-    PyObject *retobj = _wrap_InfluenceDiagram_minimalCondSet__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
+  {
+    resultobj = PyAgrumHelper::PySetFromNodeSet(result);
+    if (!resultobj) SWIG_fail;
   }
-  
+  return resultobj;
 fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'InfluenceDiagram_minimalCondSet'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    gum::InfluenceDiagram< double >::minimalCondSet(gum::NodeId,PyObject *) const\n"
-    "    gum::InfluenceDiagram< double >::minimalCondSet(PyObject *,PyObject *) const\n");
-  return 0;
+  return NULL;
 }
 
 
@@ -9478,6 +9362,38 @@ fail:
     "    gum::InfluenceDiagram< double >::isIndependent(PyObject *,PyObject *,PyObject *)\n"
     "    gum::InfluenceDiagram< double >::isIndependent(PyObject *,PyObject *)\n");
   return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_InfluenceDiagram_moralizedAncestralGraph(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::InfluenceDiagram< double > *arg1 = 0 ;
+  PyObject *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[2] ;
+  gum::UndiGraph result;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "InfluenceDiagram_moralizedAncestralGraph", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__InfluenceDiagramT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "InfluenceDiagram_moralizedAncestralGraph" "', argument " "1"" of type '" "gum::InfluenceDiagram< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::InfluenceDiagram< double > * >(argp1);
+  arg2 = swig_obj[1];
+  {
+    try {
+      result = gum_InfluenceDiagram_Sl_double_Sg__moralizedAncestralGraph(arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::UndiGraph(result)), SWIGTYPE_p_gum__UndiGraph, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
 }
 
 
@@ -13543,25 +13459,6 @@ static PyMethodDef SwigMethods[] = {
 		"namesFromIds : the converse conversion\n"
 		"\n"
 		""},
-	 { "InfluenceDiagram_moralizedAncestralGraph", _wrap_InfluenceDiagram_moralizedAncestralGraph, METH_VARARGS, "\n"
-		"\n"
-		"build a UndiGraph by moralizing the Ancestral Graph of a list of nodes\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"nodes : int | str | list[int | str]\n"
-		"  the list of nodeIds or names\n"
-		"\n"
-		"Warnings\n"
-		"--------\n"
-		"  `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"pyagrum.UndiGraph\n"
-		"  the moralized ancestral graph of the nodes\n"
-		"\n"
-		""},
 	 { "InfluenceDiagram_minimalCondSet", _wrap_InfluenceDiagram_minimalCondSet, METH_VARARGS, "\n"
 		"\n"
 		"Return a minimal conditioning set of a target node (or set of nodes) given a set of source nodes in the DAG model.\n"
@@ -13603,6 +13500,25 @@ static PyMethodDef SwigMethods[] = {
 		"-------\n"
 		"bool\n"
 		"  True if X and Y are independent given Z in the model\n"
+		"\n"
+		""},
+	 { "InfluenceDiagram_moralizedAncestralGraph", _wrap_InfluenceDiagram_moralizedAncestralGraph, METH_VARARGS, "\n"
+		"\n"
+		"build a UndiGraph by moralizing the Ancestral Graph of a list of nodes\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"nodes : int | str | list[int | str]\n"
+		"  the list of nodeIds or names\n"
+		"\n"
+		"Warnings\n"
+		"--------\n"
+		"  `pyagrum.UndiGraph` only knows NodeId. Hence the moralized ancestral graph does not include the names of the variables.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"pyagrum.UndiGraph\n"
+		"  the moralized ancestral graph of the nodes\n"
 		"\n"
 		""},
 	 { "InfluenceDiagram_loadGUM", _wrap_InfluenceDiagram_loadGUM, METH_VARARGS, "\n"
