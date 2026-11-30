@@ -92,12 +92,16 @@ class PRMexplorer(object):
 
         Load a PRM into the explorer.
 
+        A new call replaces the PRM previously loaded (the CPFs already given by `pyagrum.PRMexplorer.cpf` stay valid).
+
         Parameters
         ----------
         filename : str
             the name of the o3prm file
         classpath : str
             the classpath of the PRM
+        verbose : bool
+            if True, prints the warnings of the reader
 
         Raises
         ------

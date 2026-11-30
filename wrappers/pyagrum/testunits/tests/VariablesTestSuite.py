@@ -63,6 +63,18 @@ class DiscreteVariableTestCase(VariablesTestCase):
     self.assertEqual(self.varD.label(3), "super")
     self.varD = None
 
+  def testCloneIsOwned(self):
+    for v in [
+      gum.LabelizedVariable("l", "", 2),
+      gum.RangeVariable("r", "", 0, 2),
+      gum.IntegerVariable("i", "", [1, 3]),
+      gum.DiscretizedVariable("d", "", [0, 1, 2]),
+      gum.NumericalDiscreteVariable("n", "", [0.5, 1.5]),
+    ]:
+      c = v.clone()
+      self.assertTrue(c.thisown, type(v).__name__)
+      self.assertEqual(c.name(), v.name())
+
   def testLabelsOfVars(self):
     v = gum.LabelizedVariable("a", "a")
     self.assertEqual(v.labels(), ("0", "1"))

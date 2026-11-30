@@ -66,16 +66,9 @@ class PythonMRFListener: public gum::UndiGraphListener {
   PythonMRFListener(const gum::UGmodel* model, const gum::VariableNodeMap* vnm) :
       gum::UndiGraphListener(&(model->internalGraph())), _map_(vnm) {}
 
-  // the callbacks are owned references: a copy would release them twice
+  // the callbacks are borrowed from the Python proxy (see setBorrowedListenerCallback): no copy
   PythonMRFListener(const PythonMRFListener&)            = delete;
   PythonMRFListener& operator=(const PythonMRFListener&) = delete;
-
-  ~PythonMRFListener() {
-    Py_XDECREF(_pyWhenEdgeAdded_);
-    Py_XDECREF(_pyWhenEdgeDeleted_);
-    Py_XDECREF(_pyWhenNodeAdded_);
-    Py_XDECREF(_pyWhenNodeDeleted_);
-  }
 
   virtual void whenNodeAdded(const void* source, gum::NodeId id) {
     // we could check if source==_digraph !!!
@@ -112,19 +105,31 @@ class PythonMRFListener: public gum::UndiGraphListener {
     }
   }
 
-  void setWhenEdgeAdded(PyObject* pyfunc) {
-    PyAgrumHelper::setListenerCallback(_pyWhenEdgeAdded_, pyfunc);
+  void setWhenEdgeAdded(PyObject* pyListener, PyObject* pyfunc) {
+    PyAgrumHelper::setBorrowedListenerCallback(_pyWhenEdgeAdded_,
+                                               pyfunc,
+                                               pyListener,
+                                               "whenEdgeAdded");
   }
 
-  void setWhenEdgeDeleted(PyObject* pyfunc) {
-    PyAgrumHelper::setListenerCallback(_pyWhenEdgeDeleted_, pyfunc);
+  void setWhenEdgeDeleted(PyObject* pyListener, PyObject* pyfunc) {
+    PyAgrumHelper::setBorrowedListenerCallback(_pyWhenEdgeDeleted_,
+                                               pyfunc,
+                                               pyListener,
+                                               "whenEdgeDeleted");
   }
 
-  void setWhenNodeAdded(PyObject* pyfunc) {
-    PyAgrumHelper::setListenerCallback(_pyWhenNodeAdded_, pyfunc);
+  void setWhenNodeAdded(PyObject* pyListener, PyObject* pyfunc) {
+    PyAgrumHelper::setBorrowedListenerCallback(_pyWhenNodeAdded_,
+                                               pyfunc,
+                                               pyListener,
+                                               "whenNodeAdded");
   }
 
-  void setWhenNodeDeleted(PyObject* pyfunc) {
-    PyAgrumHelper::setListenerCallback(_pyWhenNodeDeleted_, pyfunc);
+  void setWhenNodeDeleted(PyObject* pyListener, PyObject* pyfunc) {
+    PyAgrumHelper::setBorrowedListenerCallback(_pyWhenNodeDeleted_,
+                                               pyfunc,
+                                               pyListener,
+                                               "whenNodeDeleted");
   }
 };

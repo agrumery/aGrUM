@@ -53,7 +53,8 @@ Notes
 -----
     A listener is usually created and returned by `pyagrum.BayesNet.addStructureListener` or
     `pyagrum.InfluenceDiagram.addStructureListener`; the model keeps it alive. Several listeners can be added to the
-    same model.
+    same model. A function referring to the model (a method of an object holding it) does not prevent the release of
+    the model.
 
 Parameters
 ----------

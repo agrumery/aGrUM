@@ -27634,7 +27634,7 @@ SWIGINTERN PyObject *_wrap_Variable_clone(PyObject *self, PyObject *args) {
       SWIG_fail;
     }
   }
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__Variable, 0 |  0 );
+  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__Variable, SWIG_POINTER_OWN |  0 );
   return resultobj;
 fail:
   return NULL;
@@ -27984,7 +27984,7 @@ SWIGINTERN PyObject *_wrap_DiscreteVariable_clone(PyObject *self, PyObject *args
       SWIG_fail;
     }
   }
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0 |  0 );
+  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, SWIG_POINTER_OWN |  0 );
   return resultobj;
 fail:
   return NULL;
@@ -29196,7 +29196,7 @@ SWIGINTERN PyObject *_wrap_LabelizedVariable_clone(PyObject *self, PyObject *arg
       SWIG_fail;
     }
   }
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__LabelizedVariable, 0 |  0 );
+  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__LabelizedVariable, SWIG_POINTER_OWN |  0 );
   return resultobj;
 fail:
   return NULL;
@@ -30166,7 +30166,7 @@ SWIGINTERN PyObject *_wrap_RangeVariable_clone(PyObject *self, PyObject *args) {
       SWIG_fail;
     }
   }
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__RangeVariable, 0 |  0 );
+  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__RangeVariable, SWIG_POINTER_OWN |  0 );
   return resultobj;
 fail:
   return NULL;
@@ -31221,7 +31221,7 @@ SWIGINTERN PyObject *_wrap_IntegerVariable_clone(PyObject *self, PyObject *args)
       SWIG_fail;
     }
   }
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IntegerVariable, 0 |  0 );
+  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IntegerVariable, SWIG_POINTER_OWN |  0 );
   return resultobj;
 fail:
   return NULL;
@@ -32393,7 +32393,7 @@ SWIGINTERN PyObject *_wrap_NumericalDiscreteVariable_clone(PyObject *self, PyObj
       SWIG_fail;
     }
   }
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__NumericalDiscreteVariable, 0 |  0 );
+  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__NumericalDiscreteVariable, SWIG_POINTER_OWN |  0 );
   return resultobj;
 fail:
   return NULL;
@@ -33142,7 +33142,7 @@ SWIGINTERN PyObject *_wrap_IDiscretizedVariable_clone(PyObject *self, PyObject *
       SWIG_fail;
     }
   }
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IDiscretizedVariable, 0 |  0 );
+  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IDiscretizedVariable, SWIG_POINTER_OWN |  0 );
   return resultobj;
 fail:
   return NULL;
@@ -65008,7 +65008,7 @@ SWIGINTERN PyObject *_wrap_Instantiation___iadd__(PyObject *self, PyObject *args
   
   (void)self;
   if (!SWIG_Python_UnpackTuple(args, "Instantiation___iadd__", 2, 2, swig_obj)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_DISOWN |  0 );
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__Instantiation, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Instantiation___iadd__" "', argument " "1"" of type '" "gum::Instantiation *""'"); 
   }
@@ -65032,7 +65032,7 @@ SWIGINTERN PyObject *_wrap_Instantiation___iadd__(PyObject *self, PyObject *args
       resultobj = swig_obj[0];
       Py_INCREF(resultobj);
     } else {
-      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_OWN);
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__Instantiation, 0);
       if (resultobj == nullptr) SWIG_fail;
       if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
         Py_DECREF(resultobj);   // SWIG_fail does not release it
@@ -65059,7 +65059,7 @@ SWIGINTERN PyObject *_wrap_Instantiation___isub__(PyObject *self, PyObject *args
   
   (void)self;
   if (!SWIG_Python_UnpackTuple(args, "Instantiation___isub__", 2, 2, swig_obj)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_DISOWN |  0 );
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__Instantiation, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Instantiation___isub__" "', argument " "1"" of type '" "gum::Instantiation *""'"); 
   }
@@ -65083,7 +65083,7 @@ SWIGINTERN PyObject *_wrap_Instantiation___isub__(PyObject *self, PyObject *args
       resultobj = swig_obj[0];
       Py_INCREF(resultobj);
     } else {
-      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_OWN);
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__Instantiation, 0);
       if (resultobj == nullptr) SWIG_fail;
       if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
         Py_DECREF(resultobj);   // SWIG_fail does not release it
@@ -74367,7 +74367,7 @@ SWIGINTERN PyObject *_wrap_DiscretizedVariable_clone(PyObject *self, PyObject *a
       SWIG_fail;
     }
   }
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscretizedVariableT_double_t, 0 |  0 );
+  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscretizedVariableT_double_t, SWIG_POINTER_OWN |  0 );
   return resultobj;
 fail:
   return NULL;
@@ -79333,7 +79333,7 @@ SWIGINTERN PyObject *_wrap_Tensor___iadd____SWIG_0(PyObject *self, Py_ssize_t no
   
   (void)self;
   if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_DISOWN |  0 );
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__TensorT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Tensor___iadd__" "', argument " "1"" of type '" "gum::Tensor< double > *""'"); 
   }
@@ -79360,7 +79360,7 @@ SWIGINTERN PyObject *_wrap_Tensor___iadd____SWIG_0(PyObject *self, Py_ssize_t no
       resultobj = swig_obj[0];
       Py_INCREF(resultobj);
     } else {
-      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN);
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
       if (resultobj == nullptr) SWIG_fail;
       if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
         Py_DECREF(resultobj);   // SWIG_fail does not release it
@@ -79387,7 +79387,7 @@ SWIGINTERN PyObject *_wrap_Tensor___iadd____SWIG_1(PyObject *self, Py_ssize_t no
   
   (void)self;
   if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_DISOWN |  0 );
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__TensorT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Tensor___iadd__" "', argument " "1"" of type '" "gum::Tensor< double > *""'"); 
   }
@@ -79412,7 +79412,7 @@ SWIGINTERN PyObject *_wrap_Tensor___iadd____SWIG_1(PyObject *self, Py_ssize_t no
       resultobj = swig_obj[0];
       Py_INCREF(resultobj);
     } else {
-      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN);
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
       if (resultobj == nullptr) SWIG_fail;
       if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
         Py_DECREF(resultobj);   // SWIG_fail does not release it
@@ -79472,7 +79472,7 @@ SWIGINTERN PyObject *_wrap_Tensor___imul____SWIG_0(PyObject *self, Py_ssize_t no
   
   (void)self;
   if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_DISOWN |  0 );
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__TensorT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Tensor___imul__" "', argument " "1"" of type '" "gum::Tensor< double > *""'"); 
   }
@@ -79499,7 +79499,7 @@ SWIGINTERN PyObject *_wrap_Tensor___imul____SWIG_0(PyObject *self, Py_ssize_t no
       resultobj = swig_obj[0];
       Py_INCREF(resultobj);
     } else {
-      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN);
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
       if (resultobj == nullptr) SWIG_fail;
       if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
         Py_DECREF(resultobj);   // SWIG_fail does not release it
@@ -79526,7 +79526,7 @@ SWIGINTERN PyObject *_wrap_Tensor___imul____SWIG_1(PyObject *self, Py_ssize_t no
   
   (void)self;
   if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_DISOWN |  0 );
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__TensorT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Tensor___imul__" "', argument " "1"" of type '" "gum::Tensor< double > *""'"); 
   }
@@ -79551,7 +79551,7 @@ SWIGINTERN PyObject *_wrap_Tensor___imul____SWIG_1(PyObject *self, Py_ssize_t no
       resultobj = swig_obj[0];
       Py_INCREF(resultobj);
     } else {
-      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN);
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
       if (resultobj == nullptr) SWIG_fail;
       if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
         Py_DECREF(resultobj);   // SWIG_fail does not release it
@@ -79611,7 +79611,7 @@ SWIGINTERN PyObject *_wrap_Tensor___isub____SWIG_0(PyObject *self, Py_ssize_t no
   
   (void)self;
   if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_DISOWN |  0 );
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__TensorT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Tensor___isub__" "', argument " "1"" of type '" "gum::Tensor< double > *""'"); 
   }
@@ -79638,7 +79638,7 @@ SWIGINTERN PyObject *_wrap_Tensor___isub____SWIG_0(PyObject *self, Py_ssize_t no
       resultobj = swig_obj[0];
       Py_INCREF(resultobj);
     } else {
-      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN);
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
       if (resultobj == nullptr) SWIG_fail;
       if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
         Py_DECREF(resultobj);   // SWIG_fail does not release it
@@ -79665,7 +79665,7 @@ SWIGINTERN PyObject *_wrap_Tensor___isub____SWIG_1(PyObject *self, Py_ssize_t no
   
   (void)self;
   if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_DISOWN |  0 );
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__TensorT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Tensor___isub__" "', argument " "1"" of type '" "gum::Tensor< double > *""'"); 
   }
@@ -79690,7 +79690,7 @@ SWIGINTERN PyObject *_wrap_Tensor___isub____SWIG_1(PyObject *self, Py_ssize_t no
       resultobj = swig_obj[0];
       Py_INCREF(resultobj);
     } else {
-      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN);
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
       if (resultobj == nullptr) SWIG_fail;
       if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
         Py_DECREF(resultobj);   // SWIG_fail does not release it
@@ -79750,7 +79750,7 @@ SWIGINTERN PyObject *_wrap_Tensor___itruediv____SWIG_0(PyObject *self, Py_ssize_
   
   (void)self;
   if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_DISOWN |  0 );
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__TensorT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Tensor___itruediv__" "', argument " "1"" of type '" "gum::Tensor< double > *""'"); 
   }
@@ -79777,7 +79777,7 @@ SWIGINTERN PyObject *_wrap_Tensor___itruediv____SWIG_0(PyObject *self, Py_ssize_
       resultobj = swig_obj[0];
       Py_INCREF(resultobj);
     } else {
-      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN);
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
       if (resultobj == nullptr) SWIG_fail;
       if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
         Py_DECREF(resultobj);   // SWIG_fail does not release it
@@ -79804,7 +79804,7 @@ SWIGINTERN PyObject *_wrap_Tensor___itruediv____SWIG_1(PyObject *self, Py_ssize_
   
   (void)self;
   if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_DISOWN |  0 );
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__TensorT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "Tensor___itruediv__" "', argument " "1"" of type '" "gum::Tensor< double > *""'"); 
   }
@@ -79829,7 +79829,7 @@ SWIGINTERN PyObject *_wrap_Tensor___itruediv____SWIG_1(PyObject *self, Py_ssize_
       resultobj = swig_obj[0];
       Py_INCREF(resultobj);
     } else {
-      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN);
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__TensorT_double_t, 0);
       if (resultobj == nullptr) SWIG_fail;
       if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
         Py_DECREF(resultobj);   // SWIG_fail does not release it
@@ -82232,36 +82232,6 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_delete_PythonBNListener(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  PythonBNListener *arg1 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[1] ;
-  
-  (void)self;
-  if (!args) SWIG_fail;
-  swig_obj[0] = args;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_PythonBNListener, SWIG_POINTER_DISOWN |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "delete_PythonBNListener" "', argument " "1"" of type '" "PythonBNListener *""'"); 
-  }
-  arg1 = reinterpret_cast< PythonBNListener * >(argp1);
-  {
-    try {
-      delete arg1;
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
 SWIGINTERN PyObject *_wrap_PythonBNListener_whenNodeAdded(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   PythonBNListener *arg1 = 0 ;
@@ -82454,6 +82424,7 @@ SWIGINTERN PyObject *_wrap_PythonBNListener_setWhenArcAdded(PyObject *self, PyOb
   PyObject *resultobj = 0;
   PythonBNListener *arg1 = 0 ;
   PyObject *arg2 = 0 ;
+  PyObject *arg3 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   PyObject *swig_obj[2] ;
@@ -82465,10 +82436,13 @@ SWIGINTERN PyObject *_wrap_PythonBNListener_setWhenArcAdded(PyObject *self, PyOb
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "PythonBNListener_setWhenArcAdded" "', argument " "1"" of type '" "PythonBNListener *""'"); 
   }
   arg1 = reinterpret_cast< PythonBNListener * >(argp1);
-  arg2 = swig_obj[1];
+  {
+    arg2 = swig_obj[0];
+  }
+  arg3 = swig_obj[1];
   {
     try {
-      (arg1)->setWhenArcAdded(arg2);
+      (arg1)->setWhenArcAdded(arg2,arg3);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -82485,6 +82459,7 @@ SWIGINTERN PyObject *_wrap_PythonBNListener_setWhenArcDeleted(PyObject *self, Py
   PyObject *resultobj = 0;
   PythonBNListener *arg1 = 0 ;
   PyObject *arg2 = 0 ;
+  PyObject *arg3 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   PyObject *swig_obj[2] ;
@@ -82496,10 +82471,13 @@ SWIGINTERN PyObject *_wrap_PythonBNListener_setWhenArcDeleted(PyObject *self, Py
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "PythonBNListener_setWhenArcDeleted" "', argument " "1"" of type '" "PythonBNListener *""'"); 
   }
   arg1 = reinterpret_cast< PythonBNListener * >(argp1);
-  arg2 = swig_obj[1];
+  {
+    arg2 = swig_obj[0];
+  }
+  arg3 = swig_obj[1];
   {
     try {
-      (arg1)->setWhenArcDeleted(arg2);
+      (arg1)->setWhenArcDeleted(arg2,arg3);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -82516,6 +82494,7 @@ SWIGINTERN PyObject *_wrap_PythonBNListener_setWhenNodeAdded(PyObject *self, PyO
   PyObject *resultobj = 0;
   PythonBNListener *arg1 = 0 ;
   PyObject *arg2 = 0 ;
+  PyObject *arg3 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   PyObject *swig_obj[2] ;
@@ -82527,10 +82506,13 @@ SWIGINTERN PyObject *_wrap_PythonBNListener_setWhenNodeAdded(PyObject *self, PyO
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "PythonBNListener_setWhenNodeAdded" "', argument " "1"" of type '" "PythonBNListener *""'"); 
   }
   arg1 = reinterpret_cast< PythonBNListener * >(argp1);
-  arg2 = swig_obj[1];
+  {
+    arg2 = swig_obj[0];
+  }
+  arg3 = swig_obj[1];
   {
     try {
-      (arg1)->setWhenNodeAdded(arg2);
+      (arg1)->setWhenNodeAdded(arg2,arg3);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -82547,6 +82529,7 @@ SWIGINTERN PyObject *_wrap_PythonBNListener_setWhenNodeDeleted(PyObject *self, P
   PyObject *resultobj = 0;
   PythonBNListener *arg1 = 0 ;
   PyObject *arg2 = 0 ;
+  PyObject *arg3 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   PyObject *swig_obj[2] ;
@@ -82558,10 +82541,43 @@ SWIGINTERN PyObject *_wrap_PythonBNListener_setWhenNodeDeleted(PyObject *self, P
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "PythonBNListener_setWhenNodeDeleted" "', argument " "1"" of type '" "PythonBNListener *""'"); 
   }
   arg1 = reinterpret_cast< PythonBNListener * >(argp1);
-  arg2 = swig_obj[1];
+  {
+    arg2 = swig_obj[0];
+  }
+  arg3 = swig_obj[1];
   {
     try {
-      (arg1)->setWhenNodeDeleted(arg2);
+      (arg1)->setWhenNodeDeleted(arg2,arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_delete_PythonBNListener(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  PythonBNListener *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_PythonBNListener, SWIG_POINTER_DISOWN |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "delete_PythonBNListener" "', argument " "1"" of type '" "PythonBNListener *""'"); 
+  }
+  arg1 = reinterpret_cast< PythonBNListener * >(argp1);
+  {
+    try {
+      delete arg1;
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -82617,36 +82633,6 @@ SWIGINTERN PyObject *_wrap_new_PythonMRFListener(PyObject *self, PyObject *args)
     }
   }
   resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_PythonMRFListener, SWIG_POINTER_NEW |  0 );
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_delete_PythonMRFListener(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  PythonMRFListener *arg1 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[1] ;
-  
-  (void)self;
-  if (!args) SWIG_fail;
-  swig_obj[0] = args;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_PythonMRFListener, SWIG_POINTER_DISOWN |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "delete_PythonMRFListener" "', argument " "1"" of type '" "PythonMRFListener *""'"); 
-  }
-  arg1 = reinterpret_cast< PythonMRFListener * >(argp1);
-  {
-    try {
-      delete arg1;
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
   return resultobj;
 fail:
   return NULL;
@@ -82845,6 +82831,7 @@ SWIGINTERN PyObject *_wrap_PythonMRFListener_setWhenEdgeAdded(PyObject *self, Py
   PyObject *resultobj = 0;
   PythonMRFListener *arg1 = 0 ;
   PyObject *arg2 = 0 ;
+  PyObject *arg3 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   PyObject *swig_obj[2] ;
@@ -82856,10 +82843,13 @@ SWIGINTERN PyObject *_wrap_PythonMRFListener_setWhenEdgeAdded(PyObject *self, Py
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "PythonMRFListener_setWhenEdgeAdded" "', argument " "1"" of type '" "PythonMRFListener *""'"); 
   }
   arg1 = reinterpret_cast< PythonMRFListener * >(argp1);
-  arg2 = swig_obj[1];
+  {
+    arg2 = swig_obj[0];
+  }
+  arg3 = swig_obj[1];
   {
     try {
-      (arg1)->setWhenEdgeAdded(arg2);
+      (arg1)->setWhenEdgeAdded(arg2,arg3);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -82876,6 +82866,7 @@ SWIGINTERN PyObject *_wrap_PythonMRFListener_setWhenEdgeDeleted(PyObject *self, 
   PyObject *resultobj = 0;
   PythonMRFListener *arg1 = 0 ;
   PyObject *arg2 = 0 ;
+  PyObject *arg3 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   PyObject *swig_obj[2] ;
@@ -82887,10 +82878,13 @@ SWIGINTERN PyObject *_wrap_PythonMRFListener_setWhenEdgeDeleted(PyObject *self, 
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "PythonMRFListener_setWhenEdgeDeleted" "', argument " "1"" of type '" "PythonMRFListener *""'"); 
   }
   arg1 = reinterpret_cast< PythonMRFListener * >(argp1);
-  arg2 = swig_obj[1];
+  {
+    arg2 = swig_obj[0];
+  }
+  arg3 = swig_obj[1];
   {
     try {
-      (arg1)->setWhenEdgeDeleted(arg2);
+      (arg1)->setWhenEdgeDeleted(arg2,arg3);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -82907,6 +82901,7 @@ SWIGINTERN PyObject *_wrap_PythonMRFListener_setWhenNodeAdded(PyObject *self, Py
   PyObject *resultobj = 0;
   PythonMRFListener *arg1 = 0 ;
   PyObject *arg2 = 0 ;
+  PyObject *arg3 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   PyObject *swig_obj[2] ;
@@ -82918,10 +82913,13 @@ SWIGINTERN PyObject *_wrap_PythonMRFListener_setWhenNodeAdded(PyObject *self, Py
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "PythonMRFListener_setWhenNodeAdded" "', argument " "1"" of type '" "PythonMRFListener *""'"); 
   }
   arg1 = reinterpret_cast< PythonMRFListener * >(argp1);
-  arg2 = swig_obj[1];
+  {
+    arg2 = swig_obj[0];
+  }
+  arg3 = swig_obj[1];
   {
     try {
-      (arg1)->setWhenNodeAdded(arg2);
+      (arg1)->setWhenNodeAdded(arg2,arg3);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -82938,6 +82936,7 @@ SWIGINTERN PyObject *_wrap_PythonMRFListener_setWhenNodeDeleted(PyObject *self, 
   PyObject *resultobj = 0;
   PythonMRFListener *arg1 = 0 ;
   PyObject *arg2 = 0 ;
+  PyObject *arg3 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   PyObject *swig_obj[2] ;
@@ -82949,10 +82948,43 @@ SWIGINTERN PyObject *_wrap_PythonMRFListener_setWhenNodeDeleted(PyObject *self, 
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "PythonMRFListener_setWhenNodeDeleted" "', argument " "1"" of type '" "PythonMRFListener *""'"); 
   }
   arg1 = reinterpret_cast< PythonMRFListener * >(argp1);
-  arg2 = swig_obj[1];
+  {
+    arg2 = swig_obj[0];
+  }
+  arg3 = swig_obj[1];
   {
     try {
-      (arg1)->setWhenNodeDeleted(arg2);
+      (arg1)->setWhenNodeDeleted(arg2,arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_delete_PythonMRFListener(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  PythonMRFListener *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_PythonMRFListener, SWIG_POINTER_DISOWN |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "delete_PythonMRFListener" "', argument " "1"" of type '" "PythonMRFListener *""'"); 
+  }
+  arg1 = reinterpret_cast< PythonMRFListener * >(argp1);
+  {
+    try {
+      delete arg1;
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -168370,7 +168402,8 @@ static PyMethodDef SwigMethods[] = {
 		"-----\n"
 		"    A listener is usually created and returned by `pyagrum.BayesNet.addStructureListener` or\n"
 		"    `pyagrum.InfluenceDiagram.addStructureListener`; the model keeps it alive. Several listeners can be added to the\n"
-		"    same model.\n"
+		"    same model. A function referring to the model (a method of an object holding it) does not prevent the release of\n"
+		"    the model.\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
@@ -168380,7 +168413,6 @@ static PyMethodDef SwigMethods[] = {
 		"    the correspondence between the ids and the names of the nodes of ``model`` (given by ``addStructureListener``)\n"
 		"\n"
 		""},
-	 { "delete_PythonBNListener", _wrap_delete_PythonBNListener, METH_O, NULL},
 	 { "PythonBNListener_whenNodeAdded", _wrap_PythonBNListener_whenNodeAdded, METH_VARARGS, "\n"
 		"\n"
 		"Called by aGrUM when a node is added to the model: calls the function given to ``setWhenNodeAdded``\n"
@@ -168494,6 +168526,7 @@ static PyMethodDef SwigMethods[] = {
 		"    if ``pyfunc`` is not callable\n"
 		"\n"
 		""},
+	 { "delete_PythonBNListener", _wrap_delete_PythonBNListener, METH_O, NULL},
 	 { "PythonBNListener_swigregister", PythonBNListener_swigregister, METH_O, NULL},
 	 { "PythonBNListener_swiginit", PythonBNListener_swiginit, METH_VARARGS, NULL},
 	 { "new_PythonMRFListener", _wrap_new_PythonMRFListener, METH_VARARGS, "\n"
@@ -168504,7 +168537,8 @@ static PyMethodDef SwigMethods[] = {
 		"Notes\n"
 		"-----\n"
 		"    A listener is usually created and returned by `pyagrum.MarkovRandomField.addStructureListener`; the model keeps\n"
-		"    it alive. Several listeners can be added to the same model.\n"
+		"    it alive. Several listeners can be added to the same model. A function referring to the model (a method of an\n"
+		"    object holding it) does not prevent the release of the model.\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
@@ -168514,7 +168548,6 @@ static PyMethodDef SwigMethods[] = {
 		"    the correspondence between the ids and the names of the nodes of ``model`` (given by ``addStructureListener``)\n"
 		"\n"
 		""},
-	 { "delete_PythonMRFListener", _wrap_delete_PythonMRFListener, METH_O, NULL},
 	 { "PythonMRFListener_whenNodeAdded", _wrap_PythonMRFListener_whenNodeAdded, METH_VARARGS, "\n"
 		"\n"
 		"Called by aGrUM when a node is added to the Markov random field: calls the function given to\n"
@@ -168630,6 +168663,7 @@ static PyMethodDef SwigMethods[] = {
 		"    if ``pyfunc`` is not callable\n"
 		"\n"
 		""},
+	 { "delete_PythonMRFListener", _wrap_delete_PythonMRFListener, METH_O, NULL},
 	 { "PythonMRFListener_swigregister", PythonMRFListener_swigregister, METH_O, NULL},
 	 { "PythonMRFListener_swiginit", PythonMRFListener_swiginit, METH_VARARGS, NULL},
 	 { "PythonLoadListener_whenLoading", _wrap_PythonLoadListener_whenLoading, METH_VARARGS, "\n"

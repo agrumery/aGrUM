@@ -52,7 +52,8 @@ functions set on the listener are called when a node or an edge is added or remo
 Notes
 -----
     A listener is usually created and returned by `pyagrum.MarkovRandomField.addStructureListener`; the model keeps
-    it alive. Several listeners can be added to the same model.
+    it alive. Several listeners can be added to the same model. A function referring to the model (a method of an
+    object holding it) does not prevent the release of the model.
 
 Parameters
 ----------

@@ -117,6 +117,16 @@ namespace gum_tests {
     }
 
     // ==========================================================================
+    /// releases the values of a local table filled by randomInitPointer (not the table)
+    // ==========================================================================
+    static void deletePointedValues(gum::MultiDimArray< double* >& t) {
+      gum::Instantiation i(t);
+
+      for (i.setFirst(); !i.end(); ++i)
+        delete t.get(i);
+    }
+
+    // ==========================================================================
     /// initialize randomly a table
     // ==========================================================================
     static void randomInitP(gum::Tensor< double >& t) {
@@ -863,6 +873,10 @@ namespace gum_tests {
     mydelete(t6);
     mydelete(t7);
 
+    deletePointedValues(t1);
+    deletePointedValues(t2);
+    deletePointedValues(t3);
+
     for (gum::Idx i = 0; i < vars.size(); ++i)
       delete vars[i];
   }
@@ -944,6 +958,10 @@ namespace gum_tests {
     mydelete(t6);
     mydelete(t7);
 
+    deletePointedValues(tt1);
+    deletePointedValues(tt2);
+    deletePointedValues(tt3);
+
     for (gum::Idx i = 0; i < vars.size(); ++i)
       delete vars[i];
   }
@@ -986,6 +1004,10 @@ namespace gum_tests {
     CHECK(equal(*t4, *t5));
     mydelete(t4);
     mydelete(t5);
+
+    deletePointedValues(t1);
+    deletePointedValues(t2);
+    deletePointedValues(t3);
 
     for (gum::Idx i = 0; i < vars.size(); ++i)
       delete vars[i];

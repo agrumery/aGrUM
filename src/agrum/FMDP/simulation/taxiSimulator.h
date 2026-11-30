@@ -197,10 +197,9 @@ namespace gum {
     LabelizedVariable*                                            _fuelLevel_;
 
     /// Actions
-    Sequence< Idx >                _taxiActions_;
-    HashTable< Idx, std::string* > _actionMap_;   // __actionMap.insert ( actionId,
-    // new std::string ( action ) );
-    TaxiSimulationAction _lastAction_;
+    Sequence< Idx >               _taxiActions_;
+    HashTable< Idx, std::string > _actionMap_;   // the name of each action
+    TaxiSimulationAction          _lastAction_;
 
     /// Reward
     double _reward_;

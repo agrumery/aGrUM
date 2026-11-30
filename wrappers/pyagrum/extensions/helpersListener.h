@@ -80,4 +80,37 @@ namespace PyAgrumHelper {
     Py_XDECREF(slot);
     slot = pyfunc;
   }
+
+  /**
+   * Replaces the callback stored in slot by pyfunc, for a listener kept alive by a model (structure
+   * listeners). The reference to pyfunc is kept by the Python proxy of the listener (pyListener, in
+   * its dict `_callbacks`, under name), where the garbage collector sees it: a callback referring
+   * to the model (a bound method of an object holding the model) would otherwise make a cycle model
+   * -> listener -> callback -> model that is never collected. slot only borrows pyfunc, which lives
+   * as long as the proxy, owner of the C++ listener.
+   * @throw gum::InvalidArgument if pyfunc is not callable (slot is then unchanged)
+   * @throw gum::OperationNotAllowed if pyfunc cannot be stored in pyListener (slot is then
+   * unchanged)
+   */
+  inline void setBorrowedListenerCallback(PyObject*&  slot,
+                                          PyObject*   pyfunc,
+                                          PyObject*   pyListener,
+                                          const char* name) {
+    if (!PyCallable_Check(pyfunc)) { GUM_ERROR(gum::InvalidArgument, "Need a callable object!") }
+    PyObject* callbacks = PyObject_GetAttrString(pyListener, "_callbacks");
+    if (callbacks == nullptr) {
+      PyErr_Clear();
+      callbacks = PyDict_New();
+      if (callbacks != nullptr && PyObject_SetAttrString(pyListener, "_callbacks", callbacks) < 0)
+        Py_CLEAR(callbacks);
+    }
+    const bool stored = callbacks != nullptr && PyDict_Check(callbacks)
+                     && PyDict_SetItemString(callbacks, name, pyfunc) == 0;
+    Py_XDECREF(callbacks);
+    if (!stored) {
+      PyErr_Clear();
+      GUM_ERROR(gum::OperationNotAllowed, "The callback cannot be kept by the listener")
+    }
+    slot = pyfunc;
+  }
 }   // namespace PyAgrumHelper

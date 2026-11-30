@@ -39,6 +39,7 @@
 ############################################################################
 
 import contextlib
+import gc
 import io
 import unittest
 
@@ -49,6 +50,35 @@ from .pyAgrumTestSuite import addTests, pyAgrumTestCase
 
 
 class TestCtbnModel(pyAgrumTestCase):
+  def testCimTensorsOutliveTheCtbn(self):
+    # the variables of the CIMs are clones owned by the CTBN: what the CIMs give keeps them alive
+    def tensors():
+      ctbn = ct.CTBN()
+      ctbn.add(gum.LabelizedVariable("A", "", 2))
+      ctbn.add(gum.LabelizedVariable("B", "", 3))
+      ctbn.addArc("A", "B")
+      cim = ctbn.CIM("B")
+      res = {
+        "asTensor": cim.asTensor(),
+        "getTensor": cim.getTensor(),
+        "extract": cim.extract({ct.CIM.varI("B"): 0}).asTensor(),
+        "amalgamate": (ctbn.CIM("A") * cim).asTensor(),
+      }
+      return res, {name: t.names for name, t in res.items()}
+
+    computed, expected = tensors()
+    gc.collect()
+    _ = [gum.LabelizedVariable(f"other{i}", "", 7) for i in range(1000)]  # reuses the memory of freed variables
+    self.assertEqual({name: t.names for name, t in computed.items()}, expected)
+    self.assertEqual(len(expected["extract"]), len(expected["asTensor"]) - 1)
+
+  def testCimFromStatsOfATemporaryTrajectory(self):
+    data = {0: [(0.0, "A", "a0"), (1.0, "A", "a1"), (3.0, "A", "a0")]}
+    T, M = ct.Trajectory(data).computeStats("A", [])
+    gc.collect()
+    cim = ct.computeCIMFromStats("A", M, T)
+    self.assertEqual(set(cim.names), {ct.CIM.varI("A"), ct.CIM.varJ("A")})
+
   def testCtbn1(self):
     ctbn1 = ct.CTBN()
     A = gum.LabelizedVariable("A", "A", ["a0", "a1", "a2"])

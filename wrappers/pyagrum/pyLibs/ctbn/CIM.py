@@ -42,6 +42,16 @@ import numpy
 
 import pyagrum
 
+
+def _keepAlive(tensor: pyagrum.Tensor, *owners) -> pyagrum.Tensor:
+  """
+  Keeps alive the objects owning the variables of ``tensor`` (a Tensor only refers to its variables) and returns
+  ``tensor``. The variables of a CTBN (the clones of its CIMs) belong to it: a Tensor built from them may outlive it.
+  """
+  tensor._ctbnOwners = getattr(tensor, "_ctbnOwners", ()) + owners
+  return tensor
+
+
 """
 This file contains the CIM class (Conditional Intensity Matrix).
 """
@@ -72,7 +82,7 @@ class CIM:
     if pot is None:
       self._pot = pyagrum.Tensor()
     else:
-      self._pot = pyagrum.Tensor(pot)
+      self._pot = _keepAlive(pyagrum.Tensor(pot), pot)
     self._recordVars()
 
   def __getitem__(self, i):
@@ -163,7 +173,7 @@ class CIM:
     CIM
         The extracted CIM.
     """
-    return CIM(self._pot.extract(ctxt))
+    return CIM(_keepAlive(self._pot.extract(ctxt), self._pot))
 
   def asTensor(self) -> pyagrum.Tensor:
     """
@@ -173,7 +183,7 @@ class CIM:
     pyagrum.Tensor
       a copy of the internal tensor
     """
-    return pyagrum.Tensor(self._pot)
+    return _keepAlive(pyagrum.Tensor(self._pot), self._pot)
 
   @property
   def varNames(self):
@@ -440,9 +450,9 @@ class CIM:
 
     # Checks if either one of the CIM is empty
     if cimX.nbrDim() == 0:
-      return CIM(pyagrum.Tensor(cimY._pot))
+      return CIM(cimY._pot)
     if cimY.nbrDim() == 0:
-      return CIM(pyagrum.Tensor(cimX._pot))
+      return CIM(cimX._pot)
 
     # Names of the non-parent variables from the CIM
     sX = {self.varRadical(v) for v in cimX.variablesSequence() if not self.isParent(v)}
@@ -506,6 +516,7 @@ class CIM:
 
       i.inc()  # next combination of variables
 
+    _keepAlive(amal._pot, cimX._pot, cimY._pot)
     return amal
 
   def getTensor(self) -> pyagrum.Tensor:
@@ -515,4 +526,4 @@ class CIM:
     pyagrum.Tensor
         A copy of the CIM's tensor
     """
-    return pyagrum.Tensor(self._pot)
+    return _keepAlive(pyagrum.Tensor(self._pot), self._pot)

@@ -148,16 +148,15 @@ namespace gum {
       std::string varName        = currentVar.attribute("id");
       std::string varDescription = varName;
 
-      // Instanciation de la variable
-      auto newVar = new LabelizedVariable(varName, varDescription, 0);
+      // the variable (a local one: nothing to release if addLabel or add throws)
+      LabelizedVariable newVar(varName, varDescription, 0);
 
       // Getting variable outcomes
       for (const auto& state: currentVar.children("state"))
-        newVar->addLabel(state.attribute("id"));
+        newVar.addLabel(state.attribute("id"));
 
-      // Add the variable to the bn and then delete newVar (add makes a copy)
-      _bn_->add(*newVar);
-      delete (newVar);
+      // Add the variable to the bn (add makes a copy)
+      _bn_->add(newVar);
 
       // Emitting progress.
       int progress = (int)((float)nbIte / (float)nbVar * 45) + 10;

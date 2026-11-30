@@ -55,6 +55,13 @@
 %ignore gum::Instantiation::reorder(const Sequence< const DiscreteVariable* >&);
 %ignore gum::Instantiation::reorder(const std::vector< std::string >&);
 
+// In-place operators return *this and SAFE_REFERENCE_RESULT (gum_typemaps.i) returns the calling Python object: SWIG's
+// default for them (disown self, own the result) would leave that object without owner (never deleted).
+%nodelobject gum::Instantiation::operator+=;
+%nodelobject gum::Instantiation::operator-=;
+%feature("new", "0") gum::Instantiation::operator+=;
+%feature("new", "0") gum::Instantiation::operator-=;
+
 %extend gum::Instantiation {
   // variables, names or both; as in C++, what is not in the instantiation is ignored
   void reorder(PyObject* v) {

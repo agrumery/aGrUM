@@ -9,9 +9,8 @@ on existing code.
 
     - New features and behaviour changes
 
-        - **Nodes by ids, names or both** in many more methods (`BNLearner.useK2`, `setTotalOrder`, `knowing` of
-          the statistics, `Counterfactual`, `qBNMC`...); `setTargets`, the projections of `Tensor`,
-          `BNLearner.useK2` and `setSliceOrder` take any iterable.
+        - **Nodes by ids, names or both** in more methods (`BNLearner.useK2`, `setTotalOrder`, `knowing` of statistics,
+          `Counterfactual`, `qBNMC`); `setTargets`, `Tensor` projections, `useK2`, `setSliceOrder` take any iterable.
         - **Exact inferences**: `VariableElimination` gets the methods of the other exact inferences; the nodes
           d-separated from the targets are always removed (see deprecations).
         - **BNClassifier**: the id of a node is the position of its column; constant columns are removed with a
@@ -19,9 +18,8 @@ on existing code.
         - **Learning**: `learnBN`/`learnParameters` raise `SizeError` for a CPT larger than
           `pyagrum.config['learning', 'maxCPTSize']` (10 GB, the process was killed by the system).
         - **mutilateBN** now relies on the C++ `BNMutilation`.
-        - Deprecated after 3.4.0: `BayesNet.contextualize()` (use `mutilateBN`), `KTBNModality`,
-          `PythonLoadListener`, `Instantiation.isMutable()`,
-          `setRelevantTensorsFinderType()` and the finder argument of the exact inferences, `nbBins` of `audit`.
+        - Deprecated after 3.4.0: `BayesNet.contextualize()` (use `mutilateBN`), `KTBNModality`, `PythonLoadListener`,
+          `Instantiation.isMutable()`, `setRelevantTensorsFinderType()` (and the finder argument), `nbBins` of `audit`.
 
     - Bug fixes
 
@@ -43,6 +41,8 @@ on existing code.
           inference (`InvalidArgument`).
         - **BNLearner statistics**: a string given as `knowing` is one column (`"AB"` conditioned on `A` and `B`),
           `knowing=0` is the column 0 (it was ignored).
+        - **Memory leaks**: `+=`, `-=`, `*=`, `/=` of `Tensor` and `Instantiation`, `clone()`, structure listeners,
+          `PRMexplorer` (a new `load()` replaces the PRM); CTBN tensors keep their variables (`computeCIMFromStats`).
         - Smaller fixes: missing files raise `GumIOError` for every format, `str` of a `ctbn.CIM`,
           `PRMexplorer.cpf()`, `getJT`, `JunctionTreeGenerator` with an MRF, documentation of several classes.
 
@@ -92,9 +92,11 @@ on existing code.
         - **Approximation schemes**: `maxIter` checked at every iteration; `MCBNDistance` and `GibbsBNdistance` no
           longer stop at the first check; `ExactBNdistance` and `entropy` give exactly 0.
         - **Learning**: templates with non-contiguous ids, `useDirichletPrior(bn)` by names, repeated columns, EM
-          min diff criterion on a decrease, `KTBNLearner` domains from every trajectory.
-        - **Memory**: leaks (refused aggregators, credal threads, XML/O3PRM readers, `BayesNetFactory`...), reads
-          beyond the scanners' buffer, double delete when assigning a scheme with a listener; debug builds fixed.
+          min diff criterion on a decrease, `KTBNLearner` domains from every trajectory; MIIC keeps its exceptions.
+        - **Memory**: leaks (readers, aggregators, credal threads, MIIC, CNF writer, O3PRMR, parsers, `TaxiSimulator`),
+          reads beyond the scanners' buffer, double delete when assigning a scheme with a listener; debug builds fixed.
+        - **O3PRMR**: a command outside any request block (`O3prmrInterpreter::interpretLine`) was ignored; copying a
+          session copies its commands (they were shared).
         - Smaller fixes: `BayesNetFragment` by name, `SimplicialSet`, `maxNonOneParam()`; CMake package with
           `AGRUM_BUILD_SHARED_LIBS` (#212); `act doc --build-dir`; pyLibs copied by every build of pyAgrum.
 

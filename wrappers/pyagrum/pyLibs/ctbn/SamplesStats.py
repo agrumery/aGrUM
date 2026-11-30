@@ -44,7 +44,7 @@ import math
 import matplotlib.pyplot as plt
 
 import pyagrum
-from pyagrum.ctbn.CIM import CIM
+from pyagrum.ctbn.CIM import CIM, _keepAlive
 from pyagrum.ctbn.CTBN import CTBN
 
 """
@@ -300,7 +300,7 @@ def computeCIMFromStats(X: str, M: pyagrum.Tensor, T: pyagrum.Tensor) -> pyagrum
         res.set(i, M.get(i) / t)
     i.inc()
 
-  return res
+  return _keepAlive(res, M, T)
 
 
 class Trajectory:
@@ -467,7 +467,7 @@ class Trajectory:
       current.inc()
 
     Mxu = Mxu.putFirst(X_to.name())
-    return (Txu / n, Mxu / n)
+    return (_keepAlive(Txu / n, self.ctbn), _keepAlive(Mxu / n, self.ctbn))
 
   def computeAllCIMs(self):
     """
@@ -635,7 +635,7 @@ class Trajectory:
     Txu.putFirst(X_from.name())
     Txyu.putFirst(X_from.name())
     Mxyu = Mxyu.putFirst(X_to.name())
-    return (Txu, Txyu, Mxyu)
+    return (_keepAlive(Txu, self.ctbn), _keepAlive(Txyu, self.ctbn), _keepAlive(Mxyu, self.ctbn))
 
 
 class Stats:
@@ -673,6 +673,6 @@ class Stats:
 
   def __init__(self, trajectory: Trajectory, X: str, Y: str, par: list[str]):
     self.Tx, self.Txy, self.Mxy = trajectory.computeStatsForTests(X, Y, par)
-    self.Mx = pyagrum.Tensor(self.Mxy).sumOut([Y])
+    self.Mx = _keepAlive(pyagrum.Tensor(self.Mxy).sumOut([Y]), self.Mxy)
     self.Qx = computeCIMFromStats(X, self.Mx, self.Tx)
     self.Qxy = computeCIMFromStats(X, self.Mxy, self.Txy)

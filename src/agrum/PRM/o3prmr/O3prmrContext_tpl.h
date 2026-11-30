@@ -361,7 +361,7 @@ namespace gum {
         for (std::vector< O3prmrCommand* >::const_iterator i = c.m_commands.begin();
              i < c.m_commands.end();
              i++)
-          addCommand(*i);
+          addCommand(static_cast< const O3prmrCommand* >(*i));   // a copy: c keeps its commands
 
         return *this;
       }

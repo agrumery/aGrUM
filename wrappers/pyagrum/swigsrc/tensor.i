@@ -50,6 +50,17 @@
 %ignore gum::MultiDimDecorator;
 %ignore gum::MultiDimArray;
 
+// In-place operators return *this and SAFE_REFERENCE_RESULT (gum_typemaps.i) returns the calling Python object: SWIG's
+// default for them (disown self, own the result) would leave that object without owner (never deleted).
+%nodelobject gum::Tensor<double>::operator+=;
+%nodelobject gum::Tensor<double>::operator-=;
+%nodelobject gum::Tensor<double>::operator*=;
+%nodelobject gum::Tensor<double>::operator/=;
+%feature("new", "0") gum::Tensor<double>::operator+=;
+%feature("new", "0") gum::Tensor<double>::operator-=;
+%feature("new", "0") gum::Tensor<double>::operator*=;
+%feature("new", "0") gum::Tensor<double>::operator/=;
+
 /* keep tracks of variables to trick with  garbage collector */
 %pythonprepend gum::Tensor<double>::Tensor %{
         vars=[] # checking for python contructor with a list of variables

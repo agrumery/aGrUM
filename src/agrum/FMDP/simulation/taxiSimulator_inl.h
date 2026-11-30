@@ -58,7 +58,7 @@ namespace gum {
   }
 
   INLINE const std::string& TaxiSimulator::actionName(Idx actionId) {
-    return *_actionMap_[actionId];
+    return _actionMap_[actionId];
   }
 
   INLINE SequenceIteratorSafe< Idx > TaxiSimulator::beginActions() {

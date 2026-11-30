@@ -634,6 +634,12 @@ typedef PyObject PyAgrumDict;
 }
 %enddef
 
+// The structure listeners (PythonBNListener, PythonMRFListener) keep their callbacks in their Python proxy, the calling
+// object, given to their setters as `pyListener` (no argument on the Python side).
+%typemap(in, numinputs=0) PyObject* pyListener {
+  $1 = swig_obj[0];
+}
+
 %define SAFE_CONST_POINTER_RESULT(TYPE)
 %typemap(out) const TYPE* {
   $result = SWIG_NewPointerObj(SWIG_as_voidptr($1), $1_descriptor, $owner);

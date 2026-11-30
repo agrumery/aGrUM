@@ -187,6 +187,14 @@ class PRMexplorerTestCase(pyAgrumTestCase):
     self.assertEqual(cpf.names, ("smoking",))
     self.assertEqual(cpf.tolist(), expected)
 
+  def testO3PRMLoadReplacesThePRM(self):
+    prm = self._load("Asia.o3prm")
+    self.assertTrue(prm.isClass("Asia"))
+    prm.load(self.agrumSrcDir("o3prm/types.o3prm"), self.agrumSrcDir("o3prm"))
+    # the PRM of the first file is released: its classes are not mixed with those of the second one
+    self.assertFalse(prm.isClass("Asia"))
+    self.assertEqual(prm.classes(), self._load("types.o3prm").classes())
+
 
 ts = unittest.TestSuite()
 addTests(ts, PRMexplorerTestCase)

@@ -70,7 +70,11 @@ class PRMexplorer {
    */
   PRMexplorer(void) {}
 
-  ~PRMexplorer(void) {}
+  ~PRMexplorer(void) { releasePRM_(); }
+
+  // the explorer owns the PRM of its reader: no copy
+  PRMexplorer(const PRMexplorer&)            = delete;
+  PRMexplorer& operator=(const PRMexplorer&) = delete;
 
   /**
    * Fill an explorer from a filename and a classpath
@@ -79,23 +83,24 @@ class PRMexplorer {
    * @param verbose to print warnings and errors
    */
   void load(std::string filename, std::string classpath = "", bool verbose = false) {
-    _prm_ = nullptr;
+    releasePRM_();        // a new PRM for each file: the former one is released
     _cpfIndex_.clear();   // the CPFs already returned are kept in _cpfs_
 
     std::stringstream stream;
 
-    _reader_.setClassPath(classpath);
+    _reader_ = std::make_unique< gum::prm::o3prm::O3prmReader< double > >();
+    _reader_->setClassPath(classpath);
 
-    _reader_.readFile(filename);   // returns the number of errors and warnings
+    _reader_->readFile(filename);   // returns the number of errors and warnings
 
-    _reader_.showElegantErrorsAndWarnings(stream);
-    if (_reader_.errors() > 0) {   // warnings alone do not prevent the loading
-      _reader_.showErrorCounts(stream);
+    _reader_->showElegantErrorsAndWarnings(stream);
+    if (_reader_->errors() > 0) {   // warnings alone do not prevent the loading
+      _reader_->showErrorCounts(stream);
       GUM_ERROR(gum::FatalError, stream.str())
     }
     if (verbose) { std::cout << stream.str() << std::endl; }
 
-    _prm_ = _reader_.prm();
+    _prm_ = _reader_->prm();
   }
 
   /**
@@ -563,6 +568,16 @@ class PRMexplorer {
   // the CPFs of the current prm, by class and attribute
   std::map< std::pair< std::string, std::string >, const NamedCPF_* > _cpfIndex_;
 
-  gum::prm::PRM< double >*               _prm_ = nullptr;   // reader.prm() once a prm is loaded
-  gum::prm::o3prm::O3prmReader< double > _reader_;
+  gum::prm::PRM< double >* _prm_ = nullptr;   // reader.prm() once a prm is loaded
+  // the reader of the last load: its PRM (complete or not) is not released by the reader but by
+  // releasePRM_
+  std::unique_ptr< gum::prm::o3prm::O3prmReader< double > > _reader_;
+
+  void releasePRM_() {
+    _prm_ = nullptr;
+    if (_reader_ != nullptr) {
+      delete _reader_->prm();
+      _reader_.reset();
+    }
+  }
 };

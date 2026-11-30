@@ -489,6 +489,7 @@ struct ParserDestroyCaller<T, true> {
 };
 void Parser::Parse() {
   t = nullptr;
+  delete dummyToken;   // a parser may parse several times (gum::Formula::result())
   la = dummyToken = new Token();
   la->val = coco_string_create( L"Dummy Token" );
   Get();

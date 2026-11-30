@@ -45,6 +45,8 @@
  * @author Quentin FALCAND, Marvin LASSERRE and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
 
+#include <memory>
+
 #include <agrum/base/core/hashTable.h>
 #include <agrum/base/core/heap.h>
 #include <agrum/base/core/timer.h>
@@ -57,6 +59,19 @@
 namespace gum {
 
   namespace learning {
+
+    namespace {
+      // frees the triples still in the heap of rankings when it goes out of scope (end of the
+      // iteration phase, which stops before emptying the heap, or exception)
+      struct RankingsOwner {
+        Heap< CondRanking, GreaterPairOn2nd >& rank;
+
+        ~RankingsOwner() {
+          while (!rank.empty())
+            delete rank.pop().first;
+        }
+      };
+    }   // namespace
 
     // ##########################################################################
     // Constructors / Destructors
@@ -132,6 +147,7 @@ namespace gum {
       graph = initGraph_(graph);
 
       Heap< CondRanking, GreaterPairOn2nd >                           rank;
+      const RankingsOwner                                             rankOwner{rank};
       HashTable< std::pair< NodeId, NodeId >, std::vector< NodeId > > sep_set;
 
       initiation_(*mi_, graph, sep_set, rank);
@@ -150,6 +166,7 @@ namespace gum {
       graph = initGraph_(graph);
 
       Heap< CondRanking, GreaterPairOn2nd >                           rank;
+      const RankingsOwner                                             rankOwner{rank};
       HashTable< std::pair< NodeId, NodeId >, std::vector< NodeId > > sep_set;
 
       initiation_(*mi_, graph, sep_set, rank);
@@ -207,44 +224,39 @@ namespace gum {
                           MixedGraph&                 graph,
                           HashTable< std::pair< NodeId, NodeId >, std::vector< NodeId > >& sepSet,
                           Heap< CondRanking, GreaterPairOn2nd >&                           rank) {
-      CondRanking best;
-      Size        steps_init = current_step_;
-      Size        steps_iter = rank.size();
+      Size steps_init = current_step_;
+      Size steps_iter = rank.size();
 
-      try {
-        while (rank.top().second > 0.5) {
-          best = rank.pop();
+      while (!rank.empty() && rank.top().second > 0.5) {
+        const std::unique_ptr< CondThreePoints > best(rank.pop().first);
 
-          const NodeId          x  = std::get< 0 >(*(best.first));
-          const NodeId          y  = std::get< 1 >(*(best.first));
-          const NodeId          z  = std::get< 2 >(*(best.first));
-          std::vector< NodeId > ui = std::move(std::get< 3 >(*(best.first)));
+        const NodeId          x  = std::get< 0 >(*best);
+        const NodeId          y  = std::get< 1 >(*best);
+        const NodeId          z  = std::get< 2 >(*best);
+        std::vector< NodeId > ui = std::move(std::get< 3 >(*best));
 
-          ui.push_back(z);
-          const double i_xy_ui = mutualInformation.score(x, y, ui);
-          if (i_xy_ui < 0) {
-            graph.eraseEdge(Edge(x, y));
-            GUM_SL_EMIT(x,
-                        y,
-                        "Remove " << x << " - " << y,
-                        "Independent based on MutualInformation knowing Sep "
-                            << ui << "Mutual information:" << i_xy_ui)
-            sepSet.insert(std::make_pair(x, y), std::move(ui));
-          } else {
-            findBestContributor_(x, y, ui, graph, mutualInformation, rank);
-          }
-
-          delete best.first;
-
-          ++current_step_;
-          if (onProgress.hasListener()) {
-            GUM_EMIT3(onProgress,
-                      (current_step_ * 66) / (steps_init + steps_iter),
-                      0.,
-                      timer_.step());
-          }
+        ui.push_back(z);
+        const double i_xy_ui = mutualInformation.score(x, y, ui);
+        if (i_xy_ui < 0) {
+          graph.eraseEdge(Edge(x, y));
+          GUM_SL_EMIT(x,
+                      y,
+                      "Remove " << x << " - " << y,
+                      "Independent based on MutualInformation knowing Sep "
+                          << ui << "Mutual information:" << i_xy_ui)
+          sepSet.insert(std::make_pair(x, y), std::move(ui));
+        } else {
+          findBestContributor_(x, y, ui, graph, mutualInformation, rank);
         }
-      } catch (...) {}   // heap is empty
+
+        ++current_step_;
+        if (onProgress.hasListener()) {
+          GUM_EMIT3(onProgress,
+                    (current_step_ * 66) / (steps_init + steps_iter),
+                    0.,
+                    timer_.step());
+        }
+      }
       current_step_ = steps_init + steps_iter;
       if (onProgress.hasListener()) { GUM_EMIT3(onProgress, 66, 0., timer_.step()); }
       current_step_ = steps_init + steps_iter;

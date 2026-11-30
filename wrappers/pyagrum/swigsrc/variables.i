@@ -47,7 +47,7 @@
 %rename ( index ) gum::DiscretizedVariable<double>::index(const double& tick) const;
 %ignore **::ticksAsDoubles() const;
 
-%newobject gum::LabelizedVariable::clone();
+%newobject *::clone() const;
 
 %extend gum::DiscreteVariable {
   %pythoncode %{

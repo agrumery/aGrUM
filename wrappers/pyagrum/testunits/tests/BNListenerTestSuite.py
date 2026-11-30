@@ -38,11 +38,13 @@
 #                                                                          #
 ############################################################################
 
+import gc
 import os
 import sys
 import tempfile
 import unittest
 import warnings
+import weakref
 
 import pyagrum as gum
 
@@ -200,6 +202,28 @@ class TestOtherModelsListeners(pyAgrumTestCase):
         model.add(gum.LabelizedVariable("a", "a", 2))
         model.erase("a")
         self.assertEqual(events, [("added", "a"), ("deleted", 0)])
+
+  def testListenerReferringToTheModelIsCollected(self):
+    class Observer:
+      def __init__(self, model):
+        self.model = model
+        self.names = []
+        model.addStructureListener(whenNodeAdded=self.added)
+
+      def added(self, i, name):
+        self.names.append(name)
+
+    for cls in (gum.BayesNet, gum.InfluenceDiagram, gum.MarkovRandomField):
+      with self.subTest(model=cls.__name__):
+        model = cls()
+        observer = Observer(model)
+        model.add(gum.LabelizedVariable("a", "a", 2))
+        self.assertEqual(observer.names, ["a"])
+        # model -> listener -> callback (bound method) -> observer -> model: a cycle seen by the garbage collector
+        ref = weakref.ref(model)
+        del model, observer
+        gc.collect()
+        self.assertIsNone(ref())
 
 
 class TestListenerCallbacks(pyAgrumTestCase):

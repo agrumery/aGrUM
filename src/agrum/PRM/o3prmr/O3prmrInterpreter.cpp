@@ -46,6 +46,7 @@
  * @author Pierre-Henri WUILLEMIN(_at_LIP6), Ni NI, Lionel TORTI & Vincent RENAUDINEAU
  */
 #include <filesystem>
+#include <memory>
 
 #include <agrum/agrum.h>
 
@@ -165,9 +166,11 @@ namespace gum {
           O3prmrContext< double > c{std::string(filename)};
 
           // On vérifie la syntaxe
-          unsigned char* buffer = new unsigned char[file_content.length() + 1];
-          strcpy((char*)buffer, file_content.c_str());
-          Scanner s(buffer, int(file_content.length() + 1));
+          // the scanner copies the buffer
+          auto buffer
+              = std::unique_ptr< unsigned char[] >(new unsigned char[file_content.length() + 1]);
+          strcpy((char*)buffer.get(), file_content.c_str());
+          Scanner s(buffer.get(), int(file_content.length() + 1));
           Parser  p(&s);
           p.setO3prmrContext(&c);
           p.Parse();
@@ -411,8 +414,7 @@ namespace gum {
                   << std::endl
                   << std::endl;
 
-          // todo : check memory leak
-          // delete new_session; ??
+          delete new_session;   // copied (or added) to the global context
         }
 
         if (isVerboseMode() && errors() != 0) m_errors.elegantErrorsAndWarnings(m_log);

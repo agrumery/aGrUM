@@ -16305,7 +16305,8 @@ class PythonBNListener(object):
     -----
         A listener is usually created and returned by `pyagrum.BayesNet.addStructureListener` or
         `pyagrum.InfluenceDiagram.addStructureListener`; the model keeps it alive. Several listeners can be added to the
-        same model.
+        same model. A function referring to the model (a method of an object holding it) does not prevent the release of
+        the model.
 
     Parameters
     ----------
@@ -16329,7 +16330,8 @@ class PythonBNListener(object):
         -----
             A listener is usually created and returned by `pyagrum.BayesNet.addStructureListener` or
             `pyagrum.InfluenceDiagram.addStructureListener`; the model keeps it alive. Several listeners can be added to the
-            same model.
+            same model. A function referring to the model (a method of an object holding it) does not prevent the release of
+            the model.
 
         Parameters
         ----------
@@ -16340,7 +16342,6 @@ class PythonBNListener(object):
 
         """
         _pyagrumcpp.PythonBNListener_swiginit(self, _pyagrumcpp.new_PythonBNListener(model, vnm))
-    __swig_destroy__ = _pyagrumcpp.delete_PythonBNListener
 
     def whenNodeAdded(self, source: object, id: int) -> None:
         r"""
@@ -16478,6 +16479,7 @@ class PythonBNListener(object):
 
         """
         return _pyagrumcpp.PythonBNListener_setWhenNodeDeleted(self, pyfunc)
+    __swig_destroy__ = _pyagrumcpp.delete_PythonBNListener
 
 # Register PythonBNListener in _pyagrumcpp:
 _pyagrumcpp.PythonBNListener_swigregister(PythonBNListener)
@@ -16490,7 +16492,8 @@ class PythonMRFListener(object):
     Notes
     -----
         A listener is usually created and returned by `pyagrum.MarkovRandomField.addStructureListener`; the model keeps
-        it alive. Several listeners can be added to the same model.
+        it alive. Several listeners can be added to the same model. A function referring to the model (a method of an
+        object holding it) does not prevent the release of the model.
 
     Parameters
     ----------
@@ -16513,7 +16516,8 @@ class PythonMRFListener(object):
         Notes
         -----
             A listener is usually created and returned by `pyagrum.MarkovRandomField.addStructureListener`; the model keeps
-            it alive. Several listeners can be added to the same model.
+            it alive. Several listeners can be added to the same model. A function referring to the model (a method of an
+            object holding it) does not prevent the release of the model.
 
         Parameters
         ----------
@@ -16524,7 +16528,6 @@ class PythonMRFListener(object):
 
         """
         _pyagrumcpp.PythonMRFListener_swiginit(self, _pyagrumcpp.new_PythonMRFListener(model, vnm))
-    __swig_destroy__ = _pyagrumcpp.delete_PythonMRFListener
 
     def whenNodeAdded(self, source: object, id: int) -> None:
         r"""
@@ -16664,6 +16667,7 @@ class PythonMRFListener(object):
 
         """
         return _pyagrumcpp.PythonMRFListener_setWhenNodeDeleted(self, pyfunc)
+    __swig_destroy__ = _pyagrumcpp.delete_PythonMRFListener
 
 # Register PythonMRFListener in _pyagrumcpp:
 _pyagrumcpp.PythonMRFListener_swigregister(PythonMRFListener)

@@ -373,6 +373,18 @@ namespace gum_tests {
     } catch (gum::Exception&) { CHECK(false); }
   }
 
+  GUM_TEST(CommandOutsideARequestBlock) {
+    // a single command, outside any request block (interpretLine), is interpreted
+    gum::prm::o3prmr::O3prmrInterpreter si;
+    si.setSyntaxMode(false);
+    si.addPath(GET_RESSOURCES_PATH("o3prmr/ADD/"));
+    CHECK(si.interpretFile(GET_RESSOURCES_PATH("o3prmr/ADD/Request.o3prmr")));
+
+    CHECK(si.interpretLine("? Objects.exemple_ADD.top.state;"));
+    CHECK_EQ(si.errors(), static_cast< gum::Size >(0));
+    CHECK_EQ(si.results().size(), static_cast< gum::Size >(1));
+  }
+
   GUM_TEST(OrAnd) {
     try {
       gum::prm::o3prmr::O3prmrInterpreter si;

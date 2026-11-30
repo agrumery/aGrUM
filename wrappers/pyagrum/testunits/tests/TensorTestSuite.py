@@ -489,6 +489,29 @@ class TestOperators(pyAgrumTestCase):
     p /= q
     self.assertEqual(z.tolist(), p.tolist())
 
+  def testInPlaceOperatorsKeepOwnership(self):
+    a = gum.LabelizedVariable("a", "a", 2)
+    q = gum.Tensor().add(a).fillWith([1, 2])
+    p = gum.Tensor().add(a).fillWith([3, 4])
+    for operand in (q, 2.0):
+      p += operand
+      self.assertTrue(p.thisown)
+      p -= operand
+      self.assertTrue(p.thisown)
+      p *= operand
+      self.assertTrue(p.thisown)
+      p /= operand
+      self.assertTrue(p.thisown)
+    self.assertEqual(p.tolist(), [3, 4])
+
+    # a Tensor that does not own its C++ object (a CPT of a BN) stays not owned
+    bn = gum.fastBN("A->B")
+    cpt = bn.cpt("B")
+    cpt *= 2.0
+    self.assertFalse(cpt.thisown)
+    del bn
+    self.assertEqual(cpt.sum(), 4.0)
+
   def testMargOutOperators(self):
     a, b, c, d = [gum.LabelizedVariable(s, s, 3) for s in "abcd"]
     p = gum.Tensor()

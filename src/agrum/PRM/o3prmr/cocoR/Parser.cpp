@@ -141,10 +141,12 @@ void Parser::o3prmr() {
 				RequestBloc();
 			}
 		} else if (StartOf(2)) {
-			currentSession__ = new O3prmrSession<double>("default");
-			context__->addSession( *currentSession__ );
-			
+			currentSession__ = new O3prmrSession<double>("default"); 
 			Command();
+			context__->addSession( *currentSession__ );
+			delete currentSession__;
+			currentSession__ = nullptr;
+			
 		} else SynErr(32);
 }
 
@@ -170,7 +172,9 @@ void Parser::RequestBloc() {
 		}
 		while (!(la->kind == _EOF || la->kind == 17 /* "}" */)) {SynErr(33); Get();}
 		Expect(17 /* "}" */);
-		context__->addSession( *currentSession__ ); currentSession__ = nullptr; 
+		context__->addSession( *currentSession__ ); // copied by the context
+		delete currentSession__;
+		currentSession__ = nullptr; 
 }
 
 void Parser::Command() {
@@ -367,6 +371,7 @@ struct ParserDestroyCaller<T, true> {
 };
 void Parser::Parse() {
   t = nullptr;
+  delete dummyToken;   // a parser may parse several times (gum::Formula::result())
   la = dummyToken = new Token();
   la->val = coco_string_create( L"Dummy Token" );
   Get();

@@ -111,19 +111,19 @@ namespace gum {
     // *****************************************************************************************
     // Défintion des actions du problème
     _taxiActions_.insert(GoNorth);
-    _actionMap_.insert(GoNorth, new std::string("Go North"));
+    _actionMap_.insert(GoNorth, "Go North");
     _taxiActions_.insert(GoEast);
-    _actionMap_.insert(GoEast, new std::string("Go East"));
+    _actionMap_.insert(GoEast, "Go East");
     _taxiActions_.insert(GoSouth);
-    _actionMap_.insert(GoSouth, new std::string("Go South"));
+    _actionMap_.insert(GoSouth, "Go South");
     _taxiActions_.insert(GoWest);
-    _actionMap_.insert(GoWest, new std::string("Go West"));
+    _actionMap_.insert(GoWest, "Go West");
     _taxiActions_.insert(PickUp);
-    _actionMap_.insert(PickUp, new std::string("Pick Up"));
+    _actionMap_.insert(PickUp, "Pick Up");
     _taxiActions_.insert(PutDown);
-    _actionMap_.insert(PutDown, new std::string("Put Down"));
+    _actionMap_.insert(PutDown, "Put Down");
     _taxiActions_.insert(FillUp);
-    _actionMap_.insert(FillUp, new std::string("FillUp"));
+    _actionMap_.insert(FillUp, "FillUp");
   }
 
   TaxiSimulator::~TaxiSimulator() {

@@ -46,6 +46,16 @@ from .pyAgrumTestSuite import addTests, pyAgrumTestCase
 
 
 class TestInstantiation(pyAgrumTestCase):
+  def testInPlaceOperatorsKeepOwnership(self):
+    a = gum.LabelizedVariable("a", "", 3)
+    i = gum.Instantiation()
+    i.add(a)
+    i += 2
+    self.assertTrue(i.thisown)
+    i -= 1
+    self.assertTrue(i.thisown)
+    self.assertEqual(i.val(a), 1)
+
   def testSetterAndGetter(self):
     bn = gum.fastBN("a{chaud|tiede|froid}->b[5]<-c->d->e;c->e")
     i = bn.completeInstantiation()

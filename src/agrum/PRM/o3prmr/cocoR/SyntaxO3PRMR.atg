@@ -115,17 +115,20 @@ o3prmr =                 (. std::string s, alias; currentSession__ = 0; .)
       SYNC ';'
     }
     { RequestBloc }
-  |                     (.
-                            currentSession__ = new O3prmrSession<double>("default");
-                            context__->addSession( *currentSession__ );
+  |                     (. currentSession__ = new O3prmrSession<double>("default"); .)
+    Command             (. // the context keeps a copy of the session, once its command is added
+                           context__->addSession( *currentSession__ );
+                           delete currentSession__;
+                           currentSession__ = nullptr;
                         .)
-    Command
   ).
 
 RequestBloc = request word  (. currentSession__ = new O3prmrSession<double>(gum::narrow(t->val)); .)
               '{' {
                     Command
-              } SYNC '}'         (. context__->addSession( *currentSession__ ); currentSession__ = nullptr; .)
+              } SYNC '}'         (. context__->addSession( *currentSession__ ); // copied by the context
+                                    delete currentSession__;
+                                    currentSession__ = nullptr; .)
               .
 
 Command = ( Observe |

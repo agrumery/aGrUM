@@ -235,6 +235,7 @@ namespace gum {
             while (!(orderStruct.begin().val())->empty()) {
               delete orderStruct.begin().val()->begin().val()->first;
               delete orderStruct.begin().val()->begin().val()->second;
+              delete orderStruct.begin().val()->begin().val();
               (orderStruct.begin().val())
                   ->erase((orderStruct.begin().val())->beginSafe());   // safe iterator needed here
             }
@@ -480,6 +481,7 @@ namespace gum {
             while (!(orderStruct.begin().val())->empty()) {
               delete orderStruct.begin().val()->begin().val()->first;
               delete orderStruct.begin().val()->begin().val()->second;
+              delete orderStruct.begin().val()->begin().val();
               (orderStruct.begin().val())->erase(orderStruct.begin().val()->beginSafe());   // safe
               // iterator
               // needed here
