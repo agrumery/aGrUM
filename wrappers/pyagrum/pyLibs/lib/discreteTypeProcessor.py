@@ -135,7 +135,8 @@ class DiscreteTypeProcessor:
       defaultDiscretizationMethod: str
             sets the default method of discretization for this discretizer. Possible values are: ``quantile``, ``uniform``,
             ``kmeans``, ``NML``, ``CAIM`` and ``MDLP``. This method will be used if the user has not specified another method
-            for that specific variable using the setDiscretizationParameters method.
+            for that specific variable using the setDiscretizationParameters method. With ``quantile``, if a single value
+            holds so many samples that all the quantiles fall on it, this value gets its own bin (with a ``UserWarning``).
       defaultNumberOfBins : int | str
           sets the number of bins if the method used is ``quantile``, ``kmeans``, ``uniform``. In this case this parameter can also
           be set to the string ``elbowMethod`` so that the best number of bins is found automatically.
@@ -757,6 +758,39 @@ class DiscreteTypeProcessor:
       cuts.append(e)
     return [candidates[0]] + [candidates[e] for e in reversed(cuts)] + [candidates[-1]]
 
+  @staticmethod
+  def _isolateDominantValue(variableName, X):
+    """
+    Edges of the bins when all the quantiles fall on a single value (a value holding most of the samples): this value
+    gets its own bin, the values lower and greater than it get one bin each (if any). A ``UserWarning`` is emitted.
+
+    Parameters
+    ----------
+        variableName: str
+            the name of the variable (for the warning)
+        X: one dimensional ndarray
+            the (non constant) data to discretize
+    Returns
+    -------
+        list[float]
+          the edges of the bins
+    """
+    values, counts = numpy.unique(X, return_counts=True)
+    i = int(numpy.argmax(counts))
+    edges = [values[0]]
+    if i > 0:
+      edges.append((values[i - 1] + values[i]) / 2)
+    if i < len(values) - 1:
+      edges.append((values[i] + values[i + 1]) / 2)
+    edges.append(values[-1])
+    warnings.warn(
+      f"The quantiles of the variable {variableName} all fall on the value {values[i]} "
+      f"({counts[i]} of {len(X)} samples): this value gets its own bin.",
+      UserWarning,
+      stacklevel=5,  # the caller of discretizedTemplate (through _createVariable and _createVariables)
+    )
+    return numpy.unique(edges).tolist()
+
   def _createVariable(self, variableName, X, y=None, possibleValuesY=None):
     """
     Creates a variable for the column passed in as a parameter
@@ -912,6 +946,14 @@ class DiscreteTypeProcessor:
           )
           discre.fit(X.reshape(-1, 1))
           binEdges = discre.bin_edges_[0].tolist()
+
+      if self.discretizationParametersDictionary[variableName]["method"] != "expert":
+        # a computed cut point between two consecutive floats may be rounded onto one of them, hence onto another edge:
+        # such a cut cannot be represented and is dropped
+        binEdges = numpy.unique(binEdges).tolist()
+
+      if len(binEdges) == 2 and self.discretizationParametersDictionary[variableName]["method"] == "quantile":
+        binEdges = self._isolateDominantValue(variableName, Xtransformed.flatten())
 
       if len(binEdges) == 2:
         raise ValueError(

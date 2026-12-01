@@ -46,6 +46,10 @@ on existing code.
           inference (`InvalidArgument`).
         - **BNLearner statistics**: a string given as `knowing` is one column (`"AB"` conditioned on `A` and `B`),
           `knowing=0` is the column 0 (it was ignored).
+        - **DiscreteTypeProcessor**: a computed cut point rounded onto another edge (MDLP, CAIM, NML between two
+          consecutive floats) is dropped instead of raising `DuplicateElement`; `"expert"` ticks are kept as given;
+          with `quantile`, a value holding all the quantiles (a column of counts mostly 0) gets its own bin, with a
+          `UserWarning`, instead of a single bin (refused).
         - **Memory leaks**: `+=`, `-=`, `*=`, `/=` of `Tensor` and `Instantiation`, `clone()`, structure listeners,
           `PRMexplorer` (a new `load()` replaces the PRM); CTBN tensors keep their variables (`computeCIMFromStats`).
         - Smaller fixes: missing files raise `GumIOError` for every format, `str` of a `ctbn.CIM`,

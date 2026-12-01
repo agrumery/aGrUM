@@ -47,6 +47,7 @@ import warnings
 import numpy as np
 import pandas as pd
 
+import pyagrum as gum
 from pyagrum.lib.discreteTypeProcessor import DiscreteTypeProcessor
 
 from .pyAgrumTestSuite import addTests, pyAgrumTestCase
@@ -472,6 +473,40 @@ class DiscreteTypeProcessorTestCase(pyAgrumTestCase):
     self.assertGreaterEqual(var.domainSize(), 3)
     for boundary in (3, 6):
       self.assertTrue(any(abs(t - boundary) < 0.2 for t in var.ticks()[1:-1]))
+
+  def testCutBetweenConsecutiveFloatsIsDropped(self):
+    # the middle of two consecutive floats is rounded onto one of them, here onto the first edge: this cut cannot be
+    # represented and is dropped (the variable is still created, with distinct ticks)
+    v = 1.0
+    w = np.nextafter(v, 2.0)
+    X = pd.DataFrame({"x": [v] * 30 + [w] * 30 + list(np.linspace(3, 4, 60))})
+    y = pd.Series([0] * 30 + [1] * 30 + [2] * 30 + [0] * 30)
+    for method in ("MDLP", "CAIM"):
+      with self.subTest(method=method):
+        var = DiscreteTypeProcessor(defaultDiscretizationMethod=method).discretizedTemplate(X, y).variable("x")
+        ticks = var.ticks()
+        self.assertEqual(len(ticks), len(set(ticks)))
+        self.assertGreaterEqual(var.domainSize(), 2)
+
+  def testQuantileIsolatesADominantValue(self):
+    # 0 holds more than 90% of the samples and is the minimum (or the maximum): all the quantiles fall on it, hence a
+    # single bin (refused); instead, 0 gets its own bin and the other values another one, with a warning
+    others = list(np.random.default_rng(5).uniform(1, 5, size=40))
+    for sign in (1, -1):
+      with self.subTest(sign=sign):
+        X = pd.DataFrame({"x": [0.0] * 500 + [sign * v for v in others]})
+        with self.assertWarnsRegex(UserWarning, "own bin"):
+          var = DiscreteTypeProcessor(defaultDiscretizationMethod="quantile").discretizedTemplate(X).variable("x")
+        self.assertEqual(var.domainSize(), 2)
+        self.assertNotEqual(var.index("0"), var.index(str(sign * min(others))))
+
+  def testExpertDuplicateTicksRaise(self):
+    # the ticks given by the user are not modified: a tick given twice is refused
+    X = pd.DataFrame({"x": [0.5, 1.5, 2.5, 3.5]})
+    discretizer = DiscreteTypeProcessor()
+    discretizer.setDiscretizationParameters("x", "expert", [0, 1, 1, 4])
+    with self.assertRaises(gum.DuplicateElement):
+      discretizer.discretizedTemplate(X)
 
   @staticmethod
   def _nmlCriterion(cuts, candidates, counts, epsilon, E):
