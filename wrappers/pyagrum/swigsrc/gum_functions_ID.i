@@ -141,6 +141,10 @@ def saveID(infdiag: InfluenceDiagram, filename: str) -> None:
   In the ``.jgum``, ``.bgum``, ``.bifxml`` and ``.pkl`` files, a variable whose name needs quotes (see
   `pyagrum.quoteFastName`) is written with a quoted name (``'X-ray'[3]``): pyAgrum 3.3.2 or older reads it with the
   quotes in the name.
+
+  A variable which the fast syntax does not read back exactly (the labels ``{10|9}`` of a `pyagrum.LabelizedVariable`,
+  a description...) is written as a JSON object in the ``.jgum``, ``.bgum`` and ``.pkl`` files: the file is then of
+  version 2.0 of the GUM format, which pyAgrum 3.4 or older cannot read.
   """
   extension = filename.split('.')[-1].upper()
 

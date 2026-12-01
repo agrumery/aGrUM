@@ -53,6 +53,10 @@ character is then part of the name, a doubled quote standing for a quote.
   written ``'X-ray'[3]``: pyAgrum 3.3.2 or older read it with the quotes in the name. The simple
   names are written as before.
 
+  In the ``.jgum`` and ``.bgum`` files and the pickles, a variable which the fast syntax does not read back exactly
+  (the labels ``{10|9}`` of a `pyagrum.LabelizedVariable`, a description...) is written as a JSON object (see
+  :ref:`jgum-bgum-format`).
+
 .. pyagrum-functions::
 
    pyagrum.quoteFastName

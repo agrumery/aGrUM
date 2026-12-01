@@ -10848,7 +10848,8 @@ def quoteFastName(name: str) -> str:
     --------
     The files saved by pyAgrum (``.jgum``, ``.bgum``, ``.bifxml``, ``.pkl``) write the variables in fast syntax: a
     quoted name such as ``'X-ray'[3]`` (or the name ``X[0]`` of a variable of a `pyagrum.ktbn.KTBN`) is read by
-    pyAgrum 3.3.2 or older with the quotes in the name.
+    pyAgrum 3.3.2 or older with the quotes in the name. In the ``.jgum``, ``.bgum`` and ``.pkl`` files, a variable which
+    the fast syntax does not read back exactly is written as a JSON object.
 
     Parameters
     ----------
@@ -36550,6 +36551,10 @@ def saveBN(bn: BayesNet, filename: str, allowModificationWhenSaving: bool | None
   In the ``.jgum``, ``.bgum``, ``.bifxml`` and ``.pkl`` files, a variable whose name needs quotes (see
   `pyagrum.quoteFastName`) is written with a quoted name (``'X-ray'[3]``): pyAgrum 3.3.2 or older reads it with the
   quotes in the name.
+
+  A variable which the fast syntax does not read back exactly (the labels ``{10|9}`` of a `pyagrum.LabelizedVariable`,
+  a description...) is written as a JSON object in the ``.jgum``, ``.bgum`` and ``.pkl`` files: the file is then of
+  version 2.0 of the GUM format, which pyAgrum 3.4 or older cannot read.
   """
 # None: the writers use pyagrum.config["core","allowModificationWhenSaving"]
   allow = () if allowModificationWhenSaving is None else (allowModificationWhenSaving,)

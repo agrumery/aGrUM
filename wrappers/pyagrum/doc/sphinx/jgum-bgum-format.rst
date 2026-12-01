@@ -10,7 +10,7 @@ The **jgum** (JSON) and **bgum** (binary) formats are the native serialization f
 
 All three model types — :class:`~pyagrum.BayesNet`, :class:`~pyagrum.InfluenceDiagram`, and :class:`~pyagrum.MarkovRandomField` — are supported. The format is identified by a ``"type"`` field in the JSON root (``"BN"``, ``"ID"``, or ``"MRF"``), so attempting to load a file with a mismatched type raises an error.
 
-The ``"GumJsonVersion"`` field gives the version of the format (``"1.1"``). A file of the same major version (or without this field) is read; a file of another major version is refused.
+The ``"GumJsonVersion"`` field gives the version of the format: ``"1.1"`` when every variable is written in fast syntax, ``"2.0"`` when at least one variable is written as a JSON object (see `Variables`_). The files of versions 1.x and 2.x (or without this field) are read, a JSON object in a file of version 1.x is refused; a file of another major version is refused. pyAgrum 3.4 or older reads only the files of version 1.x.
 
 .. note::
    The ``"properties"`` section carries metadata automatically managed by pyAgrum:
@@ -20,6 +20,42 @@ The ``"GumJsonVersion"`` field gives the version of the format (``"1.1"``). A fi
 
 .. seealso::
    :ref:`json-format` in the BN I/O guide for a usage-oriented overview.
+
+
+Variables
+---------
+
+A variable is written in :ref:`fast syntax <quick-specification-of-randomly-parameterized-graphical-models>`
+(``"A{Yes|Maybe|No}"``, ``"B[1,5,10,100]"``) when the fast syntax reads this string back exactly: same class, same
+name, same domain in the same order, and an empty description. Otherwise, it is written as a JSON object which names
+its class:
+
+.. code-block:: json
+
+   {"name": "L", "type": "labelized", "description": "", "labels": ["10", "9"]}
+   {"name": "R", "type": "range", "description": "", "min": 3, "max": 7}
+   {"name": "I", "type": "integer", "description": "", "values": [1, 5, 9]}
+   {"name": "N", "type": "numerical", "description": "", "values": [0.5, 1.25, 3.0]}
+   {"name": "D", "type": "discretized", "description": "", "ticks": [1.5, 2.5, 5], "empirical": true}
+
+For instance, ``"L{10|9}"`` would be read back as a :class:`~pyagrum.RangeVariable` from 9 to 10, and
+a variable with a description cannot be written in fast syntax.
+
+``name``, ``type``
+  The name of the variable, and its class: ``labelized`` (:class:`~pyagrum.LabelizedVariable`), ``range``
+  (:class:`~pyagrum.RangeVariable`), ``integer`` (:class:`~pyagrum.IntegerVariable`), ``numerical``
+  (:class:`~pyagrum.NumericalDiscreteVariable`) or ``discretized`` (:class:`~pyagrum.DiscretizedVariable`).
+
+``labels`` / ``min``, ``max`` / ``values`` / ``ticks``
+  The domain, according to the class: the labels in their order; the bounds (integers); the values (integers for
+  ``integer``, numbers for ``numerical``) or the ticks, strictly increasing (they are not sorted when read).
+
+``description``, ``empirical`` *(optional)*
+  The description of the variable (empty if absent) and, for ``discretized``, whether the variable is empirical
+  (``false`` if absent).
+
+A document with at least one variable written as an object is of version ``"2.0"``. The examples below, whose
+variables are all written in fast syntax, are of version ``"1.1"``.
 
 
 Bayesian Network (``"BN"``)
@@ -59,7 +95,7 @@ Fields
 ~~~~~~
 
 ``nodes``
-  Array of variable descriptions in :ref:`fast syntax <quick-specification-of-randomly-parameterized-graphical-models>`.
+  Array of the variables (see `Variables`_).
   Always present, even for an empty network.
 
 ``parents``
@@ -201,7 +237,8 @@ ID Fields
 ~~~~~~~~~
 
 ``chance`` / ``utility`` / ``decision``
-  Three arrays of variable descriptions (fast syntax), one per node type.
+  Three arrays of variables (see `Variables`_), one per node type. A utility variable, with one state, is written
+  ``"U[1]"`` (or ``"U"``).
   All three sections are always present, even if empty.
 
 ``parents``
@@ -258,7 +295,7 @@ MRF Fields
 ~~~~~~~~~~
 
 ``nodes``
-  Array of variable descriptions in fast syntax.
+  Array of the variables (see `Variables`_).
   Always present, even for an empty MRF.
 
 ``factors``

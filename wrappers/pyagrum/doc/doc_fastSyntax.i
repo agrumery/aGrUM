@@ -70,7 +70,8 @@ Warnings
 --------
 The files saved by pyAgrum (``.jgum``, ``.bgum``, ``.bifxml``, ``.pkl``) write the variables in fast syntax: a
 quoted name such as ``'X-ray'[3]`` (or the name ``X[0]`` of a variable of a `pyagrum.ktbn.KTBN`) is read by
-pyAgrum 3.3.2 or older with the quotes in the name.
+pyAgrum 3.3.2 or older with the quotes in the name. In the ``.jgum``, ``.bgum`` and ``.pkl`` files, a variable which
+the fast syntax does not read back exactly is written as a JSON object.
 
 Parameters
 ----------
