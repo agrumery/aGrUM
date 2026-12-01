@@ -47,6 +47,7 @@
 // to ease parsing in IDE
 #  include <agrum/base/io/GumBinaryIO.h>
 #  include <agrum/base/io/GumJson.h>
+#  include <agrum/base/io/GumVariableJson.h>
 #  include <agrum/base/multidim/aggregators/multiDimAggregator.h>
 #  include <agrum/base/multidim/ICIModels/multiDimICIModel.h>
 #  include <agrum/BN/io/GUM/GumBNWriter.h>
@@ -86,12 +87,14 @@ namespace gum {
 
     ordered_json content;
     content["type"]           = "BN";
-    content["GumJsonVersion"] = detail::GUM_JSON_VERSION;
+    content["GumJsonVersion"] = detail::GUM_JSON_VERSION;   // the version 2.0 if an object below
 
-    // add variables (always written, even empty, so the section always exists)
+    // add variables (always written, even empty, so the section always exists): their fast syntax,
+    // or a JSON object if the fast syntax is not read back exactly
     content["nodes"] = ordered_json::array();
     for (const auto& node: bn.nodes()) {
-      content["nodes"].push_back(bn.variable(node).toFast());
+      content["nodes"].push_back(
+          detail::variableOfGumDocument< GUM_SCALAR >(bn.variable(node), content));
     }
     // add parents (always written, even empty, so the section always exists)
     content["parents"] = ordered_json::object();

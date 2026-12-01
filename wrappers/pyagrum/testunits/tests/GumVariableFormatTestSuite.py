@@ -40,8 +40,9 @@
 
 """The variables of a model saved in the GUM format (jgum, bgum, pickle, deepcopy): read back exactly.
 
-Class, name, labels in their order, description, hence the same tables. See md_docs/neoJGUM.md (VAR-1.1). The tests
-marked expectedFailure are the known bugs of the format 1.1, fixed by the format 2.0.
+Class, name, labels in their order, description, hence the same tables. The ambiguous variables (labels read as
+numbers, labels with separators, description) were read back wrong or not at all by the format 1.1: they are JSON
+objects in a document of version 2.0. The tests marked expectedFailure are the models still written in the format 1.1.
 """
 
 import copy
@@ -161,27 +162,22 @@ class TestVariablesAlreadyReadBackExactly(VariableRoundTripTestCase):
 
 
 class TestAmbiguousVariables(VariableRoundTripTestCase):
-  @unittest.expectedFailure
   def testLabelizedVariableWithIntegerLabelsKeepsItsClass(self):
     for labels in [["1", "2"], ["0", "1"], ["01", "2"]]:
       self.checkBN(_labelized(labels))
 
-  @unittest.expectedFailure
   def testLabelizedVariableWithNumericalLabelsKeepsItsClass(self):
     for labels in [["1.5", "2"], ["0.0", "1.0"], ["0.50", "1.5"], ["1e0", "2"]]:
       self.checkBN(_labelized(labels))
 
-  @unittest.expectedFailure
   def testUnsortedNumericalLabelsKeepTheirOrderAndTheirProbabilities(self):
     for labels in [["10", "9"], ["+1", "-1"]]:
       self.checkBN(_labelized(labels))
 
-  @unittest.expectedFailure
   def testLabelsWithSeparatorsAreReadBack(self):
     for labels in [["x|y", "z"], ["", "z"], ["a:b:c", "z"], ["1:2:3", "z"]]:
       self.checkBN(_labelized(labels))
 
-  @unittest.expectedFailure
   def testNonEmptyDescriptionIsReadBack(self):
     self.checkBN(_labelized(["x", "y"], "a description"))
     self.checkBN(_labelized(["x", "y"], "A"))

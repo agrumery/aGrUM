@@ -127,10 +127,8 @@ class BNClassifierPickleTestCase(pyAgrumTestCase):
       self.assertEqual(clf2.predict(X).tolist(), y.tolist())
       self.assertTrue(np.allclose(clf.predict_proba(X), clf2.predict_proba(X)))
 
-  # The GUM format (used by the pickling of the Bayesian network) reads the labels "0.0" and "1.0" again as the
-  # numerical values 0 and 1: the classifier cannot be restored yet. Remove expectedFailure (and the check of
-  # __setstate__) once the GUM round trip keeps the variables unchanged.
-  @unittest.expectedFailure
+  # The GUM format (used by the pickling of the Bayesian network) keeps the labels "0.0" and "1.0" of the target
+  # (the format 1.1 read them again as the numerical values 0 and 1)
   def testPickleFloatLabels(self):
     X = np.random.default_rng(0).integers(0, 3, (300, 3))
     y = (X[:, 0] > 0).astype(float)

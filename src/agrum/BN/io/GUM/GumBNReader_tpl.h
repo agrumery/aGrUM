@@ -47,6 +47,7 @@
 // to ease parsing in IDE
 #  include <agrum/base/io/GumBinaryIO.h>
 #  include <agrum/base/io/GumJson.h>
+#  include <agrum/base/io/GumVariableJson.h>
 #  include <agrum/base/multidim/ICIModels/multiDimICIModel.h>
 #  include <agrum/base/variables/allDiscreteVariables.h>
 #  include <agrum/BN/io/GUM/GumBNReader.h>
@@ -96,7 +97,7 @@ namespace gum {
                0);
       return ++nberrors;
     }
-    if (!detail::isReadableGumJsonVersion(content)) {
+    if (!detail::isReadableGumJsonVersion(content, true)) {
       addError("Unsupported GumJsonVersion '" + detail::gumJsonVersionOf(content) + "'",
                _streamName_,
                0,
@@ -125,9 +126,15 @@ namespace gum {
         cptByName.emplace(entry.key(), &entry.value());
       }
 
-      // iterate on nodes in json
+      // iterate on nodes in json: a fast syntax string, or an object (version 2.0)
+      const bool withObjects = detail::hasGumJsonVersionWithObjects(content);
       for (const auto& node: content["nodes"]) {
-        auto        var      = fastVariable< GUM_SCALAR >(node.template get< std::string >());
+        if (node.is_object() && !withObjects)
+          GUM_ERROR(InvalidArgument,
+                    "A variable is an object in a document of version '"
+                        << detail::gumJsonVersionOf(content) << "' (objects need the version "
+                        << detail::GUM_JSON_VERSION_WITH_OBJECTS << "): " << node.dump())
+        auto        var      = detail::variableFromGumJson< GUM_SCALAR >(node);
         const auto& nodeName = var->name();
         const auto  cptIt    = cptByName.find(nodeName);
         if (cptIt == cptByName.end())

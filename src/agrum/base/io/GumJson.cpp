@@ -154,6 +154,17 @@ namespace gum::detail {
         && majorVersion(version.get_ref< const std::string& >()) == majorVersion(GUM_JSON_VERSION);
   }
 
+  std::optional< bool > variablesMayBeObjects(const json& content) {
+    if (isReadableGumJsonVersion(content)) return false;
+    const auto& version
+        = content.at("GumJsonVersion");   // a key: isReadableGumJsonVersion is false
+    if (version.is_string()
+        && majorVersion(version.get_ref< const std::string& >())
+               == majorVersion(GUM_JSON_VERSION_WITH_OBJECTS))
+      return true;
+    return std::nullopt;
+  }
+
   std::string gumJsonVersionOf(const json& content) {
     const auto& version = content.at("GumJsonVersion");
     return version.is_string() ? version.get< std::string >() : version.dump();

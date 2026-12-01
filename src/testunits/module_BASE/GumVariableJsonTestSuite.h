@@ -54,7 +54,7 @@
 #include <testunits/gumtest/utils.h>
 
 // The variables in the GUM formats: a fast syntax string when it is read back exactly, a JSON
-// object otherwise (md_docs/neoJGUM.md, chantier VAR-1.1).
+// object otherwise.
 
 namespace gum_tests {
   struct GumVariableJsonTestSuite {

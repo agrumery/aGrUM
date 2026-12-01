@@ -57,9 +57,9 @@
 #include <testunits/gumtest/utils.h>
 
 // The variables of a model in the GUM format (jgum, bgum): read back exactly (class, name, labels
-// in their order, description, hence the same tables). See md_docs/neoJGUM.md (chantier VAR-1.1).
-// The tests marked GUM_TEST_EXPECTED_FAILURE are the known bugs of the format 1.1, fixed by the
-// format 2.0.
+// in their order, description, hence the same tables). The ambiguous variables (labels read as
+// numbers, labels with separators, description) were read back wrong or not at all by the format
+// 1.1: they are JSON objects in a document of version 2.0.
 
 namespace gum_tests {
   struct GumVariableFormatTestSuite {
@@ -171,31 +171,31 @@ namespace gum_tests {
     _roundTrip_(gum::DiscretizedVariable< double >("A", "", {1.5, 2.5, 5}, true));
   }
 
-  GUM_TEST_EXPECTED_FAILURE(LabelizedVariableWithIntegerLabelsKeepsItsClass) {
+  GUM_TEST(LabelizedVariableWithIntegerLabelsKeepsItsClass) {
     _roundTripLabels_({{"1", "2"}, {"0", "1"}, {"01", "2"}});
   }
 
-  GUM_TEST_EXPECTED_FAILURE(LabelizedVariableWithNumericalLabelsKeepsItsClass) {
+  GUM_TEST(LabelizedVariableWithNumericalLabelsKeepsItsClass) {
     _roundTripLabels_({{"1.5", "2"}, {"0.0", "1.0"}, {"0.50", "1.5"}, {"1e0", "2"}});
   }
 
-  GUM_TEST_EXPECTED_FAILURE(UnsortedNumericalLabelsKeepTheirOrderAndTheirProbabilities) {
+  GUM_TEST(UnsortedNumericalLabelsKeepTheirOrderAndTheirProbabilities) {
     _roundTripLabels_({{"10", "9"}, {"+1", "-1"}});
   }
 
-  GUM_TEST_EXPECTED_FAILURE(LabelsWithSeparatorsAreReadBack) {
+  GUM_TEST(LabelsWithSeparatorsAreReadBack) {
     _roundTripLabels_({{"x|y", "z"}, {"", "z"}, {"a:b:c", "z"}, {"1:2:3", "z"}});
   }
 
-  GUM_TEST_EXPECTED_FAILURE(NonEmptyDescriptionIsReadBack) {
+  GUM_TEST(NonEmptyDescriptionIsReadBack) {
     _roundTrip_(gum::LabelizedVariable("A", "a description", {"x", "y"}));
     _roundTrip_(gum::LabelizedVariable("A", "A", {"x", "y"}));
   }
 
   GUM_TEST(ModelWithoutAmbiguousVariableKeepsTheFormat11) {
-    // allVariables.jgum/.bgum were written by aGrUM 3.5.0 before the format 2.0 (commit 2c60fc3c6):
-    // a model whose variables are all read back exactly from their fast syntax is still written in
-    // the format 1.1: the same document but its properties (software version, dates)
+    // allVariables.jgum/.bgum were written in the format 1.1, before the format 2.0: a model whose
+    // variables are all read back exactly from their fast syntax is still written in the
+    // format 1.1, the same document but its properties (software version, dates)
     const std::string jgum = GET_RESSOURCES_PATH("jsonGum/allVariables.jgum");
     const std::string bgum = GET_RESSOURCES_PATH("jsonGum/allVariables.bgum");
     {
@@ -215,7 +215,7 @@ namespace gum_tests {
     }
   }
 
-  GUM_TEST_EXPECTED_FAILURE(OneAmbiguousVariableGivesTheFormat20) {
+  GUM_TEST(OneAmbiguousVariableGivesTheFormat20) {
     // only the ambiguous variable is written as an object
     auto bn = gum::BayesNet< double >::fastPrototype("L{a|b}");
     bn.add(gum::LabelizedVariable("A", "", {"10", "9"}));
@@ -235,6 +235,8 @@ namespace gum_tests {
             R"({"type":"BN","GumJsonVersion":"1.1","nodes":[{"name":"A","type":"labelized","labels":["10","9"]}],)"
             R"("parents":{"A":[]},"cpt":{"A":[0.8,0.2]}})"),
         0u);
+    REQUIRE_EQ(reader.count(), 1u);
+    CHECK_NE(reader.error(0).msg.find("older than 2.0"), std::string::npos);
     CHECK_EQ(bn.size(), 0u);
   }
 }   // namespace gum_tests

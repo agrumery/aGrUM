@@ -55,6 +55,7 @@
 
 #include <cstdint>
 #include <istream>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -65,10 +66,18 @@
 
 namespace gum::detail {
   /**
-   * The version of the GUM format, written in every GUM file (key "GumJsonVersion"). A reader
-   * accepts the files of the same major version, and the files without this key.
+   * The version of the GUM format (key "GumJsonVersion"): of the graphs, and of the graphical
+   * models whose variables are all written in the fast syntax. A reader accepts the files of the
+   * same major version, and the files without this key.
    */
   inline constexpr const char* GUM_JSON_VERSION = "1.1";
+
+  /**
+   * The version of a GUM document of a graphical model where a variable is written as a JSON object
+   * (see gum::detail::variableToGumJson): the documents without such a variable keep the version
+   * gum::detail::GUM_JSON_VERSION, readable by the former versions of aGrUM.
+   */
+  inline constexpr const char* GUM_JSON_VERSION_WITH_OBJECTS = "2.0";
 
   /**
    * Whether a GUM content has a version that can be read (see gum::detail::GUM_JSON_VERSION).
@@ -78,6 +87,16 @@ namespace gum::detail {
    *                (the part before the first '.') is the one of gum::detail::GUM_JSON_VERSION.
    */
   GUM_SHARED_PUBLIC bool isReadableGumJsonVersion(const nlohmann::json& content);
+
+  /**
+   * The version of a GUM document of a graphical model, for its reader: the major versions of
+   * gum::detail::GUM_JSON_VERSION and of gum::detail::GUM_JSON_VERSION_WITH_OBJECTS are read.
+   *
+   * @param content The GUM content (a JSON object).
+   * @return        std::nullopt if the version cannot be read, otherwise whether the variables may
+   * be JSON objects (version 2.x).
+   */
+  GUM_SHARED_PUBLIC std::optional< bool > variablesMayBeObjects(const nlohmann::json& content);
 
   /**
    * The value of the key "GumJsonVersion" of a GUM content, for the error messages.
