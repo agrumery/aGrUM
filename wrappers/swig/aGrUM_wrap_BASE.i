@@ -258,6 +258,15 @@
 
 /* TEMPLATES FOR FUNCTIONS */
 %template ( fastVariable) gum::fastVariable<double>;
+
+/* a variable in the GUM format, as a JSON text (storage of the variables by the models of the wrappers) */
+%{
+#include <agrum/base/io/GumVariableJson.h>
+%}
+namespace gum::detail {
+  std::string                              variableToGumJsonText(const gum::DiscreteVariable& var);
+  std::unique_ptr< gum::DiscreteVariable > variableFromGumJsonText(std::string_view text);
+}   // namespace gum::detail
 %template ( fastDiGraph) gum::fastGraph<gum::DiGraph>;
 %template ( fastUndiGraph) gum::fastGraph<gum::UndiGraph>;
 %template ( fastMixedGraph) gum::fastGraph<gum::MixedGraph>;

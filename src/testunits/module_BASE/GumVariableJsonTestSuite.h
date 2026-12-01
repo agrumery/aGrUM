@@ -282,4 +282,30 @@ namespace gum_tests {
     CHECK_THROWS_AS(gum::detail::variableFromGumJson< double >(json("U[1]"), false),
                     const gum::InvalidArgument&);
   }
+
+  GUM_TEST(JsonText) {
+    // the storage of a variable by the models of pyAgrum (CTBN): a JSON text
+    const gum::LabelizedVariable ambiguous("A", "", {"10", "9"});
+    const auto                   text = gum::detail::variableToGumJsonText(ambiguous);
+    CHECK_EQ(text, R"({"name":"A","type":"labelized","description":"","labels":["10","9"]})");
+    CHECK(gum::detail::isSameVariable(*gum::detail::variableFromGumJsonText(text), ambiguous));
+    CHECK_EQ(gum::detail::variableToGumJsonText(gum::LabelizedVariable("B", "", {"x", "y"})),
+             R"("B{x|y}")");
+    // a fast syntax string (the former storage of the CTBN)
+    CHECK_EQ(gum::detail::variableFromGumJsonText(R"("B{x|y}")")->toFast(), "B{x|y}");
+    CHECK_THROWS_AS(gum::detail::variableFromGumJsonText("B{x|y}"), const gum::IOError&);
+  }
+
+  GUM_TEST(DefaultDomainOfTheReader) {
+    // the fast syntax is checked with the default domain of the reader: "[2]", "[1]" for the
+    // utilities
+    const gum::LabelizedVariable one("U", "", std::vector< std::string >{"u"});
+    CHECK(gum::detail::variableToGumJson< double >(one).is_object());
+    CHECK(gum::detail::variableToGumJson< double >(one, "[1]").is_string());
+    CHECK(gum::detail::isSameVariable(
+        *gum::detail::variableFromGumJsonText(gum::detail::variableToGumJsonText(one)),
+        one));
+    // a name without domain: the default domain of the reader
+    CHECK_EQ(gum::detail::variableFromGumJsonText(R"("A")")->domainSize(), 2u);
+  }
 }   // namespace gum_tests

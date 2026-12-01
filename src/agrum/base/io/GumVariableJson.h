@@ -161,6 +161,22 @@ namespace gum::detail {
   std::unique_ptr< DiscreteVariable > variableFromGumJson(const nlohmann::json& element,
                                                           bool                  withObjects,
                                                           std::string_view default_domain = "[2]");
+
+  /**
+   * gum::detail::variableToGumJson< double > as a JSON text: the storage of a variable by the
+   * models of pyAgrum which are not written in the GUM format (CTBN).
+   */
+  GUM_SHARED_PUBLIC std::string variableToGumJsonText(const DiscreteVariable& var);
+
+  /**
+   * gum::detail::variableFromGumJson< double > of a JSON text (written by variableToGumJsonText).
+   *
+   * @throw IOError if @p text is not a JSON text.
+   * @throw InvalidArgument if it is neither a string nor an object, or is malformed.
+   * @throw DuplicateElement if a label, a value or a tick appears twice.
+   */
+  GUM_SHARED_PUBLIC std::unique_ptr< DiscreteVariable >
+                    variableFromGumJsonText(std::string_view text);
 }   // namespace gum::detail
 
 #include <agrum/base/io/GumVariableJson_tpl.h>

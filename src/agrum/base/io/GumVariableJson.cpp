@@ -52,6 +52,7 @@
 #include <string>
 
 #include <agrum/base/core/exceptions.h>
+#include <agrum/base/io/GumJson.h>
 #include <agrum/base/io/GumVariableJson.h>
 #include <agrum/base/variables/allDiscreteVariables.h>
 
@@ -294,5 +295,13 @@ namespace gum::detail {
 
   std::vector< double > ticksOfGumObject(const json& object) {
     return increasingNumbers(object, "ticks");
+  }
+
+  std::string variableToGumJsonText(const DiscreteVariable& var) {
+    return variableToGumJson< double >(var).dump();
+  }
+
+  std::unique_ptr< DiscreteVariable > variableFromGumJsonText(std::string_view text) {
+    return variableFromGumJson< double >(parseGumText(text), true);
   }
 }   // namespace gum::detail

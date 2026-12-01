@@ -106,16 +106,22 @@ bool compareInference(const std::string&                       file,
 // The CPTs of a parent (A) and of a child (C) of the hard evidence (B=1) are changed in place after
 // a first inference. After invalidateTensors(), the next inference must follow them (the samplers
 // copy the CPT of C when they contextualize the BN). Returns the largest difference with
-// LazyPropagation on A and C.
+// LazyPropagation on A and C. The evidence is rare after the change (about 10% of the samples of
+// MonteCarloSampling are kept): a coarser epsilon in debug mode, where 1e-3 takes hours.
 template < typename INFERENCE >
 double errorAfterInvalidateTensors() {
+#ifdef GUM_DEBUG_MODE
+  constexpr double epsilon = 1e-2;
+#else
+  constexpr double epsilon = 1e-3;
+#endif
   auto bn = gum::BayesNet< double >::fastPrototype("A->B->C");
   bn.cpt("A").fillWith({0.2, 0.8});
   bn.cpt("B").fillWith({0.9, 0.1, 0.3, 0.7});
   bn.cpt("C").fillWith({0.6, 0.4, 0.1, 0.9});
 
   INFERENCE ie(&bn);
-  ie.setEpsilon(1e-3);
+  ie.setEpsilon(epsilon);
   ie.setVerbosity(false);
   ie.addEvidence("B", 1);
   ie.makeInference();

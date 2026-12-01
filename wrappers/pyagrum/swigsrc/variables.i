@@ -44,6 +44,10 @@
 
 
 
+// the storage of a variable in the GUM format (CTBN): private functions
+%rename(_variableToGumJson) gum::detail::variableToGumJsonText;
+%rename(_variableFromGumJson) gum::detail::variableFromGumJsonText;
+
 %rename ( index ) gum::DiscretizedVariable<double>::index(const double& tick) const;
 %ignore **::ticksAsDoubles() const;
 

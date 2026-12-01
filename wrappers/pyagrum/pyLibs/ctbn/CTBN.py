@@ -38,9 +38,12 @@
 #                                                                          #
 ############################################################################
 
+import json
+
 import pyagrum
 import pyagrum.ctbn
 from pyagrum.ctbn.CIM import CIM
+from pyagrum.pyagrumcpp import _variableFromGumJson, _variableToGumJson
 
 """
 This file contains the CTBN class.
@@ -550,7 +553,8 @@ class CTBN:
 
   def __getstate__(self):
     state = {
-      "nodes": [self.variable(i).toFast() for i in self.nodes()],
+      # a variable as in the GUM format: its fast syntax, or a JSON object if the fast syntax is not read back exactly
+      "nodes": [json.loads(_variableToGumJson(self.variable(i))) for i in self.nodes()],
       # 0 and 1 is the node itself (#i and #j)
       "parents": {self.variable(i).name(): list(self.CIM(i).varNames)[2:] for i in self.nodes()},
       "cim": {self.variable(i).name(): self.CIM(i)._pot[:].flatten().tolist() for i in self.nodes()},
@@ -559,8 +563,8 @@ class CTBN:
 
   def __setstate__(self, state):
     self.__init__()
-    for node in state["nodes"]:
-      self.add(pyagrum.fastVariable(node))
+    for node in state["nodes"]:  # a fast syntax string (also the former pickles) or a JSON object
+      self.add(_variableFromGumJson(json.dumps(node)))
     for node, parents in state["parents"].items():
       for parent in parents:
         self.addArc(parent, node)

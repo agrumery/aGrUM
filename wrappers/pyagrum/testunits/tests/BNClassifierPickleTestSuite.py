@@ -120,7 +120,8 @@ class BNClassifierPickleTestCase(pyAgrumTestCase):
 
   def testPickleNeverChangesThePredictions(self):
     X = np.random.default_rng(0).integers(0, 3, (300, 3))
-    for classes in ((5, 10), (-1, 1), (False, True), ("9", "10"), ("no", "yes")):
+    # ("10", "9"): labels whose order differs from the numerical one
+    for classes in ((5, 10), (-1, 1), (False, True), ("9", "10"), ("no", "yes"), ("10", "9")):
       y = np.where(X[:, 0] > 0, classes[1], classes[0])
       clf = skbn.createBNClassifier(learningMethod="NaiveBayes").fit(X, y)
       clf2 = pickle.loads(pickle.dumps(clf))

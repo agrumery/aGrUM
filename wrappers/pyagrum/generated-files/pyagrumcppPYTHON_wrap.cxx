@@ -6041,6 +6041,9 @@ SWIGINTERN void gum_Instantiation__cppfromdict(gum::Instantiation *self,PyObject
       }
     }
   }
+
+#include <agrum/base/io/GumVariableJson.h>
+
 SWIGINTERN std::string gum_DiscretizedVariable_Sl_double_Sg____repr__(gum::DiscretizedVariable< double > const *self){
    std::stringstream s;
    s<<"(pyagrum.DiscretizedVariable@"<<std::hex<<self<<") "<<self->toString();
@@ -73532,6 +73535,92 @@ fail:
     "    gum::fastVariable< double >(std::string,std::string_view)\n"
     "    gum::fastVariable< double >(std::string)\n");
   return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap__variableToGumJson(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::DiscreteVariable *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  std::string result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1, SWIGTYPE_p_gum__DiscreteVariable,  0  | 0);
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "_variableToGumJson" "', argument " "1"" of type '" "gum::DiscreteVariable const &""'"); 
+  }
+  if (!argp1) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "_variableToGumJson" "', argument " "1"" of type '" "gum::DiscreteVariable const &""'"); 
+  }
+  arg1 = reinterpret_cast< gum::DiscreteVariable * >(argp1);
+  {
+    try {
+      result = gum::detail::variableToGumJsonText((gum::DiscreteVariable const &)*arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_std_string(static_cast< std::string >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap__variableFromGumJson(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  std::string_view arg1 ;
+  PyObject *bytes1 = NULL ;
+  PyObject *swig_obj[1] ;
+  std::unique_ptr< gum::DiscreteVariable > result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[0]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[0]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[0])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[0], &len, &bytes1);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[0]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[0]);
+    }
+#endif
+    arg1 = std::string_view(p, len);
+  }
+  {
+    try {
+      result = gum::detail::variableFromGumJsonText(SWIG_STD_MOVE(*(&arg1)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  
+  resultobj = SWIG_NewPointerObj((&result)->release(), SWIGTYPE_p_gum__DiscreteVariable, SWIG_POINTER_OWN |  0 );
+  
+  
+  SWIG_Py_XDECREF(bytes1);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes1);
+  
+  return NULL;
 }
 
 
@@ -166867,6 +166956,8 @@ static PyMethodDef SwigMethods[] = {
 		"  ``default_nbrmod=1`` is the way to create a variable with only one value (for instance for reward in influence diagram).\n"
 		"\n"
 		""},
+	 { "_variableToGumJson", _wrap__variableToGumJson, METH_O, NULL},
+	 { "_variableFromGumJson", _wrap__variableFromGumJson, METH_O, NULL},
 	 { "fastDiGraph", _wrap_fastDiGraph, METH_O, "\n"
 		"\n"
 		"Build a graph from a dot-like syntax : ``'A->B->C;B->E'``.\n"

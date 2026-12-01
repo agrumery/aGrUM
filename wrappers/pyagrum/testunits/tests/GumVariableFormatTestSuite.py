@@ -42,7 +42,7 @@
 
 Class, name, labels in their order, description, hence the same tables. The ambiguous variables (labels read as
 numbers, labels with separators, description) were read back wrong or not at all by the format 1.1: they are JSON
-objects in a document of version 2.0. The test marked expectedFailure is a model still written in the format 1.1.
+objects in a document of version 2.0.
 """
 
 import copy
@@ -130,9 +130,14 @@ class VariableRoundTripTestCase(pyAgrumTestCase):
     ctbn.add(var)
     ctbn.add(gum.LabelizedVariable("B", "", ["b0", "b1"]))
     ctbn.addArc("A", "B")
+    for name in ("A", "B"):
+      pot = ctbn.CIM(name)._pot  # distinct values: a misplaced table would be seen
+      pot.fillWith([float(i + 1) for i in range(pot.domainSize())])
     for path, ctbn2 in self._copies(ctbn).items():
       with self.subTest(variable=str(var), path=path):
         self.assertSameVariable(var, ctbn2.variable("A"))
+        for name in ("A", "B"):
+          self.assertEqual(ctbn2.CIM(name)._pot[:].tolist(), ctbn.CIM(name)._pot[:].tolist())
 
   def checkBNMixture(self, var):
     mixture = bnm.BNMixture()
@@ -203,9 +208,21 @@ class TestAmbiguousVariables(VariableRoundTripTestCase):
   def testBNMixture(self):
     self.checkBNMixture(_labelized(["10", "9"]))
 
-  @unittest.expectedFailure
   def testCTBN(self):
     self.checkCTBN(_labelized(["10", "9"]))
+
+  def testFormerPickleOfCTBN(self):
+    # the pickles of a CTBN written before: the fast syntax of the variables
+    ctbn = ct.CTBN()
+    ctbn.add(gum.LabelizedVariable("A", "", ["a0", "a1"]))
+    ctbn.add(gum.RangeVariable("B", "", 0, 2))
+    ctbn.addArc("A", "B")
+    state = ctbn.__getstate__()
+    state["nodes"] = [ctbn.variable(i).toFast() for i in ctbn.nodes()]
+    former = ct.CTBN.__new__(ct.CTBN)
+    former.__setstate__(state)
+    for name in ["A", "B"]:
+      self.assertSameVariable(ctbn.variable(name), former.variable(name))
 
 
 ts = unittest.TestSuite()

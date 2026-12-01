@@ -28,7 +28,7 @@ on existing code.
         - **Exact inferences**: `eraseAllTargets()` erases the joint targets; `setMaxMemory()` in megabytes;
           `junctionTree()`/`joinTree()` give a copy; the barren nodes type is no longer read as the finder type.
         - **Pickling, `copy.deepcopy`, `saveGUM` of the Bayesian networks, influence diagrams, Markov random fields
-          and BN mixtures** keep the variables (see aGrUM): a
+          BN mixtures and CTBNs** keep the variables (see aGrUM): a
           `BNClassifier` with float classes is restored exactly.
         - **BNClassifier**: unpickling with a constant column (#213); `predict`/`predict_proba` follow `classes_`;
           `fromTrainedModel` (order of the variables, binary target); null-probability rows raise.

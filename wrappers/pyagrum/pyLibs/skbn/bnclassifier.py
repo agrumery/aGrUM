@@ -1202,7 +1202,14 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
       self.__dict__.update(state)
       return self
     self.__init__(type_processor=DiscreteTypeProcessor())
-    self.fromTrainedModel(bn=state["bn"], targetAttribute=state["target"], targetModality=state["label"], copy=False)
+    try:
+      self.fromTrainedModel(bn=state["bn"], targetAttribute=state["target"], targetModality=state["label"], copy=False)
+    except ValueError as e:
+      # pyAgrum <= 3.4 pickled the labels "0.0" and "1.0" of a float target as the numbers 0 and 1
+      raise ValueError(
+        f"The classifier cannot be restored: the labels of its target '{state['target']}' were changed when it was "
+        "pickled (a classifier with float classes pickled by pyAgrum <= 3.4). Fit it again."
+      ) from e
 
     self.targetType_ = state["targetType"]
 
@@ -1216,15 +1223,6 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
 
     self.classes_ = state["classes"]
     self.n_features_in_ = state["n_features_in"]
-
-    # the labels of the target may be changed when the Bayesian network is read again ("1.0" becomes "1")
-    if not self.fromModel_:
-      labels = self.bn_.variable(self.target_).labels()
-      if self.label_ not in labels or set(labels) != set(self._labelsOfClasses()):
-        raise ValueError(
-          f"The classifier cannot be restored: the labels of '{self.target_}' are {list(labels)} instead of "
-          f"{self._labelsOfClasses()}. Use integer, boolean or string classes."
-        )
 
     return self
 

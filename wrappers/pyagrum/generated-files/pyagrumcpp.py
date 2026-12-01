@@ -13690,6 +13690,12 @@ def fastVariable(*args) -> "pyagrum.DiscreteVariable":
     """
     return _pyagrumcpp.fastVariable(*args)
 
+def _variableToGumJson(var: "pyagrum.DiscreteVariable") -> str:
+    return _pyagrumcpp._variableToGumJson(var)
+
+def _variableFromGumJson(text: str) -> "pyagrum.DiscreteVariable":
+    return _pyagrumcpp._variableFromGumJson(text)
+
 def fastDiGraph(desc: str) -> "pyagrum.DiGraph":
     r"""
 
