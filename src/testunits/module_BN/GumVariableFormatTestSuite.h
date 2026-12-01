@@ -239,4 +239,15 @@ namespace gum_tests {
     CHECK_NE(reader.error(0).msg.find("older than 2.0"), std::string::npos);
     CHECK_EQ(bn.size(), 0u);
   }
+
+  GUM_TEST(RefusedRenamingKeepsTheModel) {
+    auto       bn = gum::BayesNet< double >::fastPrototype("A->B");
+    const auto a  = bn.idFromName("A");
+    CHECK_THROWS_AS(bn.changeVariableName(a, ""), const gum::InvalidArgument&);
+    CHECK_THROWS_AS(bn.changeVariableName(a, "a\nb"), const gum::InvalidArgument&);
+    CHECK_EQ(bn.variable(a).name(), "A");
+    CHECK_EQ(bn.idFromName("A"), a);
+    bn.changeVariableName(a, "C");
+    CHECK_EQ(bn.idFromName("C"), a);
+  }
 }   // namespace gum_tests

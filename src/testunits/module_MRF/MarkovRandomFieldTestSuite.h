@@ -407,10 +407,10 @@ namespace gum_tests {
       GUM_CHECK_ASSERT_THROWS_NOTHING(copy.factor({"a--b", "C", "D"}));
     }
 
-    const auto mn = gum::MarkovRandomField< double >::fastPrototype("'a--b'--C;'x\ny'--C");
+    const auto mn = gum::MarkovRandomField< double >::fastPrototype("'a--b'--C;'x;y'--C");
     CHECK_EQ(mn.size(), static_cast< gum::Size >(3));
     GUM_CHECK_ASSERT_THROWS_NOTHING(mn.factor({"a--b", "C"}));
-    GUM_CHECK_ASSERT_THROWS_NOTHING(mn.factor({"x\ny", "C"}));
+    GUM_CHECK_ASSERT_THROWS_NOTHING(mn.factor({"x;y", "C"}));
     // a single dash is part of a name (legacy), an arc is refused unless the name is quoted
     CHECK(gum::MarkovRandomField< double >::fastPrototype("A-B--C").exists("A-B"));
     CHECK_THROWS_AS(gum::MarkovRandomField< double >::fastPrototype("A->B--C"),

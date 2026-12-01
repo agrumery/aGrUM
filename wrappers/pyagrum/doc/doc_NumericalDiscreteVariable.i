@@ -66,6 +66,11 @@ NumericalDiscreteVariable(aName, aDesc='', first, last, nbr) -> NumericalDiscret
 NumericalDiscreteVariable(aNDRV) -> NumericalDiscreteVariable
     Parameters:
         - **aNDRV** (`pyagrum.NumericalDiscreteVariable`) -- The `pyagrum.NumericalDiscreteVariable` that will be copied
+
+Raises
+------
+pyagrum.InvalidArgument
+  if the name is empty or has an ASCII control character (a new line, a tabulation...)
 "
 
 %feature("docstring") gum::NumericalDiscreteVariable::numericalDomain

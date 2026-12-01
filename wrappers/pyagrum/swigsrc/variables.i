@@ -376,6 +376,8 @@ def addLabel(self,*args):
     ------
       pyagrum.DuplicateElement
         If the variable already contains the label
+      pyagrum.InvalidArgument
+        If the label has an ASCII control character (a new line, a tabulation...); an empty label is accepted
     """
     $action(self,*args)
     return self

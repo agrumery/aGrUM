@@ -107,7 +107,12 @@ sets the name of the variable.
 Parameters
 ----------
 theValue : str
-    the new description of the variable
+    the new name of the variable
+
+Raises
+------
+pyagrum.InvalidArgument
+  if the name is empty or has an ASCII control character (a new line, a tabulation...)
 "
 
 %feature("docstring") gum::Variable::clone

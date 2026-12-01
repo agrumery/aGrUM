@@ -121,7 +121,7 @@ class TestCtbnModel(pyAgrumTestCase):
 
     with self.assertRaises(ValueError):
       ctbn1.add(None)
-    with self.assertRaises(NameError):
+    with self.assertRaises(gum.InvalidArgument):
       ctbn1.add(gum.LabelizedVariable(""))
     with self.assertRaises(NameError):
       ctbn1.add(gum.LabelizedVariable("A", "A", ["0", "1"]))

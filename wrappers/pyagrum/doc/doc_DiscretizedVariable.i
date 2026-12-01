@@ -69,6 +69,11 @@ DiscretizedVariable(aDDRV) -> DiscretizedVariable
     Parameters:
 
         - **aDDRV** (:class:`pyagrum.DiscretizedVariable`) -- the `pyagrum.DiscretizedVariable` that will be copied
+
+Raises
+------
+pyagrum.InvalidArgument
+  if the name is empty or has an ASCII control character (a new line, a tabulation...)
 "
 
 %feature("docstring") gum::DiscretizedVariable::domain

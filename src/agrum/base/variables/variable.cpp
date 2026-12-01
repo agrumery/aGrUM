@@ -39,6 +39,11 @@
  ****************************************************************************/
 
 
+#include <algorithm>
+#include <format>
+#include <string>
+
+#include <agrum/base/core/exceptions.h>
 #include <agrum/base/variables/variable.h>
 
 #ifdef GUM_NO_INLINE
@@ -55,6 +60,54 @@ namespace gum {
     s << LDRV.name() << ": " << LDRV.description();
     return s;
   }
+
+  namespace detail {
+    namespace {
+      bool isControl(char c) {
+        const auto code = static_cast< unsigned char >(c);
+        return code < 0x20 || code == 0x7F;
+      }
+
+      /// a control character as in C ("\n") or in hexadecimal ("\x01")
+      std::string escaped(char c) {
+        switch (c) {
+          case '\n' : return "\\n";
+          case '\r' : return "\\r";
+          case '\t' : return "\\t";
+          default : return std::format("\\x{:02x}", static_cast< unsigned char >(c));
+        }
+      }
+
+      /// the text with its control characters escaped, for the messages
+      std::string printable(std::string_view text) {
+        std::string result;
+        for (const auto c: text) {
+          if (isControl(c)) result += escaped(c);
+          else result.push_back(c);
+        }
+        return result;
+      }
+    }   // namespace
+
+    void checkVariableName(std::string_view name) {
+      if (name.empty()) GUM_ERROR(InvalidArgument, "The name of a variable cannot be empty")
+      if (const auto c = std::ranges::find_if(name, isControl); c != name.end())
+        GUM_ERROR(InvalidArgument,
+                  std::format("The name '{}' of a variable cannot have the control character '{}'",
+                              printable(name),
+                              escaped(*c)))
+    }
+
+    void checkLabel(std::string_view variable, std::string_view label) {
+      if (const auto c = std::ranges::find_if(label, isControl); c != label.end())
+        GUM_ERROR(
+            InvalidArgument,
+            std::format("The label '{}' of variable '{}' cannot have the control character '{}'",
+                        printable(label),
+                        printable(variable),
+                        escaped(*c)))
+    }
+  }   // namespace detail
 
 } /* namespace gum */
 

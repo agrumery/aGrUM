@@ -117,7 +117,9 @@ namespace gum {
     /// @{
 
     /// sets the name of the variable
-    /** @param theValue */
+    /** @param theValue
+     * @throw InvalidArgument if @p theValue is empty or has an ASCII control character (see
+     * gum::detail::checkVariableName) */
     void setName(std::string_view theValue);
 
     /// returns the name of the variable
@@ -149,7 +151,9 @@ namespace gum {
 
     /// constructor
     /** @param aName name of the variable
-     * @param aDesc description of the variable */
+     * @param aDesc description of the variable
+     * @throw InvalidArgument if @p aName is empty or has an ASCII control character (see
+     * gum::detail::checkVariableName) */
     Variable(std::string_view aName, std::string_view aDesc);
 
     /// copy constructor
@@ -172,6 +176,24 @@ namespace gum {
     virtual bool _checkSameDomain_(const Variable& aRV) const = 0;
   };
 
+  namespace detail {
+    /**
+     * Refuses an empty name or a name with an ASCII control character (0x00-0x1F, 0x7F).
+     *
+     * @throw InvalidArgument if @p name is refused.
+     */
+    GUM_SHARED_PUBLIC void checkVariableName(std::string_view name);
+
+    /**
+     * Refuses a label with an ASCII control character (0x00-0x1F, 0x7F) (an empty label is
+     * accepted).
+     *
+     * @param variable The name of the variable, for the message.
+     * @param label    The label.
+     * @throw InvalidArgument if @p label is refused.
+     */
+    GUM_SHARED_PUBLIC void checkLabel(std::string_view variable, std::string_view label);
+  }   // namespace detail
 } /* namespace gum */
 
 /// for friendly displaying the content of the variable

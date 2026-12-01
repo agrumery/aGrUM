@@ -2146,7 +2146,12 @@ class Variable(object):
         Parameters
         ----------
         theValue : str
-            the new description of the variable
+            the new name of the variable
+
+        Raises
+        ------
+        pyagrum.InvalidArgument
+          if the name is empty or has an ASCII control character (a new line, a tabulation...)
 
         """
         return _pyagrumcpp.Variable_setName(self, theValue)
@@ -2194,6 +2199,12 @@ class Variable(object):
 
 # Register Variable in _pyagrumcpp:
 _pyagrumcpp.Variable_swigregister(Variable)
+
+def checkVariableName(name: str) -> None:
+    return _pyagrumcpp.checkVariableName(name)
+
+def checkLabel(variable: str, label: str) -> None:
+    return _pyagrumcpp.checkLabel(variable, label)
 class DiscreteVariable(Variable):
     r"""
 
@@ -2863,6 +2874,13 @@ class LabelizedVariable(DiscreteVariable):
         Parameters:
             - **aLDRV** (`pyagrum.LabelizedVariable`) -- The `pyagrum.LabelizedVariable` that will be copied
 
+    Raises
+    ------
+    pyagrum.InvalidArgument
+      if the name is empty or has an ASCII control character (a new line, a tabulation...)
+    pyagrum.InvalidArgument
+      if a label has an ASCII control character (a new line, a tabulation...); an empty label is accepted
+
     """
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
@@ -2934,6 +2952,8 @@ class LabelizedVariable(DiscreteVariable):
         ------
           pyagrum.DuplicateElement
             If the variable already contains the label
+          pyagrum.InvalidArgument
+            If the label has an ASCII control character (a new line, a tabulation...); an empty label is accepted
         """
         _pyagrumcpp.LabelizedVariable_addLabel(self,*args)
         return self
@@ -2958,6 +2978,11 @@ class LabelizedVariable(DiscreteVariable):
           If the variable already contains the new label
         pyagrum.OutOfBounds
           If the index is greater than the size of the variable
+
+        Raises
+        ------
+        pyagrum.InvalidArgument
+          if a label has an ASCII control character (a new line, a tabulation...); an empty label is accepted
 
         """
         return _pyagrumcpp.LabelizedVariable_changeLabel(self, pos, aLabel)
@@ -3146,6 +3171,11 @@ class RangeVariable(DiscreteVariable):
     RangeVariable(aRV) -> RangeVariable
         Parameters:
             - **aDV** (*RangeVariable*) -- the `pyagrum.RangeVariable` that will be copied
+
+    Raises
+    ------
+    pyagrum.InvalidArgument
+      if the name is empty or has an ASCII control character (a new line, a tabulation...)
 
     """
 
@@ -3399,6 +3429,11 @@ class IntegerVariable(DiscreteVariable):
     IntegerVariable(aIDRV) -> IntegerVariable
         Parameters:
             - **aIDRV** (`pyagrum.IntegerVariable`) -- The `pyagrum.IntegerVariable` that will be copied
+
+    Raises
+    ------
+    pyagrum.InvalidArgument
+      if the name is empty or has an ASCII control character (a new line, a tabulation...)
 
     """
 
@@ -3696,6 +3731,11 @@ class NumericalDiscreteVariable(DiscreteVariable):
         Parameters:
             - **aNDRV** (`pyagrum.NumericalDiscreteVariable`) -- The `pyagrum.NumericalDiscreteVariable` that will be copied
 
+    Raises
+    ------
+    pyagrum.InvalidArgument
+      if the name is empty or has an ASCII control character (a new line, a tabulation...)
+
     """
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
@@ -3871,13 +3911,13 @@ class NumericalDiscreteVariable(DiscreteVariable):
 
         Parameters
         ----------
-        value : double
+        value : float
             the new value
 
         Returns
         -------
-        pyagrum.IntegerVariable
-            the Integer variable
+        pyagrum.NumericalDiscreteVariable
+            the numerical discrete variable
 
         Raises
         ------
@@ -14073,6 +14113,11 @@ class DiscretizedVariable(IDiscretizedVariable):
 
             - **aDDRV** (:class:`pyagrum.DiscretizedVariable`) -- the `pyagrum.DiscretizedVariable` that will be copied
 
+    Raises
+    ------
+    pyagrum.InvalidArgument
+      if the name is empty or has an ASCII control character (a new line, a tabulation...)
+
     """
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
@@ -14127,7 +14172,7 @@ class DiscretizedVariable(IDiscretizedVariable):
         """
         Parameters
         ----------
-        aTick : double
+        aTick : float
             the Tick to be added
 
         Returns
@@ -14137,8 +14182,10 @@ class DiscretizedVariable(IDiscretizedVariable):
 
         Raises
         ------
-          pyagrum.DefaultInLabel
+          pyagrum.DuplicateElement
             If the tick is already defined
+          pyagrum.DefaultInLabel
+            If the tick is infinite or NaN
         """
         _pyagrumcpp.DiscretizedVariable_addTick(self,*args)
         return self

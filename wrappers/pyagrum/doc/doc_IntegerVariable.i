@@ -57,6 +57,11 @@ IntegerVariable(aName, aDesc='', values=None) -> IntegerVariable
 IntegerVariable(aIDRV) -> IntegerVariable
     Parameters:
         - **aIDRV** (`pyagrum.IntegerVariable`) -- The `pyagrum.IntegerVariable` that will be copied
+
+Raises
+------
+pyagrum.InvalidArgument
+  if the name is empty or has an ASCII control character (a new line, a tabulation...)
 "
 
 %feature("docstring") gum::IntegerVariable::integerDomain

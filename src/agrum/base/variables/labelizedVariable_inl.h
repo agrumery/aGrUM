@@ -76,6 +76,7 @@ namespace gum {
 
   // add a label with a new index (we assume that we will NEVER remove a label)
   INLINE LabelizedVariable& LabelizedVariable::addLabel(std::string_view aLabel) {
+    detail::checkLabel(name(), aLabel);
     _labels_.insert(std::string(aLabel));
 
     return *this;
@@ -84,6 +85,7 @@ namespace gum {
   INLINE void LabelizedVariable::changeLabel(Idx pos, std::string_view aLabel) const {
     if (_labels_[pos] == aLabel) return;
 
+    detail::checkLabel(name(), aLabel);   // first, as in the other methods
     if (isLabel(aLabel)) GUM_ERROR(DuplicateElement, "Label '" << aLabel << "' already exists")
 
     _labels_.setAtPos(pos, std::string{aLabel});
@@ -107,11 +109,13 @@ namespace gum {
                                        std::string_view                  aDesc,
                                        const std::vector< std::string >& labels) :
       DiscreteVariable(aName, aDesc) {
-    // for debugging purposes
-    GUM_CONSTRUCTOR(LabelizedVariable);
     _labels_.clear();
-    for (Idx i = 0; i < labels.size(); ++i)
+    for (Idx i = 0; i < labels.size(); ++i) {
+      detail::checkLabel(aName, labels[i]);
       _labels_.insert(labels[i]);
+    }
+    // for debugging purposes (after the checks: no counted object if they throw)
+    GUM_CONSTRUCTOR(LabelizedVariable);
   }
 
   INLINE Idx LabelizedVariable::posLabel(std::string_view label) const {

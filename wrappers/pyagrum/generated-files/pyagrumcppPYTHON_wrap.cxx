@@ -27933,6 +27933,130 @@ SWIGINTERN PyObject *Variable_swigregister(PyObject *SWIGUNUSEDPARM(self), PyObj
   return SWIG_Py_Void();
 }
 
+SWIGINTERN PyObject *_wrap_checkVariableName(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  std::string_view arg1 ;
+  PyObject *bytes1 = NULL ;
+  PyObject *swig_obj[1] ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[0]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[0]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[0])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[0], &len, &bytes1);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[0]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[0]);
+    }
+#endif
+    arg1 = std::string_view(p, len);
+  }
+  {
+    try {
+      gum::detail::checkVariableName(SWIG_STD_MOVE(*(&arg1)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  
+  SWIG_Py_XDECREF(bytes1);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes1);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_checkLabel(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  std::string_view arg1 ;
+  std::string_view arg2 ;
+  PyObject *bytes1 = NULL ;
+  PyObject *bytes2 = NULL ;
+  PyObject *swig_obj[2] ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "checkLabel", 2, 2, swig_obj)) SWIG_fail;
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[0]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[0]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[0])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[0], &len, &bytes1);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[0]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[0]);
+    }
+#endif
+    arg1 = std::string_view(p, len);
+  }
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    try {
+      gum::detail::checkLabel(SWIG_STD_MOVE(*(&arg1)),SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  
+  SWIG_Py_XDECREF(bytes1);
+  
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes1);
+  
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
 SWIGINTERN PyObject *_wrap_delete_DiscreteVariable(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::DiscreteVariable *arg1 = 0 ;
@@ -159740,7 +159864,12 @@ static PyMethodDef SwigMethods[] = {
 		"Parameters\n"
 		"----------\n"
 		"theValue : str\n"
-		"    the new description of the variable\n"
+		"    the new name of the variable\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.InvalidArgument\n"
+		"  if the name is empty or has an ASCII control character (a new line, a tabulation...)\n"
 		"\n"
 		""},
 	 { "Variable_name", _wrap_Variable_name, METH_O, "\n"
@@ -159772,6 +159901,8 @@ static PyMethodDef SwigMethods[] = {
 	 { "Variable_varType", _wrap_Variable_varType, METH_O, NULL},
 	 { "Variable_domain", _wrap_Variable_domain, METH_O, NULL},
 	 { "Variable_swigregister", Variable_swigregister, METH_O, NULL},
+	 { "checkVariableName", _wrap_checkVariableName, METH_O, NULL},
+	 { "checkLabel", _wrap_checkLabel, METH_VARARGS, NULL},
 	 { "delete_DiscreteVariable", _wrap_delete_DiscreteVariable, METH_O, NULL},
 	 { "DiscreteVariable_clone", _wrap_DiscreteVariable_clone, METH_O, "\n"
 		"\n"
@@ -160096,6 +160227,11 @@ static PyMethodDef SwigMethods[] = {
 		"  If the variable already contains the new label\n"
 		"pyagrum.OutOfBounds\n"
 		"  If the index is greater than the size of the variable\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.InvalidArgument\n"
+		"  if a label has an ASCII control character (a new line, a tabulation...); an empty label is accepted\n"
 		"\n"
 		""},
 	 { "LabelizedVariable_eraseLabels", _wrap_LabelizedVariable_eraseLabels, METH_O, "\n"
@@ -167333,6 +167469,8 @@ static PyMethodDef SwigMethods[] = {
 		"------\n"
 		"pyagrum.DuplicateElement\n"
 		"    If the Tick is already defined\n"
+		"pyagrum.DefaultInLabel\n"
+		"    If the Tick is infinite or NaN\n"
 		"\n"
 		""},
 	 { "DiscretizedVariable_eraseTicks", _wrap_DiscretizedVariable_eraseTicks, METH_O, "\n"

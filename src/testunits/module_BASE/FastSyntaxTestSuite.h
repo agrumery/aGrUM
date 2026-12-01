@@ -123,12 +123,14 @@ namespace gum_tests {
                                        "a<b",
                                        "a>b",
                                        "X+",
-                                       "rock 'n roll",
-                                       "a\nb"}) {
+                                       "rock 'n roll"}) {
       CHECK_MESSAGE(gum::fastNameNeedsQuotes(name), name);
       // a quoted name is read back as is
       CHECK_EQ(nameOf(gum::quoteFastName(name) + "[2]"), std::string(name));
     }
+    // a control character needs quotes, but the name of a variable cannot have one
+    CHECK(gum::fastNameNeedsQuotes("a\nb"));
+    CHECK_THROWS_AS(nameOf(gum::quoteFastName("a\nb") + "[2]"), const gum::InvalidArgument&);
     CHECK_EQ(gum::quoteFastName("X-ray"), "'X-ray'");
     CHECK_EQ(gum::quoteFastName("rock 'n roll"), "'rock ''n roll'");
   }

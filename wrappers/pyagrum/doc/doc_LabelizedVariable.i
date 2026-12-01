@@ -63,6 +63,13 @@ LabelizedVariable(aName, aDesc='', labels) -> LabelizedVariable
 LabelizedVariable(aLDRV) -> LabelizedVariable
     Parameters:
         - **aLDRV** (`pyagrum.LabelizedVariable`) -- The `pyagrum.LabelizedVariable` that will be copied
+
+Raises
+------
+pyagrum.InvalidArgument
+  if the name is empty or has an ASCII control character (a new line, a tabulation...)
+pyagrum.InvalidArgument
+  if a label has an ASCII control character (a new line, a tabulation...); an empty label is accepted
 "
 
 %feature("docstring") gum::LabelizedVariable::changeLabel
@@ -82,6 +89,11 @@ pyagrum.DuplicateElement
   If the variable already contains the new label
 pyagrum.OutOfBounds
   If the index is greater than the size of the variable
+
+Raises
+------
+pyagrum.InvalidArgument
+  if a label has an ASCII control character (a new line, a tabulation...); an empty label is accepted
 "
 
 %feature("docstring") gum::LabelizedVariable::eraseLabels

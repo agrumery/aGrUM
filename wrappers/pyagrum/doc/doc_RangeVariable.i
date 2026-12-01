@@ -65,6 +65,11 @@ RangeVariable(aName, aDesc='') -> RangeVariable
 RangeVariable(aRV) -> RangeVariable
     Parameters:
         - **aDV** (*RangeVariable*) -- the `pyagrum.RangeVariable` that will be copied
+
+Raises
+------
+pyagrum.InvalidArgument
+  if the name is empty or has an ASCII control character (a new line, a tabulation...)
 "
 
 %feature("docstring") gum::RangeVariable::clone

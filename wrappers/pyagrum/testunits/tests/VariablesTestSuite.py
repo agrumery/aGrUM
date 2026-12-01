@@ -392,6 +392,46 @@ class DuplicateValuesTestCase(VariablesTestCase):
         gum.fastVariable(fast)
 
 
+class RefusedNamesTestCase(VariablesTestCase):
+  """An empty name, an ASCII control character in a name or a label: refused (InvalidArgument)."""
+
+  def testEmptyName(self):
+    for create in (
+      lambda: gum.LabelizedVariable("", "", 2),
+      lambda: gum.RangeVariable("", "", 0, 1),
+      lambda: gum.IntegerVariable("", "", [1, 5]),
+      lambda: gum.NumericalDiscreteVariable("", "", [0.5, 1.5]),
+      lambda: gum.DiscretizedVariable("", "", [0.5, 1.5, 2.5]),
+    ):
+      with self.assertRaises(gum.InvalidArgument):
+        create()
+    var = gum.LabelizedVariable("A", "", 2)
+    with self.assertRaises(gum.InvalidArgument):
+      var.setName("")
+    self.assertEqual(var.name(), "A")
+
+  def testControlCharacters(self):
+    for name in ["a\nb", "a\tb", "\ra", "a\x01b", "a\x7f"]:
+      with self.subTest(name=name), self.assertRaises(gum.InvalidArgument):
+        gum.LabelizedVariable(name, "", 2)
+    with self.assertRaises(gum.InvalidArgument):
+      gum.fastVariable("'a\nb'{x|y}")
+    with self.assertRaises(gum.InvalidArgument):
+      gum.fastBN("'a\nb'->c")
+    with self.assertRaises(gum.InvalidArgument):
+      gum.LabelizedVariable("A", "", ["x\ny", "z"])
+    var = gum.LabelizedVariable("A", "", ["x", "z"])
+    with self.assertRaises(gum.InvalidArgument):
+      var.addLabel("t\tu")
+    with self.assertRaises(gum.InvalidArgument):
+      var.changeLabel(1, "z\x7f")
+    self.assertEqual(var.labels(), ("x", "z"))
+
+  def testOtherCharactersAreAccepted(self):
+    var = gum.LabelizedVariable(" a b ", "", ["", " x", "it's", "a|b:c", "été"])
+    self.assertEqual(var.domainSize(), 5)
+
+
 ts = unittest.TestSuite()
 addTests(ts, DiscreteVariableTestCase)
 addTests(ts, LabelizedVariableTestCase)
@@ -399,3 +439,4 @@ addTests(ts, RangeVariableTestCase)
 addTests(ts, DiscretizedVariableTestCase)
 addTests(ts, NumericalDiscreteVariableTestCase)
 addTests(ts, DuplicateValuesTestCase)
+addTests(ts, RefusedNamesTestCase)

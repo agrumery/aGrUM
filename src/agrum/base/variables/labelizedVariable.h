@@ -79,6 +79,7 @@ namespace gum {
      * @param aName the name
      * @param aDesc the Description
      * @param nbrLabel the domainSize (2 by default)
+     * @throw InvalidArgument if aName is refused (see gum::detail::checkVariableName)
      */
 
     LabelizedVariable(std::string_view aName, std::string_view aDesc = "", const Size nbrLabel = 2);
@@ -87,6 +88,9 @@ namespace gum {
      * @param aName the name
      * @param aDesc the Description
      * @param labels the labels
+     * @throw InvalidArgument if aName or a label is refused (see gum::detail::checkVariableName,
+     * gum::detail::checkLabel)
+     * @throw DuplicateElement if a label appears twice
      */
 
     LabelizedVariable(std::string_view                  aName,
@@ -144,6 +148,7 @@ namespace gum {
     /** @param aLabel the label to be added to the labelized variable
      * @throw DuplicateElement is raised if the variable already contains
      * the label
+     * @throw InvalidArgument if the label has a control character (see gum::detail::checkLabel)
      * @return *this which allows : v.addLabel("1").addLabel("2")...;
      */
     LabelizedVariable& addLabel(std::string_view aLabel);
@@ -152,6 +157,7 @@ namespace gum {
     /** @param pos the index of the label to be changed
      * @param aLabel the label to be added to the labelized variable
      * @throw DuplicateElement is raised if the variable already contains
+     * @throw InvalidArgument if the label has a control character (see gum::detail::checkLabel)
      * @throw OutOfBounds
      * @warning Since this change does not affect the variable domain but only
      * the

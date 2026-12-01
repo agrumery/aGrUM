@@ -146,6 +146,7 @@ namespace gum {
 
   // we allow the user to change the name of a variable
   // @throws DuplicateLabel if this name already exists
+  // @throws InvalidArgument if this name is empty or has a control character (nothing changed)
   // @throws NotFound Raised if no nodes matches id.
   INLINE
   void VariableNodeMap::changeName(NodeId id, std::string_view new_name) {
@@ -155,8 +156,9 @@ namespace gum {
 
     auto var = const_cast< DiscreteVariable* >(_nodes2vars_.second(id));
 
-    _names2nodes_.eraseFirst(var->name());
-    var->setName(new_name);
+    const std::string old_name = var->name();
+    var->setName(new_name);   // may throw: the table of the names is not changed yet
+    _names2nodes_.eraseFirst(old_name);
     _names2nodes_.insert(std::string(new_name), id);
   }
 

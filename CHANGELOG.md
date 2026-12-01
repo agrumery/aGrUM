@@ -20,6 +20,8 @@ on existing code.
         - **mutilateBN** now relies on the C++ `BNMutilation`.
         - Deprecated after 3.4.0: `BayesNet.contextualize()` (use `mutilateBN`), `KTBNModality`, `PythonLoadListener`,
           `Instantiation.isMutable()`, `setRelevantTensorsFinderType()` (and the finder argument), `nbBins` of `audit`.
+        - **Names and labels of the variables**: an empty name, or an ASCII control character (`\n`, `\t`...) in a name
+          or a label, raises `InvalidArgument` (see aGrUM).
 
     - Bug fixes
 
@@ -66,6 +68,9 @@ on existing code.
 
         - **Variables with fewer than 2 states are refused** by the models (except utility nodes): learning on a
           constant column raises `OperationNotAllowed`.
+        - **Names and labels of the variables**: an empty name, or an ASCII control character in a name or in a label
+          of `LabelizedVariable`, raises `InvalidArgument` (an empty label is accepted). Such names gave unreadable
+          files (net, uai) or were silently changed (xdsl, bifxml).
         - **Duplicate values are refused** by the constructors of `IntegerVariable`, `NumericalDiscreteVariable`
           and `DiscretizedVariable` (the values `{5, 1, 9, 1}` gave the 4 states `1, 1, 5, 9`), also the ticks of
           the fast syntax (`A[5,1,9,1]`, and `fastVariable<int>` ticks merged by the conversion). A duplicate

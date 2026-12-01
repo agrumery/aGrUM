@@ -57,6 +57,7 @@ namespace gum {
 
   INLINE Variable::Variable(std::string_view aName, std::string_view aDesc) :
       _name_(aName), _description_(aDesc) {   // for debugging purposes
+    detail::checkVariableName(aName);   // before GUM_CONSTRUCTOR: no counted object if it throws
     GUM_CONSTRUCTOR(Variable);
   }
 
@@ -84,7 +85,10 @@ namespace gum {
 
   /// sets the  _name_ of the variable
 
-  INLINE void Variable::setName(std::string_view theValue) { _name_ = theValue; }
+  INLINE void Variable::setName(std::string_view theValue) {
+    detail::checkVariableName(theValue);
+    _name_ = theValue;
+  }
 
   /// returns the  _name_ of the variable
 
