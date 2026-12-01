@@ -127,17 +127,20 @@
 // GUM_TEST(Constructor) expands to:
 //   TEST_CASE_FIXTURE(BayesNetTestSuite, "[BN][BayesNet] Constructor")
 //
-// To temporarily disable a test, use doctest's native skip decorator:
-//   GUM_TEST(Constructor) * doctest::skip() {
-//     ...
-//   }
-// or, equivalently, the GUM_TEST_INACTIF shorthand:
-//   GUM_TEST_INACTIVE
+// A doctest decorator goes with the name of the test (GUM_TEST_DECORATED):
+//   GUM_TEST_INACTIVE(Constructor) { ... }
+//     the test is skipped;
+//   GUM_TEST_EXPECTED_FAILURE(Constructor) { ... }
+//     the test must fail (a known bug, its test written first): it is an error once it passes.
 //
-#  define GUM_TEST_IMPL_(Suite, Module, TestName) \
-    TEST_CASE_FIXTURE(Suite##TestSuite, "[" #Module "][" #Suite "] " #TestName)
-#  define GUM_TEST_IMPL(Suite, Module, TestName) GUM_TEST_IMPL_(Suite, Module, TestName)
-#  define GUM_TEST(TestName)          GUM_TEST_IMPL(GUM_CURRENT_SUITE, GUM_CURRENT_MODULE, TestName)
-#  define GUM_TEST_INACTIVE(TestName) GUM_TEST(TestName) * doctest::skip()
+#  define GUM_TEST_IMPL_(Suite, Module, TestName, Decorators) \
+    TEST_CASE_FIXTURE(Suite##TestSuite, "[" #Module "][" #Suite "] " #TestName Decorators)
+#  define GUM_TEST_IMPL(Suite, Module, TestName, Decorators) \
+    GUM_TEST_IMPL_(Suite, Module, TestName, Decorators)
+#  define GUM_TEST(TestName) GUM_TEST_IMPL(GUM_CURRENT_SUITE, GUM_CURRENT_MODULE, TestName, )
+#  define GUM_TEST_DECORATED(TestName, Decorator) \
+    GUM_TEST_IMPL(GUM_CURRENT_SUITE, GUM_CURRENT_MODULE, TestName, *Decorator)
+#  define GUM_TEST_INACTIVE(TestName)         GUM_TEST_DECORATED(TestName, doctest::skip())
+#  define GUM_TEST_EXPECTED_FAILURE(TestName) GUM_TEST_DECORATED(TestName, doctest::should_fail())
 
 #endif   // AGRUM_TEST_SUITE_H

@@ -131,6 +131,7 @@ def runTests(test_module: str, test_suite: str, log) -> int:
       ("GraphAlgorithmsTestSuite", ()),
       ("GraphTestSuite", ()),
       ("GumFormatTestSuite", ()),
+      ("GumVariableFormatTestSuite", ()),
       ("ICIModelsForBNTestSuite", ()),
       ("ImageTestSuite", ()),
       ("ImportTestSuite", ()),
