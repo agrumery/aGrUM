@@ -266,7 +266,7 @@ class DiscretizedVariableTestCase(VariablesTestCase):
     self.assertFalse(var.empty())
     self.assertEqual(var.domainSize(), 2)
 
-    self.assertRaises(gum.DefaultInLabel, var.addTick, 2)
+    self.assertRaises(gum.DuplicateElement, var.addTick, 2)
     self.assertEqual(str(var), "var:Discretized(<[0.2;2[,[2;3]>)")
 
   def testNormalLimits(self):
@@ -375,9 +375,27 @@ class NumericalDiscreteVariableTestCase(VariablesTestCase):
     self.assertEqual(str(var), "A:NumericalDiscrete({1.2|5.2})")
 
 
+class DuplicateValuesTestCase(VariablesTestCase):
+  def testConstructorsRefuseDuplicates(self):
+    with self.assertRaises(gum.DuplicateElement):
+      gum.IntegerVariable("A", "", [5, 1, 9, 1])
+    with self.assertRaises(gum.DuplicateElement):
+      gum.NumericalDiscreteVariable("A", "", [5.0, 1.0, 9.0, 1.0])
+    with self.assertRaises(gum.DuplicateElement):
+      gum.DiscretizedVariable("A", "", [5.0, 1.0, 9.0, 1.0])
+    with self.assertRaises(gum.DuplicateElement):
+      gum.LabelizedVariable("A", "", ["x", "y", "x"])
+
+  def testFastSyntaxRefusesDuplicates(self):
+    for fast in ["A{5|1|9|1}", "A{1.5|0.5|1.5}", "A{x|y|x}", "A[5,1,9,1]"]:
+      with self.subTest(fast=fast), self.assertRaises(gum.DuplicateElement):
+        gum.fastVariable(fast)
+
+
 ts = unittest.TestSuite()
 addTests(ts, DiscreteVariableTestCase)
 addTests(ts, LabelizedVariableTestCase)
 addTests(ts, RangeVariableTestCase)
 addTests(ts, DiscretizedVariableTestCase)
 addTests(ts, NumericalDiscreteVariableTestCase)
+addTests(ts, DuplicateValuesTestCase)

@@ -179,7 +179,7 @@ namespace gum {
     if (!isValue(old_value)) return;
     if (isValue(new_value)) {
       GUM_ERROR(DuplicateElement,
-                "Value" << new_value << " already belongs to the domain of the variable");
+                "Value '" << new_value << "' already belongs to variable '" << name() << "'");
     }
 
     eraseValue(old_value);
@@ -207,7 +207,7 @@ namespace gum {
   INLINE void IntegerVariable::addValue(int value) {
     if (isValue(value)) {
       GUM_ERROR(DuplicateElement,
-                "Value " << value << " already belongs to the domain of the variable");
+                "Value '" << value << "' already belongs to variable '" << name() << "'");
     }
     _domain_.push_back(value);
     std::sort(_domain_.begin(), _domain_.end());

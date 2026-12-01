@@ -243,7 +243,7 @@ def CTBNFromData(data: dict[int, list[tuple[float, str, str]]]) -> CTBN:
   ctbn = CTBN()
 
   for name in names:
-    var = pyagrum.LabelizedVariable(name, name, sorted(list(labels[name])))
+    var = pyagrum.LabelizedVariable(name, "", sorted(list(labels[name])))
     ctbn.add(var)
 
   return ctbn

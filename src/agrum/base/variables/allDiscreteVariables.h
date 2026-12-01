@@ -76,6 +76,7 @@ namespace gum {
    * @return an unique_ptr on the new variable.
    * @throw InvalidArgument if the description is malformed (no name, a number which cannot be
    *        read, an unclosed quote...).
+   * @throw DuplicateElement if a label, a value or a tick appears twice.
    */
   template < GUM_Numeric GUM_SCALAR = double >
   std::unique_ptr< DiscreteVariable > fastVariable(std::string      var_description,

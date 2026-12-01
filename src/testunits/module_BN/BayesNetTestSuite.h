@@ -971,7 +971,7 @@ namespace gum_tests {
       CHECK_THROWS_AS(gum::BayesNet< float >::fastPrototype("a{yes}->b->c;a->c"),
                       const gum::InvalidArgument&);
       CHECK_THROWS_AS(gum::BayesNet< float >::fastPrototype("a{yes|no|yes}->b->c;a->c"),
-                      const gum::InvalidArgument&);
+                      const gum::DuplicateElement&);
 
       bn = gum::BayesNet< float >::fastPrototype("a->b->c->d->e->f");
       CHECK_EQ(bn.size(), static_cast< gum::Size >(6));

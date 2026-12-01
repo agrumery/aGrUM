@@ -274,4 +274,12 @@ namespace gum_tests {
     // valid label still works
     CHECK_EQ(var.index("2"), gum::Idx(2));
   }
+
+  GUM_TEST(DuplicateValuesRefused) {
+    CHECK_THROWS_AS(gum::IntegerVariable("var", "", {5, 1, 9, 1}), const gum::DuplicateElement&);
+    CHECK_THROWS_AS(gum::IntegerVariable("var", "", {3, 3}), const gum::DuplicateElement&);
+    // the values are still sorted
+    gum::IntegerVariable var("var", "", {5, 1, 9});
+    CHECK_EQ(var.integerDomain(), std::vector< int >{1, 5, 9});
+  }
 }   // namespace gum_tests

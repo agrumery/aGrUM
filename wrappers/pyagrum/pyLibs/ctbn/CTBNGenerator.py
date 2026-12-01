@@ -138,7 +138,7 @@ def randomCTBN(valueRange: tuple[float, float], n: int = 1, parMax: int = 1, mod
   for i in range(n):
     name = f"V{i + 1}"
     labels = [f"v{i + 1}_{t}" for t in range(1, modal + 1)]
-    var = pyagrum.LabelizedVariable(name, name, labels)
+    var = pyagrum.LabelizedVariable(name, "", labels)
     ctbn.add(var)
     graph.addNode()
 

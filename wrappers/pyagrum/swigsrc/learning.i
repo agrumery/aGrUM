@@ -248,7 +248,7 @@ def pseudoCount(self,vars):
     counts=self.rawPseudoCount(lv)
     p=pyagrum.Tensor()
     for name in lv:
-        p.add(pyagrum.RangeVariable(name,name,0,self.domainSize(name)-1))
+        p.add(pyagrum.RangeVariable(name,"",0,self.domainSize(name)-1))
     p.fillWith(counts)
     return p
 

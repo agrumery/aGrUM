@@ -51,6 +51,7 @@
 #include <ostream>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include <agrum/agrum.h>
 
@@ -194,10 +195,28 @@ namespace gum {
   GUM_SHARED_PUBLIC std::ostream& operator<<(std::ostream&, const DiscreteVariable&);
 
   using VariableSet = Set< const DiscreteVariable* >;
+
+  namespace detail {
+    /**
+     * Sorts the values of the domain of a numerical variable (values or ticks) and refuses the
+     * duplicates.
+     *
+     * @param values   The values.
+     * @param variable The name of the variable, for the message.
+     * @param what     "Value" or "Tick", for the message.
+     * @throw DuplicateElement if a value appears twice.
+     */
+    template < typename T >
+    void sortAndRefuseDuplicates(std::vector< T >& values,
+                                 std::string_view  variable,
+                                 std::string_view  what);
+  }   // namespace detail
 } /* namespace gum */
 
 #ifndef GUM_NO_INLINE
 #  include <agrum/base/variables/discreteVariable_inl.h>
 #endif /* GUM_NO_INLINE */
+
+#include <agrum/base/variables/discreteVariable_tpl.h>
 
 #endif /* GUM_DISCRETE_VARIABLE_H */

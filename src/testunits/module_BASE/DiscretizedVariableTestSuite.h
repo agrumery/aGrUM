@@ -149,7 +149,7 @@ namespace gum_tests {
     CHECK(!v.empty());
     CHECK_EQ(v.domainSize(), static_cast< gum::Idx >(2));
 
-    CHECK_THROWS_AS(v.addTick(2), const gum::DefaultInLabel&);
+    CHECK_THROWS_AS(v.addTick(2), const gum::DuplicateElement&);
 
     std::stringstream s;
     s << v;
@@ -413,5 +413,17 @@ namespace gum_tests {
     src.setEmpirical(false);
     gum::DiscretizedVariable< double > byCopyFalse(src);
     CHECK_FALSE(byCopyFalse.isEmpirical());
+  }
+
+  GUM_TEST(DuplicateTicksRefused) {
+    CHECK_THROWS_AS(gum::DiscretizedVariable< double >("d", "", {5.0, 1.0, 9.0, 1.0}),
+                    const gum::DuplicateElement&);
+    CHECK_THROWS_AS(gum::DiscretizedVariable< double >("d", "", {5.0, 1.0, 9.0, 1.0}, true),
+                    const gum::DuplicateElement&);
+    CHECK_THROWS_AS(gum::DiscretizedVariable< float >("d", "", {1.5f, 2.5f, 1.5f}),
+                    const gum::DuplicateElement&);
+    // the ticks are still sorted
+    gum::DiscretizedVariable< double > d("d", "", {5.0, 1.0, 9.0});
+    CHECK_EQ(d.ticks(), std::vector< double >{1.0, 5.0, 9.0});
   }
 }   // namespace gum_tests

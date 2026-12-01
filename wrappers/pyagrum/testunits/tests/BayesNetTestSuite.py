@@ -403,7 +403,7 @@ class TestFeatures(BayesNetTestCase):
     with self.assertRaises(gum.InvalidArgument):
       bn = gum.fastBN("a{yes}->b->c;a->c")
 
-    with self.assertRaises(gum.InvalidArgument):
+    with self.assertRaises(gum.DuplicateElement):
       bn = gum.fastBN("a{yes|no|yes}->b->c;a->c")
 
     bn = gum.fastBN("a->b->c->d->e->f")

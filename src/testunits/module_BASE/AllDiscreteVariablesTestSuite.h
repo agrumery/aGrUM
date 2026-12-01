@@ -365,11 +365,13 @@ namespace gum_tests {
   }
 
   GUM_TEST(FastDiscretizedVariableWithIntegerTicks) {
-    // with T_TICKS = int, the ticks 1.1, 1.542, ..., 3.31 are 1, 1, 1, 2, 2, 3 without duplicates
-    const auto v = gum::fastVariable< int >("n[1.1:3.31:5]");
+    // with T_TICKS = int, the ticks 1.1, 1.542, ..., 3.31 are 1, 1, 1, 2, 2, 3: duplicates refused
+    CHECK_THROWS_AS(gum::fastVariable< int >("n[1.1:3.31:5]"), const gum::DuplicateElement&);
 
+    // distinct integer ticks are accepted
+    const auto  v   = gum::fastVariable< int >("n[1.1:5.1:2]");
     const auto& var = dynamic_cast< const gum::DiscretizedVariable< int >& >(*v);
-    CHECK_EQ(var.ticks(), std::vector< int >{1, 2, 3});
+    CHECK_EQ(var.ticks(), std::vector< int >{1, 3, 5});
     CHECK_EQ(var.domainSize(), gum::Size(2));
   }
 
@@ -446,5 +448,12 @@ namespace gum_tests {
     CHECK((var->toString())
           == ("A:Discretized(<[0;100.000001[,[100.000001;100.000002[,[100.000002;200]>)"));
     CHECK_EQ(var->toFast(), "A[0,100.000001,100.000002,200]");
+  }
+
+  GUM_TEST(FastVariableDuplicateValuesRefused) {
+    CHECK_THROWS_AS(FASTVARDBL("A{5|1|9|1}"), const gum::DuplicateElement&);
+    CHECK_THROWS_AS(FASTVARDBL("A{1.5|0.5|1.5}"), const gum::DuplicateElement&);
+    CHECK_THROWS_AS(FASTVARDBL("A{x|y|x}"), const gum::DuplicateElement&);
+    CHECK_THROWS_AS(FASTVARDBL("A[5,1,9,1]"), const gum::DuplicateElement&);
   }
 }   // namespace gum_tests

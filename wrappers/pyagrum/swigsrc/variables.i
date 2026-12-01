@@ -382,7 +382,7 @@ def addTick(self,*args):
     """
     Parameters
     ----------
-    aTick : double
+    aTick : float
         the Tick to be added
 
     Returns
@@ -392,8 +392,10 @@ def addTick(self,*args):
 
     Raises
     ------
-      pyagrum.DefaultInLabel
+      pyagrum.DuplicateElement
         If the tick is already defined
+      pyagrum.DefaultInLabel
+        If the tick is infinite or NaN
     """
     $action(self,*args)
     return self
@@ -431,13 +433,13 @@ def addValue(self,*args):
 
     Parameters
     ----------
-    value : double
+    value : float
         the new value
 
     Returns
     -------
-    pyagrum.IntegerVariable
-        the Integer variable
+    pyagrum.NumericalDiscreteVariable
+        the numerical discrete variable
 
     Raises
     ------

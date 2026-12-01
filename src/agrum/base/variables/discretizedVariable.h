@@ -110,6 +110,8 @@ namespace gum {
      * @param ticks list of ticks (limits of the intervals of the discretization)
      * @param is_empirical determine the behavior of the variable for value below or above the
      * limits. If false, it is treated as an error.
+     * @throw DefaultInLabel if a tick is not finite
+     * @throw DuplicateElement if a tick appears twice in ticks
      */
     DiscretizedVariable(std::string_view              aName,
                         std::string_view              aDesc,
@@ -152,7 +154,8 @@ namespace gum {
     /**
      * add a tick.
      * @param aTick
-     * @throw DefaultInLabel
+     * @throw DefaultInLabel if aTick is not finite
+     * @throw DuplicateElement if aTick is already a tick
      */
     DiscretizedVariable& addTick(const T_TICKS& aTick);
 

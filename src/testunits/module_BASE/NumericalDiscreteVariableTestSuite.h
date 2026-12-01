@@ -303,4 +303,14 @@ namespace gum_tests {
     // valid label still works
     CHECK_EQ(var.index("1.5"), gum::Idx(1));
   }
+
+  GUM_TEST(DuplicateValuesRefused) {
+    CHECK_THROWS_AS(gum::NumericalDiscreteVariable("var", "", {5.0, 1.0, 9.0, 1.0}),
+                    const gum::DuplicateElement&);
+    CHECK_THROWS_AS(gum::NumericalDiscreteVariable("var", "", {0.5, 0.5}),
+                    const gum::DuplicateElement&);
+    // the values are still sorted
+    gum::NumericalDiscreteVariable var("var", "", {5.0, 1.0, 9.0});
+    CHECK_EQ(var.numericalDomain(), std::vector< double >{1.0, 5.0, 9.0});
+  }
 }   // namespace gum_tests

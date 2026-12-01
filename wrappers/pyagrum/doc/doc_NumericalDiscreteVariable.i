@@ -53,6 +53,7 @@ NumericalDiscreteVariable(aName, aDesc='', values=None) -> NumericalDiscreteVari
         - **aName** (str) -- the name of the variable
         - **aDesc** (str) -- the (optional) description of the variable
         - **values** (list of float) -- the values to create equivalent to *fast* syntax ``{v1|v2|v3|...|vn}``
+          (each value at most once, otherwise `pyagrum.DuplicateElement`)
 
 NumericalDiscreteVariable(aName, aDesc='', first, last, nbr) -> NumericalDiscreteVariable
     Parameters:

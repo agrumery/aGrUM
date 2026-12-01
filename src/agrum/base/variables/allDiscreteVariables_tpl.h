@@ -218,7 +218,7 @@ namespace gum {
               GUM_ERROR(InvalidArgument, "Not enough labels in var_description " << var_description)
           }
           if (!hasUniqueElts(labels)) {
-            GUM_ERROR(InvalidArgument, "Duplicate labels in var_description " << var_description)
+            GUM_ERROR(DuplicateElement, "Duplicate labels in var_description " << var_description)
           }
           ds = labels.size();
         }
@@ -275,16 +275,16 @@ namespace gum {
     }
 
     if (!values.empty()) {
-      return std::make_unique< IntegerVariable >(name, name, values);
+      return std::make_unique< IntegerVariable >(name, "", values);
     } else if (!numerical_values.empty()) {
       if (!std::all_of(numerical_values.cbegin(),
                        numerical_values.cend(),
                        gum::isfinite< double >)) {
         GUM_ERROR(DefaultInLabel, "Infinite value is not allowed for variable " << name)
       }
-      return std::make_unique< NumericalDiscreteVariable >(name, name, numerical_values);
+      return std::make_unique< NumericalDiscreteVariable >(name, "", numerical_values);
     } else if (!labels.empty()) {
-      return std::make_unique< LabelizedVariable >(name, name, labels);
+      return std::make_unique< LabelizedVariable >(name, "", labels);
     } else if (!ticks.empty()) {
       if (!std::all_of(ticks.cbegin(), ticks.cend(), gum::isfinite< double >)) {
         GUM_ERROR(DefaultInLabel, "Infinite value is not allowed for variable " << name)
@@ -292,18 +292,18 @@ namespace gum {
       // if last character of name is a +, we remove the character from the name and set empirical
       // to True
       if (empiricalMark) {
-        return std::make_unique< DiscretizedVariable< GUM_SCALAR > >(name, name, ticks, true);
+        return std::make_unique< DiscretizedVariable< GUM_SCALAR > >(name, "", ticks, true);
       } else if (!quotedName && name.back() == '+') {   // name is not empty
         name.pop_back();
         trim(name);
         if (name.empty())
           GUM_ERROR(InvalidArgument, "A variable has no name in the description (only '+')")
-        return std::make_unique< DiscretizedVariable< GUM_SCALAR > >(name, name, ticks, true);
+        return std::make_unique< DiscretizedVariable< GUM_SCALAR > >(name, "", ticks, true);
       } else {
-        return std::make_unique< DiscretizedVariable< GUM_SCALAR > >(name, name, ticks);
+        return std::make_unique< DiscretizedVariable< GUM_SCALAR > >(name, "", ticks);
       }
     } else {
-      return std::make_unique< RangeVariable >(name, name, range_min, range_max);
+      return std::make_unique< RangeVariable >(name, "", range_min, range_max);
     }
   } catch (const std::logic_error& e) {
     // a number which cannot be read (std::stoi, std::stod...): the description is malformed

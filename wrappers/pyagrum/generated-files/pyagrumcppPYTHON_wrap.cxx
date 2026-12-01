@@ -166853,6 +166853,8 @@ static PyMethodDef SwigMethods[] = {
 		"------\n"
 		"pyagrum.InvalidArgument\n"
 		"  if the description is malformed\n"
+		"pyagrum.DuplicateElement\n"
+		"  if a label, a value or a tick appears twice\n"
 		"pyagrum.DefaultInLabel\n"
 		"  if a label of a numerical variable is infinite\n"
 		"\n"
@@ -167238,7 +167240,7 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Raises\n"
 		"------\n"
-		"pyagrum.DefaultInLabel\n"
+		"pyagrum.DuplicateElement\n"
 		"    If the Tick is already defined\n"
 		"\n"
 		""},

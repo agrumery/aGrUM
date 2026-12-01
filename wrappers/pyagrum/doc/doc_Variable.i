@@ -55,6 +55,8 @@ Raises
 ------
 pyagrum.InvalidArgument
   if the description is malformed
+pyagrum.DuplicateElement
+  if a label, a value or a tick appears twice
 pyagrum.DefaultInLabel
   if a label of a numerical variable is infinite
 

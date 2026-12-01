@@ -52,7 +52,7 @@ IntegerVariable(aName, aDesc='', values=None) -> IntegerVariable
     Parameters:
         - **aName** (str) -- the name of the variable
         - **aDesc** (str) -- the (optional) description of the variable
-        - **values** (list of int) -- the values to create
+        - **values** (list of int) -- the values to create (each value at most once, otherwise `pyagrum.DuplicateElement`)
 
 IntegerVariable(aIDRV) -> IntegerVariable
     Parameters:

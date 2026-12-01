@@ -53,16 +53,9 @@ namespace gum {
   IntegerVariable::IntegerVariable(std::string_view          aName,
                                    std::string_view          aDesc,
                                    const std::vector< int >& domain) :
-      DiscreteVariable(aName, aDesc) {
-    // get the values in increasing order
-    for (const auto value: domain) {
-      if (!gum::isfinite< double >(value)) {
-        GUM_ERROR(DefaultInLabel,
-                  "Value '" << value << "' is not allowed for variable " << toString())
-      }
-      if (!isValue(value)) { _domain_.push_back(value); }
-    }
-    std::sort(_domain_.begin(), _domain_.end());
+      DiscreteVariable(aName, aDesc), _domain_(domain) {
+    // the values in increasing order
+    detail::sortAndRefuseDuplicates(_domain_, aName, "Value");
 
     // for debugging purposes
     GUM_CONSTRUCTOR(IntegerVariable)

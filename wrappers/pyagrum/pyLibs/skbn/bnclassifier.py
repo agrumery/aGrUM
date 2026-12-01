@@ -518,11 +518,11 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
 
     if is_int_varY:
       if len(self.classes_) == max_vY - min_vY + 1:  # no hole in the list of int
-        var = gum.RangeVariable(self.target_, self.target_, min_vY, max_vY)
+        var = gum.RangeVariable(self.target_, "", min_vY, max_vY)
       else:
-        var = gum.IntegerVariable(self.target_, self.target_, [int(v) for v in self.classes_])
+        var = gum.IntegerVariable(self.target_, "", [int(v) for v in self.classes_])
     else:
-      var = gum.LabelizedVariable(self.target_, self.target_, [str(v) for v in self.classes_])
+      var = gum.LabelizedVariable(self.target_, "", [str(v) for v in self.classes_])
     self.bn_.add(var, d if targetId is None else targetId)  # after the columns of X, or its column in the data
 
     # a constant column cannot be a variable: it is removed (with a warning), but it keeps its index in X

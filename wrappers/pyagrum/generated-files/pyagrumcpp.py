@@ -3394,7 +3394,7 @@ class IntegerVariable(DiscreteVariable):
         Parameters:
             - **aName** (str) -- the name of the variable
             - **aDesc** (str) -- the (optional) description of the variable
-            - **values** (list of int) -- the values to create
+            - **values** (list of int) -- the values to create (each value at most once, otherwise `pyagrum.DuplicateElement`)
 
     IntegerVariable(aIDRV) -> IntegerVariable
         Parameters:
@@ -3682,6 +3682,7 @@ class NumericalDiscreteVariable(DiscreteVariable):
             - **aName** (str) -- the name of the variable
             - **aDesc** (str) -- the (optional) description of the variable
             - **values** (list of float) -- the values to create equivalent to *fast* syntax ``{v1|v2|v3|...|vn}``
+              (each value at most once, otherwise `pyagrum.DuplicateElement`)
 
     NumericalDiscreteVariable(aName, aDesc='', first, last, nbr) -> NumericalDiscreteVariable
         Parameters:
@@ -13673,6 +13674,8 @@ def fastVariable(*args) -> "pyagrum.DiscreteVariable":
     ------
     pyagrum.InvalidArgument
       if the description is malformed
+    pyagrum.DuplicateElement
+      if a label, a value or a tick appears twice
     pyagrum.DefaultInLabel
       if a label of a numerical variable is infinite
 
@@ -14053,7 +14056,8 @@ class DiscretizedVariable(IDiscretizedVariable):
 
             - **aName** (``str``) -- the name of the variable
             - **aDesc** (``str``) -- the description of the variable
-            - **ticks** (``list[float]``) -- the list of ticks (limits of the intervals)
+            - **ticks** (``list[float]``) -- the list of ticks (limits of the intervals, each tick at most once,
+              otherwise `pyagrum.DuplicateElement`)
             - **is_empirical** (``bool``) -- if False (default), a value out of the bounds raises an error; positional
               only (not a keyword argument)
 
@@ -35072,7 +35076,7 @@ class BNLearner(object):
         counts=self.rawPseudoCount(lv)
         p=pyagrum.Tensor()
         for name in lv:
-            p.add(pyagrum.RangeVariable(name,name,0,self.domainSize(name)-1))
+            p.add(pyagrum.RangeVariable(name,"",0,self.domainSize(name)-1))
         p.fillWith(counts)
         return p
 

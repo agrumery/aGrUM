@@ -59,7 +59,8 @@ DiscretizedVariable(aName, aDesc, ticks[, is_empirical]) -> DiscretizedVariable
 
         - **aName** (``str``) -- the name of the variable
         - **aDesc** (``str``) -- the description of the variable
-        - **ticks** (``list[float]``) -- the list of ticks (limits of the intervals)
+        - **ticks** (``list[float]``) -- the list of ticks (limits of the intervals, each tick at most once,
+          otherwise `pyagrum.DuplicateElement`)
         - **is_empirical** (``bool``) -- if False (default), a value out of the bounds raises an error; positional
           only (not a keyword argument)
 
@@ -100,8 +101,10 @@ pyagrum.DiscretizedVariable
 
 Raises
 ------
-pyagrum.DefaultInLabel
+pyagrum.DuplicateElement
     If the Tick is already defined
+pyagrum.DefaultInLabel
+    If the Tick is infinite or NaN
 "
 
 %feature("docstring") gum::DiscretizedVariable::eraseTicks

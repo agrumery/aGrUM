@@ -843,16 +843,16 @@ class DiscreteTypeProcessor:
         min_v = int(possibleValuesX[0])
 
         if len(possibleValuesX) == max_v - min_v + 1:  # no hole in the list of int
-          return pyagrum.RangeVariable(variableName, variableName, min_v, max_v)
+          return pyagrum.RangeVariable(variableName, "", min_v, max_v)
         else:
-          return pyagrum.IntegerVariable(variableName, variableName, possibleValuesX)
+          return pyagrum.IntegerVariable(variableName, "", possibleValuesX)
 
       is_float_var = all(map(check_float, possibleValuesX))
       if is_float_var:
         possibleValuesX = [float(x) for x in possibleValuesX]
-        return pyagrum.NumericalDiscreteVariable(variableName, variableName, possibleValuesX)
+        return pyagrum.NumericalDiscreteVariable(variableName, "", possibleValuesX)
       else:
-        return pyagrum.LabelizedVariable(variableName, variableName, [str(v) for v in possibleValuesX])
+        return pyagrum.LabelizedVariable(variableName, "", [str(v) for v in possibleValuesX])
     else:
       self.numberOfContinuous += 1
       if self.discretizationParametersDictionary[variableName]["method"] == "expert":
@@ -926,7 +926,7 @@ class DiscreteTypeProcessor:
         )
 
       self.totalNumberOfBins += len(binEdges) - 1
-      var = pyagrum.DiscretizedVariable(variableName, variableName, binEdges)
+      var = pyagrum.DiscretizedVariable(variableName, "", binEdges)
       var.setEmpirical(True)
 
     if usingDefaultParameters:

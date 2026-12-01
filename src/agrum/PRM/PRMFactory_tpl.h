@@ -1464,7 +1464,7 @@ namespace gum {
 
       try {
         var->addTick(tick);
-      } catch (DefaultInLabel const&) {
+      } catch (DuplicateElement const&) {
         GUM_ERROR(OperationNotAllowed, "tick already in used for this variable")
       }
     }

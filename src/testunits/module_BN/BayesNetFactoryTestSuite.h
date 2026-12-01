@@ -319,7 +319,7 @@ namespace gum_tests {
     factory.addTick(1.0);
     factory.addTick(2.0);
     factory.addTick(1.0);
-    CHECK_THROWS_AS(factory.endVariableDeclaration(), const gum::DefaultInLabel&);
+    CHECK_THROWS_AS(factory.endVariableDeclaration(), const gum::DuplicateElement&);
   }
 
   GUM_TEST(DefiningWithAlltypes) {

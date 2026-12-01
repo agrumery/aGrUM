@@ -109,16 +109,17 @@ namespace gum {
                                                       const std::vector< T_TICKS >& ticks,
                                                       bool                          is_empirical) :
       IDiscretizedVariable(aName, aDesc) {
-    GUM_CONSTRUCTOR(DiscretizedVariable)
     _is_empirical = is_empirical;
     _ticks_.reserve(ticks.size());
     for (const auto tick: ticks) {
       if (!gum::isfinite< double >(tick)) {
         GUM_ERROR(DefaultInLabel, "Value '" << tick << "' is not allowed for variable " << aName)
       }
-      if (!isTick(tick)) { _ticks_.push_back(tick); }
+      _ticks_.push_back(tick);
     }
-    std::sort(_ticks_.begin(), _ticks_.end());
+    detail::sortAndRefuseDuplicates(_ticks_, aName, "Tick");
+    // for debugging purposes (after the checks: no counted object if they throw)
+    GUM_CONSTRUCTOR(DiscretizedVariable)
   }
 
   template < typename T_TICKS >
@@ -152,7 +153,8 @@ namespace gum {
       GUM_ERROR(DefaultInLabel, "Tick '" << aTick << "' is not allowed for variable " << name())
     }
     if (isTick(aTick)) {
-      GUM_ERROR(DefaultInLabel, "Tick '" << aTick << "' already used for variable " << name())
+      GUM_ERROR(DuplicateElement,
+                "Tick '" << aTick << "' already belongs to variable '" << name() << "'")
     }
 
     _ticks_.push_back(aTick);

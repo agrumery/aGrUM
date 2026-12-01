@@ -76,6 +76,8 @@ namespace gum {
      * @param aName the name of the variable
      * @param aDesc the Description of the variable, if any
      * @param domain the domain (set of values) of the variable
+     * @throw DefaultInLabel if a value is not finite
+     * @throw DuplicateElement if a value appears twice in domain
      */
     NumericalDiscreteVariable(std::string_view             aName,
                               std::string_view             aDesc,

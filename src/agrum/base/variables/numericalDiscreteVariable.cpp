@@ -60,9 +60,9 @@ namespace gum {
       if (!gum::isfinite< double >(value)) {
         GUM_ERROR(DefaultInLabel, "Value '" << value << "' is not allowed for variable " << aName)
       }
-      if (!isValue(value)) { _domain_.push_back(value); }
+      _domain_.push_back(value);
     }
-    std::sort(_domain_.begin(), _domain_.end());
+    detail::sortAndRefuseDuplicates(_domain_, aName, "Value");
 
     // for debugging purposes
     GUM_CONSTRUCTOR(NumericalDiscreteVariable)

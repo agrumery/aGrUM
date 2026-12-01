@@ -63,6 +63,14 @@ on existing code.
 
         - **Variables with fewer than 2 states are refused** by the models (except utility nodes): learning on a
           constant column raises `OperationNotAllowed`.
+        - **Duplicate values are refused** by the constructors of `IntegerVariable`, `NumericalDiscreteVariable`
+          and `DiscretizedVariable` (the values `{5, 1, 9, 1}` gave the 4 states `1, 1, 5, 9`), also the ticks of
+          the fast syntax (`A[5,1,9,1]`, and `fastVariable<int>` ticks merged by the conversion). A duplicate
+          always raises `DuplicateElement`: also `DiscretizedVariable::addTick` (was `DefaultInLabel`) and the
+          labels of the fast syntax (`A{x|y|x}`, was `InvalidArgument`).
+        - **Variables created by the fast syntax have an empty description** (it was their name), as the variables
+          created by the constructors, the readers and the learners; also the generators (KTBN, CTBN) and the
+          variables created from data by pyAgrum (`DiscreteTypeProcessor`, `BNClassifier`).
         - **Names of nodes** accepted by `ancestors`/`descendants`, `EssentialGraph`, `MarkovBlanket`,
           `VariableElimination::junctionTree`, `Instantiation::reorder`.
         - **New `BNMutilation`**: the Bayesian network modified by interventions and observations
