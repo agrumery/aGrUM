@@ -46,6 +46,7 @@ import csv
 import math
 
 import pyagrum
+from pyagrum.lib.progress import ProgressBar
 
 
 def lines_count(filename: str) -> int:
@@ -151,11 +152,7 @@ def computeScores(
     inst = bn.completeInstantiation()
 
     if visible:
-      # tqdm is optional
-      # pylint: disable=import-outside-toplevel
-      from tqdm import tqdm
-
-      pbar = tqdm(total=nbr_lines, desc=csv_name, bar_format="{desc}: {percentage:3.0f}%|{bar}|")
+      pbar = ProgressBar(nbr_lines, csv_name)
 
     for data in batchReader:
       num_ligne += 1

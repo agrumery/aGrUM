@@ -20,6 +20,10 @@ on existing code.
         - **mutilateBN** now relies on the C++ `BNMutilation`.
         - Deprecated after 3.4.0: `BayesNet.contextualize()` (use `mutilateBN`), `KTBNModality`, `PythonLoadListener`,
           `Instantiation.isMutable()`, `setRelevantTensorsFinderType()` (and the finder argument), `nbBins` of `audit`.
+        - **Progress bars** (`generateSample`, `showROC_PR` and the other ROC/PR functions, `computeScores`):
+          `pyagrum.lib.progress.ProgressBar`, without dependency (`tqdm` is no longer used, even as an optional
+          package); in a notebook, a single output updated in place, so that a saved or printed notebook shows only
+          the final state (no more lines of intermediate states on a red background).
         - **Names and labels of the variables**: an empty name, or an ASCII control character (`\n`, `\t`...) in a name
           or a label, raises `InvalidArgument` (see aGrUM).
 
@@ -50,6 +54,8 @@ on existing code.
           consecutive floats) is dropped instead of raising `DuplicateElement`; `"expert"` ticks are kept as given;
           with `quantile`, a value holding all the quantiles (a column of counts mostly 0) gets its own bin, with a
           `UserWarning`, instead of a single bin (refused).
+        - **animApproximationScheme**: in a notebook, the final curve is no longer shown a second time at the end of the
+          cell.
         - **Memory leaks**: `+=`, `-=`, `*=`, `/=` of `Tensor` and `Instantiation`, `clone()`, structure listeners,
           `PRMexplorer` (a new `load()` replaces the PRM); CTBN tensors keep their variables (`computeCIMFromStats`).
         - Smaller fixes: missing files raise `GumIOError` for every format, `str` of a `ctbn.CIM`,

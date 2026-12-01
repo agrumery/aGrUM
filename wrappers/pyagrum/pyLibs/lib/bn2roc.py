@@ -50,6 +50,7 @@ from matplotlib import pylab
 
 import pyagrum
 from pyagrum import skbn
+from pyagrum.lib.progress import ProgressBar
 
 CSV_TMP_SUFFIX = ".x.csv"
 
@@ -188,12 +189,7 @@ def _computePoints(bn, datasrc, target, label, *, beta=1, show_progress=True, wi
   Classifier = skbn.createBNClassifier(beta=beta, significant_digit=significant_digits)
 
   if show_progress:
-    # tqdm is optional:
-    # pylint: disable=import-outside-toplevel
-    filename = _getFilename(datasrc)
-    from tqdm import tqdm
-
-    pbar = tqdm(total=_lines_count(datasrc) - 1, desc=filename, bar_format="{desc}: {percentage:3.0f}%|{bar}|")
+    pbar = ProgressBar(_lines_count(datasrc) - 1, _getFilename(datasrc))
 
   Classifier.fromTrainedModel(bn, target, idLabel)
   # as a Binary classifier, y will be a list of True (good classification) and False (bad one)

@@ -28,3 +28,12 @@ bn_vs_bn
     :undoc-members:
     :show-inheritance:
     :noindex:
+
+progress
+---------------------------
+
+.. automodule:: pyagrum.lib.progress
+    :members:
+    :undoc-members:
+    :show-inheritance:
+    :noindex:

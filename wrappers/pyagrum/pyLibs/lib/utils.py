@@ -121,6 +121,10 @@ def animApproximationScheme(apsc: pyagrum.ApproximationScheme, scale=np.log10) -
   def stopper(x):
     plt.title(f"{x} \n Time : {apsc.currentTime()}s | Iterations : {apsc.nbrIterations()} | Epsilon : {apsc.epsilon()}")
     refresh()
+    if display_handle is not None:
+      # the figure is already shown (and up to date) in the display: closed, it is not shown a second time at the
+      # end of the cell by the inline backend of matplotlib
+      plt.close(f)
 
   def progresser(x, y, z):
     if len(apsc.history()) < 10:

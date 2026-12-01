@@ -36684,18 +36684,11 @@ def generateSample(
   """
   genere = BNDatabaseGenerator(bn)
   if show_progress:
-    from tqdm import tqdm
-    pbar = tqdm(total=100, desc=name_out, bar_format='{desc}: {percentage:3.0f}%|{bar}|', ncols=60)
+    from pyagrum.lib.progress import ProgressBar
+
+    pbar = ProgressBar(100, "samples" if name_out is None else name_out)
     listen = PythonDatabaseGeneratorListener(genere)
-
-    def whenStep(x, y):
-      pbar.update(1)
-
-    def whenStop(msg):
-      pbar.close()
-
-    listen.setWhenProgress(whenStep)
-    listen.setWhenStop(whenStop)
+    listen.setWhenProgress(lambda step, duration: pbar.set(step))
 
   if random_order:
     genere.setRandomVarOrder()
@@ -36705,7 +36698,7 @@ def generateSample(
     genere.toCSV(name_out, with_labels)
 
   if show_progress:
-    print(f"Log2-Likelihood : {ll}")
+    pbar.close(f"Log2-Likelihood : {ll}")
 
   if name_out is not None:
     return ll

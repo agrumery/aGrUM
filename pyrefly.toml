@@ -11,8 +11,6 @@ ignore-missing-imports = [
     "scipy.*",
     "sklearn",
     "sklearn.*",
-    "tqdm",
-    "tqdm.*",
     "pylab",
     "cairosvg",
     "cairosvg.*",
