@@ -47,6 +47,7 @@
 // to ease parsing in IDE
 #  include <agrum/base/io/GumBinaryIO.h>
 #  include <agrum/base/io/GumJson.h>
+#  include <agrum/base/io/GumVariableJson.h>
 #  include <agrum/MRF/io/GUM/GumMRFReader.h>
 
 #  include <agrum/base/external/json/json.hpp>
@@ -92,7 +93,9 @@ namespace gum {
                0);
       return ++nberrors;
     }
-    if (!detail::isReadableGumJsonVersion(content)) {
+    // a fast syntax string for every variable, or an object (version 2.0)
+    const auto withObjects = detail::variablesMayBeObjects(content);
+    if (!withObjects) {
       addError("Unsupported GumJsonVersion '" + detail::gumJsonVersionOf(content) + "'",
                _streamName_,
                0,
@@ -113,7 +116,7 @@ namespace gum {
 
       // add nodes
       for (const auto& node: content["nodes"]) {
-        tmp.add(node.template get< std::string >());
+        tmp.add(*detail::variableFromGumJson< GUM_SCALAR >(node, *withObjects));
       }
 
       // parse all factor data once, then add topology, then fill values

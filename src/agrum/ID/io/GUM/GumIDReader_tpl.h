@@ -47,6 +47,7 @@
 // to ease parsing in IDE
 #  include <agrum/base/io/GumBinaryIO.h>
 #  include <agrum/base/io/GumJson.h>
+#  include <agrum/base/io/GumVariableJson.h>
 #  include <agrum/ID/io/GUM/GumIDReader.h>
 
 #  include <agrum/base/external/json/json.hpp>
@@ -92,7 +93,9 @@ namespace gum {
                0);
       return ++nberrors;
     }
-    if (!detail::isReadableGumJsonVersion(content)) {
+    // a fast syntax string for every variable, or an object (version 2.0)
+    const auto withObjects = detail::variablesMayBeObjects(content);
+    if (!withObjects) {
       addError("Unsupported GumJsonVersion '" + detail::gumJsonVersionOf(content) + "'",
                _streamName_,
                0,
@@ -115,15 +118,15 @@ namespace gum {
 
       // add chance nodes
       for (const auto& node: content["chance"]) {
-        tmp.addChanceNode(node.template get< std::string >());
+        tmp.addChanceNode(*detail::variableFromGumJson< GUM_SCALAR >(node, *withObjects));
       }
-      // add utility nodes
+      // add utility nodes (one state: refused otherwise by addUtilityNode)
       for (const auto& node: content["utility"]) {
-        tmp.addUtilityNode(node.template get< std::string >());
+        tmp.addUtilityNode(*detail::variableFromGumJson< GUM_SCALAR >(node, *withObjects, "[1]"));
       }
       // add decision nodes
       for (const auto& node: content["decision"]) {
-        tmp.addDecisionNode(node.template get< std::string >());
+        tmp.addDecisionNode(*detail::variableFromGumJson< GUM_SCALAR >(node, *withObjects));
       }
 
       // add arcs

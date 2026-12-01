@@ -97,7 +97,9 @@ namespace gum {
                0);
       return ++nberrors;
     }
-    if (!detail::isReadableGumJsonVersion(content, true)) {
+    // a fast syntax string for every variable, or an object (version 2.0)
+    const auto withObjects = detail::variablesMayBeObjects(content);
+    if (!withObjects) {
       addError("Unsupported GumJsonVersion '" + detail::gumJsonVersionOf(content) + "'",
                _streamName_,
                0,
@@ -126,15 +128,9 @@ namespace gum {
         cptByName.emplace(entry.key(), &entry.value());
       }
 
-      // iterate on nodes in json: a fast syntax string, or an object (version 2.0)
-      const bool withObjects = detail::hasGumJsonVersionWithObjects(content);
+      // iterate on nodes in json
       for (const auto& node: content["nodes"]) {
-        if (node.is_object() && !withObjects)
-          GUM_ERROR(InvalidArgument,
-                    "A variable is an object in a document of version '"
-                        << detail::gumJsonVersionOf(content) << "' (objects need the version "
-                        << detail::GUM_JSON_VERSION_WITH_OBJECTS << "): " << node.dump())
-        auto        var      = detail::variableFromGumJson< GUM_SCALAR >(node);
+        auto        var      = detail::variableFromGumJson< GUM_SCALAR >(node, *withObjects);
         const auto& nodeName = var->name();
         const auto  cptIt    = cptByName.find(nodeName);
         if (cptIt == cptByName.end())

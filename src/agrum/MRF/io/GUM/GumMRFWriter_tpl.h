@@ -47,6 +47,7 @@
 // to ease parsing in IDE
 #  include <agrum/base/io/GumBinaryIO.h>
 #  include <agrum/base/io/GumJson.h>
+#  include <agrum/base/io/GumVariableJson.h>
 #  include <agrum/MRF/io/GUM/GumMRFWriter.h>
 
 #  include <agrum/base/external/json/json.hpp>
@@ -77,12 +78,14 @@ namespace gum {
 
     ordered_json content;
     content["type"]           = "MRF";
-    content["GumJsonVersion"] = detail::GUM_JSON_VERSION;
+    content["GumJsonVersion"] = detail::GUM_JSON_VERSION;   // the version 2.0 if an object below
 
-    // nodes (always written, even if empty)
+    // nodes (always written, even if empty): their fast syntax, or a JSON object if the fast syntax
+    // is not read back exactly
     content["nodes"] = ordered_json::array();
     for (const auto& node: mrf.nodes()) {
-      content["nodes"].push_back(mrf.variable(node).toFast());
+      content["nodes"].push_back(
+          detail::variableOfGumDocument< GUM_SCALAR >(mrf.variable(node), content));
     }
 
     // factors: each factor as an inline object {"vars": [...], "values": [...]}

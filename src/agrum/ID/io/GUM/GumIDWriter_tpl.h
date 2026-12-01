@@ -47,6 +47,7 @@
 // to ease parsing in IDE
 #  include <agrum/base/io/GumBinaryIO.h>
 #  include <agrum/base/io/GumJson.h>
+#  include <agrum/base/io/GumVariableJson.h>
 #  include <agrum/ID/io/GUM/GumIDWriter.h>
 
 #  include <agrum/base/external/json/json.hpp>
@@ -76,20 +77,22 @@ namespace gum {
 
     ordered_json content;
     content["type"]           = "ID";
-    content["GumJsonVersion"] = detail::GUM_JSON_VERSION;
+    content["GumJsonVersion"] = detail::GUM_JSON_VERSION;   // the version 2.0 if an object below
 
-    // classify nodes by type (always write all three arrays, even if empty)
+    // classify nodes by type (always write all three arrays, even if empty): their fast syntax, or
+    // a JSON object if the fast syntax is not read back exactly
     content["chance"]   = ordered_json::array();
     content["utility"]  = ordered_json::array();
     content["decision"] = ordered_json::array();
     for (const auto& node: id.nodes()) {
-      const auto fast = id.variable(node).toFast();
+      const auto& var = id.variable(node);
       if (id.isChanceNode(node)) {
-        content["chance"].push_back(fast);
-      } else if (id.isUtilityNode(node)) {
-        content["utility"].push_back(fast);
+        content["chance"].push_back(detail::variableOfGumDocument< GUM_SCALAR >(var, content));
+      } else if (id.isUtilityNode(node)) {   // one state: read with the default domain "[1]"
+        content["utility"].push_back(
+            detail::variableOfGumDocument< GUM_SCALAR >(var, content, "[1]"));
       } else {
-        content["decision"].push_back(fast);
+        content["decision"].push_back(detail::variableOfGumDocument< GUM_SCALAR >(var, content));
       }
     }
 

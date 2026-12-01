@@ -49,18 +49,19 @@
 #pragma once
 
 #include <agrum/base/core/exceptions.h>
+#include <agrum/base/io/GumJson.h>
 #include <agrum/base/io/GumVariableJson.h>
 #include <agrum/base/variables/allDiscreteVariables.h>
 
 namespace gum::detail {
   template < GUM_Numeric GUM_SCALAR >
-  nlohmann::ordered_json variableToGumJson(const DiscreteVariable& var) {
+  nlohmann::ordered_json variableToGumJson(const DiscreteVariable& var,
+                                           std::string_view        default_domain) {
     // the fast syntax never gives a description: a variable with one is an object
     if (var.description().empty()) {
       const auto fast = var.toFast();
       try {
-        // "[1]": a variable with one state (utility nodes) is read back by its model
-        if (isSameVariable(*fastVariable< GUM_SCALAR >(fast, "[1]"), var)) return fast;
+        if (isSameVariable(*fastVariable< GUM_SCALAR >(fast, default_domain), var)) return fast;
       } catch (const Exception&) {
         // the fast syntax cannot read this string back: the object
       }
@@ -69,10 +70,24 @@ namespace gum::detail {
   }
 
   template < GUM_Numeric GUM_SCALAR >
+  nlohmann::ordered_json variableOfGumDocument(const DiscreteVariable& var,
+                                               nlohmann::ordered_json& document,
+                                               std::string_view        default_domain) {
+    auto variable = variableToGumJson< GUM_SCALAR >(var, default_domain);
+    if (variable.is_object()) document["GumJsonVersion"] = GUM_JSON_VERSION_WITH_OBJECTS;
+    return variable;
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
   std::unique_ptr< DiscreteVariable > variableFromGumJson(const nlohmann::json& element,
+                                                          bool                  withObjects,
                                                           std::string_view      default_domain) {
     if (element.is_string())
       return fastVariable< GUM_SCALAR >(element.get< std::string >(), default_domain);
+    if (element.is_object() && !withObjects)
+      GUM_ERROR(
+          InvalidArgument,
+          "A variable is an object in a document of a version older than 2.0: " << element.dump())
 
     auto var = variableFromGumObjectButTicks(element);
     if (var != nullptr) return var;

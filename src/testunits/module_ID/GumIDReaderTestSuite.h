@@ -44,6 +44,7 @@
 #include <sstream>
 #include <string>
 
+#include <agrum/base/io/GumVariableJson.h>
 #include <agrum/ID/influenceDiagram.h>
 #include <agrum/ID/io/GUM/GumIDReader.h>
 #include <agrum/ID/io/GUM/GumIDWriter.h>
@@ -146,7 +147,7 @@ namespace gum_tests {
   }
 
   GUM_TEST(GumJsonVersion) {
-    // the same major version is read (whatever the minor one), another major version is refused
+    // the major versions 1 and 2 are read (whatever the minor one), another one is refused
     const auto id = gum::InfluenceDiagram< double >::fastPrototype("A->*D->$U;A->$U");
     gum::GumIDWriter< double > writer(false, 2);
     const std::string          str         = writer.toString(id);
@@ -157,16 +158,16 @@ namespace gum_tests {
       return s.replace(start, s.find('"', start) - start, version);
     };
     REQUIRE_NE(str.find("\"GumJsonVersion\""), std::string::npos);
-    for (const auto& version: {"1.0", "1.9", "1"}) {
+    for (const auto& version: {"1.0", "1.9", "1", "2.0", "2.3"}) {
       gum::InfluenceDiagram< double > model;
       gum::GumIDReader< double >      reader(&model);
       CHECK_EQ(reader.proceedFromString(withVersion(version)), 0u);
     }
     gum::InfluenceDiagram< double > model;
     gum::GumIDReader< double >      reader(&model);
-    CHECK_NE(reader.proceedFromString(withVersion("2.0")), 0u);
+    CHECK_NE(reader.proceedFromString(withVersion("3.0")), 0u);
     REQUIRE_EQ(reader.count(), 1u);
-    CHECK_NE(reader.error(0).msg.find("Unsupported GumJsonVersion '2.0'"), std::string::npos);
+    CHECK_NE(reader.error(0).msg.find("Unsupported GumJsonVersion '3.0'"), std::string::npos);
   }
 
   GUM_TEST(KeyWrittenTwiceIsRefused) {
@@ -271,5 +272,56 @@ namespace gum_tests {
             R"({"type":"ID","GumJsonVersion":"1.1","chance":["A{a0}"],"utility":["U[1]"],"decision":["D{d0|d1}"],"parents":{"A":[],"D":["A"],"U":["D"]},"cpt":{"A":[1.0]},"reward":{"U":[1.0,0.0]}})"),
         0u);
     CHECK_NE(reader.error(0).msg.find("Not enough labels"), std::string::npos);
+  }
+
+  GUM_TEST(AmbiguousVariablesReadBackExactly) {
+    // variables whose fast syntax is not read back exactly: JSON objects in a document 2.0
+    gum::InfluenceDiagram< double > id;
+    const auto a = id.addChanceNode(gum::LabelizedVariable("A", "", {"10", "9"}));
+    const auto d = id.addDecisionNode(gum::LabelizedVariable("D", "a decision", {"+1", "-1"}));
+    const auto u = id.addUtilityNode(gum::LabelizedVariable("U", "", {"0"}));
+    id.addArc(a, d);
+    id.addArc(d, u);
+    id.addArc(a, u);
+    id.cpt(a).fillWith({0.8, 0.2});
+    id.utility(u).fillWith({1.0, 2.0, 3.0, 4.0});
+
+    const std::string str = gum::GumIDWriter< double >(false, -1).toString(id);
+    CHECK_NE(str.find(R"("GumJsonVersion":"2.0")"), std::string::npos);
+    gum::InfluenceDiagram< double > id2;
+    gum::GumIDReader< double >      reader(&id2);
+    REQUIRE_EQ(reader.proceedFromString(str), 0u);
+    for (const auto& name: {"A", "D", "U"})
+      CHECK_MESSAGE(
+          gum::detail::isSameVariable(id2.variableFromName(name), id.variableFromName(name)),
+          name);
+    gum::Instantiation first(id2.cpt("A"));
+    CHECK_EQ(id2.cpt("A")[first], 0.8);   // P(A=10): the first state
+    CHECK(id2.isUtilityNode("U"));
+    CHECK(id2.isDecisionNode("D"));
+  }
+
+  GUM_TEST(ObjectInADocument1xIsRefused) {
+    gum::InfluenceDiagram< double > id;
+    gum::GumIDReader< double >      reader(&id);
+    CHECK_NE(
+        reader.proceedFromString(
+            R"({"type":"ID","GumJsonVersion":"1.1","chance":[{"name":"A","type":"labelized","labels":["10","9"]}],)"
+            R"("utility":[],"decision":[],"parents":{"A":[]},"cpt":{"A":[0.8,0.2]}})"),
+        0u);
+    REQUIRE_EQ(reader.count(), 1u);
+    CHECK_NE(reader.error(0).msg.find("older than 2.0"), std::string::npos);
+  }
+
+  GUM_TEST(UtilityWrittenInTheFastSyntax) {
+    // a utility node (one state) stays a fast syntax string, read with the default domain "[1]"
+    const auto id  = gum::InfluenceDiagram< double >::fastPrototype("A->*D->$U;A->$U");
+    const auto str = gum::GumIDWriter< double >(false, -1).toString(id);
+    CHECK_NE(str.find(R"("utility":["U[1]"])"), std::string::npos);
+    CHECK_NE(str.find(R"("GumJsonVersion":"1.1")"), std::string::npos);
+    gum::InfluenceDiagram< double > id2;
+    gum::GumIDReader< double >      reader(&id2);
+    REQUIRE_EQ(reader.proceedFromString(str), 0u);
+    CHECK(id2.isUtilityNode("U"));
   }
 }   // namespace gum_tests

@@ -131,7 +131,7 @@ namespace gum_tests {
       const auto element = gum::detail::variableToGumJson< double >(var);
       for (const auto& read:
            {json::parse(element.dump()), json::from_msgpack(json::to_msgpack(json(element)))}) {
-        const auto var2 = gum::detail::variableFromGumJson< double >(read);
+        const auto var2 = gum::detail::variableFromGumJson< double >(read, true);
         CHECK_MESSAGE(gum::detail::isSameVariable(*var2, var),
                       var.toStringWithDescription()
                           << " read back as " << var2->toStringWithDescription());
@@ -140,7 +140,7 @@ namespace gum_tests {
 
     template < typename EXCEPTION >
     static void _checkRefused_(const std::string& text) {
-      CHECK_THROWS_AS_MESSAGE(gum::detail::variableFromGumJson< double >(json::parse(text)),
+      CHECK_THROWS_AS_MESSAGE(gum::detail::variableFromGumJson< double >(json::parse(text), true),
                               const EXCEPTION&,
                               text);
     }
@@ -201,7 +201,7 @@ namespace gum_tests {
 
   GUM_TEST(TicksHaveTheTypeOfTheModel) {
     const auto element = json::parse(R"({"name":"E","type":"discretized","ticks":[0.5,1.5,2.5]})");
-    const auto var     = gum::detail::variableFromGumJson< float >(element);
+    const auto var     = gum::detail::variableFromGumJson< float >(element, true);
     const auto ptr     = dynamic_cast< const gum::DiscretizedVariable< float >* >(var.get());
     REQUIRE_NE(ptr, nullptr);
     CHECK_EQ(ptr->ticks(), std::vector< float >{0.5f, 1.5f, 2.5f});
@@ -211,7 +211,8 @@ namespace gum_tests {
   GUM_TEST(OptionalKeys) {
     // no description: an empty one; no empirical flag: false
     const auto var = gum::detail::variableFromGumJson< double >(
-        json::parse(R"({"name":"A","type":"labelized","labels":["10","9"]})"));
+        json::parse(R"({"name":"A","type":"labelized","labels":["10","9"]})"),
+        true);
     CHECK_EQ(var->description(), "");
     CHECK_EQ(var->label(0), "10");
     CHECK_EQ(var->varType(), gum::VarType::LABELIZED);
@@ -265,7 +266,20 @@ namespace gum_tests {
         R"({"name":"A","type":"discretized","ticks":[1.5,1.5,2]})");
     // ticks merged by the conversion to the type of the model
     CHECK_THROWS_AS(gum::detail::variableFromGumJson< int >(
-                        json::parse(R"({"name":"A","type":"discretized","ticks":[1.1,1.5,2]})")),
+                        json::parse(R"({"name":"A","type":"discretized","ticks":[1.1,1.5,2]})"),
+                        true),
                     const gum::DuplicateElement&);
+  }
+
+  GUM_TEST(ObjectRefusedWhenNotAllowed) {
+    // a document older than the version 2.0 has only fast syntax strings
+    const auto object = json::parse(R"({"name":"A","type":"labelized","labels":["10","9"]})");
+    CHECK_THROWS_AS(gum::detail::variableFromGumJson< double >(object, false),
+                    const gum::InvalidArgument&);
+    CHECK_EQ(gum::detail::variableFromGumJson< double >(json("A{a|b}"), false)->toFast(), "A{a|b}");
+    // the default domain of a fast syntax string
+    CHECK_EQ(gum::detail::variableFromGumJson< double >(json("U"), false, "[1]")->domainSize(), 1u);
+    CHECK_THROWS_AS(gum::detail::variableFromGumJson< double >(json("U[1]"), false),
+                    const gum::InvalidArgument&);
   }
 }   // namespace gum_tests

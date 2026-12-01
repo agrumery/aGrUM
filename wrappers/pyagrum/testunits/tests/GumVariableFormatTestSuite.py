@@ -42,7 +42,7 @@
 
 Class, name, labels in their order, description, hence the same tables. The ambiguous variables (labels read as
 numbers, labels with separators, description) were read back wrong or not at all by the format 1.1: they are JSON
-objects in a document of version 2.0. The tests marked expectedFailure are the models still written in the format 1.1.
+objects in a document of version 2.0. The test marked expectedFailure is a model still written in the format 1.1.
 """
 
 import copy
@@ -101,7 +101,10 @@ class VariableRoundTripTestCase(pyAgrumTestCase):
         for i in range(var.domainSize()):
           self.assertEqual(bn2.cpt(name)[{name: i}], bn.cpt(name)[{name: i}])
 
-  def checkOtherModels(self, var):
+  def _copies(self, model):
+    return {"pickle": pickle.loads(pickle.dumps(model)), "deepcopy": copy.deepcopy(model)}
+
+  def checkID(self, var):
     diag = gum.InfluenceDiagram()
     diag.addChanceNode(var)
     diag.addDecisionNode(gum.LabelizedVariable("D", "", 2))
@@ -109,29 +112,34 @@ class VariableRoundTripTestCase(pyAgrumTestCase):
     diag.addArc("A", "D")
     diag.addArc("D", "U")
     diag.addArc("A", "U")
+    for path, diag2 in self._copies(diag).items():
+      with self.subTest(variable=str(var), path=path):
+        self.assertSameVariable(var, diag2.variable("A"))
 
+  def checkMRF(self, var):
     mrf = gum.MarkovRandomField()
     mrf.add(var)
     mrf.add(gum.LabelizedVariable("B", "", 2))
     mrf.addFactor(["A", "B"])
+    for path, mrf2 in self._copies(mrf).items():
+      with self.subTest(variable=str(var), path=path):
+        self.assertSameVariable(var, mrf2.variable("A"))
 
+  def checkCTBN(self, var):
     ctbn = ct.CTBN()
     ctbn.add(var)
     ctbn.add(gum.LabelizedVariable("B", "", ["b0", "b1"]))
     ctbn.addArc("A", "B")
+    for path, ctbn2 in self._copies(ctbn).items():
+      with self.subTest(variable=str(var), path=path):
+        self.assertSameVariable(var, ctbn2.variable("A"))
 
+  def checkBNMixture(self, var):
     mixture = bnm.BNMixture()
     mixture.add("bn1", self._bnWith(var))
-
-    for model, getVariable in (
-      (diag, lambda m: m.variable("A")),
-      (mrf, lambda m: m.variable("A")),
-      (ctbn, lambda m: m.variable("A")),
-      (mixture, lambda m: m.BN("bn1").variable("A")),
-    ):
-      for path, copier in (("pickle", lambda m: pickle.loads(pickle.dumps(m))), ("deepcopy", copy.deepcopy)):
-        with self.subTest(variable=str(var), model=type(model).__name__, path=path):
-          self.assertSameVariable(var, getVariable(copier(model)))
+    for path, mixture2 in self._copies(mixture).items():
+      with self.subTest(variable=str(var), path=path):
+        self.assertSameVariable(var, mixture2.BN("bn1").variable("A"))
 
 
 class TestVariablesAlreadyReadBackExactly(VariableRoundTripTestCase):
@@ -158,7 +166,11 @@ class TestVariablesAlreadyReadBackExactly(VariableRoundTripTestCase):
       self.checkBN(var)
 
   def testOtherModels(self):
-    self.checkOtherModels(_labelized(["a", "b"]))
+    var = _labelized(["a", "b"])
+    self.checkID(var)
+    self.checkMRF(var)
+    self.checkCTBN(var)
+    self.checkBNMixture(var)
 
 
 class TestAmbiguousVariables(VariableRoundTripTestCase):
@@ -182,9 +194,18 @@ class TestAmbiguousVariables(VariableRoundTripTestCase):
     self.checkBN(_labelized(["x", "y"], "a description"))
     self.checkBN(_labelized(["x", "y"], "A"))
 
+  def testInfluenceDiagram(self):
+    self.checkID(_labelized(["10", "9"]))
+
+  def testMarkovRandomField(self):
+    self.checkMRF(_labelized(["10", "9"]))
+
+  def testBNMixture(self):
+    self.checkBNMixture(_labelized(["10", "9"]))
+
   @unittest.expectedFailure
-  def testOtherModels(self):
-    self.checkOtherModels(_labelized(["10", "9"]))
+  def testCTBN(self):
+    self.checkCTBN(_labelized(["10", "9"]))
 
 
 ts = unittest.TestSuite()

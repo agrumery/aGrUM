@@ -121,23 +121,45 @@ namespace gum::detail {
    * A variable in the GUM format: its fast syntax if gum::fastVariable< GUM_SCALAR > reads it back
    * exactly (see gum::detail::isSameVariable), its JSON object otherwise.
    *
-   * @param var The variable.
-   * @return    A JSON string or a JSON object.
+   * @param var            The variable.
+   * @param default_domain The default domain with which the reader will read the fast syntax
+   *                       ("[1]" for the utility nodes, which have one state).
+   * @return               A JSON string or a JSON object.
    */
   template < GUM_Numeric GUM_SCALAR >
-  nlohmann::ordered_json variableToGumJson(const DiscreteVariable& var);
+  nlohmann::ordered_json variableToGumJson(const DiscreteVariable& var,
+                                           std::string_view        default_domain = "[2]");
+
+  /**
+   * A variable of a GUM document of a graphical model (see gum::detail::variableToGumJson): sets
+   * the version of the document to gum::detail::GUM_JSON_VERSION_WITH_OBJECTS if it is an object.
+   *
+   * @param var            The variable.
+   * @param document       The GUM document, with its key "GumJsonVersion".
+   * @param default_domain See gum::detail::variableToGumJson.
+   * @return               A JSON string or a JSON object.
+   */
+  template < GUM_Numeric GUM_SCALAR >
+  nlohmann::ordered_json variableOfGumDocument(const DiscreteVariable& var,
+                                               nlohmann::ordered_json& document,
+                                               std::string_view        default_domain = "[2]");
 
   /**
    * A variable read from the GUM format: a fast syntax string or a JSON object.
    *
    * @param element        The JSON string or object.
+   * @param withObjects    Whether @p element may be an object (a document of version 2.0, see
+   *                       gum::detail::variablesMayBeObjects).
    * @param default_domain The default domain of a fast syntax string (see gum::fastVariable).
    * @return               The variable (the ticks of a discretized variable of type GUM_SCALAR).
-   * @throw InvalidArgument if @p element is neither a string nor an object, or is malformed.
+   * @throw InvalidArgument if @p element is neither a string nor an object, is an object when
+   *        @p withObjects is false, or is malformed.
    * @throw DuplicateElement if a label, a value or a tick appears twice.
+   * @throw DefaultInLabel if a tick is infinite in GUM_SCALAR (a double beyond the range of float).
    */
   template < GUM_Numeric GUM_SCALAR >
   std::unique_ptr< DiscreteVariable > variableFromGumJson(const nlohmann::json& element,
+                                                          bool                  withObjects,
                                                           std::string_view default_domain = "[2]");
 }   // namespace gum::detail
 

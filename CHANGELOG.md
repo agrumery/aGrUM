@@ -27,7 +27,8 @@ on existing code.
           calling Python object, an object returned by reference keeps its owner alive; bad strings or ints raise.
         - **Exact inferences**: `eraseAllTargets()` erases the joint targets; `setMaxMemory()` in megabytes;
           `junctionTree()`/`joinTree()` give a copy; the barren nodes type is no longer read as the finder type.
-        - **Pickling, `copy.deepcopy`, `saveGUM` of the Bayesian networks** keep the variables (see aGrUM): a
+        - **Pickling, `copy.deepcopy`, `saveGUM` of the Bayesian networks, influence diagrams, Markov random fields
+          and BN mixtures** keep the variables (see aGrUM): a
           `BNClassifier` with float classes is restored exactly.
         - **BNClassifier**: unpickling with a constant column (#213); `predict`/`predict_proba` follow `classes_`;
           `fromTrainedModel` (order of the variables, binary target); null-probability rows raise.
@@ -91,7 +92,8 @@ on existing code.
 
     - Bug fixes
 
-        - **GUM format (jgum, bgum) of the Bayesian networks: variables read back exactly**. A variable whose fast
+        - **GUM format (jgum, bgum) of the Bayesian networks, influence diagrams and Markov random fields: variables
+          read back exactly**. A variable whose fast
           syntax is not read back exactly is written as a JSON object (class, labels in their order, description):
           `{10|9}` gave `[9,10]` with the probabilities exchanged, `{0.0|1.0}` or `{1|2}` became numerical,
           a label with `|` or `:` made the file unreadable, the description was lost. Such a document has the
