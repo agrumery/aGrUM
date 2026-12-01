@@ -116,7 +116,8 @@ on existing code.
           longer stop at the first check; `ExactBNdistance` and `entropy` give exactly 0.
         - **Learning**: templates with non-contiguous ids, `useDirichletPrior(bn)` by names, repeated columns, EM
           min diff criterion on a decrease, `KTBNLearner` domains from every trajectory; MIIC keeps its exceptions.
-        - **Memory**: leaks (readers, aggregators, credal threads, MIIC, CNF writer, O3PRMR, parsers, `TaxiSimulator`),
+        - **Memory**: leaks (readers, aggregators, credal threads, MIIC, CNF writer, O3PRMR, parsers, `TaxiSimulator`,
+          `jointMutualInformation` on an exception),
           reads beyond the scanners' buffer, double delete when assigning a scheme with a listener; debug builds fixed.
         - **O3PRMR**: a command outside any request block (`O3prmrInterpreter::interpretLine`) was ignored; copying a
           session copies its commands (they were shared).

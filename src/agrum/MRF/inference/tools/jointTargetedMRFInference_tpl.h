@@ -322,12 +322,15 @@ namespace gum {
     this->makeInference();
     const auto po = this->jointPosterior(targets);
 
+    // binary variables of the subsets: reserved so that their addresses stay valid,
+    // declared before the instantiation so that they outlive it
+    std::vector< gum::RangeVariable > subsetVars;
+    subsetVars.reserve(siz);
     gum::Instantiation caracteristic;
     gum::Instantiation variables;
     for (const auto nod: targets) {
       const auto& var = mn.variable(nod);
-      auto        pv  = new gum::RangeVariable(var.name(), "", 0, 1);
-      caracteristic.add(*pv);
+      caracteristic.add(subsetVars.emplace_back(var.name(), "", 0, 1));
       variables.add(var);
     }
 
@@ -348,10 +351,6 @@ namespace gum {
         }
       }
       res += sign * po.sumIn(sov).entropy();
-    }
-
-    for (Idx i = 0; i < caracteristic.nbrDim(); i++) {
-      delete &caracteristic.variable(i);
     }
 
     return res;
