@@ -979,7 +979,7 @@ namespace gum_tests {
     // Regression: BIFReader::proceed() was adding quote characters around
     // the BN name when updating the "name" property.
     gum::BayesNet< double > savedBN("SavedBN");
-    gum::LabelizedVariable  n0("node0", "", 2);
+    gum::LabelizedVariable  n0("node0", "", {"0", "1"});
     savedBN.add(n0);
 
     std::string              file = GET_RESSOURCES_PATH("outputs/BIFReader_name_roundtrip.bif");

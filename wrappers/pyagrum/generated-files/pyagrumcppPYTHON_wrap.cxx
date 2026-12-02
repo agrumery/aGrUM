@@ -28869,212 +28869,6 @@ SWIGINTERN PyObject *_wrap_new_LabelizedVariable__SWIG_0(PyObject *self, Py_ssiz
   PyObject *resultobj = 0;
   std::string_view arg1 ;
   std::string_view arg2 ;
-  gum::Size arg3 ;
-  PyObject *bytes1 = NULL ;
-  PyObject *bytes2 = NULL ;
-  size_t val3 ;
-  int ecode3 = 0 ;
-  gum::LabelizedVariable *result = 0 ;
-  
-  (void)self;
-  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
-  {
-    Py_ssize_t len;
-#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
-    const char *p = PyBytes_AsString(swig_obj[0]);
-    if (!p) SWIG_fail;
-    len = PyBytes_Size(swig_obj[0]);
-#else
-    const char *p;
-    if (PyUnicode_Check(swig_obj[0])) {
-      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[0], &len, &bytes1);
-      if (!p) SWIG_fail;
-    } else {
-      p = PyBytes_AsString(swig_obj[0]);
-      if (!p) SWIG_fail;
-      len = PyBytes_Size(swig_obj[0]);
-    }
-#endif
-    arg1 = std::string_view(p, len);
-  }
-  {
-    Py_ssize_t len;
-#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
-    const char *p = PyBytes_AsString(swig_obj[1]);
-    if (!p) SWIG_fail;
-    len = PyBytes_Size(swig_obj[1]);
-#else
-    const char *p;
-    if (PyUnicode_Check(swig_obj[1])) {
-      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
-      if (!p) SWIG_fail;
-    } else {
-      p = PyBytes_AsString(swig_obj[1]);
-      if (!p) SWIG_fail;
-      len = PyBytes_Size(swig_obj[1]);
-    }
-#endif
-    arg2 = std::string_view(p, len);
-  }
-  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
-  if (!SWIG_IsOK(ecode3)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "new_LabelizedVariable" "', argument " "3"" of type '" "gum::Size""'");
-  } 
-  arg3 = static_cast< gum::Size >(val3);
-  {
-    try {
-      result = (gum::LabelizedVariable *)new gum::LabelizedVariable(SWIG_STD_MOVE(*(&arg1)),SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)));
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__LabelizedVariable, SWIG_POINTER_NEW |  0 );
-  
-  SWIG_Py_XDECREF(bytes1);
-  
-  
-  SWIG_Py_XDECREF(bytes2);
-  
-  return resultobj;
-fail:
-  
-  SWIG_Py_XDECREF(bytes1);
-  
-  
-  SWIG_Py_XDECREF(bytes2);
-  
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_new_LabelizedVariable__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  std::string_view arg1 ;
-  std::string_view arg2 ;
-  PyObject *bytes1 = NULL ;
-  PyObject *bytes2 = NULL ;
-  gum::LabelizedVariable *result = 0 ;
-  
-  (void)self;
-  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
-  {
-    Py_ssize_t len;
-#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
-    const char *p = PyBytes_AsString(swig_obj[0]);
-    if (!p) SWIG_fail;
-    len = PyBytes_Size(swig_obj[0]);
-#else
-    const char *p;
-    if (PyUnicode_Check(swig_obj[0])) {
-      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[0], &len, &bytes1);
-      if (!p) SWIG_fail;
-    } else {
-      p = PyBytes_AsString(swig_obj[0]);
-      if (!p) SWIG_fail;
-      len = PyBytes_Size(swig_obj[0]);
-    }
-#endif
-    arg1 = std::string_view(p, len);
-  }
-  {
-    Py_ssize_t len;
-#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
-    const char *p = PyBytes_AsString(swig_obj[1]);
-    if (!p) SWIG_fail;
-    len = PyBytes_Size(swig_obj[1]);
-#else
-    const char *p;
-    if (PyUnicode_Check(swig_obj[1])) {
-      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
-      if (!p) SWIG_fail;
-    } else {
-      p = PyBytes_AsString(swig_obj[1]);
-      if (!p) SWIG_fail;
-      len = PyBytes_Size(swig_obj[1]);
-    }
-#endif
-    arg2 = std::string_view(p, len);
-  }
-  {
-    try {
-      result = (gum::LabelizedVariable *)new gum::LabelizedVariable(SWIG_STD_MOVE(*(&arg1)),SWIG_STD_MOVE(*(&arg2)));
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__LabelizedVariable, SWIG_POINTER_NEW |  0 );
-  
-  SWIG_Py_XDECREF(bytes1);
-  
-  
-  SWIG_Py_XDECREF(bytes2);
-  
-  return resultobj;
-fail:
-  
-  SWIG_Py_XDECREF(bytes1);
-  
-  
-  SWIG_Py_XDECREF(bytes2);
-  
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_new_LabelizedVariable__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  std::string_view arg1 ;
-  PyObject *bytes1 = NULL ;
-  gum::LabelizedVariable *result = 0 ;
-  
-  (void)self;
-  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
-  {
-    Py_ssize_t len;
-#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
-    const char *p = PyBytes_AsString(swig_obj[0]);
-    if (!p) SWIG_fail;
-    len = PyBytes_Size(swig_obj[0]);
-#else
-    const char *p;
-    if (PyUnicode_Check(swig_obj[0])) {
-      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[0], &len, &bytes1);
-      if (!p) SWIG_fail;
-    } else {
-      p = PyBytes_AsString(swig_obj[0]);
-      if (!p) SWIG_fail;
-      len = PyBytes_Size(swig_obj[0]);
-    }
-#endif
-    arg1 = std::string_view(p, len);
-  }
-  {
-    try {
-      result = (gum::LabelizedVariable *)new gum::LabelizedVariable(SWIG_STD_MOVE(*(&arg1)));
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__LabelizedVariable, SWIG_POINTER_NEW |  0 );
-  
-  SWIG_Py_XDECREF(bytes1);
-  
-  return resultobj;
-fail:
-  
-  SWIG_Py_XDECREF(bytes1);
-  
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_new_LabelizedVariable__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  std::string_view arg1 ;
-  std::string_view arg2 ;
   std::vector< std::string,std::allocator< std::string > > *arg3 = 0 ;
   PyObject *bytes1 = NULL ;
   PyObject *bytes2 = NULL ;
@@ -29177,7 +28971,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_new_LabelizedVariable__SWIG_4(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_new_LabelizedVariable__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::LabelizedVariable *arg1 = 0 ;
   void *argp1 = 0 ;
@@ -29218,41 +29012,12 @@ SWIGINTERN PyObject *_wrap_new_LabelizedVariable(PyObject *self, PyObject *args)
   if (!(argc = SWIG_Python_UnpackTuple(args, "new_LabelizedVariable", 0, 3, argv))) SWIG_fail;
   --argc;
   if (argc == 1) {
-    int _v = 0;
-    {
-      int res = SWIG_ConvertPtr(argv[0], 0, SWIGTYPE_p_gum__LabelizedVariable, SWIG_POINTER_NO_NULL | 0);
-      _v = SWIG_CheckState(res);
-    }
-    if (!_v) goto check_1;
-    return _wrap_new_LabelizedVariable__SWIG_4(self, argc, argv);
-  }
-check_1:
-  
-  if (argc == 1) {
-    PyObject *retobj = _wrap_new_LabelizedVariable__SWIG_2(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  if (argc == 2) {
     PyObject *retobj = _wrap_new_LabelizedVariable__SWIG_1(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
   if (argc == 3) {
-    int _v = 0;
-    {
-      {
-        int res = SWIG_AsVal_size_t(argv[2], NULL);
-        _v = SWIG_CheckState(res);
-      }
-    }
-    if (!_v) goto check_4;
-    return _wrap_new_LabelizedVariable__SWIG_0(self, argc, argv);
-  }
-check_4:
-  
-  if (argc == 3) {
-    PyObject *retobj = _wrap_new_LabelizedVariable__SWIG_3(self, argc, argv);
+    PyObject *retobj = _wrap_new_LabelizedVariable__SWIG_0(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -29260,9 +29025,6 @@ check_4:
 fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'new_LabelizedVariable'.\n"
     "  Possible C/C++ prototypes are:\n"
-    "    gum::LabelizedVariable::LabelizedVariable(std::string_view,std::string_view,gum::Size const)\n"
-    "    gum::LabelizedVariable::LabelizedVariable(std::string_view,std::string_view)\n"
-    "    gum::LabelizedVariable::LabelizedVariable(std::string_view)\n"
     "    gum::LabelizedVariable::LabelizedVariable(std::string_view,std::string_view,std::vector< std::string,std::allocator< std::string > > const &)\n"
     "    gum::LabelizedVariable::LabelizedVariable(gum::LabelizedVariable const &)\n");
   return 0;
@@ -30102,6 +29864,89 @@ SWIGINTERN PyObject *_wrap_new_RangeVariable__SWIG_1(PyObject *self, Py_ssize_t 
   PyObject *resultobj = 0;
   std::string_view arg1 ;
   std::string_view arg2 ;
+  gum::Size arg3 ;
+  PyObject *bytes1 = NULL ;
+  PyObject *bytes2 = NULL ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  gum::RangeVariable *result = 0 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[0]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[0]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[0])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[0], &len, &bytes1);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[0]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[0]);
+    }
+#endif
+    arg1 = std::string_view(p, len);
+  }
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "new_RangeVariable" "', argument " "3"" of type '" "gum::Size""'");
+  } 
+  arg3 = static_cast< gum::Size >(val3);
+  {
+    try {
+      result = (gum::RangeVariable *)new gum::RangeVariable(SWIG_STD_MOVE(*(&arg1)),SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__RangeVariable, SWIG_POINTER_NEW |  0 );
+  
+  SWIG_Py_XDECREF(bytes1);
+  
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes1);
+  
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_new_RangeVariable__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  std::string_view arg1 ;
+  std::string_view arg2 ;
   PyObject *bytes1 = NULL ;
   PyObject *bytes2 = NULL ;
   gum::RangeVariable *result = 0 ;
@@ -30173,7 +30018,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_new_RangeVariable__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_new_RangeVariable__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::RangeVariable *arg1 = 0 ;
   void *argp1 = 0 ;
@@ -30214,11 +30059,16 @@ SWIGINTERN PyObject *_wrap_new_RangeVariable(PyObject *self, PyObject *args) {
   if (!(argc = SWIG_Python_UnpackTuple(args, "new_RangeVariable", 0, 4, argv))) SWIG_fail;
   --argc;
   if (argc == 1) {
-    PyObject *retobj = _wrap_new_RangeVariable__SWIG_2(self, argc, argv);
+    PyObject *retobj = _wrap_new_RangeVariable__SWIG_3(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
   if (argc == 2) {
+    PyObject *retobj = _wrap_new_RangeVariable__SWIG_2(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  if (argc == 3) {
     PyObject *retobj = _wrap_new_RangeVariable__SWIG_1(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
@@ -30233,6 +30083,7 @@ fail:
   SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'new_RangeVariable'.\n"
     "  Possible C/C++ prototypes are:\n"
     "    gum::RangeVariable::RangeVariable(std::string_view,std::string_view,long,long)\n"
+    "    gum::RangeVariable::RangeVariable(std::string_view,std::string_view,gum::Size)\n"
     "    gum::RangeVariable::RangeVariable(std::string_view,std::string_view)\n"
     "    gum::RangeVariable::RangeVariable(gum::RangeVariable const &)\n");
   return 0;

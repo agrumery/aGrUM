@@ -84,8 +84,8 @@ namespace gum {
    * Contained values may change even in a const MultiDimContainer :
    * @code
    * MultiDimArray<char> t;
-   * LabelizedVariable v( "v" ,"v" , 3);
-   * LabelizedVariable w( "w" ,"w" , 3);
+   * RangeVariable v( "v" ,"v" , 3);
+   * RangeVariable w( "w" ,"w" , 3);
    * {
    * t<<v;
    * Instantiation I( t );I.setFirst();

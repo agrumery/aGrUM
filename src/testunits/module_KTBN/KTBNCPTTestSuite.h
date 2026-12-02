@@ -58,8 +58,8 @@ namespace gum_tests {
     // canonical k=2 model (no CPTs): temporal X, atemporal C; arcs X[0]->X[1], C->X[1]
     static gum::KTBN< double > buildK2Model() {
       gum::KTBN< double > m(2);
-      m.add(gum::LabelizedVariable("X", "", 2), true);
-      m.add(gum::LabelizedVariable("C", "", 2), false);
+      m.add(gum::RangeVariable("X", "", 2), true);
+      m.add(gum::RangeVariable("C", "", 2), false);
       m.addArc("X", 0, "X", 1);
       m.addArc("C", AT, "X", 1);
       return m;
@@ -80,7 +80,7 @@ namespace gum_tests {
 
   GUM_TEST(CPTShapes) {
     gum::KTBN< double > m(2);
-    m.add(gum::LabelizedVariable("X", "", 2), true);
+    m.add(gum::RangeVariable("X", "", 2), true);
     m.addArc("X", 0, "X", 1);
     m.generateCPTs();
 
@@ -221,7 +221,7 @@ namespace gum_tests {
 
   GUM_TEST(GenerateSingleCPT) {
     gum::KTBN< double > m(2);
-    m.add(gum::LabelizedVariable("X", "", 2), true);
+    m.add(gum::RangeVariable("X", "", 2), true);
     m.addArc("X", 0, "X", 1);
 
     // hand-fill X[0], leave X[1] zero, then randomly (re)generate only X[1]
@@ -241,7 +241,7 @@ namespace gum_tests {
 
   GUM_TEST(FillCPTMultiSliceParents) {
     gum::KTBN< double > m(3);
-    m.add(gum::LabelizedVariable("X", "", 2), true);
+    m.add(gum::RangeVariable("X", "", 2), true);
     m.addArc("X", 0, "X", 2);   // parents added in this order: X[0] then X[1]
     m.addArc("X", 1, "X", 2);
 
@@ -254,7 +254,7 @@ namespace gum_tests {
 
     // reference filled positionally (layout: X[2] fastest, then X[0], X[1])
     gum::KTBN< double > ref(3);
-    ref.add(gum::LabelizedVariable("X", "", 2), true);
+    ref.add(gum::RangeVariable("X", "", 2), true);
     ref.addArc("X", 0, "X", 2);
     ref.addArc("X", 1, "X", 2);
     ref.cpt("X", 2).fillWith({0.9, 0.1, 0.2, 0.8, 0.6, 0.4, 0.3, 0.7});
@@ -264,8 +264,8 @@ namespace gum_tests {
 
   GUM_TEST(FillCPTNonBinary) {
     gum::KTBN< double > m(2);
-    m.add(gum::LabelizedVariable("Y", "", 3), true);
-    m.add(gum::LabelizedVariable("C", "", 2), false);
+    m.add(gum::RangeVariable("Y", "", 3), true);
+    m.add(gum::RangeVariable("C", "", 2), false);
     m.addArc("C", AT, "Y", 0);
 
     m.fillCPT("Y", 0, {{{"C", AT}, 0}}, {0.2, 0.3, 0.5});
@@ -273,8 +273,8 @@ namespace gum_tests {
 
     // reference positional (Y fastest over its 3 modalities, then C)
     gum::KTBN< double > ref(2);
-    ref.add(gum::LabelizedVariable("Y", "", 3), true);
-    ref.add(gum::LabelizedVariable("C", "", 2), false);
+    ref.add(gum::RangeVariable("Y", "", 3), true);
+    ref.add(gum::RangeVariable("C", "", 2), false);
     ref.addArc("C", AT, "Y", 0);
     ref.cpt("Y", 0).fillWith({0.2, 0.3, 0.5, 0.1, 0.1, 0.8});
 
@@ -286,7 +286,7 @@ namespace gum_tests {
 
   GUM_TEST(FillCPTNotAParent) {
     gum::KTBN< double > m = buildK2Model();
-    m.add(gum::LabelizedVariable("D", "", 2), false);   // exists, never a parent
+    m.add(gum::RangeVariable("D", "", 2), false);   // exists, never a parent
 
     // (base, slice) overload: D is a real variable but not a parent of X[1]
     CHECK_THROWS_AS(m.fillCPT("X", 1, {{{"X", 0}, 0}, {{"D", AT}, 0}}, {0.5, 0.5}),

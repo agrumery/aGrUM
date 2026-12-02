@@ -51,8 +51,8 @@ AT = gum.KTBN.ATEMPORAL
 def _buildK2Model():
   # temporal X{2}, atemporal C{2}, X@0->X@1, C->X@1
   m = gum.KTBN(2)
-  m.add(gum.LabelizedVariable("X", "", 2), True)
-  m.add(gum.LabelizedVariable("C", "", 2), False)
+  m.add(gum.RangeVariable("X", "", 2), True)
+  m.add(gum.RangeVariable("C", "", 2), False)
   m.addArc("X", 0, "X", 1)
   m.addArc("C", AT, "X", 1)
   return m
@@ -79,7 +79,7 @@ class KTBNConstructionTestCase(pyAgrumTestCase):
     self.assertEqual(b.nbAtemporalVars(), a.nbAtemporalVars())
 
     # deep-copy independence: mutating the copy must not touch the original
-    b.add(gum.LabelizedVariable("Z", "", 2), True)
+    b.add(gum.RangeVariable("Z", "", 2), True)
     self.assertTrue(b.exists("Z"))
     self.assertFalse(a.exists("Z"))
     b.eraseArc("X", 0, "X", 1)
@@ -116,8 +116,8 @@ class KTBNConstructionTestCase(pyAgrumTestCase):
 
     # k=1 (order-0): X[0] alone is a valid temporal process, must not throw
     bn1 = gum.BayesNet()
-    bn1.add(gum.LabelizedVariable("X[0]", "", 2))
-    bn1.add(gum.LabelizedVariable("C", "", 2))
+    bn1.add(gum.RangeVariable("X[0]", "", 2))
+    bn1.add(gum.RangeVariable("C", "", 2))
     bn1.addArc(bn1.idFromName("C"), bn1.idFromName("X[0]"))
     bn1.generateCPTs()
     m1 = gum.KTBN.fromBN(bn1)
@@ -127,9 +127,9 @@ class KTBNConstructionTestCase(pyAgrumTestCase):
 
     # temporal -> atemporal arc is rejected
     bn2 = gum.BayesNet()
-    bn2.add(gum.LabelizedVariable("X[0]", "", 2))
-    bn2.add(gum.LabelizedVariable("X[1]", "", 2))
-    bn2.add(gum.LabelizedVariable("C", "", 2))
+    bn2.add(gum.RangeVariable("X[0]", "", 2))
+    bn2.add(gum.RangeVariable("X[1]", "", 2))
+    bn2.add(gum.RangeVariable("C", "", 2))
     bn2.addArc(bn2.idFromName("X[1]"), bn2.idFromName("C"))
     bn2.generateCPTs()
     with self.assertRaises(gum.OperationNotAllowed):
@@ -137,8 +137,8 @@ class KTBNConstructionTestCase(pyAgrumTestCase):
 
     # future -> past arc is rejected
     bn3 = gum.BayesNet()
-    bn3.add(gum.LabelizedVariable("X[0]", "", 2))
-    bn3.add(gum.LabelizedVariable("X[1]", "", 2))
+    bn3.add(gum.RangeVariable("X[0]", "", 2))
+    bn3.add(gum.RangeVariable("X[1]", "", 2))
     bn3.addArc(bn3.idFromName("X[1]"), bn3.idFromName("X[0]"))
     bn3.generateCPTs()
     with self.assertRaises(gum.OperationNotAllowed):
@@ -153,20 +153,20 @@ class KTBNConstructionTestCase(pyAgrumTestCase):
 
     # toBN() returns an INDEPENDENT deep copy: mutating it must not touch the KTBN
     m = gum.KTBN(2)
-    m.add(gum.LabelizedVariable("X", "", 2), True)
+    m.add(gum.RangeVariable("X", "", 2), True)
     m.addArc("X", 0, "X", 1)
     m.generateCPTs()
     bnCopy = m.toBN()
     before = m.size()
-    bnCopy.add(gum.LabelizedVariable("NEW", "", 2))
+    bnCopy.add(gum.RangeVariable("NEW", "", 2))
     self.assertFalse(m.exists("NEW"))
     self.assertEqual(m.size(), before)
 
     # bare "Y" (atemporal) collides with bracket "Y[0]"/"Y[1]" (temporal)
     bn4 = gum.BayesNet()
-    bn4.add(gum.LabelizedVariable("Y", "", 2))
-    bn4.add(gum.LabelizedVariable("Y[0]", "", 2))
-    bn4.add(gum.LabelizedVariable("Y[1]", "", 2))
+    bn4.add(gum.RangeVariable("Y", "", 2))
+    bn4.add(gum.RangeVariable("Y[0]", "", 2))
+    bn4.add(gum.RangeVariable("Y[1]", "", 2))
     bn4.generateCPTs()
     with self.assertRaises(gum.OperationNotAllowed):
       gum.KTBN.fromBN(bn4)
@@ -174,9 +174,9 @@ class KTBNConstructionTestCase(pyAgrumTestCase):
   def testFromBNBracketFreeConvention(self):
     # basic k=2: X0/X1 (temporal, base "X") + C (atemporal, no trailing digit)
     bn = gum.BayesNet()
-    bn.add(gum.LabelizedVariable("X0", "", 2))
-    bn.add(gum.LabelizedVariable("X1", "", 2))
-    bn.add(gum.LabelizedVariable("C", "", 2))
+    bn.add(gum.RangeVariable("X0", "", 2))
+    bn.add(gum.RangeVariable("X1", "", 2))
+    bn.add(gum.RangeVariable("C", "", 2))
     bn.addArc(bn.idFromName("X0"), bn.idFromName("X1"))
     bn.addArc(bn.idFromName("C"), bn.idFromName("X1"))
     bn.generateCPTs()
@@ -190,8 +190,8 @@ class KTBNConstructionTestCase(pyAgrumTestCase):
 
     # k=1 (order-0): a lone "X0" is a complete process on its own, must not throw
     bn1 = gum.BayesNet()
-    bn1.add(gum.LabelizedVariable("X0", "", 2))
-    bn1.add(gum.LabelizedVariable("C", "", 2))
+    bn1.add(gum.RangeVariable("X0", "", 2))
+    bn1.add(gum.RangeVariable("C", "", 2))
     bn1.addArc(bn1.idFromName("C"), bn1.idFromName("X0"))
     bn1.generateCPTs()
     m1 = gum.KTBN.fromBN(bn1)
@@ -201,8 +201,8 @@ class KTBNConstructionTestCase(pyAgrumTestCase):
 
     # multi-digit base disambiguation: "X12" belongs to process "X" at slice 12
     bn2 = gum.BayesNet()
-    bn2.add(gum.LabelizedVariable("X0", "", 2))
-    bn2.add(gum.LabelizedVariable("X1", "", 2))
+    bn2.add(gum.RangeVariable("X0", "", 2))
+    bn2.add(gum.RangeVariable("X1", "", 2))
     bn2.generateCPTs()
     m2 = gum.KTBN.fromBN(bn2)
     self.assertTrue(m2.exists("X"))
@@ -211,17 +211,17 @@ class KTBNConstructionTestCase(pyAgrumTestCase):
     # missing slice: X0 and X12 present (k=13) but slices 1..11 absent, so the
     # process does not survive and is reclassified as atemporal, k falls back to 1
     bn3 = gum.BayesNet()
-    bn3.add(gum.LabelizedVariable("X0", "", 2))
-    bn3.add(gum.LabelizedVariable("X12", "", 2))
+    bn3.add(gum.RangeVariable("X0", "", 2))
+    bn3.add(gum.RangeVariable("X12", "", 2))
     bn3.generateCPTs()
     m3 = gum.KTBN.fromBN(bn3)
     self.assertEqual(m3.k(), 1)
 
     # temporal -> atemporal arc is rejected
     bn4b = gum.BayesNet()
-    bn4b.add(gum.LabelizedVariable("X0", "", 2))
-    bn4b.add(gum.LabelizedVariable("X1", "", 2))
-    bn4b.add(gum.LabelizedVariable("C", "", 2))
+    bn4b.add(gum.RangeVariable("X0", "", 2))
+    bn4b.add(gum.RangeVariable("X1", "", 2))
+    bn4b.add(gum.RangeVariable("C", "", 2))
     bn4b.addArc(bn4b.idFromName("X1"), bn4b.idFromName("C"))
     bn4b.generateCPTs()
     with self.assertRaises(gum.OperationNotAllowed):
@@ -229,8 +229,8 @@ class KTBNConstructionTestCase(pyAgrumTestCase):
 
     # future -> past arc is rejected
     bn5 = gum.BayesNet()
-    bn5.add(gum.LabelizedVariable("X0", "", 2))
-    bn5.add(gum.LabelizedVariable("X1", "", 2))
+    bn5.add(gum.RangeVariable("X0", "", 2))
+    bn5.add(gum.RangeVariable("X1", "", 2))
     bn5.addArc(bn5.idFromName("X1"), bn5.idFromName("X0"))
     bn5.generateCPTs()
     with self.assertRaises(gum.OperationNotAllowed):
@@ -238,9 +238,9 @@ class KTBNConstructionTestCase(pyAgrumTestCase):
 
     # bare "Y" (atemporal) collides with digit-suffixed "Y0"/"Y1" (temporal)
     bn6 = gum.BayesNet()
-    bn6.add(gum.LabelizedVariable("Y", "", 2))
-    bn6.add(gum.LabelizedVariable("Y0", "", 2))
-    bn6.add(gum.LabelizedVariable("Y1", "", 2))
+    bn6.add(gum.RangeVariable("Y", "", 2))
+    bn6.add(gum.RangeVariable("Y0", "", 2))
+    bn6.add(gum.RangeVariable("Y1", "", 2))
     bn6.generateCPTs()
     with self.assertRaises(gum.OperationNotAllowed):
       gum.KTBN.fromBN(bn6)
@@ -249,9 +249,9 @@ class KTBNConstructionTestCase(pyAgrumTestCase):
     # WHOLE network to be read under the bracket convention, so a digit-suffixed
     # name elsewhere ("Z9") is then read literally, atemporal
     bn7 = gum.BayesNet()
-    bn7.add(gum.LabelizedVariable("Y[0]", "", 2))
-    bn7.add(gum.LabelizedVariable("Y[1]", "", 2))
-    bn7.add(gum.LabelizedVariable("Z9", "", 2))
+    bn7.add(gum.RangeVariable("Y[0]", "", 2))
+    bn7.add(gum.RangeVariable("Y[1]", "", 2))
+    bn7.add(gum.RangeVariable("Z9", "", 2))
     bn7.generateCPTs()
     m7 = gum.KTBN.fromBN(bn7)
     self.assertTrue(m7.exists("Y"))
@@ -334,7 +334,7 @@ class KTBNConstructionTestCase(pyAgrumTestCase):
     # belong to the transition kernel (head slice 2 == lastSlice) and must
     # coexist as two distinct labelled arcs between the same pair of nodes.
     m = gum.KTBN(3)
-    m.add(gum.LabelizedVariable("Z", "", 2), True)
+    m.add(gum.RangeVariable("Z", "", 2), True)
     m.addArc("Z", 0, "Z", 1)
     m.addArc("Z", 0, "Z", 2)
     m.addArc("Z", 1, "Z", 2)
@@ -349,9 +349,9 @@ class KTBNConstructionTestCase(pyAgrumTestCase):
 class KTBNArcTestCase(pyAgrumTestCase):
   def testAddArcAndValidityRules(self):
     m = gum.KTBN(3)
-    m.add(gum.LabelizedVariable("X", "", 2), True)
-    m.add(gum.LabelizedVariable("Y", "", 2), True)
-    m.add(gum.LabelizedVariable("C", "", 2), False)
+    m.add(gum.RangeVariable("X", "", 2), True)
+    m.add(gum.RangeVariable("Y", "", 2), True)
+    m.add(gum.RangeVariable("C", "", 2), False)
 
     m.addArc("X", 0, "X", 2)  # lag 2
     m.addArc("X", 1, "X", 2)  # lag 1
@@ -375,9 +375,9 @@ class KTBNArcTestCase(pyAgrumTestCase):
 
   def testArcCount(self):
     m = gum.KTBN(2)
-    m.add(gum.LabelizedVariable("X", "", 2), True)
-    m.add(gum.LabelizedVariable("Y", "", 2), True)
-    m.add(gum.LabelizedVariable("C", "", 2), False)
+    m.add(gum.RangeVariable("X", "", 2), True)
+    m.add(gum.RangeVariable("Y", "", 2), True)
+    m.add(gum.RangeVariable("C", "", 2), False)
 
     self.assertEqual(m.sizeArcs(), 0)
     m.addArc("X", 0, "X", 1)
@@ -392,7 +392,7 @@ class KTBNArcTestCase(pyAgrumTestCase):
 
   def testEraseArcEdgeCases(self):
     m = gum.KTBN(2)
-    m.add(gum.LabelizedVariable("X", "", 2), True)
+    m.add(gum.RangeVariable("X", "", 2), True)
     with self.assertRaises(Exception):
       m.eraseArc("X", 0, "X", 1)  # absent arc
     with self.assertRaises(gum.NotFound):
@@ -400,7 +400,7 @@ class KTBNArcTestCase(pyAgrumTestCase):
 
   def testDuplicateArc(self):
     m = gum.KTBN(2)
-    m.add(gum.LabelizedVariable("X", "", 2), True)
+    m.add(gum.RangeVariable("X", "", 2), True)
     m.addArc("X", 0, "X", 1)
     self.assertEqual(m.sizeArcs(), 1)
     with self.assertRaises(gum.DuplicateElement):
@@ -408,8 +408,8 @@ class KTBNArcTestCase(pyAgrumTestCase):
 
   def testAtemporalArc(self):
     m = gum.KTBN(1)
-    m.add(gum.LabelizedVariable("C", "", 2), False)
-    m.add(gum.LabelizedVariable("D", "", 3), False)
+    m.add(gum.RangeVariable("C", "", 2), False)
+    m.add(gum.RangeVariable("D", "", 3), False)
 
     m.addArc("C", AT, "D", AT)  # atemporal -> atemporal is allowed
     self.assertTrue(m.existsArc("C", AT, "D", AT))
@@ -421,8 +421,8 @@ class KTBNArcTestCase(pyAgrumTestCase):
 
   def testBracketNotationArcs(self):
     m = gum.KTBN(3)
-    m.add(gum.LabelizedVariable("X", "", 2), True)
-    m.add(gum.LabelizedVariable("Y[0]", "", 2), False)
+    m.add(gum.RangeVariable("X", "", 2), True)
+    m.add(gum.RangeVariable("Y[0]", "", 2), False)
 
     m.addArc("Y[0]", "X[2]")
     self.assertTrue(m.existsArc("Y[0]", "X[2]"))

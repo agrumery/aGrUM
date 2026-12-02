@@ -149,7 +149,7 @@ namespace gum {
       std::string varDescription = varName;
 
       // the variable (a local one: nothing to release if addLabel or add throws)
-      LabelizedVariable newVar(varName, varDescription, 0);
+      LabelizedVariable newVar(varName, varDescription, std::vector< std::string >{});
 
       // Getting variable outcomes
       for (const auto& state: currentVar.children("state"))

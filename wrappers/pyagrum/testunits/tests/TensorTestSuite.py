@@ -52,11 +52,11 @@ from .pyAgrumTestSuite import addTests, pyAgrumTestCase
 class TensorTestCase(pyAgrumTestCase):
   def setUp(self):
     self.var = {}
-    self.var.update({"c": gum.LabelizedVariable("c", "nuages", 2)})
-    self.var.update({"s": gum.LabelizedVariable("s", "arrosoir", 2)})
+    self.var.update({"c": gum.RangeVariable("c", "nuages", 2)})
+    self.var.update({"s": gum.RangeVariable("s", "arrosoir", 2)})
     r = gum.LabelizedVariable("r", "pluie", 0).addLabel("bof").addLabel("carrement")
     self.var.update({"r": r})
-    self.var.update({"w": gum.LabelizedVariable("w", "herbe mouillée", 2)})
+    self.var.update({"w": gum.RangeVariable("w", "herbe mouillée", 2)})
 
   def fillBN(self, bn, id_list):
     id_list.append(bn.add(self.var["c"]))
@@ -85,10 +85,10 @@ class TestInsertions(TensorTestCase):
       self.assertTrue(pot.contains(var))
       self.assertEqual(pot.variable(id), var)
 
-    self.assertFalse(pot.contains(gum.LabelizedVariable("a", "", 5)))
+    self.assertFalse(pot.contains(gum.RangeVariable("a", "", 5)))
 
-    a = gum.LabelizedVariable("a", "a", 2)
-    other_a = gum.LabelizedVariable("a", "a", 2)
+    a = gum.RangeVariable("a", "a", 2)
+    other_a = gum.RangeVariable("a", "a", 2)
     p = gum.Tensor()
     p.add(a)
     with self.assertRaises(gum.DuplicateElement):
@@ -104,8 +104,8 @@ class TestInsertions(TensorTestCase):
     pot = gum.Tensor(self.var["c"], self.var["s"], self.var["r"])
     self.assertEqual(pot.nbrDim(), 3)
 
-    a = gum.LabelizedVariable("a", "a", 2)
-    other_a = gum.LabelizedVariable("a", "a", 2)
+    a = gum.RangeVariable("a", "a", 2)
+    other_a = gum.RangeVariable("a", "a", 2)
     with self.assertRaises(gum.DuplicateElement):
       _ = gum.Tensor(a, a)
     with self.assertRaises(gum.DuplicateElement):
@@ -127,7 +127,7 @@ class TestInsertions(TensorTestCase):
     id_list = []
     self.fillBN(bn, id_list)
     bn.cpt(id_list[3]).fillWith([1, 0, 0.1, 0.9, 0.1, 0.9, 0.01, 0.99])
-    addvar = gum.LabelizedVariable("d", "rosée", 4)
+    addvar = gum.RangeVariable("d", "rosée", 4)
     addvar_id = bn.add(addvar)
     bn.addArc(addvar_id, id_list[3])
 
@@ -259,7 +259,7 @@ class TestIndexs(TensorTestCase):
 
 class TestOperators(pyAgrumTestCase):
   def testSimpleOperators(self):
-    a, b, c = [gum.LabelizedVariable(s, s, 3) for s in "abc"]
+    a, b, c = [gum.RangeVariable(s, s, 3) for s in "abc"]
     p = gum.Tensor()
     p.add(a).add(b)
     p.fillWith([1, 2, 3, 4, 5, 6, 7, 8, 9])
@@ -402,7 +402,7 @@ class TestOperators(pyAgrumTestCase):
     )
 
   def testEquality(self):
-    a, b, c = [gum.LabelizedVariable(s, s, 3) for s in "abc"]
+    a, b, c = [gum.RangeVariable(s, s, 3) for s in "abc"]
     q = gum.Tensor()
     q.add(b).add(c)
     q.fillWith([1, 2, 3, 4, 5, 6, 7, 8, 9])
@@ -436,7 +436,7 @@ class TestOperators(pyAgrumTestCase):
     self.assertFalse(p != u)
 
   def testMinMax(self):
-    a, b = [gum.LabelizedVariable(s, s, 3) for s in "ab"]
+    a, b = [gum.RangeVariable(s, s, 3) for s in "ab"]
     p = gum.Tensor()
     p.add(a).add(b).fillWith([1, 9, 3, 0, 5, 0, 7, 8, 9]).normalizeAsCPT()
 
@@ -446,7 +446,7 @@ class TestOperators(pyAgrumTestCase):
     self.assertTrue(p.maxNonOne() == 9.0 / 13.0)
 
   def testIsNonZeroMap(self):
-    a, b = [gum.LabelizedVariable(s, s, 3) for s in "ab"]
+    a, b = [gum.RangeVariable(s, s, 3) for s in "ab"]
     p = gum.Tensor()
     p.add(a).add(b).fillWith([1, 9, 3, 0, 5, 0, 7, 8, 9]).normalizeAsCPT()
 
@@ -456,7 +456,7 @@ class TestOperators(pyAgrumTestCase):
     self.assertTrue(p.isNonZeroMap() == q)
 
   def testSimpleInPLaceOperators(self):
-    a, b, c = [gum.LabelizedVariable(s, s, 3) for s in "abc"]
+    a, b, c = [gum.RangeVariable(s, s, 3) for s in "abc"]
     q = gum.Tensor()
     q.add(b).add(c)
     q.fillWith([1, 2, 3, 4, 5, 6, 7, 8, 9])
@@ -490,7 +490,7 @@ class TestOperators(pyAgrumTestCase):
     self.assertEqual(z.tolist(), p.tolist())
 
   def testInPlaceOperatorsKeepOwnership(self):
-    a = gum.LabelizedVariable("a", "a", 2)
+    a = gum.RangeVariable("a", "a", 2)
     q = gum.Tensor().add(a).fillWith([1, 2])
     p = gum.Tensor().add(a).fillWith([3, 4])
     for operand in (q, 2.0):
@@ -513,7 +513,7 @@ class TestOperators(pyAgrumTestCase):
     self.assertEqual(cpt.sum(), 4.0)
 
   def testMargOutOperators(self):
-    a, b, c, d = [gum.LabelizedVariable(s, s, 3) for s in "abcd"]
+    a, b, c, d = [gum.RangeVariable(s, s, 3) for s in "abcd"]
     p = gum.Tensor()
     p.add(a).add(b)
     p.fillWith([1, 2, 3, 4, 5, 6, 7, 8, 9])
@@ -543,7 +543,7 @@ class TestOperators(pyAgrumTestCase):
     self.assertEqual(p.minOut(["b"]).tolist(), [1, 2, 3])
 
   def testMargInOperators(self):
-    a, b, c, d = [gum.LabelizedVariable(s, s, 3) for s in "abcd"]
+    a, b, c, d = [gum.RangeVariable(s, s, 3) for s in "abcd"]
     p = gum.Tensor()
     p.add(a).add(b)
     p.fillWith([1, 2, 3, 4, 5, 6, 7, 8, 9])
@@ -573,7 +573,7 @@ class TestOperators(pyAgrumTestCase):
       self.assertTrue(True)
 
   def testAbsTensor(self):
-    a, b = [gum.LabelizedVariable(s, s, 2) for s in "ab"]
+    a, b = [gum.RangeVariable(s, s, 2) for s in "ab"]
 
     p = gum.Tensor().add(a).add(b).fillWith([0, 1, 2, 3])
     q = gum.Tensor().add(a).add(b).fillWith([0, 3, 0, 3])
@@ -584,7 +584,7 @@ class TestOperators(pyAgrumTestCase):
     self.assertEqual((q - p).abs().min(), 0)
 
   def testLog2Tensor(self):
-    a, b = [gum.LabelizedVariable(s, s, 2) for s in "ab"]
+    a, b = [gum.RangeVariable(s, s, 2) for s in "ab"]
 
     p = gum.Tensor().add(a).add(b)
     p.random()
@@ -593,7 +593,7 @@ class TestOperators(pyAgrumTestCase):
     self.assertTrue((p.log2() - pp).abs().max() < 1e-8)
 
   def testSgnTensor(self):
-    a, b = [gum.LabelizedVariable(s, s, 2) for s in "ab"]
+    a, b = [gum.RangeVariable(s, s, 2) for s in "ab"]
 
     p = gum.Tensor().add(a).add(b)
     p.random()
@@ -607,7 +607,7 @@ class TestOperators(pyAgrumTestCase):
     self.assertEqual((p - p).sgn().max(), 0.0)
 
   def testSqTensor(self):
-    a, b = [gum.LabelizedVariable(s, s, 2) for s in "ab"]
+    a, b = [gum.RangeVariable(s, s, 2) for s in "ab"]
 
     p = gum.Tensor().add(a).add(b).fillWith([0, 1, 2, 3])
     q = gum.Tensor().add(a).add(b).fillWith([0, 3, 0, 3])
@@ -618,7 +618,7 @@ class TestOperators(pyAgrumTestCase):
     self.assertEqual((q - p).sq().min(), 0)
 
   def testEntropyTensor(self):
-    a = gum.LabelizedVariable("a", "a", 2)
+    a = gum.RangeVariable("a", "a", 2)
     p = gum.Tensor().add(a)
 
     self.assertEqual(p.fillWith([0, 1]).entropy(), 0.0)
@@ -626,7 +626,7 @@ class TestOperators(pyAgrumTestCase):
     self.assertEqual(p.fillWith([0.5, 0.5]).entropy(), 1.0)
 
   def testReorganizeTensor(self):
-    a, b, c, d = [gum.LabelizedVariable(s, s, 3) for s in "abcd"]
+    a, b, c, d = [gum.RangeVariable(s, s, 3) for s in "abcd"]
     p = gum.Tensor()
     p.add(a).add(b)
     p.fillWith([1, 2, 3, 4, 5, 6, 7, 8, 9])
@@ -652,7 +652,7 @@ class TestOperators(pyAgrumTestCase):
       self.assertTrue(True)
 
   def testReorganizeTensorWithAccents(self):
-    a, b, c, d = [gum.LabelizedVariable(s, s, 3) for s in "éèàû"]
+    a, b, c, d = [gum.RangeVariable(s, s, 3) for s in "éèàû"]
     p = gum.Tensor()
     p.add(a).add(b)
     p.fillWith([1, 2, 3, 4, 5, 6, 7, 8, 9])
@@ -678,7 +678,7 @@ class TestOperators(pyAgrumTestCase):
       self.assertTrue(True)
 
   def testPutFirstTensor(self):
-    a, b = [gum.LabelizedVariable(s, s, 3) for s in "ab"]
+    a, b = [gum.RangeVariable(s, s, 3) for s in "ab"]
     p = gum.Tensor().add(a).add(b).fillWith([1, 2, 3, 4, 5, 6, 7, 8, 9])
 
     self.assertNotEqual(str(p), str(p.putFirst("b")))
@@ -692,7 +692,7 @@ class TestOperators(pyAgrumTestCase):
       self.assertTrue(True)
 
   def testExtraction(self):
-    a, b, c = [gum.LabelizedVariable(s, s, 3) for s in "abc"]
+    a, b, c = [gum.RangeVariable(s, s, 3) for s in "abc"]
     p = gum.Tensor().add(a).add(b).fillWith([1, 2, 3, 4, 5, 6, 7, 8, 9])
     q = gum.Tensor().add(c).fillWith([1, 2, 3])
 
@@ -708,7 +708,7 @@ class TestOperators(pyAgrumTestCase):
     self.assertEqual(pot.reorganize(["b", "c", "a"]).extract(I), r)
 
   def testExtractionWithDict(self):
-    a, b, c = [gum.LabelizedVariable(s, s, 3) for s in "abc"]
+    a, b, c = [gum.LabelizedVariable(s, s, ["0", "1", "2"]) for s in "abc"]
     p = gum.Tensor().add(a).add(b).fillWith([1, 2, 3, 4, 5, 6, 7, 8, 9])
     q = gum.Tensor().add(c).fillWith([1, 2, 3])
 
@@ -750,7 +750,7 @@ class TestOperators(pyAgrumTestCase):
       self.assertTrue(True)
 
   def testOperatorEqual(self):
-    a, b = [gum.LabelizedVariable(s, s, 3) for s in "ab"]
+    a, b = [gum.RangeVariable(s, s, 3) for s in "ab"]
     p = gum.Tensor()
     q = gum.Tensor()
 
@@ -773,7 +773,7 @@ class TestOperators(pyAgrumTestCase):
     self.assertTrue(p != q)
 
   def testScaleAndTranslate(self):
-    a = gum.LabelizedVariable("a", "a", 3)
+    a = gum.RangeVariable("a", "a", 3)
 
     p = gum.Tensor().add(a)
     q = gum.Tensor().add(a).fillWith([3, 6, 9])
@@ -785,7 +785,7 @@ class TestOperators(pyAgrumTestCase):
     self.assertEqual(p.fillWith([1, 2, 3]).scale(3).translate(1), s)
 
   def testNormalizeAsCPT(self):
-    a, b = [gum.LabelizedVariable(s, s, 3) for s in "ab"]
+    a, b = [gum.RangeVariable(s, s, 3) for s in "ab"]
 
     p = gum.Tensor().add(a).add(b).fillWith([1, 2, 3, 4, 5, 6, 7, 8, 9])
     q = p / p.sumOut(["a"])
@@ -808,7 +808,7 @@ class TestOperators(pyAgrumTestCase):
     self.assertTrue(p4 == witness)
 
   def testOperationForEmptyTensor(self):
-    a, b = [gum.LabelizedVariable(s, s, 3) for s in "ab"]
+    a, b = [gum.RangeVariable(s, s, 3) for s in "ab"]
 
     p = gum.Tensor().add(a).add(b).fillWith([1, 2, 3, 4, 5, 6, 7, 8, 9])
     q = gum.Tensor().fillWith([1])
@@ -821,8 +821,8 @@ class TestOperators(pyAgrumTestCase):
     self.assertEqual(tmp, gum.Tensor().add(a).add(b).fillWith([2, 3, 4, 5, 6, 7, 8, 9, 10]))
 
   def testKL(self):
-    v = gum.LabelizedVariable("v", "v", 2)
-    w = gum.LabelizedVariable("w", "w", 2)
+    v = gum.RangeVariable("v", "v", 2)
+    w = gum.RangeVariable("w", "w", 2)
 
     p = gum.Tensor().add(v).fillWith([0.0, 1.0])
     q = gum.Tensor().add(v).fillWith([0.5, 0.5])
@@ -852,8 +852,8 @@ class TestOperators(pyAgrumTestCase):
     self.assertAlmostEqual(r.KL(q), 0.7 * math.log(0.7 / 0.5, 2) + 0.3 * math.log(0.3 / 0.5, 2))
 
   def testVariableAccessor(self):
-    v = gum.LabelizedVariable("v", "v", 2)
-    w = gum.LabelizedVariable("w", "w", 2)
+    v = gum.RangeVariable("v", "v", 2)
+    w = gum.RangeVariable("w", "w", 2)
     p = gum.Tensor().add(v).add(w)
     self.assertEqual(p.variable(0), p.variable("v"))
     self.assertEqual(p.variable(1), p.variable("w"))
@@ -883,13 +883,13 @@ class TestOperators(pyAgrumTestCase):
     )
 
   def testFillWithTensorAndMap(self):
-    v = gum.LabelizedVariable("v", "v", 2)
-    w = gum.LabelizedVariable("w", "w", 3)
+    v = gum.RangeVariable("v", "v", 2)
+    w = gum.RangeVariable("w", "w", 3)
     p = gum.Tensor().add(v).add(w)
     p.fillWith([1, 2, 3, 4, 5, 6])
 
-    vv = gum.LabelizedVariable("vv", "vv", 2)
-    ww = gum.LabelizedVariable("ww", "ww", 3)
+    vv = gum.RangeVariable("vv", "vv", 2)
+    ww = gum.RangeVariable("ww", "ww", 3)
     pp = gum.Tensor().add(ww).add(vv)
     pp.fillWith(p, ["w", "v"])
     self.assertAlmostEqual(
@@ -897,8 +897,8 @@ class TestOperators(pyAgrumTestCase):
       0,
     )
 
-    vvv = gum.LabelizedVariable("vvv", "vvv", 2)
-    www = gum.LabelizedVariable("www", "www", 2)
+    vvv = gum.RangeVariable("vvv", "vvv", 2)
+    www = gum.RangeVariable("www", "www", 2)
     ppp = gum.Tensor().add(vvv).add(www)
     with self.assertRaises(gum.InvalidArgument):
       ppp.fillWith(p, ["w", "v"])
@@ -924,8 +924,8 @@ class TestOperators(pyAgrumTestCase):
       self.assertEqual(p[i], val)
 
   def testArgMaxMinFindAll(self):
-    v = gum.LabelizedVariable("v", "v", 2)
-    w = gum.LabelizedVariable("w", "w", 3)
+    v = gum.RangeVariable("v", "v", 2)
+    w = gum.RangeVariable("w", "w", 3)
 
     p = gum.Tensor()
     self.__test_val_for_set(p, 10, p.findAll(10), 0)
@@ -994,9 +994,9 @@ class TestOperators(pyAgrumTestCase):
     p.add(v)
 
   def testRandomTensor(self):
-    u = gum.LabelizedVariable("u", "u", 4)
-    v = gum.LabelizedVariable("v", "v", 2)
-    w = gum.LabelizedVariable("w", "w", 3)
+    u = gum.RangeVariable("u", "u", 4)
+    v = gum.RangeVariable("v", "v", 2)
+    w = gum.RangeVariable("w", "w", 3)
 
     p = gum.Tensor().add(u).add(v).add(w)
     I = gum.Instantiation(p)
@@ -1050,7 +1050,7 @@ class TestOperators(pyAgrumTestCase):
       alpha += 0.1
 
   def testLoopIn(self):
-    u = gum.LabelizedVariable("u", "u", 4)
+    u = gum.RangeVariable("u", "u", 4)
     v = gum.RangeVariable("v", "v", 1, 5)
     w = gum.DiscretizedVariable("w", "w", [-2, -0.5, 1, 2.5])
     p = gum.Tensor().fillWith(0)
@@ -1075,9 +1075,9 @@ class TestOperators(pyAgrumTestCase):
     self.assertEqual(s, p.sum())
 
   def testEqualities(self):
-    u = gum.LabelizedVariable("u", "u", 4)
-    v = gum.LabelizedVariable("v", "v", 2)
-    w = gum.LabelizedVariable("w", "w", 3)
+    u = gum.RangeVariable("u", "u", 4)
+    v = gum.RangeVariable("v", "v", 2)
+    w = gum.RangeVariable("w", "w", 3)
     p = gum.Tensor().add(u).add(v).add(w)
     p.random()
 
@@ -1098,7 +1098,7 @@ class TestOperators(pyAgrumTestCase):
     q.fillWith(p)
     self.assertEqual(p, q)
 
-    x = gum.LabelizedVariable("x", "Unknown", 5)
+    x = gum.RangeVariable("x", "Unknown", 5)
     q.add(x)
     self.assertNotEqual(p, q)
 
@@ -1128,7 +1128,7 @@ class TestOperators(pyAgrumTestCase):
     self.assertAlmostEqual(p.stdDev(), 0.0, delta=1e-7)
 
     # LabelizedVariable is not numerical → raise
-    y = gum.LabelizedVariable("y", "y", 4)
+    y = gum.LabelizedVariable("y", "y", ["0", "1", "2", "3"])
     q = gum.Tensor().add(y).fillWith([0.25, 0.25, 0.25, 0.25])
     with self.assertRaises(gum.ArgumentError):
       q.mean()
@@ -1153,9 +1153,9 @@ class TestOperators(pyAgrumTestCase):
       s.variance()
 
   def testInverse(self):
-    u = gum.LabelizedVariable("u", "u", 4)
-    v = gum.LabelizedVariable("v", "v", 2)
-    w = gum.LabelizedVariable("w", "w", 3)
+    u = gum.RangeVariable("u", "u", 4)
+    v = gum.RangeVariable("v", "v", 2)
+    w = gum.RangeVariable("w", "w", 3)
     p = gum.Tensor().add(u).add(v).add(w)
     p.random()
 
@@ -1165,9 +1165,9 @@ class TestOperators(pyAgrumTestCase):
     self.assertAlmostEqual((q * p).min(), 1.0, delta=1e-7)
 
   def testOperatorsWithScalars(self):
-    u = gum.LabelizedVariable("u", "u", 4)
-    v = gum.LabelizedVariable("v", "v", 2)
-    w = gum.LabelizedVariable("w", "w", 3)
+    u = gum.RangeVariable("u", "u", 4)
+    v = gum.RangeVariable("v", "v", 2)
+    w = gum.RangeVariable("w", "w", 3)
     p = gum.Tensor().add(u).add(v).add(w)
     p.random()
 
@@ -1209,10 +1209,10 @@ class TestOperators(pyAgrumTestCase):
     py = gum.Tensor()
 
     for s in "ab":
-      px.add(gum.LabelizedVariable(s, s, 2))
+      px.add(gum.RangeVariable(s, s, 2))
 
     for s in "bc":
-      py.add(gum.LabelizedVariable(s, s, 2))
+      py.add(gum.RangeVariable(s, s, 2))
 
     # @todo waiting for resolution of https://github.com/swig/swig/issues/1783
     # with self.assertRaises(gum.DuplicateElement):
@@ -1243,8 +1243,8 @@ class TestExpectedValue(pyAgrumTestCase):
 
 class TestNumpyInterop(pyAgrumTestCase):
   def setUp(self):
-    self.a = gum.LabelizedVariable("a", "", 2)
-    self.b = gum.LabelizedVariable("b", "", 3)
+    self.a = gum.RangeVariable("a", "", 2)
+    self.b = gum.RangeVariable("b", "", 3)
 
   def _make_tensor(self):
     t = gum.Tensor().add(self.a).add(self.b)
@@ -1377,8 +1377,8 @@ class TestGetSetItemPaths(pyAgrumTestCase):
   """Cover every branch of __getitem__ and __setitem__, including numpy fast paths."""
 
   def setUp(self):
-    self.a = gum.LabelizedVariable("a", "", 2)
-    self.b = gum.LabelizedVariable("b", "", 3)
+    self.a = gum.RangeVariable("a", "", 2)
+    self.b = gum.RangeVariable("b", "", 3)
 
   def _make_standalone(self):
     """2D standalone Tensor (contiguous buffer — as_nparray zero-copy works).
@@ -1395,7 +1395,7 @@ class TestGetSetItemPaths(pyAgrumTestCase):
     BN stored in self._bn_1d to prevent premature garbage collection.
     """
     self._bn_1d = gum.BayesNet()
-    nid = self._bn_1d.add(gum.LabelizedVariable("x", "", 2))
+    nid = self._bn_1d.add(gum.RangeVariable("x", "", 2))
     self._bn_1d.cpt(nid).fillWith([0.3, 0.7])
     return self._bn_1d.cpt(nid)
 
@@ -1404,8 +1404,8 @@ class TestGetSetItemPaths(pyAgrumTestCase):
     BN stored in self._bn_2d to prevent premature garbage collection.
     """
     self._bn_2d = gum.BayesNet()
-    aid = self._bn_2d.add(gum.LabelizedVariable("a", "", 2))
-    bid = self._bn_2d.add(gum.LabelizedVariable("b", "", 3))
+    aid = self._bn_2d.add(gum.RangeVariable("a", "", 2))
+    bid = self._bn_2d.add(gum.RangeVariable("b", "", 3))
     self._bn_2d.addArc(aid, bid)
     self._bn_2d.cpt(bid).fillWith([0.1, 0.2, 0.3, 0.4, 0.5, 0.6])
     return self._bn_2d.cpt(bid)
@@ -1482,7 +1482,7 @@ class TestGetSetItemPaths(pyAgrumTestCase):
 
   def testGetItem_partial_2d_from_3d(self):
     # One dim of 3D tensor fixed → 2D array.
-    c = gum.LabelizedVariable("c", "", 4)
+    c = gum.RangeVariable("c", "", 4)
     t = gum.Tensor().add(self.a).add(self.b).add(c)
     t.fillWith(list(range(t.domainSize())))
     arr = t[{"a": 0}]
@@ -1570,7 +1570,7 @@ class TestGetSetItemPaths(pyAgrumTestCase):
     # Partial + dict on 1D slice → label-order fill.
     v = gum.LabelizedVariable("v", "", 0)
     v.addLabel("no").addLabel("yes")
-    y = gum.LabelizedVariable("y", "", 2)
+    y = gum.RangeVariable("y", "", 2)
     t = gum.Tensor().add(v).add(y)
     t[{"y": 0}] = {"yes": 0.9, "no": 0.1}
     self.assertAlmostEqual(t[{"v": "no", "y": 0}], 0.1)
@@ -1578,7 +1578,7 @@ class TestGetSetItemPaths(pyAgrumTestCase):
 
   def testSetItem_partial_dict_2D_raises(self):
     # Partial + dict on slice with nbrDim>1 → ArgumentError.
-    c = gum.LabelizedVariable("c", "", 2)
+    c = gum.RangeVariable("c", "", 2)
     t3 = gum.Tensor().add(self.a).add(self.b).add(c)
     with self.assertRaises(Exception):
       t3[{"a": 0}] = {"b": 0.5}  # 2 free dims (b,c) + dict → error
@@ -1593,8 +1593,8 @@ class TestGetSetItemPaths(pyAgrumTestCase):
 class TestDisplayConfiguration(pyAgrumTestCase):
   def makeTensor(self):
     p = gum.Tensor()
-    p.add(gum.LabelizedVariable("x", "", 2))
-    p.add(gum.LabelizedVariable("p", "", 30))
+    p.add(gum.RangeVariable("x", "", 2))
+    p.add(gum.RangeVariable("p", "", 30))
     return p.fillWith(0.5)
 
   def testDisplayComesFromTheConfiguration(self):

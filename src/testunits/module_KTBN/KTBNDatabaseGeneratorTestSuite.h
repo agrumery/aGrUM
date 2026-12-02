@@ -51,6 +51,7 @@
 
 #include <agrum/base/variables/discretizedVariable.h>
 #include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/KTBN/database/KTBNDatabaseGenerator.h>
 
 #include <agrum/base/core/utils_random.h>
@@ -260,8 +261,8 @@ namespace gum_tests {
     // C (atemporal) is a parent of every X slice; lagged self-arc X@0->X@1
     // must NOT affect the column order.
     gum::KTBN< double > m(2);
-    m.add(gum::LabelizedVariable("X", "", 2), true);
-    m.add(gum::LabelizedVariable("C", "", 2), false);
+    m.add(gum::RangeVariable("X", "", 2), true);
+    m.add(gum::RangeVariable("C", "", 2), false);
     m.addArc("C", AT, "X", 0);
     m.addArc("C", AT, "X", 1);
     m.addArc("X", 0, "X", 1);   // lagged: ignored for column ordering
@@ -285,9 +286,9 @@ namespace gum_tests {
     // a purely lagged parent (A@0->B@1) must not constrain the order; D is
     // an atemporal parent of A (D->A) and must precede it.
     gum::KTBN< double > m2(2);
-    m2.add(gum::LabelizedVariable("A", "", 2), true);
-    m2.add(gum::LabelizedVariable("B", "", 2), true);
-    m2.add(gum::LabelizedVariable("D", "", 2), false);
+    m2.add(gum::RangeVariable("A", "", 2), true);
+    m2.add(gum::RangeVariable("B", "", 2), true);
+    m2.add(gum::RangeVariable("D", "", 2), false);
     m2.addArc("A", 0, "B", 1);    // lagged: must NOT force A before B
     m2.addArc("D", AT, "A", 0);   // atemporal: D must precede A
     m2.generateCPTs();
@@ -346,7 +347,7 @@ namespace gum_tests {
 
   GUM_TEST(SampledFrequenciesMatchCPT) {
     gum::KTBN< double > m(2);
-    m.add(gum::LabelizedVariable("X", "", 2), true);
+    m.add(gum::RangeVariable("X", "", 2), true);
     m.addArc("X", 0, "X", 1);
     m.cpt("X", 0).fillWith({0.7, 0.3});             // P(X@0=0)=0.7
     m.cpt("X", 1).fillWith({0.9, 0.1, 0.2, 0.8});   // P(X@1=0 | X@0)= .9 / .2
@@ -377,7 +378,7 @@ namespace gum_tests {
 
   GUM_TEST(HigherOrderLag) {
     gum::KTBN< double > m(3);
-    m.add(gum::LabelizedVariable("X", "", 2), true);
+    m.add(gum::RangeVariable("X", "", 2), true);
     m.addArc("X", 0, "X", 2);                         // lag 2: X[t] depends only on X[t-2]
 
     m.fillCPT("X", 0, {}, {1.0, 0.0});                // X[0] = 0   (deterministic)

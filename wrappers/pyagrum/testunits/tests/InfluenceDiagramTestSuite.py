@@ -47,19 +47,19 @@ from .pyAgrumTestSuite import addTests, pyAgrumTestCase
 
 class InfluenceDiagramTestCase(pyAgrumTestCase):
   def setUp(self):
-    self.D1 = gum.LabelizedVariable("D1", "Décision 1", 2)
-    self.D2 = gum.LabelizedVariable("D2", "Décision 2", 2)
-    self.D3 = gum.LabelizedVariable("D3", "Décision 3", 2)
-    self.D4 = gum.LabelizedVariable("D4", "Décision 4", 2)
+    self.D1 = gum.RangeVariable("D1", "Décision 1", 2)
+    self.D2 = gum.RangeVariable("D2", "Décision 2", 2)
+    self.D3 = gum.RangeVariable("D3", "Décision 3", 2)
+    self.D4 = gum.RangeVariable("D4", "Décision 4", 2)
 
-    self.C1 = gum.LabelizedVariable("C1", "Chance 1", 2)
-    self.C2 = gum.LabelizedVariable("C2", "Chance 2", 2)
-    self.C3 = gum.LabelizedVariable("C3", "Chance 3", 2)
-    self.C4 = gum.LabelizedVariable("C4", "Chance 4", 2)
-    self.C5 = gum.LabelizedVariable("C5", "Chance 5", 2)
+    self.C1 = gum.RangeVariable("C1", "Chance 1", 2)
+    self.C2 = gum.RangeVariable("C2", "Chance 2", 2)
+    self.C3 = gum.RangeVariable("C3", "Chance 3", 2)
+    self.C4 = gum.RangeVariable("C4", "Chance 4", 2)
+    self.C5 = gum.RangeVariable("C5", "Chance 5", 2)
 
-    self.U1 = gum.LabelizedVariable("U1", "Utility 1", 1)
-    self.U2 = gum.LabelizedVariable("U2", "Utility 2", 1)
+    self.U1 = gum.RangeVariable("U1", "Utility 1", 1)
+    self.U2 = gum.RangeVariable("U2", "Utility 2", 1)
 
     self.diag = gum.InfluenceDiagram()
 

@@ -7,7 +7,7 @@ diag.addStructureListener(
   whenArcAdded=lambda i, j: events.append(f"arc {i}->{j} added"),
   whenArcDeleted=lambda i, j: events.append(f"arc {i}->{j} deleted"),
 )
-diag.addChanceNode(gum.LabelizedVariable("E", "E", 2))
+diag.addChanceNode(gum.RangeVariable("E", "E", 2))
 # 3
 diag.addArc("E", "U")
 diag.eraseArc("D", "U")

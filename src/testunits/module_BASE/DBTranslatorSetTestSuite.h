@@ -409,9 +409,7 @@ namespace gum_tests {
     std::size_t                    pos;
 
     std::vector< std::string > missing{"?", "N/A", "???"};
-    gum::LabelizedVariable     var1("var1", "", 0);
-    var1.addLabel("toto");
-    var1.addLabel("titi");
+    gum::LabelizedVariable     var1("var1", "", {"toto", "titi"});
     pos = set.insertTranslator(var1, 1, missing, false);
     CHECK_EQ(pos, std::size_t(0));
 
@@ -419,9 +417,7 @@ namespace gum_tests {
     pos = set.insertTranslator(var0, 0, missing);
     CHECK_EQ(pos, std::size_t(1));
 
-    gum::LabelizedVariable var2("var2", "", 0);
-    var2.addLabel("titi");
-    var2.addLabel("toto");
+    gum::LabelizedVariable var2("var2", "", {"titi", "toto"});
     pos = set.insertTranslator(var2, 2, missing);
     CHECK_EQ(pos, std::size_t(2));
 
@@ -509,9 +505,7 @@ namespace gum_tests {
     gum::learning::DBTranslatorSet set;
     std::size_t                    pos;
 
-    gum::LabelizedVariable var1("var1", "", 0);
-    var1.addLabel("toto");
-    var1.addLabel("titi");
+    gum::LabelizedVariable var1("var1", "", {"toto", "titi"});
     pos = set.insertTranslator(var1, 1, false);
     CHECK_EQ(pos, std::size_t(0));
 
@@ -519,9 +513,7 @@ namespace gum_tests {
     pos = set.insertTranslator(var0, 0);
     CHECK_EQ(pos, std::size_t(1));
 
-    gum::LabelizedVariable var2("var2", "", 0);
-    var2.addLabel("titi");
-    var2.addLabel("toto");
+    gum::LabelizedVariable var2("var2", "", {"titi", "toto"});
     pos = set.insertTranslator(var2, 2);
     CHECK_EQ(pos, std::size_t(2));
 

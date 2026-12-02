@@ -41,7 +41,7 @@
 
 #pragma once
 
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/KTBN/KTBN.h>
 
 #include <testunits/gumtest/AgrumTestSuite.h>
@@ -58,9 +58,9 @@ namespace gum_tests {
 
   GUM_TEST(AddArcAndValidityRules) {
     gum::KTBN< double > m(3);
-    m.add(gum::LabelizedVariable("X", "", 2), true);
-    m.add(gum::LabelizedVariable("Y", "", 2), true);
-    m.add(gum::LabelizedVariable("C", "", 2), false);
+    m.add(gum::RangeVariable("X", "", 2), true);
+    m.add(gum::RangeVariable("Y", "", 2), true);
+    m.add(gum::RangeVariable("C", "", 2), false);
 
     GUM_CHECK_ASSERT_THROWS_NOTHING(m.addArc("X", 0, "X", 2));    // lag 2
     GUM_CHECK_ASSERT_THROWS_NOTHING(m.addArc("X", 1, "X", 2));    // lag 1
@@ -83,9 +83,9 @@ namespace gum_tests {
 
   GUM_TEST(ArcCount) {
     gum::KTBN< double > m(2);
-    m.add(gum::LabelizedVariable("X", "", 2), true);
-    m.add(gum::LabelizedVariable("Y", "", 2), true);
-    m.add(gum::LabelizedVariable("C", "", 2), false);
+    m.add(gum::RangeVariable("X", "", 2), true);
+    m.add(gum::RangeVariable("Y", "", 2), true);
+    m.add(gum::RangeVariable("C", "", 2), false);
 
     CHECK_EQ(m.sizeArcs(), gum::Size(0));
     m.addArc("X", 0, "X", 1);
@@ -103,7 +103,7 @@ namespace gum_tests {
 
   GUM_TEST(EraseArcEdgeCases) {
     gum::KTBN< double > m(2);
-    m.add(gum::LabelizedVariable("X", "", 2), true);
+    m.add(gum::RangeVariable("X", "", 2), true);
 
     // erasing an absent arc (valid endpoints) throws
     CHECK_THROWS(m.eraseArc("X", 0, "X", 1));
@@ -114,7 +114,7 @@ namespace gum_tests {
 
   GUM_TEST(DuplicateArc) {
     gum::KTBN< double > m(2);
-    m.add(gum::LabelizedVariable("X", "", 2), true);
+    m.add(gum::RangeVariable("X", "", 2), true);
     m.addArc("X", 0, "X", 1);
     CHECK_EQ(m.sizeArcs(), gum::Size(1));
 
@@ -124,8 +124,8 @@ namespace gum_tests {
 
   GUM_TEST(AtemporalArc) {
     gum::KTBN< double > m(1);
-    m.add(gum::LabelizedVariable("C", "", 2), false);
-    m.add(gum::LabelizedVariable("D", "", 3), false);
+    m.add(gum::RangeVariable("C", "", 2), false);
+    m.add(gum::RangeVariable("D", "", 3), false);
 
     // atemporal -> atemporal is allowed (static causal structure)
     GUM_CHECK_ASSERT_THROWS_NOTHING(m.addArc("C", AT, "D", AT));
@@ -139,8 +139,8 @@ namespace gum_tests {
 
   GUM_TEST(BracketNotationArcs) {
     gum::KTBN< double > m(3);
-    m.add(gum::LabelizedVariable("X", "", 2), true);
-    m.add(gum::LabelizedVariable("Y[0]", "", 2), false);
+    m.add(gum::RangeVariable("X", "", 2), true);
+    m.add(gum::RangeVariable("Y[0]", "", 2), false);
 
     // addArc via bracket names: atemporal "Y[0]" -> temporal X at slice 2
     GUM_CHECK_ASSERT_THROWS_NOTHING(m.addArc("Y[0]", "X[2]"));

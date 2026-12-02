@@ -48,6 +48,7 @@
 #include <agrum/base/multidim/utils/operators/operators4MultiDim.h>
 #include <agrum/base/multidim/utils/operators/projections4MultiDim.h>
 #include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/BN/BayesNet.h>
 #include <agrum/BN/generator/simpleCPTGenerator.h>
 
@@ -58,8 +59,8 @@ namespace gum_tests {
 
   struct MultiDimBucketTestSuite {
     protected:
-    std::vector< gum::LabelizedVariable* >* _variables_;
-    std::vector< gum::Tensor< double >* >*  _tensors_;
+    std::vector< gum::RangeVariable* >*    _variables_;
+    std::vector< gum::Tensor< double >* >* _tensors_;
 
     void _fillBucket_(gum::MultiDimBucket< double >* bucket) {
       for (size_t i = 0; i < 5; ++i) {
@@ -92,14 +93,14 @@ namespace gum_tests {
     MultiDimBucketTestSuite() {
       gum::SimpleCPTGenerator< double > cptGenerator;
 
-      _variables_ = new std::vector< gum::LabelizedVariable* >();
+      _variables_ = new std::vector< gum::RangeVariable* >();
 
       for (gum::Size i = 0; i < 10; ++i) {
         std::stringstream sBuff;
 
         sBuff << "var_" << i;
 
-        _variables_->push_back(new gum::LabelizedVariable(sBuff.str(), "A binary variable", 2));
+        _variables_->push_back(new gum::RangeVariable(sBuff.str(), "A binary variable", 2));
       }
 
       _tensors_ = new std::vector< gum::Tensor< double >* >();
@@ -449,8 +450,8 @@ namespace gum_tests {
 
   GUM_TEST(WithSmallBN) {
     gum::BayesNet< double >* bn = new gum::BayesNet< double >();
-    gum::LabelizedVariable   vc("c", "cloudy", 2), vs("s", "sprinklet", 2);
-    gum::LabelizedVariable   vr("r", "rain", 2), vw("w", "wet grass", 2);
+    gum::RangeVariable       vc("c", "cloudy", 2), vs("s", "sprinklet", 2);
+    gum::RangeVariable       vr("r", "rain", 2), vw("w", "wet grass", 2);
     gum::NodeId              c = bn->add(vc);
     gum::NodeId              s = bn->add(vs);
     gum::NodeId              r = bn->add(vr);

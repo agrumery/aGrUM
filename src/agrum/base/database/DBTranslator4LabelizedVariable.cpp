@@ -67,14 +67,14 @@ namespace gum {
                      missing_symbols,
                      true,
                      max_dico_entries),
-        _variable_("var", "", 0) {
+        _variable_("var", "", std::vector< std::string >{}) {
       GUM_CONSTRUCTOR(DBTranslator4LabelizedVariable);
     }
 
     /// default constructor without missing symbols
     DBTranslator4LabelizedVariable::DBTranslator4LabelizedVariable(std::size_t max_dico_entries) :
         DBTranslator(DBTranslatedValueType::DISCRETE, true, true, max_dico_entries),
-        _variable_("var", "", 0) {
+        _variable_("var", "", std::vector< std::string >{}) {
       GUM_CONSTRUCTOR(DBTranslator4LabelizedVariable);
     }
 

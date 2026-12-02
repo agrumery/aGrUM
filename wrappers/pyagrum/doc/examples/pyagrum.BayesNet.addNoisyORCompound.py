@@ -1,7 +1,7 @@
 import pyagrum as gum
 
 bn = gum.fastBN("A;B")
-bn.addNoisyORCompound(gum.LabelizedVariable("C", "noisy OR", 2), 0.0)
+bn.addNoisyORCompound(gum.RangeVariable("C", "noisy OR", 2), 0.0)
 # 2
 bn.addWeightedArc("A", "C", 0.8)
 bn.addWeightedArc("B", "C", 0.6)

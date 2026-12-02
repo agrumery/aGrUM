@@ -743,10 +743,8 @@ namespace gum_tests {
     const auto&                         var_names = initializer.variableNames();
     const std::size_t                   nb_vars   = var_names.size();
 
-    gum::learning::DBTranslatorSet translator_set;
-    gum::LabelizedVariable         xvar("var", "", 0);
-    xvar.addLabel("0");
-    xvar.addLabel("1");
+    gum::learning::DBTranslatorSet                translator_set;
+    gum::LabelizedVariable                        xvar("var", "", {"0", "1"});
     gum::learning::DBTranslator4LabelizedVariable translator(xvar);
     for (std::size_t i = 0; i < nb_vars; ++i) {
       translator_set.insertTranslator(translator, i);
@@ -826,10 +824,8 @@ namespace gum_tests {
     const auto&                         var_names = initializer.variableNames();
     const std::size_t                   nb_vars   = var_names.size();
 
-    gum::learning::DBTranslatorSet translator_set;
-    gum::LabelizedVariable         xvar("var", "", 0);
-    xvar.addLabel("0");
-    xvar.addLabel("1");
+    gum::learning::DBTranslatorSet                translator_set;
+    gum::LabelizedVariable                        xvar("var", "", {"0", "1"});
     gum::learning::DBTranslator4LabelizedVariable translator(xvar);
     for (std::size_t i = 0; i < nb_vars; ++i) {
       translator_set.insertTranslator(translator, i);
@@ -905,12 +901,8 @@ namespace gum_tests {
     const auto&                         var_names = initializer.variableNames();
     const std::size_t                   nb_vars   = var_names.size();
 
-    gum::learning::DBTranslatorSet translator_set;
-    gum::LabelizedVariable         xvar("var", "", 0);
-    xvar.addLabel("0");
-    xvar.addLabel("1");
-    xvar.addLabel("2");
-    xvar.addLabel("3");
+    gum::learning::DBTranslatorSet                translator_set;
+    gum::LabelizedVariable                        xvar("var", "", {"0", "1", "2", "3"});
     gum::learning::DBTranslator4LabelizedVariable translator(xvar, true);
     for (std::size_t i = 0; i < nb_vars; ++i) {
       translator_set.insertTranslator(translator, i);
@@ -1000,12 +992,8 @@ namespace gum_tests {
     const auto&                         var_names = initializer.variableNames();
     const std::size_t                   nb_vars   = var_names.size();
 
-    gum::learning::DBTranslatorSet translator_set;
-    gum::LabelizedVariable         xvar("var", "", 0);
-    xvar.addLabel("0");
-    xvar.addLabel("1");
-    xvar.addLabel("2");
-    xvar.addLabel("3");
+    gum::learning::DBTranslatorSet                translator_set;
+    gum::LabelizedVariable                        xvar("var", "", {"0", "1", "2", "3"});
     gum::learning::DBTranslator4LabelizedVariable translator1(xvar);
     gum::learning::DBTranslator4LabelizedVariable translator2;
     for (std::size_t i = 0; i < nb_vars; ++i) {
@@ -1096,12 +1084,8 @@ namespace gum_tests {
     const auto&                         var_names = initializer.variableNames();
     const std::size_t                   nb_vars   = var_names.size();
 
-    gum::learning::DBTranslatorSet translator_set;
-    gum::LabelizedVariable         xvar("var", "", 0);
-    xvar.addLabel("0");
-    xvar.addLabel("1");
-    xvar.addLabel("2");
-    xvar.addLabel("3");
+    gum::learning::DBTranslatorSet                translator_set;
+    gum::LabelizedVariable                        xvar("var", "", {"0", "1", "2", "3"});
     gum::learning::DBTranslator4LabelizedVariable translator1(xvar);
     gum::learning::DBTranslator4LabelizedVariable translator2;
     for (std::size_t i = 0; i < nb_vars; ++i) {

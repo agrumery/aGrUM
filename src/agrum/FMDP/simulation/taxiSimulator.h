@@ -54,6 +54,7 @@
 #include <agrum/FMDP/simulation/abstractSimulator.h>
 //======================================================================
 #include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 
 //======================================================================
 
@@ -190,11 +191,11 @@ namespace gum {
     /// Variables data structures
     Sequence< const DiscreteVariable* >                           _taxiVars_;
     Bijection< const DiscreteVariable*, const DiscreteVariable* > _primeMap_;
-    LabelizedVariable*                                            _xPos_;
-    LabelizedVariable*                                            _yPos_;
+    RangeVariable*                                                _xPos_;
+    RangeVariable*                                                _yPos_;
     LabelizedVariable*                                            _passengerPos_;
     LabelizedVariable*                                            _passengerDest_;
-    LabelizedVariable*                                            _fuelLevel_;
+    RangeVariable*                                                _fuelLevel_;
 
     /// Actions
     Sequence< Idx >               _taxiActions_;

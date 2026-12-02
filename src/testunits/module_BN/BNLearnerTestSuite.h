@@ -1079,18 +1079,18 @@ namespace gum_tests {
 
   GUM_TEST(_DBNTonda) {
     gum::BayesNet< double > dbn;
-    gum::NodeId             bf_0 = dbn.add(gum::LabelizedVariable("bf_0", "bf_0", 4));
+    gum::NodeId bf_0 = dbn.add(gum::LabelizedVariable("bf_0", "bf_0", {"0", "1", "2", "3"}));
     /*gum::NodeId bf_t =*/
-    dbn.add(gum::LabelizedVariable("bf_t", "bf_t", 4));
-    gum::NodeId c_0  = dbn.add(gum::LabelizedVariable("c_0", "c_0", 5));
-    gum::NodeId c_t  = dbn.add(gum::LabelizedVariable("c_t", "c_t", 5));
-    gum::NodeId h_0  = dbn.add(gum::LabelizedVariable("h_0", "h_0", 5));
-    gum::NodeId h_t  = dbn.add(gum::LabelizedVariable("h_t", "h_t", 5));
-    gum::NodeId tf_0 = dbn.add(gum::LabelizedVariable("tf_0", "tf_0", 5));
+    dbn.add(gum::LabelizedVariable("bf_t", "bf_t", {"0", "1", "2", "3"}));
+    gum::NodeId c_0  = dbn.add(gum::LabelizedVariable("c_0", "c_0", {"0", "1", "2", "3", "4"}));
+    gum::NodeId c_t  = dbn.add(gum::LabelizedVariable("c_t", "c_t", {"0", "1", "2", "3", "4"}));
+    gum::NodeId h_0  = dbn.add(gum::LabelizedVariable("h_0", "h_0", {"0", "1", "2", "3", "4"}));
+    gum::NodeId h_t  = dbn.add(gum::LabelizedVariable("h_t", "h_t", {"0", "1", "2", "3", "4"}));
+    gum::NodeId tf_0 = dbn.add(gum::LabelizedVariable("tf_0", "tf_0", {"0", "1", "2", "3", "4"}));
     /*gum::NodeId tf_t =*/
-    dbn.add(gum::LabelizedVariable("tf_t", "tf_t", 5));
-    gum::NodeId wl_0 = dbn.add(gum::LabelizedVariable("wl_0", "wl_0", 4));
-    gum::NodeId wl_t = dbn.add(gum::LabelizedVariable("wl_t", "wl_t", 4));
+    dbn.add(gum::LabelizedVariable("tf_t", "tf_t", {"0", "1", "2", "3", "4"}));
+    gum::NodeId wl_0 = dbn.add(gum::LabelizedVariable("wl_0", "wl_0", {"0", "1", "2", "3"}));
+    gum::NodeId wl_t = dbn.add(gum::LabelizedVariable("wl_t", "wl_t", {"0", "1", "2", "3"}));
 
     for (auto n: {c_t, h_t, wl_t}) {
       dbn.addArc(tf_0, n);
@@ -1209,14 +1209,12 @@ namespace gum_tests {
     std::vector< gum::NodeId > nodeList;                    // nodes list for the BN
 
     for (const auto& var: varBool)
-      nodeList.push_back(templ.add(gum::LabelizedVariable(var,
-                                                          var,
-                                                          2)));   // adding binary variables
+      nodeList.push_back(
+          templ.add(gum::LabelizedVariable(var, var, {"0", "1"})));   // adding binary variables
 
     for (const auto& var: varTer)
-      nodeList.push_back(templ.add(gum::LabelizedVariable(var,
-                                                          var,
-                                                          3)));   // adding ternary variables
+      nodeList.push_back(templ.add(
+          gum::LabelizedVariable(var, var, {"0", "1", "2"})));   // adding ternary variables
 
     gum::DiscretizedVariable< double > A("A", "A");
     for (int i = 60; i <= 105; i += 5) {
@@ -1229,12 +1227,8 @@ namespace gum_tests {
     // adding continuous variable
     nodeList.push_back(templ.add(gum::RangeVariable("ADL", "ADL", 0, 6)));
     // Création du noeud central NRC (niveau de risque de chute)
-    gum::LabelizedVariable NRC("NRC", "NRC", 0);
-
-    NRC.addLabel("faible");
-    NRC.addLabel("modere");
-    NRC.addLabel("eleve");
-    auto iNRC = templ.add(NRC);
+    gum::LabelizedVariable NRC("NRC", "NRC", {"faible", "modere", "eleve"});
+    auto                   iNRC = templ.add(NRC);
 
     // adding arcs from NRC
     for (auto node: nodeList) {
@@ -1279,16 +1273,16 @@ namespace gum_tests {
     std::vector< gum::NodeId > nodeList;                    // Liste des noeuds du RB
 
     for (const auto& var: varBool)
-      nodeList.push_back(templ.add(
-          gum::LabelizedVariable(var,
-                                 var,
-                                 2)));   // Ajout des variables booléennes à la liste des noeuds
+      nodeList.push_back(templ.add(gum::LabelizedVariable(
+          var,
+          var,
+          {"0", "1"})));   // Ajout des variables booléennes à la liste des noeuds
 
     for (const auto& var: varTer)
-      nodeList.push_back(templ.add(
-          gum::LabelizedVariable(var,
-                                 var,
-                                 3)));   // Ajout des variables ternaires à la liste des noeuds
+      nodeList.push_back(templ.add(gum::LabelizedVariable(
+          var,
+          var,
+          {"0", "1", "2"})));   // Ajout des variables ternaires à la liste des noeuds
 
     gum::DiscretizedVariable< int > A("A", "A");
     for (int i = 60; i <= 105; i += 5) {
@@ -1301,12 +1295,8 @@ namespace gum_tests {
     // Ajout de la variable ADL allant de 0 à 6 à la liste des noeuds
     nodeList.push_back(templ.add(gum::RangeVariable("ADL", "ADL", 0, 6)));
     // Création du noeud central NRC (niveau de risque de chute)
-    gum::LabelizedVariable NRC("NRC", "NRC", 0);
-
-    NRC.addLabel("faible");
-    NRC.addLabel("modere");
-    NRC.addLabel("eleve");
-    auto iNRC = templ.add(NRC);
+    gum::LabelizedVariable NRC("NRC", "NRC", {"faible", "modere", "eleve"});
+    auto                   iNRC = templ.add(NRC);
 
     // Création des arcs partant du noeud NRC vers les autres noeuds
     for (auto node: nodeList) {
@@ -1646,7 +1636,7 @@ namespace gum_tests {
     gum::BayesNet< double > bn;
     const auto&             names = learner.database().variableNames();
     for (auto i = std::size_t(0); i < learner.database().nbVariables(); ++i) {
-      bn.add(gum::LabelizedVariable(names[i]));
+      bn.add(gum::LabelizedVariable(names[i], "", {"0", "1"}));
     }
     bn.addArc(gum::NodeId(1), gum::NodeId(0));
     bn.addArc(gum::NodeId(2), gum::NodeId(1));
@@ -2506,11 +2496,12 @@ namespace gum_tests {
     // default BN
     gum::BayesNet< double > bn;
 
-    gum::LabelizedVariable b("b", "", 2), f("f", "", 2), w("w", "", 2), h("h", "", 2);
-    auto                   bb = bn.add(b);
-    auto                   ff = bn.add(f);
-    auto                   ww = bn.add(w);
-    auto                   hh = bn.add(h);
+    gum::LabelizedVariable b("b", "", {"0", "1"}), f("f", "", {"0", "1"}), w("w", "", {"0", "1"}),
+        h("h", "", {"0", "1"});
+    auto bb = bn.add(b);
+    auto ff = bn.add(f);
+    auto ww = bn.add(w);
+    auto hh = bn.add(h);
     bn.addArc(bb, ff);
     bn.addArc(bb, ww);
     bn.addArc(bb, hh);

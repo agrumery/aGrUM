@@ -86,7 +86,7 @@ class BNClassifierModelTestCase(pyAgrumTestCase):
   def testModelFromTrainedModel(self):
     bn = gum.BayesNet()
     for name in ["X0", "X1", "X2", "y"]:
-      bn.add(gum.LabelizedVariable(name, name, 2))
+      bn.add(gum.LabelizedVariable(name, name, ["0", "1"]))
     bn.addArc("X0", "y")
     bn.addArc("X1", "y")
     bn.addArc("X2", "y")

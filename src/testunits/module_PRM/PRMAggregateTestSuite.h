@@ -77,9 +77,7 @@ namespace gum_tests {
     PRMAggregateTestSuite() {
       _classEltTestSuite_ = new ClassElementTestSuiteAbstract;
       _boolean_           = gum::prm::PRMType::boolean();
-      gum::LabelizedVariable state{"state", "A state variable", 0};
-      state.addLabel("OK");
-      state.addLabel("NOK");
+      gum::LabelizedVariable  state{"state", "A state variable", {"OK", "NOK"}};
       std::vector< gum::Idx > map;
       map.push_back(1);
       map.push_back(0);
@@ -119,69 +117,57 @@ namespace gum_tests {
 
   GUM_TEST(IsReferenceSlot) {
     // Arrange
-    gum::LabelizedVariable var{"boolean", "A boolean discrete variable", 0};
-    var.addLabel("False");
-    var.addLabel("True");
-    gum::prm::PRMType type{var};
-    PRMAggregate      agg{"my_agg", PRMAggregate::AggregateType::FORALL, type, 0};
-    bool              expected = false;
+    gum::LabelizedVariable var{"boolean", "A boolean discrete variable", {"False", "True"}};
+    gum::prm::PRMType      type{var};
+    PRMAggregate           agg{"my_agg", PRMAggregate::AggregateType::FORALL, type, 0};
+    bool                   expected = false;
     // Act & Assert
     _classEltTestSuite_->testIsReferenceSlot(agg, expected);
   }
 
   GUM_TEST(IsAttribute) {
     // Arrange
-    gum::LabelizedVariable var{"boolean", "A boolean discrete variable", 0};
-    var.addLabel("False");
-    var.addLabel("True");
-    gum::prm::PRMType type{var};
-    PRMAggregate      agg{"my_agg", PRMAggregate::AggregateType::FORALL, type, 0};
-    bool              expected = false;
+    gum::LabelizedVariable var{"boolean", "A boolean discrete variable", {"False", "True"}};
+    gum::prm::PRMType      type{var};
+    PRMAggregate           agg{"my_agg", PRMAggregate::AggregateType::FORALL, type, 0};
+    bool                   expected = false;
     // Act & Assert
     _classEltTestSuite_->testIsAttribute(agg, expected);
   }
 
   GUM_TEST(IsSlotChain) {
     // Arrange
-    gum::LabelizedVariable var{"boolean", "A boolean discrete variable", 0};
-    var.addLabel("False");
-    var.addLabel("True");
-    gum::prm::PRMType type{var};
-    PRMAggregate      agg{"my_agg", PRMAggregate::AggregateType::FORALL, type, 0};
-    bool              expected = false;
+    gum::LabelizedVariable var{"boolean", "A boolean discrete variable", {"False", "True"}};
+    gum::prm::PRMType      type{var};
+    PRMAggregate           agg{"my_agg", PRMAggregate::AggregateType::FORALL, type, 0};
+    bool                   expected = false;
     // Act & Assert
     _classEltTestSuite_->testIsSlotChain(agg, expected);
   }
 
   GUM_TEST(SetNodeId) {
     // Arrange
-    gum::LabelizedVariable var{"boolean", "A boolean discrete variable", 0};
-    var.addLabel("False");
-    var.addLabel("True");
-    gum::prm::PRMType type{var};
-    PRMAggregate      agg{"my_agg", PRMAggregate::AggregateType::FORALL, type, 0};
+    gum::LabelizedVariable var{"boolean", "A boolean discrete variable", {"False", "True"}};
+    gum::prm::PRMType      type{var};
+    PRMAggregate           agg{"my_agg", PRMAggregate::AggregateType::FORALL, type, 0};
     // Act & Assert
     _classEltTestSuite_->testSetNodeId(agg);
   }
 
   GUM_TEST(ObjType) {
     // Arrange
-    gum::LabelizedVariable var{"boolean", "A boolean discrete variable", 0};
-    var.addLabel("False");
-    var.addLabel("True");
-    gum::prm::PRMType type{var};
-    PRMAggregate      agg{"my_agg", PRMAggregate::AggregateType::FORALL, type, 0};
+    gum::LabelizedVariable var{"boolean", "A boolean discrete variable", {"False", "True"}};
+    gum::prm::PRMType      type{var};
+    PRMAggregate           agg{"my_agg", PRMAggregate::AggregateType::FORALL, type, 0};
     // Act & Assert
     _classEltTestSuite_->test_obj_type(agg);
   }
 
   GUM_TEST(SafeName) {
     // Arrange
-    gum::LabelizedVariable var{"boolean", "A boolean discrete variable", 0};
-    var.addLabel("False");
-    var.addLabel("True");
-    gum::prm::PRMType type{var};
-    PRMAggregate      agg{"my_agg", PRMAggregate::AggregateType::FORALL, type, 0};
+    gum::LabelizedVariable var{"boolean", "A boolean discrete variable", {"False", "True"}};
+    gum::prm::PRMType      type{var};
+    PRMAggregate           agg{"my_agg", PRMAggregate::AggregateType::FORALL, type, 0};
 
     // Act & Assert
     _classEltTestSuite_->testSafeName(agg);
@@ -189,11 +175,9 @@ namespace gum_tests {
 
   GUM_TEST(Cast_NotAllowed) {
     // Arrange
-    gum::LabelizedVariable var{"boolean", "A boolean discrete variable", 0};
-    var.addLabel("False");
-    var.addLabel("True");
-    gum::prm::PRMType type{var};
-    PRMAggregate      agg{"my_agg", PRMAggregate::AggregateType::FORALL, type, 0};
+    gum::LabelizedVariable var{"boolean", "A boolean discrete variable", {"False", "True"}};
+    gum::prm::PRMType      type{var};
+    PRMAggregate           agg{"my_agg", PRMAggregate::AggregateType::FORALL, type, 0};
 
     // Act & Assert
     _classEltTestSuite_->testCast_NotAllowed(agg);
@@ -201,13 +185,11 @@ namespace gum_tests {
 
   GUM_TEST(Cast) {
     // Arrange
-    gum::LabelizedVariable boolean_var{"boolean", "A boolean discrete variable", 0};
-    boolean_var.addLabel("False");
-    boolean_var.addLabel("True");
+    gum::LabelizedVariable boolean_var{"boolean", "A boolean discrete variable", {"False", "True"}};
 
-    gum::LabelizedVariable state_var{"state", "A binary discete variable to represent a state", 0};
-    state_var.addLabel("OK");
-    state_var.addLabel("NOK");
+    gum::LabelizedVariable state_var{"state",
+                                     "A binary discete variable to represent a state",
+                                     {"OK", "NOK"}};
 
     std::vector< gum::Idx > map;
     map.push_back(1);

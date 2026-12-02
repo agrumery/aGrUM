@@ -73,9 +73,7 @@ namespace gum_tests {
     /// @{
     PRMClassTestSuite() {
       _boolean_ = gum::prm::PRMType::boolean();
-      gum::LabelizedVariable state{"state", "A state variable", 0};
-      state.addLabel("OK");
-      state.addLabel("NOK");
+      gum::LabelizedVariable  state{"state", "A state variable", {"OK", "NOK"}};
       std::vector< gum::Idx > map;
       map.push_back(1);
       map.push_back(0);
@@ -308,7 +306,7 @@ namespace gum_tests {
     PRMAttribute* attr = new PRMAttribute("attr", *_boolean_);
     c.add(attr);
     PRMClass               sub_c("sub_c", c);
-    gum::LabelizedVariable var("foo", "bar", 2);
+    gum::LabelizedVariable var("foo", "bar", {"0", "1"});
     gum::prm::PRMType      type(var);
     PRMAttribute*          bttr = new PRMAttribute("attr", type);
     // Act & Assert
@@ -364,7 +362,7 @@ namespace gum_tests {
       std::stringstream sbuff;
       sbuff << "type_" << i;
       auto name = sbuff.str();
-      auto var  = gum::LabelizedVariable(name, "", 2);
+      auto var  = gum::LabelizedVariable(name, "", {"0", "1"});
       auto t    = new PRMType(super, map, var);
       types.push_back(t);
     }
@@ -424,7 +422,7 @@ namespace gum_tests {
       std::stringstream sbuff;
       sbuff << "type_" << i;
       auto name = sbuff.str();
-      auto var  = gum::LabelizedVariable(name, "", 2);
+      auto var  = gum::LabelizedVariable(name, "", {"0", "1"});
       auto t    = new PRMType(super, map, var);
       types.push_back(t);
     }
@@ -652,7 +650,7 @@ namespace gum_tests {
       PRMClass knGate("k_nGate", impl);
       auto     kn_inputs = new Reference("inputs", event, true);
       knGate.add(kn_inputs);
-      PRMType intervalle(gum::LabelizedVariable("intervalle", "", 6));
+      PRMType intervalle(gum::LabelizedVariable("intervalle", "", {"0", "1", "2", "3", "4", "5"}));
       auto nb_true = new PRMAggregate("Nb_true", PRMAggregate::AggregateType::COUNT, *_boolean_, 1);
       knGate.add(nb_true);
       gum::Sequence< gum::prm::PRMClassElement< double >* > kn_seq;
@@ -660,7 +658,7 @@ namespace gum_tests {
       auto kn_chain = new PRMSlotChain("inputs.state", kn_seq);
       knGate.add(kn_chain);
       knGate.addArc("inputs.state", "Nb_true");
-      PRMType intervalle_k(gum::LabelizedVariable("intervalle_K", "", 4));
+      PRMType intervalle_k(gum::LabelizedVariable("intervalle_K", "", {"0", "1", "2", "3"}));
       auto    k = new PRMAttribute("K", intervalle_k);
       knGate.add(k);
       std::vector< double > k_values{0.25, 0.25, 0.25, 0.25};

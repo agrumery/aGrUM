@@ -47,6 +47,7 @@
 
 #include <agrum/base/multidim/implementations/multiDimSparse.h>
 #include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/BN/BayesNet.h>
 #include <agrum/BN/BayesNetFactory.h>
 
@@ -300,7 +301,7 @@ namespace gum_tests {
     gum::BayesNetFactory< double > factory(&bn);
 
     // a name already in the network, added after the creation of the factory: only add raises
-    bn.add(gum::LabelizedVariable("X", "", 2));
+    bn.add(gum::RangeVariable("X", "", 2));
     factory.startVariableDeclaration();
     factory.variableName("X");
     factory.addModality("a");

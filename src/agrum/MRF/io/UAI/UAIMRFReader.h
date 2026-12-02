@@ -57,6 +57,7 @@
 
 #include <agrum/agrum.h>
 
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/MRF/io/MRFReader.h>
 
 #ifndef DOXYGEN_SHOULD_SKIP_THIS

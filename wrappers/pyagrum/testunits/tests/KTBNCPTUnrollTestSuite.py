@@ -49,8 +49,8 @@ AT = gum.KTBN.ATEMPORAL
 
 def _buildK2Model():
   m = gum.KTBN(2)
-  m.add(gum.LabelizedVariable("X", "", 2), True)
-  m.add(gum.LabelizedVariable("C", "", 2), False)
+  m.add(gum.RangeVariable("X", "", 2), True)
+  m.add(gum.RangeVariable("C", "", 2), False)
   m.addArc("X", 0, "X", 1)
   m.addArc("C", AT, "X", 1)
   return m
@@ -58,9 +58,9 @@ def _buildK2Model():
 
 def _buildK3Model():
   m = gum.KTBN(3)
-  m.add(gum.LabelizedVariable("X", "", 2), True)
-  m.add(gum.LabelizedVariable("Y", "", 2), True)
-  m.add(gum.LabelizedVariable("C", "", 2), False)
+  m.add(gum.RangeVariable("X", "", 2), True)
+  m.add(gum.RangeVariable("Y", "", 2), True)
+  m.add(gum.RangeVariable("C", "", 2), False)
   m.addArc("X", 0, "X", 2)
   m.addArc("X", 1, "X", 2)
   m.addArc("X", 2, "Y", 2)
@@ -84,7 +84,7 @@ def _maxAbsCptDiff(a, b):
 class KTBNCPTTestCase(pyAgrumTestCase):
   def testCPTShapes(self):
     m = gum.KTBN(2)
-    m.add(gum.LabelizedVariable("X", "", 2), True)
+    m.add(gum.RangeVariable("X", "", 2), True)
     m.addArc("X", 0, "X", 1)
     m.generateCPTs()
 
@@ -207,7 +207,7 @@ class KTBNCPTTestCase(pyAgrumTestCase):
 
   def testGenerateSingleCPT(self):
     m = gum.KTBN(2)
-    m.add(gum.LabelizedVariable("X", "", 2), True)
+    m.add(gum.RangeVariable("X", "", 2), True)
     m.addArc("X", 0, "X", 1)
 
     m.cpt("X", 0).fillWith([0.7, 0.3])
@@ -224,7 +224,7 @@ class KTBNCPTTestCase(pyAgrumTestCase):
 
   def testFillCPTMultiSliceParents(self):
     m = gum.KTBN(3)
-    m.add(gum.LabelizedVariable("X", "", 2), True)
+    m.add(gum.RangeVariable("X", "", 2), True)
     m.addArc("X", 0, "X", 2)
     m.addArc("X", 1, "X", 2)
 
@@ -234,7 +234,7 @@ class KTBNCPTTestCase(pyAgrumTestCase):
     m.fillCPT("X", 2, {("X", 1): 1, ("X", 0): 1}, [0.3, 0.7])
 
     ref = gum.KTBN(3)
-    ref.add(gum.LabelizedVariable("X", "", 2), True)
+    ref.add(gum.RangeVariable("X", "", 2), True)
     ref.addArc("X", 0, "X", 2)
     ref.addArc("X", 1, "X", 2)
     ref.cpt("X", 2).fillWith([0.9, 0.1, 0.2, 0.8, 0.6, 0.4, 0.3, 0.7])
@@ -243,16 +243,16 @@ class KTBNCPTTestCase(pyAgrumTestCase):
 
   def testFillCPTNonBinary(self):
     m = gum.KTBN(2)
-    m.add(gum.LabelizedVariable("Y", "", 3), True)
-    m.add(gum.LabelizedVariable("C", "", 2), False)
+    m.add(gum.RangeVariable("Y", "", 3), True)
+    m.add(gum.RangeVariable("C", "", 2), False)
     m.addArc("C", AT, "Y", 0)
 
     m.fillCPT("Y", 0, {("C", AT): 0}, [0.2, 0.3, 0.5])
     m.fillCPT("Y", 0, {("C", AT): 1}, [0.1, 0.1, 0.8])
 
     ref = gum.KTBN(2)
-    ref.add(gum.LabelizedVariable("Y", "", 3), True)
-    ref.add(gum.LabelizedVariable("C", "", 2), False)
+    ref.add(gum.RangeVariable("Y", "", 3), True)
+    ref.add(gum.RangeVariable("C", "", 2), False)
     ref.addArc("C", AT, "Y", 0)
     ref.cpt("Y", 0).fillWith([0.2, 0.3, 0.5, 0.1, 0.1, 0.8])
 
@@ -263,7 +263,7 @@ class KTBNCPTTestCase(pyAgrumTestCase):
 
   def testFillCPTNotAParent(self):
     m = _buildK2Model()
-    m.add(gum.LabelizedVariable("D", "", 2), False)  # exists, never a parent
+    m.add(gum.RangeVariable("D", "", 2), False)  # exists, never a parent
 
     with self.assertRaises(gum.InvalidArgument):
       m.fillCPT("X", 1, {("X", 0): 0, ("D", AT): 0}, [0.5, 0.5])
@@ -328,7 +328,7 @@ class KTBNUnrollTestCase(pyAgrumTestCase):
 
   def testUnrollInitialArcsDoNotPropagate(self):
     m = gum.KTBN(3)
-    m.add(gum.LabelizedVariable("X", "", 2), True)
+    m.add(gum.RangeVariable("X", "", 2), True)
     m.addArc("X", 0, "X", 1)  # initial arc, not the k-1 kernel
     m.generateCPTs()
 
@@ -339,7 +339,7 @@ class KTBNUnrollTestCase(pyAgrumTestCase):
 
   def testUnrollReusesHomogeneousKernel(self):
     m = gum.KTBN(2)
-    m.add(gum.LabelizedVariable("X", "", 2), True)
+    m.add(gum.RangeVariable("X", "", 2), True)
     m.addArc("X", 0, "X", 1)
     m.generateCPTs()
 
@@ -348,8 +348,8 @@ class KTBNUnrollTestCase(pyAgrumTestCase):
 
   def testUnrollK1Memoryless(self):
     m = gum.KTBN(1)
-    m.add(gum.LabelizedVariable("X", "", 2), True)
-    m.add(gum.LabelizedVariable("C", "", 2), False)
+    m.add(gum.RangeVariable("X", "", 2), True)
+    m.add(gum.RangeVariable("C", "", 2), False)
     m.addArc("C", AT, "X", 0)
     m.generateCPTs()
 
@@ -371,8 +371,8 @@ class KTBNUnrollTestCase(pyAgrumTestCase):
 
   def testUnrollNoTemporalVars(self):
     m = gum.KTBN(1)
-    m.add(gum.LabelizedVariable("A", "", 2), False)
-    m.add(gum.LabelizedVariable("B", "", 2), False)
+    m.add(gum.RangeVariable("A", "", 2), False)
+    m.add(gum.RangeVariable("B", "", 2), False)
     m.addArc("A", AT, "B", AT)
     m.generateCPTs()
 

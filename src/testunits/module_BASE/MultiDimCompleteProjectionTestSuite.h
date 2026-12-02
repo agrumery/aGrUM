@@ -51,7 +51,7 @@
 #include <agrum/base/multidim/tensor.h>
 #include <agrum/base/multidim/utils/operators/completeProjections4MultiDim.h>
 #include <agrum/base/multidim/utils/operators/multiDimCompleteProjection.h>
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 
 #include <testunits/gumtest/AgrumTestSuite.h>
 #include <testunits/gumtest/utils.h>
@@ -200,13 +200,13 @@ namespace gum_tests {
   };
 
   GUM_TEST(_MultiDimArray) {
-    std::vector< gum::LabelizedVariable* > vars(10);
+    std::vector< gum::RangeVariable* > vars(10);
 
     for (gum::Idx i = 0; i < 10; ++i) {
       std::stringstream str;
       str << "x" << i;
       std::string s = str.str();
-      vars[i]       = new gum::LabelizedVariable(s, s, 3);
+      vars[i]       = new gum::RangeVariable(s, s, 3);
     }
 
     gum::MultiDimArray< double > t1;
@@ -234,13 +234,13 @@ namespace gum_tests {
   }
 
   GUM_TEST(_MultiDimImplementation) {
-    std::vector< gum::LabelizedVariable* > vars(10);
+    std::vector< gum::RangeVariable* > vars(10);
 
     for (gum::Idx i = 0; i < 10; ++i) {
       std::stringstream str;
       str << "x" << i;
       std::string s = str.str();
-      vars[i]       = new gum::LabelizedVariable(s, s, 3);
+      vars[i]       = new gum::RangeVariable(s, s, 3);
     }
 
     gum::MultiDimArray< double > tt1;
@@ -273,13 +273,13 @@ namespace gum_tests {
   }
 
   GUM_TEST(_MultiDimArrayPointer) {
-    std::vector< gum::LabelizedVariable* > vars(10);
+    std::vector< gum::RangeVariable* > vars(10);
 
     for (gum::Idx i = 0; i < 10; ++i) {
       std::stringstream str;
       str << "x" << i;
       std::string s = str.str();
-      vars[i]       = new gum::LabelizedVariable(s, s, 3);
+      vars[i]       = new gum::RangeVariable(s, s, 3);
     }
 
     gum::MultiDimArray< double* >* t1 = new gum::MultiDimArray< double* >;
@@ -307,13 +307,13 @@ namespace gum_tests {
   }
 
   GUM_TEST(_MultiDimImplementationPointer) {
-    std::vector< gum::LabelizedVariable* > vars(10);
+    std::vector< gum::RangeVariable* > vars(10);
 
     for (gum::Idx i = 0; i < 10; ++i) {
       std::stringstream str;
       str << "x" << i;
       std::string s = str.str();
-      vars[i]       = new gum::LabelizedVariable(s, s, 3);
+      vars[i]       = new gum::RangeVariable(s, s, 3);
     }
 
     gum::MultiDimArray< double* >* tt1 = new gum::MultiDimArray< double* >;
@@ -346,13 +346,13 @@ namespace gum_tests {
     gum::completeProjections4MultiDimInit< double >();
     gum::completeProjections4MultiDimInit< double >();
 
-    std::vector< gum::LabelizedVariable* > vars(10);
+    std::vector< gum::RangeVariable* > vars(10);
 
     for (gum::Idx i = 0; i < 10; ++i) {
       std::stringstream str;
       str << "x" << i;
       std::string s = str.str();
-      vars[i]       = new gum::LabelizedVariable(s, s, 3);
+      vars[i]       = new gum::RangeVariable(s, s, 3);
     }
 
     gum::MultiDimArray< double > t1;
@@ -380,13 +380,13 @@ namespace gum_tests {
     gum::pointerCompleteProjections4MultiDimInit< double >();
     gum::pointerCompleteProjections4MultiDimInit< double >();
 
-    std::vector< gum::LabelizedVariable* > vars(10);
+    std::vector< gum::RangeVariable* > vars(10);
 
     for (gum::Idx i = 0; i < 10; ++i) {
       std::stringstream str;
       str << "x" << i;
       std::string s = str.str();
-      vars[i]       = new gum::LabelizedVariable(s, s, 3);
+      vars[i]       = new gum::RangeVariable(s, s, 3);
     }
 
     gum::MultiDimArray< double* >* t1 = new gum::MultiDimArray< double* >;
@@ -414,12 +414,12 @@ namespace gum_tests {
   }
 
   GUM_TEST(_MultiDimCompleteProjection) {
-    std::vector< gum::LabelizedVariable* > vars(10);
+    std::vector< gum::RangeVariable* > vars(10);
     for (gum::Idx i = 0; i < 10; ++i) {
       std::stringstream str;
       str << "x" << i;
       std::string s = str.str();
-      vars[i]       = new gum::LabelizedVariable(s, s, 3);
+      vars[i]       = new gum::RangeVariable(s, s, 3);
     }
 
     gum::Tensor< double > t1;

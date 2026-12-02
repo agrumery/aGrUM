@@ -48,17 +48,14 @@
 "
 LabelizedVariable is a discrete random variable with a customizable sequence of labels.
 
-LabelizedVariable(aName, aDesc='', nbrLabel=2) -> LabelizedVariable
+LabelizedVariable(aName, aDesc, labels) -> LabelizedVariable
     Parameters:
         - **aName** (str) -- the name of the variable
-        - **aDesc** (str) -- the (optional) description of the variable
-        - **nbrLabel** (int) -- the number of labels to create (2 by default)
+        - **aDesc** (str) -- the description of the variable
+        - **labels** (list of str) -- the labels to create (an empty list gives an empty variable)
 
-LabelizedVariable(aName, aDesc='', labels) -> LabelizedVariable
-    Parameters:
-        - **aName** (str) -- the name of the variable
-        - **aDesc** (str) -- the (optional) description of the variable
-        - **labels** (list of str) -- the labels to create
+LabelizedVariable(aName, aDesc, 0) -> LabelizedVariable
+    An empty variable (no label), same as ``LabelizedVariable(aName, aDesc, [])``.
 
 LabelizedVariable(aLDRV) -> LabelizedVariable
     Parameters:
@@ -70,6 +67,12 @@ pyagrum.InvalidArgument
   if the name is empty or has an ASCII control character (a new line, a tabulation...)
 pyagrum.InvalidArgument
   if a label has an ASCII control character (a new line, a tabulation...); an empty label is accepted
+
+Warnings
+--------
+``LabelizedVariable(aName, aDesc='', nbrLabel=2)`` with ``nbrLabel`` different from 0 is deprecated after 3.5.0: it
+returns ``RangeVariable(aName, aDesc, nbrLabel)`` (the values ``0``, ..., ``nbrLabel-1``, with the same labels).
+Use `pyagrum.RangeVariable`, or `pyagrum.LabelizedVariable` with a list of labels.
 "
 
 %feature("docstring") gum::LabelizedVariable::changeLabel

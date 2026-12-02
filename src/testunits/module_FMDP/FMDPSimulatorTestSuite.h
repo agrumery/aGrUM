@@ -45,7 +45,7 @@
 #include <string>
 
 #include <agrum/base/multidim/implementations/multiDimFunctionGraph.h>
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/FMDP/fmdp.h>
 #include <agrum/FMDP/simulation/fmdpSimulator.h>
 
@@ -77,8 +77,8 @@ namespace gum_tests {
   GUM_TEST(PerformKeepsFrameVariables) {
     // f has no transition for action "go": it is a frame variable and keeps its value
     gum::FMDP< double > fmdp(true);
-    auto*               s = new gum::LabelizedVariable("s", "", 2);
-    auto*               f = new gum::LabelizedVariable("f", "", 2);
+    auto*               s = new gum::RangeVariable("s", "", 2);
+    auto*               f = new gum::RangeVariable("f", "", 2);
     fmdp.addVariable(s);
     fmdp.addVariable(f);
     fmdp.addAction(1, "go");

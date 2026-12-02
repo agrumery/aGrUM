@@ -43,7 +43,7 @@
 
 #include <cmath>
 
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/BN/BayesNet.h>
 #include <agrum/KTBN/KTBN.h>
 
@@ -67,9 +67,9 @@ namespace gum_tests {
     // k=3 model: X, Y temporal; C atemporal; arcs of mixed lag into the kernel slice.
     static gum::KTBN< double > buildK3Model() {
       gum::KTBN< double > m(3);
-      m.add(gum::LabelizedVariable("X", "", 2), true);
-      m.add(gum::LabelizedVariable("Y", "", 2), true);
-      m.add(gum::LabelizedVariable("C", "", 2), false);
+      m.add(gum::RangeVariable("X", "", 2), true);
+      m.add(gum::RangeVariable("Y", "", 2), true);
+      m.add(gum::RangeVariable("C", "", 2), false);
       m.addArc("X", 0, "X", 2);
       m.addArc("X", 1, "X", 2);
       m.addArc("X", 2, "Y", 2);
@@ -154,7 +154,7 @@ namespace gum_tests {
 
   GUM_TEST(UnrollInitialArcsDoNotPropagate) {
     gum::KTBN< double > m(3);
-    m.add(gum::LabelizedVariable("X", "", 2), true);
+    m.add(gum::RangeVariable("X", "", 2), true);
     m.addArc("X", 0, "X", 1);   // initial arc (into slice 1, not the k-1 kernel)
     m.generateCPTs();
 
@@ -166,7 +166,7 @@ namespace gum_tests {
 
   GUM_TEST(UnrollReusesHomogeneousKernel) {
     gum::KTBN< double > m(2);
-    m.add(gum::LabelizedVariable("X", "", 2), true);
+    m.add(gum::RangeVariable("X", "", 2), true);
     m.addArc("X", 0, "X", 1);
     m.generateCPTs();
 
@@ -177,8 +177,8 @@ namespace gum_tests {
 
   GUM_TEST(UnrollK1Memoryless) {
     gum::KTBN< double > m(1);
-    m.add(gum::LabelizedVariable("X", "", 2), true);
-    m.add(gum::LabelizedVariable("C", "", 2), false);
+    m.add(gum::RangeVariable("X", "", 2), true);
+    m.add(gum::RangeVariable("C", "", 2), false);
     m.addArc("C", AT, "X", 0);
     m.generateCPTs();
 
@@ -202,8 +202,8 @@ namespace gum_tests {
 
   GUM_TEST(UnrollNoTemporalVars) {
     gum::KTBN< double > m(1);
-    m.add(gum::LabelizedVariable("A", "", 2), false);
-    m.add(gum::LabelizedVariable("B", "", 2), false);
+    m.add(gum::RangeVariable("A", "", 2), false);
+    m.add(gum::RangeVariable("B", "", 2), false);
     m.addArc("A", AT, "B", AT);
     m.generateCPTs();
 

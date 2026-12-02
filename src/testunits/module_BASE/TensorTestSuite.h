@@ -59,8 +59,8 @@ namespace gum_tests {
     // namespace gum_tests
 
     void /*test*/ EliminatationOffAllVariables() {
-      auto a = gum::LabelizedVariable("a", "afoo", 3);
-      auto b = gum::LabelizedVariable("b", "bfoo", 3);
+      auto a = gum::RangeVariable("a", "afoo", 3);
+      auto b = gum::RangeVariable("b", "bfoo", 3);
 
       gum::Tensor< int > p;
       p << a << b;
@@ -101,7 +101,7 @@ namespace gum_tests {
     gum::Tensor< double > p(new gum::MultiDimArray< double >());
     CHECK(p.empty());
 
-    gum::LabelizedVariable a("a", "first var", 2), b("b", "second var", 4), c("c", "third var", 5),
+    gum::RangeVariable a("a", "first var", 2), b("b", "second var", 4), c("c", "third var", 5),
         other_a("a", "first var", 2);
     GUM_CHECK_ASSERT_THROWS_NOTHING(p << a << b << c);
     CHECK_THROWS_AS(p << a << a, const gum::DuplicateElement&);
@@ -116,10 +116,10 @@ namespace gum_tests {
   }
 
   GUM_TEST(CreationWithVars) {
-    gum::LabelizedVariable a("a", "first var", 2);
-    gum::LabelizedVariable b("b", "second var", 4);
-    gum::LabelizedVariable c("c", "third var", 5);
-    gum::LabelizedVariable other_a("a", "first var", 2);
+    gum::RangeVariable a("a", "first var", 2);
+    gum::RangeVariable b("b", "second var", 4);
+    gum::RangeVariable c("c", "third var", 5);
+    gum::RangeVariable other_a("a", "first var", 2);
 
     gum::Tensor< double > p({&a, &b, &c});
     CHECK_THROWS_AS(p << a << a, const gum::DuplicateElement&);
@@ -129,9 +129,9 @@ namespace gum_tests {
   GUM_TEST(Normalisation) {
     gum::Tensor< double > p(new gum::MultiDimArray< double >());
 
-    gum::LabelizedVariable a("a", "first var", 2);
-    gum::LabelizedVariable b("b", "second var", 4);
-    gum::LabelizedVariable c("c", "third var", 5);
+    gum::RangeVariable a("a", "first var", 2);
+    gum::RangeVariable b("b", "second var", 4);
+    gum::RangeVariable c("c", "third var", 5);
 
     p << a << b << c;
 
@@ -157,19 +157,19 @@ namespace gum_tests {
   }
 
   GUM_TEST(DomainSizeChanges) {
-    gum::Tensor< double >  p1(new gum::MultiDimArray< double >());
-    gum::LabelizedVariable var1("var1", "first var", 2);
-    gum::LabelizedVariable var2("var2", "second var", 2);
-    gum::LabelizedVariable var3("var3", "third var", 2);
+    gum::Tensor< double > p1(new gum::MultiDimArray< double >());
+    gum::RangeVariable    var1("var1", "first var", 2);
+    gum::RangeVariable    var2("var2", "second var", 2);
+    gum::RangeVariable    var3("var3", "third var", 2);
     p1 << var1 << var2 << var3;
 
     CHECK_EQ(p1.domainSize(), (var1.domainSize() * var2.domainSize() * var3.domainSize()));
   }
 
   GUM_TEST(AddAnyNumber) {
-    gum::LabelizedVariable a("a", "first var", 2);
-    gum::LabelizedVariable b("b", "second var", 4);
-    gum::LabelizedVariable c("c", "third var", 5);
+    gum::RangeVariable a("a", "first var", 2);
+    gum::RangeVariable b("b", "second var", 4);
+    gum::RangeVariable c("c", "third var", 5);
 
     gum::Tensor< double > proba({&a, &b, &c});
     gum::Instantiation    i(proba);
@@ -179,10 +179,10 @@ namespace gum_tests {
   }
 
   GUM_TEST(CopyProba) {
-    gum::Tensor< double >  m(new gum::MultiDimArray< double >());
-    gum::LabelizedVariable a("a", "first var", 2);
-    gum::LabelizedVariable b("b", "second var", 4);
-    gum::LabelizedVariable c("c", "third var", 5);
+    gum::Tensor< double > m(new gum::MultiDimArray< double >());
+    gum::RangeVariable    a("a", "first var", 2);
+    gum::RangeVariable    b("b", "second var", 4);
+    gum::RangeVariable    c("c", "third var", 5);
 
     m << a << b << c;
     gum::Instantiation i(m);
@@ -196,9 +196,9 @@ namespace gum_tests {
 
     gum::Tensor< double > mm(new gum::MultiDimArray< double >());
 
-    gum::LabelizedVariable x("x", "first var", 2);
-    gum::LabelizedVariable y("y", "second var", 4);
-    gum::LabelizedVariable z("z", "third var", 5);
+    gum::RangeVariable x("x", "first var", 2);
+    gum::RangeVariable y("y", "second var", 4);
+    gum::RangeVariable z("z", "third var", 5);
     mm << x << z;
     CHECK_THROWS(mm.copyFrom(m));
     mm << y;
@@ -211,9 +211,9 @@ namespace gum_tests {
   }
 
   GUM_TEST(RegressionCopy) {
-    gum::LabelizedVariable a("a", "first var", 2);
-    gum::LabelizedVariable b("b", "second var", 4);
-    gum::LabelizedVariable c("c", "third var", 5);
+    gum::RangeVariable a("a", "first var", 2);
+    gum::RangeVariable b("b", "second var", 4);
+    gum::RangeVariable c("c", "third var", 5);
     {
       gum::Tensor< double > P1({&a, &b, &c});
       gum::Tensor< double > P2({&a, &c});
@@ -235,9 +235,9 @@ namespace gum_tests {
   }
 
   GUM_TEST(Equality) {
-    auto a = gum::LabelizedVariable("a", "afoo", 3);
-    auto b = gum::LabelizedVariable("b", "bfoo", 3);
-    auto c = gum::LabelizedVariable("c", "cfoo", 3);
+    auto a = gum::RangeVariable("a", "afoo", 3);
+    auto b = gum::RangeVariable("b", "bfoo", 3);
+    auto c = gum::RangeVariable("c", "cfoo", 3);
 
     gum::Tensor< int > p, q, r, t, u;
     p << a << b;
@@ -262,8 +262,8 @@ namespace gum_tests {
   }
 
   GUM_TEST(MinMax) {
-    auto a = gum::LabelizedVariable("a", "afoo", 3);
-    auto b = gum::LabelizedVariable("b", "bfoo", 3);
+    auto a = gum::RangeVariable("a", "afoo", 3);
+    auto b = gum::RangeVariable("b", "bfoo", 3);
 
     gum::Tensor< double > p;
     p << a << b;
@@ -282,8 +282,8 @@ namespace gum_tests {
   }
 
   GUM_TEST(IsNonZeroMap) {
-    auto a = gum::LabelizedVariable("a", "afoo", 3);
-    auto b = gum::LabelizedVariable("b", "bfoo", 3);
+    auto a = gum::RangeVariable("a", "afoo", 3);
+    auto b = gum::RangeVariable("b", "bfoo", 3);
 
     gum::Tensor< double > p, q;
     p << a << b;
@@ -295,9 +295,9 @@ namespace gum_tests {
   }
 
   GUM_TEST(Operators) {
-    auto a = gum::LabelizedVariable("a", "afoo");
-    auto b = gum::LabelizedVariable("b", "bfoo");
-    auto c = gum::LabelizedVariable("c", "cfoo");
+    auto a = gum::RangeVariable("a", "afoo", 2);
+    auto b = gum::RangeVariable("b", "bfoo", 2);
+    auto c = gum::RangeVariable("c", "cfoo", 2);
 
     gum::Tensor< int > p1;
     p1 << a << b;
@@ -334,10 +334,10 @@ namespace gum_tests {
 
   GUM_TEST(MargOutFunctions) {
     try {
-      auto a = gum::LabelizedVariable("a", "afoo", 3);
-      auto b = gum::LabelizedVariable("b", "bfoo", 3);
-      auto c = gum::LabelizedVariable("c", "cfoo", 3);
-      auto d = gum::LabelizedVariable("d", "dfoo", 3);
+      auto a = gum::RangeVariable("a", "afoo", 3);
+      auto b = gum::RangeVariable("b", "bfoo", 3);
+      auto c = gum::RangeVariable("c", "cfoo", 3);
+      auto d = gum::RangeVariable("d", "dfoo", 3);
 
       gum::Tensor< double > p;
       p << a << b;
@@ -378,10 +378,10 @@ namespace gum_tests {
   }
 
   GUM_TEST(MarginalizingFunctions) {
-    auto a = gum::LabelizedVariable("a", "afoo", 3);
-    auto b = gum::LabelizedVariable("b", "bfoo", 3);
-    auto c = gum::LabelizedVariable("c", "cfoo", 3);
-    auto d = gum::LabelizedVariable("d", "dfoo", 3);
+    auto a = gum::RangeVariable("a", "afoo", 3);
+    auto b = gum::RangeVariable("b", "bfoo", 3);
+    auto c = gum::RangeVariable("c", "cfoo", 3);
+    auto d = gum::RangeVariable("d", "dfoo", 3);
 
     gum::Tensor< double > p;
     p << a << b;
@@ -404,10 +404,10 @@ namespace gum_tests {
   }
 
   GUM_TEST(DeprecatedMarginalizingFunctions) {
-    auto a = gum::LabelizedVariable("a", "afoo", 3);
-    auto b = gum::LabelizedVariable("b", "bfoo", 3);
-    auto c = gum::LabelizedVariable("c", "cfoo", 3);
-    auto d = gum::LabelizedVariable("d", "dfoo", 3);
+    auto a = gum::RangeVariable("a", "afoo", 3);
+    auto b = gum::RangeVariable("b", "bfoo", 3);
+    auto c = gum::RangeVariable("c", "cfoo", 3);
+    auto d = gum::RangeVariable("d", "dfoo", 3);
 
     gum::Tensor< double > p;
     p << a << b;
@@ -430,8 +430,8 @@ namespace gum_tests {
   }
 
   GUM_TEST(AbsTensor) {
-    auto a = gum::LabelizedVariable("a", "afoo", 2);
-    auto b = gum::LabelizedVariable("b", "bfoo", 2);
+    auto a = gum::RangeVariable("a", "afoo", 2);
+    auto b = gum::RangeVariable("b", "bfoo", 2);
 
     gum::Tensor< double > p;
     p << a << b;
@@ -448,8 +448,8 @@ namespace gum_tests {
   }
 
   GUM_TEST(SqTensor) {
-    auto a = gum::LabelizedVariable("a", "afoo", 2);
-    auto b = gum::LabelizedVariable("b", "bfoo", 2);
+    auto a = gum::RangeVariable("a", "afoo", 2);
+    auto b = gum::RangeVariable("b", "bfoo", 2);
 
     gum::Tensor< double > p;
     p << a << b;
@@ -466,7 +466,7 @@ namespace gum_tests {
   }
 
   GUM_TEST(EntropyTensor) {
-    auto                  a = gum::LabelizedVariable("a", "afoo", 2);
+    auto                  a = gum::RangeVariable("a", "afoo", 2);
     gum::Tensor< double > p;
     p.add(a);
     CHECK_EQ(p.fillWith({0, 1}).entropy(), 0.0);
@@ -478,10 +478,10 @@ namespace gum_tests {
   }
 
   GUM_TEST(ReorganizeTensor) {
-    auto a = gum::LabelizedVariable("a", "afoo", 3);
-    auto b = gum::LabelizedVariable("b", "bfoo", 3);
-    auto c = gum::LabelizedVariable("c", "cfoo", 3);
-    auto d = gum::LabelizedVariable("d", "dfoo", 3);
+    auto a = gum::RangeVariable("a", "afoo", 3);
+    auto b = gum::RangeVariable("b", "bfoo", 3);
+    auto c = gum::RangeVariable("c", "cfoo", 3);
+    auto d = gum::RangeVariable("d", "dfoo", 3);
 
     gum::Tensor< double > p;
     p << a << b;
@@ -522,10 +522,10 @@ namespace gum_tests {
   }
 
   GUM_TEST(ReorganizeTensorFromNames) {
-    auto a = gum::LabelizedVariable("a", "afoo", 3);
-    auto b = gum::LabelizedVariable("b", "bfoo", 3);
-    auto c = gum::LabelizedVariable("c", "cfoo", 3);
-    auto d = gum::LabelizedVariable("d", "dfoo", 3);
+    auto a = gum::RangeVariable("a", "afoo", 3);
+    auto b = gum::RangeVariable("b", "bfoo", 3);
+    auto c = gum::RangeVariable("c", "cfoo", 3);
+    auto d = gum::RangeVariable("d", "dfoo", 3);
 
     gum::Tensor< double > p;
     p << a << b;
@@ -555,9 +555,9 @@ namespace gum_tests {
   }
 
   GUM_TEST(PutFirst) {
-    auto a = gum::LabelizedVariable("a", "afoo", 3);
-    auto b = gum::LabelizedVariable("b", "bfoo", 3);
-    auto c = gum::LabelizedVariable("b", "bfoo", 3);
+    auto a = gum::RangeVariable("a", "afoo", 3);
+    auto b = gum::RangeVariable("b", "bfoo", 3);
+    auto c = gum::RangeVariable("b", "bfoo", 3);
 
     gum::Tensor< double > p;
     p << a << b;
@@ -571,9 +571,9 @@ namespace gum_tests {
   }
 
   GUM_TEST(PutFirstWithName) {
-    auto a = gum::LabelizedVariable("a", "afoo", 3);
-    auto b = gum::LabelizedVariable("b", "bfoo", 3);
-    auto c = gum::LabelizedVariable("b", "bfoo", 3);
+    auto a = gum::RangeVariable("a", "afoo", 3);
+    auto b = gum::RangeVariable("b", "bfoo", 3);
+    auto c = gum::RangeVariable("b", "bfoo", 3);
 
     gum::Tensor< double > p;
     p << a << b;
@@ -587,9 +587,9 @@ namespace gum_tests {
   }
 
   GUM_TEST(Extraction) {
-    auto a = gum::LabelizedVariable("a", "afoo", 3);
-    auto b = gum::LabelizedVariable("b", "bfoo", 3);
-    auto c = gum::LabelizedVariable("c", "cfoo", 3);
+    auto a = gum::RangeVariable("a", "afoo", 3);
+    auto b = gum::RangeVariable("b", "bfoo", 3);
+    auto c = gum::RangeVariable("c", "cfoo", 3);
 
     gum::Tensor< double > p;
     p << a << b;
@@ -613,8 +613,8 @@ namespace gum_tests {
   }
 
   GUM_TEST(OperatorEqual) {
-    auto a = gum::LabelizedVariable("a", "afoo", 3);
-    auto b = gum::LabelizedVariable("b", "bfoo", 3);
+    auto a = gum::RangeVariable("a", "afoo", 3);
+    auto b = gum::RangeVariable("b", "bfoo", 3);
 
     gum::Tensor< double > p;
     {
@@ -656,7 +656,7 @@ namespace gum_tests {
   }
 
   GUM_TEST(ScaleAndTranslate) {
-    auto a = gum::LabelizedVariable("a", "afoo", 3);
+    auto a = gum::RangeVariable("a", "afoo", 3);
 
     gum::Tensor< double > p;
     p << a;
@@ -690,8 +690,8 @@ namespace gum_tests {
   }
 
   GUM_TEST(NormalizeAsCPT) {
-    auto a = gum::LabelizedVariable("a", "afoo", 3);
-    auto b = gum::LabelizedVariable("b", "bfoo", 3);
+    auto a = gum::RangeVariable("a", "afoo", 3);
+    auto b = gum::RangeVariable("b", "bfoo", 3);
 
     gum::Tensor< double > p;
     p << a << b;
@@ -726,7 +726,7 @@ namespace gum_tests {
     gum::Tensor< double > p;
     gum::Instantiation    inst(p);
     double                a     = 0;
-    auto                  var_a = gum::LabelizedVariable("a", "afoo", 3);
+    auto                  var_a = gum::RangeVariable("a", "afoo", 3);
 
     GUM_CHECK_ASSERT_THROWS_NOTHING(a = p[inst];);
     CHECK_EQ(a, 1.0f);
@@ -805,8 +805,8 @@ namespace gum_tests {
   }
 
   GUM_TEST(OperationForEmptyTensor) {
-    auto a = gum::LabelizedVariable("a", "afoo", 3);
-    auto b = gum::LabelizedVariable("b", "bfoo", 3);
+    auto a = gum::RangeVariable("a", "afoo", 3);
+    auto b = gum::RangeVariable("b", "bfoo", 3);
 
     gum::Tensor< double > res;
     res << a << b;
@@ -949,8 +949,8 @@ namespace gum_tests {
   }
 
   GUM_TEST(KL) {
-    gum::LabelizedVariable v("v", "v", 2), w("w", "w", 2);
-    gum::Tensor< double >  p, q, r, s;
+    gum::RangeVariable    v("v", "v", 2), w("w", "w", 2);
+    gum::Tensor< double > p, q, r, s;
     p.add(v);
     p.fillWith({0.0f, 1.0f});
     q.add(v);
@@ -990,9 +990,9 @@ namespace gum_tests {
 
   GUM_TEST(TensorDraw) {
     try {
-      constexpr int          DELTA   = 200;
-      constexpr int          NBRITER = 10000;
-      gum::LabelizedVariable v("v", "v", 2), w("w", "w", 3);
+      constexpr int      DELTA   = 200;
+      constexpr int      NBRITER = 10000;
+      gum::RangeVariable v("v", "v", 2), w("w", "w", 3);
 
       gum::Tensor< double > p;
       p.add(v);
@@ -1023,8 +1023,8 @@ namespace gum_tests {
   }
 
   GUM_TEST(VariableAccessor) {
-    gum::LabelizedVariable v("v", "v", 2), w("w", "w", 3);
-    gum::Tensor< double >  p;
+    gum::RangeVariable    v("v", "v", 2), w("w", "w", 3);
+    gum::Tensor< double > p;
     p.add(v);
     p.add(w);
 
@@ -1037,10 +1037,10 @@ namespace gum_tests {
   }
 
   GUM_TEST(FillWithTensorMethod) {
-    gum::LabelizedVariable v("v", "v", 2), w("w", "w", 3);
-    gum::LabelizedVariable z("z", "z", 2);
-    gum::LabelizedVariable vv("v", "v", 2), ww("w", "w", 3);
-    gum::LabelizedVariable vvv("v", "v", 3), www("w", "w", 2);
+    gum::RangeVariable v("v", "v", 2), w("w", "w", 3);
+    gum::RangeVariable z("z", "z", 2);
+    gum::RangeVariable vv("v", "v", 2), ww("w", "w", 3);
+    gum::RangeVariable vvv("v", "v", 3), www("w", "w", 2);
 
     gum::Tensor< int > p;
     p.add(v);
@@ -1083,21 +1083,20 @@ namespace gum_tests {
     CHECK_THROWS_AS(bad_p3.fillWith(p), const gum::InvalidArgument&);
 
     gum::Tensor< int >     bad_p4;
-    gum::LabelizedVariable badv("v", "v", 0);
-    badv.addLabel("3").addLabel("1");
+    gum::LabelizedVariable badv("v", "v", {"3", "1"});
     bad_p4.add(w);
     bad_p4.add(badv);
     CHECK_THROWS_AS(bad_p4.fillWith(p), const gum::InvalidArgument&);
   }
 
   GUM_TEST(FillWithTensorAndMapMethod) {
-    gum::LabelizedVariable v("v", "v", 2), w("w", "w", 3);
-    gum::Tensor< int >     p;
+    gum::RangeVariable v("v", "v", 2), w("w", "w", 3);
+    gum::Tensor< int > p;
     p.add(v);
     p.add(w);
 
-    gum::LabelizedVariable vv("vv", "vv", 2), ww("ww", "ww", 3);
-    gum::Tensor< int >     pp;
+    gum::RangeVariable vv("vv", "vv", 2), ww("ww", "ww", 3);
+    gum::Tensor< int > pp;
     pp.add(ww);
     pp.add(vv);
 
@@ -1110,8 +1109,8 @@ namespace gum_tests {
   }
 
   GUM_TEST(ArgMaxMinFindAll) {
-    gum::LabelizedVariable v("v", "v", 2), w("w", "w", 3);
-    gum::Tensor< int >     p;
+    gum::RangeVariable v("v", "v", 2), w("w", "w", 3);
+    gum::Tensor< int > p;
     _testval_for_set_(p, 4, p.findAll(4), 0);
 
     p.add(v);
@@ -1130,7 +1129,7 @@ namespace gum_tests {
 
   GUM_TEST(AddDummyVariables) {
     {
-      gum::LabelizedVariable v("v", "v", 0);
+      gum::LabelizedVariable v("v", "v", std::vector< std::string >{});
 
       gum::Tensor< double > p;
       CHECK_EQ(v.domainSize(), static_cast< gum::Size >(0));
@@ -1186,8 +1185,8 @@ namespace gum_tests {
   }
 
   GUM_TEST(RandomTensor) {
-    gum::LabelizedVariable u("u", "u", 4), v("v", "v", 2), w("w", "w", 3);
-    gum::Tensor< double >  p;
+    gum::RangeVariable    u("u", "u", 4), v("v", "v", 2), w("w", "w", 3);
+    gum::Tensor< double > p;
     p.add(u);
     p.add(v);
     p.add(w);
@@ -1236,10 +1235,10 @@ namespace gum_tests {
   }
 
   GUM_TEST(Equalities) {
-    gum::LabelizedVariable u("u", "u", 4);
-    gum::LabelizedVariable v("v", "v", 2);
-    gum::LabelizedVariable w("w", "w", 3);
-    gum::Tensor< double >  p;
+    gum::RangeVariable    u("u", "u", 4);
+    gum::RangeVariable    v("v", "v", 2);
+    gum::RangeVariable    w("w", "w", 3);
+    gum::Tensor< double > p;
     p.add(u);
     p.add(v);
     p.add(w);
@@ -1256,7 +1255,7 @@ namespace gum_tests {
     CHECK_NE(p, q);
     q.fillWith(p);
     CHECK_EQ(p, q);
-    gum::LabelizedVariable x("x", "Unknown", 5);
+    gum::RangeVariable x("x", "Unknown", 5);
     q.add(x);
     CHECK_NE(p, q);
     q.erase("x");
@@ -1267,10 +1266,10 @@ namespace gum_tests {
   }
 
   GUM_TEST(ExpectedValue) {
-    gum::LabelizedVariable u("u", "u", 4);
-    gum::LabelizedVariable v("v", "v", 2);
-    gum::LabelizedVariable w("w", "w", 3);
-    gum::Tensor< double >  p;
+    gum::RangeVariable    u("u", "u", 4);
+    gum::RangeVariable    v("v", "v", 2);
+    gum::RangeVariable    w("w", "w", 3);
+    gum::Tensor< double > p;
     p.add(u);
     p.add(v);
     p.add(w);
@@ -1322,7 +1321,7 @@ namespace gum_tests {
     CHECK(p.stdDev() == doctest::Approx(0.0).epsilon(1e-7));
 
     // LabelizedVariable is not numerical → throw
-    gum::LabelizedVariable y("y", "y", 4);
+    gum::LabelizedVariable y("y", "y", {"0", "1", "2", "3"});
     gum::Tensor< double >  q;
     q.add(y);
     q.fillWith({0.25, 0.25, 0.25, 0.25});
@@ -1348,10 +1347,10 @@ namespace gum_tests {
   }
 
   GUM_TEST(Inverse) {
-    gum::LabelizedVariable u("u", "u", 4);
-    gum::LabelizedVariable v("v", "v", 2);
-    gum::LabelizedVariable w("w", "w", 3);
-    gum::Tensor< double >  p;
+    gum::RangeVariable    u("u", "u", 4);
+    gum::RangeVariable    v("v", "v", 2);
+    gum::RangeVariable    w("w", "w", 3);
+    gum::Tensor< double > p;
     p.add(u);
     p.add(v);
     p.add(w);
@@ -1363,10 +1362,10 @@ namespace gum_tests {
   }
 
   GUM_TEST(MinNegatif) {
-    gum::LabelizedVariable u("u", "u", 4);
-    gum::LabelizedVariable v("v", "v", 2);
-    gum::LabelizedVariable w("w", "w", 3);
-    gum::Tensor< double >  p;
+    gum::RangeVariable    u("u", "u", 4);
+    gum::RangeVariable    v("v", "v", 2);
+    gum::RangeVariable    w("w", "w", 3);
+    gum::Tensor< double > p;
     p.add(u);
     p.add(v);
     p.add(w);
@@ -1381,10 +1380,10 @@ namespace gum_tests {
   }
 
   GUM_TEST(Sgn) {
-    gum::LabelizedVariable u("u", "u", 4);
-    gum::LabelizedVariable v("v", "v", 2);
-    gum::LabelizedVariable w("w", "w", 3);
-    gum::Tensor< double >  p;
+    gum::RangeVariable    u("u", "u", 4);
+    gum::RangeVariable    v("v", "v", 2);
+    gum::RangeVariable    w("w", "w", 3);
+    gum::Tensor< double > p;
     p.add(u);
     p.add(v);
     p.add(w);
@@ -1400,10 +1399,10 @@ namespace gum_tests {
   }
 
   GUM_TEST(OperatorWithScalars) {
-    gum::LabelizedVariable u("u", "u", 4);
-    gum::LabelizedVariable v("v", "v", 2);
-    gum::LabelizedVariable w("w", "w", 3);
-    gum::Tensor< double >  p;
+    gum::RangeVariable    u("u", "u", 4);
+    gum::RangeVariable    v("v", "v", 2);
+    gum::RangeVariable    w("w", "w", 3);
+    gum::Tensor< double > p;
     p.add(u);
     p.add(v);
     p.add(w);
@@ -1507,8 +1506,8 @@ namespace gum_tests {
   }
 
   GUM_TEST(DataAccessorOnMultiDimArray) {
-    gum::LabelizedVariable       a("a", "first", 2);
-    gum::LabelizedVariable       b("b", "second", 3);
+    gum::RangeVariable           a("a", "first", 2);
+    gum::RangeVariable           b("b", "second", 3);
     gum::MultiDimArray< double > mda;
     mda << a << b;
 
@@ -1531,9 +1530,9 @@ namespace gum_tests {
   }
 
   GUM_TEST(DataAccessorViaTensorContent) {
-    gum::LabelizedVariable a("a", "first", 2);
-    gum::LabelizedVariable b("b", "second", 3);
-    gum::Tensor< double >  t;
+    gum::RangeVariable    a("a", "first", 2);
+    gum::RangeVariable    b("b", "second", 3);
+    gum::Tensor< double > t;
     t << a << b;
 
     auto* ptr = t.content()->data();
@@ -1565,9 +1564,9 @@ namespace gum_tests {
   }
 
   GUM_TEST(RandomCPTOnAnyPosition) {
-    const auto a = gum::LabelizedVariable("a", "", 2);
-    const auto b = gum::LabelizedVariable("b", "", 3);
-    const auto c = gum::LabelizedVariable("c", "", 4);
+    const auto a = gum::RangeVariable("a", "", 2);
+    const auto b = gum::RangeVariable("b", "", 3);
+    const auto c = gum::RangeVariable("c", "", 4);
 
     gum::Tensor< double > p;
     p << a << b << c;
@@ -1588,7 +1587,7 @@ namespace gum_tests {
   GUM_TEST(RandomCPTIsUniformOnTheSimplex) {
     // Dirichlet(1) on 3 values: each probability follows a Beta(1, 2), hence P(p > 1/2) = 1/4
     // (the normalization of 3 uniform draws gives about 1/6)
-    const auto x = gum::LabelizedVariable("x", "", 3);
+    const auto x = gum::RangeVariable("x", "", 3);
     const auto y = gum::RangeVariable("y", "", 0, 9999);
 
     gum::Tensor< double > p;

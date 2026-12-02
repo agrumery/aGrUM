@@ -51,6 +51,41 @@
 %rename ( index ) gum::DiscretizedVariable<double>::index(const double& tick) const;
 %ignore **::ticksAsDoubles() const;
 
+// LabelizedVariable(name, desc, nbrLabel) is deprecated after 3.5.0 and not wrapped. In Python, the deprecated forms
+// (name), (name, desc) and (name, desc, n) with n != 0 emit a DeprecationWarning and return
+// RangeVariable(name, desc, n) (__new__); (name, desc, 0) is an empty LabelizedVariable, without warning.
+// SWIG makes one declaration per default argument: the three are ignored.
+%ignore gum::LabelizedVariable::LabelizedVariable(std::string_view aName,
+                                                  std::string_view aDesc,
+                                                  const Size       nbrLabel);
+%ignore gum::LabelizedVariable::LabelizedVariable(std::string_view aName, std::string_view aDesc);
+%ignore gum::LabelizedVariable::LabelizedVariable(std::string_view aName);
+%pythonprepend gum::LabelizedVariable::LabelizedVariable %{
+        import numbers
+
+        if len(args) == 3 and isinstance(args[2], numbers.Integral) and args[2] == 0:
+          args = (args[0], args[1], [])
+%}
+%extend gum::LabelizedVariable {
+  %pythoncode %{
+    def __new__(cls, *args, **kwargs):
+      import numbers
+      import warnings
+
+      names = len(args) in (1, 2, 3) and all(isinstance(a, str) for a in args[:2])
+      nbr = len(args) < 3 or (isinstance(args[2], numbers.Integral) and not isinstance(args[2], bool) and args[2] != 0)
+      if names and nbr:
+        warnings.warn(
+          "LabelizedVariable(name, desc, nbrLabel) is deprecated after 3.5.0, use RangeVariable(name, desc, n) or "
+          "LabelizedVariable(name, desc, labels)",
+          DeprecationWarning,
+          stacklevel=2,
+        )
+        return RangeVariable(args[0], args[1] if len(args) > 1 else "", args[2] if len(args) > 2 else 2)
+      return super().__new__(cls)
+  %}
+}
+
 %newobject *::clone() const;
 
 %extend gum::DiscreteVariable {

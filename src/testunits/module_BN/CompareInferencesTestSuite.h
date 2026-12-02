@@ -45,7 +45,7 @@
 #include <string>
 
 #include <agrum/base/multidim/implementations/multiDimArray.h>
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/BN/BayesNet.h>
 #include <agrum/BN/inference/lazyPropagation.h>
 #include <agrum/BN/inference/loopySamplingInference.h>
@@ -70,8 +70,8 @@ namespace gum_tests {
     protected:
     // Builds a BN to test the inference
     void fill_bn1(gum::BayesNet< double >& bn) {
-      gum::LabelizedVariable n1("1", "", 2), n2("2", "", 2), n3("3", "", 2);
-      gum::LabelizedVariable n4("4", "", 2), n5("5", "", 3);
+      gum::RangeVariable n1("1", "", 2), n2("2", "", 2), n3("3", "", 2);
+      gum::RangeVariable n4("4", "", 2), n5("5", "", 3);
 
       i1 = bn.add(n1);
       i2 = bn.add(n2);
@@ -336,8 +336,8 @@ GUM_TEST(MultipleInference) {
         gum::BayesNet< double > bn;
         gum::NodeId            c, s, r, w;
 
-        gum::LabelizedVariable vc("c", "cloudy", 2), vs("s", "sprinklet", 2);
-        gum::LabelizedVariable vr("r", "rain", 2), vw("w", "wet grass", 2);
+        gum::RangeVariable vc("c", "cloudy", 2), vs("s", "sprinklet", 2);
+        gum::RangeVariable vr("r", "rain", 2), vw("w", "wet grass", 2);
 
         c = bn.add(vc);
         s = bn.add(vs);

@@ -212,12 +212,9 @@ namespace gum_tests {
   }
 
   GUM_TEST(_db2) {
-    gum::learning::DBTranslatorSet set;
-    std::vector< std::string >     missing{"?", "N/A", "???"};
-    gum::LabelizedVariable         var("var", "", 0);
-    var.addLabel("L0");
-    var.addLabel("L1");
-    var.addLabel("L2");
+    gum::learning::DBTranslatorSet                set;
+    std::vector< std::string >                    missing{"?", "N/A", "???"};
+    gum::LabelizedVariable                        var("var", "", {"L0", "L1", "L2"});
     gum::learning::DBTranslator4LabelizedVariable translator(var, missing, true, 3);
     set.insertTranslator(translator, 0);
     set.insertTranslator(translator, 1);
@@ -359,12 +356,9 @@ namespace gum_tests {
   }
 
   GUM_TEST(_db3) {
-    gum::learning::DBTranslatorSet set;
-    std::vector< std::string >     missing{"?", "N/A", "???"};
-    gum::LabelizedVariable         var("var", "", 0);
-    var.addLabel("L0");
-    var.addLabel("L1");
-    var.addLabel("L2");
+    gum::learning::DBTranslatorSet                set;
+    std::vector< std::string >                    missing{"?", "N/A", "???"};
+    gum::LabelizedVariable                        var("var", "", {"L0", "L1", "L2"});
     gum::learning::DBTranslator4LabelizedVariable translator(var, missing, true, 3);
     set.insertTranslator(translator, 0);
     set.insertTranslator(translator, 1);
@@ -1065,10 +1059,7 @@ namespace gum_tests {
     std::vector< std::string >   missing{"?", "N/A", "???"};
     gum::learning::DatabaseTable database;
 
-    gum::LabelizedVariable var("var0", "", 0);
-    var.addLabel("L0");
-    var.addLabel("L1");
-    var.addLabel("L2");
+    gum::LabelizedVariable var("var0", "", {"L0", "L1", "L2"});
 
     database.insertTranslator(var, 0, missing);
 
@@ -1133,17 +1124,11 @@ namespace gum_tests {
     std::vector< std::string >   missing{"?", "N/A", "???"};
     gum::learning::DatabaseTable database;
 
-    gum::LabelizedVariable var("var0", "", 0);
-    var.addLabel("L1");
-    var.addLabel("L2");
-    var.addLabel("L0");
+    gum::LabelizedVariable var("var0", "", {"L1", "L2", "L0"});
 
     database.insertTranslator(var, 0, missing);
 
-    gum::LabelizedVariable var1("var1", "", 0);
-    var1.addLabel("L0");
-    var1.addLabel("L1");
-    var1.addLabel("L2");
+    gum::LabelizedVariable var1("var1", "", {"L0", "L1", "L2"});
     database.insertTranslator(var1, 1, missing);
 
     var.setName("var2");
@@ -1220,17 +1205,11 @@ namespace gum_tests {
     std::vector< std::string >   missing{"?", "N/A", "???"};
     gum::learning::DatabaseTable database;
 
-    gum::LabelizedVariable var("var0", "", 0);
-    var.addLabel("L1");
-    var.addLabel("L2");
-    var.addLabel("L0");
+    gum::LabelizedVariable var("var0", "", {"L1", "L2", "L0"});
 
     database.insertTranslator(var, 0, missing);
 
-    gum::LabelizedVariable var1("var1", "", 0);
-    var1.addLabel("L0");
-    var1.addLabel("L1");
-    var1.addLabel("L2");
+    gum::LabelizedVariable var1("var1", "", {"L0", "L1", "L2"});
     database.insertTranslator(var1, 1, missing);
 
     var.setName("var2");

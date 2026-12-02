@@ -163,7 +163,7 @@ namespace gum {
       if (fast == "") {
         // if no fast syntax, we create a variable with the default}
         // the variable, not allocated: the diagram may refuse it
-        LabelizedVariable newVar(varName, description, 0);
+        LabelizedVariable newVar(varName, description, std::vector< std::string >{});
 
         // Getting variable outcomes
         for (const auto& outcome: currentVar.children("OUTCOME")) {

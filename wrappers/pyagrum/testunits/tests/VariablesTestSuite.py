@@ -39,6 +39,7 @@
 ############################################################################
 
 import unittest
+import warnings
 
 import pyagrum as gum
 
@@ -47,8 +48,8 @@ from .pyAgrumTestSuite import addTests, pyAgrumTestCase
 
 class VariablesTestCase(pyAgrumTestCase):
   def setUp(self):
-    self.varL1 = gum.LabelizedVariable("var1", "1")
-    self.varL2 = gum.LabelizedVariable("var2", "2", 5)
+    self.varL1 = gum.LabelizedVariable("var1", "1", ["0", "1"])
+    self.varL2 = gum.LabelizedVariable("var2", "2", ["0", "1", "2", "3", "4"])
 
   def tearDown(self):
     self.varL1 = self.varL2 = None
@@ -65,7 +66,7 @@ class DiscreteVariableTestCase(VariablesTestCase):
 
   def testCloneIsOwned(self):
     for v in [
-      gum.LabelizedVariable("l", "", 2),
+      gum.LabelizedVariable("l", "", ["0", "1"]),
       gum.RangeVariable("r", "", 0, 2),
       gum.IntegerVariable("i", "", [1, 3]),
       gum.DiscretizedVariable("d", "", [0, 1, 2]),
@@ -76,7 +77,7 @@ class DiscreteVariableTestCase(VariablesTestCase):
       self.assertEqual(c.name(), v.name())
 
   def testLabelsOfVars(self):
-    v = gum.LabelizedVariable("a", "a")
+    v = gum.LabelizedVariable("a", "a", ["0", "1"])
     self.assertEqual(v.labels(), ("0", "1"))
     self.assertNotEqual(v.labels(), ("1", "0"))
 
@@ -111,7 +112,7 @@ class DiscreteVariableTestCase(VariablesTestCase):
     self.assertEqual(v.labels(), ("[1;2[", "[2;4[", "[4;5]"))
 
   def testHashableDiscreteVariable(self):
-    va = gum.LabelizedVariable("a", "a")
+    va = gum.LabelizedVariable("a", "a", ["0", "1"])
     vb = gum.LabelizedVariable("b", "b", ["toto", "titi", "yes"])
     vc = gum.RangeVariable("c", "c", 0, 5)
     vd = gum.RangeVariable("d", "d", 3, 5)
@@ -159,7 +160,7 @@ class DiscreteVariableTestCase(VariablesTestCase):
     def not_imported_api(typ: str):
       bn = gum.fastBN("X")
       y = bn.variable("X")
-      x = eval(f'gum.{typ}("X","X")')
+      x = eval(f'gum.{typ}("X","X"{",[]" if typ == "LabelizedVariable" else ""})')
       return set(x.__dir__()) - set(y.__dir__())
 
     # these methods are not down-exported in variables.i
@@ -172,7 +173,7 @@ class DiscreteVariableTestCase(VariablesTestCase):
     self.assertEqual(not_imported_api("IntegerVariable"), {"eraseValue", "eraseValues", "addValue", "changeValue"})
 
   def testIsNumerical(self):
-    self.assertFalse(gum.LabelizedVariable("v", "v", 3).isNumerical())
+    self.assertFalse(gum.LabelizedVariable("v", "v", ["0", "1", "2"]).isNumerical())
     self.assertTrue(gum.RangeVariable("v", "v", 0, 5).isNumerical())
     self.assertTrue(gum.IntegerVariable("v", "v", [0, 1, 2]).isNumerical())
     self.assertTrue(gum.NumericalDiscreteVariable("v", "v", [0.0, 1.5, 3.0]).isNumerical())
@@ -184,7 +185,7 @@ class LabelizedVariableTestCase(VariablesTestCase):
     _ = gum.LabelizedVariable(self.varL1)
 
   def testPythonListComprehension(self):
-    c, s, r, w = [gum.LabelizedVariable(name, name, 2) for name in ["c", "s", "r", "w"]]
+    c, s, r, w = [gum.LabelizedVariable(name, name, ["0", "1"]) for name in ["c", "s", "r", "w"]]
     for var, name in zip([c, s, r, w], ["c", "s", "r", "w"]):
       self.assertEqual(var.name(), name)
       self.assertEqual(var.description(), name)
@@ -210,6 +211,30 @@ class LabelizedVariableTestCase(VariablesTestCase):
     self.varL2.eraseLabels()
     self.assertEqual(self.varL2.domainSize(), 0)
 
+  def testEmptyVariable(self):
+    with warnings.catch_warnings():
+      warnings.simplefilter("error", DeprecationWarning)
+      for var in (gum.LabelizedVariable("a", "d", 0), gum.LabelizedVariable("a", "d", [])):
+        self.assertIsInstance(var, gum.LabelizedVariable)
+        self.assertTrue(var.empty())
+        var.addLabel("x")
+        self.assertEqual(var.labels(), ("x",))
+
+  def testDeprecatedNumberOfLabels(self):
+    # transitory: to be removed with the deprecated LabelizedVariable(name, desc, nbrLabel)
+    for args, labels in (
+      (("a",), ("0", "1")),
+      (("a", "d"), ("0", "1")),
+      (("a", "d", 3), ("0", "1", "2")),
+    ):
+      with self.assertWarns(DeprecationWarning) as cm:
+        var = gum.LabelizedVariable(*args)
+      self.assertEqual(cm.filename, __file__)  # attributed to the call of the user
+      self.assertIsInstance(var, gum.RangeVariable)
+      self.assertEqual(var.name(), "a")
+      self.assertEqual(var.description(), args[1] if len(args) > 1 else "")
+      self.assertEqual(var.labels(), labels)
+
 
 class RangeVariableTestCase(VariablesTestCase):
   def testCopyConstructor(self):
@@ -222,6 +247,14 @@ class RangeVariableTestCase(VariablesTestCase):
     self.assertEqual(var3.minVal(), var1.minVal())
     self.assertEqual(var3.maxVal(), var1.maxVal())
     self.assertNotEqual(var1.maxVal(), var2.maxVal())
+
+  def testNumberOfValues(self):
+    var = gum.RangeVariable("var", "var", 4)
+    self.assertEqual((var.minVal(), var.maxVal()), (0, 3))
+    self.assertEqual(var.labels(), ("0", "1", "2", "3"))
+    self.assertTrue(gum.RangeVariable("empty", "empty", 0).empty())
+    with self.assertRaises(OverflowError):  # no silent conversion of a negative number of values
+      gum.RangeVariable("neg", "neg", -1)
 
   def testLabels(self):
     var1 = gum.RangeVariable("var 1", "this is var 1")
@@ -397,7 +430,7 @@ class RefusedNamesTestCase(VariablesTestCase):
 
   def testEmptyName(self):
     for create in (
-      lambda: gum.LabelizedVariable("", "", 2),
+      lambda: gum.LabelizedVariable("", "", ["0", "1"]),
       lambda: gum.RangeVariable("", "", 0, 1),
       lambda: gum.IntegerVariable("", "", [1, 5]),
       lambda: gum.NumericalDiscreteVariable("", "", [0.5, 1.5]),
@@ -405,7 +438,7 @@ class RefusedNamesTestCase(VariablesTestCase):
     ):
       with self.assertRaises(gum.InvalidArgument):
         create()
-    var = gum.LabelizedVariable("A", "", 2)
+    var = gum.LabelizedVariable("A", "", ["0", "1"])
     with self.assertRaises(gum.InvalidArgument):
       var.setName("")
     self.assertEqual(var.name(), "A")
@@ -413,7 +446,7 @@ class RefusedNamesTestCase(VariablesTestCase):
   def testControlCharacters(self):
     for name in ["a\nb", "a\tb", "\ra", "a\x01b", "a\x7f"]:
       with self.subTest(name=name), self.assertRaises(gum.InvalidArgument):
-        gum.LabelizedVariable(name, "", 2)
+        gum.LabelizedVariable(name, "", ["0", "1"])
     with self.assertRaises(gum.InvalidArgument):
       gum.fastVariable("'a\nb'{x|y}")
     with self.assertRaises(gum.InvalidArgument):

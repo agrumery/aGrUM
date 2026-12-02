@@ -79,9 +79,7 @@ namespace gum_tests {
     /// @{
     PRMInstanceTestSuite() {
       _boolean_ = gum::prm::PRMType::boolean();
-      gum::LabelizedVariable state{"state", "A state variable", 0};
-      state.addLabel("OK");
-      state.addLabel("NOK");
+      gum::LabelizedVariable  state{"state", "A state variable", {"OK", "NOK"}};
       std::vector< gum::Idx > map;
       map.push_back(1);
       map.push_back(0);

@@ -218,10 +218,10 @@ class QBNMCTestCase(pyAgrumTestCase):
     # n_qb_map are assigned in sorted node order: both orders must agree
     bn = gum.BayesNet()
     for i in range(10):
-      bn.add(gum.LabelizedVariable(f"V{i}", "", 2))
+      bn.add(gum.RangeVariable(f"V{i}", "", 2))
     for i in range(1, 9):
       bn.erase(f"V{i}")
-    bn.add(gum.LabelizedVariable("X", "", 2))  # reuses a freed id: ids {0, 3, 9}
+    bn.add(gum.RangeVariable("X", "", 2))  # reuses a freed id: ids {0, 3, 9}
     bn.addArc("V0", "X")
     bn.addArc("X", "V9")
     bn.cpt("V0").fillWith([0.2, 0.8])
@@ -238,17 +238,17 @@ class QBNMCTestCase(pyAgrumTestCase):
     # issue #203: a variable with a single state is not a random variable, the BayesNet itself
     # refuses it, so qBNMC never sees one
     bn = gum.BayesNet()
-    bn.add(gum.LabelizedVariable("A", "", 2))
+    bn.add(gum.RangeVariable("A", "", 2))
     with self.assertRaises(gum.OperationNotAllowed):
-      bn.add(gum.LabelizedVariable("D", "", 1))
+      bn.add(gum.RangeVariable("D", "", 1))
 
   def test_xFlipMaskFollowsCPTOrder(self):
     # issue #204: the binarized parent states must be matched to the parent qubits in CPT order,
     # whatever the iteration order of the dict returned by getBinarizedParameters
     bn = gum.BayesNet()
-    bn.add(gum.LabelizedVariable("P", "", 3))
-    bn.add(gum.LabelizedVariable("Q", "", 2))
-    bn.add(gum.LabelizedVariable("C", "", 2))
+    bn.add(gum.RangeVariable("P", "", 3))
+    bn.add(gum.RangeVariable("Q", "", 2))
+    bn.add(gum.RangeVariable("C", "", 2))
     bn.addArc("P", "C")
     bn.addArc("Q", "C")
     bn.cpt("P").fillWith([0.5, 0.3, 0.2])
@@ -347,7 +347,7 @@ class QBNRejectionTestCase(pyAgrumTestCase):
   def _xorBN():
     bn = gum.BayesNet()
     for name in "ABC":
-      bn.add(gum.LabelizedVariable(name, "", 2))
+      bn.add(gum.RangeVariable(name, "", 2))
     bn.addArc("A", "C")
     bn.addArc("B", "C")
     bn.cpt("A").fillWith([0.5, 0.5])
@@ -387,9 +387,9 @@ class QBNRejectionTestCase(pyAgrumTestCase):
     # issue #202: useFragmentBN rebuilds the network; an int-keyed evidence must still refer to the
     # same variable afterwards
     bn = gum.BayesNet()
-    bn.add(gum.LabelizedVariable("Y", "", 2))
+    bn.add(gum.RangeVariable("Y", "", 2))
     for i in range(4):
-      bn.add(gum.LabelizedVariable(f"X{i}", "", 2))
+      bn.add(gum.RangeVariable(f"X{i}", "", 2))
     for i in range(3):
       bn.addArc(f"X{i}", f"X{i + 1}")
     bn.addArc("X0", "Y")

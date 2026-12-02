@@ -50,6 +50,7 @@
 #include <vector>
 
 #include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/BN/BayesNet.h>
 #include <agrum/BN/inference/lazyPropagation.h>
 #include <agrum/KTBN/inference/KTBNInference.h>
@@ -716,8 +717,8 @@ namespace gum_tests {
     constexpr int    T   = 4;
 
     gum::KTBN< double > m(2);
-    m.addTemporal(gum::LabelizedVariable("A", "", 2));
-    m.addTemporal(gum::LabelizedVariable("B", "", 2));
+    m.addTemporal(gum::RangeVariable("A", "", 2));
+    m.addTemporal(gum::RangeVariable("B", "", 2));
     m.addArc("A", 0, "A", 1);
     m.addArc("B", 0, "B", 1);
     m.addArc("A", 1, "B", 1);
@@ -750,8 +751,8 @@ namespace gum_tests {
     // control: the guard must not fire on a well-conditioned model, and the
     // smoothed posteriors must remain proper distributions
     gum::KTBN< double > m(2);
-    m.addTemporal(gum::LabelizedVariable("A", "", 2));
-    m.addTemporal(gum::LabelizedVariable("B", "", 2));
+    m.addTemporal(gum::RangeVariable("A", "", 2));
+    m.addTemporal(gum::RangeVariable("B", "", 2));
     m.addArc("A", 0, "A", 1);
     m.addArc("B", 0, "B", 1);
     m.addArc("A", 1, "B", 1);
@@ -784,9 +785,9 @@ namespace gum_tests {
     // a key collision would show up in: keying on t % k alone would confuse
     // slice 2 (an initial window) with slice 5 (the repeating one).
     gum::KTBN< double > m(3);
-    m.addTemporal(gum::LabelizedVariable("X", "", 3));
-    m.addTemporal(gum::LabelizedVariable("Y", "", 2));
-    m.addAtemporal(gum::LabelizedVariable("C", "", 2));
+    m.addTemporal(gum::RangeVariable("X", "", 3));
+    m.addTemporal(gum::RangeVariable("Y", "", 2));
+    m.addAtemporal(gum::RangeVariable("C", "", 2));
     m.addArc("X", 0, "X", 1);
     m.addArc("X", 1, "X", 2);
     m.addArc("X", 0, "X", 2);
@@ -872,7 +873,7 @@ namespace gum_tests {
     // The cache is cleared per makeInference(): cpt() hands out a const reference
     // whose CONTENTS are mutable, so values may change between runs.
     gum::KTBN< double > m(2);
-    m.addTemporal(gum::LabelizedVariable("X", "", 2));
+    m.addTemporal(gum::RangeVariable("X", "", 2));
     m.addArc("X", 0, "X", 1);
     m.cpt("X", 0).fillWith({0.5, 0.5});
     m.cpt("X", 1).fillWith({0.5, 0.5, 0.5, 0.5});   // uniform kernel: P(X[5]=0) = 0.5

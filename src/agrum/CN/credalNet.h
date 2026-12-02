@@ -65,6 +65,7 @@
 #include <agrum/base/core/math/pow.h>   // custom pow functions with integers, faster implementation
 #include <agrum/base/core/threads/threadExecutor.h>
 #include <agrum/base/core/threads/threads.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/BN/io/BIF/BIFReader.h>
 #include <agrum/BN/io/BIF/BIFWriter.h>
 #include <agrum/CN/polytope/LrsWrapper.h>

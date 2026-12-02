@@ -52,9 +52,9 @@ AT = gum.KTBN.ATEMPORAL
 
 def _buildK3Model():
   m = gum.KTBN(3)
-  m.add(gum.LabelizedVariable("X", "", 2), True)
-  m.add(gum.LabelizedVariable("Y", "", 2), True)
-  m.add(gum.LabelizedVariable("C", "", 2), False)
+  m.add(gum.RangeVariable("X", "", 2), True)
+  m.add(gum.RangeVariable("Y", "", 2), True)
+  m.add(gum.RangeVariable("C", "", 2), False)
   m.addArc("X", 0, "X", 2)
   m.addArc("X", 1, "X", 2)
   m.addArc("X", 2, "Y", 2)
@@ -113,8 +113,8 @@ class KTBNPersistenceTestCase(pyAgrumTestCase):
 
   def testSaveLoadCPTValues(self):
     m = gum.KTBN(2)
-    m.add(gum.LabelizedVariable("X", "", 2), True)
-    m.add(gum.LabelizedVariable("C", "", 2), False)
+    m.add(gum.RangeVariable("X", "", 2), True)
+    m.add(gum.RangeVariable("C", "", 2), False)
     m.addArc("X", 0, "X", 1)
     m.addArc("C", AT, "X", 1)
 
@@ -149,9 +149,9 @@ class KTBNPersistenceTestCase(pyAgrumTestCase):
 
   def testLoadFallbackFromBN(self):
     bn = gum.BayesNet()
-    bn.add(gum.LabelizedVariable("X[0]", "", 2))
-    bn.add(gum.LabelizedVariable("X[1]", "", 2))
-    bn.add(gum.LabelizedVariable("C", "", 2))
+    bn.add(gum.RangeVariable("X[0]", "", 2))
+    bn.add(gum.RangeVariable("X[1]", "", 2))
+    bn.add(gum.RangeVariable("C", "", 2))
     bn.addArc(bn.idFromName("X[0]"), bn.idFromName("X[1]"))
     bn.addArc(bn.idFromName("C"), bn.idFromName("X[1]"))
     bn.generateCPTs()
@@ -169,8 +169,8 @@ class KTBNPersistenceTestCase(pyAgrumTestCase):
 
   def testK1SaveLoad(self):
     m = gum.KTBN(1)
-    m.add(gum.LabelizedVariable("X", "", 2), True)
-    m.add(gum.LabelizedVariable("C", "", 2), False)
+    m.add(gum.RangeVariable("X", "", 2), True)
+    m.add(gum.RangeVariable("C", "", 2), False)
     m.addArc("C", AT, "X", 0)
     m.cpt("C").fillWith([0.4, 0.6])
     m.cpt("X", 0).fillWith([0.3, 0.7, 0.8, 0.2])  # P(X[0] | C)

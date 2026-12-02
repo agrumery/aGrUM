@@ -47,7 +47,7 @@
 
 #include <agrum/base/multidim/instantiation.h>
 #include <agrum/base/multidim/tensor.h>
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/BN/BayesNetFragment.h>
 #include <agrum/BN/generator/simpleCPTGenerator.h>
 #include <agrum/BN/inference/lazyPropagation.h>
@@ -71,12 +71,12 @@ namespace gum_tests {
     protected:
     static void fill(gum::BayesNet< double >& bn) {
       try {
-        auto var1 = gum::LabelizedVariable("v1", "1", 2);
-        auto var2 = gum::LabelizedVariable("v2", "2", 2);
-        auto var3 = gum::LabelizedVariable("v3", "3", 2);
-        auto var4 = gum::LabelizedVariable("v4", "4", 2);
-        auto var5 = gum::LabelizedVariable("v5", "(gum::Size) 3", 3);
-        auto var6 = gum::LabelizedVariable("v6", "(gum::Size) 3", 3);
+        auto var1 = gum::RangeVariable("v1", "1", 2);
+        auto var2 = gum::RangeVariable("v2", "2", 2);
+        auto var3 = gum::RangeVariable("v3", "3", 2);
+        auto var4 = gum::RangeVariable("v4", "4", 2);
+        auto var5 = gum::RangeVariable("v5", "(gum::Size) 3", 3);
+        auto var6 = gum::RangeVariable("v6", "(gum::Size) 3", 3);
 
         bn.add(var1);
         bn.add(var2);
@@ -106,12 +106,12 @@ namespace gum_tests {
     // the same BN but with no 4-->5
     static void fill2(gum::BayesNet< double >& bn, const gum::BayesNet< double >& source) {
       try {
-        auto var1 = gum::LabelizedVariable("v1", "1", 2);
-        auto var2 = gum::LabelizedVariable("v2", "2", 2);
-        auto var3 = gum::LabelizedVariable("v3", "3", 2);
-        auto var4 = gum::LabelizedVariable("v4", "4", 2);
-        auto var5 = gum::LabelizedVariable("v5", "(gum::Size) 3", 3);
-        auto var6 = gum::LabelizedVariable("v6", "(gum::Size) 3", 3);
+        auto var1 = gum::RangeVariable("v1", "1", 2);
+        auto var2 = gum::RangeVariable("v2", "2", 2);
+        auto var3 = gum::RangeVariable("v3", "3", 2);
+        auto var4 = gum::RangeVariable("v4", "4", 2);
+        auto var5 = gum::RangeVariable("v5", "(gum::Size) 3", 3);
+        auto var6 = gum::RangeVariable("v6", "(gum::Size) 3", 3);
 
         bn.add(var1);
         bn.add(var2);
@@ -467,7 +467,7 @@ namespace gum_tests {
 
     CHECK_EQ(frag2.toString(), tostr2);
 
-    bn2.add(gum::LabelizedVariable("v7", "unused var"));
+    bn2.add(gum::RangeVariable("v7", "unused var", 2));
 
     CHECK_EQ(frag2.toString(), tostr2);
 

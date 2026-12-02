@@ -46,7 +46,7 @@
 
 #include <agrum/base/core/configuration/configuration.h>
 #include <agrum/base/multidim/implementations/multiDimArray.h>
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/BN/BayesNet.h>
 #include <agrum/BN/inference/lazyPropagation.h>
 #include <agrum/BN/inference/ShaferShenoyInference.h>
@@ -87,8 +87,8 @@ namespace gum_tests {
     static void setUp() {
       _bn = new gum::BayesNet< double >();
 
-      gum::LabelizedVariable n1("1", "", 2), n2("2", "", 2), n3("3", "", 2);
-      gum::LabelizedVariable n4("4", "", 2), n5("5", "", 3);
+      gum::RangeVariable n1("1", "", 2), n2("2", "", 2), n3("3", "", 2);
+      gum::RangeVariable n4("4", "", 2), n5("5", "", 3);
 
       i1 = _bn->add(n1);
       i2 = _bn->add(n2);
@@ -1219,13 +1219,13 @@ namespace gum_tests {
   GUM_TEST(LogitInBN) {
     gum::BayesNet< double > bn;
 
-    gum::LabelizedVariable cold("Cold", "", 2);
-    gum::LabelizedVariable flu("Flu", "", 2);
-    gum::LabelizedVariable malaria("Malaria", "", 2);
-    gum::LabelizedVariable fever("Fever", "", 2);
-    gum::LabelizedVariable oneMore("OneMore", "", 2);
-    gum::LabelizedVariable oneMoreParent1("OneMoreParent1", "", 2);
-    gum::LabelizedVariable oneMoreParent2("OneMoreParent2", "", 2);
+    gum::RangeVariable cold("Cold", "", 2);
+    gum::RangeVariable flu("Flu", "", 2);
+    gum::RangeVariable malaria("Malaria", "", 2);
+    gum::RangeVariable fever("Fever", "", 2);
+    gum::RangeVariable oneMore("OneMore", "", 2);
+    gum::RangeVariable oneMoreParent1("OneMoreParent1", "", 2);
+    gum::RangeVariable oneMoreParent2("OneMoreParent2", "", 2);
 
     gum::NodeId idCold    = bn.add(cold);
     gum::NodeId idFlu     = bn.add(flu);
@@ -1347,13 +1347,13 @@ namespace gum_tests {
   }
 
   GUM_TEST(ProbaEvidence) {
-    std::vector< gum::LabelizedVariable* > vars(static_cast< gum::Size >(10));
+    std::vector< gum::RangeVariable* > vars(static_cast< gum::Size >(10));
 
     for (gum::Idx i = 0; i < 10; ++i) {
       std::stringstream str;
       str << "x" << i;
       std::string s = str.str();
-      vars[i]       = new gum::LabelizedVariable(s, s, 2);
+      vars[i]       = new gum::RangeVariable(s, s, 2);
     }
 
     gum::BayesNet< double > bn;
@@ -1599,13 +1599,13 @@ namespace gum_tests {
   }
 
   GUM_TEST(OnChanged) {
-    std::vector< gum::LabelizedVariable* > vars(5);
+    std::vector< gum::RangeVariable* > vars(5);
 
     for (gum::Idx i = 0; i < 5; ++i) {
       std::stringstream str;
       str << "x" << i;
       std::string s = str.str();
-      vars[i]       = new gum::LabelizedVariable(s, s, 2);
+      vars[i]       = new gum::RangeVariable(s, s, 2);
     }
 
     gum::BayesNet< double > xbn;
@@ -1892,8 +1892,8 @@ namespace gum_tests {
     try {
       gum::BayesNet< double > bn;
 
-      gum::LabelizedVariable n1("1", "", 2), n2("2", "", 2), n3("3", "", 3);
-      gum::LabelizedVariable n4("4", "", 4), n5("5", "", 3);
+      gum::RangeVariable n1("1", "", 2), n2("2", "", 2), n3("3", "", 3);
+      gum::RangeVariable n4("4", "", 4), n5("5", "", 3);
 
       auto n_i1 = bn.add(n1);
       auto n_i2 = bn.add(n2);
@@ -1968,8 +1968,8 @@ namespace gum_tests {
       GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS(marg5, p5);
 
       // checking multiply connected components
-      gum::LabelizedVariable n6("6", "", 2), n7("7", "", 3), n8("8", "", 3);
-      gum::LabelizedVariable n9("9", "", 4), n10("10", "", 3);
+      gum::RangeVariable n6("6", "", 2), n7("7", "", 3), n8("8", "", 3);
+      gum::RangeVariable n9("9", "", 4), n10("10", "", 3);
 
       auto i6  = bn.add(n6);
       auto i7  = bn.add(n7);
@@ -2044,7 +2044,7 @@ namespace gum_tests {
       GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS(marg10, p10);
 
       // what if we have a component in which all the nodes have received hard evidence
-      gum::LabelizedVariable n11("11", "", 2), n12("12", "", 3), n13("13", "", 3);
+      gum::RangeVariable n11("11", "", 2), n12("12", "", 3), n13("13", "", 3);
 
       auto i11 = bn.add(n11);
       auto i12 = bn.add(n12);

@@ -49,7 +49,7 @@
 #include <agrum/base/core/configuration/configuration.h>
 #include <agrum/base/core/exceptions.h>
 #include <agrum/base/multidim/tensor.h>
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 
 #include <testunits/gumtest/AgrumTestSuite.h>
 #include <testunits/gumtest/utils.h>
@@ -64,9 +64,9 @@ namespace gum_tests {
     // a binary variable with one parent of 30 values: 30 rows. A tensor only keeps pointers on its
     // variables: they live with it (no static variable, still alive when the leaks are counted)
     struct DisplayedTensor {
-      gum::LabelizedVariable x{"x", "", 2};
-      gum::LabelizedVariable p{"p", "", 30};
-      gum::Tensor< double >  t;
+      gum::RangeVariable    x{"x", "", 2};
+      gum::RangeVariable    p{"p", "", 30};
+      gum::Tensor< double > t;
 
       DisplayedTensor() {
         t << x << p;

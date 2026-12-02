@@ -1,7 +1,7 @@
 import pyagrum as gum
 
 bn = gum.BayesNet("example")
-bn.add(gum.LabelizedVariable("A", "a binary variable", 2))
+bn.add(gum.RangeVariable("A", "a binary variable", 2))
 # 0
 bn.add("B{yes|no|maybe}")  # a variable in fast syntax
 # 1

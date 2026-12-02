@@ -59,7 +59,7 @@
 #include <agrum/base/multidim/implementations/multiDimFunctionGraphManager.h>
 #include <agrum/base/multidim/instantiation.h>
 // =========================================================================
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 
 // =========================================================================
 
@@ -141,18 +141,18 @@ namespace gum_tests {
     }
 
     public:
-    gum::LabelizedVariable *Cvar, *PLvar, *APUvar, *BPUvar, *ADRvar, *BDRvar, *BOvar, *Cprimevar;
+    gum::RangeVariable *Cvar, *PLvar, *APUvar, *BPUvar, *ADRvar, *BDRvar, *BOvar, *Cprimevar;
 
     MultiDimFunctionGraphTestSuite() {
       try {
-        Cvar      = new gum::LabelizedVariable("C", "C", 2);
-        PLvar     = new gum::LabelizedVariable("PL", "PL", 2);
-        APUvar    = new gum::LabelizedVariable("APU", "APU", 2);
-        BPUvar    = new gum::LabelizedVariable("BPU", "BPU", 2);
-        ADRvar    = new gum::LabelizedVariable("ADR", "ADR", 2);
-        BDRvar    = new gum::LabelizedVariable("BDR", "BDR", 2);
-        BOvar     = new gum::LabelizedVariable("BO", "BO", 2);
-        Cprimevar = new gum::LabelizedVariable("C'", "C'", 2);
+        Cvar      = new gum::RangeVariable("C", "C", 2);
+        PLvar     = new gum::RangeVariable("PL", "PL", 2);
+        APUvar    = new gum::RangeVariable("APU", "APU", 2);
+        BPUvar    = new gum::RangeVariable("BPU", "BPU", 2);
+        ADRvar    = new gum::RangeVariable("ADR", "ADR", 2);
+        BDRvar    = new gum::RangeVariable("BDR", "BDR", 2);
+        BOvar     = new gum::RangeVariable("BO", "BO", 2);
+        Cprimevar = new gum::RangeVariable("C'", "C'", 2);
       } catch (gum::Exception& e) { GUM_SHOWERROR(e); }
     }
 
@@ -240,7 +240,7 @@ namespace gum_tests {
           for (int j = 0; j < 10; j++) {
             std::stringstream varName;
             varName << "var" << j;
-            varList->insert(new gum::LabelizedVariable(varName.str(), "", 2 + rand() % 4));
+            varList->insert(new gum::RangeVariable(varName.str(), "", 2 + rand() % 4));
           }
 
           gum::MultiDimFunctionGraphGenerator gene(2, 5, *varList);
@@ -315,7 +315,7 @@ namespace gum_tests {
       // *********************************************************************
       // Tests
       // *********************************************************************
-      gum::LabelizedVariable* Banditovar = new gum::LabelizedVariable("Bandito", "Desperado", 2);
+      gum::RangeVariable* Banditovar = new gum::RangeVariable("Bandito", "Desperado", 2);
 
       // Test isTerminalNode
       CHECK_EQ(functionGraph->isTerminalNode(16), true);
@@ -618,7 +618,7 @@ namespace gum_tests {
       // *********************************************************************
       // Testing replace()
       // *********************************************************************
-      gum::LabelizedVariable* lv = new gum::LabelizedVariable("Test", "Cornichon", 2);
+      gum::RangeVariable* lv = new gum::RangeVariable("Test", "Cornichon", 2);
       CHECK_THROWS_AS(functionGraph->replace(*Cvar, *lv), const gum::OperationNotAllowed&);
       delete lv;
 
@@ -635,7 +635,7 @@ namespace gum_tests {
           = gum::MultiDimFunctionGraph< double >::getReducedAndOrderedInstance();
       gum::List< gum::NodeId > idList;
       _fillFactory_(functionGraph, &idList);
-      gum::LabelizedVariable* lv = new gum::LabelizedVariable("Test", "Cornichon", 2);
+      gum::RangeVariable* lv = new gum::RangeVariable("Test", "Cornichon", 2);
 
       // *********************************************************************
       // Test nbrDim(), domainSize(), realSize()
@@ -714,16 +714,16 @@ namespace gum_tests {
       // *********************************************************************
       // Testing CopyAndReassign method
       // *********************************************************************
-      gum::LabelizedVariable *Bijouvar, *Caillouvar, *Chouvar, *Genouvar, *Hibouvar, *Joujouvar,
+      gum::RangeVariable *Bijouvar, *Caillouvar, *Chouvar, *Genouvar, *Hibouvar, *Joujouvar,
           *Pouvar, *Bijouprimevar;
-      Bijouvar      = new gum::LabelizedVariable("Bijou", "Un bijou, des bijoux", 2);
-      Caillouvar    = new gum::LabelizedVariable("Caillou", "Un caillou, des cailloux", 2);
-      Chouvar       = new gum::LabelizedVariable("Chouvar", "Un chou, des choux", 2);
-      Genouvar      = new gum::LabelizedVariable("Genou", "Un genou, des genoux", 2);
-      Hibouvar      = new gum::LabelizedVariable("Hibou", "Un hibou, des hiboux", 2);
-      Joujouvar     = new gum::LabelizedVariable("Joujou", "Un joujou, des joujoux", 2);
-      Pouvar        = new gum::LabelizedVariable("Pouvar", "Un pou, des poux", 2);
-      Bijouprimevar = new gum::LabelizedVariable("Bijou'", "Un bijou', des bijou'x", 2);
+      Bijouvar      = new gum::RangeVariable("Bijou", "Un bijou, des bijoux", 2);
+      Caillouvar    = new gum::RangeVariable("Caillou", "Un caillou, des cailloux", 2);
+      Chouvar       = new gum::RangeVariable("Chouvar", "Un chou, des choux", 2);
+      Genouvar      = new gum::RangeVariable("Genou", "Un genou, des genoux", 2);
+      Hibouvar      = new gum::RangeVariable("Hibou", "Un hibou, des hiboux", 2);
+      Joujouvar     = new gum::RangeVariable("Joujou", "Un joujou, des joujoux", 2);
+      Pouvar        = new gum::RangeVariable("Pouvar", "Un pou, des poux", 2);
+      Bijouprimevar = new gum::RangeVariable("Bijou'", "Un bijou', des bijou'x", 2);
 
       gum::Bijection< const gum::DiscreteVariable*, const gum::DiscreteVariable* > map;
       map.insert(Cvar, Bijouvar);
@@ -740,8 +740,7 @@ namespace gum_tests {
       GUM_CHECK_ASSERT_THROWS_NOTHING(functionGraph2->clear(););
 
       map.eraseFirst(PLvar);
-      gum::LabelizedVariable* failvar
-          = new gum::LabelizedVariable("Fail", "Different domain size", 3);
+      gum::RangeVariable* failvar = new gum::RangeVariable("Fail", "Different domain size", 3);
       map.insert(PLvar, failvar);
       CHECK_THROWS_AS(functionGraph2->copyAndReassign(*functionGraph, map),
                       const gum::InvalidArgument&);
@@ -842,8 +841,7 @@ namespace gum_tests {
       output.close();
       if (output.fail()) { GUM_ERROR(gum::IOError, "Writting in the ostream failed.") }
 
-      gum::LabelizedVariable* phantomvar
-          = new gum::LabelizedVariable("Phantom", "Not here, nor there", 2);
+      gum::RangeVariable* phantomvar = new gum::RangeVariable("Phantom", "Not here, nor there", 2);
       functionGraph->add(*phantomvar);
       GUM_CHECK_ASSERT_THROWS_NOTHING(
           functionGraph->manager()->moveTo(Cprimevar,
@@ -855,9 +853,9 @@ namespace gum_tests {
   }
 
   GUM_TEST(SetSonKeepsParentLinksConsistent) {
-    gum::LabelizedVariable x("x", "", 2);
-    gum::LabelizedVariable y("y", "", 2);
-    auto                   fg = std::unique_ptr< gum::MultiDimFunctionGraph< double > >(
+    gum::RangeVariable x("x", "", 2);
+    gum::RangeVariable y("y", "", 2);
+    auto               fg = std::unique_ptr< gum::MultiDimFunctionGraph< double > >(
         gum::MultiDimFunctionGraph< double >::getReducedAndOrderedInstance());
     fg->add(x);
     fg->add(y);
@@ -911,10 +909,10 @@ namespace gum_tests {
   }
 
   GUM_TEST(EraseNodeUnregistersItselfFromItsSons) {
-    gum::LabelizedVariable x("x", "", 2);
-    gum::LabelizedVariable y("y", "", 2);
-    gum::LabelizedVariable z("z", "", 2);
-    auto                   fg = std::unique_ptr< gum::MultiDimFunctionGraph< double > >(
+    gum::RangeVariable x("x", "", 2);
+    gum::RangeVariable y("y", "", 2);
+    gum::RangeVariable z("z", "", 2);
+    auto               fg = std::unique_ptr< gum::MultiDimFunctionGraph< double > >(
         gum::MultiDimFunctionGraph< double >::getReducedAndOrderedInstance());
     fg->add(x);
     fg->add(y);

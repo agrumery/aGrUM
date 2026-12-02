@@ -53,6 +53,7 @@
 #include <agrum/base/core/multiPriorityQueue.h>
 // =========================================================================
 // =========================================================================
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/FMDP/learning/datastructure/incrementalGraphLearner.h>
 
 // =========================================================================

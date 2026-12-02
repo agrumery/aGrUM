@@ -47,6 +47,7 @@
 
 #include <agrum/base/core/threads/threadExecutor.h>
 #include <agrum/base/core/threads/threads.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/CN/credalNet.h>
 #include <agrum/CN/polytope/LpInterface.h>
 
@@ -357,9 +358,9 @@ namespace gum_tests {
     // Binary node with interval [0,1] per modality → full simplex (vacuous).
     // Bug6: _sort_varType_ exited vertex loop after first vertex, misclassifying as Credal.
     gum::BayesNet< double > bn_min, bn_max;
-    auto                    a = bn_min.add(gum::LabelizedVariable("A", "A", 2));
+    auto                    a = bn_min.add(gum::RangeVariable("A", "A", 2));
     bn_min.cpt(a).fillWith({0.0, 0.0});
-    bn_max.add(gum::LabelizedVariable("A", "A", 2));
+    bn_max.add(gum::RangeVariable("A", "A", 2));
     bn_max.cpt(bn_max.idFromName("A")).fillWith({1.0, 1.0});
 
     gum::credal::CredalNet< double > cn(bn_min, bn_max);
@@ -371,8 +372,8 @@ namespace gum_tests {
 
   GUM_TEST(FillConstraintsByName) {
     gum::BayesNet< double > bn;
-    bn.add(gum::LabelizedVariable("A", "A", 2));
-    bn.add(gum::LabelizedVariable("B", "B", 2));
+    bn.add(gum::RangeVariable("A", "A", 2));
+    bn.add(gum::RangeVariable("B", "B", 2));
     bn.addArc("A", "B");
     bn.cpt("A").fillWith({0.5, 0.5});
     bn.cpt("B").fillWith({0.5, 0.5, 0.5, 0.5});

@@ -223,8 +223,8 @@ class TestCtbnIndependence(pyAgrumTestCase):
     # The degrees of freedom of the F test are the transition counts over all the trajectories (Bregoli et al.
     # 2020, eq. 18): two copies of a trajectory double them.
     ctbn = ct.CTBN()
-    ctbn.add(gum.LabelizedVariable("X", "X", 2))
-    ctbn.add(gum.LabelizedVariable("Y", "Y", 2))
+    ctbn.add(gum.LabelizedVariable("X", "X", ["0", "1"]))
+    ctbn.add(gum.LabelizedVariable("Y", "Y", ["0", "1"]))
     ctbn.addArc("Y", "X")
     ctbn.CIM("X")[{"Y": 0}] = [[-1, 1], [1, -1]]
     ctbn.CIM("X")[{"Y": 1}] = [[-3, 3], [3, -3]]
@@ -249,8 +249,8 @@ class TestCtbnIndependence(pyAgrumTestCase):
     # X jumps 1.5 times faster when Y=1: with 100 trajectories, about 2500 transitions of X, the dependence is
     # far beyond the acceptance interval of the F test.
     ctbn = ct.CTBN()
-    ctbn.add(gum.LabelizedVariable("X", "X", 2))
-    ctbn.add(gum.LabelizedVariable("Y", "Y", 2))
+    ctbn.add(gum.LabelizedVariable("X", "X", ["0", "1"]))
+    ctbn.add(gum.LabelizedVariable("Y", "Y", ["0", "1"]))
     ctbn.addArc("Y", "X")
     ctbn.CIM("X")[{"Y": 0}] = [[-1, 1], [1, -1]]
     ctbn.CIM("X")[{"Y": 1}] = [[-1.5, 1.5], [1.5, -1.5]]
@@ -267,8 +267,8 @@ class TestCtbnIndependence(pyAgrumTestCase):
     # Y=1). The time to transition test compares the exit rates only (Bregoli et al. 2020, eq. 18): it accepts,
     # and the state to state test finds the dependence.
     ctbn = ct.CTBN()
-    ctbn.add(gum.LabelizedVariable("X", "X", 3))
-    ctbn.add(gum.LabelizedVariable("Y", "Y", 2))
+    ctbn.add(gum.LabelizedVariable("X", "X", ["0", "1", "2"]))
+    ctbn.add(gum.LabelizedVariable("Y", "Y", ["0", "1"]))
     ctbn.addArc("Y", "X")
 
     def trajectory(y, cycle):
@@ -288,8 +288,8 @@ class TestCtbnIndependence(pyAgrumTestCase):
     # X jumps every time unit whatever Y; Y only moves to 1 at 59.95, and X does not jump while Y=1: no exit of X is
     # seen given Y=1 (r1 = 0), so this configuration brings no evidence against the independence.
     ctbn = ct.CTBN()
-    ctbn.add(gum.LabelizedVariable("X", "X", 2))
-    ctbn.add(gum.LabelizedVariable("Y", "Y", 2))
+    ctbn.add(gum.LabelizedVariable("X", "X", ["0", "1"]))
+    ctbn.add(gum.LabelizedVariable("Y", "Y", ["0", "1"]))
     ctbn.addArc("Y", "X")
 
     # a row (t, X, x) is a jump of X out of x at time t; the last rows give the states at the horizon
@@ -304,8 +304,8 @@ class TestCtbnIndependence(pyAgrumTestCase):
     # X jumps every time unit when Y=0 and every 1.44 time units when Y=1 (600 time units each): the F test rejects
     # the independence at 10% but not at 5% (the default).
     ctbn = ct.CTBN()
-    ctbn.add(gum.LabelizedVariable("X", "X", 2))
-    ctbn.add(gum.LabelizedVariable("Y", "Y", 2))
+    ctbn.add(gum.LabelizedVariable("X", "X", ["0", "1"]))
+    ctbn.add(gum.LabelizedVariable("Y", "Y", ["0", "1"]))
     ctbn.addArc("Y", "X")
 
     def trajectory(y, dwell):

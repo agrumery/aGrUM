@@ -42,6 +42,7 @@
 
 
 #include <iostream>
+#include <limits>
 #include <sstream>
 #include <string>
 
@@ -114,5 +115,20 @@ namespace gum_tests {
   GUM_TEST(IsNumerical) {
     gum::RangeVariable var("var", "var", 0, 5);
     CHECK(var.isNumerical());
+  }
+
+  GUM_TEST(NumberOfValues) {
+    // Arrange & Act
+    gum::RangeVariable var("var", "var", 4);   // an int literal: the number of values
+    gum::RangeVariable empty("empty", "empty", 0);
+    // Assert
+    CHECK_EQ(var.minVal(), 0L);
+    CHECK_EQ(var.maxVal(), 3L);
+    CHECK_EQ(var.domainSize(), static_cast< gum::Size >(4));
+    CHECK_EQ(var.toString(), "var:Range([0,3])");
+    CHECK(empty.empty());
+    CHECK_EQ(empty.domainSize(), static_cast< gum::Size >(0));
+    CHECK_THROWS_AS(gum::RangeVariable("big", "big", std::numeric_limits< gum::Size >::max()),
+                    gum::OutOfBounds);
   }
 }   // namespace gum_tests

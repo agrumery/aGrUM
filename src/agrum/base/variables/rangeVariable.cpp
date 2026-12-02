@@ -46,6 +46,8 @@
  * @author Pierre-Henri WUILLEMIN(_at_LIP6) & Christophe GONZALES(_at_AMU)
  */
 
+#include <limits>
+
 #include <agrum/base/core/fastSyntax.h>
 #include <agrum/base/variables/rangeVariable.h>
 
@@ -63,6 +65,15 @@ namespace gum {
                                long             minVal,
                                long             maxVal) :
       DiscreteVariable(aName, aDesc), _minBound_(minVal), _maxBound_(maxVal) {
+    GUM_CONSTRUCTOR(RangeVariable);
+  }
+
+  RangeVariable::RangeVariable(std::string_view aName, std::string_view aDesc, Size n) :
+      DiscreteVariable(aName, aDesc), _minBound_(0), _maxBound_(-1) {
+    if (n > static_cast< Size >(std::numeric_limits< long >::max())) {
+      GUM_ERROR(OutOfBounds, "RangeVariable " << aName << ": too many values (" << n << ")")
+    }
+    _maxBound_ = static_cast< long >(n) - 1;
     GUM_CONSTRUCTOR(RangeVariable);
   }
 

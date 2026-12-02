@@ -146,11 +146,11 @@ namespace gum_tests {
     gum::LabelizedVariable* var5;
 
     BayesNetTestSuite() {
-      var1 = new gum::LabelizedVariable("var1", "1", 2);
-      var2 = new gum::LabelizedVariable("var2", "2", 2);
-      var3 = new gum::LabelizedVariable("var3", "3", 2);
-      var4 = new gum::LabelizedVariable("var4", "4", 2);
-      var5 = new gum::LabelizedVariable("var5", "(gum::Size) 3", 3);
+      var1 = new gum::LabelizedVariable("var1", "1", {"0", "1"});
+      var2 = new gum::LabelizedVariable("var2", "2", {"0", "1"});
+      var3 = new gum::LabelizedVariable("var3", "3", {"0", "1"});
+      var4 = new gum::LabelizedVariable("var4", "4", {"0", "1"});
+      var5 = new gum::LabelizedVariable("var5", "(gum::Size) 3", {"0", "1", "2"});
     }
 
     ~BayesNetTestSuite() {
@@ -473,7 +473,7 @@ namespace gum_tests {
     try {
       gum::BayesNet< double > bn;
       for (const auto& x: {"A", "B", "C"}) {
-        bn.add(gum::LabelizedVariable(x, x, 2));
+        bn.add(gum::RangeVariable(x, x, 2));
       }
       for (const auto& [first, second]: {std::make_pair("A", "C"), std::make_pair("B", "C")}) {
         bn.addArc(first, second);
@@ -845,7 +845,7 @@ namespace gum_tests {
   GUM_TEST(OneStateVariableIsRefused) {
     // a variable with a single state is a constant: refused whatever the way it is added
     gum::BayesNet< double >      bn;
-    const gum::LabelizedVariable one("A", "", 1);
+    const gum::LabelizedVariable one("A", "", {"0"});
     CHECK_THROWS_AS(bn.add(one), const gum::OperationNotAllowed&);
     CHECK_THROWS_AS(bn.add(one, gum::NodeId(3)), const gum::OperationNotAllowed&);
     CHECK_THROWS_AS(bn.addOR(one), const gum::OperationNotAllowed&);
@@ -1053,7 +1053,7 @@ namespace gum_tests {
     // the fast description of a BN with awkward names is read back
     gum::BayesNet< double > awkward;
     for (const auto& name: {"X-ray", "l'eau", " a", "X+", "*x", "a;b"})
-      awkward.add(gum::LabelizedVariable(name, name, 2));
+      awkward.add(gum::LabelizedVariable(name, name, {"0", "1"}));
     std::string desc;
     for (const auto node: awkward.nodes()) {
       if (!desc.empty()) desc += ";";
@@ -1336,8 +1336,8 @@ namespace gum_tests {
     // (a leak would be reported by the debug build)
     auto bn = gum::BayesNet< double >::fastPrototype("A->B");
 
-    const gum::LabelizedVariable oneState("U", "", 1);
-    const gum::LabelizedVariable duplicate("A", "", 2);
+    const gum::LabelizedVariable oneState("U", "", {"0"});
+    const gum::LabelizedVariable duplicate("A", "", {"0", "1"});
 
     CHECK_THROWS_AS(bn.addOR(oneState), const gum::OperationNotAllowed&);
     CHECK_THROWS_AS(bn.addNoisyOR(oneState, 0.5), const gum::OperationNotAllowed&);

@@ -51,7 +51,7 @@
 #include <testunits/gumtest/AgrumTestSuite.h>
 // ==============================================================================
 #include <agrum/base/multidim/implementations/multiDimFunctionGraph.h>
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/FMDP/fmdp.h>
 #include <agrum/FMDP/io/dat/fmdpDatReader.h>
 #include <agrum/FMDP/planning/structuredPlaner.h>
@@ -94,7 +94,7 @@ namespace gum_tests {
       // Both actions leave the state unchanged; "good" pays 10 and "bad" pays 1, so the optimal
       // policy is "good" everywhere and V = 10 / (1 - gamma) = 100.
       gum::FMDP< double > fmdp(true);
-      auto*               x = new gum::LabelizedVariable("x", "", 2);
+      auto*               x = new gum::RangeVariable("x", "", 2);
       fmdp.addVariable(x);
       const auto* xp = fmdp.main2prime(x);
       fmdp.addAction(1, "bad");
@@ -156,7 +156,7 @@ namespace gum_tests {
       // f = 1 and 0 otherwise, "bad" always pays 1. Hence V(f=0) = 1 / (1 - gamma) = 10 with
       // "bad" and V(f=1) = 10 / (1 - gamma) = 100 with "good".
       gum::FMDP< double > fmdp(true);
-      auto*               f = new gum::LabelizedVariable("f", "", 2);
+      auto*               f = new gum::RangeVariable("f", "", 2);
       fmdp.addVariable(f);
       fmdp.addAction(1, "bad");
       fmdp.addAction(2, "good");

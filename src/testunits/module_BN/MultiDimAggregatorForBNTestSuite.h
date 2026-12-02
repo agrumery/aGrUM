@@ -92,7 +92,7 @@ namespace gum_tests {
       ss << "var" << (i + 1);
       ss >> str;
 
-      gum::LabelizedVariable var(str, str, 4);
+      gum::RangeVariable var(str, str, 4);
 
       if (i == 0) {
         idList.insert(bn.add(var, new gum::aggregator::Min< double >()));
@@ -156,13 +156,13 @@ namespace gum_tests {
   GUM_TEST(NoisyORNetInBN) {
     gum::BayesNet< double > bn;
 
-    gum::LabelizedVariable cold("Cold", "", 2);
-    gum::LabelizedVariable flu("Flu", "", 2);
-    gum::LabelizedVariable malaria("Malaria", "", 2);
-    gum::LabelizedVariable fever("Fever", "", 2);
-    gum::LabelizedVariable oneMore("OneMore", "", 2);
-    gum::LabelizedVariable oneMoreParent1("OneMoreParent1", "", 2);
-    gum::LabelizedVariable oneMoreParent2("OneMoreParent2", "", 2);
+    gum::RangeVariable cold("Cold", "", 2);
+    gum::RangeVariable flu("Flu", "", 2);
+    gum::RangeVariable malaria("Malaria", "", 2);
+    gum::RangeVariable fever("Fever", "", 2);
+    gum::RangeVariable oneMore("OneMore", "", 2);
+    gum::RangeVariable oneMoreParent1("OneMoreParent1", "", 2);
+    gum::RangeVariable oneMoreParent2("OneMoreParent2", "", 2);
 
     gum::NodeId idCold           = bn.add(cold);
     gum::NodeId idFlu            = bn.add(flu);
@@ -239,13 +239,13 @@ namespace gum_tests {
   GUM_TEST(NoisyORCompoundInBN) {
     gum::BayesNet< double > bn;
 
-    gum::LabelizedVariable cold("Cold", "", 2);
-    gum::LabelizedVariable flu("Flu", "", 2);
-    gum::LabelizedVariable malaria("Malaria", "", 2);
-    gum::LabelizedVariable fever("Fever", "", 2);
-    gum::LabelizedVariable oneMore("OneMore", "", 2);
-    gum::LabelizedVariable oneMoreParent1("OneMoreParent1", "", 2);
-    gum::LabelizedVariable oneMoreParent2("OneMoreParent2", "", 2);
+    gum::RangeVariable cold("Cold", "", 2);
+    gum::RangeVariable flu("Flu", "", 2);
+    gum::RangeVariable malaria("Malaria", "", 2);
+    gum::RangeVariable fever("Fever", "", 2);
+    gum::RangeVariable oneMore("OneMore", "", 2);
+    gum::RangeVariable oneMoreParent1("OneMoreParent1", "", 2);
+    gum::RangeVariable oneMoreParent2("OneMoreParent2", "", 2);
 
     gum::NodeId idCold           = bn.add(cold);
     gum::NodeId idFlu            = bn.add(flu);
@@ -325,13 +325,13 @@ namespace gum_tests {
   GUM_TEST(NoisyANDInBN) {
     gum::BayesNet< double > bn;
 
-    gum::LabelizedVariable cold("Cold", "", 2);
-    gum::LabelizedVariable flu("Flu", "", 2);
-    gum::LabelizedVariable malaria("Malaria", "", 2);
-    gum::LabelizedVariable fever("Fever", "", 2);
-    gum::LabelizedVariable oneMore("OneMore", "", 2);
-    gum::LabelizedVariable oneMoreParent1("OneMoreParent1", "", 2);
-    gum::LabelizedVariable oneMoreParent2("OneMoreParent2", "", 2);
+    gum::RangeVariable cold("Cold", "", 2);
+    gum::RangeVariable flu("Flu", "", 2);
+    gum::RangeVariable malaria("Malaria", "", 2);
+    gum::RangeVariable fever("Fever", "", 2);
+    gum::RangeVariable oneMore("OneMore", "", 2);
+    gum::RangeVariable oneMoreParent1("OneMoreParent1", "", 2);
+    gum::RangeVariable oneMoreParent2("OneMoreParent2", "", 2);
 
     gum::NodeId idCold    = bn.add(cold);
     gum::NodeId idFlu     = bn.add(flu);
@@ -411,8 +411,8 @@ namespace gum_tests {
   }
 
   GUM_TEST(BNwithMinNoParents) {
-    auto                   bn = gum::BayesNet< double >::fastPrototype("A->B->C");
-    gum::LabelizedVariable var("min", "min", 4);
+    auto               bn = gum::BayesNet< double >::fastPrototype("A->B->C");
+    gum::RangeVariable var("min", "min", 4);
     bn.add(var, new gum::aggregator::Min< double >());
     {
       gum::LazyPropagation< double > ie(&bn);
@@ -457,7 +457,7 @@ namespace gum_tests {
     // a parent refused by the CPT of the child must not leave a dangling arc
     gum::BayesNet< double > bn;
     const auto              s = bn.addSUM(gum::RangeVariable("S", "", 0, 4));
-    const auto              l = bn.add(gum::LabelizedVariable("L", "", 2));
+    const auto              l = bn.add(gum::LabelizedVariable("L", "", {"0", "1"}));
     CHECK_THROWS_AS(bn.addArc(l, s), const gum::TypeError&);
     CHECK_FALSE(bn.dag().existsArc(l, s));
     CHECK_EQ(bn.cpt(s).nbrDim(), gum::Size(1));
@@ -465,8 +465,8 @@ namespace gum_tests {
 
   GUM_TEST(RefusedWeightLeavesTheBNConsistent) {
     gum::BayesNet< double > bn;
-    const auto              y = bn.addNoisyOR(gum::LabelizedVariable("Y", "", 2), 0.2);
-    const auto              a = bn.add(gum::LabelizedVariable("A", "", 2));
+    const auto              y = bn.addNoisyOR(gum::LabelizedVariable("Y", "", {"0", "1"}), 0.2);
+    const auto              a = bn.add(gum::LabelizedVariable("A", "", {"0", "1"}));
     CHECK_THROWS_AS(bn.addWeightedArc(a, y, 1.5), const gum::OutOfBounds&);
     CHECK_FALSE(bn.dag().existsArc(a, y));
     CHECK_EQ(bn.cpt(y).nbrDim(), gum::Size(1));

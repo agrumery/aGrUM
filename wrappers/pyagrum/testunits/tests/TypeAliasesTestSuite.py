@@ -83,14 +83,14 @@ class TestTypeAliases(pyAgrumTestCase):
     self.assertEqual(_members(gum.BNInference), expected)
 
     bn = gum.BayesNet()
-    bn.add(gum.LabelizedVariable("x", "", 2))
+    bn.add(gum.RangeVariable("x", "", 2))
     self.assertIsInstance(gum.LazyPropagation(bn), tuple(_members(gum.BNInference)))
 
   def testMRFInference(self):
     self.assertIs(gum.MRFInference, gum.ShaferShenoyMRFInference)
 
     mrf = gum.MarkovRandomField()
-    mrf.add(gum.LabelizedVariable("x", "", 2))
+    mrf.add(gum.RangeVariable("x", "", 2))
     self.assertIsInstance(gum.ShaferShenoyMRFInference(mrf), gum.MRFInference)
 
   def testCNInference(self):

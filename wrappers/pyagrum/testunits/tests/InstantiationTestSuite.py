@@ -47,7 +47,7 @@ from .pyAgrumTestSuite import addTests, pyAgrumTestCase
 
 class TestInstantiation(pyAgrumTestCase):
   def testInPlaceOperatorsKeepOwnership(self):
-    a = gum.LabelizedVariable("a", "", 3)
+    a = gum.RangeVariable("a", "", 3)
     i = gum.Instantiation()
     i.add(a)
     i += 2

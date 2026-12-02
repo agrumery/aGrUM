@@ -44,7 +44,7 @@
 #include <sstream>
 #include <string>
 
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/KTBN/KTBN.h>
 
 #include <testunits/gumtest/AgrumTestSuite.h>
@@ -58,8 +58,8 @@ namespace gum_tests {
     // canonical k=2 model (no CPTs): temporal X{2}, atemporal C{2}, X@0->X@1, C->X@1
     static gum::KTBN< double > buildK2Model() {
       gum::KTBN< double > m(2);
-      m.add(gum::LabelizedVariable("X", "", 2), true);
-      m.add(gum::LabelizedVariable("C", "", 2), false);
+      m.add(gum::RangeVariable("X", "", 2), true);
+      m.add(gum::RangeVariable("C", "", 2), false);
       m.addArc("X", 0, "X", 1);
       m.addArc("C", AT, "X", 1);
       return m;
@@ -93,7 +93,7 @@ namespace gum_tests {
     GUM_CHECK_TENSOR_ALMOST_EQUALS(b.cpt("X", 1), a.cpt("X", 1));
 
     // deep-copy independence: mutating the copy must not touch the original
-    b.add(gum::LabelizedVariable("Z", "", 2), true);
+    b.add(gum::RangeVariable("Z", "", 2), true);
     CHECK(b.exists("Z"));
     CHECK_FALSE(a.exists("Z"));
     b.eraseArc("X", 0, "X", 1);
@@ -138,8 +138,8 @@ namespace gum_tests {
     // k=1 (order-0): X[0] alone is a valid temporal process, must not throw
     {
       gum::BayesNet< double > bn;
-      bn.add(gum::LabelizedVariable("X[0]", "", 2));
-      bn.add(gum::LabelizedVariable("C", "", 2));
+      bn.add(gum::RangeVariable("X[0]", "", 2));
+      bn.add(gum::RangeVariable("C", "", 2));
       bn.addArc(bn.idFromName("C"), bn.idFromName("X[0]"));
       bn.generateCPTs();
 
@@ -155,9 +155,9 @@ namespace gum_tests {
     // process. Declaring it says the same thing explicitly, without the warning.
     {
       gum::BayesNet< double > bn;
-      bn.add(gum::LabelizedVariable("X[0]", "", 2));
-      bn.add(gum::LabelizedVariable("X[1]", "", 2));
-      bn.add(gum::LabelizedVariable("Y[0]", "", 2));   // Y has only one slice → orphan
+      bn.add(gum::RangeVariable("X[0]", "", 2));
+      bn.add(gum::RangeVariable("X[1]", "", 2));
+      bn.add(gum::RangeVariable("Y[0]", "", 2));   // Y has only one slice → orphan
       bn.generateCPTs();
 
       std::vector< std::string > warnings;
@@ -188,8 +188,8 @@ namespace gum_tests {
     // no process survives and k falls back to 1
     {
       gum::BayesNet< double > bn;
-      bn.add(gum::LabelizedVariable("X[0]", "", 2));
-      bn.add(gum::LabelizedVariable("X[2]", "", 2));
+      bn.add(gum::RangeVariable("X[0]", "", 2));
+      bn.add(gum::RangeVariable("X[2]", "", 2));
       bn.generateCPTs();
 
       std::vector< std::string > warnings;
@@ -204,9 +204,9 @@ namespace gum_tests {
     // temporal -> atemporal arc is rejected
     {
       gum::BayesNet< double > bn;
-      bn.add(gum::LabelizedVariable("X[0]", "", 2));
-      bn.add(gum::LabelizedVariable("X[1]", "", 2));
-      bn.add(gum::LabelizedVariable("C", "", 2));
+      bn.add(gum::RangeVariable("X[0]", "", 2));
+      bn.add(gum::RangeVariable("X[1]", "", 2));
+      bn.add(gum::RangeVariable("C", "", 2));
       bn.addArc(bn.idFromName("X[1]"), bn.idFromName("C"));   // temporal -> atemporal
       bn.generateCPTs();
       CHECK_THROWS_AS(gum::KTBN< double >::fromBN(bn), const gum::OperationNotAllowed&);
@@ -215,8 +215,8 @@ namespace gum_tests {
     // future -> past arc is rejected
     {
       gum::BayesNet< double > bn;
-      bn.add(gum::LabelizedVariable("X[0]", "", 2));
-      bn.add(gum::LabelizedVariable("X[1]", "", 2));
+      bn.add(gum::RangeVariable("X[0]", "", 2));
+      bn.add(gum::RangeVariable("X[1]", "", 2));
       bn.addArc(bn.idFromName("X[1]"), bn.idFromName("X[0]"));   // slice 1 -> slice 0
       bn.generateCPTs();
       CHECK_THROWS_AS(gum::KTBN< double >::fromBN(bn), const gum::OperationNotAllowed&);
@@ -225,13 +225,13 @@ namespace gum_tests {
     // toBN() returns an INDEPENDENT deep copy: mutating it must not touch the KTBN
     {
       gum::KTBN< double > m(2);
-      m.add(gum::LabelizedVariable("X", "", 2), true);
+      m.add(gum::RangeVariable("X", "", 2), true);
       m.addArc("X", 0, "X", 1);
       m.generateCPTs();
 
       gum::BayesNet< double > bn     = m.toBN();
       const gum::Size         before = m.size();
-      bn.add(gum::LabelizedVariable("NEW", "", 2));   // mutate the returned BN
+      bn.add(gum::RangeVariable("NEW", "", 2));   // mutate the returned BN
       CHECK_FALSE(m.exists("NEW"));
       CHECK_EQ(m.size(), before);
     }
@@ -239,9 +239,9 @@ namespace gum_tests {
     // bare "Y" (atemporal) collides with bracket "Y[0]"/"Y[1]" (temporal)
     {
       gum::BayesNet< double > bn;
-      bn.add(gum::LabelizedVariable("Y", "", 2));
-      bn.add(gum::LabelizedVariable("Y[0]", "", 2));
-      bn.add(gum::LabelizedVariable("Y[1]", "", 2));
+      bn.add(gum::RangeVariable("Y", "", 2));
+      bn.add(gum::RangeVariable("Y[0]", "", 2));
+      bn.add(gum::RangeVariable("Y[1]", "", 2));
       bn.generateCPTs();
       CHECK_THROWS_AS(gum::KTBN< double >::fromBN(bn), const gum::OperationNotAllowed&);
     }
@@ -254,9 +254,9 @@ namespace gum_tests {
     // fail to find anything if the rename had not happened.
     {
       gum::BayesNet< double > bn;
-      bn.add(gum::LabelizedVariable("X0", "", 2));
-      bn.add(gum::LabelizedVariable("X1", "", 2));
-      bn.add(gum::LabelizedVariable("C", "", 2));
+      bn.add(gum::RangeVariable("X0", "", 2));
+      bn.add(gum::RangeVariable("X1", "", 2));
+      bn.add(gum::RangeVariable("C", "", 2));
       bn.addArc(bn.idFromName("X0"), bn.idFromName("X1"));
       bn.addArc(bn.idFromName("C"), bn.idFromName("X1"));
       bn.generateCPTs();
@@ -272,8 +272,8 @@ namespace gum_tests {
     // k=1 (order-0): a lone "X0" is a complete process on its own, must not throw
     {
       gum::BayesNet< double > bn;
-      bn.add(gum::LabelizedVariable("X0", "", 2));
-      bn.add(gum::LabelizedVariable("C", "", 2));
+      bn.add(gum::RangeVariable("X0", "", 2));
+      bn.add(gum::RangeVariable("C", "", 2));
       bn.addArc(bn.idFromName("C"), bn.idFromName("X0"));
       bn.generateCPTs();
 
@@ -288,8 +288,8 @@ namespace gum_tests {
     // of digits, so "X12" belongs to process "X" at slice 12, not process "X1"
     {
       gum::BayesNet< double > bn;
-      bn.add(gum::LabelizedVariable("X0", "", 2));
-      bn.add(gum::LabelizedVariable("X1", "", 2));
+      bn.add(gum::RangeVariable("X0", "", 2));
+      bn.add(gum::RangeVariable("X1", "", 2));
       bn.generateCPTs();
 
       const auto m = gum::KTBN< double >::fromBN(bn);
@@ -302,8 +302,8 @@ namespace gum_tests {
     // (bracket-free) names kept, k falls back to 1
     {
       gum::BayesNet< double > bn;
-      bn.add(gum::LabelizedVariable("X0", "", 2));
-      bn.add(gum::LabelizedVariable("X12", "", 2));
+      bn.add(gum::RangeVariable("X0", "", 2));
+      bn.add(gum::RangeVariable("X12", "", 2));
       bn.generateCPTs();
 
       std::vector< std::string > warnings;
@@ -318,7 +318,7 @@ namespace gum_tests {
     // atemporalNodes lifts the ambiguity explicitly, without a warning
     {
       gum::BayesNet< double > bn;
-      bn.add(gum::LabelizedVariable("X0", "", 2));
+      bn.add(gum::RangeVariable("X0", "", 2));
       bn.generateCPTs();
 
       std::vector< std::string > warnings;
@@ -332,9 +332,9 @@ namespace gum_tests {
     // though "Y[0]" (explicitly atemporal) looks bracket-shaped
     {
       gum::BayesNet< double > bn;
-      bn.add(gum::LabelizedVariable("X0", "", 2));
-      bn.add(gum::LabelizedVariable("X1", "", 2));
-      bn.add(gum::LabelizedVariable("Y[0]", "", 2));
+      bn.add(gum::RangeVariable("X0", "", 2));
+      bn.add(gum::RangeVariable("X1", "", 2));
+      bn.add(gum::RangeVariable("Y[0]", "", 2));
       bn.addArc(bn.idFromName("X0"), bn.idFromName("X1"));
       bn.generateCPTs();
 
@@ -348,9 +348,9 @@ namespace gum_tests {
     // bare "Y" (atemporal) collides with digit-suffixed "Y0"/"Y1" (temporal)
     {
       gum::BayesNet< double > bn;
-      bn.add(gum::LabelizedVariable("Y", "", 2));
-      bn.add(gum::LabelizedVariable("Y0", "", 2));
-      bn.add(gum::LabelizedVariable("Y1", "", 2));
+      bn.add(gum::RangeVariable("Y", "", 2));
+      bn.add(gum::RangeVariable("Y0", "", 2));
+      bn.add(gum::RangeVariable("Y1", "", 2));
       bn.generateCPTs();
       CHECK_THROWS_AS(gum::KTBN< double >::fromBN(bn), const gum::OperationNotAllowed&);
     }
@@ -358,9 +358,9 @@ namespace gum_tests {
     // temporal -> atemporal arc is rejected
     {
       gum::BayesNet< double > bn;
-      bn.add(gum::LabelizedVariable("X0", "", 2));
-      bn.add(gum::LabelizedVariable("X1", "", 2));
-      bn.add(gum::LabelizedVariable("C", "", 2));
+      bn.add(gum::RangeVariable("X0", "", 2));
+      bn.add(gum::RangeVariable("X1", "", 2));
+      bn.add(gum::RangeVariable("C", "", 2));
       bn.addArc(bn.idFromName("X1"), bn.idFromName("C"));   // temporal -> atemporal
       bn.generateCPTs();
       CHECK_THROWS_AS(gum::KTBN< double >::fromBN(bn), const gum::OperationNotAllowed&);
@@ -369,8 +369,8 @@ namespace gum_tests {
     // future -> past arc is rejected
     {
       gum::BayesNet< double > bn;
-      bn.add(gum::LabelizedVariable("X0", "", 2));
-      bn.add(gum::LabelizedVariable("X1", "", 2));
+      bn.add(gum::RangeVariable("X0", "", 2));
+      bn.add(gum::RangeVariable("X1", "", 2));
       bn.addArc(bn.idFromName("X1"), bn.idFromName("X0"));   // slice 1 -> slice 0
       bn.generateCPTs();
       CHECK_THROWS_AS(gum::KTBN< double >::fromBN(bn), const gum::OperationNotAllowed&);
@@ -381,9 +381,9 @@ namespace gum_tests {
     // digit-suffixed name elsewhere ("Z9") is then read literally, atemporal
     {
       gum::BayesNet< double > bn;
-      bn.add(gum::LabelizedVariable("Y[0]", "", 2));
-      bn.add(gum::LabelizedVariable("Y[1]", "", 2));
-      bn.add(gum::LabelizedVariable("Z9", "", 2));
+      bn.add(gum::RangeVariable("Y[0]", "", 2));
+      bn.add(gum::RangeVariable("Y[1]", "", 2));
+      bn.add(gum::RangeVariable("Z9", "", 2));
       bn.generateCPTs();
 
       const auto m = gum::KTBN< double >::fromBN(bn);
@@ -413,12 +413,12 @@ namespace gum_tests {
     CHECK(none.toString().find("atemporal variables (0):\n") != std::string::npos);
 
     gum::KTBN< double > temporal(2);
-    temporal.add(gum::LabelizedVariable("X", "", 2), true);
-    temporal.add(gum::LabelizedVariable("Y", "", 2), true);
+    temporal.add(gum::RangeVariable("X", "", 2), true);
+    temporal.add(gum::RangeVariable("Y", "", 2), true);
     CHECK(temporal.toString().find("temporal processes (2): X, Y\n") != std::string::npos);
 
     gum::KTBN< double > atemporal(2);
-    atemporal.add(gum::LabelizedVariable("C", "", 2), false);
+    atemporal.add(gum::RangeVariable("C", "", 2), false);
 
     for (const auto* m: {&none, &temporal, &atemporal})
       CHECK_EQ(m->toString().find(" \n"), std::string::npos);
@@ -519,7 +519,7 @@ namespace gum_tests {
     // belong to the transition kernel (head slice 2 == lastSlice) and must
     // coexist as two distinct labelled arcs between the same pair of nodes.
     gum::KTBN< double > m(3);
-    m.add(gum::LabelizedVariable("Z", "", 2), true);
+    m.add(gum::RangeVariable("Z", "", 2), true);
     m.addArc("Z", 0, "Z", 1);
     m.addArc("Z", 0, "Z", 2);
     m.addArc("Z", 1, "Z", 2);

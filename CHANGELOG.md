@@ -2,7 +2,19 @@
 
 ## Changelog for next release
 
+- pyAgrum
+
+    - New features and behaviour changes
+
+        - **New `RangeVariable(name, desc, n)`**; `LabelizedVariable(name[, desc[, n > 0]])` deprecated after 3.5.0,
+          returns a `RangeVariable` (same labels); `ctbn.Learner.learnCTBN` accepts any discrete variables.
+
 - aGrUM
+
+    - New features and behaviour changes
+
+        - **New `RangeVariable(name, desc, n)`** (`0..n-1`) replaces the `LabelizedVariable`s `"0"`..`"n-1"` of UAI
+          files, `CredalNet`, `KTBNGenerator`; `LabelizedVariable(name, desc, nbrLabel)` deprecated after 3.5.0.
 
     - Bug fixes
 

@@ -2858,17 +2858,14 @@ class LabelizedVariable(DiscreteVariable):
 
     LabelizedVariable is a discrete random variable with a customizable sequence of labels.
 
-    LabelizedVariable(aName, aDesc='', nbrLabel=2) -> LabelizedVariable
+    LabelizedVariable(aName, aDesc, labels) -> LabelizedVariable
         Parameters:
             - **aName** (str) -- the name of the variable
-            - **aDesc** (str) -- the (optional) description of the variable
-            - **nbrLabel** (int) -- the number of labels to create (2 by default)
+            - **aDesc** (str) -- the description of the variable
+            - **labels** (list of str) -- the labels to create (an empty list gives an empty variable)
 
-    LabelizedVariable(aName, aDesc='', labels) -> LabelizedVariable
-        Parameters:
-            - **aName** (str) -- the name of the variable
-            - **aDesc** (str) -- the (optional) description of the variable
-            - **labels** (list of str) -- the labels to create
+    LabelizedVariable(aName, aDesc, 0) -> LabelizedVariable
+        An empty variable (no label), same as ``LabelizedVariable(aName, aDesc, [])``.
 
     LabelizedVariable(aLDRV) -> LabelizedVariable
         Parameters:
@@ -2881,11 +2878,24 @@ class LabelizedVariable(DiscreteVariable):
     pyagrum.InvalidArgument
       if a label has an ASCII control character (a new line, a tabulation...); an empty label is accepted
 
+    Warnings
+    --------
+    ``LabelizedVariable(aName, aDesc='', nbrLabel=2)`` with ``nbrLabel`` different from 0 is deprecated after 3.5.0: it
+    returns ``RangeVariable(aName, aDesc, nbrLabel)`` (the values ``0``, ..., ``nbrLabel-1``, with the same labels).
+    Use `pyagrum.RangeVariable`, or `pyagrum.LabelizedVariable` with a list of labels.
+
     """
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
     def __init__(self, *args):
+
+        import numbers
+
+        if len(args) == 3 and isinstance(args[2], numbers.Integral) and args[2] == 0:
+          args = (args[0], args[1], [])
+
+
         _pyagrumcpp.LabelizedVariable_swiginit(self, _pyagrumcpp.new_LabelizedVariable(*args))
     __swig_destroy__ = _pyagrumcpp.delete_LabelizedVariable
 
@@ -3147,6 +3157,23 @@ class LabelizedVariable(DiscreteVariable):
     def __str__(self) -> str:
         return _pyagrumcpp.LabelizedVariable___str__(self)
 
+    def __new__(cls, *args, **kwargs):
+      import numbers
+      import warnings
+
+      names = len(args) in (1, 2, 3) and all(isinstance(a, str) for a in args[:2])
+      nbr = len(args) < 3 or (isinstance(args[2], numbers.Integral) and not isinstance(args[2], bool) and args[2] != 0)
+      if names and nbr:
+        warnings.warn(
+          "LabelizedVariable(name, desc, nbrLabel) is deprecated after 3.5.0, use RangeVariable(name, desc, n) or "
+          "LabelizedVariable(name, desc, labels)",
+          DeprecationWarning,
+          stacklevel=2,
+        )
+        return RangeVariable(args[0], args[1] if len(args) > 1 else "", args[2] if len(args) > 2 else 2)
+      return super().__new__(cls)
+
+
 # Register LabelizedVariable in _pyagrumcpp:
 _pyagrumcpp.LabelizedVariable_swigregister(LabelizedVariable)
 class RangeVariable(DiscreteVariable):
@@ -3160,6 +3187,12 @@ class RangeVariable(DiscreteVariable):
             - **aDesc** (*str*) -- the description of the variable
             - **minVal** (int) -- the minimal integer of the interval
             - **maxVal** (int) -- the maximal integer of the interval
+
+    RangeVariable(aName, aDesc, n) -> RangeVariable
+        Parameters:
+            - **aName** (*str*) -- the name of the variable
+            - **aDesc** (*str*) -- the description of the variable
+            - **n** (int) -- the number of values: the domain is ``0, ..., n-1`` (empty if ``n`` is 0)
 
     RangeVariable(aName, aDesc='') -> RangeVariable
         Parameters:

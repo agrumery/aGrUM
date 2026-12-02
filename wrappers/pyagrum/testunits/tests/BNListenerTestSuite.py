@@ -56,9 +56,9 @@ class PythonBNListenerTestCase(pyAgrumTestCase):
     self.bn = gum.BayesNet()
     self.buffer0 = ""
     self.buffer1 = ""
-    self.var1 = gum.LabelizedVariable("a", "le noeud a", 2)
-    self.var2 = gum.LabelizedVariable("b", "le noeud b", 2)
-    self.var3 = gum.LabelizedVariable("c", "le noeud c", 3)
+    self.var1 = gum.RangeVariable("a", "le noeud a", 2)
+    self.var2 = gum.RangeVariable("b", "le noeud b", 2)
+    self.var3 = gum.RangeVariable("c", "le noeud c", 3)
 
   def bufferize(self, str):
     self.buffer0 = str
@@ -128,9 +128,9 @@ class TestOtherModelsListeners(pyAgrumTestCase):
       whenArcAdded=lambda i, j: self.events.append(("arc+", i, j)),
       whenArcDeleted=lambda i, j: self.events.append(("arc-", i, j)),
     )
-    c = diag.addChanceNode(gum.LabelizedVariable("c", "c", 2))
-    d = diag.addDecisionNode(gum.LabelizedVariable("d", "d", 2))
-    u = diag.addUtilityNode(gum.LabelizedVariable("u", "u", 1))
+    c = diag.addChanceNode(gum.RangeVariable("c", "c", 2))
+    d = diag.addDecisionNode(gum.RangeVariable("d", "d", 2))
+    u = diag.addUtilityNode(gum.RangeVariable("u", "u", 1))
     diag.addArc(c, u)
     diag.addArc(d, u)
     diag.eraseArc(c, u)
@@ -184,7 +184,7 @@ class TestOtherModelsListeners(pyAgrumTestCase):
         # nothing is connected: the model still works, and a listener added afterwards is notified
         events = []
         model.addStructureListener(whenNodeAdded=lambda i, name: events.append(name))
-        model.add(gum.LabelizedVariable("a", "a", 2))
+        model.add(gum.RangeVariable("a", "a", 2))
         self.assertEqual(events, ["a"])
 
   def testAddStructureListenerReturnsTheListener(self):
@@ -199,7 +199,7 @@ class TestOtherModelsListeners(pyAgrumTestCase):
         self.assertIsInstance(listener, cls)
         # the returned listener is the one kept by the model: a function set on it is called
         listener.setWhenNodeDeleted(lambda i: events.append(("deleted", i)))
-        model.add(gum.LabelizedVariable("a", "a", 2))
+        model.add(gum.RangeVariable("a", "a", 2))
         model.erase("a")
         self.assertEqual(events, [("added", "a"), ("deleted", 0)])
 
@@ -217,7 +217,7 @@ class TestOtherModelsListeners(pyAgrumTestCase):
       with self.subTest(model=cls.__name__):
         model = cls()
         observer = Observer(model)
-        model.add(gum.LabelizedVariable("a", "a", 2))
+        model.add(gum.RangeVariable("a", "a", 2))
         self.assertEqual(observer.names, ["a"])
         # model -> listener -> callback (bound method) -> observer -> model: a cycle seen by the garbage collector
         ref = weakref.ref(model)
@@ -252,8 +252,8 @@ class TestListenerCallbacks(pyAgrumTestCase):
   def testRaisingStructureCallback(self):
     bn = gum.BayesNet()
     bn.addStructureListener(whenNodeAdded=self._raise)
-    bn.add(gum.LabelizedVariable("a", "a", 2))
-    bn.add(gum.LabelizedVariable("b", "b", 2))
+    bn.add(gum.RangeVariable("a", "a", 2))
+    bn.add(gum.RangeVariable("b", "b", 2))
     self.assertEqual(bn.size(), 2)
     self.assertEqual(self.reported, [ValueError, ValueError])
 

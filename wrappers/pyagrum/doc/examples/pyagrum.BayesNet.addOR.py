@@ -1,7 +1,7 @@
 import pyagrum as gum
 
 bn = gum.fastBN("A;B")
-bn.addOR(gum.LabelizedVariable("C", "A or B", 2))
+bn.addOR(gum.RangeVariable("C", "A or B", 2))
 # 2
 bn.addArcs([("A", "C"), ("B", "C")])
 bn.cpt("C")[{"A": 0, "B": 1}].tolist()

@@ -66,17 +66,9 @@ namespace gum_tests {
 
     public:
     PRMTypeTestSuite() {
-      _boolean_ = new gum::LabelizedVariable{"boolean", "Boolean variable", 0};
+      _boolean_ = new gum::LabelizedVariable{"boolean", "Boolean variable", {"false", "true"}};
 
-      _boolean_->addLabel("false");
-
-      _boolean_->addLabel("true");
-
-      _state_ = new gum::LabelizedVariable{"state", "State variable", 0};
-
-      _state_->addLabel("OK");
-
-      _state_->addLabel("NOK");
+      _state_ = new gum::LabelizedVariable{"state", "State variable", {"OK", "NOK"}};
     }
 
     ~PRMTypeTestSuite() {

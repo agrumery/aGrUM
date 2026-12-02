@@ -258,7 +258,7 @@ class MarkovRandomFieldTestCase(pyAgrumTestCase):
     # even though the object really is a LabelizedVariable, because each
     # extension module may hold its own unlinked copy of the class's vtable/RTTI.
     mrf = gum.MarkovRandomField()
-    mrf.add(gum.LabelizedVariable("A", "", 2))
+    mrf.add(gum.LabelizedVariable("A", "", ["0", "1"]))
     mrf.changeVariableLabel("A", "0", "foo")
     self.assertEqual(mrf.variable("A").label(0), "foo")
 

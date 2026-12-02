@@ -50,6 +50,7 @@
 
 #include <agrum/base/multidim/implementations/multiDimArray.h>
 #include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/BN/BayesNet.h>
 #include <agrum/BN/generator/simpleBayesNetGenerator.h>
 #include <agrum/BN/inference/lazyPropagation.h>
@@ -101,8 +102,8 @@ namespace gum_tests {
     // Testing when there is no evidence
     ShaferShenoyInferenceTestSuite() {
       bn = new gum::BayesNet< double >();
-      gum::LabelizedVariable n1("1", "", 2), n2("2", "", 2), n3("3", "", 2);
-      gum::LabelizedVariable n4("4", "", 2), n5("5", "", 3);
+      gum::RangeVariable n1("1", "", 2), n2("2", "", 2), n3("3", "", 2);
+      gum::RangeVariable n4("4", "", 2), n5("5", "", 3);
       i1 = bn->add(n1);
       i2 = bn->add(n2);
       i3 = bn->add(n3);
@@ -1035,13 +1036,13 @@ namespace gum_tests {
   }
 
   GUM_TEST(ProbaEvidence) {
-    std::vector< gum::LabelizedVariable* > vars(10);
+    std::vector< gum::RangeVariable* > vars(10);
 
     for (gum::Idx i = 0; i < 10; ++i) {
       std::stringstream str;
       str << "x" << i;
       std::string s = str.str();
-      vars[i]       = new gum::LabelizedVariable(s, s, 2);
+      vars[i]       = new gum::RangeVariable(s, s, 2);
     }
 
     gum::BayesNet< double > bn;
@@ -1286,13 +1287,13 @@ namespace gum_tests {
   }
 
   GUM_TEST(OnChanged) {
-    std::vector< gum::LabelizedVariable* > vars(5);
+    std::vector< gum::RangeVariable* > vars(5);
 
     for (gum::Idx i = 0; i < 5; ++i) {
       std::stringstream str;
       str << "x" << i;
       std::string s = str.str();
-      vars[i]       = new gum::LabelizedVariable(s, s, 2);
+      vars[i]       = new gum::RangeVariable(s, s, 2);
     }
 
     gum::BayesNet< double > xbn;

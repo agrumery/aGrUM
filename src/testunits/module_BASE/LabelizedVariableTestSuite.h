@@ -58,11 +58,11 @@ namespace gum_tests {
   };
 
   GUM_TEST(Copy) {
-    gum::LabelizedVariable var1("var1", "this is var1", 2);
-    gum::LabelizedVariable var2("var2", "this is var2", 2);
+    gum::LabelizedVariable var1("var1", "this is var1", {"0", "1"});
+    gum::LabelizedVariable var2("var2", "this is var2", {"0", "1"});
 
     gum::LabelizedVariable var3(var1);
-    gum::LabelizedVariable var4("var4", "this is var4");
+    gum::LabelizedVariable var4("var4", "this is var4", {"0", "1"});
     GUM_CHECK_ASSERT_THROWS_NOTHING(var4 = var2);
 
     CHECK_EQ(var4, var2);
@@ -71,7 +71,7 @@ namespace gum_tests {
   }
 
   GUM_TEST(Labels) {
-    gum::LabelizedVariable var1("var1", "this is var1", 0);
+    gum::LabelizedVariable var1("var1", "this is var1", std::vector< std::string >{});
     CHECK_EQ(var1.domainSize(), static_cast< gum::Size >(0));
     CHECK(var1.empty());
     var1.addLabel("4").addLabel("3").addLabel("2").addLabel("1");
@@ -90,8 +90,7 @@ namespace gum_tests {
   }
 
   GUM_TEST(ChangeLabel) {
-    gum::LabelizedVariable var1("var1", "this is var1", 0);
-    var1.addLabel("4").addLabel("3").addLabel("2").addLabel("1");
+    gum::LabelizedVariable var1("var1", "this is var1", {"4", "3", "2", "1"});
 
     CHECK_EQ(var1.toString(), "var1:Labelized({4|3|2|1})");
 
@@ -110,8 +109,7 @@ namespace gum_tests {
   }
 
   GUM_TEST(Numerical) {
-    gum::LabelizedVariable var1("var1", "this is var1", 0);
-    var1.addLabel("4").addLabel("3").addLabel("2").addLabel("1");
+    gum::LabelizedVariable var1("var1", "this is var1", {"4", "3", "2", "1"});
 
     CHECK_EQ(var1.numerical(0), 0);
     CHECK_EQ(var1.numerical(1), 1);
@@ -133,7 +131,40 @@ namespace gum_tests {
   }
 
   GUM_TEST(IsNumerical) {
-    gum::LabelizedVariable var("var", "var", 3);
+    gum::LabelizedVariable var("var", "var", {"0", "1", "2"});
     CHECK_FALSE(var.isNumerical());
   }
+
+// LabelizedVariable(name, desc, nbrLabel) is deprecated after 3.5.0: its behaviour is still tested
+// until its removal
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(_MSC_VER)
+#  pragma warning(push)
+#  pragma warning(disable : 4996)
+#endif
+
+  GUM_TEST(DeprecatedNumberOfLabelsConstructor) {
+    gum::LabelizedVariable byDefault("a");
+    CHECK_EQ(byDefault.toString(), "a:Labelized({0|1})");
+    CHECK_EQ(byDefault.description(), "");
+
+    gum::LabelizedVariable withDesc("b", "this is b");
+    CHECK_EQ(withDesc.domainSize(), gum::Size(2));
+    CHECK_EQ(withDesc.description(), "this is b");
+
+    gum::LabelizedVariable three("c", "", 3);
+    CHECK_EQ(three.toString(), "c:Labelized({0|1|2})");
+
+    gum::LabelizedVariable empty("d", "", 0);
+    CHECK(empty.empty());
+    CHECK_EQ(empty.domainSize(), gum::Size(0));
+  }
+
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic pop
+#elif defined(_MSC_VER)
+#  pragma warning(pop)
+#endif
 }   // namespace gum_tests

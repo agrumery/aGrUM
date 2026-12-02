@@ -55,10 +55,7 @@ namespace gum_tests {
     // namespace gum_tests
 
     void xtest_trans5() {
-      gum::LabelizedVariable var("X1", "", 0);
-      var.addLabel("1");
-      var.addLabel("4");
-      var.addLabel("2");
+      gum::LabelizedVariable var("X1", "", {"1", "4", "2"});
 
       gum::learning::DBTranslator4LabelizedVariable translator(var, false, 1000);
 
@@ -70,10 +67,7 @@ namespace gum_tests {
       CHECK_EQ(translator.translateBack(gum::learning::DBTranslatedValue{std::size_t{2}}), "2");
       CHECK_EQ(translator.variable()->toString(), "X1:Labelized({1|4|2})");
 
-      gum::LabelizedVariable var2("X2", "", 0);
-      var2.addLabel("1");
-      var2.addLabel("2");
-      var2.addLabel("4");
+      gum::LabelizedVariable var2("X2", "", {"1", "2", "4"});
 
       gum::learning::DBTranslator4LabelizedVariable translator2(var2);
       CHECK_EQ(translator2.translate("1").discr_val, (std::size_t)0);
@@ -267,10 +261,7 @@ namespace gum_tests {
   }
 
   GUM_TEST(_trans3) {
-    gum::LabelizedVariable var("X1", "", 0);
-    var.addLabel("toto");
-    var.addLabel("titi");
-    var.addLabel("tutu");
+    gum::LabelizedVariable var("X1", "", {"toto", "titi", "tutu"});
 
     gum::learning::DBTranslator4LabelizedVariable translator(var);
     GUM_CHECK_ASSERT_THROWS_NOTHING(translator.translate("toto"));
@@ -329,10 +320,7 @@ namespace gum_tests {
 
   GUM_TEST(_trans4) {
     {
-      gum::LabelizedVariable var("X1", "", 0);
-      var.addLabel("1");
-      var.addLabel("4");
-      var.addLabel("2");
+      gum::LabelizedVariable var("X1", "", {"1", "4", "2"});
 
       gum::learning::DBTranslator4LabelizedVariable translator(var);
       CHECK_EQ(translator.translate("1").discr_val, (std::size_t)0);
@@ -343,10 +331,7 @@ namespace gum_tests {
       CHECK((translator.translateBack(gum::learning::DBTranslatedValue{std::size_t{2}})) == ("2"));
       CHECK_EQ(translator.variable()->toString(), "X1:Labelized({1|4|2})");
 
-      gum::LabelizedVariable var2("X2", "", 0);
-      var2.addLabel("1");
-      var2.addLabel("2");
-      var2.addLabel("4");
+      gum::LabelizedVariable var2("X2", "", {"1", "2", "4"});
 
       gum::learning::DBTranslator4LabelizedVariable translator2(var2);
       CHECK_EQ(translator2.translate("1").discr_val, (std::size_t)0);
@@ -434,10 +419,7 @@ namespace gum_tests {
   }
 
   GUM_TEST(_trans6) {
-    gum::LabelizedVariable var("X1", "", 0);
-    var.addLabel("toto");
-    var.addLabel("titi");
-    var.addLabel("???");
+    gum::LabelizedVariable var("X1", "", {"toto", "titi", "???"});
 
     std::vector< std::string > missing{"?", "N/A", "???"};
 
@@ -454,10 +436,7 @@ namespace gum_tests {
   }
 
   GUM_TEST(_trans7) {
-    gum::LabelizedVariable var("X1", "", 0);
-    var.addLabel("7");
-    var.addLabel("1");
-    var.addLabel("3");
+    gum::LabelizedVariable var("X1", "", {"7", "1", "3"});
 
     std::vector< std::string > missing{"7", "N/A", "toto"};
 
@@ -492,10 +471,7 @@ namespace gum_tests {
     CHECK_EQ(translator.translateBack(gum::learning::DBTranslatedValue{std::size_t{2}}), "7");
 
 
-    gum::LabelizedVariable var2("X2", "", 0);
-    var2.addLabel("1");
-    var2.addLabel("3");
-    var2.addLabel("7");
+    gum::LabelizedVariable var2("X2", "", {"1", "3", "7"});
 
     std::vector< std::string > missing2{"7", "N/A", "toto"};
 

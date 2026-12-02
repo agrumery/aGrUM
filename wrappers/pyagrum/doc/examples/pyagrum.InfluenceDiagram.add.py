@@ -1,7 +1,7 @@
 import pyagrum as gum
 
 diag = gum.InfluenceDiagram()
-diag.add(gum.LabelizedVariable("C", "chance", 2))
+diag.add(gum.RangeVariable("C", "chance", 2))
 # 0
 diag.add("*D{go|stay}")  # a decision node in fast syntax
 # 1

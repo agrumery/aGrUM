@@ -78,9 +78,9 @@ namespace gum_tests {
 
       n2.addTick(0.0).addTick(0.5).addTick(1.0);
 
-      gum::LabelizedVariable n3("3", "", 2);
+      gum::LabelizedVariable n3("3", "", {"0", "1"});
 
-      gum::LabelizedVariable n4("4", "", 2), n5("5", "", 3);
+      gum::LabelizedVariable n4("4", "", {"0", "1"}), n5("5", "", {"0", "1", "2"});
 
       i1 = bn->add(n1);
 

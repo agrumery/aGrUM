@@ -183,7 +183,7 @@ class TestCtbnCIM(pyAgrumTestCase):
 
   def testFromMatrixAcceptsAnyNumericMatrix(self):
     ctbn = ct.CTBN()
-    ctbn.add(gum.LabelizedVariable("X", "X", 2))
+    ctbn.add(gum.LabelizedVariable("X", "X", ["0", "1"]))
     for mat in [numpy.array([[-1, 1], [2, -2]]), [[-1, 1], [2, -2]]]:
       ctbn.CIM("X").fromMatrix(mat)
       self.assertEqual(ctbn.CIM("X").toMatrix().tolist(), [[-1.0, 1.0], [2.0, -2.0]])
@@ -192,7 +192,7 @@ class TestCtbnCIM(pyAgrumTestCase):
 
   def testStrAndRepr(self):
     ctbn = ct.CTBN()
-    ctbn.add(gum.LabelizedVariable("X", "X", 2))
+    ctbn.add(gum.LabelizedVariable("X", "X", ["0", "1"]))
     ctbn.CIM("X").fromMatrix([[-1, 1], [2, -2]])
     for cim in [ctbn.CIM("X"), ct.CIM()]:
       self.assertEqual(str(cim), str(cim.asTensor()))

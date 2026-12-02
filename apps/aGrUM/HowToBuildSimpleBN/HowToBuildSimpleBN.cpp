@@ -1,6 +1,6 @@
 #include <iostream>
 
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 
 #include <agrum/base/multidim/tensor.h>
 #include <agrum/BN/BayesNet.h>
@@ -9,7 +9,7 @@
 
 void createSimpleBN(gum::BayesNet< double >& bn) {
   for (const auto& s: {"foo", "bar", "qux"}) {
-    bn.add(gum::LabelizedVariable(s, s));   // 2 modalities by default
+    bn.add(gum::RangeVariable(s, s, 2));
   }
 
   bn.addArc(bn.idFromName("foo"), bn.idFromName("bar"));

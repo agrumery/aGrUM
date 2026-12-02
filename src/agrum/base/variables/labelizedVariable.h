@@ -75,13 +75,17 @@ namespace gum {
     // ############################################################################
     /// @{
 
-    /** @brief constructor
+    /** @brief constructor with the labels "0", ..., "nbrLabel-1"
      * @param aName the name
      * @param aDesc the Description
      * @param nbrLabel the domainSize (2 by default)
      * @throw InvalidArgument if aName is refused (see gum::detail::checkVariableName)
+     * @deprecated deprecated after 3.5.0: use RangeVariable(aName, aDesc, nbrLabel) for a variable
+     * over 0, ..., nbrLabel-1, or LabelizedVariable(aName, aDesc, labels) with explicit labels
+     * (an empty std::vector< std::string > for an empty variable).
      */
-
+    [[deprecated("LabelizedVariable(name, desc, nbrLabel) is deprecated after 3.5.0, use "
+                 "RangeVariable(name, desc, n) or LabelizedVariable(name, desc, labels)")]]
     LabelizedVariable(std::string_view aName, std::string_view aDesc = "", const Size nbrLabel = 2);
 
     /** @brief constructor

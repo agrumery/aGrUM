@@ -364,7 +364,8 @@ namespace gum_tests {
   }
 
   GUM_TEST(CreationOR) {
-    gum::LabelizedVariable        a("a", "", 2), b("b", "", 4), c("c", "", 2), d("d", "", 2);
+    gum::LabelizedVariable a("a", "", {"0", "1"}), b("b", "", {"0", "1", "2", "3"}),
+        c("c", "", {"0", "1"}), d("d", "", {"0", "1"});
     gum::aggregator::Or< double > p;
     GUM_CHECK_ASSERT_THROWS_NOTHING(p << a << b << c << d);
     CHECK((p.toString())
@@ -379,7 +380,8 @@ namespace gum_tests {
   }
 
   GUM_TEST(CreationAND) {
-    gum::LabelizedVariable         a("a", "", 2), b("b", "", 4), c("c", "", 2), d("d", "", 2);
+    gum::LabelizedVariable a("a", "", {"0", "1"}), b("b", "", {"0", "1", "2", "3"}),
+        c("c", "", {"0", "1"}), d("d", "", {"0", "1"});
     gum::aggregator::And< double > p;
     GUM_CHECK_ASSERT_THROWS_NOTHING(p << a << b << c << d);
     CHECK((p.toString())
@@ -394,7 +396,8 @@ namespace gum_tests {
   }
 
   GUM_TEST(CreationMedian3) {
-    gum::LabelizedVariable            a("a", "", 4), b("b", "", 4), c("c", "", 4), d("d", "", 4);
+    gum::LabelizedVariable a("a", "", {"0", "1", "2", "3"}), b("b", "", {"0", "1", "2", "3"}),
+        c("c", "", {"0", "1", "2", "3"}), d("d", "", {"0", "1", "2", "3"});
     gum::aggregator::Median< double > p;
     GUM_CHECK_ASSERT_THROWS_NOTHING(p << a << b << c << d);
     CHECK((p.toString())
@@ -409,8 +412,9 @@ namespace gum_tests {
   }
 
   GUM_TEST(CreationMedian4) {
-    gum::LabelizedVariable a("a", "", 4), b("b", "", 4), c("c", "", 4), d("d", "", 4),
-        e("e", "", 4);
+    gum::LabelizedVariable a("a", "", {"0", "1", "2", "3"}), b("b", "", {"0", "1", "2", "3"}),
+        c("c", "", {"0", "1", "2", "3"}), d("d", "", {"0", "1", "2", "3"}),
+        e("e", "", {"0", "1", "2", "3"});
     gum::aggregator::Median< double > p;
     GUM_CHECK_ASSERT_THROWS_NOTHING(p << a << b << c << d << e);
     CHECK((p.toString())
@@ -480,7 +484,7 @@ namespace gum_tests {
   }
 
   GUM_TEST(Or_ZeroParent) {
-    gum::LabelizedVariable a("a", "", 2), b("b", "", 2);
+    gum::RangeVariable a("a", "", 2), b("b", "", 2);
 
     std::string                   res0 = "1-0";
     std::string                   res1 = "1-0-0-1";
@@ -502,7 +506,7 @@ namespace gum_tests {
   }
 
   GUM_TEST(And_ZeroParent) {
-    gum::LabelizedVariable a("a", "", 2), b("b", "", 2);
+    gum::RangeVariable a("a", "", 2), b("b", "", 2);
 
     std::string                    res0 = "0-1";
     std::string                    res1 = "1-0-0-1";
@@ -524,7 +528,7 @@ namespace gum_tests {
   }
 
   GUM_TEST(Exists_ZeroParent) {
-    gum::LabelizedVariable a("a", "", 2), b("b", "", 4);
+    gum::RangeVariable a("a", "", 2), b("b", "", 4);
 
     std::string                       res0 = "1-0";
     std::string                       res1 = "1-0-1-0-0-1-1-0";
@@ -546,7 +550,7 @@ namespace gum_tests {
   }
 
   GUM_TEST(Forall_ZeroParent) {
-    gum::LabelizedVariable a("a", "", 2), b("b", "", 4);
+    gum::RangeVariable a("a", "", 2), b("b", "", 4);
 
     std::string                       res0 = "0-1";
     std::string                       res1 = "1-0-1-0-0-1-1-0";
@@ -568,7 +572,7 @@ namespace gum_tests {
   }
 
   GUM_TEST(Min_ZeroParent) {
-    gum::LabelizedVariable a("a", "", 4), b("b", "", 4);
+    gum::RangeVariable a("a", "", 4), b("b", "", 4);
 
     std::string                    res0 = "0-0-0-1";   // min of zero value is +infinity
     std::string                    res1 = "1-0-0-0-0-1-0-0-0-0-1-0-0-0-0-1";
@@ -590,7 +594,7 @@ namespace gum_tests {
   }
 
   GUM_TEST(Max_ZeroParent) {
-    gum::LabelizedVariable a("a", "", 4), b("b", "", 4);
+    gum::RangeVariable a("a", "", 4), b("b", "", 4);
 
     std::string                    res0 = "1-0-0-0";   // max of zero value is -infinity
     std::string                    res1 = "1-0-0-0-0-1-0-0-0-0-1-0-0-0-0-1";
@@ -612,7 +616,7 @@ namespace gum_tests {
   }
 
   GUM_TEST(Count_ZeroParent) {
-    gum::LabelizedVariable a("a", "", 4), b("b", "", 2);
+    gum::RangeVariable a("a", "", 4), b("b", "", 2);
 
     std::string                      res0 = "1-0-0-0";
     std::string                      res1 = "1-0-0-0-0-1-0-0";
@@ -656,7 +660,7 @@ namespace gum_tests {
   }
 
   GUM_TEST(Median_ZeroParent) {
-    gum::LabelizedVariable a("a", "", 4), b("b", "", 2);
+    gum::RangeVariable a("a", "", 4), b("b", "", 2);
 
     std::string                       res0 = "1-0-0-0";
     std::string                       res1 = "1-0-0-0-0-1-0-0";
@@ -759,7 +763,7 @@ namespace gum_tests {
 
   GUM_TEST(NumericalAggregatorsRejectIncompatibleVariables) {
     gum::RangeVariable     r("R", "", 0, 4), r2("R2", "", 0, 4);
-    gum::LabelizedVariable l("L", "", 2), l2("L2", "", 2);
+    gum::LabelizedVariable l("L", "", {"0", "1"}), l2("L2", "", {"0", "1"});
 
     // sum and amplitude: numerical variables only (aggregator and parents)
     {

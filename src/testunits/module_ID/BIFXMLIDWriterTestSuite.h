@@ -45,7 +45,7 @@
 #include <string>
 
 #include <agrum/base/core/configuration/configuration.h>
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/ID/generator/influenceDiagramGenerator.h>
 #include <agrum/ID/influenceDiagram.h>
 #include <agrum/ID/io/BIFXML/BIFXMLIDReader.h>
@@ -125,28 +125,28 @@ namespace gum_tests {
     public:
     gum::InfluenceDiagram< double >* id;
     gum::List< gum::NodeId >*        idListPtr;
-    gum::LabelizedVariable *         decisionVar1, *decisionVar2, *decisionVar3, *decisionVar4;
-    gum::LabelizedVariable *         chanceVar1, *chanceVar2, *chanceVar3, *chanceVar4, *chanceVar5;
-    gum::LabelizedVariable *         utilityVar1, *utilityVar2;
+    gum::RangeVariable *             decisionVar1, *decisionVar2, *decisionVar3, *decisionVar4;
+    gum::RangeVariable *             chanceVar1, *chanceVar2, *chanceVar3, *chanceVar4, *chanceVar5;
+    gum::RangeVariable *             utilityVar1, *utilityVar2;
 
     BIFXMLIDWriterTestSuite() {
       id = new gum::InfluenceDiagram< double >();
 
       idListPtr = new gum::List< gum::NodeId >();
 
-      decisionVar1 = new gum::LabelizedVariable("decisionVar1", "D1", 2);
-      decisionVar2 = new gum::LabelizedVariable("decisionVar2", "D2", 2);
-      decisionVar3 = new gum::LabelizedVariable("decisionVar3", "D3", 2);
-      decisionVar4 = new gum::LabelizedVariable("decisionVar4", "D4", 2);
+      decisionVar1 = new gum::RangeVariable("decisionVar1", "D1", 2);
+      decisionVar2 = new gum::RangeVariable("decisionVar2", "D2", 2);
+      decisionVar3 = new gum::RangeVariable("decisionVar3", "D3", 2);
+      decisionVar4 = new gum::RangeVariable("decisionVar4", "D4", 2);
 
-      chanceVar1 = new gum::LabelizedVariable("chanceVar1", "C1", 2);
-      chanceVar2 = new gum::LabelizedVariable("chanceVar2", "C2", 2);
-      chanceVar3 = new gum::LabelizedVariable("chanceVar3", "C3", 2);
-      chanceVar4 = new gum::LabelizedVariable("chanceVar4", "C4", 2);
-      chanceVar5 = new gum::LabelizedVariable("chanceVar5", "C5", 2);
+      chanceVar1 = new gum::RangeVariable("chanceVar1", "C1", 2);
+      chanceVar2 = new gum::RangeVariable("chanceVar2", "C2", 2);
+      chanceVar3 = new gum::RangeVariable("chanceVar3", "C3", 2);
+      chanceVar4 = new gum::RangeVariable("chanceVar4", "C4", 2);
+      chanceVar5 = new gum::RangeVariable("chanceVar5", "C5", 2);
 
-      utilityVar1 = new gum::LabelizedVariable("utilityVar1", "U1", 1);
-      utilityVar2 = new gum::LabelizedVariable("utilityVar2", "U2", 1);
+      utilityVar1 = new gum::RangeVariable("utilityVar1", "U1", 1);
+      utilityVar2 = new gum::RangeVariable("utilityVar2", "U2", 1);
 
       fill(*id, *idListPtr);
     }

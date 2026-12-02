@@ -94,9 +94,7 @@ namespace gum_tests {
       _boolean_  = gum::prm::PRMType::boolean();
       _boolAttr_ = new gum::prm::PRMScalarAttribute< double >("myBool", *_boolean_);
       _C_->add(_boolAttr_);
-      gum::LabelizedVariable state{"state", "A state variable", 0};
-      state.addLabel("OK");
-      state.addLabel("NOK");
+      gum::LabelizedVariable  state{"state", "A state variable", {"OK", "NOK"}};
       std::vector< gum::Idx > map;
       map.push_back(1);
       map.push_back(0);

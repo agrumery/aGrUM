@@ -178,7 +178,7 @@ namespace gum {
       if (fast == "") {
         // if no fast syntax, we create a variable with the default}
         // on the stack: no leak if the Bayes net refuses it
-        LabelizedVariable newVar(varName, description, 0);
+        LabelizedVariable newVar(varName, description, std::vector< std::string >{});
 
         // Getting variable outcomes
         for (const auto& outcome: currentVar.children("OUTCOME"))

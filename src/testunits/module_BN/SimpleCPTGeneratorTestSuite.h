@@ -44,7 +44,7 @@
 #include <iostream>
 #include <string>
 
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/BN/generator/simpleCPTGenerator.h>
 
 #include <testunits/gumtest/AgrumTestSuite.h>
@@ -55,10 +55,10 @@ namespace gum_tests {
   struct SimpleCPTGeneratorTestSuite {
     public:
     // Binary variables
-    gum::LabelizedVariable* binVar1;
-    gum::LabelizedVariable* binVar2;
-    gum::LabelizedVariable* binVar3;
-    gum::LabelizedVariable* binVar4;
+    gum::RangeVariable* binVar1;
+    gum::RangeVariable* binVar2;
+    gum::RangeVariable* binVar3;
+    gum::RangeVariable* binVar4;
 
     gum::Tensor< double >* rootPot1F;
     gum::Tensor< double >* rootPot1D;
@@ -70,23 +70,23 @@ namespace gum_tests {
     gum::Tensor< double >* pot2D;
 
     // n-ary variables
-    gum::LabelizedVariable* nVar1;
-    gum::LabelizedVariable* nVar2;
-    gum::LabelizedVariable* nVar3;
-    gum::LabelizedVariable* nVar4;
-    gum::LabelizedVariable* nVar5;
+    gum::RangeVariable* nVar1;
+    gum::RangeVariable* nVar2;
+    gum::RangeVariable* nVar3;
+    gum::RangeVariable* nVar4;
+    gum::RangeVariable* nVar5;
 
     gum::Tensor< double >* pot3F;
     gum::Tensor< double >* pot3D;
 
     SimpleCPTGeneratorTestSuite() {
-      binVar1 = new gum::LabelizedVariable("binVar1", "Binary Variable number 1");
+      binVar1 = new gum::RangeVariable("binVar1", "Binary Variable number 1", 2);
 
-      binVar2 = new gum::LabelizedVariable("binVar2", "Binary Variable number 2");
+      binVar2 = new gum::RangeVariable("binVar2", "Binary Variable number 2", 2);
 
-      binVar3 = new gum::LabelizedVariable("binVar3", "Binary Variable number 3");
+      binVar3 = new gum::RangeVariable("binVar3", "Binary Variable number 3", 2);
 
-      binVar4 = new gum::LabelizedVariable("binVar4", "Binary Variable number 4");
+      binVar4 = new gum::RangeVariable("binVar4", "Binary Variable number 4", 2);
 
       rootPot1F = new gum::Tensor< double >();
 
@@ -128,15 +128,15 @@ namespace gum_tests {
 
       pot2D->add(*binVar4);
 
-      nVar1 = new gum::LabelizedVariable("nVar1", "A discrete variable", 2);
+      nVar1 = new gum::RangeVariable("nVar1", "A discrete variable", 2);
 
-      nVar2 = new gum::LabelizedVariable("nVar2", "A discrete variable", 3);
+      nVar2 = new gum::RangeVariable("nVar2", "A discrete variable", 3);
 
-      nVar3 = new gum::LabelizedVariable("nVar3", "A discrete variable", 4);
+      nVar3 = new gum::RangeVariable("nVar3", "A discrete variable", 4);
 
-      nVar4 = new gum::LabelizedVariable("nVar4", "A discrete variable", 5);
+      nVar4 = new gum::RangeVariable("nVar4", "A discrete variable", 5);
 
-      nVar5 = new gum::LabelizedVariable("nVar5", "A discrete variable", 10);
+      nVar5 = new gum::RangeVariable("nVar5", "A discrete variable", 10);
 
       pot3F = new gum::Tensor< double >();
 
@@ -368,8 +368,8 @@ namespace gum_tests {
     gum::SimpleCPTGenerator< double > cptGen;
 
     for (int i = 2; i < 100; ++i) {
-      gum::LabelizedVariable aVar("aVar", "A discrete variable", i);
-      gum::Tensor< double >  aPot;
+      gum::RangeVariable    aVar("aVar", "A discrete variable", i);
+      gum::Tensor< double > aPot;
       aPot.add(aVar);
       GUM_CHECK_ASSERT_THROWS_NOTHING(cptGen.generateCPT(aPot.pos(aVar), aPot));
 
@@ -408,8 +408,8 @@ namespace gum_tests {
     gum::SimpleCPTGenerator< double > cptGen;
 
     for (int i = 2; i < 100; ++i) {
-      gum::LabelizedVariable aVar("aVar", "A discrete variable", i);
-      gum::Tensor< double >  aPot;
+      gum::RangeVariable    aVar("aVar", "A discrete variable", i);
+      gum::Tensor< double > aPot;
       aPot.add(aVar);
       GUM_CHECK_ASSERT_THROWS_NOTHING(cptGen.generateCPT(aPot.pos(aVar), aPot));
 

@@ -104,7 +104,7 @@ class Learner:
       newVariableList = tmpCtbn.variables()
 
     else:
-      newVariableList = [pyagrum.LabelizedVariable(var) for var in template.variables()]
+      newVariableList = [var.clone() for var in template.variables()]
 
     for var in newVariableList:
       newGraph.addNodeWithId(

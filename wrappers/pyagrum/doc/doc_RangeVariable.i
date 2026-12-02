@@ -55,6 +55,12 @@ RangeVariable(aName, aDesc,minVal, maxVal) -> RangeVariable
         - **minVal** (int) -- the minimal integer of the interval
         - **maxVal** (int) -- the maximal integer of the interval
 
+RangeVariable(aName, aDesc, n) -> RangeVariable
+    Parameters:
+        - **aName** (*str*) -- the name of the variable
+        - **aDesc** (*str*) -- the description of the variable
+        - **n** (int) -- the number of values: the domain is ``0, ..., n-1`` (empty if ``n`` is 0)
+
 RangeVariable(aName, aDesc='') -> RangeVariable
     Parameters:
         - **aName** (*str*) -- the name of the variable

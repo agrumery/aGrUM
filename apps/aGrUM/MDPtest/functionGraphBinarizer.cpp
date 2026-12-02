@@ -49,7 +49,7 @@ namespace gum {
         __varMap.insert( *varIter, new  Sequence<const DiscreteVariable*>() );
         auto nbVar = Idx(std::ceil(std::log2((*varIter)->domainSize())));
         for( Idx i = 0; i < nbVar; ++i )
-          __varMap[*varIter]->insert(new LabelizedVariable((*varIter)->name() + std::to_string(i)));
+          __varMap[*varIter]->insert(new RangeVariable((*varIter)->name() + std::to_string(i), "", 2));
       }
     }
   }

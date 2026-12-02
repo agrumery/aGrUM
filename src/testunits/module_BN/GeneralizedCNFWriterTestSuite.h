@@ -70,8 +70,9 @@ namespace gum_tests {
     GeneralizedCNFWriterTestSuite() {
       bn = new gum::BayesNet< double >();
 
-      gum::LabelizedVariable n1("1", "", 2), n2("2", "", 2), n3("3", "", 2);
-      gum::LabelizedVariable n4("4", "", 2), n5("5", "", 2);
+      gum::LabelizedVariable n1("1", "", {"0", "1"}), n2("2", "", {"0", "1"}),
+          n3("3", "", {"0", "1"});
+      gum::LabelizedVariable n4("4", "", {"0", "1"}), n5("5", "", {"0", "1"});
 
       i1 = bn->add(n1);
       i2 = bn->add(n2);

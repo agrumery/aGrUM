@@ -71,8 +71,9 @@ namespace gum_tests {
     ContextualDependenciesCNFWriterTestSuite() {
       bn = new gum::BayesNet< double >();
 
-      gum::LabelizedVariable n1("n1", "", 2), n2("n2", "", 2), n3("n3", "", 2);
-      gum::LabelizedVariable n4("n4", "", 2), n5("n5", "", 2);
+      gum::LabelizedVariable n1("n1", "", {"0", "1"}), n2("n2", "", {"0", "1"}),
+          n3("n3", "", {"0", "1"});
+      gum::LabelizedVariable n4("n4", "", {"0", "1"}), n5("n5", "", {"0", "1"});
 
       i1 = bn->add(n1);
       i2 = bn->add(n2);

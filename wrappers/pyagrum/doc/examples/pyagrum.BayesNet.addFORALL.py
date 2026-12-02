@@ -1,7 +1,7 @@
 import pyagrum as gum
 
 bn = gum.fastBN("A;B")
-bn.addFORALL(gum.LabelizedVariable("F", "all the parents equal to 1", 2))
+bn.addFORALL(gum.RangeVariable("F", "all the parents equal to 1", 2))
 # 2
 bn.addArcs([("A", "F"), ("B", "F")])
 bn.cpt("F")[{"A": 1, "B": 1}].tolist()

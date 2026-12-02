@@ -54,8 +54,8 @@ class TestCtbnModel(pyAgrumTestCase):
     # the variables of the CIMs are clones owned by the CTBN: what the CIMs give keeps them alive
     def tensors():
       ctbn = ct.CTBN()
-      ctbn.add(gum.LabelizedVariable("A", "", 2))
-      ctbn.add(gum.LabelizedVariable("B", "", 3))
+      ctbn.add(gum.LabelizedVariable("A", "", ["0", "1"]))
+      ctbn.add(gum.LabelizedVariable("B", "", ["0", "1", "2"]))
       ctbn.addArc("A", "B")
       cim = ctbn.CIM("B")
       res = {
@@ -68,7 +68,8 @@ class TestCtbnModel(pyAgrumTestCase):
 
     computed, expected = tensors()
     gc.collect()
-    _ = [gum.LabelizedVariable(f"other{i}", "", 7) for i in range(1000)]  # reuses the memory of freed variables
+    labels = [str(j) for j in range(7)]
+    _ = [gum.LabelizedVariable(f"other{i}", "", labels) for i in range(1000)]  # reuses the memory of freed variables
     self.assertEqual({name: t.names for name, t in computed.items()}, expected)
     self.assertEqual(len(expected["extract"]), len(expected["asTensor"]) - 1)
 
@@ -122,7 +123,7 @@ class TestCtbnModel(pyAgrumTestCase):
     with self.assertRaises(ValueError):
       ctbn1.add(None)
     with self.assertRaises(gum.InvalidArgument):
-      ctbn1.add(gum.LabelizedVariable(""))
+      ctbn1.add(gum.LabelizedVariable("", "", ["0", "1"]))
     with self.assertRaises(NameError):
       ctbn1.add(gum.LabelizedVariable("A", "A", ["0", "1"]))
     with self.assertRaises(gum.NotFound):
@@ -217,7 +218,7 @@ class TestCtbnModel(pyAgrumTestCase):
     def model(names, arcs):
       ctbn = ct.CTBN()
       for name in names:
-        ctbn.add(gum.LabelizedVariable(name, name, 2))
+        ctbn.add(gum.LabelizedVariable(name, name, ["0", "1"]))
       for tail, head in arcs:
         ctbn.addArc(tail, head)
       return ctbn

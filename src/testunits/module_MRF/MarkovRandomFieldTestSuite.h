@@ -48,7 +48,6 @@
 #include <agrum/base/graphs/parts/listeners/undiGraphListener.h>
 #include <agrum/base/multidim/tensor.h>
 #include <agrum/base/variables/discretizedVariable.h>
-#include <agrum/base/variables/labelizedVariable.h>
 #include <agrum/base/variables/rangeVariable.h>
 #include <agrum/MRF/MarkovRandomField.h>
 
@@ -451,7 +450,7 @@ namespace gum_tests {
 
   GUM_TEST(OneStateVariableIsRefused) {
     gum::MarkovRandomField< double > mn;
-    const gum::LabelizedVariable     one("A", "", 1);
+    const gum::RangeVariable         one("A", "", 1);
     CHECK_THROWS_AS(mn.add(one), const gum::OperationNotAllowed&);
     CHECK_THROWS_AS(mn.add(one, gum::NodeId(3)), const gum::OperationNotAllowed&);
     CHECK_EQ(mn.size(), gum::Size(0));

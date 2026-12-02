@@ -47,7 +47,7 @@
 #include <vector>
 
 #include <agrum/base/multidim/instantiation.h>
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/BN/BayesNet.h>
 #include <agrum/BN/io/GUM/GumBNWriter.h>
 #include <agrum/KTBN/KTBN.h>
@@ -63,9 +63,9 @@ namespace gum_tests {
     // k=3 model: X, Y temporal; C atemporal; arcs of mixed lag into the kernel slice.
     static gum::KTBN< double > buildK3Model() {
       gum::KTBN< double > m(3);
-      m.add(gum::LabelizedVariable("X", "", 2), true);
-      m.add(gum::LabelizedVariable("Y", "", 2), true);
-      m.add(gum::LabelizedVariable("C", "", 2), false);
+      m.add(gum::RangeVariable("X", "", 2), true);
+      m.add(gum::RangeVariable("Y", "", 2), true);
+      m.add(gum::RangeVariable("C", "", 2), false);
       m.addArc("X", 0, "X", 2);
       m.addArc("X", 1, "X", 2);
       m.addArc("X", 2, "Y", 2);
@@ -138,8 +138,8 @@ namespace gum_tests {
 
   GUM_TEST(SaveLoadCPTValues) {
     gum::KTBN< double > m(2);
-    m.add(gum::LabelizedVariable("X", "", 2), true);
-    m.add(gum::LabelizedVariable("C", "", 2), false);
+    m.add(gum::RangeVariable("X", "", 2), true);
+    m.add(gum::RangeVariable("C", "", 2), false);
     m.addArc("X", 0, "X", 1);
     m.addArc("C", AT, "X", 1);
 
@@ -188,9 +188,9 @@ namespace gum_tests {
 
   GUM_TEST(LoadFallbackFromBN) {
     gum::BayesNet< double > bn;
-    bn.add(gum::LabelizedVariable("X[0]", "", 2));
-    bn.add(gum::LabelizedVariable("X[1]", "", 2));
-    bn.add(gum::LabelizedVariable("C", "", 2));
+    bn.add(gum::RangeVariable("X[0]", "", 2));
+    bn.add(gum::RangeVariable("X[1]", "", 2));
+    bn.add(gum::RangeVariable("C", "", 2));
     bn.addArc(bn.idFromName("X[0]"), bn.idFromName("X[1]"));
     bn.addArc(bn.idFromName("C"), bn.idFromName("X[1]"));
     bn.generateCPTs();
@@ -212,11 +212,11 @@ namespace gum_tests {
 
   GUM_TEST(K1SaveLoad) {
     gum::KTBN< double > m(1);
-    m.add(gum::LabelizedVariable("X", "", 2), true);    // temporal, single slice X[0]
-    m.add(gum::LabelizedVariable("C", "", 2), false);   // atemporal
+    m.add(gum::RangeVariable("X", "", 2), true);    // temporal, single slice X[0]
+    m.add(gum::RangeVariable("C", "", 2), false);   // atemporal
     m.addArc("C", AT, "X", 0);
     m.cpt("C").fillWith({0.4, 0.6});
-    m.cpt("X", 0).fillWith({0.3, 0.7, 0.8, 0.2});       // P(X[0] | C)
+    m.cpt("X", 0).fillWith({0.3, 0.7, 0.8, 0.2});   // P(X[0] | C)
 
     auto check = [&](const gum::KTBN< double >& loaded) {
       CHECK_EQ(loaded.k(), gum::Size(1));

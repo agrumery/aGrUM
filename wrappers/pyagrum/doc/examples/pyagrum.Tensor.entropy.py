@@ -1,6 +1,6 @@
 import pyagrum as gum
 
-a = gum.LabelizedVariable("a", "a", 4)
+a = gum.RangeVariable("a", "a", 4)
 p = gum.Tensor().add(a).fillWith([0.25, 0.25, 0.25, 0.25])
 p.entropy()
 # 2.0

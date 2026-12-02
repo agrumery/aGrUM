@@ -83,10 +83,8 @@ namespace gum {
     // Add the built-in types in the PRM
     template < GUM_Numeric GUM_SCALAR >
     void PRM< GUM_SCALAR >::_addBuiltInTypes_() {
-      LabelizedVariable var("boolean", "built-in type", 0);
-      var.addLabel("false");
-      var.addLabel("true");
-      PRMType* boolean = new PRMType(var);
+      LabelizedVariable var("boolean", "built-in type", {"false", "true"});
+      PRMType*          boolean = new PRMType(var);
       _types_.insert(boolean);
       _typeMap_.insert("boolean", boolean);
     }

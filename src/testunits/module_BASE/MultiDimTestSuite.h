@@ -45,7 +45,7 @@
 
 #include <agrum/base/multidim/implementations/multiDimArray.h>
 #include <agrum/base/multidim/instantiation.h>
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 
 #include <testunits/gumtest/AgrumTestSuite.h>
 #include <testunits/gumtest/utils.h>
@@ -61,7 +61,7 @@ namespace gum_tests {
 
 
     protected:
-    static void feedMultiDimUntilOverflow(gum::LabelizedVariable*       v[],
+    static void feedMultiDimUntilOverflow(gum::RangeVariable*           v[],
                                           gum::MultiDimArray< double >& t) {
       t.beginMultipleChanges();
 
@@ -77,7 +77,7 @@ namespace gum_tests {
     CHECK_EQ(m.nbrDim(), static_cast< gum::Size >(0));
     CHECK_EQ(m.domainSize(), static_cast< gum::Size >(1));
 
-    gum::LabelizedVariable a("a", "", 4), b("b", "", 5);
+    gum::RangeVariable a("a", "", 4), b("b", "", 5);
     m << a;
     CHECK_EQ(m.nbrDim(), static_cast< gum::Size >(1));
     CHECK_EQ(m.domainSize(), static_cast< gum::Size >(4));
@@ -92,12 +92,12 @@ namespace gum_tests {
 
   GUM_TEST(MemoryCrash) {
     gum::MultiDimArray< double > m;
-    gum::LabelizedVariable*      v[100];
+    gum::RangeVariable*          v[100];
 
     for (int i = 0; i < 100; i++) {
       std::string name = "x";
       name.append(std::to_string(i));
-      v[i] = new gum::LabelizedVariable(name, "x");
+      v[i] = new gum::RangeVariable(name, "x", 2);
     }
 
     // GCC 16 false positive: inlined feedMultiDimUntilOverflow triggers -Warray-bounds
@@ -115,9 +115,9 @@ namespace gum_tests {
   }
 
   GUM_TEST(DomainSizeOverflow) {
-    gum::LabelizedVariable v1("v1", "v1", 3);
-    gum::LabelizedVariable v2("v2", "v2", 5);
-    gum::LabelizedVariable v3("v3", "v3", 7);
+    gum::RangeVariable v1("v1", "v1", 3);
+    gum::RangeVariable v2("v2", "v2", 5);
+    gum::RangeVariable v3("v3", "v3", 7);
 
     gum::MultiDimArray< double > m;
     GUM_CHECK_ASSERT_THROWS_NOTHING(m.add(v1));

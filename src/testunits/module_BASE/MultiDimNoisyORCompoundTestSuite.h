@@ -59,7 +59,8 @@ namespace gum_tests {
   };
 
   GUM_TEST(CreationNoisyOr) {
-    gum::LabelizedVariable a("a", "", 2), b("b", "", 2), c("c", "", 2), d("d", "", 2);
+    gum::LabelizedVariable a("a", "", {"0", "1"}), b("b", "", {"0", "1"}), c("c", "", {"0", "1"}),
+        d("d", "", {"0", "1"});
     gum::MultiDimNoisyORCompound< double > p(0.2f);
 
     // trying to change weight for a non cause
@@ -88,10 +89,10 @@ namespace gum_tests {
   }
 
   GUM_TEST(CompatibleWithHardOR) {
-    gum::LabelizedVariable cold("Cold", "", 2);
-    gum::LabelizedVariable flu("Flu", "", 2);
-    gum::LabelizedVariable malaria("Malaria", "", 2);
-    gum::LabelizedVariable fever("Fever", "", 2);
+    gum::RangeVariable cold("Cold", "", 2);
+    gum::RangeVariable flu("Flu", "", 2);
+    gum::RangeVariable malaria("Malaria", "", 2);
+    gum::RangeVariable fever("Fever", "", 2);
 
     gum::MultiDimNoisyORCompound< double > p(0.0f);
     p << fever << malaria << flu << cold;
@@ -125,10 +126,10 @@ namespace gum_tests {
   }
 
   GUM_TEST(ComputationInNoisyORCompound) {
-    gum::LabelizedVariable cold("Cold", "", 2);
-    gum::LabelizedVariable flu("Flu", "", 2);
-    gum::LabelizedVariable malaria("Malaria", "", 2);
-    gum::LabelizedVariable fever("Fever", "", 2);
+    gum::RangeVariable cold("Cold", "", 2);
+    gum::RangeVariable flu("Flu", "", 2);
+    gum::RangeVariable malaria("Malaria", "", 2);
+    gum::RangeVariable fever("Fever", "", 2);
 
     gum::MultiDimNoisyORCompound< double > p(0.0f);
     p << fever << malaria << flu << cold;
@@ -170,12 +171,12 @@ namespace gum_tests {
   }
 
   GUM_TEST(ComputationInNoisyORCompound2) {
-    gum::LabelizedVariable lazy("lazy", "", 2);
-    gum::LabelizedVariable degree("degree", "", 2);
-    gum::LabelizedVariable motivation("motivation", "", 2);
-    gum::LabelizedVariable requirement("requirement", "", 2);
-    gum::LabelizedVariable competition("competition", "", 2);
-    gum::LabelizedVariable unemployment("unemployment", "", 2);
+    gum::RangeVariable lazy("lazy", "", 2);
+    gum::RangeVariable degree("degree", "", 2);
+    gum::RangeVariable motivation("motivation", "", 2);
+    gum::RangeVariable requirement("requirement", "", 2);
+    gum::RangeVariable competition("competition", "", 2);
+    gum::RangeVariable unemployment("unemployment", "", 2);
 
     gum::MultiDimNoisyORCompound< double > p(0.0001f);
     p << unemployment << competition << requirement << motivation << degree << lazy;
@@ -214,7 +215,7 @@ namespace gum_tests {
   GUM_TEST(CausalWeightLowerThanLeakIsRejected) {
     // Henrion's parametrization: a causal weight is P(C | only this cause), leak included, hence it
     // cannot be lower than the leak (otherwise P(C=0|...) may exceed 1).
-    gum::LabelizedVariable c("C", "", 2), x1("X1", "", 2), x2("X2", "", 2);
+    gum::RangeVariable c("C", "", 2), x1("X1", "", 2), x2("X2", "", 2);
 
     CHECK_THROWS_AS(gum::MultiDimNoisyORCompound< double >(0.5, 0.3), const gum::OutOfBounds&);
 
@@ -235,7 +236,7 @@ namespace gum_tests {
   }
 
   GUM_TEST(UnusedDefaultWeightIsNotCheckedAgainstLeak) {
-    gum::LabelizedVariable c("C", "", 2), x1("X1", "", 2), x2("X2", "", 2), x3("X3", "", 2);
+    gum::RangeVariable c("C", "", 2), x1("X1", "", 2), x2("X2", "", 2), x3("X3", "", 2);
 
     gum::MultiDimNoisyORCompound< double > noisy(0.1, 0.5);
     noisy << c << x1 << x2;
@@ -252,7 +253,7 @@ namespace gum_tests {
 
   GUM_TEST(WeightsOutsideUnitIntervalAreRejected) {
     // issue #205: leak and causal weights are probabilities
-    gum::LabelizedVariable c("C", "", 2), x1("X1", "", 2);
+    gum::RangeVariable c("C", "", 2), x1("X1", "", 2);
 
     CHECK_THROWS_AS(gum::MultiDimNoisyORCompound< double >(-0.1, 0.5), const gum::OutOfBounds&);
     CHECK_THROWS_AS(gum::MultiDimNoisyORCompound< double >(1.5, 2.0), const gum::OutOfBounds&);

@@ -2,7 +2,7 @@
 #define GUM_FUNCTION_GRAPH_BINARIZER_H
 
 #include <agrum/base/multidim/implementations/multiDimFunctionGraph.h>
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 
 namespace gum {
   class FunctionGraphBinarizer {

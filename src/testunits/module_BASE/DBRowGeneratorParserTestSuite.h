@@ -368,9 +368,7 @@ namespace gum_tests {
       bn0.cpt("C").fillWith({0.3, 0.7});
       bn0.cpt("D").fillWith({0.3, 0.7});
 
-      gum::LabelizedVariable var("x", "", 0);
-      var.addLabel("0");
-      var.addLabel("1");
+      gum::LabelizedVariable var("x", "", {"0", "1"});
       const std::vector< std::string >              miss{"N/A", "?"};
       gum::learning::DBTranslator4LabelizedVariable translator(var, miss);
       gum::learning::DBTranslatorSet                set;

@@ -54,11 +54,11 @@ from .pyAgrumTestSuite import addTests, pyAgrumTestCase
 
 class BayesNetTestCase(pyAgrumTestCase):
   def setUp(self):
-    self.var1 = gum.LabelizedVariable("var1", "1", 2)
-    self.var2 = gum.LabelizedVariable("var2", "2", 2)
-    self.var3 = gum.LabelizedVariable("var3", "3", 2)
-    self.var4 = gum.LabelizedVariable("var4", "4", 2)
-    self.var5 = gum.LabelizedVariable("var5", "(gum::Size) 5", 3)
+    self.var1 = gum.RangeVariable("var1", "1", 2)
+    self.var2 = gum.RangeVariable("var2", "2", 2)
+    self.var3 = gum.RangeVariable("var3", "3", 2)
+    self.var4 = gum.RangeVariable("var4", "4", 2)
+    self.var5 = gum.RangeVariable("var5", "(gum::Size) 5", 3)
     self.bufferlisten = ""
     self.bufferecoute = ""
 
@@ -280,7 +280,7 @@ class TestFeatures(BayesNetTestCase):
   def testStringAccessors(self):
     bn = gum.BayesNet()
     for s in "ABC":
-      bn.add(gum.LabelizedVariable(s, "", 2))
+      bn.add(gum.LabelizedVariable(s, "", ["0", "1"]))
     for arc in [("A", "C"), ("B", "C")]:
       bn.addArc(*arc)
 
@@ -817,9 +817,9 @@ class TestSaveBN(BayesNetTestCase):
     bn = gum.BayesNet()
     bn.add(gum.RangeVariable("1", "", 0, 1))
     bn.add(gum.DiscretizedVariable("2", "").addTick(0.0).addTick(0.5).addTick(1.0))
-    bn.add(gum.LabelizedVariable("3", "", 2))
-    bn.add(gum.LabelizedVariable("4", "", 2))
-    bn.add(gum.LabelizedVariable("5", "", 3))
+    bn.add(gum.LabelizedVariable("3", "", ["0", "1"]))
+    bn.add(gum.LabelizedVariable("4", "", ["0", "1"]))
+    bn.add(gum.LabelizedVariable("5", "", ["0", "1", "2"]))
 
     bn.addArc("1", "3")
     bn.addArc("1", "4")

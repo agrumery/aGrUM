@@ -47,7 +47,7 @@
 #include <agrum/base/multidim/implementations/multiDimArray.h>
 #include <agrum/base/multidim/instantiation.h>
 #include <agrum/base/variables/discretizedVariable.h>
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/BN/BayesNet.h>
 
 #include <testunits/gumtest/AgrumTestSuite.h>
@@ -63,8 +63,8 @@ namespace gum_tests {
     InstantiationTestSuite() {
       bn = new gum::BayesNet< double >();
 
-      gum::LabelizedVariable n1("1", "", 2), n2("2", "", 2), n3("3", "", 2);
-      gum::LabelizedVariable n4("4", "", 2), n5("5", "", 2);
+      gum::RangeVariable n1("1", "", 2), n2("2", "", 2), n3("3", "", 2);
+      gum::RangeVariable n4("4", "", 2), n5("5", "", 2);
 
       i1 = bn->add(n1);
       i2 = bn->add(n2);
@@ -116,8 +116,8 @@ namespace gum_tests {
   }
 
   GUM_TEST(InsertSupprVariables) {
-    gum::LabelizedVariable a("a", "first var", 2), b("b", "second var", 4), c("c", "third var", 5);
-    gum::Instantiation     i;
+    gum::RangeVariable a("a", "first var", 2), b("b", "second var", 4), c("c", "third var", 5);
+    gum::Instantiation i;
 
     GUM_CHECK_ASSERT_THROWS_NOTHING(i << a << b << c);
     CHECK_THROWS_AS(i << a, const gum::DuplicateElement&);
@@ -143,8 +143,8 @@ namespace gum_tests {
   }
 
   GUM_TEST(Incrementations) {
-    gum::LabelizedVariable a("a", "first var", 2), b("b", "second var", 4), c("c", "third var", 5);
-    gum::Instantiation     i;
+    gum::RangeVariable a("a", "first var", 2), b("b", "second var", 4), c("c", "third var", 5);
+    gum::Instantiation i;
     i << a << b << c;
     gum::Instantiation j;
     j << c << b;
@@ -177,8 +177,8 @@ namespace gum_tests {
   }
 
   GUM_TEST(Decrementations) {
-    gum::LabelizedVariable a("a", "first var", 2), b("b", "second var", 4), c("c", "third var", 5);
-    gum::Instantiation     i;
+    gum::RangeVariable a("a", "first var", 2), b("b", "second var", 4), c("c", "third var", 5);
+    gum::Instantiation i;
     i << a << b << c;
     gum::Instantiation j;
     j << c << b;
@@ -211,8 +211,8 @@ namespace gum_tests {
   }
 
   GUM_TEST(Reordering) {
-    gum::LabelizedVariable a("a", "first var", 2), b("b", "second var", 4), c("c", "third var", 5);
-    gum::Instantiation     i;
+    gum::RangeVariable a("a", "first var", 2), b("b", "second var", 4), c("c", "third var", 5);
+    gum::Instantiation i;
     i << a << b << c;
     gum::Instantiation j;
     j << c << a;
@@ -264,7 +264,7 @@ namespace gum_tests {
   }
 
   GUM_TEST(Slavery) {
-    gum::LabelizedVariable a("a", "first var", 2), b("b", "second var", 4), c("c", "third var", 5);
+    gum::RangeVariable a("a", "first var", 2), b("b", "second var", 4), c("c", "third var", 5);
     gum::MultiDimArray< double > t;
     t << a << b << c;
     gum::MultiDimArray< double > t2;
@@ -296,7 +296,7 @@ namespace gum_tests {
   }
 
   GUM_TEST(ChgValIn) {
-    gum::LabelizedVariable a("a", "first var", 2), b("b", "second var", 4), c("c", "third var", 5),
+    gum::RangeVariable a("a", "first var", 2), b("b", "second var", 4), c("c", "third var", 5),
         d("d", "fourth var", 2);
 
     gum::Instantiation i;
@@ -319,7 +319,7 @@ namespace gum_tests {
   }
 
   GUM_TEST(OperatorEgal) {
-    gum::LabelizedVariable a("a", "first var", 2), b("b", "second var", 4), c("c", "third var", 5),
+    gum::RangeVariable a("a", "first var", 2), b("b", "second var", 4), c("c", "third var", 5),
         d("d", "fourth var", 2);
     gum::MultiDimArray< char > p, q;
     p << a << b << c;
@@ -356,7 +356,7 @@ namespace gum_tests {
   }
 
   GUM_TEST(OffsetOperation) {
-    gum::LabelizedVariable a("a", "first var", 2), b("b", "second var", 4), c("c", "third var", 5),
+    gum::RangeVariable a("a", "first var", 2), b("b", "second var", 4), c("c", "third var", 5),
         d("d", "fourth var", 2);
     gum::MultiDimArray< char > p;
     p << a << b << c;
@@ -371,7 +371,7 @@ namespace gum_tests {
   }
 
   GUM_TEST(OperatorEqual) {
-    gum::LabelizedVariable a("a", "first var", 2), b("b", "second var", 4), c("c", "third var", 5),
+    gum::RangeVariable a("a", "first var", 2), b("b", "second var", 4), c("c", "third var", 5),
         d("d", "fourth var", 2);
     gum::MultiDimArray< char > p;
     p << a << b << c;
@@ -392,8 +392,8 @@ namespace gum_tests {
   }
 
   GUM_TEST(OperatorEqualAsymmetricOverflow) {
-    gum::LabelizedVariable a("a", "first var", 2);
-    gum::Instantiation     i, j;
+    gum::RangeVariable a("a", "first var", 2);
+    gum::Instantiation i, j;
     j << a;
     j.setFirst();
 
@@ -410,7 +410,7 @@ namespace gum_tests {
 
   GUM_TEST(EmptyInstantiationOverflows) {
     // HIGH-23: inc/dec methods on empty Instantiation must set overflow, not crash
-    gum::LabelizedVariable a("a", "var a", 3);
+    gum::RangeVariable a("a", "var a", 3);
 
     gum::Instantiation ref;
     ref << a;

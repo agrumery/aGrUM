@@ -50,6 +50,7 @@
 #include <agrum/base/graphs/graphElements.h>
 #include <agrum/base/variables/discreteVariable.h>
 #include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/ID/generator/influenceDiagramGenerator.h>
 #include <agrum/ID/influenceDiagram.h>
 
@@ -140,27 +141,27 @@ namespace gum_tests {
     gum::LabelizedVariable* utilityVar2;
 
     InfluenceDiagramTestSuite() {
-      decisionVar1 = new gum::LabelizedVariable("decisionVar1", "D1", 2);
+      decisionVar1 = new gum::LabelizedVariable("decisionVar1", "D1", {"0", "1"});
 
-      decisionVar2 = new gum::LabelizedVariable("decisionVar2", "D2", 2);
+      decisionVar2 = new gum::LabelizedVariable("decisionVar2", "D2", {"0", "1"});
 
-      decisionVar3 = new gum::LabelizedVariable("decisionVar3", "D3", 2);
+      decisionVar3 = new gum::LabelizedVariable("decisionVar3", "D3", {"0", "1"});
 
-      decisionVar4 = new gum::LabelizedVariable("decisionVar4", "D4", 2);
+      decisionVar4 = new gum::LabelizedVariable("decisionVar4", "D4", {"0", "1"});
 
-      chanceVar1 = new gum::LabelizedVariable("chanceVar1", "C1", 2);
+      chanceVar1 = new gum::LabelizedVariable("chanceVar1", "C1", {"0", "1"});
 
-      chanceVar2 = new gum::LabelizedVariable("chanceVar2", "C2", 2);
+      chanceVar2 = new gum::LabelizedVariable("chanceVar2", "C2", {"0", "1"});
 
-      chanceVar3 = new gum::LabelizedVariable("chanceVar3", "C3", 2);
+      chanceVar3 = new gum::LabelizedVariable("chanceVar3", "C3", {"0", "1"});
 
-      chanceVar4 = new gum::LabelizedVariable("chanceVar4", "C4", 2);
+      chanceVar4 = new gum::LabelizedVariable("chanceVar4", "C4", {"0", "1"});
 
-      chanceVar5 = new gum::LabelizedVariable("chanceVar5", "C5", 2);
+      chanceVar5 = new gum::LabelizedVariable("chanceVar5", "C5", {"0", "1"});
 
-      utilityVar1 = new gum::LabelizedVariable("utilityVar1", "U1", 1);
+      utilityVar1 = new gum::LabelizedVariable("utilityVar1", "U1", {"0"});
 
-      utilityVar2 = new gum::LabelizedVariable("utilityVar2", "U2", 1);
+      utilityVar2 = new gum::LabelizedVariable("utilityVar2", "U2", {"0"});
     }
 
     ~InfluenceDiagramTestSuite() {
@@ -393,7 +394,7 @@ namespace gum_tests {
     CHECK_EQ(*((gum::LabelizedVariable*)&id.variable(idList[3])), *chanceVar4);
     CHECK_EQ(*((gum::LabelizedVariable*)&id.variable(idList[4])), *utilityVar2);
 
-    auto utilityVar3 = new gum::LabelizedVariable("utilityVar3", "U3", 2);
+    auto utilityVar3 = new gum::RangeVariable("utilityVar3", "U3", 2);
     CHECK_THROWS_AS(id.addUtilityNode(*utilityVar3), const gum::InvalidArgument&);
     delete utilityVar3;
   }
@@ -714,26 +715,26 @@ namespace gum_tests {
     gum::InfluenceDiagram< double > id;
     gum::List< gum::NodeId >        idList;
 
-    gum::LabelizedVariable dVar1("decisionVar1", "D1", 2);
-    gum::LabelizedVariable dVar2("decisionVar2", "D2", 2);
-    gum::LabelizedVariable dVar3("decisionVar3", "D3", 2);
-    gum::LabelizedVariable dVar4("decisionVar4", "D4", 2);
-    gum::LabelizedVariable cVar1("A", "a", 2);
-    gum::LabelizedVariable cVar2("B", "b", 2);
-    gum::LabelizedVariable cVar3("C", "c", 2);
-    gum::LabelizedVariable cVar4("D", "d", 2);
-    gum::LabelizedVariable cVar5("E", "e", 2);
-    gum::LabelizedVariable cVar6("F", "f", 2);
-    gum::LabelizedVariable cVar7("G", "g", 2);
-    gum::LabelizedVariable cVar8("H", "h", 2);
-    gum::LabelizedVariable cVar9("I", "i", 2);
-    gum::LabelizedVariable cVar10("J", "j", 2);
-    gum::LabelizedVariable cVar11("K", "k", 2);
-    gum::LabelizedVariable cVar12("L", "l", 2);
-    gum::LabelizedVariable uVar1("utilityVar1", "U1", 1);
-    gum::LabelizedVariable uVar2("utilityVar2", "U2", 1);
-    gum::LabelizedVariable uVar3("utilityVar3", "U3", 1);
-    gum::LabelizedVariable uVar4("utilityVar4", "U4", 1);
+    gum::RangeVariable dVar1("decisionVar1", "D1", 2);
+    gum::RangeVariable dVar2("decisionVar2", "D2", 2);
+    gum::RangeVariable dVar3("decisionVar3", "D3", 2);
+    gum::RangeVariable dVar4("decisionVar4", "D4", 2);
+    gum::RangeVariable cVar1("A", "a", 2);
+    gum::RangeVariable cVar2("B", "b", 2);
+    gum::RangeVariable cVar3("C", "c", 2);
+    gum::RangeVariable cVar4("D", "d", 2);
+    gum::RangeVariable cVar5("E", "e", 2);
+    gum::RangeVariable cVar6("F", "f", 2);
+    gum::RangeVariable cVar7("G", "g", 2);
+    gum::RangeVariable cVar8("H", "h", 2);
+    gum::RangeVariable cVar9("I", "i", 2);
+    gum::RangeVariable cVar10("J", "j", 2);
+    gum::RangeVariable cVar11("K", "k", 2);
+    gum::RangeVariable cVar12("L", "l", 2);
+    gum::RangeVariable uVar1("utilityVar1", "U1", 1);
+    gum::RangeVariable uVar2("utilityVar2", "U2", 1);
+    gum::RangeVariable uVar3("utilityVar3", "U3", 1);
+    gum::RangeVariable uVar4("utilityVar4", "U4", 1);
 
     idList.insert(id.addDecisionNode(dVar1));   // 0
     idList.insert(id.addDecisionNode(dVar2));   // 1
@@ -819,9 +820,9 @@ namespace gum_tests {
 
   GUM_TEST(WithNames) {
     gum::InfluenceDiagram< double > diag;
-    diag.add(gum::LabelizedVariable("A", "A", 2));
-    diag.addDecisionNode(gum::LabelizedVariable("D", "D", 2));
-    diag.addUtilityNode(gum::LabelizedVariable("U", "U", 1));
+    diag.add(gum::RangeVariable("A", "A", 2));
+    diag.addDecisionNode(gum::RangeVariable("D", "D", 2));
+    diag.addUtilityNode(gum::RangeVariable("U", "U", 1));
 
     diag.changeVariableName(0, "O");
     CHECK_EQ(diag.variable(0).name(), "O");
@@ -1037,7 +1038,7 @@ namespace gum_tests {
 
   GUM_TEST(OneStateVariableIsRefusedExceptForUtilities) {
     gum::InfluenceDiagram< double > id;
-    const gum::LabelizedVariable    one("A", "", 1);
+    const gum::RangeVariable        one("A", "", 1);
     CHECK_THROWS_AS(id.addChanceNode(one), const gum::OperationNotAllowed&);
     CHECK_THROWS_AS(id.addDecisionNode(one), const gum::OperationNotAllowed&);
     CHECK_EQ(id.size(), gum::Size(0));
@@ -1051,9 +1052,9 @@ namespace gum_tests {
     // when the variable is refused (a leak would be reported by the debug build)
     auto id = gum::InfluenceDiagram< double >::fastPrototype("A->$U");
 
-    const gum::LabelizedVariable oneState("X", "", 1);
-    const gum::LabelizedVariable twoStates("Y", "", 2);
-    const gum::LabelizedVariable duplicate("A", "", 2);
+    const gum::RangeVariable oneState("X", "", 1);
+    const gum::RangeVariable twoStates("Y", "", 2);
+    const gum::RangeVariable duplicate("A", "", 2);
 
     CHECK_THROWS_AS(id.addChanceNode(oneState, new gum::MultiDimArray< double >()),
                     const gum::OperationNotAllowed&);

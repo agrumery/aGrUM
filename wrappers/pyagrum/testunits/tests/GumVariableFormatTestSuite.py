@@ -107,8 +107,8 @@ class VariableRoundTripTestCase(pyAgrumTestCase):
   def checkID(self, var):
     diag = gum.InfluenceDiagram()
     diag.addChanceNode(var)
-    diag.addDecisionNode(gum.LabelizedVariable("D", "", 2))
-    diag.addUtilityNode(gum.LabelizedVariable("U", "", 1))
+    diag.addDecisionNode(gum.RangeVariable("D", "", 2))
+    diag.addUtilityNode(gum.RangeVariable("U", "", 1))
     diag.addArc("A", "D")
     diag.addArc("D", "U")
     diag.addArc("A", "U")
@@ -119,7 +119,7 @@ class VariableRoundTripTestCase(pyAgrumTestCase):
   def checkMRF(self, var):
     mrf = gum.MarkovRandomField()
     mrf.add(var)
-    mrf.add(gum.LabelizedVariable("B", "", 2))
+    mrf.add(gum.RangeVariable("B", "", 2))
     mrf.addFactor(["A", "B"])
     for path, mrf2 in self._copies(mrf).items():
       with self.subTest(variable=str(var), path=path):

@@ -135,7 +135,7 @@ class ExceptionNamesTestCase(pyAgrumTestCase):
   def testRefusedAggregatorParentRaisesGumTypeError(self):
     bn = gum.BayesNet()
     s = bn.addSUM(gum.RangeVariable("S", "", 0, 4))
-    l = bn.add(gum.LabelizedVariable("L", "", 2))
+    l = bn.add(gum.LabelizedVariable("L", "", ["0", "1"]))
     with self.assertRaises(gum.GumTypeError):
       bn.addArc(l, s)
     self.assertFalse(bn.existsArc(l, s))

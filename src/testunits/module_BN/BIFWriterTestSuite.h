@@ -169,11 +169,11 @@ namespace gum_tests {
     void setUp() {
       bn = new gum::BayesNet< double >();
 
-      gum::LabelizedVariable n1("1", "", 2);
-      gum::LabelizedVariable n2("2", "", 2);
-      gum::LabelizedVariable n3("3", "", 2);
-      gum::LabelizedVariable n4("4", "", 2);
-      gum::LabelizedVariable n5("5", "", 3);
+      gum::LabelizedVariable n1("1", "", {"0", "1"});
+      gum::LabelizedVariable n2("2", "", {"0", "1"});
+      gum::LabelizedVariable n3("3", "", {"0", "1"});
+      gum::LabelizedVariable n4("4", "", {"0", "1"});
+      gum::LabelizedVariable n5("5", "", {"0", "1", "2"});
 
       i1 = bn->add(n1);
       i2 = bn->add(n2);

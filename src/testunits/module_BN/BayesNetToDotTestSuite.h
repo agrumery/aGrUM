@@ -137,8 +137,8 @@ namespace gum_tests {
   GUM_TEST(NamesAreEscaped) {
     ConfigurationGuard      guard;
     gum::BayesNet< double > bn;
-    bn.add(gum::LabelizedVariable("with space", "", 2));
-    bn.add(gum::LabelizedVariable("other", "", 2));
+    bn.add(gum::LabelizedVariable("with space", "", {"0", "1"}));
+    bn.add(gum::LabelizedVariable("other", "", {"0", "1"}));
     bn.addArc("with space", "other");
 
     const auto dot = bn.toDot();

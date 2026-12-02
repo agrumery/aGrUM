@@ -58,10 +58,7 @@ namespace gum_tests {
   };
 
   GUM_TEST(1) {   // create the translator set
-    gum::LabelizedVariable var("X1", "", 0);
-    var.addLabel("0");
-    var.addLabel("1");
-    var.addLabel("2");
+    gum::LabelizedVariable var("X1", "", {"0", "1", "2"});
 
     gum::learning::DBTranslatorSet trans_set;
     {
@@ -437,10 +434,7 @@ namespace gum_tests {
 
   GUM_TEST(2) {
     // create the translator set
-    gum::LabelizedVariable var("X1", "", 0);
-    var.addLabel("0");
-    var.addLabel("1");
-    var.addLabel("2");
+    gum::LabelizedVariable var("X1", "", {"0", "1", "2"});
 
     gum::learning::DBTranslatorSet trans_set;
     {

@@ -57,7 +57,7 @@
 #include <agrum/base/multidim/instantiation.h>
 #include <agrum/base/multidim/tensor.h>
 // =============================================================================
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 
 // =============================================================================
 
@@ -85,9 +85,9 @@ namespace gum_tests {
     static gum::Sequence< const gum::DiscreteVariable* >* _generateFixVarList_() {
       gum::Sequence< const gum::DiscreteVariable* >* ret
           = new gum::Sequence< const gum::DiscreteVariable* >();
-      ret->insert(new gum::LabelizedVariable("A", "", 2));
-      ret->insert(new gum::LabelizedVariable("B", "", 2));
-      ret->insert(new gum::LabelizedVariable("C", "", 2));
+      ret->insert(new gum::RangeVariable("A", "", 2));
+      ret->insert(new gum::RangeVariable("B", "", 2));
+      ret->insert(new gum::RangeVariable("C", "", 2));
 
       return ret;
     }
@@ -102,7 +102,7 @@ namespace gum_tests {
       for (gum::Idx j = 0; j < maxNbVarInDiagram; j++) {
         std::stringstream varName;
         varName << "var" << j;
-        ret->insert(new gum::LabelizedVariable(varName.str(), "", 2 + rand() % maxVarDomainSize));
+        ret->insert(new gum::RangeVariable(varName.str(), "", 2 + rand() % maxVarDomainSize));
       }
 
       return ret;
@@ -365,16 +365,16 @@ namespace gum_tests {
     /// The aim is to ensure these bugs do not occur again
     // *****************************************************************************************************
     void est_Reproducteur() {
-      gum::LabelizedVariable* v0 = new gum::LabelizedVariable("v0", "", 2);
-      gum::LabelizedVariable* v1 = new gum::LabelizedVariable("v1", "", 2);
-      gum::LabelizedVariable* v2 = new gum::LabelizedVariable("v2", "", 2);
-      gum::LabelizedVariable* v3 = new gum::LabelizedVariable("v3", "", 3);
-      gum::LabelizedVariable* v4 = new gum::LabelizedVariable("4", "", 2);
-      gum::LabelizedVariable* v5 = new gum::LabelizedVariable("5", "", 3);
-      gum::LabelizedVariable* v6 = new gum::LabelizedVariable("6", "", 2);
-      gum::LabelizedVariable* v7 = new gum::LabelizedVariable("7", "", 2);
-      gum::LabelizedVariable* v8 = new gum::LabelizedVariable("8", "", 3);
-      gum::LabelizedVariable* v9 = new gum::LabelizedVariable("9", "", 2);
+      gum::RangeVariable* v0 = new gum::RangeVariable("v0", "", 2);
+      gum::RangeVariable* v1 = new gum::RangeVariable("v1", "", 2);
+      gum::RangeVariable* v2 = new gum::RangeVariable("v2", "", 2);
+      gum::RangeVariable* v3 = new gum::RangeVariable("v3", "", 3);
+      gum::RangeVariable* v4 = new gum::RangeVariable("4", "", 2);
+      gum::RangeVariable* v5 = new gum::RangeVariable("5", "", 3);
+      gum::RangeVariable* v6 = new gum::RangeVariable("6", "", 2);
+      gum::RangeVariable* v7 = new gum::RangeVariable("7", "", 2);
+      gum::RangeVariable* v8 = new gum::RangeVariable("8", "", 3);
+      gum::RangeVariable* v9 = new gum::RangeVariable("9", "", 2);
 
       gum::NodeId n01, n02, n03, n04, n05, n06, n07, n08, n09, n10, n11, n12, n13, n14, n15, n16,
           n17, n18, n19, n20, n21,

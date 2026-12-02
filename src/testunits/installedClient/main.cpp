@@ -47,13 +47,14 @@
 #include <cmath>
 #include <iostream>
 
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/BN/BayesNet.h>
 #include <agrum/BN/inference/lazyPropagation.h>
 
 int main() {
   gum::BayesNet< float > bn;
-  const auto             a = bn.add(gum::LabelizedVariable("A", "", 2));
-  const auto             b = bn.add(gum::LabelizedVariable("B", "", 2));
+  const auto             a = bn.add(gum::RangeVariable("A", "", 2));
+  const auto             b = bn.add(gum::RangeVariable("B", "", 2));
   bn.addArc(a, b);
   bn.cpt(a).fillWith({0.3f, 0.7f});
   bn.cpt(b).fillWith({0.9f, 0.1f, 0.2f, 0.8f});

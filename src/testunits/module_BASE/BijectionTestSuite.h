@@ -46,7 +46,7 @@
 
 #include <agrum/base/core/bijection.h>
 #include <agrum/base/graphs/graphElements.h>
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 
 #include <testunits/gumtest/AgrumTestSuite.h>
 #include <testunits/gumtest/utils.h>
@@ -636,14 +636,14 @@ namespace gum_tests {
   }
 
   GUM_TEST(copyConstructor) {
-    gum::Bijection< gum::NodeId, const gum::LabelizedVariable* > b;
-    b.insert(1, new gum::LabelizedVariable("A"));
-    b.insert(2, new gum::LabelizedVariable("B"));
-    b.insert(3, new gum::LabelizedVariable("C"));
-    b.insert(4, new gum::LabelizedVariable("D"));
-    b.insert(5, new gum::LabelizedVariable("E"));
+    gum::Bijection< gum::NodeId, const gum::RangeVariable* > b;
+    b.insert(1, new gum::RangeVariable("A", "", 2));
+    b.insert(2, new gum::RangeVariable("B", "", 2));
+    b.insert(3, new gum::RangeVariable("C", "", 2));
+    b.insert(4, new gum::RangeVariable("D", "", 2));
+    b.insert(5, new gum::RangeVariable("E", "", 2));
 
-    gum::Bijection< gum::NodeId, const gum::LabelizedVariable* > copy(b);
+    gum::Bijection< gum::NodeId, const gum::RangeVariable* > copy(b);
 
     for (auto iter = b.begin(); iter != b.end(); ++iter) {
       delete iter.second();

@@ -52,7 +52,7 @@
 #include <agrum/base/multidim/utils/operators/multiDimCombinationDefault.h>
 #include <agrum/base/multidim/utils/operators/multiDimCombineAndProjectDefault.h>
 #include <agrum/base/multidim/utils/operators/multiDimProjection.h>
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 
 #include <testunits/gumtest/AgrumTestSuite.h>
 #include <testunits/gumtest/utils.h>
@@ -129,13 +129,13 @@ namespace gum_tests {
 
   GUM_TEST(Double) {
     gum::IScheduleMultiDim::resetIdGenerator();
-    std::vector< gum::LabelizedVariable* > vars(11);
+    std::vector< gum::RangeVariable* > vars(11);
 
     for (gum::Idx i = 0; i < 11; ++i) {
       std::stringstream str;
       str << "x" << i;
       std::string s = str.str();
-      vars[i]       = new gum::LabelizedVariable(s, s, 4);
+      vars[i]       = new gum::RangeVariable(s, s, 4);
     }
 
     gum::Tensor< double > t1, t2, t3, t4, t5, t6;
@@ -266,13 +266,13 @@ namespace gum_tests {
 
   GUM_TEST(Schedules) {
     gum::IScheduleMultiDim::resetIdGenerator();
-    std::vector< gum::LabelizedVariable* > vars(11);
+    std::vector< gum::RangeVariable* > vars(11);
 
     for (gum::Idx i = 0; i < 11; ++i) {
       std::stringstream str;
       str << "x" << i;
       std::string s = str.str();
-      vars[i]       = new gum::LabelizedVariable(s, s, 4);
+      vars[i]       = new gum::RangeVariable(s, s, 4);
     }
 
     gum::Tensor< double > t1, t2, t3, t4, t5, t6, t7, t8;
@@ -381,13 +381,13 @@ namespace gum_tests {
 
   GUM_TEST(OpPersistence) {
     gum::IScheduleMultiDim::resetIdGenerator();
-    std::vector< gum::LabelizedVariable* > vars(11);
+    std::vector< gum::RangeVariable* > vars(11);
 
     for (gum::Idx i = 0; i < 11; ++i) {
       std::stringstream str;
       str << "x" << i;
       std::string s = str.str();
-      vars[i]       = new gum::LabelizedVariable(s, s, 4);
+      vars[i]       = new gum::RangeVariable(s, s, 4);
     }
 
     gum::Tensor< double > t1, t2, t3, t4, t5, t6;
@@ -466,13 +466,13 @@ namespace gum_tests {
 
   GUM_TEST(SchedulesPersistence) {
     gum::IScheduleMultiDim::resetIdGenerator();
-    std::vector< gum::LabelizedVariable* > vars(11);
+    std::vector< gum::RangeVariable* > vars(11);
 
     for (gum::Idx i = 0; i < 11; ++i) {
       std::stringstream str;
       str << "x" << i;
       std::string s = str.str();
-      vars[i]       = new gum::LabelizedVariable(s, s, 4);
+      vars[i]       = new gum::RangeVariable(s, s, 4);
     }
 
     gum::Tensor< double > t1, t2, t3, t4, t5, t6, t7, t8;
@@ -586,13 +586,13 @@ namespace gum_tests {
   }
 
   GUM_TEST(Float) {
-    std::vector< gum::LabelizedVariable* > vars(11);
+    std::vector< gum::RangeVariable* > vars(11);
 
     for (gum::Idx i = 0; i < 11; ++i) {
       std::stringstream str;
       str << "x" << i;
       std::string s = str.str();
-      vars[i]       = new gum::LabelizedVariable(s, s, 4);
+      vars[i]       = new gum::RangeVariable(s, s, 4);
     }
 
     gum::Tensor< float > t1, t2, t3, t4, t5, t6;
@@ -709,13 +709,13 @@ namespace gum_tests {
         delete pot;
     }
 
-    std::vector< gum::LabelizedVariable* > vars(3);
+    std::vector< gum::RangeVariable* > vars(3);
 
     for (gum::Idx i = 0; i < 3; ++i) {
       std::stringstream str;
       str << "x" << i;
       std::string s = str.str();
-      vars[i]       = new gum::LabelizedVariable(s, s, 4);
+      vars[i]       = new gum::RangeVariable(s, s, 4);
     }
 
     t1 << *(vars[0]);

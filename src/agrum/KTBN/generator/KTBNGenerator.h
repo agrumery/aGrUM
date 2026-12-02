@@ -59,6 +59,7 @@
 
 #include <agrum/agrum.h>
 
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/KTBN/KTBN.h>
 
 #include <agrum/base/core/utils_random.h>

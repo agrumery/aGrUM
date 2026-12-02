@@ -49,7 +49,6 @@
 #include <agrum/base/core/configuration/configuration.h>
 #include <agrum/base/multidim/tensor.h>
 #include <agrum/base/variables/discretizedVariable.h>
-#include <agrum/base/variables/labelizedVariable.h>
 #include <agrum/base/variables/rangeVariable.h>
 #include <agrum/BN/BayesNet.h>
 #include <agrum/BN/inference/lazyPropagation.h>
@@ -646,7 +645,7 @@ namespace gum_tests {
   GUM_TEST(EvidenceProbabilityOfACliqueOfLargeFactors) {
     gum::MarkovRandomField< double > mn;
     for (const auto* name: {"A", "B", "C", "D"})
-      mn.add(gum::LabelizedVariable(name, "", 2));
+      mn.add(gum::RangeVariable(name, "", 2));
     for (const auto& scope:
          {gum::NodeSet{0, 1}, gum::NodeSet{1, 2}, gum::NodeSet{0, 2}, gum::NodeSet{2, 3}})
       mn.addFactor(scope).random();   // {A,B,C} is a clique of 3 factors

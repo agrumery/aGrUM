@@ -1378,10 +1378,10 @@ namespace gum {
         GUM_ERROR(DuplicateElement, "'" << real_name << "' is already used.")
       }
       if (super.empty()) {
-        auto t = new PRMType(LabelizedVariable(real_name, "", 0));
+        auto t = new PRMType(LabelizedVariable(real_name, "", std::vector< std::string >{}));
         _stack_.push_back(t);
       } else {
-        auto t         = new PRMType(LabelizedVariable(real_name, "", 0));
+        auto t = new PRMType(LabelizedVariable(real_name, "", std::vector< std::string >{}));
         t->_superType_ = _retrieveType_(super);
         t->_label_map_ = new std::vector< Idx >();
         _stack_.push_back(t);

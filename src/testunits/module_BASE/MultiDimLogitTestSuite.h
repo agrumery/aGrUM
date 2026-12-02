@@ -60,7 +60,8 @@ namespace gum_tests {
   };
 
   GUM_TEST(CreationLogit) {
-    gum::LabelizedVariable       a("a", "", 2), b("b", "", 2), c("c", "", 2), d("d", "", 2);
+    gum::LabelizedVariable a("a", "", {"0", "1"}), b("b", "", {"0", "1"}), c("c", "", {"0", "1"}),
+        d("d", "", {"0", "1"});
     gum::MultiDimLogit< double > p(0.2f);
 
     // trying to change weight for a non cause
@@ -96,9 +97,8 @@ namespace gum_tests {
     // from "Pratique de la Régression Logique" / Ricco Rakotomalala / p33
     gum::RangeVariable     age("age", "", 35, 67);
     gum::RangeVariable     taux("taux", "", 115, 171);
-    gum::LabelizedVariable angine("angine", "", 2);
-    gum::LabelizedVariable coeur("coeur", "", 0);
-    coeur.addLabel("NON").addLabel("OUI");
+    gum::RangeVariable     angine("angine", "", 2);
+    gum::LabelizedVariable coeur("coeur", "", {"NON", "OUI"});
 
     gum::MultiDimLogit< double > p(14.4937f);
     // taux, angine and coeur are causes of coeur
@@ -142,12 +142,12 @@ namespace gum_tests {
   }
 
   GUM_TEST(ComputationInLogit2) {
-    gum::LabelizedVariable lazy("lazy", "", 2);
-    gum::LabelizedVariable degree("degree", "", 2);
-    gum::LabelizedVariable motivation("motivation", "", 2);
-    gum::LabelizedVariable requirement("requirement", "", 2);
-    gum::LabelizedVariable competition("competition", "", 2);
-    gum::LabelizedVariable unemployment("unemployment", "", 2);
+    gum::RangeVariable lazy("lazy", "", 2);
+    gum::RangeVariable degree("degree", "", 2);
+    gum::RangeVariable motivation("motivation", "", 2);
+    gum::RangeVariable requirement("requirement", "", 2);
+    gum::RangeVariable competition("competition", "", 2);
+    gum::RangeVariable unemployment("unemployment", "", 2);
 
     gum::MultiDimLogit< double > p(1 - 0.0001f);
     p << unemployment << competition << requirement << motivation << degree << lazy;

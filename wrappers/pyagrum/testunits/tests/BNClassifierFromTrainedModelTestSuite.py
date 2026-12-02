@@ -213,7 +213,7 @@ class BNClassifierFromTrainedModelTestCase(pyAgrumTestCase):
     names = [f"v{i}" for i in (7, 3, 11, 1, 9, 5, 2, 10, 4, 8, 6, 0)]
     bn = gum.BayesNet()
     for name in names[:5] + ["y"] + names[5:]:
-      bn.add(gum.LabelizedVariable(name, name, 2))
+      bn.add(gum.LabelizedVariable(name, name, ["0", "1"]))
     clf = skbn.createBNClassifier()
     clf.fromTrainedModel(bn, "y")
     self.assertEqual(clf.variableNameIndexDictionary_, {name: i for i, name in enumerate(names)})

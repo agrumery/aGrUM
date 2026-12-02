@@ -46,6 +46,7 @@
 
 #include <agrum/base/core/configuration/configuration.h>
 #include <agrum/base/core/dot/dotOptions.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/KTBN/KTBN.h>
 
 #include <testunits/gumtest/AgrumTestSuite.h>
@@ -65,8 +66,8 @@ namespace gum_tests {
     // canonical k=2 model : temporal X, atemporal C, X[0]->X[1], C->X[1]
     gum::KTBN< double > ktbnForDot() {
       gum::KTBN< double > m(2);
-      m.add(gum::LabelizedVariable("X", "", 2), true);
-      m.add(gum::LabelizedVariable("C", "", 2), false);
+      m.add(gum::RangeVariable("X", "", 2), true);
+      m.add(gum::RangeVariable("C", "", 2), false);
       m.addArc("X", 0, "X", 1);
       m.addArc("C", gum::KTBN< double >::ATEMPORAL, "X", 1);
       return m;

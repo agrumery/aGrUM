@@ -66,9 +66,9 @@ namespace gum_tests {
       auto bn = gum::BayesNet< double >("Asia");
       // Variables are added by copy to the BayesNet, so you can use a single
       // gum::LabelizedVariable to add all varaibles with the same domain
-      auto var = gum::LabelizedVariable("template", "A variable of the Asia Bayesian network", 0);
-      var.addLabel("True");
-      var.addLabel("False");
+      auto var = gum::LabelizedVariable("template",
+                                        "A variable of the Asia Bayesian network",
+                                        {"True", "False"});
 
       var.setName("Visit to Asia");
       auto visitToAsia = bn.add(var);
@@ -294,9 +294,9 @@ namespace gum_tests {
     auto asia = gum::BayesNet< double >("Asia");
     // Constructing the BayesNet...
     {
-      auto var = gum::LabelizedVariable("template", "A variable of the Asia Bayesian network", 0);
-      var.addLabel("True");
-      var.addLabel("False");
+      auto var = gum::LabelizedVariable("template",
+                                        "A variable of the Asia Bayesian network",
+                                        {"True", "False"});
 
       var.setName("Visit to Asia");
       auto visitToAsia = asia.add(var);
@@ -382,9 +382,9 @@ namespace gum_tests {
       auto asia = gum::BayesNet< double >("Asia");
       // Constructing BayesNet...
       {
-        auto var = gum::LabelizedVariable("template", "A variable of the Asia Bayesian network", 0);
-        var.addLabel("True");
-        var.addLabel("False");
+        auto var = gum::LabelizedVariable("template",
+                                          "A variable of the Asia Bayesian network",
+                                          {"True", "False"});
 
         var.setName("Visit to Asia");
         auto visitToAsia = asia.add(var);

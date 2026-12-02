@@ -51,6 +51,7 @@
 #include <agrum/base/graphs/graphElements.h>
 #include <agrum/base/variables/discreteVariable.h>
 #include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/BN/BayesNet.h>
 #include <agrum/BN/inference/lazyPropagation.h>
 #include <agrum/ID/generator/influenceDiagramGenerator.h>
@@ -95,8 +96,8 @@ namespace gum_tests {
                                                  "Test Results",
                                                  {"NotDone", "Positive", "Negative"}));
 
-      model.addUtilityNode(gum::LabelizedVariable("U", "test satisfaction", 1));
-      model.addUtilityNode(gum::LabelizedVariable("V", "car satisfaction", 1));
+      model.addUtilityNode(gum::RangeVariable("U", "test satisfaction", 1));
+      model.addUtilityNode(gum::RangeVariable("V", "car satisfaction", 1));
 
       model.addArc("Condition", "V");
       model.addArc("Buy", "V");
@@ -342,10 +343,10 @@ namespace gum_tests {
   GUM_TEST(FromBug) {
     gum::InfluenceDiagram< double > net;
 
-    auto c  = net.add(gum::LabelizedVariable("c", "chance variable", 2));
-    auto c1 = net.add(gum::LabelizedVariable("c1", "chance variable 1", 2));
-    auto d  = net.addDecisionNode(gum::LabelizedVariable("d", "decision variable", 2));
-    auto u  = net.addUtilityNode(gum::LabelizedVariable("u", "decision variable", 1));
+    auto c  = net.add(gum::RangeVariable("c", "chance variable", 2));
+    auto c1 = net.add(gum::RangeVariable("c1", "chance variable 1", 2));
+    auto d  = net.addDecisionNode(gum::RangeVariable("d", "decision variable", 2));
+    auto u  = net.addUtilityNode(gum::RangeVariable("u", "decision variable", 1));
 
     net.addArc(c, u);
     net.addArc(c, c1);
@@ -382,10 +383,10 @@ namespace gum_tests {
     // the same model as FromBug, with float
     gum::InfluenceDiagram< float > net;
 
-    auto c  = net.add(gum::LabelizedVariable("c", "chance variable", 2));
-    auto c1 = net.add(gum::LabelizedVariable("c1", "chance variable 1", 2));
-    auto d  = net.addDecisionNode(gum::LabelizedVariable("d", "decision variable", 2));
-    auto u  = net.addUtilityNode(gum::LabelizedVariable("u", "decision variable", 1));
+    auto c  = net.add(gum::RangeVariable("c", "chance variable", 2));
+    auto c1 = net.add(gum::RangeVariable("c1", "chance variable 1", 2));
+    auto d  = net.addDecisionNode(gum::RangeVariable("d", "decision variable", 2));
+    auto u  = net.addUtilityNode(gum::RangeVariable("u", "decision variable", 1));
 
     net.addArc(c, u);
     net.addArc(c, c1);

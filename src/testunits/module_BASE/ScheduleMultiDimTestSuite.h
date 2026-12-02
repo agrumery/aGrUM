@@ -45,7 +45,7 @@
 
 #include <agrum/base/graphicalModels/inference/scheduler/scheduleMultiDim.h>
 #include <agrum/base/multidim/tensor.h>
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 
 #include <testunits/gumtest/AgrumTestSuite.h>
 #include <testunits/gumtest/utils.h>
@@ -62,13 +62,13 @@ namespace gum_tests {
     // testunits
     gum::IScheduleMultiDim::resetIdGenerator();
 
-    std::vector< gum::LabelizedVariable* > vars(10);
+    std::vector< gum::RangeVariable* > vars(10);
 
     for (unsigned int i = 0; i < 10; ++i) {
       std::stringstream str;
       str << "x" << i;
       std::string s = str.str();
-      vars[i]       = new gum::LabelizedVariable(s, s, 10);
+      vars[i]       = new gum::RangeVariable(s, s, 10);
     }
 
     gum::Sequence< const gum::DiscreteVariable* > seq;

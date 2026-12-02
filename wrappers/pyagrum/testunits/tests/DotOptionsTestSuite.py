@@ -245,8 +245,8 @@ class TestDotOptions(pyAgrumTestCase):
 
   def testKTBN(self):
     m = gum.KTBN(2)
-    m.add(gum.LabelizedVariable("X", "", 2), True)
-    m.add(gum.LabelizedVariable("C", "", 2), False)
+    m.add(gum.RangeVariable("X", "", 2), True)
+    m.add(gum.RangeVariable("C", "", 2), False)
     m.addArc("X", 0, "X", 1)
     m.addArc("C", -1, "X", 1)
     bn = m.unroll(3)

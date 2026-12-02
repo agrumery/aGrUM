@@ -159,8 +159,8 @@ class TestCtbnLearner(pyAgrumTestCase):
 
     for data in [{0: trajectory(10), 1: trajectory(20)}, {0: trajectory(20), 1: trajectory(10)}]:
       ctbn = ct.CTBN()
-      ctbn.add(gum.LabelizedVariable("X", "X", 2))
-      ctbn.add(gum.LabelizedVariable("Y", "Y", 2))
+      ctbn.add(gum.LabelizedVariable("X", "X", ["0", "1"]))
+      ctbn.add(gum.LabelizedVariable("Y", "Y", ["0", "1"]))
       ct.Learner(data).fitParameters(ctbn)
       self.assertAlmostEqual(ctbn.CIM("X")[{"X#i": 0, "X#j": 1}], 1.0)
       self.assertAlmostEqual(ctbn.CIM("X")[{"X#i": 1, "X#j": 0}], 13 / 15)
@@ -175,7 +175,7 @@ class TestCtbnLearner(pyAgrumTestCase):
     # A is removed with the empty set (b=0), then no set of size 1 remains for B
     ctbn = ct.CTBN()
     for name in ["X", "A", "B"]:
-      ctbn.add(gum.LabelizedVariable(name, name, 2))
+      ctbn.add(gum.LabelizedVariable(name, name, ["0", "1"]))
     data = {0: [(0.0, "X", "0"), (0.0, "A", "0"), (0.0, "B", "0"), (1.0, "X", "0"), (1.0, "A", "0"), (1.0, "B", "0")]}
 
     calls = []
@@ -192,11 +192,21 @@ class TestCtbnLearner(pyAgrumTestCase):
     self.assertIn(("B", "X"), arcs)
     self.assertNotIn(("A", "X"), arcs)
 
+  def testTemplateOfAnyDiscreteVariables(self):
+    # the variables of the template are copied whatever their type (a RangeVariable was refused)
+    ctbn = ct.CTBN()
+    ctbn.add(gum.RangeVariable("X", "X", 2))
+    ctbn.add(gum.LabelizedVariable("A", "A", ["0", "1"]))
+    data = {0: [(0.0, "X", "0"), (0.0, "A", "0"), (1.0, "X", "0"), (1.0, "A", "0")]}
+    learned = ct.Learner(data).learnCTBN(template=ctbn)
+    self.assertEqual(learned.variable("X").varType(), gum.VarType_RANGE)
+    self.assertEqual(learned.variable("A").varType(), gum.VarType_LABELIZED)
+
   def testSmallRatesAreNotRounded(self):
     # X leaves 0 at t=4000 and 12000, leaves 1 at t=8000, horizon 16000: q_0 = 2 / 8000, q_1 = 1 / 8000
     data = {0: [(0.0, "X", "0"), (4000.0, "X", "0"), (8000.0, "X", "1"), (12000.0, "X", "0"), (16000.0, "X", "1")]}
     ctbn = ct.CTBN()
-    ctbn.add(gum.LabelizedVariable("X", "X", 2))
+    ctbn.add(gum.LabelizedVariable("X", "X", ["0", "1"]))
     ct.Learner(data).fitParameters(ctbn)
     cim = ctbn.CIM("X")
     self.assertAlmostEqual(cim[{"X#i": 0, "X#j": 1}], 2 / 8000, places=15)

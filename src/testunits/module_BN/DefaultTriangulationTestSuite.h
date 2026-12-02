@@ -47,6 +47,7 @@
 #include <agrum/base/graphs/algorithms/triangulations/defaultTriangulation.h>
 #include <agrum/base/graphs/undiGraph.h>
 #include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/BN/BayesNet.h>
 #include <agrum/BN/inference/lazyPropagation.h>
 #include <agrum/BN/io/BIF/BIFReader.h>
@@ -66,18 +67,18 @@ namespace gum_tests {
 
   struct DefaultTriangulationTestSuite {
     public:
-    gum::LabelizedVariable *var1, *var2, *var3, *var4, *var5;
+    gum::RangeVariable *var1, *var2, *var3, *var4, *var5;
 
     DefaultTriangulationTestSuite() {
-      var1 = new gum::LabelizedVariable("var1", "1");
+      var1 = new gum::RangeVariable("var1", "1", 2);
 
-      var2 = new gum::LabelizedVariable("var2", "2");
+      var2 = new gum::RangeVariable("var2", "2", 2);
 
-      var3 = new gum::LabelizedVariable("var3", "3");
+      var3 = new gum::RangeVariable("var3", "3", 2);
 
-      var4 = new gum::LabelizedVariable("var4", "4");
+      var4 = new gum::RangeVariable("var4", "4", 2);
 
-      var5 = new gum::LabelizedVariable("var5", "5");
+      var5 = new gum::RangeVariable("var5", "5", 2);
     }
 
     ~DefaultTriangulationTestSuite() {

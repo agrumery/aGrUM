@@ -56,7 +56,7 @@
 #include <agrum/base/multidim/implementations/multiDimFunctionGraphGenerator.h>
 #include <agrum/base/multidim/tensor.h>
 // ==========================================================================
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 
 // ==========================================================================
 
@@ -69,10 +69,10 @@ namespace gum_tests {
     static gum::Sequence< const gum::DiscreteVariable* >* _generateFixVarList_() {
       gum::Sequence< const gum::DiscreteVariable* >* ret
           = new gum::Sequence< const gum::DiscreteVariable* >();
-      ret->insert(new gum::LabelizedVariable("A", "", 2));
-      ret->insert(new gum::LabelizedVariable("B", "", 2));
-      ret->insert(new gum::LabelizedVariable("C", "", 2));
-      ret->insert(new gum::LabelizedVariable("D", "", 4));
+      ret->insert(new gum::RangeVariable("A", "", 2));
+      ret->insert(new gum::RangeVariable("B", "", 2));
+      ret->insert(new gum::RangeVariable("C", "", 2));
+      ret->insert(new gum::RangeVariable("D", "", 4));
 
       return ret;
     }   // namespace gum_tests
@@ -83,10 +83,10 @@ namespace gum_tests {
     static gum::Sequence< const gum::DiscreteVariable* >* _generateRandomVarList_(int i) {
       //        gum::Sequence< const gum::DiscreteVariable* >* ret = new
       //        gum::Sequence< const gum::DiscreteVariable* >();
-      //        ret->insert ( new gum::LabelizedVariable ( "A", "", 3 ) );
-      //        ret->insert ( new gum::LabelizedVariable ( "B", "", 5 ) );
-      //        ret->insert ( new gum::LabelizedVariable ( "C", "", 2 ) );
-      //        ret->insert ( new gum::LabelizedVariable ( "D", "", 4 ) );
+      //        ret->insert ( new gum::RangeVariable ( "A", "", 3 ) );
+      //        ret->insert ( new gum::RangeVariable ( "B", "", 5 ) );
+      //        ret->insert ( new gum::RangeVariable ( "C", "", 2 ) );
+      //        ret->insert ( new gum::RangeVariable ( "D", "", 4 ) );
 
       //        return ret;
 
@@ -96,7 +96,7 @@ namespace gum_tests {
       for (int j = 0; j < 10; j++) {
         std::stringstream varName;
         varName << "var" << j;
-        ret->insert(new gum::LabelizedVariable(varName.str(), "", 2 + rand() % 4));
+        ret->insert(new gum::RangeVariable(varName.str(), "", 2 + rand() % 4));
       }
 
       return ret;
@@ -385,10 +385,10 @@ namespace gum_tests {
     //  ************************************************************************************************
     void est_reproduction() {
       {
-        gum::LabelizedVariable* vA = new gum::LabelizedVariable("A", "", 3);
-        gum::LabelizedVariable* vB = new gum::LabelizedVariable("B", "", 5);
-        gum::LabelizedVariable* vC = new gum::LabelizedVariable("C", "", 2);
-        gum::LabelizedVariable* vD = new gum::LabelizedVariable("D", "", 4);
+        gum::RangeVariable* vA = new gum::RangeVariable("A", "", 3);
+        gum::RangeVariable* vB = new gum::RangeVariable("B", "", 5);
+        gum::RangeVariable* vC = new gum::RangeVariable("C", "", 2);
+        gum::RangeVariable* vD = new gum::RangeVariable("D", "", 4);
 
         gum::MultiDimFunctionGraph< double >* dg1
             = gum::MultiDimFunctionGraph< double >::getReducedAndOrderedInstance();
@@ -506,10 +506,10 @@ namespace gum_tests {
       }
 
       {
-        gum::LabelizedVariable* vA = new gum::LabelizedVariable("A", "", 3);
-        gum::LabelizedVariable* vB = new gum::LabelizedVariable("B", "", 5);
-        gum::LabelizedVariable* vC = new gum::LabelizedVariable("C", "", 2);
-        gum::LabelizedVariable* vD = new gum::LabelizedVariable("D", "", 4);
+        gum::RangeVariable* vA = new gum::RangeVariable("A", "", 3);
+        gum::RangeVariable* vB = new gum::RangeVariable("B", "", 5);
+        gum::RangeVariable* vC = new gum::RangeVariable("C", "", 2);
+        gum::RangeVariable* vD = new gum::RangeVariable("D", "", 4);
 
         gum::MultiDimFunctionGraph< double >* dg1
             = gum::MultiDimFunctionGraph< double >::getReducedAndOrderedInstance();
@@ -624,13 +624,13 @@ namespace gum_tests {
       }
 
       {
-        gum::LabelizedVariable* v0 = new gum::LabelizedVariable("var0", "", 4);
-        gum::LabelizedVariable* v1 = new gum::LabelizedVariable("var1", "", 3);
-        gum::LabelizedVariable* v2 = new gum::LabelizedVariable("var2", "", 4);
-        gum::LabelizedVariable* v3 = new gum::LabelizedVariable("var3", "", 4);
-        gum::LabelizedVariable* v4 = new gum::LabelizedVariable("var4", "", 4);
-        gum::LabelizedVariable* v5 = new gum::LabelizedVariable("var5", "", 5);
-        gum::LabelizedVariable* v6 = new gum::LabelizedVariable("var6", "", 4);
+        gum::RangeVariable* v0 = new gum::RangeVariable("var0", "", 4);
+        gum::RangeVariable* v1 = new gum::RangeVariable("var1", "", 3);
+        gum::RangeVariable* v2 = new gum::RangeVariable("var2", "", 4);
+        gum::RangeVariable* v3 = new gum::RangeVariable("var3", "", 4);
+        gum::RangeVariable* v4 = new gum::RangeVariable("var4", "", 4);
+        gum::RangeVariable* v5 = new gum::RangeVariable("var5", "", 5);
+        gum::RangeVariable* v6 = new gum::RangeVariable("var6", "", 4);
 
         gum::MultiDimFunctionGraph< double >* dg1
             = gum::MultiDimFunctionGraph< double >::getReducedAndOrderedInstance();

@@ -51,6 +51,7 @@
 #define GUM_IMDDI_H
 // =========================================================================
 // =========================================================================
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/FMDP/learning/datastructure/incrementalGraphLearner.h>
 #include <agrum/FMDP/learning/datastructure/leaves/leafAggregator.h>
 #include <agrum/FMDP/learning/datastructure/variableselector.h>

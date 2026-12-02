@@ -131,14 +131,14 @@ for cls in (gum.KTBNLearner, gum.KTBNAdaptiveLearner):
 
   def testTensorChainOnTemporary(self):
     out = self._runChain("""
-      a = gum.LabelizedVariable("a", "", 2)
+      a = gum.RangeVariable("a", "", 2)
       t = gum.Tensor().add(a).fillWith([1, 3]).normalize().scale(2.0)
       print(t.tolist())
     """)
     self.assertEqual(out, "[0.5, 1.5]")
 
   def testTensorReturnsSelf(self):
-    t = gum.Tensor().add(gum.LabelizedVariable("a", "", 2))
+    t = gum.Tensor().add(gum.RangeVariable("a", "", 2))
     self.assertIs(t.fillWith([1, 3]), t)
     self.assertIs(t.normalize(), t)
     self.assertIs(t.translate(1.0), t)
@@ -147,7 +147,7 @@ for cls in (gum.KTBNLearner, gum.KTBNAdaptiveLearner):
     self.assertIs(t, before)
 
   def testInstantiationReturnsSelf(self):
-    a = gum.LabelizedVariable("a", "", 3)
+    a = gum.RangeVariable("a", "", 3)
     inst = gum.Instantiation()
     inst.add(a)
     self.assertIs(inst.chgVal(a, 1), inst)

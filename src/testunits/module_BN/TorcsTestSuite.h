@@ -47,6 +47,7 @@
 #include <agrum/base/core/hashTable.h>
 #include <agrum/base/multidim/implementations/multiDimArray.h>
 #include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/BN/BayesNet.h>
 #include <agrum/BN/inference/lazyPropagation.h>
 #include <agrum/BN/inference/ShaferShenoyInference.h>
@@ -60,28 +61,28 @@ namespace gum_tests {
     public:
     gum::BayesNet< double >* bn;
 
-    gum::LabelizedVariable* node1;
-    gum::LabelizedVariable* node2;
-    gum::LabelizedVariable* node3;
-    gum::LabelizedVariable* node4;
-    gum::LabelizedVariable* node5;
+    gum::RangeVariable* node1;
+    gum::RangeVariable* node2;
+    gum::RangeVariable* node3;
+    gum::RangeVariable* node4;
+    gum::RangeVariable* node5;
 
     gum::List< gum::Tensor< double >* >* evidence;
 
     TorcsTestSuite() {
-      gum::HashTable< gum::LabelizedVariable*, gum::NodeId > idMap;
+      gum::HashTable< gum::RangeVariable*, gum::NodeId > idMap;
 
       bn = new gum::BayesNet< double >();
 
-      node1 = new gum::LabelizedVariable("TgR", "", 72);
+      node1 = new gum::RangeVariable("TgR", "", 72);
 
-      node2 = new gum::LabelizedVariable("DirV", "", 72);
+      node2 = new gum::RangeVariable("DirV", "", 72);
 
-      node3 = new gum::LabelizedVariable("Angle 1", "", 72);
+      node3 = new gum::RangeVariable("Angle 1", "", 72);
 
-      node4 = new gum::LabelizedVariable("DistM", "", 100);
+      node4 = new gum::RangeVariable("DistM", "", 100);
 
-      node5 = new gum::LabelizedVariable("Angle 2", "", 72);
+      node5 = new gum::RangeVariable("Angle 2", "", 72);
 
       idMap.insert(node1, bn->add(*node1));
 

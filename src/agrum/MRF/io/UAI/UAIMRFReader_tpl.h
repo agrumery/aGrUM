@@ -150,7 +150,7 @@ namespace gum {
       incCurrent();
       int mod = getInt();
       if (mod < 2) _addFatalError_(lig(), col(), "Number of modalities should be at least 2");
-      _mn_->add(gum::LabelizedVariable(std::to_string(i), "", mod));
+      _mn_->add(gum::RangeVariable(std::to_string(i), "", static_cast< Size >(mod)));
     }
 
     incCurrent();

@@ -92,10 +92,9 @@ namespace gum {
                                                double           attributeSelectionThreshold,
                                                double           pairSelectionThreshold,
                                                gum::VariableSet attributeListe) :
-      IncrementalGraphLearner< AttributeSelection, isScalar >(
-          target,
-          attributeListe,
-          new LabelizedVariable("Reward", "", 2)),
+      IncrementalGraphLearner< AttributeSelection, isScalar >(target,
+                                                              attributeListe,
+                                                              new RangeVariable("Reward", "", 2)),
       _lg_(&(this->model_), pairSelectionThreshold), _nbTotalObservation_(0),
       _attributeSelectionThreshold_(attributeSelectionThreshold) {
     GUM_CONSTRUCTOR(IMDDI);

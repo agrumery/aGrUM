@@ -215,12 +215,12 @@ namespace gum {
 
     for (Size i = 0; i < _nbTemporal_; ++i) {
       const std::string name = _temporalPrefix_ + std::to_string(i);
-      out.add(LabelizedVariable(name, "", _minModality_ + randomValue(spread)), true);
+      out.add(RangeVariable(name, "", _minModality_ + randomValue(spread)), true);
       temporal.push_back(name);
     }
     for (Size i = 0; i < _nbAtemporal_; ++i) {
       const std::string name = _atemporalPrefix_ + std::to_string(i);
-      out.add(LabelizedVariable(name, "", _minModality_ + randomValue(spread)), false);
+      out.add(RangeVariable(name, "", _minModality_ + randomValue(spread)), false);
       atemporal.push_back(name);
     }
 

@@ -77,6 +77,14 @@ namespace gum {
     ///  constructors
     RangeVariable(std::string_view aName, std::string_view aDesc, long minVal, long maxVal);
 
+    /**
+     * @brief A variable over the n integers 0, ..., n-1.
+     *
+     * Same as RangeVariable(aName, aDesc, 0, n - 1); n = 0 gives an empty variable.
+     * @throw OutOfBounds if n is larger than the largest long.
+     */
+    RangeVariable(std::string_view aName, std::string_view aDesc, Size n);
+
     /// by de default min=0, max=1
     RangeVariable(std::string_view aName, std::string_view aDesc);
 

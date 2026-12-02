@@ -67,11 +67,11 @@ namespace gum_tests {
     gum::LabelizedVariable *var1, *var2, *var3, *var4, *var5;
 
     VariableNodeMapTestSuite() {
-      var1 = new gum::LabelizedVariable("var1", "1");
-      var2 = new gum::LabelizedVariable("var2", "2");
-      var3 = new gum::LabelizedVariable("var3", "3");
-      var4 = new gum::LabelizedVariable("var4", "4");
-      var5 = new gum::LabelizedVariable("var5", "5");
+      var1 = new gum::LabelizedVariable("var1", "1", {"0", "1"});
+      var2 = new gum::LabelizedVariable("var2", "2", {"0", "1"});
+      var3 = new gum::LabelizedVariable("var3", "3", {"0", "1"});
+      var4 = new gum::LabelizedVariable("var4", "4", {"0", "1"});
+      var5 = new gum::LabelizedVariable("var5", "5", {"0", "1"});
     }
 
     ~VariableNodeMapTestSuite() {

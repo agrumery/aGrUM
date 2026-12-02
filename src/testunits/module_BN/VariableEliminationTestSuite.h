@@ -48,6 +48,7 @@
 
 #include <agrum/base/multidim/implementations/multiDimArray.h>
 #include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/BN/BayesNet.h>
 #include <agrum/BN/inference/lazyPropagation.h>
 #include <agrum/BN/inference/ShaferShenoyInference.h>
@@ -104,11 +105,11 @@ namespace gum_tests {
     // Testing when there is no evidence
     VariableEliminationTestSuite() {
       bn = new gum::BayesNet< double >();
-      gum::LabelizedVariable n1("1", "", 2);
-      gum::LabelizedVariable n2("2", "", 2);
-      gum::LabelizedVariable n3("3", "", 2);
-      gum::LabelizedVariable n4("4", "", 2);
-      gum::LabelizedVariable n5("5", "", 3);
+      gum::RangeVariable n1("1", "", 2);
+      gum::RangeVariable n2("2", "", 2);
+      gum::RangeVariable n3("3", "", 2);
+      gum::RangeVariable n4("4", "", 2);
+      gum::RangeVariable n5("5", "", 3);
       i1 = bn->add(n1);
       i2 = bn->add(n2);
       i3 = bn->add(n3);

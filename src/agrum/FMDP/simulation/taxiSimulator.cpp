@@ -65,29 +65,18 @@ namespace gum {
     // Défintion des variables du problème
 
     // Position TaxiSimulator
-    _xPos_ = new LabelizedVariable("xPos", "Position horizontale du TaxiSimulator");
-    _yPos_ = new LabelizedVariable("yPos", "Position verticale du TaxiSimulator");
-    _xPos_->eraseLabels();
-    _yPos_->eraseLabels();
-    for (Idx pos = 0; pos < 5; pos++) {
-      _xPos_->addLabel(std::to_string(pos));
-      _yPos_->addLabel(std::to_string(pos));
-    }
+    _xPos_ = new RangeVariable("xPos", "Position horizontale du TaxiSimulator", 5);
+    _yPos_ = new RangeVariable("yPos", "Position verticale du TaxiSimulator", 5);
 
-    // Position et destination passager
-    _passengerPos_  = new LabelizedVariable("PassengerPos", "Position du Passager", 5);
-    _passengerDest_ = new LabelizedVariable("PassengerDest", "Destination du Passager", 4);
-    _passengerPos_->changeLabel(HOME, "Home");
-    _passengerDest_->changeLabel(HOME, "Home");
-    _passengerPos_->changeLabel(WORK, "Work");
-    _passengerDest_->changeLabel(WORK, "Work");
-    _passengerPos_->changeLabel(THEATER, "Theater");
-    _passengerDest_->changeLabel(THEATER, "Theater");
-    _passengerPos_->changeLabel(CLUB, "Club");
-    _passengerDest_->changeLabel(CLUB, "Club");
-    _passengerPos_->changeLabel(TAXI, "Taxi");
+    // position and destination of the passenger (labels in the order of TaxiSimulationLandmark)
+    _passengerPos_  = new LabelizedVariable("PassengerPos",
+                                            "Position du Passager",
+                                            {"Home", "Work", "Theater", "Club", "Taxi"});
+    _passengerDest_ = new LabelizedVariable("PassengerDest",
+                                            "Destination du Passager",
+                                            {"Home", "Work", "Theater", "Club"});
 
-    _fuelLevel_ = new LabelizedVariable("FuelLevel", "Niveau du réservoir", 14);
+    _fuelLevel_ = new RangeVariable("FuelLevel", "Niveau du réservoir", 14);
 
     // Ajout à séquence
     _taxiVars_.insert(_xPos_);

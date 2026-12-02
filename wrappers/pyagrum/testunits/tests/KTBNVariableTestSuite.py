@@ -60,9 +60,9 @@ def _flatCPT(cpt):
 class KTBNVariableTestCase(pyAgrumTestCase):
   def testAddVariables(self):
     m = gum.KTBN(3)
-    m.add(gum.LabelizedVariable("X", "", 2), True)
-    m.add(gum.LabelizedVariable("Y", "", 3), True)
-    m.add(gum.LabelizedVariable("C", "", 2), False)
+    m.add(gum.RangeVariable("X", "", 2), True)
+    m.add(gum.RangeVariable("Y", "", 3), True)
+    m.add(gum.RangeVariable("C", "", 2), False)
 
     self.assertEqual(m.nbTemporalVars(), 2)
     self.assertEqual(m.nbAtemporalVars(), 1)
@@ -80,7 +80,7 @@ class KTBNVariableTestCase(pyAgrumTestCase):
     self.assertEqual(m.variable("X", 0).domainSize(), 2)
     self.assertEqual(m.variable("Y", 2).domainSize(), 3)
 
-    foreign = gum.LabelizedVariable("FOREIGN", "", 2)
+    foreign = gum.RangeVariable("FOREIGN", "", 2)
     with self.assertRaises(gum.NotFound):
       m.timeSlice(foreign)
     with self.assertRaises(gum.NotFound):
@@ -88,8 +88,8 @@ class KTBNVariableTestCase(pyAgrumTestCase):
 
   def testAddVariableOverloads(self):
     m = gum.KTBN(2)
-    m.addTemporal(gum.LabelizedVariable("X", "", 3))
-    m.addAtemporal(gum.LabelizedVariable("C", "", 2))
+    m.addTemporal(gum.RangeVariable("X", "", 3))
+    m.addAtemporal(gum.RangeVariable("C", "", 2))
 
     self.assertIn("X", m.temporalVarNames())
     self.assertIn("C", m.atemporalVarNames())
@@ -101,34 +101,34 @@ class KTBNVariableTestCase(pyAgrumTestCase):
 
   def testAddVariableErrors(self):
     m = gum.KTBN(3)
-    m.add(gum.LabelizedVariable("X", "", 2), True)
-    m.add(gum.LabelizedVariable("C", "", 2), False)
+    m.add(gum.RangeVariable("X", "", 2), True)
+    m.add(gum.RangeVariable("C", "", 2), False)
 
     with self.assertRaises(gum.DuplicateLabel):
-      m.add(gum.LabelizedVariable("X", "", 2), True)
+      m.add(gum.RangeVariable("X", "", 2), True)
 
     # names not matching "[number]" decode as plain bases
-    m.add(gum.LabelizedVariable("W2", "", 2), True)
+    m.add(gum.RangeVariable("W2", "", 2), True)
     self.assertIn("W2", m.temporalVarNames())
     self.assertEqual(m.baseName(m.variable("W2", 1)), "W2")
-    m.add(gum.LabelizedVariable("A[B]", "", 2), True)
+    m.add(gum.RangeVariable("A[B]", "", 2), True)
     self.assertIn("A[B]", m.temporalVarNames())
 
     # atemporal "X[0]" conflicts with temporal "X" at slice 0
     with self.assertRaises(gum.InvalidArgument):
-      m.add(gum.LabelizedVariable("X[0]", "", 2), False)
+      m.add(gum.RangeVariable("X[0]", "", 2), False)
 
     # a bracket-named atemporal variable is allowed when no temporal process
     # shares its decoded base
-    m.add(gum.LabelizedVariable("Z[1]", "", 2), False)
+    m.add(gum.RangeVariable("Z[1]", "", 2), False)
     self.assertIn("Z[1]", m.atemporalVarNames())
     # ... but adding temporal "Z" now collides with the existing "Z[1]" node
     with self.assertRaises(gum.InvalidArgument):
-      m.add(gum.LabelizedVariable("Z", "", 2), True)
+      m.add(gum.RangeVariable("Z", "", 2), True)
 
     # temporal and atemporal may NOT share the same base name
     with self.assertRaises(gum.DuplicateLabel):
-      m.add(gum.LabelizedVariable("X", "", 2), False)
+      m.add(gum.RangeVariable("X", "", 2), False)
     self.assertNotIn("X", m.atemporalVarNames())
     self.assertIn("X", m.temporalVarNames())
 
@@ -143,7 +143,7 @@ class KTBNVariableTestCase(pyAgrumTestCase):
 
   def testTemporalBracketBaseName(self):
     m = gum.KTBN(2)
-    m.add(gum.LabelizedVariable("X[0]", "", 2), True)
+    m.add(gum.RangeVariable("X[0]", "", 2), True)
 
     self.assertIn("X[0]", m.temporalVarNames())
     self.assertEqual(m.nbTemporalVars(), 1)
@@ -180,9 +180,9 @@ class KTBNVariableTestCase(pyAgrumTestCase):
 
   def testErase(self):
     m = gum.KTBN(2)
-    m.add(gum.LabelizedVariable("X", "", 2), True)
-    m.add(gum.LabelizedVariable("Y", "", 2), True)
-    m.add(gum.LabelizedVariable("C", "", 2), False)
+    m.add(gum.RangeVariable("X", "", 2), True)
+    m.add(gum.RangeVariable("Y", "", 2), True)
+    m.add(gum.RangeVariable("C", "", 2), False)
     m.addArc("X", 0, "X", 1)
     m.addArc("C", AT, "X", 1)
 
@@ -191,7 +191,7 @@ class KTBNVariableTestCase(pyAgrumTestCase):
     self.assertEqual(m.nbTemporalVars(), 1)
     self.assertEqual(m.size(), 3)  # X[0], X[1], C
 
-    m.add(gum.LabelizedVariable("Z", "", 2), True)
+    m.add(gum.RangeVariable("Z", "", 2), True)
     m.erase("Z")
     self.assertNotIn("Z", m.temporalVarNames())
 
@@ -205,8 +205,8 @@ class KTBNVariableTestCase(pyAgrumTestCase):
 
   def testChangeVariableName(self):
     m = gum.KTBN(2)
-    m.add(gum.LabelizedVariable("X", "", 2), True)
-    m.add(gum.LabelizedVariable("C", "", 2), False)
+    m.add(gum.RangeVariable("X", "", 2), True)
+    m.add(gum.RangeVariable("C", "", 2), False)
     m.addArc("X", 0, "X", 1)
     m.addArc("C", AT, "X", 1)
 
@@ -239,7 +239,7 @@ class KTBNVariableTestCase(pyAgrumTestCase):
     with self.assertRaises(gum.DuplicateLabel):
       m.changeVariableName("V", "D")  # temporal/atemporal may not share a name
 
-    m.add(gum.LabelizedVariable("P", "", 2), True)
+    m.add(gum.RangeVariable("P", "", 2), True)
     with self.assertRaises(gum.DuplicateLabel):
       m.changeVariableName("P", "D")
     with self.assertRaises(gum.InvalidArgument):
@@ -249,9 +249,9 @@ class KTBNVariableTestCase(pyAgrumTestCase):
 
   def testParentsChildren(self):
     m = gum.KTBN(3)
-    m.add(gum.LabelizedVariable("X", "", 2), True)
-    m.add(gum.LabelizedVariable("Y", "", 2), True)
-    m.add(gum.LabelizedVariable("C", "", 2), False)
+    m.add(gum.RangeVariable("X", "", 2), True)
+    m.add(gum.RangeVariable("Y", "", 2), True)
+    m.add(gum.RangeVariable("C", "", 2), False)
     m.addArc("X", 0, "X", 2)
     m.addArc("X", 1, "X", 2)
     m.addArc("C", AT, "X", 2)
@@ -271,9 +271,9 @@ class KTBNVariableTestCase(pyAgrumTestCase):
 
   def testBracketNotationVariable(self):
     m = gum.KTBN(3)
-    m.add(gum.LabelizedVariable("X", "", 2), True)
-    m.add(gum.LabelizedVariable("C", "", 4), False)
-    m.add(gum.LabelizedVariable("Y[0]", "", 3), False)  # bracket-named atemporal
+    m.add(gum.RangeVariable("X", "", 2), True)
+    m.add(gum.RangeVariable("C", "", 4), False)
+    m.add(gum.RangeVariable("Y[0]", "", 3), False)  # bracket-named atemporal
 
     self.assertEqual(m.variable("Y[0]").domainSize(), 3)
     self.assertEqual(m.variable("X[1]").domainSize(), 2)

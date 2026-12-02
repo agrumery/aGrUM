@@ -203,10 +203,7 @@ namespace gum_tests {
     bn.cpt("B").fillWith({0.2, 0.3, 0.5});
     bn.cpt("C").fillWith({0.1, 0.9, 0.3, 0.7, 0.5, 0.5});
 
-    gum::LabelizedVariable var("X1", "", 0);
-    var.addLabel("0");
-    var.addLabel("1");
-    var.addLabel("2");
+    gum::LabelizedVariable var("X1", "", {"0", "1", "2"});
 
     // create the translator set
     gum::learning::DBTranslatorSet trans_set;

@@ -49,7 +49,7 @@ class JunctionTreeTestCase(pyAgrumTestCase):
   def setUp(self):
     self.bn = gum.BayesNet()
 
-    self.c, self.r = [self.bn.add(gum.LabelizedVariable(name, name, 2)) for name in ["c", "r"]]
+    self.c, self.r = [self.bn.add(gum.RangeVariable(name, name, 2)) for name in ["c", "r"]]
     self.s, self.w = [
       self.bn.add(gum.LabelizedVariable(name, name, 0).addLabel("no").addLabel("yes")) for name in ["s", "w"]
     ]
@@ -106,7 +106,7 @@ class JunctionTreeGeneratorTestCase(pyAgrumTestCase):
 
   def testSimpleBN(self):
     bn = gum.BayesNet()
-    c, r = [bn.add(gum.LabelizedVariable(name, name, 2)) for name in ["c", "r"]]
+    c, r = [bn.add(gum.RangeVariable(name, name, 2)) for name in ["c", "r"]]
     bn.addArc(c, r)
 
     jtg = gum.JunctionTreeGenerator()

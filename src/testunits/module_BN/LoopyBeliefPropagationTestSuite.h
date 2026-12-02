@@ -47,6 +47,7 @@
 #include <agrum/base/core/approximations/approximationSchemeListener.h>
 #include <agrum/base/core/configuration/configuration.h>
 #include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/BN/BayesNet.h>
 #include <agrum/BN/inference/lazyPropagation.h>
 #include <agrum/BN/inference/loopyBeliefPropagation.h>
@@ -632,9 +633,9 @@ namespace gum_tests {
     for (const auto& e: {"a", "b", "c", "d"}) {
       bn.add(e, 2);
     }
-    bn.addOR(gum::LabelizedVariable("O", "", 2));
-    bn.addAND(gum::LabelizedVariable("A", "", 2));
-    bn.addFORALL(gum::LabelizedVariable("F", "", 2));
+    bn.addOR(gum::RangeVariable("O", "", 2));
+    bn.addAND(gum::RangeVariable("A", "", 2));
+    bn.addFORALL(gum::RangeVariable("F", "", 2));
 
     bn.addArc("a", "O");
     bn.addArc("a", "A");
@@ -659,7 +660,7 @@ namespace gum_tests {
       bn.add(item, 2);
     }
 
-    gum::LabelizedVariable fever("Fever", "", 2);
+    gum::RangeVariable fever("Fever", "", 2);
     GUM_CHECK_ASSERT_THROWS_NOTHING(bn.addLogit(fever, 0.3f));
 
     bn.addWeightedArc("Malaria", "Fever", 0.9f);

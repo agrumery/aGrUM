@@ -1,7 +1,7 @@
 import pyagrum as gum
 
 # creating a variable with 3 labels: '0', '1' and '2'
-va = gum.LabelizedVariable("a", "a labelized variable", 3)
+va = gum.LabelizedVariable("a", "a labelized variable", ["0", "1", "2"])
 print(va)
 # a:Labelized({0|1|2})
 print(va.addLabel("foo"))

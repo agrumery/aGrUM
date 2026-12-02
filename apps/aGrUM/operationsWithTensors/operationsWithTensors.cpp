@@ -1,12 +1,12 @@
 #include <iostream>
 
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/base/multidim/tensor.h>
 
 void simpleTensors() {
-  auto a=gum::LabelizedVariable("a","afoo");
-  auto b=gum::LabelizedVariable("b","bfoo");
-  auto c=gum::LabelizedVariable("c","cfoo");
+  auto a=gum::RangeVariable("a", "afoo", 2);
+  auto b=gum::RangeVariable("b", "bfoo", 2);
+  auto c=gum::RangeVariable("c", "cfoo", 2);
   
   gum::Tensor<double> p1;
   p1<<a<<b;  

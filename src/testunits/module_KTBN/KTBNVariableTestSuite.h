@@ -46,7 +46,7 @@
 #include <vector>
 
 #include <agrum/base/multidim/instantiation.h>
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/KTBN/KTBN.h>
 
 #include <testunits/gumtest/AgrumTestSuite.h>
@@ -79,9 +79,9 @@ namespace gum_tests {
 
   GUM_TEST(AddVariables) {
     gum::KTBN< double > m(3);
-    m.add(gum::LabelizedVariable("X", "", 2), true);
-    m.add(gum::LabelizedVariable("Y", "", 3), true);
-    m.add(gum::LabelizedVariable("C", "", 2), false);
+    m.add(gum::RangeVariable("X", "", 2), true);
+    m.add(gum::RangeVariable("Y", "", 3), true);
+    m.add(gum::RangeVariable("C", "", 2), false);
 
     CHECK_EQ(m.nbTemporalVars(), gum::Size(2));
     CHECK_EQ(m.nbAtemporalVars(), gum::Size(1));
@@ -100,15 +100,15 @@ namespace gum_tests {
     CHECK_EQ(m.variable("Y", 2).domainSize(), gum::Size(3));
 
     // timeSlice()/baseName() of a variable that is not a node must throw
-    const gum::LabelizedVariable foreign("FOREIGN", "", 2);
+    const gum::RangeVariable foreign("FOREIGN", "", 2);
     CHECK_THROWS_AS(m.timeSlice(foreign), const gum::NotFound&);
     CHECK_THROWS_AS(m.baseName(foreign), const gum::NotFound&);
   }
 
   GUM_TEST(AddVariableOverloads) {
     gum::KTBN< double > m(2);
-    m.addTemporal(gum::LabelizedVariable("X", "", 3));    // -> add(var, true)
-    m.addAtemporal(gum::LabelizedVariable("C", "", 2));   // -> add(var, false)
+    m.addTemporal(gum::RangeVariable("X", "", 3));    // -> add(var, true)
+    m.addAtemporal(gum::RangeVariable("C", "", 2));   // -> add(var, false)
 
     CHECK(m.temporalVarNames().contains("X"));
     CHECK(m.atemporalVarNames().contains("C"));
@@ -121,29 +121,28 @@ namespace gum_tests {
 
   GUM_TEST(AddVariableErrors) {
     gum::KTBN< double > m(3);
-    m.add(gum::LabelizedVariable("X", "", 2), true);
-    m.add(gum::LabelizedVariable("C", "", 2), false);
+    m.add(gum::RangeVariable("X", "", 2), true);
+    m.add(gum::RangeVariable("C", "", 2), false);
 
-    CHECK_THROWS_AS(m.add(gum::LabelizedVariable("X", "", 2), true), const gum::DuplicateLabel&);
+    CHECK_THROWS_AS(m.add(gum::RangeVariable("X", "", 2), true), const gum::DuplicateLabel&);
     // names not matching the "[number]" slice pattern decode as plain bases,
     // so they're unambiguous (bracket-number temporal base: testTemporalBracketBaseName)
-    GUM_CHECK_ASSERT_THROWS_NOTHING(m.add(gum::LabelizedVariable("W2", "", 2), true));
+    GUM_CHECK_ASSERT_THROWS_NOTHING(m.add(gum::RangeVariable("W2", "", 2), true));
     CHECK(m.temporalVarNames().contains("W2"));
     CHECK_EQ(m.baseName(m.variable("W2", 1)), std::string("W2"));
-    GUM_CHECK_ASSERT_THROWS_NOTHING(m.add(gum::LabelizedVariable("A[B]", "", 2), true));
+    GUM_CHECK_ASSERT_THROWS_NOTHING(m.add(gum::RangeVariable("A[B]", "", 2), true));
     CHECK(m.temporalVarNames().contains("A[B]"));
     // atemporal "X[0]" conflicts with temporal "X" at slice 0
-    CHECK_THROWS_AS(m.add(gum::LabelizedVariable("X[0]", "", 2), false),
-                    const gum::InvalidArgument&);
+    CHECK_THROWS_AS(m.add(gum::RangeVariable("X[0]", "", 2), false), const gum::InvalidArgument&);
     // a bracket-named atemporal variable is allowed when no temporal process
     // shares its decoded base (there is no temporal "Z" here)
-    GUM_CHECK_ASSERT_THROWS_NOTHING(m.add(gum::LabelizedVariable("Z[1]", "", 2), false));
+    GUM_CHECK_ASSERT_THROWS_NOTHING(m.add(gum::RangeVariable("Z[1]", "", 2), false));
     CHECK(m.atemporalVarNames().contains("Z[1]"));
     // ... but adding temporal "Z" now collides with the existing "Z[1]" node
-    CHECK_THROWS_AS(m.add(gum::LabelizedVariable("Z", "", 2), true), const gum::InvalidArgument&);
+    CHECK_THROWS_AS(m.add(gum::RangeVariable("Z", "", 2), true), const gum::InvalidArgument&);
 
     // temporal and atemporal may NOT share the same base name
-    CHECK_THROWS_AS(m.add(gum::LabelizedVariable("X", "", 2), false), const gum::DuplicateLabel&);
+    CHECK_THROWS_AS(m.add(gum::RangeVariable("X", "", 2), false), const gum::DuplicateLabel&);
     CHECK_FALSE(m.atemporalVarNames().contains("X"));
     CHECK(m.temporalVarNames().contains("X"));
 
@@ -155,7 +154,7 @@ namespace gum_tests {
 
   GUM_TEST(TemporalBracketBaseName) {
     gum::KTBN< double > m(2);
-    GUM_CHECK_ASSERT_THROWS_NOTHING(m.add(gum::LabelizedVariable("X[0]", "", 2), true));
+    GUM_CHECK_ASSERT_THROWS_NOTHING(m.add(gum::RangeVariable("X[0]", "", 2), true));
 
     CHECK(m.temporalVarNames().contains("X[0]"));
     CHECK_EQ(m.nbTemporalVars(), gum::Size(1));
@@ -196,9 +195,9 @@ namespace gum_tests {
 
   GUM_TEST(Erase) {
     gum::KTBN< double > m(2);
-    m.add(gum::LabelizedVariable("X", "", 2), true);
-    m.add(gum::LabelizedVariable("Y", "", 2), true);
-    m.add(gum::LabelizedVariable("C", "", 2), false);
+    m.add(gum::RangeVariable("X", "", 2), true);
+    m.add(gum::RangeVariable("Y", "", 2), true);
+    m.add(gum::RangeVariable("C", "", 2), false);
     m.addArc("X", 0, "X", 1);
     m.addArc("C", AT, "X", 1);
 
@@ -207,7 +206,7 @@ namespace gum_tests {
     CHECK_EQ(m.nbTemporalVars(), gum::Size(1));
     CHECK_EQ(m.size(), gum::Size(3));   // X[0], X[1], C
 
-    m.add(gum::LabelizedVariable("Z", "", 2), true);
+    m.add(gum::RangeVariable("Z", "", 2), true);
     m.erase("Z");
     CHECK_FALSE(m.temporalVarNames().contains("Z"));
 
@@ -221,8 +220,8 @@ namespace gum_tests {
 
   GUM_TEST(ChangeVariableName) {
     gum::KTBN< double > m(2);
-    m.add(gum::LabelizedVariable("X", "", 2), true);
-    m.add(gum::LabelizedVariable("C", "", 2), false);
+    m.add(gum::RangeVariable("X", "", 2), true);
+    m.add(gum::RangeVariable("C", "", 2), false);
     m.addArc("X", 0, "X", 1);
     m.addArc("C", AT, "X", 1);
 
@@ -262,7 +261,7 @@ namespace gum_tests {
     // temporal and atemporal may NOT share a name
     CHECK_THROWS_AS(m.changeVariableName("V", "D"), const gum::DuplicateLabel&);
 
-    m.add(gum::LabelizedVariable("P", "", 2), true);
+    m.add(gum::RangeVariable("P", "", 2), true);
     CHECK_THROWS_AS(m.changeVariableName("P", "D"), const gum::DuplicateLabel&);
     CHECK_THROWS_AS(m.changeVariableName("P", ""), const gum::InvalidArgument&);
     CHECK_THROWS_AS(m.changeVariableName("Z", "W"), const gum::NotFound&);
@@ -270,9 +269,9 @@ namespace gum_tests {
 
   GUM_TEST(ParentsChildren) {
     gum::KTBN< double > m(3);
-    m.add(gum::LabelizedVariable("X", "", 2), true);
-    m.add(gum::LabelizedVariable("Y", "", 2), true);
-    m.add(gum::LabelizedVariable("C", "", 2), false);
+    m.add(gum::RangeVariable("X", "", 2), true);
+    m.add(gum::RangeVariable("Y", "", 2), true);
+    m.add(gum::RangeVariable("C", "", 2), false);
     m.addArc("X", 0, "X", 2);
     m.addArc("X", 1, "X", 2);
     m.addArc("C", AT, "X", 2);
@@ -295,9 +294,9 @@ namespace gum_tests {
 
   GUM_TEST(BracketNotationVariable) {
     gum::KTBN< double > m(3);
-    m.add(gum::LabelizedVariable("X", "", 2), true);
-    m.add(gum::LabelizedVariable("C", "", 4), false);
-    m.add(gum::LabelizedVariable("Y[0]", "", 3), false);   // bracket-named atemporal
+    m.add(gum::RangeVariable("X", "", 2), true);
+    m.add(gum::RangeVariable("C", "", 4), false);
+    m.add(gum::RangeVariable("Y[0]", "", 3), false);   // bracket-named atemporal
 
     // pointer identity: bracket overload returns the same object as 2-arg form
     CHECK_EQ(&m.variable("X[0]"), &m.variable("X", 0));

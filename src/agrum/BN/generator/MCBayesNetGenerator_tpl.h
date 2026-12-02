@@ -467,7 +467,7 @@ namespace gum {
     Size              nb_mod = 2 + randomValue(this->maxModality_ - 1);
     std::stringstream strBuff;
     strBuff << "n_" << n++;
-    NodeId root     = this->bayesNet_.add(LabelizedVariable(strBuff.str(), "", nb_mod));
+    NodeId root     = this->bayesNet_.add(RangeVariable(strBuff.str(), "", nb_mod));
      */
     NodeId root     = this->dag_.addNode();
     Size   maxNodes = BNSize - 1;

@@ -66,7 +66,7 @@ namespace gum {
 
     template < GUM_Numeric GUM_SCALAR >
     NodeId CredalNet< GUM_SCALAR >::addVariable(std::string_view name, const Size& card) {
-      LabelizedVariable var(name, "node " + std::string{name}, card);
+      RangeVariable var(name, "node " + std::string{name}, card);
 
       NodeId a = _src_bn_.add(var);
       NodeId b = _src_bn_min_.add(var);
@@ -937,8 +937,8 @@ namespace gum {
             bit_name = current_bn->variable(node).name() + "-b";
             bit_name += std::to_string(bit);
 
-            LabelizedVariable var_bit(bit_name, "node " + bit_name, 2);
-            NodeId            iD = bin_bn->add(var_bit);
+            RangeVariable var_bit(bit_name, "node " + bit_name, 2);
+            NodeId        iD = bin_bn->add(var_bit);
 
             bits[bit] = iD;
           }   // end of : for each bit
@@ -947,7 +947,7 @@ namespace gum {
         }   // end of : if variable is not binary
         else {
           const std::string bit_name = current_bn->variable(node).name();
-          LabelizedVariable var_bit(bit_name, "node " + bit_name, 2);
+          RangeVariable     var_bit(bit_name, "node " + bit_name, 2);
           const NodeId      iD = bin_bn->add(var_bit);
 
           _var_bits_.insert(node, std::vector< NodeId >(1, iD));
@@ -1119,8 +1119,8 @@ namespace gum {
         for (Size mod = 0; mod < old_card; mod++) {
           auto ss_str = std::format("{}-v{}", _src_bn_.variable(i).name(), mod);
 
-          LabelizedVariable var(ss_str, "node " + ss_str, 2);
-          const NodeId      indic = bin_bn->add(var);
+          RangeVariable var(ss_str, "node " + ss_str, 2);
+          const NodeId  indic = bin_bn->add(var);
 
           // arcs from one's bits
           for (Size bit = 0; bit < bitsize; bit++)

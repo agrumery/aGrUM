@@ -45,7 +45,7 @@
 #include <sstream>
 #include <string>
 
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/BN/BayesNet.h>
 #include <agrum/BN/io/UAI/UAIBNReader.h>
 #include <agrum/BN/io/UAI/UAIBNWriter.h>
@@ -72,9 +72,10 @@ namespace gum_tests {
     UAIBNWriterTestSuite() {
       bn = new gum::BayesNet< double >();
 
-      gum::LabelizedVariable n1("0", "", 2), n2("1", "", 2), n3("2", "", 2);
+      // the UAI readers create RangeVariables: the round trip compares equal models
+      gum::RangeVariable n1("0", "", 2), n2("1", "", 2), n3("2", "", 2);
 
-      gum::LabelizedVariable n4("3", "", 2), n5("4", "", 3);
+      gum::RangeVariable n4("3", "", 2), n5("4", "", 3);
 
       i1 = bn->add(n1);
 

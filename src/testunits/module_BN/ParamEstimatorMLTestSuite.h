@@ -109,10 +109,7 @@ namespace gum_tests {
 
   GUM_TEST(1) {
     // create the translator set
-    gum::LabelizedVariable var("X1", "", 0);
-    var.addLabel("0");
-    var.addLabel("1");
-    var.addLabel("2");
+    gum::LabelizedVariable var("X1", "", {"0", "1", "2"});
 
     gum::learning::DBTranslatorSet trans_set;
     {
@@ -241,10 +238,7 @@ namespace gum_tests {
 
   GUM_TEST(2) {
     // create the translator set
-    gum::LabelizedVariable var("X1", "", 0);
-    var.addLabel("0");
-    var.addLabel("1");
-    var.addLabel("2");
+    gum::LabelizedVariable var("X1", "", {"0", "1", "2"});
 
     gum::learning::DBTranslatorSet trans_set;
     {
@@ -375,10 +369,7 @@ namespace gum_tests {
 
   GUM_TEST(3) {
     // create the translator set
-    gum::LabelizedVariable var("X1", "", 0);
-    var.addLabel("0");
-    var.addLabel("1");
-    var.addLabel("2");
+    gum::LabelizedVariable var("X1", "", {"0", "1", "2"});
 
     gum::learning::DBTranslatorSet trans_set;
     {
@@ -515,10 +506,7 @@ namespace gum_tests {
 
   GUM_TEST(4) {
     // create the translator set
-    gum::LabelizedVariable var("X1", "", 0);
-    var.addLabel("0");
-    var.addLabel("1");
-    var.addLabel("2");
+    gum::LabelizedVariable var("X1", "", {"0", "1", "2"});
 
     gum::learning::DBTranslatorSet trans_set;
     {
@@ -658,10 +646,7 @@ namespace gum_tests {
 
   GUM_TEST(ChangeRanges) {
     // create the translator set
-    gum::LabelizedVariable var("X1", "", 0);
-    var.addLabel("0");
-    var.addLabel("1");
-    var.addLabel("2");
+    gum::LabelizedVariable var("X1", "", {"0", "1", "2"});
 
     gum::learning::DBTranslatorSet trans_set;
     {
@@ -816,9 +801,7 @@ namespace gum_tests {
   }
 
   GUM_TEST(EM) {
-    gum::LabelizedVariable var("x", "", 0);
-    var.addLabel("0");
-    var.addLabel("1");
+    gum::LabelizedVariable                        var("x", "", {"0", "1"});
     const std::vector< std::string >              miss{"N/A", "?"};
     gum::learning::DBTranslator4LabelizedVariable translator(var, miss);
     gum::learning::DBTranslatorSet                set;
@@ -929,10 +912,7 @@ namespace gum_tests {
     gum::learning::DBTranslatorSet trans_set;
     {
       // create the translator set
-      gum::LabelizedVariable var("X1", "", 0);
-      var.addLabel("0");
-      var.addLabel("1");
-      var.addLabel("2");
+      gum::LabelizedVariable var("X1", "", {"0", "1", "2"});
 
       const std::vector< std::string >              miss;
       gum::learning::DBTranslator4LabelizedVariable translator(var, miss);
@@ -968,10 +948,7 @@ namespace gum_tests {
 
   GUM_TEST(_multicore) {
     // create the translator set
-    gum::LabelizedVariable var("X1", "", 0);
-    var.addLabel("0");
-    var.addLabel("1");
-    var.addLabel("2");
+    gum::LabelizedVariable var("X1", "", {"0", "1", "2"});
 
     gum::learning::DBTranslatorSet trans_set;
     {

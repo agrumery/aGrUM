@@ -49,7 +49,7 @@ class LBPTestCase(pyAgrumTestCase):
   def setUp(self):
     self.bn = gum.BayesNet()
 
-    self.c, self.r = [self.bn.add(gum.LabelizedVariable(name, name, 2)) for name in ["c", "r"]]
+    self.c, self.r = [self.bn.add(gum.RangeVariable(name, name, 2)) for name in ["c", "r"]]
     self.s, self.w = [
       self.bn.add(gum.LabelizedVariable(name, name, 0).addLabel("no").addLabel("yes")) for name in ["s", "w"]
     ]
@@ -67,7 +67,7 @@ class LBPTestCase(pyAgrumTestCase):
 
     self.bni = gum.BayesNet()
 
-    self.ci, self.si = [self.bni.add(gum.LabelizedVariable(name, name, 2)) for name in ["ci", "si"]]
+    self.ci, self.si = [self.bni.add(gum.RangeVariable(name, name, 2)) for name in ["ci", "si"]]
     self.ri = self.bni.add(gum.RangeVariable("ri", "", 5, 6))
 
     vwi = gum.DiscretizedVariable("wi", "")
@@ -87,7 +87,7 @@ class LBPTestCase(pyAgrumTestCase):
 
     self.bn2 = gum.BayesNet()
 
-    self.s2, self.r2, self.w2 = [self.bn2.add(gum.LabelizedVariable(name, name, 2)) for name in ["s2", "r2", "w2"]]
+    self.s2, self.r2, self.w2 = [self.bn2.add(gum.RangeVariable(name, name, 2)) for name in ["s2", "r2", "w2"]]
 
     for link in [(self.r2, self.s2), (self.s2, self.w2), (self.r2, self.w2)]:
       self.bn2.addArc(*link)

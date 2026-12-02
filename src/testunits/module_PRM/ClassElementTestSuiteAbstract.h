@@ -124,7 +124,7 @@ namespace gum_tests {
 
     void testCast_NotAllowed(const ClassElt& elt) {
       // Arrange
-      gum::LabelizedVariable foo{"foo", "A dummy variable"};
+      gum::LabelizedVariable foo{"foo", "A dummy variable", {"0", "1"}};
       gum::prm::PRMType      bar{foo};
       // Assert
       try {

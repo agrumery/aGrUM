@@ -133,10 +133,7 @@ namespace gum {
      * // this behavior can be changed passing the right arguments to the
      * // constructor of the translator, or using the setEditableDictionaryMode
      * // method.
-     * gum::LabelizedVariable var ( "X1", "", 0 );
-     * var.addLabel ( "toto" );
-     * var.addLabel ( "titi" );
-     * var.addLabel ( "tutu" );
+     * gum::LabelizedVariable var ( "X1", "", {"toto", "titi", "tutu"} );
      * gum::learning::DBTranslator4LabelizedVariable translator2 (var,missing);
      *
      * std::size_t index1 = translator2.translate ( "toto" ).discr_val; // = 0

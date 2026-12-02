@@ -159,8 +159,8 @@ class KTBNDatabaseGeneratorTestCase(pyAgrumTestCase):
 
   def testTopologicalVarOrder(self):
     m = gum.KTBN(2)
-    m.add(gum.LabelizedVariable("X", "", 2), True)
-    m.add(gum.LabelizedVariable("C", "", 2), False)
+    m.add(gum.RangeVariable("X", "", 2), True)
+    m.add(gum.RangeVariable("C", "", 2), False)
     m.addArc("C", AT, "X", 0)
     m.addArc("C", AT, "X", 1)
     m.addArc("X", 0, "X", 1)  # lagged: ignored for column ordering
@@ -177,9 +177,9 @@ class KTBNDatabaseGeneratorTestCase(pyAgrumTestCase):
     self.assertEqual(list(reversed(anti)), topo)
 
     m2 = gum.KTBN(2)
-    m2.add(gum.LabelizedVariable("A", "", 2), True)
-    m2.add(gum.LabelizedVariable("B", "", 2), True)
-    m2.add(gum.LabelizedVariable("D", "", 2), False)
+    m2.add(gum.RangeVariable("A", "", 2), True)
+    m2.add(gum.RangeVariable("B", "", 2), True)
+    m2.add(gum.RangeVariable("D", "", 2), False)
     m2.addArc("A", 0, "B", 1)  # lagged: must NOT force A before B
     m2.addArc("D", AT, "A", 0)  # atemporal: D must precede A
     m2.generateCPTs()
@@ -219,7 +219,7 @@ class KTBNDatabaseGeneratorTestCase(pyAgrumTestCase):
 
   def testSampledFrequenciesMatchCPT(self):
     m = gum.KTBN(2)
-    m.add(gum.LabelizedVariable("X", "", 2), True)
+    m.add(gum.RangeVariable("X", "", 2), True)
     m.addArc("X", 0, "X", 1)
     m.cpt("X", 0).fillWith([0.7, 0.3])
     m.cpt("X", 1).fillWith([0.9, 0.1, 0.2, 0.8])
@@ -248,7 +248,7 @@ class KTBNDatabaseGeneratorTestCase(pyAgrumTestCase):
 
   def testHigherOrderLag(self):
     m = gum.KTBN(3)
-    m.add(gum.LabelizedVariable("X", "", 2), True)
+    m.add(gum.RangeVariable("X", "", 2), True)
     m.addArc("X", 0, "X", 2)  # lag 2: X[t] depends only on X[t-2]
 
     m.fillCPT("X", 0, {}, [1.0, 0.0])

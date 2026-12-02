@@ -44,7 +44,7 @@
 #include <iostream>
 #include <string>
 
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/MRF/io/UAI/UAIMRFReader.h>
 #include <agrum/MRF/io/UAI/UAIMRFWriter.h>
 #include <agrum/MRF/MarkovRandomField.h>
@@ -71,9 +71,10 @@ namespace gum_tests {
     UAIMRFWriterTestSuite() {
       mn = new gum::MarkovRandomField< double >();
 
-      gum::LabelizedVariable n1("0", "", 2), n2("1", "", 2), n3("2", "", 2);
+      // the UAI readers create RangeVariables: the round trip compares equal models
+      gum::RangeVariable n1("0", "", 2), n2("1", "", 2), n3("2", "", 2);
 
-      gum::LabelizedVariable n4("3", "", 2), n5("4", "", 3);
+      gum::RangeVariable n4("3", "", 2), n5("4", "", 3);
 
       i1 = mn->add(n1);
 

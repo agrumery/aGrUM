@@ -57,6 +57,7 @@
 
 #include <agrum/agrum.h>
 
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/BN/BayesNetFactory.h>
 #include <agrum/BN/io/BNReader.h>
 

@@ -208,8 +208,9 @@ namespace gum {
   void FMDPFactory< GUM_ELEMENT >::endVariableDeclaration() {
     if (state() != FMDPfactory_state::VARIABLE) _illegalStateError_("endVariableDeclaration");
     else if (_foo_flag_ && (_stringBag_.size() > 3)) {
-      LabelizedVariable* var
-          = new LabelizedVariable(_stringBag_[0], (_bar_flag_) ? _stringBag_[1] : "", 0);
+      LabelizedVariable* var = new LabelizedVariable(_stringBag_[0],
+                                                     (_bar_flag_) ? _stringBag_[1] : "",
+                                                     std::vector< std::string >{});
 
       for (size_t i = 2; i < _stringBag_.size(); ++i) {
         var->addLabel(_stringBag_[i]);

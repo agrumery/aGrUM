@@ -45,7 +45,7 @@
 #include <vector>
 
 #include <agrum/base/graphs/parts/nodeGraphPart.h>
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/FMDP/learning/datastructure/leaves/leafAggregator.h>
 
 #include <testunits/gumtest/AgrumTestSuite.h>
@@ -58,7 +58,7 @@ namespace gum_tests {
 
     // n leaves, each one with its own (empty) database on a binary value variable
     struct Leaves {
-      gum::LabelizedVariable                     value{"value", "", 2};
+      gum::RangeVariable                         value{"value", "", 2};
       gum::VariableSet                           attributes;
       std::vector< std::unique_ptr< Database > > databases;
       std::vector< std::unique_ptr< Leaf > >     leaves;

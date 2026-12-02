@@ -191,7 +191,7 @@ class BNLearnerCSVTestCase(pyAgrumTestCase):
       ("wl_0", 4),
       ("wl_t", 4),
     ]:
-      dbn.add(gum.LabelizedVariable(name, name, nbr))
+      dbn.add(gum.LabelizedVariable(name, name, [str(i) for i in range(nbr)]))
 
     for node in ["c_t", "h_t", "wl_t"]:
       dbn.addArc(dbn.idFromName("tf_0"), dbn.idFromName(node))
