@@ -45,6 +45,7 @@
 #include <agrum/base/multidim/aggregators/count.h>
 #include <agrum/base/multidim/aggregators/or.h>
 #include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/PRM/elements/PRMAggregate.h>
 #include <agrum/PRM/elements/PRMFormAttribute.h>
 
@@ -387,6 +388,36 @@ namespace gum_tests {
     // Assert
     CHECK(dynamic_cast< gum::aggregator::And< double >* >(impl));
     CHECK_NOTHROW(delete impl);
+  }
+
+  GUM_TEST(CheckInputTypeNumericalAggregators) {
+    // Arrange
+    gum::prm::PRMType level{gum::RangeVariable{"level", "a numerical variable", 0, 2}};
+    gum::prm::PRMType total{gum::RangeVariable{"total", "a numerical variable", 0, 4}};
+    for (const auto t: {AggType::AMPLITUDE, AggType::SUM}) {
+      PRMAggregate numerical("my_agg", t, total);
+      PRMAggregate labelized("my_agg", t, *_state_);
+      // Act & Assert
+      CHECK_NOTHROW(numerical.checkInputType(level));
+      CHECK_NOTHROW(numerical.checkInputType(total));
+      CHECK_THROWS_AS(numerical.checkInputType(*_boolean_), gum::TypeError);
+      CHECK_THROWS_AS(labelized.checkInputType(level), gum::TypeError);
+      CHECK_THROWS_AS(labelized.checkInputType(*_boolean_), gum::TypeError);
+    }
+  }
+
+  GUM_TEST(CheckInputTypeHomogeneousAggregators) {
+    // Arrange
+    gum::prm::PRMType level{gum::RangeVariable{"level", "a numerical variable", 0, 2}};
+    for (const auto t: {AggType::MIN, AggType::MAX, AggType::MEDIAN}) {
+      PRMAggregate numerical("my_agg", t, level);
+      PRMAggregate labelized("my_agg", t, *_state_);
+      // Act & Assert
+      CHECK_NOTHROW(numerical.checkInputType(level));
+      CHECK_NOTHROW(labelized.checkInputType(*_boolean_));
+      CHECK_THROWS_AS(numerical.checkInputType(*_boolean_), gum::TypeError);
+      CHECK_THROWS_AS(labelized.checkInputType(level), gum::TypeError);
+    }
   }
 
 }   // namespace gum_tests

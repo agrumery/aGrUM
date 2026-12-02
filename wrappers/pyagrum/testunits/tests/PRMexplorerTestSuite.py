@@ -137,6 +137,8 @@ class PRMexplorerTestCase(pyAgrumTestCase):
     self.assertEqual(aggregates["has_red"], ("boolean", "has_red", "exists", "red", ["A.color"]))
     self.assertEqual(aggregates["infrared"][:4], ("t_color", "infrared", "min", None))
     self.assertEqual(set(aggregates["infrared"][4]), {"has_red", "has_blue", "has_green", "has_yellow"})
+    self.assertEqual(aggregates["amp"], ("t_level", "amp", "amplitude", None, ["A.level"]))
+    self.assertIn(("happy", "HappyClass"), prm.getalltheSystems()[0][1].values())
 
   def testO3PRMClassesAndInterfaces(self):
     prm = self._load("complexprinters_system.o3prm")

@@ -192,6 +192,12 @@ namespace gum {
                                                               const O3Label&   param,
                                                               ErrorsContainer& errors);
 
+      /// @param reason the message of the aggregator refusing the type of the aggregate or of
+      /// its parents
+      void GUM_PUBLIC_PRM O3PRM_CLASS_AGG_TYPE(const O3Label&   agg,
+                                               std::string_view reason,
+                                               ErrorsContainer& errors);
+
       void GUM_PUBLIC_PRM O3PRM_INTERFACE_ILLEGAL_ARRAY(const O3Label&   val,
                                                         ErrorsContainer& errors);
 

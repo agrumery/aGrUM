@@ -460,6 +460,8 @@ namespace gum {
        * same class. It can also be a slot chain only if there is no multiple
        * reference in it.
        * @throw OperationNotAllowed Raised if the given operation is illegal.
+       * @throw TypeError Raised if the current declared element is an aggregate which cannot
+       * aggregate the type of the parent into its own type (see PRMAggregate::checkInputType()).
        */
       void addParent(std::string_view name) override;
 

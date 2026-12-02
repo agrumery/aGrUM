@@ -651,6 +651,7 @@ namespace gum {
         }
       }
 
+      agg->checkInputType(inputs.front()->type());
       c->addArc(inputs.front()->safeName(), agg->safeName());
     }
 
@@ -784,6 +785,13 @@ namespace gum {
         default : {
           GUM_ERROR(FatalError, "Unknown aggregator.")
         }
+      }
+
+      try {
+        agg->checkInputType(inputs.front()->type());
+      } catch (...) {
+        delete agg;
+        throw;
       }
 
       std::string safe_name = agg->safeName();

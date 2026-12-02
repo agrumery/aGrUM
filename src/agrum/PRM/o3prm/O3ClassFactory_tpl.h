@@ -549,8 +549,12 @@ namespace gum {
           if (_checkAggregateForCompletion_(c, agg)) {
             factory.continueAggregator(agg.name().label());
 
-            for (const auto& parent: agg.parents()) {
-              factory.addParent(parent.label());
+            try {
+              for (const auto& parent: agg.parents()) {
+                factory.addParent(parent.label());
+              }
+            } catch (TypeError const& e) {
+              O3PRM_CLASS_AGG_TYPE(agg.name(), O3PRM_EXCEPTION_MESSAGE(e), *_errors_);
             }
 
             factory.endAggregator();

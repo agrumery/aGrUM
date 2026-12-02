@@ -224,6 +224,18 @@ namespace gum {
        */
       MultiDimImplementation< GUM_SCALAR >* buildImpl() const;
 
+      /**
+       * Checks that this aggregate can aggregate parents of type input into its own type.
+       *
+       * The rules are those of the aggregator built by buildImpl(): sum and amplitude need
+       * numerical variables, min, max and median cannot mix labelized and numerical variables.
+       *
+       * @param input The type of the parents of this aggregate.
+       * @throw TypeError if the aggregator refuses the type of this aggregate or input.
+       * @throw OperationNotAllowed if this aggregate needs a label which is not set yet.
+       */
+      void checkInputType(const PRMType& input) const;
+
       PRMAttribute< GUM_SCALAR >* getCastDescendant() const override;
       /// @}
 

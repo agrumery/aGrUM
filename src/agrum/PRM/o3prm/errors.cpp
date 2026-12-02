@@ -436,6 +436,17 @@ namespace gum {
             pos.column());
       }
 
+      void O3PRM_CLASS_AGG_TYPE(const O3Label&   agg,
+                                std::string_view reason,
+                                ErrorsContainer& errors) {
+        const auto& pos = agg.position();
+        errors.addError(
+            std::format("Error : Illegal type for aggregate {}: {}", agg.label(), reason),
+            pos.file(),
+            pos.line(),
+            pos.column());
+      }
+
       void O3PRM_INTERFACE_ILLEGAL_ARRAY(const O3Label& val, ErrorsContainer& errors) {
         const auto& pos = val.position();
         errors.addError(std::format("Error : PRMAttribute {} can not be an array", val.label()),

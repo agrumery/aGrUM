@@ -1527,6 +1527,34 @@ namespace gum_tests {
     } catch (gum::Exception&) { CHECK(false); }
   }
 
+  GUM_TEST(AggregateOfLabelizedVariablesIsATypeError) {
+    // the file declares amp = amplitude([booleans]) of labelized type t_color (amplitude needs
+    // numerical variables): the error is reported with the position of the aggregate, despite
+    // the warning of the file (deprecated syntax of t_color), and nothing leaks
+    try {
+      // Arrange
+      gum::prm::o3prm::O3prmReader< double > reader;
+      std::string file    = GET_RESSOURCES_PATH("o3prm/amplitudeOfLabelizedVariables.o3prm");
+      std::string package = "";
+      // Act
+      CHECK_NOTHROW(reader.readFile(file, package));
+      // Assert
+      CHECK_EQ(reader.errors(), static_cast< gum::Size >(1));
+      CHECK_EQ(reader.warnings(), static_cast< gum::Size >(1));
+      const auto& errors = reader.errorsContainer();
+      for (gum::Idx i = 0; i < errors.count(); ++i) {
+        const auto err = errors.error(i);
+        if (err.is_error) {
+          CHECK_EQ(err.line, static_cast< gum::Idx >(19));
+          CHECK_NE(err.msg.find("amp"), std::string::npos);
+          CHECK_NE(err.msg.find("amplitude"), std::string::npos);
+        }
+      }
+      CHECK_NE(reader.prm(), nullptr);
+      delete reader.prm();
+    } catch (gum::Exception&) { CHECK(false); }
+  }
+
   GUM_TEST(Actors) {
     try {
       // Arrange

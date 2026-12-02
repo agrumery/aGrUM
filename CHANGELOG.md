@@ -1,5 +1,14 @@
 # aGrUM Changelog
 
+## Changelog for next release
+
+- aGrUM
+
+    - Bug fixes
+
+        - **O3PRM aggregates**: a type or parents refused by the aggregator (`sum` of labelized variables...) is an
+          error of its class (`TypeError`), no longer found at instantiation or lost behind a warning (no leak).
+
 ## Changelog for 3.5.0
 
 Started as a bug-fix release, 3.5.0 brings several significant changes, none of them with a large impact

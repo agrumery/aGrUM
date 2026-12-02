@@ -64,8 +64,15 @@ namespace gum {
         MultiDimImplementation< GUM_SCALAR >* impl) :
         PRMAttribute< GUM_SCALAR >(name), _type_(new PRMType(type)),
         _cpf_(new Tensor< GUM_SCALAR >(impl)) {
+      try {
+        _cpf_->add(_type_->variable());   // impl may refuse the variable (aggregators)
+      } catch (...) {
+        // the destructor is not called when the constructor throws
+        delete _cpf_;
+        delete _type_;
+        throw;
+      }
       GUM_CONSTRUCTOR(PRMScalarAttribute);
-      _cpf_->add(_type_->variable());
 
       this->safeName_
           = (PRMObject::LEFT_CAST() + _type_->name() + PRMObject::RIGHT_CAST()).append(name);

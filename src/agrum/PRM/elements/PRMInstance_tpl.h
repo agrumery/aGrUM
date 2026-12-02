@@ -56,16 +56,23 @@ namespace gum {
     template < GUM_Numeric GUM_SCALAR >
     PRMInstance< GUM_SCALAR >::PRMInstance(std::string_view name, PRMClass< GUM_SCALAR >& type) :
         PRMObject(name), _instantiated_(false), _type_(&type) {
+      try {
+        // First we create attributes for each aggregate in type
+        for (const auto agg: _type_->aggregates())
+          _copyAggregates_(agg);
+
+        // We add attributes in type by reference for inner ones and by copy for
+        // output ones
+        for (const auto attr: _type_->attributes())
+          _copyAttribute_(attr);
+      } catch (...) {
+        // the destructor is not called when the constructor throws
+        for (const auto& elt: _nodeIdMap_)
+          delete elt.second;
+        throw;
+      }
+
       GUM_CONSTRUCTOR(PRMInstance);
-
-      // First we create attributes for each aggregate in type
-      for (const auto agg: _type_->aggregates())
-        _copyAggregates_(agg);
-
-      // We add attributes in type by reference for inner ones and by copy for
-      // output ones
-      for (const auto attr: _type_->attributes())
-        _copyAttribute_(attr);
     }
 
     template < GUM_Numeric GUM_SCALAR >

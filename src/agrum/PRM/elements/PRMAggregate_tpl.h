@@ -246,6 +246,14 @@ namespace gum {
       return nullptr;
     }
 
+    template < GUM_Numeric GUM_SCALAR >
+    void PRMAggregate< GUM_SCALAR >::checkInputType(const PRMType& input) const {
+      // the aggregator checks each variable it is given
+      const std::unique_ptr< MultiDimImplementation< GUM_SCALAR > > impl(buildImpl());
+      impl->add(type().variable());
+      if (&input.variable() != &type().variable()) { impl->add(input.variable()); }
+    }
+
     // See gum::PRMClassElement<GUM_SCALAR>::addParent_().
     template < GUM_Numeric GUM_SCALAR >
     void PRMAggregate< GUM_SCALAR >::addParent(const PRMClassElement< GUM_SCALAR >& elt) {}
