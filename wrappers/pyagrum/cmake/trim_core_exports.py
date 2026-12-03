@@ -48,6 +48,7 @@ a second, restricted link of the core in wrappers/pyagrum/CMakeLists.txt.
 """
 
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -150,6 +151,13 @@ def main():
   p.add_argument("--core-basename", default="", help="core DLL file name, msvc format only")
   p.add_argument("--out", required=True)
   args = p.parse_args()
+
+  if not os.path.exists(args.core):
+    # a build tree configured before the untrimmed copy existed: the core has to be linked again once
+    sys.exit(
+      f"trim_core_exports: no untrimmed core {args.core}: remove the core module (_pyagrumcpp) of the build tree to "
+      "link it again"
+    )
 
   if args.format == "apple":
     core_defined = apple_defined_symbols(args.core)

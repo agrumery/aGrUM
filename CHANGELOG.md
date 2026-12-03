@@ -135,6 +135,8 @@ on existing code.
           session copies its commands (they were shared).
         - Smaller fixes: `BayesNetFragment` by name, `SimplicialSet`, `maxNonOneParam()`; CMake package with
           `AGRUM_BUILD_SHARED_LIBS` (#212); `act doc --build-dir`; pyLibs copied by every build of pyAgrum.
+        - **Build of pyAgrum**: an incremental build keeps the symbols of the core newly used by a module (the trimmed
+          core was scanned: `ImportError`).
 
     - Optimizations
 

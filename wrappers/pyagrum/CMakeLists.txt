@@ -694,8 +694,17 @@ if(PYAGRUM_TRIM_CORE_EXPORTS AND NOT MINGW AND NOT BUILD_SHARED_LIBS)
     endif()
     set(_PYAGRUM_CORE_WRAP_OBJ $<TARGET_OBJECTS:_pyagrum_core_trim_obj>)
 
+    # The scan reads a copy of the core made by its last real link, with all its symbols: the relink below
+    # overwrites the target file of _pyagrum with the trimmed core, so an incremental build relinking only a leaf
+    # would scan this trimmed core and miss the symbols newly used by the leaf (ImportError when importing the leaf).
+    set(_PYAGRUM_UNTRIMMED_CORE ${CMAKE_CURRENT_BINARY_DIR}/untrimmed/$<TARGET_FILE_NAME:_pyagrum>)
+    add_custom_command(TARGET _pyagrum POST_BUILD
+      COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/untrimmed
+      COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:_pyagrum> ${_PYAGRUM_UNTRIMMED_CORE}
+      VERBATIM)
+
     set(_PYAGRUM_TRIM_ARGS
-      --core $<TARGET_FILE:_pyagrum>
+      --core ${_PYAGRUM_UNTRIMMED_CORE}
       --format ${_PYAGRUM_TRIM_FORMAT}
       --keep PyInit__pyagrumcpp
       --out ${_PYAGRUM_EXPORTS_FILE})
