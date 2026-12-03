@@ -71,6 +71,18 @@ namespace gum {
                             = HashTable< std::string, std::string >());
 
   /**
+   * Same as causalImpact(cm, on, doing, knowing, values) with the values given by an instantiation
+   * of variables of the model (a value being set by its label or by its index).
+   */
+  template < GUM_Numeric GUM_SCALAR >
+  PYGUM_PUBLIC std::tuple< CausalImpact< GUM_SCALAR >, Tensor< GUM_SCALAR >, std::string >
+               causalImpact(const CausalModel< GUM_SCALAR >& cm,
+                            const Set< std::string >&        on,
+                            const Set< std::string >&        doing,
+                            const Set< std::string >&        knowing,
+                            const Instantiation&             values);
+
+  /**
    * @class CausalImpact
    * @brief Builds a CausalFormula for a query (d-sep -> backdoor -> frontdoor -> (optional)
    * do-calculus).
@@ -230,16 +242,27 @@ namespace gum {
    * @brief Creates an instance for a tensor based on a HashTable.
    *
    * @param tensor The target tensor whose variables define the instantiation’s scope.
-   * @param values Mapping from variable name to label that must be fully applicable.
-   * @return A gum::Instantiation positioned according to @p values.
+   * @param values Mapping from variable name to label; a variable which is not a dimension of
+   * @p tensor is skipped (for instance a cause d-separated from the effect).
+   * @return A gum::Instantiation positioned according to @p values, on the dimensions of @p tensor
+   * found in @p values.
    *
-   * @throws NotFound If a variable name in @p values is not a dimension of @p tensor.
-   * @throws NotFound If a label in @p values is not in the corresponding variable’s domain.
+   * @throws OutOfBounds If a label in @p values is not in the domain of its variable (NotFound for
+   * a RangeVariable).
    */
   template < GUM_Numeric GUM_SCALAR >
   inline Instantiation
       makeInstantiationFromValues(const Tensor< GUM_SCALAR >&                  tensor,
                                   const HashTable< std::string, std::string >& values);
+
+  /**
+   * @brief The labels of the values of an instantiation, by name of variable.
+   *
+   * @param values an instantiation (the value of each variable being the index of its label)
+   * @return the mapping from the name of each variable of @p values to the label of its value
+   */
+  GUM_PUBLIC_CM HashTable< std::string, std::string >
+                labelsOfInstantiation(const Instantiation& values);
 
 
 #ifndef GUM_NO_EXTERN_TEMPLATE_CLASS

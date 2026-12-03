@@ -68,8 +68,8 @@
             return {cm.observationalBN().variable(n).name() if isinstance(n, int) else n for n in nodes}
 
         _cmcpp.Counterfactual_swiginit(self, $action(cm, names(on), names(whatif),
-                                       profile if profile is not None else {},
-                                       values if values is not None else {}))
+                                       _instantiationOf(cm, profile, "profile"),
+                                       _instantiationOf(cm, values, "values")))
         self._model = cm
 %}
 
@@ -80,6 +80,7 @@
 %rename(_enumerateBackdoorSets) gum::DoorCriteria::enumerateBackdoorSets;
 %rename(_enumerateFrontdoorSets) gum::DoorCriteria::enumerateFrontdoorSets;
 
+%ignore gum::labelsOfInstantiation;
 %ignore *::id2name;
 %ignore *::root;
 %ignore gum::CausalImpact<double>::getResult;
@@ -140,6 +141,23 @@
 
 
 %pythoncode %{
+def _instantiationOf(cm, assignments, argument):
+    # values of variables given as for the evidence: by label (str) or by index (int);
+    # the label or the index is checked by Instantiation.chgVal
+    inst = pyagrum.Instantiation()
+    if not assignments:
+        return inst
+    if not isinstance(assignments, dict):
+        raise pyagrum.InvalidArgument(f"{argument} must be a dict, not {type(assignments).__name__}")
+    bn = cm.observationalBN()
+    for name, value in assignments.items():
+        if not isinstance(name, str) or isinstance(value, bool) or not isinstance(value, (str, int)):
+            raise pyagrum.InvalidArgument(f"{argument}: {name!r}: {value!r} is not a name of variable with a "
+                                          "label (str) or an index (int)")
+        inst.add(bn.variable(name))
+        inst.chgVal(name, value)
+    return inst
+
 def causalImpact(cm, *, on, doing, knowing=None, values=None):
     """
     Identify and evaluate the causal effect of do(doing) on on, optionally
@@ -162,10 +180,12 @@ def causalImpact(cm, *, on, doing, knowing=None, values=None):
         string is automatically converted to a one-element set.
     knowing : str or set of str, optional
         Observed variable(s) to condition on. Default is empty.
-    values : dict of str → str, optional
-        Specific values for the on/knowing variables as
-        ``{variable_name: value_name}``. When provided, the returned tensor
-        is sliced to those values. Default is no slicing.
+    values : dict of str → str or int, optional
+        Specific values for the variables as ``{variable_name: value}``, a
+        value being a label (str) or the index of a label (int), as for the
+        evidence. When provided, the returned tensor is sliced to those
+        values (a variable which is not a dimension of the tensor is
+        ignored). Default is no slicing.
 
     Returns
     -------
@@ -175,6 +195,16 @@ def causalImpact(cm, *, on, doing, knowing=None, values=None):
           effect is not identifiable.
         - A string explaining the identification method used or why
           identification failed.
+
+    Raises
+    ------
+    pyagrum.InvalidArgument
+        If a value is neither a label nor an index.
+    pyagrum.NotFound
+        If a variable of values is unknown, or a label of a range variable.
+    pyagrum.OutOfBounds
+        If an index of values is out of the domain of its variable, or a label of a variable
+        which is not a range variable is unknown (as for the evidence).
     """
     if isinstance(on, str):
         on = {on}
@@ -184,7 +214,7 @@ def causalImpact(cm, *, on, doing, knowing=None, values=None):
         knowing = {knowing}
     lat, pot, expl = _causalImpact(cm, on, doing,
                                    knowing if knowing is not None else set(),
-                                   values  if values  is not None else {})
+                                   _instantiationOf(cm, values, "values"))
     lat._model = cm
     pot._model = cm
     return lat, (pot if lat.isIdentified() else None), expl
@@ -211,14 +241,15 @@ def counterfactual(cm, *, on, whatif, profile=None, values=None):
     whatif : str or set of str
         Variable(s) whose values are changed in the counterfactual scenario.
         A single string is automatically converted to a one-element set.
-    profile : dict of str → str, optional
-        The factual observation as ``{variable_name: value_name}``. This
-        grounds the counterfactual (step 1: abduction). Default is empty
-        (no factual observation).
-    values : dict of str → str, optional
+    profile : dict of str → str or int, optional
+        The factual observation as ``{variable_name: value}``, a value being
+        a label (str) or the index of a label (int), as for the evidence.
+        This grounds the counterfactual (step 1: abduction). Default is
+        empty (no factual observation).
+    values : dict of str → str or int, optional
         Counterfactual values for the *whatif* variables as
-        ``{variable_name: value_name}``. If omitted, the full distribution
-        over all *whatif* values is returned.
+        ``{variable_name: value}`` (label or index). If omitted, the full
+        distribution over all *whatif* values is returned.
 
     Returns
     -------
@@ -233,8 +264,8 @@ def counterfactual(cm, *, on, whatif, profile=None, values=None):
         needed for the abduction, are unknown.
     """
     p=_counterfactual(cm, on, whatif,
-                           profile if profile is not None else {},
-                           values  if values  is not None else {})
+                           _instantiationOf(cm, profile, "profile"),
+                           _instantiationOf(cm, values, "values"))
     p._model=cm
     return p
 

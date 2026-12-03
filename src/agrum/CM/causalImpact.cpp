@@ -46,6 +46,17 @@
 
 #include <agrum/CM/causalImpact.h>
 
+namespace gum {
+  HashTable< std::string, std::string > labelsOfInstantiation(const Instantiation& values) {
+    HashTable< std::string, std::string > labels;
+    for (Idx i = 0; i < values.nbrDim(); ++i) {
+      const auto& var = values.variable(i);
+      labels.insert(var.name(), var.label(values.val(i)));
+    }
+    return labels;
+  }
+}   // namespace gum
+
 #ifndef GUM_NO_EXTERN_TEMPLATE_CLASS
 GUM_IGNORE_ATTRIBUTES_BEGIN
 template class GUM_PUBLIC_CM gum::CausalImpact< double >;

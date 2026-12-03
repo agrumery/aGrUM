@@ -70,10 +70,12 @@ Counterfactual(cm, on, whatif, profile=None, values=None) -> Counterfactual
           counterfactual query.
         - **whatif** (*int | str | set[int | str]*) -- variables whose values
           are changed in the counterfactual scenario.
-        - **profile** (*dict of str → str*) -- the factual observation,
-          given as ``{variable_name: value_name}``. Default is empty.
-        - **values** (*dict of str → str*) -- counterfactual values for the
-          *whatif* variables, given as ``{variable_name: value_name}``.
+        - **profile** (*dict of str → str | int*) -- the factual observation,
+          given as ``{variable_name: value}``, a value being a label (str) or
+          the index of a label (int), as for the evidence. Default is empty.
+        - **values** (*dict of str → str | int*) -- counterfactual values for
+          the *whatif* variables, given as ``{variable_name: value}`` (label
+          or index).
           If omitted, the full joint distribution over all *whatif* values
           is returned.
 "

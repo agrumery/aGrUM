@@ -346,6 +346,36 @@ namespace gum_tests {
     }
   }
 
+  GUM_TEST(ValuesByLabelOrIndex) {
+    auto                       bn = gum::BayesNet< double >::fastPrototype("W->X{a|b|c}->Y;W->Y");
+    gum::CausalModel< double > cm(bn);
+    const gum::Set< std::string > on{"Y"};
+    const gum::Set< std::string > doing{"X"};
+    const gum::Set< std::string > none;
+
+    gum::HashTable< std::string, std::string > labels;
+    labels.insert("X", "b");
+    const auto [ci, byLabel, expl] = gum::causalImpact< double >(cm, on, doing, none, labels);
+    CHECK_EQ(byLabel.nbrDim(), 1u);
+
+    gum::Instantiation byIndex;   // X given by its index
+    byIndex.add(bn.variableFromName("X"));
+    byIndex.chgVal("X", 1);
+    GUM_CHECK_TENSOR_ALMOST_EQUALS(
+        std::get< 1 >(gum::causalImpact< double >(cm, on, doing, none, byIndex)),
+        byLabel);
+
+    // an unknown label is an error, a variable which is not a dimension of the result is skipped
+    gum::HashTable< std::string, std::string > unknown;
+    unknown.insert("X", "1");
+    CHECK_THROWS_AS(gum::causalImpact< double >(cm, on, doing, none, unknown), gum::OutOfBounds);
+    gum::HashTable< std::string, std::string > notInResult(labels);
+    notInResult.insert("W", "0");
+    GUM_CHECK_TENSOR_ALMOST_EQUALS(
+        std::get< 1 >(gum::causalImpact< double >(cm, on, doing, none, notInResult)),
+        byLabel);
+  }
+
   GUM_TEST(PairwiseOverlapsThrow) {
     // Repeat with directDoCalculus: force do-calculus path, should throw as above
     auto bn = gum::BayesNet< double >::fastPrototype("A->B");

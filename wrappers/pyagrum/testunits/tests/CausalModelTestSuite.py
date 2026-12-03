@@ -416,6 +416,25 @@ class TestCausalModel(pyAgrumTestCase):
     with self.assertRaises(gum.NotFound):
       gum.Counterfactual(cm, {99}, {"A"})
 
+  def testValuesByLabelOrIndex(self):
+    # as for the evidence: a str is a label, an int is the index of a label
+    cm = gum.CausalModel(gum.fastBN("W->X{a|b|c}->Y{y0|y1};W->Y"))
+    _, byLabel, _ = gum.causalImpact(cm, on="Y", doing="X", values={"X": "b"})
+    _, byIndex, _ = gum.causalImpact(cm, on="Y", doing="X", values={"X": 1})
+    self.assertEqual(byLabel.names, ("Y",))
+    self.assertEqual(byIndex, byLabel)
+    with self.assertRaises(gum.OutOfBounds):  # "1" is not a label of X
+      gum.causalImpact(cm, on="Y", doing="X", values={"X": "1"})
+    with self.assertRaises(gum.OutOfBounds):
+      gum.causalImpact(cm, on="Y", doing="X", values={"X": 5})
+    with self.assertRaises(gum.NotFound):
+      gum.causalImpact(cm, on="Y", doing="X", values={"Z": 0})
+
+    cm = gum.CausalModel(gum.fastBN("A{a0|a1}->B{b0|b1}->C{c0|c1}"))
+    expected = gum.counterfactual(cm, on="C", whatif="A", profile={"B": "b1"}, values={"A": "a0"})
+    self.assertEqual(gum.counterfactual(cm, on="C", whatif="A", profile={"B": 1}, values={"A": 0}), expected)
+    self.assertEqual(gum.Counterfactual(cm, {"C"}, {"A"}, {"B": 1}, {"A": 0}).value(), expected)
+
 
 ts = unittest.TestSuite()
 addTests(ts, TestCausalModel)

@@ -311,21 +311,12 @@ namespace gum {
   template < GUM_Numeric GUM_SCALAR >
   Instantiation makeInstantiationFromValues(const Tensor< GUM_SCALAR >&                  tensor,
                                             const HashTable< std::string, std::string >& values) {
-    Instantiation I;   // start empty (partial instantiation)
+    Instantiation I;                               // start empty (partial instantiation)
 
-    for (const auto& [k, v]: values) {
-      try {
-        const auto&    var = tensor.variable(k);   // skip if not in tensor
-        const gum::Idx idx = var.index(v);         // skip if label unknown
-        I.add(var);                                // add this dim only
-        I.chgVal(var, idx);                        // fix its value
-      } catch (const gum::NotFound&) {
-        // variable or label not found: ignore (non-strict)
-        continue;
-      } catch (...) {
-        // any other issue: ignore
-        continue;
-      }
+    for (const auto var: tensor.variablesSequence()) {
+      if (!values.exists(var->name())) continue;   // no value for this dimension of the tensor
+      I.add(*var);
+      I.chgVal(*var, var->index(values[var->name()]));   // throws for an unknown label
     }
     return I;
   }
@@ -346,15 +337,24 @@ namespace gum {
 
     // If specific values were provided, strictly slice the tensor to those values
     if (!values.empty() && numeric.nbrDim() > 0) {
-      const auto I
-          = makeInstantiationFromValues(numeric, values);   // throws if any key/label is invalid
-      numeric = numeric.extract(I);   // keep only remaining free dimensions (if any)
+      const auto I = makeInstantiationFromValues(numeric, values);   // throws for an unknown label
+      numeric      = numeric.extract(I);   // keep only remaining free dimensions (if any)
     }
 
     // Always return the explanation the class computed
     // Capture before moving ci: explanation() returns a const ref into ci internals
     std::string expl = ci.explanation();
     return std::make_tuple(std::move(ci), std::move(numeric), std::move(expl));
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
+  std::tuple< CausalImpact< GUM_SCALAR >, Tensor< GUM_SCALAR >, std::string >
+      causalImpact(const CausalModel< GUM_SCALAR >& cm,
+                   const Set< std::string >&        on,
+                   const Set< std::string >&        doing,
+                   const Set< std::string >&        knowing,
+                   const Instantiation&             values) {
+    return causalImpact(cm, on, doing, knowing, labelsOfInstantiation(values));
   }
 
   template < GUM_Numeric GUM_SCALAR >

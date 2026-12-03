@@ -107,6 +107,17 @@ namespace gum {
                    const HashTable< VarName, ValName >& profile = HashTable< VarName, ValName >(),
                    const HashTable< VarName, ValName >& values  = HashTable< VarName, ValName >());
 
+    /**
+     * @brief Same as the names-based constructor, with @p profile and @p values given by
+     * instantiations of variables of the observational BN (a value being set by its label or by
+     * its index).
+     */
+    Counterfactual(const CausalModel< GUM_ELEMENT >& cm,
+                   const Set< std::string >&         on,
+                   const Set< std::string >&         whatif,
+                   const Instantiation&              profile,
+                   const Instantiation&              values);
+
     // ---------- IDs-based constructor (NodeSet overload) ----------
     /**
      * @brief Construct a counterfactual query using **IDs** (nodes/value IDs).
@@ -270,6 +281,18 @@ namespace gum {
                               = HashTable< std::string, std::string >(),
                               const HashTable< std::string, std::string >& values
                               = HashTable< std::string, std::string >());
+
+  /**
+   * \brief Same as counterfactual(cm, on, whatif, profile, values) with @p profile and @p values
+   * given by instantiations of variables of the observational BN (a value being set by its label
+   * or by its index).
+   */
+  template < GUM_Numeric GUM_ELEMENT >
+  PYGUM_PUBLIC Tensor< GUM_ELEMENT > counterfactual(const CausalModel< GUM_ELEMENT >& cm,
+                                                    const Set< std::string >&         on,
+                                                    const Set< std::string >&         whatif,
+                                                    const Instantiation&              profile,
+                                                    const Instantiation&              values);
 
   /**
    * \brief Build the twin network of Balke and Pearl (see Counterfactual::counterFactualModel).

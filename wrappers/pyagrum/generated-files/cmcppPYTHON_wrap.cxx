@@ -3919,34 +3919,35 @@ namespace Swig {
 #define SWIGTYPE_p_gum__DiscretizedVariableT_double_t swig_types[25]
 #define SWIGTYPE_p_gum__DoorCriteria swig_types[26]
 #define SWIGTYPE_p_gum__IDiscretizedVariable swig_types[27]
-#define SWIGTYPE_p_gum__IntegerVariable swig_types[28]
-#define SWIGTYPE_p_gum__LabelizedVariable swig_types[29]
-#define SWIGTYPE_p_gum__NumericalDiscreteVariable swig_types[30]
-#define SWIGTYPE_p_gum__RangeVariable swig_types[31]
-#define SWIGTYPE_p_gum__SetT_gum__Arc_t swig_types[32]
-#define SWIGTYPE_p_gum__SetT_gum__Arc_t__const_iterator swig_types[33]
-#define SWIGTYPE_p_gum__SetT_gum__DiscreteVariable_const_p_t swig_types[34]
-#define SWIGTYPE_p_gum__SetT_gum__Edge_t swig_types[35]
-#define SWIGTYPE_p_gum__SetT_gum__Edge_t__const_iterator swig_types[36]
-#define SWIGTYPE_p_gum__SetT_std__size_t_t swig_types[37]
-#define SWIGTYPE_p_gum__SetT_std__size_t_t__const_iterator swig_types[38]
-#define SWIGTYPE_p_gum__TensorT_double_t swig_types[39]
-#define SWIGTYPE_p_gum__dot__DotOptions swig_types[40]
-#define SWIGTYPE_p_iterator swig_types[41]
-#define SWIGTYPE_p_iterator_category swig_types[42]
-#define SWIGTYPE_p_iterator_safe swig_types[43]
-#define SWIGTYPE_p_node_const_iterator swig_types[44]
-#define SWIGTYPE_p_node_const_iterator_safe swig_types[45]
-#define SWIGTYPE_p_node_iterator swig_types[46]
-#define SWIGTYPE_p_node_iterator_safe swig_types[47]
-#define SWIGTYPE_p_second_type swig_types[48]
-#define SWIGTYPE_p_size_type swig_types[49]
-#define SWIGTYPE_p_std__size_t swig_types[50]
-#define SWIGTYPE_p_std__vectorT_std__pairT_std__string_std__vectorT_std__size_t_std__allocatorT_std__size_t_t_t_t_std__allocatorT_std__pairT_std__string_std__vectorT_std__size_t_std__allocatorT_std__size_t_t_t_t_t_t swig_types[51]
-#define SWIGTYPE_p_std__vectorT_std__size_t_std__allocatorT_std__size_t_t_t swig_types[52]
-#define SWIGTYPE_p_value_type swig_types[53]
-static swig_type_info *swig_types[55];
-static swig_module_info swig_module = {swig_types, 54, 0, 0, 0, 0};
+#define SWIGTYPE_p_gum__Instantiation swig_types[28]
+#define SWIGTYPE_p_gum__IntegerVariable swig_types[29]
+#define SWIGTYPE_p_gum__LabelizedVariable swig_types[30]
+#define SWIGTYPE_p_gum__NumericalDiscreteVariable swig_types[31]
+#define SWIGTYPE_p_gum__RangeVariable swig_types[32]
+#define SWIGTYPE_p_gum__SetT_gum__Arc_t swig_types[33]
+#define SWIGTYPE_p_gum__SetT_gum__Arc_t__const_iterator swig_types[34]
+#define SWIGTYPE_p_gum__SetT_gum__DiscreteVariable_const_p_t swig_types[35]
+#define SWIGTYPE_p_gum__SetT_gum__Edge_t swig_types[36]
+#define SWIGTYPE_p_gum__SetT_gum__Edge_t__const_iterator swig_types[37]
+#define SWIGTYPE_p_gum__SetT_std__size_t_t swig_types[38]
+#define SWIGTYPE_p_gum__SetT_std__size_t_t__const_iterator swig_types[39]
+#define SWIGTYPE_p_gum__TensorT_double_t swig_types[40]
+#define SWIGTYPE_p_gum__dot__DotOptions swig_types[41]
+#define SWIGTYPE_p_iterator swig_types[42]
+#define SWIGTYPE_p_iterator_category swig_types[43]
+#define SWIGTYPE_p_iterator_safe swig_types[44]
+#define SWIGTYPE_p_node_const_iterator swig_types[45]
+#define SWIGTYPE_p_node_const_iterator_safe swig_types[46]
+#define SWIGTYPE_p_node_iterator swig_types[47]
+#define SWIGTYPE_p_node_iterator_safe swig_types[48]
+#define SWIGTYPE_p_second_type swig_types[49]
+#define SWIGTYPE_p_size_type swig_types[50]
+#define SWIGTYPE_p_std__size_t swig_types[51]
+#define SWIGTYPE_p_std__vectorT_std__pairT_std__string_std__vectorT_std__size_t_std__allocatorT_std__size_t_t_t_t_std__allocatorT_std__pairT_std__string_std__vectorT_std__size_t_std__allocatorT_std__size_t_t_t_t_t_t swig_types[52]
+#define SWIGTYPE_p_std__vectorT_std__size_t_std__allocatorT_std__size_t_t_t swig_types[53]
+#define SWIGTYPE_p_value_type swig_types[54]
+static swig_type_info *swig_types[56];
+static swig_module_info swig_module = {swig_types, 55, 0, 0, 0, 0};
 #define SWIG_TypeQuery(name) SWIG_TypeQueryModule(&swig_module, &swig_module, name)
 #define SWIG_MangledTypeQuery(name) SWIG_MangledTypeQueryModule(&swig_module, &swig_module, name)
 
@@ -7088,6 +7089,101 @@ fail:
 }
 
 
+SWIGINTERN PyObject *_wrap__causalImpact__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::CausalModel< double > *arg1 = 0 ;
+  gum::Set< std::string > *arg2 = 0 ;
+  gum::Set< std::string > *arg3 = 0 ;
+  gum::Set< std::string > *arg4 = 0 ;
+  gum::Instantiation *arg5 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::Set< std::string > temp2 ;
+  gum::Set< std::string > temp3 ;
+  gum::Set< std::string > temp4 ;
+  void *argp5 = 0 ;
+  int res5 = 0 ;
+  SwigValueWrapper< std::tuple< gum::CausalImpact< double >,gum::Tensor< double >,std::string > > result;
+  
+  (void)self;
+  if ((nobjs < 5) || (nobjs > 5)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1, SWIGTYPE_p_gum__CausalModelT_double_t,  0  | 0);
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "_causalImpact" "', argument " "1"" of type '" "gum::CausalModel< double > const &""'"); 
+  }
+  if (!argp1) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "_causalImpact" "', argument " "1"" of type '" "gum::CausalModel< double > const &""'"); 
+  }
+  arg1 = reinterpret_cast< gum::CausalModel< double > * >(argp1);
+  {
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,502,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
+    arg2 = &temp2;
+  }
+  {
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,502,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
+    arg3 = &temp3;
+  }
+  {
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,502,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp4, swig_obj[3]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
+    arg4 = &temp4;
+  }
+  res5 = SWIG_ConvertPtr(swig_obj[4], &argp5, SWIGTYPE_p_gum__Instantiation,  0  | 0);
+  if (!SWIG_IsOK(res5)) {
+    SWIG_exception_fail(SWIG_ArgError(res5), "in method '" "_causalImpact" "', argument " "5"" of type '" "gum::Instantiation const &""'"); 
+  }
+  if (!argp5) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "_causalImpact" "', argument " "5"" of type '" "gum::Instantiation const &""'"); 
+  }
+  arg5 = reinterpret_cast< gum::Instantiation * >(argp5);
+  {
+    try {
+      result = gum::SWIGTEMPLATEDISAMBIGUATOR causalImpact< double >((gum::CausalModel< double > const &)*arg1,(gum::Set< std::string > const &)*arg2,(gum::Set< std::string > const &)*arg3,(gum::Set< std::string > const &)*arg4,(gum::Instantiation const &)*arg5);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    // SwigValueWrapper<T> only exposes operator T&&(), not operator T&().
+    // Move-construct a local tuple to get an lvalue we can work with.
+    using _TupleT = std::tuple<gum::CausalImpact<double>, gum::Tensor<double>, std::string>;
+    _TupleT _tup  = std::move(result);
+    auto* _ci   = new gum::CausalImpact<double>(std::move(std::get<0>(_tup)));
+    auto* _tens = new gum::Tensor<double>(std::move(std::get<1>(_tup)));
+    // "N" takes the references, and Py_BuildValue fails if one of them is nullptr
+    resultobj = Py_BuildValue("(NNN)",
+      SWIG_NewPointerObj(_ci,   SWIGTYPE_p_gum__CausalImpactT_double_t, SWIG_POINTER_OWN),
+      SWIG_NewPointerObj(_tens, SWIGTYPE_p_gum__TensorT_double_t,       SWIG_POINTER_OWN),
+      PyAgrumHelper::PyStr(std::get<2>(_tup)));
+    if (!resultobj) SWIG_fail;
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
 SWIGINTERN PyObject *_wrap__causalImpact(PyObject *self, PyObject *args) {
   Py_ssize_t argc;
   PyObject *argv[6] = {
@@ -7107,7 +7203,19 @@ SWIGINTERN PyObject *_wrap__causalImpact(PyObject *self, PyObject *args) {
     SWIG_fail;
   }
   if (argc == 5) {
-    PyObject *retobj = _wrap__causalImpact__SWIG_0(self, argc, argv);
+    int _v = 0;
+    {
+      {
+        _v = PyDict_Check(argv[4]);
+      }
+    }
+    if (!_v) goto check_3;
+    return _wrap__causalImpact__SWIG_0(self, argc, argv);
+  }
+check_3:
+  
+  if (argc == 5) {
+    PyObject *retobj = _wrap__causalImpact__SWIG_3(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -7117,7 +7225,8 @@ fail:
     "  Possible C/C++ prototypes are:\n"
     "    gum::causalImpact< double >(gum::CausalModel< double > const &,gum::Set< std::string > const &,gum::Set< std::string > const &,gum::Set< std::string > const &,HashTable< std::string,std::string > const &)\n"
     "    gum::causalImpact< double >(gum::CausalModel< double > const &,gum::Set< std::string > const &,gum::Set< std::string > const &,gum::Set< std::string > const &)\n"
-    "    gum::causalImpact< double >(gum::CausalModel< double > const &,gum::Set< std::string > const &,gum::Set< std::string > const &)\n");
+    "    gum::causalImpact< double >(gum::CausalModel< double > const &,gum::Set< std::string > const &,gum::Set< std::string > const &)\n"
+    "    gum::causalImpact< double >(gum::CausalModel< double > const &,gum::Set< std::string > const &,gum::Set< std::string > const &,gum::Set< std::string > const &,gum::Instantiation const &)\n");
   return 0;
 }
 
@@ -11305,6 +11414,41 @@ fail:
 }
 
 
+SWIGINTERN PyObject *_wrap_CausalImpact_formulaNames(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::CausalImpact< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  SwigValueWrapper< std::vector< std::string,std::allocator< std::string > > > result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__CausalImpactT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CausalImpact_formulaNames" "', argument " "1"" of type '" "gum::CausalImpact< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::CausalImpact< double > * >(argp1);
+  {
+    try {
+      result = ((gum::CausalImpact< double > const *)arg1)->formulaNames();
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    std::vector<std::string> _v = std::move(result);
+    resultobj = PyAgrumHelper::PyTupleFrom(_v, PyAgrumHelper::PyStr);
+    if (!resultobj) SWIG_fail;
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
 SWIGINTERN PyObject *_wrap_new_CausalImpact__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::CausalModel< double > *arg1 = 0 ;
@@ -12387,6 +12531,86 @@ fail:
 SWIGINTERN PyObject *_wrap_new_Counterfactual__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::CausalModel< double > *arg1 = 0 ;
+  gum::Set< std::string > *arg2 = 0 ;
+  gum::Set< std::string > *arg3 = 0 ;
+  gum::Instantiation *arg4 = 0 ;
+  gum::Instantiation *arg5 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::Set< std::string > temp2 ;
+  gum::Set< std::string > temp3 ;
+  void *argp4 = 0 ;
+  int res4 = 0 ;
+  void *argp5 = 0 ;
+  int res5 = 0 ;
+  gum::Counterfactual< double > *result = 0 ;
+  
+  (void)self;
+  if ((nobjs < 5) || (nobjs > 5)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1, SWIGTYPE_p_gum__CausalModelT_double_t,  0  | 0);
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "new_Counterfactual" "', argument " "1"" of type '" "gum::CausalModel< double > const &""'"); 
+  }
+  if (!argp1) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "new_Counterfactual" "', argument " "1"" of type '" "gum::CausalModel< double > const &""'"); 
+  }
+  arg1 = reinterpret_cast< gum::CausalModel< double > * >(argp1);
+  {
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,502,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
+    arg2 = &temp2;
+  }
+  {
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,502,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
+    arg3 = &temp3;
+  }
+  res4 = SWIG_ConvertPtr(swig_obj[3], &argp4, SWIGTYPE_p_gum__Instantiation,  0  | 0);
+  if (!SWIG_IsOK(res4)) {
+    SWIG_exception_fail(SWIG_ArgError(res4), "in method '" "new_Counterfactual" "', argument " "4"" of type '" "gum::Instantiation const &""'"); 
+  }
+  if (!argp4) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "new_Counterfactual" "', argument " "4"" of type '" "gum::Instantiation const &""'"); 
+  }
+  arg4 = reinterpret_cast< gum::Instantiation * >(argp4);
+  res5 = SWIG_ConvertPtr(swig_obj[4], &argp5, SWIGTYPE_p_gum__Instantiation,  0  | 0);
+  if (!SWIG_IsOK(res5)) {
+    SWIG_exception_fail(SWIG_ArgError(res5), "in method '" "new_Counterfactual" "', argument " "5"" of type '" "gum::Instantiation const &""'"); 
+  }
+  if (!argp5) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "new_Counterfactual" "', argument " "5"" of type '" "gum::Instantiation const &""'"); 
+  }
+  arg5 = reinterpret_cast< gum::Instantiation * >(argp5);
+  {
+    try {
+      result = (gum::Counterfactual< double > *)new gum::Counterfactual< double >((gum::CausalModel< double > const &)*arg1,(gum::Set< std::string > const &)*arg2,(gum::Set< std::string > const &)*arg3,(gum::Instantiation const &)*arg4,(gum::Instantiation const &)*arg5);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__CounterfactualT_double_t, SWIG_POINTER_NEW |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_new_Counterfactual__SWIG_4(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::CausalModel< double > *arg1 = 0 ;
   gum::NodeSet *arg2 = 0 ;
   gum::NodeSet *arg3 = 0 ;
   gum::HashTable< gum::NodeId,gum::Idx > *arg4 = 0 ;
@@ -12480,7 +12704,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_new_Counterfactual__SWIG_4(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_new_Counterfactual__SWIG_5(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::CausalModel< double > *arg1 = 0 ;
   gum::NodeSet *arg2 = 0 ;
@@ -12565,7 +12789,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_new_Counterfactual__SWIG_5(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_new_Counterfactual__SWIG_6(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::CausalModel< double > *arg1 = 0 ;
   gum::NodeSet *arg2 = 0 ;
@@ -12691,7 +12915,7 @@ SWIGINTERN PyObject *_wrap_new_Counterfactual(PyObject *self, PyObject *args) {
       }
     }
     if (!_v) goto check_1;
-    return _wrap_new_Counterfactual__SWIG_5(self, argc, argv);
+    return _wrap_new_Counterfactual__SWIG_6(self, argc, argv);
   }
 check_1:
   
@@ -12749,7 +12973,7 @@ check_1:
       _v = SWIG_CheckState(res);
     }
     if (!_v) goto check_3;
-    return _wrap_new_Counterfactual__SWIG_4(self, argc, argv);
+    return _wrap_new_Counterfactual__SWIG_5(self, argc, argv);
   }
 check_3:
   
@@ -12812,12 +13036,30 @@ check_3:
       _v = SWIG_CheckState(res);
     }
     if (!_v) goto check_5;
-    return _wrap_new_Counterfactual__SWIG_3(self, argc, argv);
+    return _wrap_new_Counterfactual__SWIG_4(self, argc, argv);
   }
 check_5:
   
   if (argc == 5) {
-    PyObject *retobj = _wrap_new_Counterfactual__SWIG_0(self, argc, argv);
+    int _v = 0;
+    {
+      {
+        _v = PyDict_Check(argv[3]);
+      }
+    }
+    if (!_v) goto check_6;
+    {
+      {
+        _v = PyDict_Check(argv[4]);
+      }
+    }
+    if (!_v) goto check_6;
+    return _wrap_new_Counterfactual__SWIG_0(self, argc, argv);
+  }
+check_6:
+  
+  if (argc == 5) {
+    PyObject *retobj = _wrap_new_Counterfactual__SWIG_3(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -12828,6 +13070,7 @@ fail:
     "    gum::Counterfactual< double >::Counterfactual(gum::CausalModel< double > const &,gum::Set< std::string > const &,gum::Set< std::string > const &,HashTable< gum::Counterfactual< double >::VarName,gum::Counterfactual< double >::ValName > const &,HashTable< gum::Counterfactual< double >::VarName,gum::Counterfactual< double >::ValName > const &)\n"
     "    gum::Counterfactual< double >::Counterfactual(gum::CausalModel< double > const &,gum::Set< std::string > const &,gum::Set< std::string > const &,HashTable< gum::Counterfactual< double >::VarName,gum::Counterfactual< double >::ValName > const &)\n"
     "    gum::Counterfactual< double >::Counterfactual(gum::CausalModel< double > const &,gum::Set< std::string > const &,gum::Set< std::string > const &)\n"
+    "    gum::Counterfactual< double >::Counterfactual(gum::CausalModel< double > const &,gum::Set< std::string > const &,gum::Set< std::string > const &,gum::Instantiation const &,gum::Instantiation const &)\n"
     "    gum::Counterfactual< double >::Counterfactual(gum::CausalModel< double > const &,gum::NodeSet const &,gum::NodeSet const &,HashTable< gum::NodeId,gum::Idx > const &,HashTable< gum::NodeId,gum::Idx > const &)\n"
     "    gum::Counterfactual< double >::Counterfactual(gum::CausalModel< double > const &,gum::NodeSet const &,gum::NodeSet const &,HashTable< gum::NodeId,gum::Idx > const &)\n"
     "    gum::Counterfactual< double >::Counterfactual(gum::CausalModel< double > const &,gum::NodeSet const &,gum::NodeSet const &)\n");
@@ -13502,6 +13745,86 @@ fail:
 }
 
 
+SWIGINTERN PyObject *_wrap__counterfactual__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::CausalModel< double > *arg1 = 0 ;
+  gum::Set< std::string > *arg2 = 0 ;
+  gum::Set< std::string > *arg3 = 0 ;
+  gum::Instantiation *arg4 = 0 ;
+  gum::Instantiation *arg5 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::Set< std::string > temp2 ;
+  gum::Set< std::string > temp3 ;
+  void *argp4 = 0 ;
+  int res4 = 0 ;
+  void *argp5 = 0 ;
+  int res5 = 0 ;
+  gum::Tensor< double > result;
+  
+  (void)self;
+  if ((nobjs < 5) || (nobjs > 5)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1, SWIGTYPE_p_gum__CausalModelT_double_t,  0  | 0);
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "_counterfactual" "', argument " "1"" of type '" "gum::CausalModel< double > const &""'"); 
+  }
+  if (!argp1) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "_counterfactual" "', argument " "1"" of type '" "gum::CausalModel< double > const &""'"); 
+  }
+  arg1 = reinterpret_cast< gum::CausalModel< double > * >(argp1);
+  {
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,502,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp2, swig_obj[1]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
+    arg2 = &temp2;
+  }
+  {
+    /*@SWIG:/Users/phw/Documents/gits/agrum/aGrUM-dev/wrappers/pyagrum/swigsrc//gum_typemaps.i,502,POPULATE_FROM_PYOBJECT@*/
+    try {
+      PyAgrumHelper::populateStringSetFromPySequence(temp3, swig_obj[2]);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+    /*@SWIG@*/
+    arg3 = &temp3;
+  }
+  res4 = SWIG_ConvertPtr(swig_obj[3], &argp4, SWIGTYPE_p_gum__Instantiation,  0  | 0);
+  if (!SWIG_IsOK(res4)) {
+    SWIG_exception_fail(SWIG_ArgError(res4), "in method '" "_counterfactual" "', argument " "4"" of type '" "gum::Instantiation const &""'"); 
+  }
+  if (!argp4) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "_counterfactual" "', argument " "4"" of type '" "gum::Instantiation const &""'"); 
+  }
+  arg4 = reinterpret_cast< gum::Instantiation * >(argp4);
+  res5 = SWIG_ConvertPtr(swig_obj[4], &argp5, SWIGTYPE_p_gum__Instantiation,  0  | 0);
+  if (!SWIG_IsOK(res5)) {
+    SWIG_exception_fail(SWIG_ArgError(res5), "in method '" "_counterfactual" "', argument " "5"" of type '" "gum::Instantiation const &""'"); 
+  }
+  if (!argp5) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "_counterfactual" "', argument " "5"" of type '" "gum::Instantiation const &""'"); 
+  }
+  arg5 = reinterpret_cast< gum::Instantiation * >(argp5);
+  {
+    try {
+      result = gum::SWIGTEMPLATEDISAMBIGUATOR counterfactual< double >((gum::CausalModel< double > const &)*arg1,(gum::Set< std::string > const &)*arg2,(gum::Set< std::string > const &)*arg3,(gum::Instantiation const &)*arg4,(gum::Instantiation const &)*arg5);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::Tensor< double >(result)), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
 SWIGINTERN PyObject *_wrap__counterfactual(PyObject *self, PyObject *args) {
   Py_ssize_t argc;
   PyObject *argv[6] = {
@@ -13521,7 +13844,25 @@ SWIGINTERN PyObject *_wrap__counterfactual(PyObject *self, PyObject *args) {
     SWIG_fail;
   }
   if (argc == 5) {
-    PyObject *retobj = _wrap__counterfactual__SWIG_0(self, argc, argv);
+    int _v = 0;
+    {
+      {
+        _v = PyDict_Check(argv[3]);
+      }
+    }
+    if (!_v) goto check_3;
+    {
+      {
+        _v = PyDict_Check(argv[4]);
+      }
+    }
+    if (!_v) goto check_3;
+    return _wrap__counterfactual__SWIG_0(self, argc, argv);
+  }
+check_3:
+  
+  if (argc == 5) {
+    PyObject *retobj = _wrap__counterfactual__SWIG_3(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
@@ -13531,7 +13872,8 @@ fail:
     "  Possible C/C++ prototypes are:\n"
     "    gum::counterfactual< double >(gum::CausalModel< double > const &,gum::Set< std::string > const &,gum::Set< std::string > const &,HashTable< std::string,std::string > const &,HashTable< std::string,std::string > const &)\n"
     "    gum::counterfactual< double >(gum::CausalModel< double > const &,gum::Set< std::string > const &,gum::Set< std::string > const &,HashTable< std::string,std::string > const &)\n"
-    "    gum::counterfactual< double >(gum::CausalModel< double > const &,gum::Set< std::string > const &,gum::Set< std::string > const &)\n");
+    "    gum::counterfactual< double >(gum::CausalModel< double > const &,gum::Set< std::string > const &,gum::Set< std::string > const &)\n"
+    "    gum::counterfactual< double >(gum::CausalModel< double > const &,gum::Set< std::string > const &,gum::Set< std::string > const &,gum::Instantiation const &,gum::Instantiation const &)\n");
   return 0;
 }
 
@@ -14334,6 +14676,17 @@ static PyMethodDef SwigMethods[] = {
 		"    Variable names in the knowing-set.\n"
 		"\n"
 		""},
+	 { "CausalImpact_formulaNames", _wrap_CausalImpact_formulaNames, METH_O, "\n"
+		"\n"
+		"Return the names of all the variables used by the identified formula: the variables of the query appearing in the\n"
+		"formula and the other ones it needs (adjustment set, mediators, summed-out variables).\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"tuple of str\n"
+		"    Sorted variable names; empty if the effect is not identified.\n"
+		"\n"
+		""},
 	 { "new_CausalImpact", _wrap_new_CausalImpact, METH_VARARGS, NULL},
 	 { "CausalImpact_toDict", _wrap_CausalImpact_toDict, METH_O, "\n"
 		"\n"
@@ -14533,6 +14886,7 @@ static swig_type_info _swigt__p_gum__LabelizedVariable = {"_p_gum__LabelizedVari
 static swig_type_info _swigt__p_gum__NumericalDiscreteVariable = {"_p_gum__NumericalDiscreteVariable", 0, 0, 0, 0, 0};
 static swig_type_info _swigt__p_gum__RangeVariable = {"_p_gum__RangeVariable", 0, 0, 0, 0, 0};
 static swig_type_info _swigt__p_gum__DoorCriteria = {"_p_gum__DoorCriteria", "gum::DoorCriteria *", 0, 0, (void*)0, 0};
+static swig_type_info _swigt__p_gum__Instantiation = {"_p_gum__Instantiation", "gum::Instantiation *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_gum__SetT_gum__Arc_t = {"_p_gum__SetT_gum__Arc_t", "gum::ArcSet *|gum::Set< gum::Arc > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_gum__SetT_gum__Arc_t__const_iterator = {"_p_gum__SetT_gum__Arc_t__const_iterator", "gum::ArcSetIterator *|gum::Set< gum::Arc >::const_iterator *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_gum__SetT_gum__DiscreteVariable_const_p_t = {"_p_gum__SetT_gum__DiscreteVariable_const_p_t", "gum::VariableSet *|gum::Set< gum::DiscreteVariable const * > *", 0, 0, (void*)0, 0};
@@ -14585,6 +14939,7 @@ static swig_type_info *swig_type_initial[] = {
   &_swigt__p_gum__DiscretizedVariableT_double_t,
   &_swigt__p_gum__DoorCriteria,
   &_swigt__p_gum__IDiscretizedVariable,
+  &_swigt__p_gum__Instantiation,
   &_swigt__p_gum__IntegerVariable,
   &_swigt__p_gum__LabelizedVariable,
   &_swigt__p_gum__NumericalDiscreteVariable,
@@ -14645,6 +15000,7 @@ static swig_cast_info _swigc__p_gum__NumericalDiscreteVariable[] = {{&_swigt__p_
 static swig_cast_info _swigc__p_gum__RangeVariable[] = {{&_swigt__p_gum__RangeVariable, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__DiscreteVariable[] = {  {&_swigt__p_gum__DiscreteVariable, 0, 0, 0},  {&_swigt__p_gum__DiscretizedVariableT_double_t, _p_gum__DiscretizedVariableT_double_tTo_p_gum__DiscreteVariable, 0, 0},  {&_swigt__p_gum__IDiscretizedVariable, _p_gum__IDiscretizedVariableTo_p_gum__DiscreteVariable, 0, 0},  {&_swigt__p_gum__IntegerVariable, _p_gum__IntegerVariableTo_p_gum__DiscreteVariable, 0, 0},  {&_swigt__p_gum__LabelizedVariable, _p_gum__LabelizedVariableTo_p_gum__DiscreteVariable, 0, 0},  {&_swigt__p_gum__NumericalDiscreteVariable, _p_gum__NumericalDiscreteVariableTo_p_gum__DiscreteVariable, 0, 0},  {&_swigt__p_gum__RangeVariable, _p_gum__RangeVariableTo_p_gum__DiscreteVariable, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__DoorCriteria[] = {  {&_swigt__p_gum__DoorCriteria, 0, 0, 0},{0, 0, 0, 0}};
+static swig_cast_info _swigc__p_gum__Instantiation[] = {  {&_swigt__p_gum__Instantiation, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__SetT_gum__Arc_t[] = {  {&_swigt__p_gum__SetT_gum__Arc_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__SetT_gum__Arc_t__const_iterator[] = {  {&_swigt__p_gum__SetT_gum__Arc_t__const_iterator, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__SetT_gum__DiscreteVariable_const_p_t[] = {  {&_swigt__p_gum__SetT_gum__DiscreteVariable_const_p_t, 0, 0, 0},{0, 0, 0, 0}};
@@ -14697,6 +15053,7 @@ static swig_cast_info *swig_cast_initial[] = {
   _swigc__p_gum__DiscretizedVariableT_double_t,
   _swigc__p_gum__DoorCriteria,
   _swigc__p_gum__IDiscretizedVariable,
+  _swigc__p_gum__Instantiation,
   _swigc__p_gum__IntegerVariable,
   _swigc__p_gum__LabelizedVariable,
   _swigc__p_gum__NumericalDiscreteVariable,

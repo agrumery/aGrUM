@@ -48,6 +48,8 @@ on existing code.
           (they were half replaced); 3 times faster (20 names: 0.96 µs instead of 2.99 µs).
         - **Evidence**: a refused evidence is not stored; a negative, NaN or infinite value is refused by every
           inference (`InvalidArgument`).
+        - **causalImpact, counterfactual**: in `values` and `profile`, an int is an index and a str a label, as for the
+          evidence (`1` was read as the label `"1"`); an unknown label raises instead of being ignored.
         - **BNLearner statistics**: a string given as `knowing` is one column (`"AB"` conditioned on `A` and `B`),
           `knowing=0` is the column 0 (it was ignored).
         - **DiscreteTypeProcessor**: a computed cut point rounded onto another edge (MDLP, CAIM, NML between two

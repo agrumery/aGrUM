@@ -54,6 +54,12 @@ namespace gum {
                                                      const HashTable< std::string, std::string >&,
                                                      const HashTable< std::string, std::string >&);
 
+  template Tensor< double > counterfactual< double >(const CausalModel< double >&,
+                                                     const Set< std::string >&,
+                                                     const Set< std::string >&,
+                                                     const Instantiation&,
+                                                     const Instantiation&);
+
   template CausalModel< double > counterfactualModel< double >(const CausalModel< double >&,
                                                                const Set< std::string >&);
 

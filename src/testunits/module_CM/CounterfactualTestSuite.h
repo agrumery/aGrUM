@@ -233,6 +233,23 @@ namespace gum_tests {
     // Spot check: mass at salary=81 is 1
     auto I = instFor(got_free, {{"salary", "81"}});
     CHECK_EQ(got_free.get(I), doctest::Approx(1.0).epsilon(1e-12));
+
+    // the same profile and values given by instantiations, values set by index or by label
+    gum::Instantiation profileInst;
+    for (const auto& [name, label]: profile) {
+      const auto& var = bn.variableFromName(name);
+      profileInst.add(var);
+      profileInst.chgVal(var, var.index(label));
+    }
+    gum::Instantiation valuesInst;
+    valuesInst.add(bn.variableFromName("education"));
+    valuesInst.chgVal("education", "medium");
+    GUM_CHECK_TENSOR_ALMOST_EQUALS(
+        gum::counterfactual< double >(cm, on_names, whatif, profileInst, valuesInst),
+        got_free);
+    GUM_CHECK_TENSOR_ALMOST_EQUALS(
+        (gum::Counterfactual< double >(cm, on_names, whatif, profileInst, valuesInst).value()),
+        got_free);
   }
 
   GUM_TEST(FreeCounterfactualModel_roundtrip) {

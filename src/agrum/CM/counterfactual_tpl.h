@@ -69,6 +69,18 @@ namespace gum {
 
   template < GUM_Numeric GUM_ELEMENT >
   Counterfactual< GUM_ELEMENT >::Counterfactual(const CausalModel< GUM_ELEMENT >& cm,
+                                                const Set< std::string >&         on,
+                                                const Set< std::string >&         whatif,
+                                                const Instantiation&              profile,
+                                                const Instantiation&              values) :
+      Counterfactual< GUM_ELEMENT >(cm,
+                                    on,
+                                    whatif,
+                                    labelsOfInstantiation(profile),
+                                    labelsOfInstantiation(values)) {}
+
+  template < GUM_Numeric GUM_ELEMENT >
+  Counterfactual< GUM_ELEMENT >::Counterfactual(const CausalModel< GUM_ELEMENT >& cm,
                                                 const NodeSet&                    onIds,
                                                 const NodeSet&                    whatifIds,
                                                 const HashTable< NodeId, Idx >&   profileIds,
@@ -403,6 +415,19 @@ namespace gum {
     // Use the class implementation and return the adapted tensor.
     Counterfactual< GUM_ELEMENT > cf(cm, on, whatif, profile, values);
     return cf.value();
+  }
+
+  template < GUM_Numeric GUM_ELEMENT >
+  Tensor< GUM_ELEMENT > counterfactual(const CausalModel< GUM_ELEMENT >& cm,
+                                       const Set< std::string >&         on,
+                                       const Set< std::string >&         whatif,
+                                       const Instantiation&              profile,
+                                       const Instantiation&              values) {
+    return counterfactual(cm,
+                          on,
+                          whatif,
+                          labelsOfInstantiation(profile),
+                          labelsOfInstantiation(values));
   }
 
   template < GUM_Numeric GUM_ELEMENT >
