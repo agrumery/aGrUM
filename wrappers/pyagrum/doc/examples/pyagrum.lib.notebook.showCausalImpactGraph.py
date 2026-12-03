@@ -1,4 +1,4 @@
-# requires: IPython
+# requires: IPython, graphviz
 import pyagrum as gum
 import pyagrum.lib.notebook as gnb
 
