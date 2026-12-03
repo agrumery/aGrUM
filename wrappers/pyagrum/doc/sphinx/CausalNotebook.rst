@@ -10,3 +10,5 @@ Visualization helpers for causal models in Jupyter notebooks. These functions re
    pyagrum.lib.notebook.showCausalModel
    pyagrum.lib.notebook.getCausalImpact
    pyagrum.lib.notebook.showCausalImpact
+   pyagrum.lib.notebook.getCausalImpactGraph
+   pyagrum.lib.notebook.showCausalImpactGraph

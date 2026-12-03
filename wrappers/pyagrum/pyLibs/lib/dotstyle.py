@@ -626,15 +626,18 @@ def inferenceArcsDot(arcs, nameOf, arcWidth: dict | None, arcColor: dict | None,
 
 
 def inferenceDotGraph(
-  dotstr: str, size, temp_dir: TemporaryDirectory, sizeKey: tuple[str, str] = ("notebook", "graphInferenceSize")
+  dotstr: str | dot.Dot,
+  size,
+  temp_dir: TemporaryDirectory,
+  sizeKey: tuple[str, str] = ("notebook", "graphInferenceSize"),
 ):
   """
   The pydot graph of the dot text of an inference, keeping the temporary directory of the images of its nodes.
 
   Parameters
   ----------
-  dotstr: str
-    the dot text
+  dotstr: str | pydot.Dot
+    the dot text, or the graph itself (completed in place, not parsed again)
   size : int | str, optional
     the size of the graph (the value of the key ``sizeKey`` of `pyagrum.config` if None)
   temp_dir: tempfile.TemporaryDirectory
@@ -651,9 +654,9 @@ def inferenceDotGraph(
   Raises
   ------
   ValueError
-    if ``dotstr`` is not a valid dot graph
+    if ``dotstr`` is a text which is not a valid dot graph
   """
-  g = _parseDot(dotstr)
+  g = dotstr if isinstance(dotstr, dot.Dot) else _parseDot(dotstr)
   g.set_size(str(pyagrum.config[sizeKey] if size is None else size))
   g.temp_dir = temp_dir
   weakref.finalize(g, temp_dir.cleanup)  # an explicit cleanup: its implicit one emits a ResourceWarning

@@ -71,6 +71,7 @@ import pyagrum
 import pyagrum.lib.dotstyle as gds
 from pyagrum.lib.bn2graph import BN2dot
 from pyagrum.lib.bn_vs_bn import graphDiff
+from pyagrum.lib.causal2graph import causalImpact2dot
 from pyagrum.lib.cn2graph import CN2dot
 from pyagrum.lib.id2graph import ID2dot
 from pyagrum.lib.image import prepareLinksForSVG, prepareShowInference
@@ -1773,6 +1774,77 @@ def showCausalImpact(
   """
   html = getCausalImpact(model, on, doing, knowing, values)
   IPython.display.display(html)
+
+
+def getCausalImpactGraph(
+  model: pyagrum.CausalModel,
+  on: str | set[str],
+  doing: str | set[str],
+  knowing: str | set[str] | None = None,
+  values: dict[str, str | int] | None = None,
+  size: float | str | None = None,
+) -> str:
+  """
+  return an HTML representation of a causal impact drawn on its causal model: the histogram of
+  P(on | do(doing), knowing) on the impacted variable, the values of the interventions and of the observations, and
+  the colors of the variables used by the formula of the do-calculus (see `pyagrum.lib.causal2graph.causalImpact2dot`).
+
+  Parameters
+  ----------
+  model: pyagrum.CausalModel
+    the causal model
+  on: str | set[str]
+    the impacted variable (only one)
+  doing: str | set[str]
+    the variables under intervention
+  knowing: str | set[str], optional
+    the observed variables
+  values: dict[str, str | int]
+    the value (label, or index of the label) of each variable of doing and knowing, and of no other variable
+  size: float | str, optional
+    the size of the rendered graph
+
+  Returns
+  -------
+  str
+    the HTML representation of the graph
+  """
+  if size is None:
+    size = pyagrum.config["causal", "graphSize"]
+  return getGraph(causalImpact2dot(model, on, doing, knowing, values, size), size)
+
+
+def showCausalImpactGraph(
+  model: pyagrum.CausalModel,
+  on: str | set[str],
+  doing: str | set[str],
+  knowing: str | set[str] | None = None,
+  values: dict[str, str | int] | None = None,
+  size: float | str | None = None,
+) -> None:
+  """
+  show a causal impact drawn on its causal model: the histogram of P(on | do(doing), knowing) on the impacted
+  variable, the values of the interventions and of the observations, and the colors of the variables used by the
+  formula of the do-calculus (see `pyagrum.lib.causal2graph.causalImpact2dot`).
+
+  Parameters
+  ----------
+  model: pyagrum.CausalModel
+    the causal model
+  on: str | set[str]
+    the impacted variable (only one)
+  doing: str | set[str]
+    the variables under intervention
+  knowing: str | set[str], optional
+    the observed variables
+  values: dict[str, str | int]
+    the value (label, or index of the label) of each variable of doing and knowing, and of no other variable
+  size: float | str, optional
+    the size of the rendered graph
+  """
+  if size is None:
+    size = pyagrum.config["causal", "graphSize"]
+  showGraph(causalImpact2dot(model, on, doing, knowing, values, size), size)
 
 
 def _update_config_notebooks() -> None:

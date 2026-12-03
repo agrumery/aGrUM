@@ -18,12 +18,12 @@ on existing code.
         - **Learning**: `learnBN`/`learnParameters` raise `SizeError` for a CPT larger than
           `pyagrum.config['learning', 'maxCPTSize']` (10 GB, the process was killed by the system).
         - **mutilateBN** now relies on the C++ `BNMutilation`.
+        - **causal2graph**: `causalImpact2dot` and `notebook.{get,show}CausalImpactGraph` draw a causal impact on its
+          causal model (interventions, observations, impact, variables of the formula); `CausalImpact.formulaNames()`.
         - Deprecated after 3.4.0: `BayesNet.contextualize()` (use `mutilateBN`), `KTBNModality`, `PythonLoadListener`,
           `Instantiation.isMutable()`, `setRelevantTensorsFinderType()` (and the finder argument), `nbBins` of `audit`.
-        - **Progress bars** (`generateSample`, `showROC_PR` and the other ROC/PR functions, `computeScores`):
-          `pyagrum.lib.progress.ProgressBar`, without dependency (`tqdm` is no longer used, even as an optional
-          package); in a notebook, a single output updated in place, so that a saved or printed notebook shows only
-          the final state (no more lines of intermediate states on a red background).
+        - **Progress bars** (`generateSample`, ROC/PR functions, `computeScores`): `pyagrum.lib.progress.ProgressBar`,
+          without `tqdm`; in a notebook, one output updated in place (a saved notebook shows only the final state).
         - **Names and labels of the variables**: an empty name, or an ASCII control character (`\n`, `\t`...) in a name
           or a label, raises `InvalidArgument` (see aGrUM).
 
@@ -33,9 +33,8 @@ on existing code.
           calling Python object, an object returned by reference keeps its owner alive; bad strings or ints raise.
         - **Exact inferences**: `eraseAllTargets()` erases the joint targets; `setMaxMemory()` in megabytes;
           `junctionTree()`/`joinTree()` give a copy; the barren nodes type is no longer read as the finder type.
-        - **Pickling, `copy.deepcopy`, `saveGUM` of the Bayesian networks, influence diagrams, Markov random fields
-          BN mixtures and CTBNs** keep the variables (see aGrUM): a
-          `BNClassifier` with float classes is restored exactly.
+        - **Pickling, `copy.deepcopy`, `saveGUM`** of BNs, IDs, MRFs, BN mixtures and CTBNs keep the variables (see
+          aGrUM): a `BNClassifier` with float classes is restored exactly.
         - **BNClassifier**: unpickling with a constant column (#213); `predict`/`predict_proba` follow `classes_`;
           `fromTrainedModel` (order of the variables, binary target); null-probability rows raise.
         - **mutilateBN**: values by index or by labels, normalized soft interventions, ids as keys; invalid values
@@ -52,12 +51,9 @@ on existing code.
           evidence (`1` was read as the label `"1"`); an unknown label raises instead of being ignored.
         - **BNLearner statistics**: a string given as `knowing` is one column (`"AB"` conditioned on `A` and `B`),
           `knowing=0` is the column 0 (it was ignored).
-        - **DiscreteTypeProcessor**: a computed cut point rounded onto another edge (MDLP, CAIM, NML between two
-          consecutive floats) is dropped instead of raising `DuplicateElement`; `"expert"` ticks are kept as given;
-          with `quantile`, a value holding all the quantiles (a column of counts mostly 0) gets its own bin, with a
-          `UserWarning`, instead of a single bin (refused).
-        - **animApproximationScheme**: in a notebook, the final curve is no longer shown a second time at the end of the
-          cell.
+        - **DiscreteTypeProcessor**: a cut point rounded onto another edge is dropped (no `DuplicateElement`);
+          `"expert"` ticks kept as given; `quantile` gives a dominant value its own bin, with a `UserWarning`.
+        - **animApproximationScheme**: in a notebook, the final curve is no longer shown twice at the end of the cell.
         - **Memory leaks**: `+=`, `-=`, `*=`, `/=` of `Tensor` and `Instantiation`, `clone()`, structure listeners,
           `PRMexplorer` (a new `load()` replaces the PRM); CTBN tensors keep their variables (`computeCIMFromStats`).
         - Smaller fixes: missing files raise `GumIOError` for every format, `str` of a `ctbn.CIM`,
@@ -80,17 +76,12 @@ on existing code.
 
         - **Variables with fewer than 2 states are refused** by the models (except utility nodes): learning on a
           constant column raises `OperationNotAllowed`.
-        - **Names and labels of the variables**: an empty name, or an ASCII control character in a name or in a label
-          of `LabelizedVariable`, raises `InvalidArgument` (an empty label is accepted). Such names gave unreadable
-          files (net, uai) or were silently changed (xdsl, bifxml).
-        - **Duplicate values are refused** by the constructors of `IntegerVariable`, `NumericalDiscreteVariable`
-          and `DiscretizedVariable` (the values `{5, 1, 9, 1}` gave the 4 states `1, 1, 5, 9`), also the ticks of
-          the fast syntax (`A[5,1,9,1]`, and `fastVariable<int>` ticks merged by the conversion). A duplicate
-          always raises `DuplicateElement`: also `DiscretizedVariable::addTick` (was `DefaultInLabel`) and the
-          labels of the fast syntax (`A{x|y|x}`, was `InvalidArgument`).
-        - **Variables created by the fast syntax have an empty description** (it was their name), as the variables
-          created by the constructors, the readers and the learners; also the generators (KTBN, CTBN) and the
-          variables created from data by pyAgrum (`DiscreteTypeProcessor`, `BNClassifier`).
+        - **Names and labels of the variables**: an empty name, or an ASCII control character in a name or a label,
+          raises `InvalidArgument` (empty label accepted); such names gave unreadable or silently changed files.
+        - **Duplicate values raise `DuplicateElement`**: integer, numerical and discretized variables (`{5,1,9,1}` gave
+          4 states), `addTick`, the fast syntax (`A[5,1,9,1]`, `A{x|y|x}`).
+        - **Variables created by the fast syntax have an empty description** (it was their name), as with the
+          constructors, readers, learners, generators (KTBN, CTBN), `DiscreteTypeProcessor` and `BNClassifier`.
         - **Names of nodes** accepted by `ancestors`/`descendants`, `EssentialGraph`, `MarkovBlanket`,
           `VariableElimination::junctionTree`, `Instantiation::reorder`.
         - **New `BNMutilation`**: the Bayesian network modified by interventions and observations
@@ -109,12 +100,8 @@ on existing code.
 
     - Bug fixes
 
-        - **GUM format (jgum, bgum) of the Bayesian networks, influence diagrams and Markov random fields: variables
-          read back exactly**. A variable whose fast
-          syntax is not read back exactly is written as a JSON object (class, labels in their order, description):
-          `{10|9}` gave `[9,10]` with the probabilities exchanged, `{0.0|1.0}` or `{1|2}` became numerical,
-          a label with `|` or `:` made the file unreadable, the description was lost. Such a document has the
-          version 2.0 (refused by aGrUM <= 3.4); the other documents keep the version 1.1, unchanged.
+        - **GUM format (jgum, bgum): variables read back exactly** (`{10|9}`, `{1|2}`, labels with `|` or `:`,
+          description), written as JSON objects when needed (version 2.0, refused by aGrUM <= 3.4).
 
         - **Readers**: an exception raised while reading is one error of the reader, with its message; a missing
           file throws `IOError` for every reader; the DSL reader goes on after a refused variable.
@@ -129,8 +116,7 @@ on existing code.
         - **Learning**: templates with non-contiguous ids, `useDirichletPrior(bn)` by names, repeated columns, EM
           min diff criterion on a decrease, `KTBNLearner` domains from every trajectory; MIIC keeps its exceptions.
         - **Memory**: leaks (readers, aggregators, credal threads, MIIC, CNF writer, O3PRMR, parsers, `TaxiSimulator`,
-          `jointMutualInformation` on an exception),
-          reads beyond the scanners' buffer, double delete when assigning a scheme with a listener; debug builds fixed.
+          `jointMutualInformation`), reads beyond the scanners' buffer, double delete of a scheme listener.
         - **O3PRMR**: a command outside any request block (`O3prmrInterpreter::interpretLine`) was ignored; copying a
           session copies its commands (they were shared).
         - Smaller fixes: `BayesNetFragment` by name, `SimplicialSet`, `maxNonOneParam()`; CMake package with

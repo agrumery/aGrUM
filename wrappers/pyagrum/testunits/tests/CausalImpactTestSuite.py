@@ -39,8 +39,13 @@
 ############################################################################
 
 import unittest
+import warnings
 
+import pydot
+
+import pyagrum
 import pyagrum.causal_model as gum
+from pyagrum.lib.causal2graph import causalImpact2dot
 
 from .pyAgrumTestSuite import addTests, pyAgrumTestCase
 
@@ -271,5 +276,106 @@ class TestCausalImpact(pyAgrumTestCase):
     self.assertEqual(len(ci.formulaNames()), 0)
 
 
+class TestCausalImpactGraph(pyAgrumTestCase):
+  def setUp(self):
+    self.config = pyagrum.config
+    # W confounder (adjustment set), Z observed parent of Y, L latent between Z and V
+    self.cm = gum.CausalModel(gum.fastBN("W->X->Y;W->Y;Z->Y;V"), [("L", ["Z", "V"])])
+    # napkin: P(y | do(x)) is written with z, and holds for every value of z if the data follow the model
+    self.napkin = gum.CausalModel(gum.fastBN("w->z->x->y;w->x;w->y"), [("u1", ["w", "x"]), ("u2", ["w", "y"])])
+
+  def nodes(self, graph):
+    return {n.get_name().strip('"'): n for n in graph.get_nodes()}
+
+  def attr(self, node, key):
+    value = node.get(key)
+    return None if value is None else value.strip('"')
+
+  def test_nodes_of_the_impact(self):
+    g = causalImpact2dot(self.cm, on="Y", doing="X", knowing="Z", values={"X": "1", "Z": "0"})
+    nodes = self.nodes(g)
+    # impacted variable, intervention and observation: an image
+    for name in ["Y", "X", "Z"]:
+      self.assertIsNotNone(self.attr(nodes[name], "image"), name)
+    self.assertEqual(self.attr(nodes["X"], "fillcolor"), self.config["causal", "interventionBgColor"])
+    self.assertEqual(self.attr(nodes["Z"], "fillcolor"), self.config["notebook", "evidenceBgColor"])
+    # variable of the formula: a color, no image
+    self.assertEqual(self.attr(nodes["W"], "fillcolor"), self.config["causal", "formulaBgColor"])
+    self.assertIsNone(self.attr(nodes["W"], "image"))
+    # other variables unchanged, latent one included
+    self.assertIsNone(self.attr(nodes["V"], "image"))
+    self.assertIsNone(self.attr(nodes["V"], "fillcolor"))
+    self.assertEqual(self.attr(nodes["L"], "shape"), "point")
+
+  def test_not_identifiable(self):
+    cm = gum.CausalModel(gum.fastBN("X->Y"), [("U", ["X", "Y"])], True)
+    y = self.nodes(causalImpact2dot(cm, on="Y", doing="X", values={"X": "0"}))["Y"]
+    self.assertIsNone(self.attr(y, "image"))
+    self.assertEqual(self.attr(y, "tooltip"), "not identifiable")
+
+  def test_values_are_mandatory(self):
+    with self.assertRaises(pyagrum.InvalidArgument):  # no value for the intervention
+      causalImpact2dot(self.cm, on="Y", doing="X")
+    with self.assertRaises(pyagrum.InvalidArgument):  # no value for the observation
+      causalImpact2dot(self.cm, on="Y", doing="X", knowing="Z", values={"X": "1"})
+    with self.assertRaises(pyagrum.InvalidArgument):  # a value for the impacted variable
+      causalImpact2dot(self.cm, on="Y", doing="X", values={"X": "1", "Y": "0"})
+    with self.assertRaises(pyagrum.InvalidArgument):  # more than one impacted variable
+      causalImpact2dot(self.cm, on={"Y", "W"}, doing="X", values={"X": "1"})
+    labelized = gum.CausalModel(gum.fastBN("W->X{a|b|c}->Y;W->Y"))
+    with self.assertRaises(pyagrum.OutOfBounds):  # unknown label
+      causalImpact2dot(labelized, on="Y", doing="X", values={"X": "foo"})
+    with self.assertRaises(pyagrum.OutOfBounds):  # index out of the domain
+      causalImpact2dot(self.cm, on="Y", doing="X", values={"X": 5})
+    # an index is accepted as well as a label (the conversion is tested with causalImpact)
+    self.assertIsNotNone(
+      self.attr(self.nodes(causalImpact2dot(labelized, on="Y", doing="X", values={"X": 1}))["Y"], "image")
+    )
+
+  def test_variable_left_free_by_the_formula(self):
+    _, impact, _ = gum.causalImpact(self.napkin, on="y", doing="x", values={"x": 0})
+    self.assertEqual(set(impact.names), {"y", "z"})
+
+    # random CPTs do not follow the model: the impact changes with z, hence a warning; z=0 by default
+    with warnings.catch_warnings(record=True) as w:
+      warnings.simplefilter("always")
+      g = causalImpact2dot(self.napkin, on="y", doing="x", values={"x": 0})
+    contradictions = [x for x in w if issubclass(x.category, UserWarning) and "contradict" in str(x.message)]
+    self.assertEqual(len(contradictions), 1)
+    self.assertEqual(contradictions[0].filename, __file__)  # attributed to the code of the user
+    nodes = self.nodes(g)
+    self.assertIsNotNone(self.attr(nodes["y"], "image"))
+    self.assertEqual(self.attr(nodes["z"], "tooltip"), "impact computed for z=0")
+    self.assertEqual(self.attr(nodes["z"], "fillcolor"), self.config["causal", "formulaBgColor"])
+
+    # the value of z can be given (label or index)
+    with warnings.catch_warnings():
+      warnings.simplefilter("ignore")
+      for value in (1, "1"):
+        g = causalImpact2dot(self.napkin, on="y", doing="x", values={"x": 0, "z": value})
+        self.assertEqual(self.attr(self.nodes(g)["z"], "tooltip"), "impact computed for z=1")
+    # but not the value of a summed-out variable of the formula
+    with self.assertRaises(pyagrum.InvalidArgument):
+      causalImpact2dot(self.napkin, on="y", doing="x", values={"x": 0, "w": 0})
+
+  def test_quote_in_a_label(self):
+    bn = gum.fastBN("w->z{p|q}->x->y;w->x;w->y")
+    bn.changeVariableLabel("z", "p", 'say "p"')
+    napkin = gum.CausalModel(bn, [("u1", ["w", "x"]), ("u2", ["w", "y"])])
+    with warnings.catch_warnings():
+      warnings.simplefilter("ignore")
+      g = causalImpact2dot(napkin, on="y", doing="x", values={"x": 0})
+    # the dot text stays valid
+    (parsed,) = pydot.graph_from_dot_data(g.to_string())
+    self.assertEqual(self.nodes(parsed)["z"].get("tooltip"), '"impact computed for z=say \\"p\\""')
+
+  def test_no_warning_without_free_variable(self):
+    with warnings.catch_warnings(record=True) as w:
+      warnings.simplefilter("always")
+      causalImpact2dot(self.cm, on="Y", doing="X", knowing="Z", values={"X": "1", "Z": "0"})
+    self.assertFalse(any("contradict" in str(x.message) for x in w))
+
+
 ts = unittest.TestSuite()
 addTests(ts, TestCausalImpact)
+addTests(ts, TestCausalImpactGraph)

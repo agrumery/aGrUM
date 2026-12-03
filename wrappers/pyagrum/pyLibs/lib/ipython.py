@@ -58,6 +58,7 @@ from matplotlib_inline.backend_inline import set_matplotlib_formats
 import pyagrum
 from pyagrum.lib.bn2graph import BN2dot
 from pyagrum.lib.bn_vs_bn import GraphicalBNComparator
+from pyagrum.lib.causal2graph import causalImpact2dot
 from pyagrum.lib.cn2graph import CN2dot
 from pyagrum.lib.id2graph import ID2dot
 from pyagrum.lib.image import prepareShowInference
@@ -458,6 +459,37 @@ def showCausalModel(cm: pyagrum.CausalModel, size: float | str | None = None) ->
   if size is None:
     size = pyagrum.config["causal", "graphSize"]
   showDot(cm.toDot(), size=size)
+
+
+def showCausalImpactGraph(
+  cm: pyagrum.CausalModel,
+  on: str | set[str],
+  doing: str | set[str],
+  knowing: str | set[str] | None = None,
+  values: dict[str, str | int] | None = None,
+  size: float | str | None = None,
+) -> None:
+  """
+  Show a causal impact drawn on its causal model (see `pyagrum.lib.causal2graph.causalImpact2dot`).
+
+  Parameters
+  ----------
+  cm: pyagrum.CausalModel
+    the causal model
+  on: str | set[str]
+    the impacted variable (only one)
+  doing: str | set[str]
+    the variables under intervention
+  knowing: str | set[str], optional
+    the observed variables
+  values: dict[str, str | int]
+    the value (label, or index of the label) of each variable of doing and knowing, and of no other variable
+  size : int | str, optional
+    the size of the rendered graph
+  """
+  if size is None:
+    size = pyagrum.config["causal", "graphSize"]
+  showGraph(causalImpact2dot(cm, on, doing, knowing, values, size), size)
 
 
 def showInference(model: pyagrum.PGM, **kwargs) -> None:
