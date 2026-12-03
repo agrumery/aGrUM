@@ -124,6 +124,12 @@ namespace gum {
   }
 
   template < GUM_Numeric GUM_SCALAR >
+  void ASTBinaryOp< GUM_SCALAR >::collectNames(Set< std::string >& names) const {
+    _op1->collectNames(names);
+    _op2->collectNames(names);
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
   std::string ASTBinaryOp< GUM_SCALAR >::toString(std::string_view prefix) const {
     std::string cont = std::string{prefix} + ASTtree< GUM_SCALAR >::CONTINUE_PREFIX;
     return std::format("{}{}\n{}\n{}",
@@ -290,6 +296,14 @@ namespace gum {
   template < GUM_Numeric GUM_SCALAR >
   const Set< std::string >& ASTposteriorProba< GUM_SCALAR >::knw() const noexcept {
     return _knw;
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
+  void ASTposteriorProba< GUM_SCALAR >::collectNames(Set< std::string >& names) const {
+    for (const auto& name: _vars)
+      names.insert(name);
+    for (const auto& name: _knw)
+      names.insert(name);
   }
 
   template < GUM_Numeric GUM_SCALAR >
@@ -464,6 +478,12 @@ namespace gum {
   }
 
   template < GUM_Numeric GUM_SCALAR >
+  void ASTjointProba< GUM_SCALAR >::collectNames(Set< std::string >& names) const {
+    for (const auto& name: _varNames)
+      names.insert(name);
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
   std::string ASTjointProba< GUM_SCALAR >::toString(std::string_view prefix) const {
     std::string result = "joint P(";
 
@@ -562,6 +582,12 @@ namespace gum {
   template < GUM_Numeric GUM_SCALAR >
   const ASTtree< GUM_SCALAR >& ASTsum< GUM_SCALAR >::term() const {
     return *_term;
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
+  void ASTsum< GUM_SCALAR >::collectNames(Set< std::string >& names) const {
+    names.insert(_var);
+    _term->collectNames(names);
   }
 
   template < GUM_Numeric GUM_SCALAR >

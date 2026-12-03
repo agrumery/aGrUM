@@ -319,6 +319,33 @@ namespace gum_tests {
     CHECK_THROWS((void)ci_dc.eval());
   }
 
+  GUM_TEST(FormulaNames) {
+    using Names = std::vector< std::string >;
+    {   // backdoor: the adjustment set is in the formula
+      auto bn = gum::BayesNet< double >::fastPrototype("Gender->Drug->Patient;Gender->Patient");
+      gum::CausalModel< double >  cm(bn);
+      gum::CausalImpact< double > ci(cm, names({"Patient"}), names({"Drug"}), StrSet{});
+      CHECK_EQ(ci.formulaNames(), Names{"Drug", "Gender", "Patient"});
+    }
+    {   // frontdoor: the mediator is in the formula, the latent variable is not
+      auto                        bn = gum::BayesNet< double >::fastPrototype("X->Z->Y");
+      gum::LatentDescriptorVector lat;
+      lat.emplace_back("U", std::vector< gum::NodeId >{bn.idFromName("X"), bn.idFromName("Y")});
+      gum::CausalModel< double >  cm(bn, lat, /*assumeNonSpurious=*/false);
+      gum::CausalImpact< double > ci(cm, names({"Y"}), names({"X"}), StrSet{});
+      CHECK_EQ(ci.formulaNames(), Names{"X", "Y", "Z"});
+    }
+    {   // not identifiable: no formula
+      auto                        bn = gum::BayesNet< double >::fastPrototype("X->Y");
+      gum::LatentDescriptorVector lat;
+      lat.emplace_back("U", std::vector< gum::NodeId >{bn.idFromName("X"), bn.idFromName("Y")});
+      gum::CausalModel< double >  cm(bn, lat, /*assumeNonSpurious=*/true);
+      gum::CausalImpact< double > ci(cm, names({"Y"}), names({"X"}), StrSet{});
+      CHECK_FALSE(ci.isIdentified());
+      CHECK(ci.formulaNames().empty());
+    }
+  }
+
   GUM_TEST(PairwiseOverlapsThrow) {
     // Repeat with directDoCalculus: force do-calculus path, should throw as above
     auto bn = gum::BayesNet< double >::fastPrototype("A->B");

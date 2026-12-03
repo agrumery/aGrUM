@@ -147,6 +147,15 @@ namespace gum {
     std::vector< std::string > knowingNames() const;
 
     /**
+     * @brief Names of all the variables used by the identified formula (sorted).
+     *
+     * They include the variables of the query (on, doing, knowing) appearing in the formula and the
+     * other variables it needs (adjustment set, mediators, summed-out variables).
+     * @return the sorted names; empty if the effect is not identified
+     */
+    std::vector< std::string > formulaNames() const;
+
+    /**
      * @brief Constructs a CausalImpact object using variable names.
      *
      * @param cm The causal model to use for identification.

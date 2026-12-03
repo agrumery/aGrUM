@@ -434,4 +434,15 @@ namespace gum {
     return _resultFormula_.knowingNames();
   }
 
+  template < GUM_Numeric GUM_SCALAR >
+  std::vector< std::string > CausalImpact< GUM_SCALAR >::formulaNames() const {
+    if (!isIdentified()) return {};
+
+    Set< std::string > names;
+    root().collectNames(names);
+    std::vector< std::string > out(names.begin(), names.end());
+    std::ranges::sort(out);
+    return out;
+  }
+
 }   // namespace gum

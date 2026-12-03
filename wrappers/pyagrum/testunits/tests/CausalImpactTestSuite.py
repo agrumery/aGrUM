@@ -257,6 +257,19 @@ class TestCausalImpact(pyAgrumTestCase):
     # Backdoor formula involves marginalisation (sum) and products
     self.assertIn("sum", ops)
 
+  # ------------------------------------------------------------------
+  # formulaNames
+  # ------------------------------------------------------------------
+
+  def test_formulaNames_backdoor_contains_adjustment_set(self):
+    cm = gum.CausalModel(gum.fastBN("W->X->Y;W->Y"))
+    ci = gum.CausalImpact(cm, on="Y", doing="X")
+    self.assertEqual(tuple(ci.formulaNames()), ("W", "X", "Y"))
+
+  def test_formulaNames_not_identified_is_empty(self):
+    ci = gum.CausalImpact(self.cm_ni, on="Y", doing="X")
+    self.assertEqual(len(ci.formulaNames()), 0)
+
 
 ts = unittest.TestSuite()
 addTests(ts, TestCausalImpact)

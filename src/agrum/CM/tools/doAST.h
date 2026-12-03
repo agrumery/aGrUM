@@ -147,6 +147,15 @@ namespace gum {
      */
     virtual Tensor< GUM_SCALAR > eval(const IBayesNet< GUM_SCALAR >& contextual_bn) const = 0;
 
+    /**
+     * @brief Add to `names` the names of all the variables of the sub-tree.
+     *
+     * The variables are the ones of the probability terms (left-hand side and conditioning set) and
+     * the summed-out variables.
+     * @param names the set completed in place
+     */
+    virtual void collectNames(Set< std::string >& names) const = 0;
+
     protected:
     /// Prefix used to draw tree branches in `toString`.
     static constexpr const char* CONTINUE_PREFIX = "| ";
@@ -195,6 +204,9 @@ namespace gum {
 
     /// @copydoc ASTtree::toString
     std::string toString(std::string_view prefix = "") const override;
+
+    /// @copydoc ASTtree::collectNames
+    void collectNames(Set< std::string >& names) const override;
 
     protected:
     std::unique_ptr< ASTtree< GUM_SCALAR > > _op1, _op2;
@@ -336,6 +348,8 @@ namespace gum {
     std::unique_ptr< ASTtree< GUM_SCALAR > > copy() const override;
     /// @copydoc ASTtree::eval
     Tensor< GUM_SCALAR > eval(const IBayesNet< GUM_SCALAR >& contextual_bn) const override;
+    /// @copydoc ASTtree::collectNames
+    void collectNames(Set< std::string >& names) const override;
 
     private:
     Set< std::string > _vars;   //!< names of conditioned variables
@@ -383,6 +397,8 @@ namespace gum {
     std::unique_ptr< ASTtree< GUM_SCALAR > > copy() const override;
     /// @copydoc ASTtree::eval
     Tensor< GUM_SCALAR > eval(const IBayesNet< GUM_SCALAR >& contextual_bn) const override;
+    /// @copydoc ASTtree::collectNames
+    void collectNames(Set< std::string >& names) const override;
 
     private:
     Set< std::string > _varNames;
@@ -428,6 +444,8 @@ namespace gum {
     std::unique_ptr< ASTtree< GUM_SCALAR > > copy() const override;
     /// @copydoc ASTtree::eval
     Tensor< GUM_SCALAR > eval(const IBayesNet< GUM_SCALAR >& contextual_bn) const override;
+    /// @copydoc ASTtree::collectNames
+    void collectNames(Set< std::string >& names) const override;
 
     private:
     std::string                              _var;    //!< variable to eliminate

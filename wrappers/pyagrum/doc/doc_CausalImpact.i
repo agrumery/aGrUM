@@ -255,3 +255,14 @@ Returns
 tuple of str
     Variable names in the knowing-set.
 "
+
+%feature("docstring") gum::CausalImpact::formulaNames
+"
+Return the names of all the variables used by the identified formula: the variables of the query appearing in the
+formula and the other ones it needs (adjustment set, mediators, summed-out variables).
+
+Returns
+-------
+tuple of str
+    Sorted variable names; empty if the effect is not identified.
+"
