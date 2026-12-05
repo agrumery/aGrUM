@@ -288,6 +288,7 @@ class BNClassifierFromTrainedModelTestCase(pyAgrumTestCase):
 
   def testRocOfADataFrameLeavesNoTemporaryFile(self):
     bn = gum.fastBN("Y{no|yes}->A[3];Y->B[3]")
+    bn.cpt("Y").fillWith([0.5, 0.5])  # both classes in the sample: no NaN in the curves
     with tempfile.TemporaryDirectory() as folder:
       csvfile = os.path.join(folder, "roc.csv")
       gum.generateSample(bn, 200, csvfile, show_progress=False)
@@ -302,6 +303,17 @@ class BNClassifierFromTrainedModelTestCase(pyAgrumTestCase):
       with self.subTest(type=type(df).__module__), self.assertLeavesNoTemporaryFile():
         self.assertEqual(bn2roc.getROCpoints(bn, df, target="Y", label="yes"), expectedROC)
         self.assertEqual(bn2roc.getPRpoints(bn, df, target="Y", label="yes"), expectedPR)
+
+  def testRocOfASingleClassIsRefused(self):
+    bn = gum.fastBN("Y{no|yes}->A[3];Y->B[3]")
+    for cpt, missing in (([0.0, 1.0], "negative"), ([1.0, 0.0], "positive")):
+      bn.cpt("Y").fillWith(cpt)
+      with tempfile.TemporaryDirectory() as folder:
+        csvfile = os.path.join(folder, "roc.csv")
+        gum.generateSample(bn, 50, csvfile, show_progress=False)
+        for f in (bn2roc.getROCpoints, bn2roc.getPRpoints):
+          with self.subTest(missing=missing, f=f.__name__), self.assertRaisesRegex(ValueError, f"no {missing} example"):
+            f(bn, csvfile, target="Y", label="yes")
 
   def testFtmUnknownTargetModalityIsRefused(self):
     bn = gum.fastBN("A->Y{no|yes}")

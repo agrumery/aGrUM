@@ -216,6 +216,11 @@ def _computePoints(bn, datasrc, target, label, *, beta=1, show_progress=True, wi
 
   totalP = np.count_nonzero(y)
   totalN = len(y) - totalP
+  if totalP == 0 or totalN == 0:
+    missing = "positive" if totalP == 0 else "negative"
+    raise ValueError(
+      f"ROC and PR curves need both classes: the data contain no {missing} example ({target}='{label}' being positive)"
+    )
   res = []
   for i in range(len(X)):
     px = predictions[i][1]
@@ -353,6 +358,11 @@ def getROCpoints(
   -------
     list[tuple[int,int]]
       the list of points (FalsePositifRate,TruePositifRate)
+
+  Raises
+  ------
+  ValueError
+    if the data contain only one class (no example of the label, or only examples of it): the rates are undefined.
   """
   if type(datasrc) is not str:
     if hasattr(datasrc, "to_csv") or hasattr(datasrc, "write_csv"):
@@ -408,6 +418,11 @@ def getPRpoints(
   -------
     list[tuple[float,float]]
       the list of points (precision,recall)
+
+  Raises
+  ------
+  ValueError
+    if the data contain only one class (no example of the label, or only examples of it): the rates are undefined.
   """
   if type(datasrc) is not str:
     if hasattr(datasrc, "to_csv") or hasattr(datasrc, "write_csv"):
@@ -674,6 +689,10 @@ def showROC_PR(
   tuple
     (pointsROC, thresholdROC, pointsPR, thresholdPR)
 
+  Raises
+  ------
+  ValueError
+    if the data contain only one class (no example of the label, or only examples of it): the rates are undefined.
   """
   if type(datasrc) is not str:
     if hasattr(datasrc, "to_csv") or hasattr(datasrc, "write_csv"):
@@ -830,6 +849,11 @@ def showROC(
     labels in csv
   significant_digits:
     number of significant digits when computing probabilities
+
+  Raises
+  ------
+  ValueError
+    if the data contain only one class (no example of the label, or only examples of it): the rates are undefined.
   """
 
   return showROC_PR(
@@ -883,6 +907,11 @@ def showPR(
     labels in csv ?
   significant_digits:
     number of significant digits when computing probabilities
+
+  Raises
+  ------
+  ValueError
+    if the data contain only one class (no example of the label, or only examples of it): the rates are undefined.
   """
 
   return showROC_PR(
@@ -915,6 +944,11 @@ def animROC(bn: pyagrum.BayesNet, datasrc: Any, target: str = "Y", label: str = 
     the target
   label : str
     the target label
+
+  Raises
+  ------
+  ValueError
+    if the data contain only one class (no example of the label, or only examples of it): the rates are undefined.
   """
   import ipywidgets as widgets
   import matplotlib.pyplot as plt
@@ -973,6 +1007,11 @@ def animPR(bn: pyagrum.BayesNet, datasrc: Any, target: str = "Y", label: str = "
     the target
   label : str
     the target label
+
+  Raises
+  ------
+  ValueError
+    if the data contain only one class (no example of the label, or only examples of it): the rates are undefined.
   """
   import ipywidgets as widgets
   import matplotlib.pyplot as plt

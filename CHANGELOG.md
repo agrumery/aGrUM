@@ -13,6 +13,8 @@
 
         - **Temporary CSV files** of `BNLearner(dataframe)`, `pyagrum.lib.bn2roc`, `BNClassifier.fit` removed even on
           error; `BNLearner.state()` gives `"<DataFrame>"` as `"Filename"`; `bn2roc` accepts a polars DataFrame.
+        - **`pyagrum.lib.bn2roc`**: data with only one class (no example of the label, or only examples of it) raise
+          `ValueError` instead of giving NaN rates (empty data: `IndexError` before).
         - **SHALL values (`pyagrum.explain`)**: rows with a missing value (None, NaN) of a dict or a DataFrame are left
           out, as for a Series; an error while computing SHAP/SHALL values of a dict is no longer hidden.
         - **`causalEffectEstimation`**: the random learners given by name (`"RandomForestRegressor"`,
