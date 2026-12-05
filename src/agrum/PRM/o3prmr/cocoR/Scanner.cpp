@@ -338,7 +338,7 @@ void Scanner::AppendVal( Token* t ) {
 
 Token* Scanner::NextToken() {
   while ( ch == ' ' ||
-          			(ch >= 9 && ch <= 10) || ch == 13 || ch == L' '
+          			(ch >= 9 && ch <= 10) || ch == 13
         ) NextCh();
 
   	if ((ch == L'/' && Comment0()) || (ch == L'/' && Comment1())) return NextToken();
