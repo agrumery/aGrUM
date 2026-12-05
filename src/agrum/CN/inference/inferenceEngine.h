@@ -170,13 +170,6 @@ namespace gum {
        */
       std::vector< std::pair< NodeId, Idx > > threadRanges_;
 
-      /**
-       * @deprecated
-       * @brief The number of time steps of this network (only useful for
-       * dynamic
-       * networks). */
-      int timeSteps_;
-
       // the minimal number of operations that a thread should execute
       Size threadMinimalNbOps_{Size(20)};
 

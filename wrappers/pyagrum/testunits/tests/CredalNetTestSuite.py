@@ -203,6 +203,19 @@ class CredalNetTestCase(pyAgrumTestCase):
       with self.assertRaises(gum.FatalError):
         gum.CredalNet(path, path)
 
+  def testSaveInferenceIsDeprecated(self):
+    bn = gum.fastBN("A->B")
+    cn = gum.CredalNet(bn, gum.BayesNet(bn))
+    cn.intervalToCredal()
+    cn.computeBinaryCPTMinMax()
+    ie = gum.CNLoopyPropagation(cn)
+    ie.makeInference()
+    with tempfile.TemporaryDirectory() as tmp:
+      with self.assertWarnsRegex(DeprecationWarning, "deprecated after 3.5.0") as w:
+        ie.saveInference(os.path.join(tmp, "marginals.txt"))
+      self.assertEqual(w.filename, __file__)  # the warning designates the call of the user
+      self.assertTrue(os.path.exists(os.path.join(tmp, "marginals.res")))
+
 
 ts = unittest.TestSuite()
 addTests(ts, CredalNetTestCase)

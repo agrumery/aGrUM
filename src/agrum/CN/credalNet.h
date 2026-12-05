@@ -611,7 +611,7 @@ namespace gum {
       NodeProperty< std::vector< std::vector< std::vector< GUM_SCALAR > > > >*
           _credalNet_current_cpt_;   // =  nullptr;
 
-      /** @deprecated @brief Corresponding bits of each variable. */
+      /** @brief Corresponding bits of each variable. */
       NodeProperty< std::vector< NodeId > > _var_bits_;
 
       /** @brief The NodeType of each node from the ORIGINAL network. */
@@ -642,15 +642,6 @@ namespace gum {
       void _sort_varType_();
 
       /**
-       * @deprecated
-       * @param var_cpt The reference to a node CPT which may need a Decision
-       * Node.
-       * @return Returns the cardinality of the Decision Node.
-       */
-      int _find_dNode_card_(
-          const std::vector< std::vector< std::vector< GUM_SCALAR > > >& var_cpt) const;
-
-      /**
        * Computes the vertices of each credal set according to their interval
        *definition (does not use lrs). Only works with credal sets defined such
        *that
@@ -676,24 +667,6 @@ namespace gum {
        * called */
       void _initCNNets_(const BayesNet< GUM_SCALAR >& src_min_num,
                         const BayesNet< GUM_SCALAR >& src_max_den);
-
-      /**
-       * @deprecated
-       * @warning May be useless since the BayesNet copy constructor seems to
-       *now
-       *work well (parent order is preserved).
-       *
-       * Copy the up-to-date BayesNet associated with this CredalNet. Since all
-       *we
-       *care about is the DAG, only arcs are copied. Because the order with
-       *which
-       *arcs are created is important, the function iterates over the CPTs
-       *variables
-       *to be sure parent order stays the same from a net to it's copy.
-       *
-       * @param bn_dest The reference to the new copy
-       */
-      void _bnCopy_(BayesNet< GUM_SCALAR >& bn_dest);
     };   // CredalNet
 
 

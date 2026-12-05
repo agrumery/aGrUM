@@ -4125,6 +4125,24 @@ namespace swig {
 #include "extensions/pyagrumExceptionHandling.h"
 
 
+#include <agrum/CN/inference/CNLoopyPropagation.h>
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(_MSC_VER)
+#  pragma warning(push)
+#  pragma warning(disable : 4996)
+#endif
+static void pyagrumCNSaveInference(gum::credal::CNLoopyPropagation< double >& ie, const std::string& path) {
+  ie.saveInference(path);
+}
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic pop
+#elif defined(_MSC_VER)
+#  pragma warning(pop)
+#endif
+
+
 #include <agrum/cn.h>
 
 
@@ -4677,6 +4695,7 @@ SWIG_AsVal_int (PyObject * obj, int *val)
   return res;
 }
 
+SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg___saveInference(gum::credal::CNLoopyPropagation< double > *self,std::string const &path){ pyagrumCNSaveInference(*self, path); }
 SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg__setVerbosity(gum::credal::CNLoopyPropagation< double > *self,bool v){ self->gum::ApproximationScheme::setVerbosity(v); }
 SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg__setEpsilon(gum::credal::CNLoopyPropagation< double > *self,double eps){ self->gum::ApproximationScheme::setEpsilon(eps); }
 SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg__setMinEpsilonRate(gum::credal::CNLoopyPropagation< double > *self,double rate){ self->gum::ApproximationScheme::setMinEpsilonRate(rate); }
@@ -9478,62 +9497,6 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_CNLoopyPropagation_saveInference(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
-  std::string_view arg2 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *bytes2 = NULL ;
-  PyObject *swig_obj[2] ;
-  
-  (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "CNLoopyPropagation_saveInference", 2, 2, swig_obj)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_saveInference" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
-  {
-    Py_ssize_t len;
-#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
-    const char *p = PyBytes_AsString(swig_obj[1]);
-    if (!p) SWIG_fail;
-    len = PyBytes_Size(swig_obj[1]);
-#else
-    const char *p;
-    if (PyUnicode_Check(swig_obj[1])) {
-      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
-      if (!p) SWIG_fail;
-    } else {
-      p = PyBytes_AsString(swig_obj[1]);
-      if (!p) SWIG_fail;
-      len = PyBytes_Size(swig_obj[1]);
-    }
-#endif
-    arg2 = std::string_view(p, len);
-  }
-  {
-    try {
-      (arg1)->saveInference(SWIG_STD_MOVE(*(&arg2)));
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  
-  SWIG_Py_XDECREF(bytes2);
-  
-  return resultobj;
-fail:
-  
-  SWIG_Py_XDECREF(bytes2);
-  
-  return NULL;
-}
-
-
 SWIGINTERN PyObject *_wrap_new_CNLoopyPropagation(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::credal::CredalNet< double > *arg1 = 0 ;
@@ -9594,6 +9557,50 @@ SWIGINTERN PyObject *_wrap_delete_CNLoopyPropagation(PyObject *self, PyObject *a
   resultobj = SWIG_Py_Void();
   return resultobj;
 fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation__saveInference(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  PyObject *swig_obj[2] ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "CNLoopyPropagation__saveInference", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation__saveInference" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNLoopyPropagation__saveInference" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNLoopyPropagation__saveInference" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    try {
+      gum_credal_CNLoopyPropagation_Sl_double_Sg___saveInference(arg1,(std::string const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
   return NULL;
 }
 
@@ -12289,27 +12296,9 @@ static PyMethodDef SwigMethods[] = {
 		"    the inference type\n"
 		"\n"
 		""},
-	 { "CNLoopyPropagation_saveInference", _wrap_CNLoopyPropagation_saveInference, METH_VARARGS, "\n"
-		"\n"
-		"Saves the marginals (lower and upper probabilities) in a text file.\n"
-		"\n"
-		"The file written is ``path`` whose last 4 characters (an extension such as ``.txt``) are replaced by ``.res``:\n"
-		"``saveInference(\"out.txt\")`` writes ``out.res``. If ``path`` ends with ``.evi``, this evidence file is copied at the\n"
-		"beginning of the result file.\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"path : str\n"
-		"    The path giving the name of the result file (see above).\n"
-		"\n"
-		"Raises\n"
-		"------\n"
-		"pyagrum.NotFound\n"
-		"    If the result file can not be written, or if the ``.evi`` file can not be read.\n"
-		"\n"
-		""},
 	 { "new_CNLoopyPropagation", _wrap_new_CNLoopyPropagation, METH_O, NULL},
 	 { "delete_CNLoopyPropagation", _wrap_delete_CNLoopyPropagation, METH_O, NULL},
+	 { "CNLoopyPropagation__saveInference", _wrap_CNLoopyPropagation__saveInference, METH_VARARGS, NULL},
 	 { "CNLoopyPropagation_setVerbosity", _wrap_CNLoopyPropagation_setVerbosity, METH_VARARGS, "\n"
 		"\n"
 		"Parameters\n"

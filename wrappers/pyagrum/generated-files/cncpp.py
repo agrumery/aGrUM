@@ -1184,28 +1184,6 @@ class CNLoopyPropagation(object):
         """
         return _cncpp.CNLoopyPropagation_inferenceType(self, *args)
 
-    def saveInference(self, path: str) -> None:
-        r"""
-
-        Saves the marginals (lower and upper probabilities) in a text file.
-
-        The file written is ``path`` whose last 4 characters (an extension such as ``.txt``) are replaced by ``.res``:
-        ``saveInference("out.txt")`` writes ``out.res``. If ``path`` ends with ``.evi``, this evidence file is copied at the
-        beginning of the result file.
-
-        Parameters
-        ----------
-        path : str
-            The path giving the name of the result file (see above).
-
-        Raises
-        ------
-        pyagrum.NotFound
-            If the result file can not be written, or if the ``.evi`` file can not be read.
-
-        """
-        return _cncpp.CNLoopyPropagation_saveInference(self, path)
-
     def __init__(self, credalNet: "CredalNet"):
         _cncpp.CNLoopyPropagation_swiginit(self, _cncpp.new_CNLoopyPropagation(credalNet))
 
@@ -1246,6 +1224,40 @@ class CNLoopyPropagation(object):
           self.addEvidence(p)
         return
       raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+
+
+    def _saveInference(self, path: str) -> None:
+        return _cncpp.CNLoopyPropagation__saveInference(self, path)
+
+    def saveInference(self, path: str) -> None:
+      """
+      Saves the marginals (lower and upper probabilities) in a text file.
+
+      The file written is ``path`` whose last 4 characters (an extension such as ``.txt``) are replaced by ``.res``:
+      ``saveInference("out.txt")`` writes ``out.res``. If ``path`` ends with ``.evi``, this evidence file is copied at the
+      beginning of the result file.
+
+      Parameters
+      ----------
+      path : str
+          The path giving the name of the result file (see above).
+
+      Raises
+      ------
+      pyagrum.NotFound
+          If the result file can not be written, or if the ``.evi`` file can not be read.
+
+      Warnings
+      --------
+      ``saveInference`` is deprecated after 3.5.0, use `pyagrum.CNLoopyPropagation.marginalMin` and
+      `pyagrum.CNLoopyPropagation.marginalMax` instead.
+      """
+      import warnings
+
+      warnings.warn(
+        "saveInference is deprecated after 3.5.0, use marginalMin and marginalMax instead", DeprecationWarning, stacklevel=2
+      )
+      self._saveInference(path)
 
 
     def setVerbosity(self, v: bool) -> None:

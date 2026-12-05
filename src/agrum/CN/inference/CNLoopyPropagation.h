@@ -137,12 +137,14 @@ namespace gum {
       void eraseAllEvidence() override;
 
       /**
-       * @deprecated
-       * Use saveMarginals() from InferenceEngine instead.
-       * This one is easier to read but harder for scripts to parse.
+       * Saves the marginals in a text file (easier to read but harder for scripts to parse than
+       * saveMarginals()).
        * @param path The path to the file to save marginals.
+       * @deprecated deprecated after 3.5.0: use saveMarginals() of InferenceEngine.
        */
-      void saveInference(std::string_view path);
+      [[deprecated("CNLoopyPropagation::saveInference is deprecated after 3.5.0, use "
+                   "saveMarginals instead")]] void
+          saveInference(std::string_view path);
 
       /// @}
 

@@ -11,6 +11,7 @@
         - **Removed (deprecated before 3.2)**: `pyagrum.causal` (use `pyagrum`), `pyagrum.lib.discretizer` (use
           `DiscreteTypeProcessor`), `pyagrum.lib.dynamicBN` (use `pyagrum.ktbn`), `config.asInt/asFloat/asBool` (use
           `config.typed`), argument `title` of `FlowLayout.add*` (use `caption`).
+        - **`CNLoopyPropagation.saveInference`** deprecated after 3.5.0: use `marginalMin` and `marginalMax`.
 
     - Bug fixes
 
@@ -31,6 +32,7 @@
           files, `CredalNet`, `KTBNGenerator`; `LabelizedVariable(name, desc, nbrLabel)` deprecated after 3.5.0.
         - **`gum::getUniqueFileName`** deprecated after 3.5.0: predictable name, file not created; use
           `std::filesystem::temp_directory_path()` with a file created by the caller.
+        - **`CNLoopyPropagation::saveInference`** deprecated after 3.5.0: use `saveMarginals`.
 
     - Bug fixes
 

@@ -224,8 +224,8 @@ namespace gum {
       void optFusion_();
       /** Fusion of threads expectations. */
       void expFusion_();
-      /** @deprecated Fusion of threads vertices. */
-      void verticesFusion_();   // called ?? not done yet
+      /** Fusion of threads vertices. */
+      void verticesFusion_();
 
       /// @}
 

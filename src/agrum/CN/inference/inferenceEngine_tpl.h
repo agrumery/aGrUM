@@ -690,7 +690,6 @@ namespace gum {
 
     template < GUM_Numeric GUM_SCALAR >
     void InferenceEngine< GUM_SCALAR >::repetitiveInit_() {
-      timeSteps_ = 0;
       t0_.clear();
       t1_.clear();
 
@@ -745,7 +744,6 @@ namespace gum {
       }
 
       // t > 1 vars belongs to either t0_ or t1_ as member value
-      // remember timeSteps_
       for (auto node: credalNet_->current_bn().internalDag().nodes()) {
         std::string var_name  = credalNet_->current_bn().variable(node).name();
         auto        delim     = var_name.find_first_of("_");
@@ -755,9 +753,6 @@ namespace gum {
         time_step             = time_step.substr(0, delim);
 
         if (time_step.compare("0") != 0 && time_step.compare("1") != 0) {
-          // keep max time_step
-          if (atoi(time_step.c_str()) > timeSteps_) timeSteps_ = atoi(time_step.c_str());
-
           std::string var_0_name;
           bool        found = false;
 

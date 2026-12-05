@@ -114,3 +114,60 @@ def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[pyagrum.Tenso
 
 IMPROVE_CN_INFERENCE_API(CNLoopyPropagation)
 IMPROVE_CN_INFERENCE_API(CNMonteCarloSampling)
+
+// the public saveInference (deprecated) is defined in %pythoncode; the deprecated C++ method is called by
+// pyagrumCNSaveInference only (without the deprecation warning of the compiler)
+%ignore gum::credal::CNLoopyPropagation::saveInference;
+%{
+#include <agrum/CN/inference/CNLoopyPropagation.h>
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(_MSC_VER)
+#  pragma warning(push)
+#  pragma warning(disable : 4996)
+#endif
+static void pyagrumCNSaveInference(gum::credal::CNLoopyPropagation< double >& ie, const std::string& path) {
+  ie.saveInference(path);
+}
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic pop
+#elif defined(_MSC_VER)
+#  pragma warning(pop)
+#endif
+%}
+%extend gum::credal::CNLoopyPropagation<double> {
+  void _saveInference(const std::string& path) { pyagrumCNSaveInference(*self, path); }
+
+  %pythoncode %{
+def saveInference(self, path: str) -> None:
+  """
+  Saves the marginals (lower and upper probabilities) in a text file.
+
+  The file written is ``path`` whose last 4 characters (an extension such as ``.txt``) are replaced by ``.res``:
+  ``saveInference("out.txt")`` writes ``out.res``. If ``path`` ends with ``.evi``, this evidence file is copied at the
+  beginning of the result file.
+
+  Parameters
+  ----------
+  path : str
+      The path giving the name of the result file (see above).
+
+  Raises
+  ------
+  pyagrum.NotFound
+      If the result file can not be written, or if the ``.evi`` file can not be read.
+
+  Warnings
+  --------
+  ``saveInference`` is deprecated after 3.5.0, use `pyagrum.CNLoopyPropagation.marginalMin` and
+  `pyagrum.CNLoopyPropagation.marginalMax` instead.
+  """
+  import warnings
+
+  warnings.warn(
+    "saveInference is deprecated after 3.5.0, use marginalMin and marginalMax instead", DeprecationWarning, stacklevel=2
+  )
+  self._saveInference(path)
+%}
+}

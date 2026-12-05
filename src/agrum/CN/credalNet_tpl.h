@@ -1397,36 +1397,6 @@ namespace gum {
     }
 
     template < GUM_Numeric GUM_SCALAR >
-    int CredalNet< GUM_SCALAR >::_find_dNode_card_(
-        const std::vector< std::vector< std::vector< GUM_SCALAR > > >& var_cpt) const {
-      Size vertices_size = 0;
-
-      for (auto entry = var_cpt.cbegin(), theEnd = var_cpt.cend(); entry != theEnd; ++entry) {
-        if (entry->size() > vertices_size) vertices_size = Size(entry->size());
-      }
-
-      return int(vertices_size);
-    }
-
-    template < GUM_Numeric GUM_SCALAR >
-    void CredalNet< GUM_SCALAR >::_bnCopy_(BayesNet< GUM_SCALAR >& dest) {
-      const BayesNet< GUM_SCALAR >* bn_ptr = (_current_bn_ != nullptr) ? _current_bn_ : &_src_bn_;
-
-      for (auto node: bn_ptr->nodes())
-        dest.add(bn_ptr->variable(node));
-
-      dest.beginTopologyTransformation();
-
-      for (auto node: bn_ptr->nodes()) {
-        for (auto parent_idIt: bn_ptr->cpt(node).variablesSequence()) {
-          if (bn_ptr->nodeId(*parent_idIt) != node) dest.addArc(bn_ptr->nodeId(*parent_idIt), node);
-        }   // end of : for each parent in order of appearence
-      }   // end of : for each variable
-
-      dest.endTopologyTransformation();
-    }
-
-    template < GUM_Numeric GUM_SCALAR >
     void CredalNet< GUM_SCALAR >::_sort_varType_() {
       const BayesNet< GUM_SCALAR >* bn_ptr = (_current_bn_ != nullptr) ? _current_bn_ : &_src_bn_;
       const NodeProperty< std::vector< std::vector< std::vector< GUM_SCALAR > > > >* cpt_ptr
