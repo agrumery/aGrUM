@@ -45,6 +45,7 @@
 #include <iostream>
 #include <limits>
 #include <map>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -702,6 +703,68 @@ namespace gum_tests {
     gum_tests::checkStopsOn(lp, gum_tests::ApproximationSTATE::TimeLimit, 1e-9, 1000, run);
     CHECK_GE(lp.nbrIterations(), static_cast< gum::Size >(1));
 
+    clearCNet();
+  }
+
+  namespace {
+    void writeFile(const std::string& filename, const std::string& content) {
+      std::ofstream f(filename, std::ios::out | std::ios::trunc);
+      f << content;
+    }
+
+    // true if the line "P(<var>=<mod>|e) = [ min, max ]" of toString() is marked as a query
+    bool isQueried(const std::string& report, const std::string& var, int mod) {
+      const std::string  head = "P(" + var + "=" + std::to_string(mod) + "|e)";
+      std::istringstream lines(report);
+      for (std::string line; std::getline(lines, line);)
+        if (line.starts_with(head)) return line.ends_with(" QUERY");
+      return false;
+    }
+  }   // namespace
+
+  GUM_TEST(ModalsFileSplitsWordsOnBlanks) {
+    // a line of spaces is skipped; the words are separated by any blank (here tabulations)
+    initCNet();
+    gum::credal::CNLoopyPropagation< double > lp(*cn);
+    const std::string                         file = GET_RESSOURCES_PATH("outputs/cn_modals.modal");
+    writeFile(file, "A 10 20\n   \nB\t3\t7\n");
+
+    GUM_CHECK_ASSERT_THROWS_NOTHING(lp.insertModalsFile(file));
+    CHECK_EQ(lp.expectationMin("A"), 20.0);
+    CHECK_EQ(lp.expectationMax("A"), 10.0);
+    CHECK_EQ(lp.expectationMin("B"), 7.0);
+    CHECK_EQ(lp.expectationMax("B"), 3.0);
+    clearCNet();
+  }
+
+  GUM_TEST(QueryFile) {
+    // a line of spaces and an unknown variable are skipped; a variable without modality is queried
+    // on all its modalities; the lines after [EVIDENCE] are not queries
+    initCNet();
+    gum::credal::CNLoopyPropagation< double > lp(*cn);
+    const std::string                         file = GET_RESSOURCES_PATH("outputs/cn_query.qry");
+    writeFile(file, "[QUERY]\nA 1\n   \nZ 0\nB\nC\t0\n[EVIDENCE]\nD 1\n");
+
+    GUM_CHECK_ASSERT_THROWS_NOTHING(lp.insertQueryFile(file));
+    const auto report = lp.toString();
+    CHECK_FALSE(isQueried(report, "A", 0));
+    CHECK(isQueried(report, "A", 1));
+    CHECK(isQueried(report, "B", 0));
+    CHECK(isQueried(report, "B", 1));
+    CHECK(isQueried(report, "C", 0));
+    CHECK_FALSE(isQueried(report, "C", 1));
+    CHECK_FALSE(isQueried(report, "D", 1));
+    clearCNet();
+  }
+
+  GUM_TEST(QueryFileModalityOutOfBounds) {
+    initCNet();
+    gum::credal::CNLoopyPropagation< double > lp(*cn);
+    const std::string file = GET_RESSOURCES_PATH("outputs/cn_query_bounds.qry");
+    for (const auto* mod: {"2", "-1"}) {
+      writeFile(file, std::string("[QUERY]\nA ") + mod + "\n");
+      CHECK_THROWS_AS(lp.insertQueryFile(file), const gum::OutOfBounds&);
+    }
     clearCNet();
   }
 }   // namespace gum_tests

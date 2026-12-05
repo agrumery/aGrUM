@@ -186,33 +186,16 @@ namespace gum {
 
       if (!modal_.empty()) modal_.clear();
 
-      std::string line, tmp;
-      char *      cstr, *p;
-
-      while (mod_stream.good()) {
-        getline(mod_stream, line);
-
-        if (line.size() == 0) continue;
-
-        cstr = new char[line.size() + 1];
-        strcpy(cstr, line.c_str());
-
-        p   = strtok(cstr, " ");
-        tmp = p;
-
+      // each line: the name of a variable, then its modalities
+      for (std::string line; std::getline(mod_stream, line);) {
+        std::istringstream        words(line);
+        std::string               name;
         std::vector< GUM_SCALAR > values;
-        p = strtok(nullptr, " ");
-
-        while (p != nullptr) {
-          values.push_back(GUM_SCALAR(atof(p)));
-          p = strtok(nullptr, " ");
-        }   // end of : line
-
-        modal_.insert(tmp, values);   //[tmp] = values;
-
-        delete[] p;
-        delete[] cstr;
-      }   // end of : file
+        if (!(words >> name)) continue;   // a blank line
+        for (std::string word; words >> word;)
+          values.push_back(GUM_SCALAR(std::atof(word.c_str())));
+        modal_.insert(name, values);
+      }
 
       mod_stream.close();
 
@@ -333,59 +316,39 @@ namespace gum {
 
       if (!query_.empty()) query_.clear();
 
-      std::string line, tmp;
-      char *      cstr, *p;
-
-      while (evi_stream.good() && std::strcmp(line.c_str(), "[QUERY]") != 0) {
-        getline(evi_stream, line);
+      std::string line;
+      while (evi_stream.good() && line != "[QUERY]") {
+        std::getline(evi_stream, line);
       }
 
-      while (evi_stream.good()) {
-        getline(evi_stream, line);
+      // each line: the name of a variable, then the queried modalities (all of them if none)
+      while (std::getline(evi_stream, line)) {
+        if (line == "[EVIDENCE]") break;
 
-        if (std::strcmp(line.c_str(), "[EVIDENCE]") == 0) break;
+        std::istringstream words(line);
+        std::string        name;
+        if (!(words >> name)) continue;                         // a blank line
+        if (!credalNet_->current_bn().exists(name)) continue;   // an unknown variable
 
-        if (line.size() == 0) continue;
+        const NodeId node  = credalNet_->current_bn().idFromName(name);
+        const auto   dSize = credalNet_->current_bn().variable(node).domainSize();
 
-        cstr = new char[line.size() + 1];
-        strcpy(cstr, line.c_str());
-
-        p   = strtok(cstr, " ");
-        tmp = p;
-
-        // if user input is wrong
-        NodeId node = -1;
-
-        if (!credalNet_->current_bn().exists(tmp)) continue;
-        node = credalNet_->current_bn().idFromName(tmp);
-
-        auto dSize = credalNet_->current_bn().variable(node).domainSize();
-
-        p = strtok(nullptr, " ");
-
-        if (p == nullptr) {
-          query_.insert(node, std::vector< bool >(dSize, true));
-        } else {
-          std::vector< bool > values(dSize, false);
-
-          while (p != nullptr) {
-            if ((Size)atoi(p) >= dSize)
-              GUM_ERROR(OutOfBounds,
-                        "void InferenceEngine< GUM_SCALAR "
-                        ">::insertQuery(const std::string & path) : "
-                        "query modality is higher or equal to "
-                        "cardinality");
-
-            values[atoi(p)] = true;
-            p               = strtok(nullptr, " ");
-          }   // end of : line
-
-          query_.insert(node, values);
+        std::vector< bool > values(dSize, false);
+        bool                withModality = false;
+        for (std::string word; words >> word;) {
+          const int mod = std::atoi(word.c_str());
+          if (mod < 0 || Size(mod) >= dSize)
+            GUM_ERROR(OutOfBounds,
+                      "void InferenceEngine< GUM_SCALAR "
+                      ">::insertQuery(const std::string & path) : "
+                      "query modality is negative or higher or equal to "
+                      "cardinality");
+          values[mod]  = true;
+          withModality = true;
         }
-
-        delete[] p;
-        delete[] cstr;
-      }   // end of : file
+        if (!withModality) values.assign(dSize, true);
+        query_.insert(node, values);
+      }
 
       evi_stream.close();
     }

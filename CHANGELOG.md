@@ -37,6 +37,8 @@
           (header without separator read as no column); an empty `csvSeparator` (endless loop) raises `InvalidArgument`.
         - **`CredalNet(file_min, file_max)`** ignored the errors of the BIF reader (a network repaired by the parser was
           used silently): a file with errors raises `FatalError` with these errors, as `gum.loadBN`.
+        - **CN `insertModalsFile`, `insertQueryFile`**: a line of blanks crashed; an unknown variable of a query file
+          leaked memory; words are separated by any blank (tabulations too).
 
 ## Changelog for 3.5.0
 
