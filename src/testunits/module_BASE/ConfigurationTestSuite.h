@@ -87,7 +87,9 @@ Color = #FF7F64
 
     static inline std::atomic< unsigned int > seenThreads{0};
 
-    static std::string tempFile() { return gum::getUniqueFileName(); }
+    static std::string tempFile(const std::string& name) {
+      return std::string(GET_RESSOURCES_PATH("outputs/configuration_")) + name + ".ini";
+    }
 
     static std::string readFile(const std::string& filename) {
       std::ifstream     f(filename);
@@ -529,7 +531,7 @@ Color = #FF7F64
   }
 
   GUM_TEST(ConfigurationSaveAndLoad) {
-    const auto filename = ConfigurationTestSuite::tempFile();
+    const auto filename = ConfigurationTestSuite::tempFile("saveAndLoad");
 
     {
       gum::Configuration c(ConfigurationTestSuite::defaults());
@@ -560,7 +562,7 @@ Color = #FF7F64
   }
 
   GUM_TEST(ConfigurationLoadWithProblems) {
-    const auto filename = ConfigurationTestSuite::tempFile();
+    const auto filename = ConfigurationTestSuite::tempFile("loadWithProblems");
     {
       std::ofstream f(filename);
       f << "[nosection]\nk = 1\n[main]\nNUMBER = 12\nnokey = 1\nreal = abc\nflag = on\n";
@@ -631,7 +633,7 @@ Color = #FF7F64
   }
 
   GUM_TEST(ConfigurationSaveMigratesDeprecatedKeys) {
-    const auto filename = ConfigurationTestSuite::tempFile();
+    const auto filename = ConfigurationTestSuite::tempFile("saveMigratesDeprecatedKeys");
     const auto defaults
         = std::string("[s]\n### int :: the answer\nnewkey = 1\n"
                       "### deprecated -> s.newkey :: deprecated after 1.0.0\noldkey = 0\n");
@@ -667,7 +669,7 @@ Color = #FF7F64
   }
 
   GUM_TEST(ConfigurationLoadIsAtomic) {
-    const auto filename = ConfigurationTestSuite::tempFile();
+    const auto filename = ConfigurationTestSuite::tempFile("loadIsAtomic");
     {
       std::ofstream f(filename);
       f << "[main]\nnumber = 12\nthis line is malformed\nflag = on\n";

@@ -26,6 +26,8 @@
 
         - **New `RangeVariable(name, desc, n)`** (`0..n-1`) replaces the `LabelizedVariable`s `"0"`..`"n-1"` of UAI
           files, `CredalNet`, `KTBNGenerator`; `LabelizedVariable(name, desc, nbrLabel)` deprecated after 3.5.0.
+        - **`gum::getUniqueFileName`** deprecated after 3.5.0: predictable name, file not created; use
+          `std::filesystem::temp_directory_path()` with a file created by the caller.
 
     - Bug fixes
 

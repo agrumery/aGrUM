@@ -65,7 +65,12 @@ namespace gum {
   /**
    * @brief Returns a path to a unique file name.
    * @return Returns a path to a unique file name.
+   * @deprecated deprecated after 3.5.0: the name is predictable and the file is not created
+   * (another process may create it first); use std::filesystem::temp_directory_path() with a file
+   * created by the caller.
    */
+  [[deprecated("gum::getUniqueFileName is deprecated after 3.5.0, use "
+               "std::filesystem::temp_directory_path() with a file created by the caller")]]
   GUM_SHARED_PUBLIC std::string getUniqueFileName();
 
   /**
