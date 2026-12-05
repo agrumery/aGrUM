@@ -106,6 +106,11 @@ append: bool
   append in the file or rewrite the file (default false)
 csvSeparator: str
   separator in the csv file (default ',')
+
+Raises
+------
+pyagrum.InvalidArgument
+  If ``csvSeparator`` is empty or contains an end of line.
 "
 
 %feature("docstring") gum::learning::BNDatabaseGenerator::samplesNbRows
@@ -211,6 +216,13 @@ Parameters
 ----------
 filename:str
   the name of the CSV file
+csvSeparator: str
+  separator in the csv file (default ',')
+
+Raises
+------
+pyagrum.InvalidArgument
+  If ``csvSeparator`` is empty.
 "
 
 %feature("docstring") gum::learning::BNDatabaseGenerator::varOrder

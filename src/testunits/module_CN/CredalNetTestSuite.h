@@ -42,6 +42,7 @@
 
 
 #include <cstdlib>   // rand
+#include <fstream>
 #include <iostream>
 #include <string>
 
@@ -412,6 +413,24 @@ namespace gum_tests {
 
     gum::credal::CredalNet< double > cn(monBNa, monBNb);
     CHECK_THROWS_AS(cn.intervalToCredal(), const gum::CPTError&);
+  }
+
+  GUM_TEST(SyntaxErrorInFile) {
+    // BIF reader errors used to be ignored (the network repaired by the parser was used)
+    const std::string file = GET_RESSOURCES_PATH("outputs/cn_syntax_error.bif");
+    {
+      std::ofstream out(file);
+      out << "network N {}\n"
+             "variable A {\n   type discrete[2] {0, 1};\n}\n"
+             "variable B\n   type discrete[2] {0, 1};\n}\n"   // '{' missing
+             "probability (A) {\n   default 0.4 0.6;\n}\n"
+             "probability (B) {\n   default 0.4 0.6;\n}\n";
+    }
+    CHECK_THROWS_AS(gum::credal::CredalNet< double >(file, file), const gum::FatalError&);
+    CHECK_THROWS_AS(gum::credal::CredalNet< double >{file}, const gum::FatalError&);
+
+    const std::string good = GET_RESSOURCES_PATH("cn/2Umin.bif");
+    CHECK_NOTHROW(gum::credal::CredalNet< double >(good, GET_RESSOURCES_PATH("cn/2Umax.bif")));
   }
 
 }   // end of namespace gum_tests

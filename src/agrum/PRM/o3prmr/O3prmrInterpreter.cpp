@@ -45,6 +45,7 @@
  *
  * @author Pierre-Henri WUILLEMIN(_at_LIP6), Ni NI, Lionel TORTI & Vincent RENAUDINEAU
  */
+#include <cstring>
 #include <filesystem>
 #include <memory>
 
@@ -169,7 +170,9 @@ namespace gum {
           // the scanner copies the buffer
           auto buffer
               = std::unique_ptr< unsigned char[] >(new unsigned char[file_content.length() + 1]);
-          strcpy((char*)buffer.get(), file_content.c_str());
+          std::memcpy(buffer.get(),
+                      file_content.c_str(),
+                      file_content.length() + 1);   // with the nul bytes
           Scanner s(buffer.get(), int(file_content.length() + 1));
           Parser  p(&s);
           p.setO3prmrContext(&c);

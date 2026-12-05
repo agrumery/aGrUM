@@ -121,7 +121,7 @@ namespace gum {
     }
 
     wchar_t* data = new wchar_t[len + 1];
-    if (len > 0) { wcsncpy(data, &(value[startIndex]), len); }
+    if (len > 0) { std::copy_n(value + startIndex, len, data); }   // value may be null (len 0)
     data[len] = 0;
 
     return data;
@@ -197,7 +197,7 @@ namespace gum {
   wchar_t* coco_string_create_append(const wchar_t* target, const wchar_t appendix) {
     int      targetLen = coco_string_length(target);
     wchar_t* data      = new wchar_t[targetLen + 2];
-    wcsncpy(data, target, targetLen);
+    std::copy_n(target, targetLen, data);
     data[targetLen]     = appendix;
     data[targetLen + 1] = 0;
     return data;

@@ -40,7 +40,14 @@
 
 from typing import Any
 
+import pyagrum
+
 from ._utils import MisspecifiedLearnerError
+
+
+def _seed() -> int:
+  """A seed for the random learners, drawn from the generator of aGrUM (reproducible with pyagrum.initRandom)."""
+  return pyagrum.randomValue(2**31 - 1)
 
 
 def learnerFromString(learner_string: str) -> Any:
@@ -84,21 +91,21 @@ def learnerFromString(learner_string: str) -> Any:
 
       return sklearn.linear_model.HuberRegressor()
     case "DecisionTreeRegressor":
-      import sklearn.linear_model
+      import sklearn.tree
 
-      return sklearn.tree.DecisionTreeRegressor()
+      return sklearn.tree.DecisionTreeRegressor(random_state=_seed())
     case "RandomForestRegressor":
       import sklearn.ensemble
 
-      return sklearn.ensemble.RandomForestRegressor()
+      return sklearn.ensemble.RandomForestRegressor(random_state=_seed())
     case "GradientBoostingRegressor":
       import sklearn.ensemble
 
-      return sklearn.ensemble.GradientBoostingRegressor()
+      return sklearn.ensemble.GradientBoostingRegressor(random_state=_seed())
     case "AdaBoostRegressor":
       import sklearn.ensemble
 
-      return sklearn.ensemble.AdaBoostRegressor()
+      return sklearn.ensemble.AdaBoostRegressor(random_state=_seed())
     case "SVR":
       import sklearn.svm
 

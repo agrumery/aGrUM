@@ -91,9 +91,8 @@ def parse_notebooks_rst(filepath: str) -> dict[str, list[str]]:
           numsec += 1
 
       potential_section = line.strip()
-      match = re.match(r"^.*(notebooks.*)$", line)
-      if match:
-        notebook_pattern = match.group(1).strip()
+      if (pos := line.rfind("notebooks")) != -1:  # from the last "notebooks" of the line
+        notebook_pattern = line[pos:].strip()
         # only the notebooks themselves (not the leftovers such as *.ipynb.orig)
         for globbed in glob.glob(notebook_pattern):
           if globbed.endswith(".ipynb"):

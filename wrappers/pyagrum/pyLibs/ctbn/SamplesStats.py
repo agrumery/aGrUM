@@ -187,10 +187,10 @@ def plotFollowVar(
       if var == v.name() and time > 0:
         step = math.ceil(time / h) * h
         # if a transition appears at time t, then we count it for all the next step(>t) until the end
-        for i in range(len(division)):
-          if division[i] >= step:
-            count[state][division[i]] += 1
-            total[division[i]] += 1
+        for d in division:
+          if d >= step:
+            count[state][d] += 1
+            total[d] += 1
 
   # Compute average of all sums
   for label in domain:

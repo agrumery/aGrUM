@@ -276,7 +276,8 @@ class TestMixtureLearning(pyAgrumTestCase):
     with gum.RandomGeneratorGuard():  # the seed of the run is given back at the end
       # the seed comes from the generator, so that the run stays driven by core.randomSeed (never 0, the clock)
       seed = gum.randomValue(2**30) + 1
-      self.assertEqual(learn(seed), learn(seed))
+      first = learn(seed)
+      self.assertEqual(learn(seed), first)
 
   def testBNMBootstrapLearner_bayesianBootstrapWeights(self):
     # Bayesian bootstrap (Rubin 1981): record weights n * Dirichlet(1, ..., 1), summing to n, with

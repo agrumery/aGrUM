@@ -15,7 +15,7 @@ set -e -x -o pipefail
 echo "Starting script..."
 
 # Ensure that exactly one parameter has been provided.
-if [ "$#" -ne 1 ]; then
+if [[ "$#" -ne 1 ]]; then
   echo "Error: Expected exactly one parameter for the conda environment."
   exit 1
 fi

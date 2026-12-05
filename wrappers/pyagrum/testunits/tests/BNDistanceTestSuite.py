@@ -109,7 +109,8 @@ class BNDistanceTestCase(pyAgrumTestCase):
   def testLazyComputeDoesNotComputeAgain(self):
     distance = gum.MCBNDistance(gum.fastBN("A->B->C"), gum.fastBN("A->B<-C"))
     distance.setMaxIter(1000)
-    self.assertEqual(distance.compute(), distance.compute())  # a new sampling would give other values
+    first = distance.compute()
+    self.assertEqual(distance.compute(), first)  # a new sampling would give other values
 
 
 ts = unittest.TestSuite()

@@ -48,6 +48,7 @@
  * @author Christophe GONZALES(_at_AMU) and Pierre-Henri WUILLEMIN(_at_LIP6)
  * @author Lionel TORTI
  */
+#include <cstring>
 #include <filesystem>
 #include <system_error>
 
@@ -355,7 +356,7 @@ namespace gum {
                                                     const std::string& module) {
         auto sBuff  = _readStream_(input);
         auto buffer = std::unique_ptr< unsigned char[] >(new unsigned char[sBuff.length() + 1]);
-        strcpy((char*)buffer.get(), sBuff.c_str());
+        std::memcpy(buffer.get(), sBuff.c_str(), sBuff.length() + 1);   // with the nul bytes
         auto s = o3prm_scanner(buffer.get(), int(sBuff.length() + 1), filename);
         auto p = o3prm_parser(&s);
         p.set_prm(_o3_prm_.get());

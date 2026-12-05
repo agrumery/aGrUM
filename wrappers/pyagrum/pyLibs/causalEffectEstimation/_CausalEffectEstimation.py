@@ -979,10 +979,8 @@ class CausalEffectEstimation:
         - If ``None``, estimates the Average Causal Effect (ACE).
             Default is ``None``.
 
-    estimation_params: dict of str to Any, optional
-        Additional parameters for the estimation method.
-        Keys are parameter names, and values are the corresponding
-        parameter values. Default is ``None``.
+    **estimation_params
+        Keyword arguments passed to the estimation method of the fitted estimator.
 
     Returns
     -------
@@ -1021,8 +1019,8 @@ class CausalEffectEstimation:
     ----------
     conditional: pd.DataFrame, str, or None, optional
         Conditions for estimating causal effects.
-    estimation_params: dict[str, Any], optional
-        Additional parameters for the estimation method.
+    **estimation_params
+        Keyword arguments passed to the estimation method of the fitted estimator.
 
     Returns
     -------
@@ -1038,8 +1036,6 @@ class CausalEffectEstimation:
     assert self._estimator is not None, "Please fit an estimator before attempting to make an estimate."
     assert self._X is not None and self._T is not None and self._y is not None
 
-    if estimation_params is None:
-      estimation_params = dict()
     # ICE
     if isinstance(conditional, pd.DataFrame):
       conditional = pd.DataFrame(conditional)
@@ -1074,8 +1070,8 @@ class CausalEffectEstimation:
     ----------
     conditional: pd.DataFrame, str, or None, optional
         Conditions for estimating causal effects.
-    estimation_params: dict[str, Any], optional
-        Additional parameters for the estimation method.
+    **estimation_params
+        Keyword arguments passed to the estimation method of the fitted estimator.
 
     Returns
     -------
@@ -1091,8 +1087,6 @@ class CausalEffectEstimation:
     assert self._estimator is not None, "Please fit an estimator before attempting to make an estimate."
     assert self._X is not None and self._T is not None and self._y is not None and self._w is not None
 
-    if estimation_params is None:
-      estimation_params = dict()
     # ICE
     if isinstance(conditional, pd.DataFrame):
       conditional = pd.DataFrame(conditional)
@@ -1140,8 +1134,8 @@ class CausalEffectEstimation:
     ----------
     conditional: pd.DataFrame, str, or None, optional
        Conditions for estimating treatment effects.
-    estimation_params: dict[str, Any], optional
-        Additional parameters for the estimation method.
+    **estimation_params
+        Keyword arguments passed to the estimation method of the fitted estimator.
 
     Returns
     -------
@@ -1157,8 +1151,6 @@ class CausalEffectEstimation:
     assert self._estimator is not None, "Please fit an estimator before attempting to make an estimate."
     assert self._X is not None and self._T is not None and self._y is not None and self._M is not None
 
-    if estimation_params is None:
-      estimation_params = dict()
     # ICE
     if isinstance(conditional, pd.DataFrame):
       conditional = pd.DataFrame(conditional)
@@ -1205,8 +1197,8 @@ class CausalEffectEstimation:
     ----------
     conditional: pd.DataFrame, str, or None, optional
         Specifies conditions for estimating treatment effects.
-    estimation_params: dict[str, Any], optional
-        Additional parameters for the estimation method.
+    **estimation_params
+        Keyword arguments passed to the estimation method of the fitted estimator.
 
     Returns
     -------
@@ -1222,8 +1214,6 @@ class CausalEffectEstimation:
     assert self._estimator is not None, "Please fit an estimator before attempting to make an estimate."
     assert self._X is not None and self._T is not None and self._y is not None
 
-    if estimation_params is None:
-      estimation_params = dict()
     # ICE
     if isinstance(conditional, pd.DataFrame):
       conditional = pd.DataFrame(conditional)
@@ -1257,8 +1247,8 @@ class CausalEffectEstimation:
     ----------
     conditional: pd.DataFrame, str, or None, optional
         Specifies conditions for estimating treatment effects.
-    estimation_params: dict[str, Any], optional
-        Additional parameters for the estimation method.
+    **estimation_params
+        Keyword arguments passed to the estimation method of the fitted estimator.
 
     Returns
     -------
@@ -1273,8 +1263,6 @@ class CausalEffectEstimation:
 
     assert self._estimator is not None, "Please fit an estimator before attempting to make an estimate."
 
-    if estimation_params is None:
-      estimation_params = dict()
     # ICE
     if isinstance(conditional, pd.DataFrame):
       conditional = pd.DataFrame(conditional)

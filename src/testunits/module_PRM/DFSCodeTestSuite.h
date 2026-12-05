@@ -158,6 +158,31 @@ namespace gum_tests {
     CHECK(!((*beta) <= (*alpha)));
   }
 
+  GUM_TEST(Equality) {
+    // alpha and beta have the same size but different edge codes
+    CHECK(!((*alpha) == (*beta)));
+    CHECK((*alpha) != (*beta));
+    CHECK(!((*alpha) == (*gamma)));
+
+    gum::prm::gspan::DFSCode copy(*alpha);
+    CHECK((*alpha) == copy);
+    CHECK(!((*alpha) != copy));
+
+    copy.codes.push_back(new gum::prm::gspan::EdgeCode(4, 5, Z, a, X));
+    CHECK((*alpha) != copy);
+  }
+
+  GUM_TEST(Assignment) {
+    gum::prm::gspan::DFSCode code(*beta);
+    code = *alpha;
+    CHECK_EQ(code.codes.size(), alpha->codes.size());
+    CHECK(code == (*alpha));
+
+    const auto& same = code;
+    code             = same;
+    CHECK(code == (*alpha));
+  }
+
   GUM_TEST(AlphaNeighbors) {
     for (gum::prm::gspan::DFSCode::iterator iter = alpha->codes.begin() + 1;
          iter != alpha->codes.end();

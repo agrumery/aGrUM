@@ -689,4 +689,38 @@ namespace gum_tests {
     CHECK_THROWS_AS(dbgen.drawSamples(nbLines, filter, 5), const gum::IncompatibleEvidence&);
     CHECK_LT(timer.step(), 1.0);
   }
+
+  GUM_TEST(CSVWithOneVariable) {
+    // the header of a csv file with one column has no separator: it used to give no variable
+    auto                                         bn = gum::BayesNet< double >::fastPrototype("A");
+    gum::learning::BNDatabaseGenerator< double > dbgen(bn);
+    const std::string csvFileURL = GET_RESSOURCES_PATH("outputs/dbgen_onevar.csv");
+
+    dbgen.drawSamples(5);
+    dbgen.toCSV(csvFileURL);
+    CHECK_NOTHROW(dbgen.setVarOrderFromCSV(csvFileURL));
+    CHECK_NOTHROW(dbgen.toCSV(csvFileURL, true, true, ",", true));   // append, order checked
+
+    std::ifstream csvFile(csvFileURL);
+    std::string   line;
+    std::getline(csvFile, line);
+    CHECK_EQ(line, "A");
+    gum::Size nbLines = 0;
+    while (std::getline(csvFile, line))
+      ++nbLines;
+    CHECK_EQ(nbLines, gum::Size(10));
+  }
+
+  GUM_TEST(EmptyCSVSeparator) {
+    // an empty separator used to loop forever when reading the header
+    auto bn = gum::BayesNet< double >::fastPrototype("A->B");
+    gum::learning::BNDatabaseGenerator< double > dbgen(bn);
+    const std::string csvFileURL = GET_RESSOURCES_PATH("outputs/dbgen_emptysep.csv");
+
+    dbgen.drawSamples(5);
+    CHECK_THROWS_AS(dbgen.toCSV(csvFileURL, true, false, ""), const gum::InvalidArgument&);
+    dbgen.toCSV(csvFileURL);
+    CHECK_THROWS_AS(dbgen.toCSV(csvFileURL, true, true, ""), const gum::InvalidArgument&);
+    CHECK_THROWS_AS(dbgen.setVarOrderFromCSV(csvFileURL, ""), const gum::InvalidArgument&);
+  }
 }   // namespace gum_tests

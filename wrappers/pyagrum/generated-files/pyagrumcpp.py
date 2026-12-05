@@ -33415,6 +33415,11 @@ class BNDatabaseGenerator(object):
         csvSeparator: str
           separator in the csv file (default ',')
 
+        Raises
+        ------
+        pyagrum.InvalidArgument
+          If ``csvSeparator`` is empty or contains an end of line.
+
         """
         return _pyagrumcpp.BNDatabaseGenerator_toCSV(self, *args)
 
@@ -33496,6 +33501,13 @@ class BNDatabaseGenerator(object):
         ----------
         filename:str
           the name of the CSV file
+        csvSeparator: str
+          separator in the csv file (default ',')
+
+        Raises
+        ------
+        pyagrum.InvalidArgument
+          If ``csvSeparator`` is empty.
 
         """
         return _pyagrumcpp.BNDatabaseGenerator_setVarOrderFromCSV(self, *args)

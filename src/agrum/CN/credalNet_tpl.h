@@ -1375,9 +1375,15 @@ namespace gum {
       BIFReader< GUM_SCALAR > reader_min(&_src_bn_min_, src_min_num);
       BIFReader< GUM_SCALAR > reader_max(&_src_bn_max_, other);
 
-      reader.proceed();
-      reader_min.proceed();
-      reader_max.proceed();
+      // as gum.loadBN: a file with errors is refused (not its network repaired by the parser)
+      for (auto* r: {&reader, &reader_min, &reader_max}) {
+        if (r->proceed() > 0) {
+          std::stringstream errors;
+          r->showElegantErrors(errors);
+          r->showErrorCounts(errors);
+          GUM_ERROR(FatalError, errors.str())
+        }
+      }
     }
 
     template < GUM_Numeric GUM_SCALAR >

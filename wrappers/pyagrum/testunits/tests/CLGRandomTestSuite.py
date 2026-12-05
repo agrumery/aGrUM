@@ -72,8 +72,9 @@ class CLGRandomTestCase(pyAgrumTestCase):
     with gum.RandomGeneratorGuard():  # the seed of the run is given back at the end
       # the seed comes from the generator, so that the run stays driven by core.randomSeed (never 0, the clock)
       seed = gum.randomValue(2**30) + 1
-      self.assertEqual(draw(seed), draw(seed))
-      self.assertNotEqual(draw(seed), draw(seed + 1))
+      first = draw(seed)
+      self.assertEqual(draw(seed), first)
+      self.assertNotEqual(draw(seed + 1), first)
 
   def test_node_count(self):
     clg = randomCLG(self.N, self.NAMES)

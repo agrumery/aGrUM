@@ -38,6 +38,7 @@
 #                                                                          #
 ############################################################################
 
+import math
 import warnings
 
 # Matplotlib
@@ -112,7 +113,7 @@ def getInformationGraph(bn, evs=None, size=None, cmap=_INFOcmap, withMinMax=Fals
   for n in bn.nodes():
     if n not in idEvs:
       v = ie.H(n)
-      if v != v:  # is NaN
+      if math.isnan(v):
         warnings.warn(f"For {bn.variable(n).name()}, entropy is NaN.")
         v = 0
       nodevals[bn.variable(n).name()] = v
@@ -120,7 +121,7 @@ def getInformationGraph(bn, evs=None, size=None, cmap=_INFOcmap, withMinMax=Fals
   arcvals = dict()
   for x, y in bn.arcs():
     v = ie.jointMutualInformation({x, y})
-    if v != v:  # is NaN
+    if math.isnan(v):
       warnings.warn(f"For {bn.variable(x).name()}->{bn.variable(y).name()}, mutual information is Nan.")
       v = 0
     arcvals[(x, y)] = v

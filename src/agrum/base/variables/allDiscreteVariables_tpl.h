@@ -50,6 +50,8 @@
 #include <agrum/base/core/fastSyntax.h>
 #include <agrum/base/variables/allDiscreteVariables.h>
 
+#include <agrum/base/core/math/math_utils.h>
+
 namespace gum {
   template < GUM_Numeric GUM_SCALAR >
   std::unique_ptr< DiscreteVariable > fastVariable(std::string var_description,
@@ -277,16 +279,14 @@ namespace gum {
     if (!values.empty()) {
       return std::make_unique< IntegerVariable >(name, "", values);
     } else if (!numerical_values.empty()) {
-      if (!std::all_of(numerical_values.cbegin(),
-                       numerical_values.cend(),
-                       gum::isfinite< double >)) {
+      if (!std::ranges::all_of(numerical_values, gum::isfinite< double >)) {
         GUM_ERROR(DefaultInLabel, "Infinite value is not allowed for variable " << name)
       }
       return std::make_unique< NumericalDiscreteVariable >(name, "", numerical_values);
     } else if (!labels.empty()) {
       return std::make_unique< LabelizedVariable >(name, "", labels);
     } else if (!ticks.empty()) {
-      if (!std::all_of(ticks.cbegin(), ticks.cend(), gum::isfinite< double >)) {
+      if (!std::ranges::all_of(ticks, gum::isfinite< double >)) {
         GUM_ERROR(DefaultInLabel, "Infinite value is not allowed for variable " << name)
       }
       // if last character of name is a +, we remove the character from the name and set empirical

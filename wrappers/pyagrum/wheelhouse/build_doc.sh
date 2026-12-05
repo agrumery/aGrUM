@@ -17,8 +17,9 @@ source py311/bin/activate
 python act clean
 
 echo "Install pyAgrum requirements..."
-pip install -r wrappers/pyagrum/testunits/requirements.txt
-pip install -r wrappers/pyagrum/doc/sphinx/requirements.txt
+# wheels only: no build script of a downloaded sdist, no backtracking to an old sdist
+pip install --only-binary :all: -r wrappers/pyagrum/testunits/requirements.txt
+pip install --only-binary :all: -r wrappers/pyagrum/doc/sphinx/requirements.txt
 pip uninstall -y pyagrum
 
 echo "Building pyAgrum doc..."

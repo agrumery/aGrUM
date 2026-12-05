@@ -55,16 +55,10 @@ namespace gum {
 
   template < typename T >
   bool isfinite(T arg) {
-    if constexpr (std::numeric_limits< T >::has_infinity) {
-      if constexpr (std::numeric_limits< T >::is_signed) {
-        return arg == arg && arg != std::numeric_limits< T >::infinity()
-            && arg != -std::numeric_limits< T >::infinity();   // neither Nan, infty nor -infty
-      } else {
-        return arg == arg
-            && arg != std::numeric_limits< T >::infinity();    // neither Nan nor inftty
-      }
+    if constexpr (std::is_integral_v< T >) {
+      return true;
     } else {
-      return arg == arg;                                       // not Nan
+      return std::isfinite(arg);
     }
   }
 }   // namespace gum

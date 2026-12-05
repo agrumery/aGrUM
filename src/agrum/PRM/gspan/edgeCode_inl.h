@@ -95,12 +95,6 @@ namespace gum {
       }
 
       INLINE
-      bool EdgeCode::operator!=(const EdgeCode& code) const {
-        return ((i != code.i) || (j != code.j) || (l_i != code.l_i) || (l_ij != code.l_ij)
-                || (l_j != code.l_j));
-      }
-
-      INLINE
       bool EdgeCode::operator<(const EdgeCode& code) const {
         if ((i == code.i) && (j == code.j)) {
           return (l_i < code.l_i) || ((l_i == code.l_i) && (l_ij < code.l_ij))

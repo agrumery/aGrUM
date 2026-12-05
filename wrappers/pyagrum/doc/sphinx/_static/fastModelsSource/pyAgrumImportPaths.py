@@ -38,6 +38,8 @@
 #                                                                          #
 ############################################################################
 
+from pathlib import Path
+
 LEAVES = ["markov_random_field", "influence_diagram", "credal_net", "causal_model", "prm", "ktbn"]
 
 CORE_FILL = "#123C69"
@@ -261,7 +263,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{TOTAL_W:.0f}" height="
 {"".join(body)}
 </svg>'''
 
-with open("/tmp/pyagrum_diagram/import_paths.svg", "w") as f:
+with open(Path(__file__).with_suffix(".svg"), "w", encoding="utf-8") as f:  # the svg next to this script
   f.write(svg)
 
 print("width", TOTAL_W, "height", TOTAL_H)

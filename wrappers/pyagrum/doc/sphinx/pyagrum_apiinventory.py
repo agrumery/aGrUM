@@ -157,10 +157,10 @@ def scan(srcdir: Path, excluded: Callable[[str], bool]) -> list[tuple[str, str, 
       except ImportError:  # reported by Inventory, which cannot import the module either
         found.append(("functions", match["name"], {}, docname))
         continue
-      for line in body[j + 1 :] if not match["name"] else []:  # content: one function per line
-        if line.strip() and line[:1] not in " \t":
+      for content in body[j + 1 :] if not match["name"] else []:  # content: one function per line
+        if content.strip() and content[:1] not in " \t":
           break
-        names += line.split()
+        names += content.split()
       found += [("function", name, {}, docname) for name in names]
   return found
 

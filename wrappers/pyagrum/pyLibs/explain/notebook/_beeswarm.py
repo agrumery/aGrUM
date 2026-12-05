@@ -102,7 +102,7 @@ def beeswarm(
     raise ValueError(f"Wrong values type, expected SHAP/SHALL but got {explanation.values_type}")
 
   feature_names = explanation.feature_names
-  if not isinstance(list(contributions.values())[0], list):
+  if not isinstance(next(iter(contributions.values())), list):
     raise TypeError("For beeswarm plot, explanation must be global.")
   values = np.array([contributions[k] for k in feature_names]).T
   features = explanation.data

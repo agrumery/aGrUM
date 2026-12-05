@@ -41,6 +41,8 @@
 #pragma once
 
 
+#include <cmath>
+
 #include <agrum/CN/inference/CNLoopyPropagation.h>
 
 namespace gum::credal {
@@ -136,14 +138,7 @@ namespace gum::credal {
         }
       }
 
-      if (msg_p_min != msg_p_min && msg_p_max == msg_p_max) { msg_p_min = msg_p_max; }
-
-      if (msg_p_max != msg_p_max && msg_p_min == msg_p_min) { msg_p_max = msg_p_min; }
-
-      if (msg_p_max != msg_p_max && msg_p_min != msg_p_min) {
-        GUM_ERROR(IncompatibleEvidence,
-                  "CNLoopyPropagation: no message can be computed, the evidence is impossible")
-      }
+      _resolveNaNBounds_(msg_p_min, msg_p_max);
 
       res << "P(" << _bnet_->variable(node).name() << " | e) = ";
 
@@ -578,6 +573,20 @@ namespace gum::credal {
   }
 
   template < GUM_Numeric GUM_SCALAR >
+  void CNLoopyPropagation< GUM_SCALAR >::_resolveNaNBounds_(GUM_SCALAR& min, GUM_SCALAR& max) {
+    const bool nanMin = std::isnan(min);
+    const bool nanMax = std::isnan(max);
+
+    if (nanMin && nanMax) {
+      GUM_ERROR(IncompatibleEvidence,
+                "CNLoopyPropagation: no message can be computed, the evidence is impossible")
+    }
+
+    if (nanMin) min = max;
+    else if (nanMax) max = min;
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
   void CNLoopyPropagation< GUM_SCALAR >::_clearMessages_() {
     ArcsL_min_.clear();
     ArcsL_max_.clear();
@@ -874,14 +883,7 @@ namespace gum::credal {
           }
         }
 
-        if (lmin != lmin && lmax == lmax) { lmin = lmax; }
-
-        if (lmax != lmax && lmin == lmin) { lmax = lmin; }
-
-        if (lmax != lmax && lmin != lmin) {
-          GUM_ERROR(IncompatibleEvidence,
-                    "CNLoopyPropagation: no message can be computed, the evidence is impossible")
-        }
+        _resolveNaNBounds_(lmin, lmax);
 
         if (lmin < 0.) { lmin = 0.; }
 
@@ -1061,14 +1063,7 @@ namespace gum::credal {
       }
     }
 
-    if (lmin != lmin && lmax == lmax) { lmin = lmax; }
-
-    if (lmax != lmax && lmin == lmin) { lmax = lmin; }
-
-    if (lmax != lmax && lmin != lmin) {
-      GUM_ERROR(IncompatibleEvidence,
-                "CNLoopyPropagation: no message can be computed, the evidence is impossible")
-    }
+    _resolveNaNBounds_(lmin, lmax);
 
     if (lmin < 0.) { lmin = 0.; }
 
@@ -1155,14 +1150,7 @@ namespace gum::credal {
         msg_p_max = GUM_SCALAR(1. / (1. + ((1. / max - 1.) * 1. / lmax)));
       }
 
-      if (msg_p_min != msg_p_min && msg_p_max == msg_p_max) { msg_p_min = msg_p_max; }
-
-      if (msg_p_max != msg_p_max && msg_p_min == msg_p_min) { msg_p_max = msg_p_min; }
-
-      if (msg_p_max != msg_p_max && msg_p_min != msg_p_min) {
-        GUM_ERROR(IncompatibleEvidence,
-                  "CNLoopyPropagation: no message can be computed, the evidence is impossible")
-      }
+      _resolveNaNBounds_(msg_p_min, msg_p_max);
 
       if (msg_p_min < 0.) { msg_p_min = 0.; }
 
@@ -1228,14 +1216,7 @@ namespace gum::credal {
             }
           }
 
-          if (lmin != lmin && lmax == lmax) { lmin = lmax; }
-
-          if (lmax != lmax && lmin == lmin) { lmax = lmin; }
-
-          if (lmax != lmax && lmin != lmin) {
-            GUM_ERROR(IncompatibleEvidence,
-                      "CNLoopyPropagation: no message can be computed, the evidence is impossible")
-          }
+          _resolveNaNBounds_(lmin, lmax);
 
           if (lmin < 0.) { lmin = 0.; }
 
@@ -1356,14 +1337,7 @@ namespace gum::credal {
         }
       }
 
-      if (msg_p_min != msg_p_min && msg_p_max == msg_p_max) { msg_p_min = msg_p_max; }
-
-      if (msg_p_max != msg_p_max && msg_p_min == msg_p_min) { msg_p_max = msg_p_min; }
-
-      if (msg_p_max != msg_p_max && msg_p_min != msg_p_min) {
-        GUM_ERROR(IncompatibleEvidence,
-                  "CNLoopyPropagation: no message can be computed, the evidence is impossible")
-      }
+      _resolveNaNBounds_(msg_p_min, msg_p_max);
 
       if (msg_p_min < 0.) { msg_p_min = 0.; }
 

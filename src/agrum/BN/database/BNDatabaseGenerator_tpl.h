@@ -250,6 +250,7 @@ namespace gum::learning {
                                                 bool             checkOnAppend) const {
     if (!_drawnSamples_) { GUM_ERROR(OperationNotAllowed, "drawSamples() must be called first.") }
 
+    if (csvSeparator.empty()) { GUM_ERROR(InvalidArgument, "csvSeparator must not be empty") }
     if (csvSeparator.find('\n') != std::string::npos) {
       GUM_ERROR(InvalidArgument, "csvSeparator must not contain end-line characters")
     }
@@ -436,6 +437,7 @@ namespace gum::learning {
   template < GUM_Numeric GUM_SCALAR >
   void BNDatabaseGenerator< GUM_SCALAR >::setVarOrderFromCSV(std::string_view csvFileURL,
                                                              std::string_view csvSeparator) {
+    if (csvSeparator.empty()) { GUM_ERROR(InvalidArgument, "csvSeparator must not be empty") }
     setVarOrder(_varOrderFromCSV_(csvFileURL, csvSeparator));
   }
 
@@ -521,21 +523,16 @@ namespace gum::learning {
   std::vector< Idx >
       BNDatabaseGenerator< GUM_SCALAR >::_varOrderFromCSV_(std::ifstream&   csvFile,
                                                            std::string_view csvSeparator) const {
-    std::string                line;
     std::vector< std::string > header_found;
     header_found.reserve(_nbVars_);
-    while (std::getline(csvFile, line)) {
-      std::size_t i   = 0;
-      auto        pos = line.find(csvSeparator);
-      while (pos != std::string::npos) {
+    if (std::string line; std::getline(csvFile, line)) {
+      std::size_t i = 0;
+      for (auto pos = line.find(csvSeparator); pos != std::string::npos;
+           pos      = line.find(csvSeparator, i)) {
         header_found.push_back(line.substr(i, pos - i));
-        pos += csvSeparator.length();
-        i   = pos;
-        pos = line.find(csvSeparator, pos);
-
-        if (pos == std::string::npos) header_found.push_back(line.substr(i, line.length()));
+        i = pos + csvSeparator.length();
       }
-      break;
+      header_found.push_back(line.substr(i));   // the last column (the only one without separator)
     }
 
     std::vector< Size > varOrder;

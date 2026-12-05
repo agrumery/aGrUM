@@ -48,7 +48,7 @@ from .gumTestOutput import ModuleAwareResult, PrefixStream, Timer, error, notif,
 
 if __name__ == "__main__":
   print(
-    "[pyAgrum] Please use 'act test pyAgrum release {installed|local} -m all[+nb][-mod1[-mod2…]]|<module>' -t {all|test_suite_name|Examples:<glob>}'",
+    "[pyAgrum] Please use 'act test pyAgrum release {installed|local} -m <selector>[+<selector>…]' (selector: all, all-mod1-mod2…, nb or <module>) -t {all|test_suite_name|Examples:<glob>}'",
     end="\n",
   )
   sys.exit(0)
@@ -261,17 +261,19 @@ def runTests(test_module: str, test_suite: str, log) -> int:
     mod_name = _suite_to_module.get(_key, "main")
     _reg(suite_mod, mod_name)
   else:
-    # Support "all-mod1-mod2" syntax: run all modules except the listed ones.
-    # "all" alone is equivalent to "" (run everything).
-    excluded_modules: set[str] = set()
-    if test_module == "all":
-      test_module = ""
-    elif test_module.startswith("all-"):
-      excluded_modules = set(test_module.split("-")[1:])
-      test_module = ""
+    # test_module: "+"-separated selectors, a module runs if one of them selects it:
+    # "" or "all" (every module), "all-mod1-mod2" (every module except the listed ones), or a module
+    selectors = test_module.split("+")
+
+    def selects(selector: str, module: str) -> bool:
+      if selector in {"", "all"}:
+        return True
+      if selector.startswith("all-"):
+        return module not in selector.split("-")[1:]
+      return selector == module
 
     def wants(module: str) -> bool:
-      return test_module in {"", module} and module not in excluded_modules
+      return any(selects(selector, module) for selector in selectors)
 
     for mod_name, suites in MODULE_SUITES.items():
       if wants(mod_name):

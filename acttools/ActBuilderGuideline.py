@@ -1067,9 +1067,7 @@ def _check_LGPL_MIT_license_CPP(details: bool, correction: bool, source: str | N
 def _check_LGPL_MIT_license_py(details: bool, correction: bool, source: str | None = None) -> int:
   nbrError = 0
 
-  exceptions = [
-    "doc/sphinx/_static/compare_classifiers.py",  # adapted from scikit-learn, BSD 3 clause
-  ]
+  exceptions: list[str] = []  # files under another license (part of their path), none at the moment
   for pygum_file in filterSources(srcPyAgrum(), source):
     if details:
       notif_oneline(f"[[{pygum_file.split('/')[-1]}]]")

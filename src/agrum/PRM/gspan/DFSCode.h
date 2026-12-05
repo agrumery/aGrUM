@@ -123,13 +123,6 @@ namespace gum {
         bool operator==(const DFSCode& code) const;
 
         /**
-         * Difference operator.
-         * @param code The code tested for difference with this.
-         * @return Returns true if this and code are different.
-         */
-        bool operator!=(const DFSCode& code) const;
-
-        /**
          * Lesser than operator.
          * @param code The code on which the test is made.
          * @return Returns true if this is lesser than code.

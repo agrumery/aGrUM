@@ -167,6 +167,7 @@ namespace gum {
       void setDiscretizedLabelModeInterval();
 
       /// generates csv representing the generated database
+      /// @throw InvalidArgument if csvSeparator is empty or contains an end of line
       void toCSV(std::string_view csvFileURL,
                  bool             useLabels     = true,
                  bool             append        = false,
@@ -192,7 +193,8 @@ namespace gum {
       /// change columns order using variable names
       void setVarOrder(const std::vector< std::string >& varOrder);
 
-      /// change columns order according to a csv file
+      /// change columns order according to (the header of) a csv file
+      /// @throw InvalidArgument if csvSeparator is empty
       void setVarOrderFromCSV(std::string_view csvFileURL, std::string_view csvSeparator = ",");
 
       /// set columns in topoligical order

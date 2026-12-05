@@ -56,6 +56,22 @@ from utils.gumTestOutput import WarningsSummary, error, notif  # noqa: E402 (aft
 # This list is used to check the validity of the '-m <module>' argument and to display the list of available modules with '-m list' or '-m show'
 # Note : the tool 'act' uses this variable to know which modules to test when the user asks for 'act -m <module>'.
 PYAGRUM_TEST_MODULES = {"", "main", "skbn", "qbn", "causal", "causaleffect", "clg", "ctbn", "bnmixture", "explain"}
+MODULES_USAGE = "<selector>[+<selector>…] with selector in all, all-mod1[-mod2…], nb (the notebooks) or a module"
+
+
+def unknown_test_modules(spec: str) -> set[str]:
+  """The names of '-m <spec>' that are not modules (also used by act).
+
+  spec is a '+'-separated list of selectors: 'all' (or '': every module), 'all-mod1-mod2' (every module except the
+  listed ones), 'nb' (the notebooks) or a module.
+  """
+  unknown = set()
+  for selector in spec.split("+"):
+    if selector in {"", "all", "nb"}:
+      continue
+    names = selector.split("-")[1:] if selector.startswith("all-") else [selector]
+    unknown |= set(names) - (PYAGRUM_TEST_MODULES - {""})
+  return unknown
 
 
 def go():
@@ -76,29 +92,20 @@ def go():
 
   mod = args.mode
   islocal = args.test_build_path != "installed"
-  testNotebooks = False
-  notebooksOnly = False
   test_suite = "" if args.suite == "all" else args.suite
 
   m = args.module
   if m in {"list", "show"}:
     notif(f"Available modules: {sorted(test_modules - {'', 'main'})}")
-    notif("(use '-m <module>' to run only that module without notebooks)")
+    notif(f"(-m {MODULES_USAGE})")
     sys.exit(0)
-  elif m == "all+nb":
-    testNotebooks = True
-    test_module = ""
-  elif m == "nb":
-    testNotebooks = True
-    notebooksOnly = True
-    test_module = ""
-  elif m in {"", "all"} or m.startswith("all-") or m in test_modules:
-    test_module = m
-  else:
-    error(
-      f"[-m] unknown value '{m}'. Expected: all[+nb][-mod1[-mod2…]], nb, list, show, or <module> with module in {sorted(test_modules - {'', 'main'})}"
-    )
+  elif unknown_test_modules(m):
+    error(f"[-m] unknown value '{m}'. Expected: list, show or {MODULES_USAGE} in {sorted(test_modules - {'', 'main'})}")
     sys.exit(1)
+  selectors = m.split("+")
+  testNotebooks = "nb" in selectors
+  test_module = "+".join(selector for selector in selectors if selector != "nb")
+  notebooksOnly = testNotebooks and test_module == ""
 
   # in the root of aGrUM for the default build directory, in the build directory otherwise
   logdir = "/../../.." if args.build_dir == "build" else "/../.."

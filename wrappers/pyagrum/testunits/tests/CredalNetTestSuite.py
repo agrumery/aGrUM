@@ -38,6 +38,8 @@
 #                                                                          #
 ############################################################################
 
+import os
+import tempfile
 import unittest
 
 import pyagrum.credal_net as gum
@@ -190,6 +192,16 @@ class CredalNetTestCase(pyAgrumTestCase):
     self.assertEqual(str(byName), str(byId))
     with self.assertRaises(gum.NotFound):
       byName.fillConstraints("Z", [0.1, 0.6], [0.4, 0.9])
+
+  def testSyntaxErrorInFile(self):
+    # the errors of the BIF reader used to be ignored (the parser recovers and the network seemed complete)
+    broken = "network N {}\nvariable A {\n type discrete[2] {0, 1};\n}\nvariable B\n type discrete[2] {0, 1};\n}\n"
+    with tempfile.TemporaryDirectory() as tmp:
+      path = os.path.join(tmp, "broken.bif")
+      with open(path, "w", encoding="utf-8") as f:
+        f.write(broken)
+      with self.assertRaises(gum.FatalError):
+        gum.CredalNet(path, path)
 
 
 ts = unittest.TestSuite()

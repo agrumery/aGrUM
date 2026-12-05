@@ -38,6 +38,8 @@
 #                                                                          #
 ############################################################################
 
+import os
+import tempfile
 import unittest
 
 import numpy as np
@@ -83,6 +85,31 @@ class BNDatabaseGeneratorTestCase(pyAgrumTestCase):
 
     with self.assertRaises(gum.NotFound):
       dbgen.setVarOrder(["A", "O", "R", "S", "T", "X"])
+
+  def testCSVWithOneVariable(self):
+    # the header of a csv file with one column has no separator: it used to give no variable
+    dbgen = gum.BNDatabaseGenerator(gum.fastBN("A"))
+    dbgen.drawSamples(5)
+    with tempfile.TemporaryDirectory() as tmp:
+      csv = os.path.join(tmp, "onevar.csv")
+      dbgen.toCSV(csv)
+      dbgen.setVarOrderFromCSV(csv)
+      dbgen.toCSV(csv, True, True, ",", True)  # append, order checked
+      with open(csv, encoding="utf-8") as f:
+        lines = f.read().splitlines()
+    self.assertEqual(lines[0], "A")
+    self.assertEqual(len(lines), 11)
+
+  def testEmptyCSVSeparator(self):
+    dbgen = gum.BNDatabaseGenerator(gum.fastBN("A->B"))
+    dbgen.drawSamples(5)
+    with tempfile.TemporaryDirectory() as tmp:
+      csv = os.path.join(tmp, "emptysep.csv")
+      with self.assertRaises(gum.InvalidArgument):
+        dbgen.toCSV(csv, True, False, "")
+      dbgen.toCSV(csv)
+      with self.assertRaises(gum.InvalidArgument):
+        dbgen.setVarOrderFromCSV(csv, "")
 
   def testVarOrderWithLargeIds(self):
     # ids above 256 are not cached by Python: an over-released element would corrupt memory

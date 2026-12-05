@@ -50,6 +50,7 @@
 
 #include <cmath>
 #include <limits>
+#include <type_traits>
 
 #include <agrum/base/core/configuration/configuration.h>
 
@@ -81,6 +82,9 @@ namespace gum {
   template < typename T >
   bool isCloseToOne(T x, T tol = static_cast< T >(config().epsilonFine()));
 
+  /// @brief Is arg neither NaN nor +/-infinity ?
+  /// true for any integral value, std::isfinite otherwise: std::isfinite(int) is ambiguous with
+  /// MSVC. Unlike std::isfinite, gum::isfinite<T> can be passed to an algorithm.
   template < typename T >
   bool isfinite(T arg);
 }   // namespace gum

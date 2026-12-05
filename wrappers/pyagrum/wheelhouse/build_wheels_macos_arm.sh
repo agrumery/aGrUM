@@ -11,7 +11,7 @@ source /Users/agrum/.zshrc
 set -e -x
 
 # Check for the correct number of parameters
-if [ "$#" -ne 1 ]; then
+if [[ "$#" -ne 1 ]]; then
     echo "Expected one parameter: conda environment"
     exit 1
 fi

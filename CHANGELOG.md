@@ -13,6 +13,10 @@
 
         - **Temporary CSV files** of `BNLearner(dataframe)`, `pyagrum.lib.bn2roc`, `BNClassifier.fit` removed even on
           error; `BNLearner.state()` gives `"<DataFrame>"` as `"Filename"`; `bn2roc` accepts a polars DataFrame.
+        - **SHALL values (`pyagrum.explain`)**: rows with a missing value (None, NaN) of a dict or a DataFrame are left
+          out, as for a Series; an error while computing SHAP/SHALL values of a dict is no longer hidden.
+        - **`causalEffectEstimation`**: the random learners given by name (`"RandomForestRegressor"`,
+          `"GradientBoostingRegressor"`, `"AdaBoostRegressor"`, `"DecisionTreeRegressor"`) follow `pyagrum.initRandom`.
 
 - aGrUM
 
@@ -25,6 +29,12 @@
 
         - **O3PRM aggregates**: a type or parents refused by the aggregator (`sum` of labelized variables...) is an
           error of its class (`TypeError`), no longer found at instantiation or lost behind a warning (no leak).
+        - **PRM gSpan `DFSCode`**: `==`/`!=` compared each edge code with itself (equal as soon as sizes matched);
+          assignment kept the deleted edge codes (double free).
+        - **`BNDatabaseGenerator` with one variable**: `setVarOrderFromCSV` and `toCSV(append, checkOnAppend)` failed
+          (header without separator read as no column); an empty `csvSeparator` (endless loop) raises `InvalidArgument`.
+        - **`CredalNet(file_min, file_max)`** ignored the errors of the BIF reader (a network repaired by the parser was
+          used silently): a file with errors raises `FatalError` with these errors, as `gum.loadBN`.
 
 ## Changelog for 3.5.0
 

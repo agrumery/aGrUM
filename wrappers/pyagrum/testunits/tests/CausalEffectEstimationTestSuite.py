@@ -45,10 +45,12 @@ import pandas as pd
 from scipy.stats import logistic, norm
 from sklearn.dummy import DummyRegressor
 
+import pyagrum
 import pyagrum.causal_model as gum
 import pyagrum.causalEffectEstimation as gcee
 from pyagrum.causalEffectEstimation._backdoorEstimators import PStratification
 from pyagrum.causalEffectEstimation._causalBNEstimator import CausalBNEstimator
+from pyagrum.causalEffectEstimation._learners import learnerFromString
 
 from .pyAgrumTestSuite import addTests, pyAgrumTestCase
 
@@ -777,6 +779,20 @@ class TestAdjustmentConstraints(pyAgrumTestCase):
     self.assertNotIn("Mediators", str(cee))
 
 
+class TestLearners(pyAgrumTestCase):
+  def test_random_learners_follow_the_seed_of_agrum(self):
+    names = ["DecisionTreeRegressor", "RandomForestRegressor", "GradientBoostingRegressor", "AdaBoostRegressor"]
+    with pyagrum.RandomGeneratorGuard():  # the seed of the run is given back at the end
+      # the seed comes from the generator, so that the run stays driven by core.randomSeed (never 0, the clock)
+      seed = pyagrum.randomValue(2**30) + 1
+      pyagrum.initRandom(seed)
+      first = [learnerFromString(name).random_state for name in names]
+      pyagrum.initRandom(seed)
+      self.assertEqual([learnerFromString(name).random_state for name in names], first)
+    self.assertNotIn(None, first)
+
+
 ts = unittest.TestSuite()
 addTests(ts, TestCausalEffectEstimation)
 addTests(ts, TestAdjustmentConstraints)
+addTests(ts, TestLearners)

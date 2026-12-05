@@ -114,6 +114,23 @@ class ShallMarginalTest(pyAgrumTestCase):
     for feat in imp_tuple:
       self.assertAlmostEqual(imp_tuple[feat], imp_plain[feat], 5)
 
+  def test_rows_with_missing_values_are_dropped(self):
+    # the rows of a dict or a DataFrame with a None or a NaN are left out, as for a Series
+    bn, data, explainer, inst = ShallMarginalTest.create_data()
+    rows = data.head(10)
+    expected = explainer.compute((rows, True)).importances
+
+    as_dict = {col: list(rows[col]) + [None, rows[col].iloc[0]] for col in rows.columns}
+    as_dict["SepalWidthCm"][-1] = float("nan")  # a row with None, then a row with NaN
+    got = explainer.compute((as_dict, True)).importances
+    for feat in expected:
+      self.assertAlmostEqual(got[feat], expected[feat], 5)
+
+    with_nan = pd.concat([rows, rows.head(1).astype(object).assign(SepalWidthCm=None)])
+    got = explainer.compute((with_nan, True)).importances
+    for feat in expected:
+      self.assertAlmostEqual(got[feat], expected[feat], 5)
+
 
 ts = unittest.TestSuite()
 addTests(ts, ShallMarginalTest)

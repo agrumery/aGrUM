@@ -386,6 +386,12 @@ namespace gum {
        * next inference is a new computation. */
       void _clearMessages_();
 
+      /** Replaces a NaN bound of a message by the other bound.
+       * @param min The lower bound, replaced by max if NaN.
+       * @param max The upper bound, replaced by min if NaN.
+       * @throw IncompatibleEvidence if both bounds are NaN (impossible evidence). */
+      static void _resolveNaNBounds_(GUM_SCALAR& min, GUM_SCALAR& max);
+
       /** To easily access InferenceEngine< GUM_SCALAR > methods. */
       using _infE_ = InferenceEngine< GUM_SCALAR >;
 

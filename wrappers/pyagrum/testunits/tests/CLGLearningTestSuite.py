@@ -121,7 +121,8 @@ class CLGLearningTestCase(pyAgrumTestCase):
     with gum.RandomGeneratorGuard():  # the seed of the run is given back at the end
       # the seed comes from the generator, so that the run stays driven by core.randomSeed (never 0, the clock)
       seed = gum.randomValue(2**30) + 1
-      self.assertEqual(sd(seed), sd(seed))
+      first = sd(seed)
+      self.assertEqual(sd(seed), first)
 
   def test_SupremumDeviationIsTheBoundOfTheTheorem(self):
     delta = 0.05

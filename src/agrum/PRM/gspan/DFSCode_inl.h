@@ -77,11 +77,14 @@ namespace gum {
 
       INLINE
       DFSCode& DFSCode::operator=(const DFSCode& source) {
-        for (const auto item: codes)
-          delete item;
+        if (this != &source) {
+          for (const auto item: codes)
+            delete item;
+          codes.clear();
 
-        for (const auto srcitem: source.codes)
-          codes.push_back(new EdgeCode(*srcitem));
+          for (const auto srcitem: source.codes)
+            codes.push_back(new EdgeCode(*srcitem));
+        }
 
         return *this;
       }

@@ -231,7 +231,7 @@ class ShallValues(Explainer):
           contributions = self._shall_1dim(y)
 
         else:
-          x = df.reindex(columns=self.feat_names).to_numpy()
+          x = df_clean.reindex(columns=self.feat_names).to_numpy()
           if x.size == 0:
             raise ValueError("DataFrame is empty")
           y = self._labelToPos_df(x, self.vars_ids) if with_labels else x
@@ -245,17 +245,14 @@ class ShallValues(Explainer):
             "For SHALL values, you must provide all variables used in the Bayesian Network; passing only a subset is not allowed."
           )
 
-        try:
-          N = len(list(df.values())[0])
-          if not isinstance(list(df.values())[0], (list, np.ndarray)):
-            raise TypeError("Each value in the dictionary must be a list or a numpy array.")
-
-          x = np.empty((N, self.M), dtype=dtype)
+        first = next(iter(df.values()))
+        if isinstance(first, (list, np.ndarray)):  # several instances (lists of values)
+          x = np.empty((len(first), self.M), dtype=dtype)
           for feat in df.keys():
             id = self.bn.idFromName(feat)
             x[:, id] = df[feat]
           mask = [
-            all(x is not None and not (isinstance(x, float) and np.isnan(val)) for val in row) for row in x
+            all(val is not None and not (isinstance(val, float) and np.isnan(val)) for val in row) for row in x
           ]  # drop lines with None and np.nan
           x = x[mask]
           if x.size == 0:
@@ -266,8 +263,8 @@ class ShallValues(Explainer):
           y = y[idx, :]
           contributions = self._shall_ndim(y)
 
-        except TypeError:
-          # Here we are sure that df is a single instance (a dictionary with one row).
+        else:
+          # a single instance (a dictionary of values)
           x = np.empty(self.M, dtype=dtype)
           for feat in df.keys():
             if df[feat] is not None:

@@ -113,6 +113,7 @@ namespace gum {
        *probabilities.
        * @param src_max_den The ( optional ) path to a BayesNet which contains
        *upper probabilities.
+       * @throw FatalError if a file has errors (syntax, ...), with the errors of the BIF reader
        */
       CredalNet(std::string_view src_min_num, std::string_view src_max_den = "");
 

@@ -399,7 +399,7 @@ class qBNMC:
 
         # bits in the order of parent_qbit_list (CPT order), whatever the order of the dict
         parent_bits = np.hstack([bin_params[p_id] for p_id in parent_id_list])
-        zero_qbs = np.array(parent_qbit_list)[np.where(parent_bits == 0)]
+        zero_qbs = np.array(parent_qbit_list)[np.nonzero(parent_bits == 0)]
         for ctrl_qb_id in zero_qbs:
           circuit.append(XGate(), qargs=[ctrl_qb_id])
 

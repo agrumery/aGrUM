@@ -5,7 +5,7 @@
 
 set -e -x
 
-if [ "$#" -ne 1 ]; then
+if [[ "$#" -ne 1 ]]; then
     echo "Expected one parameter: python dir (e.g., cp311-cp311)."
     exit 1
 fi

@@ -46,6 +46,8 @@
  * @author Lionel TORTI and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
 
+#include <algorithm>
+
 #include <agrum/PRM/gspan/DFSCode.h>
 
 #ifdef GUM_NO_INLINE
@@ -71,27 +73,9 @@ namespace gum {
       }
 
       bool DFSCode::operator==(const DFSCode& from) const {
-        if (codes.size() == from.codes.size()) {
-          for (size_t idx = 0; idx < codes.size(); ++idx) {
-            if ((*codes[idx]) != (*codes[idx])) { return false; }
-          }
-
-          return true;
-        } else {
-          return false;
-        }
-      }
-
-      bool DFSCode::operator!=(const DFSCode& from) const {
-        if (codes.size() == from.codes.size()) {
-          for (size_t idx = 0; idx < codes.size(); ++idx) {
-            if ((*codes[idx]) != (*codes[idx])) { return true; }
-          }
-
-          return false;
-        } else {
-          return true;
-        }
+        return std::ranges::equal(codes, from.codes, [](const EdgeCode* a, const EdgeCode* b) {
+          return *a == *b;
+        });
       }
 
       bool DFSCode::operator<(const DFSCode& from) const {

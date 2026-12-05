@@ -79,6 +79,10 @@ class CredalNet(object):
     src_max_den : str or pyagrum.BayesNet
                 The (optional) path to a BayesNet or the BN itself which contains upper probabilities.
 
+    Raises
+    ------
+    pyagrum.FatalError
+      If a file has errors (syntax...): the message gives the errors of the BIF reader.
 
     """
 

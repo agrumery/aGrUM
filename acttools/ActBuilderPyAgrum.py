@@ -48,19 +48,20 @@ from .configuration import cfg
 from .utils import cd_build_dir, critic, error, notif, safe_cd, walk_sources
 
 
-def _load_pyagrum_test_modules() -> set[str]:
+def _load_gumtest():
   gumtest_path = os.path.join(os.path.dirname(__file__), "..", "wrappers", "pyagrum", "testunits", "gumTest.py")
   spec = importlib.util.spec_from_file_location("gumTest", os.path.normpath(gumtest_path))
   mod = importlib.util.module_from_spec(spec)
   spec.loader.exec_module(mod)
-  return mod.PYAGRUM_TEST_MODULES - {""}
+  return mod
 
 
 class ActBuilderPyAgrum(ActBuilder):
   def __init__(self, current: dict[str, str | bool]):
     super().__init__(current)
 
-  PYAGRUM_MODULES = _load_pyagrum_test_modules()
+  _GUMTEST = _load_gumtest()  # the syntax of -m is checked by the test runner itself
+  PYAGRUM_MODULES = _GUMTEST.PYAGRUM_TEST_MODULES - {""}
 
   def check_consistency(self) -> bool:
     if self.current["action"] == "test":
@@ -71,23 +72,15 @@ class ActBuilderPyAgrum(ActBuilder):
 
       if cur_modules in {"list", "show"}:
         notif("Available [[pyAgrum]] modules: " + ", ".join(sorted(self.PYAGRUM_MODULES)))
-        notif("Usage: -m all[+nb][-mod1[-mod2…]] | -m <module>")
+        notif(f"Usage: -m {self._GUMTEST.MODULES_USAGE}")
         return False
 
-      if cur_modules not in {"", "all", "all+nb", "nb"} and cur_modules not in self.PYAGRUM_MODULES:
-        if cur_modules.startswith("all-"):
-          unknown = set(cur_modules.split("-")[1:]) - self.PYAGRUM_MODULES
-          if unknown:
-            error(
-              f"Unknown excluded module(s): {', '.join(sorted(unknown))}. "
-              f"Known modules: {{{', '.join(sorted(self.PYAGRUM_MODULES))}}}"
-            )
-            return False
-        else:
-          error(
-            f"Unknown module [[{cur_modules}]]. Expected: all[+nb][-mod1…], nb, list, show, or <module> with module in {{{', '.join(sorted(self.PYAGRUM_MODULES))}}}"
-          )
-          return False
+      if unknown := self._GUMTEST.unknown_test_modules(cur_modules):
+        error(
+          f"Unknown module(s) [[{', '.join(sorted(unknown))}]] in [[-m {cur_modules}]]. Expected: list, show or "
+          f"{self._GUMTEST.MODULES_USAGE} in {{{', '.join(sorted(self.PYAGRUM_MODULES))}}}"
+        )
+        return False
 
     if not self.check_compiler_and_maker():
       return False

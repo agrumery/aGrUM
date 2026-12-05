@@ -219,14 +219,12 @@ class ShapleyValues(Explainer):
           contributions = self._shap_ndim(y, sorted(elements))
 
       elif isinstance(df, dict):
-        try:
-          N = len(list(df.values())[0])
-          if not isinstance(list(df.values())[0], (list, np.ndarray)):
-            raise TypeError("Each value in the dictionary must be a list or a numpy array.")
+        first = next(iter(df.values()))
+        if isinstance(first, (list, np.ndarray)):  # several instances (lists of values)
           elements = []
-          x = np.empty((N, self.M), dtype=dtype)
+          x = np.empty((len(first), self.M), dtype=dtype)
           for feat in df.keys():
-            if all(x is not None and not (isinstance(x, float) and np.isnan(x)) for x in df[feat]):
+            if all(val is not None and not (isinstance(val, float) and np.isnan(val)) for val in df[feat]):
               id = self.bn.idFromName(feat)
               x[:, id] = df[feat]
               if id != self.target:
@@ -242,8 +240,8 @@ class ShapleyValues(Explainer):
             y = x
           contributions = self._shap_ndim(y, sorted(elements))
 
-        except TypeError:
-          # Here we are sure that df is a single instance (a dictionary with one row).
+        else:
+          # a single instance (a dictionary of values)
           x = np.empty(self.M, dtype=dtype)
           elements = []
           for feat in df.keys():
