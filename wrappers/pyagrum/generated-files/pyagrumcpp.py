@@ -33682,18 +33682,21 @@ class BNLearner(object):
 
         if type(args[0]) is not str:
           if hasattr(args[0],"to_csv") or hasattr(args[0],"write_csv"):
+              import os
               import tempfile
-              csvfile = tempfile.NamedTemporaryFile(delete=False)
-              tmpfilename = csvfile.name
-              csvfilename = tmpfilename + ".csv"
+              csvfile = tempfile.NamedTemporaryFile(delete=False, suffix=".csv")
+              csvfilename = csvfile.name
               csvfile.close()
-
-              if hasattr(args[0],"to_csv"):
-                args[0].to_csv(csvfilename,na_rep="?",index=False)
-              else:
-                args[0].write_csv(csvfilename,null_value="?")
-
-              self.__init__(csvfilename,*args[1:])
+        # the database is read by the constructor: the file is no longer needed afterwards
+              try:
+                if hasattr(args[0],"to_csv"):
+                  args[0].to_csv(csvfilename,na_rep="?",index=False)
+                else:
+                  args[0].write_csv(csvfilename,null_value="?")
+                self.__init__(csvfilename,*args[1:])
+              finally:
+                os.remove(csvfilename)
+              self._fromDataFrame = True
               return
           else:
             raise TypeError("first argument must be a string or a DataFrame")
@@ -35124,10 +35127,18 @@ class BNLearner(object):
         Returns
         -------
         dict
-            a dictionary containing the current state of the BNLearner.
+            a dictionary containing the current state of the BNLearner: for each key, a pair (value, comment).
+            For a learner created from a DataFrame, the value of ``"Filename"`` is ``"<DataFrame>"``.
 
         """
-        return _pyagrumcpp.BNLearner_state(self)
+        val = _pyagrumcpp.BNLearner_state(self)
+
+        if getattr(self, "_fromDataFrame", False):
+          val["Filename"] = ("<DataFrame>", "")
+
+
+        return val
+
 
     def setPossibleEdges(self, soe: object) -> None:
         r"""

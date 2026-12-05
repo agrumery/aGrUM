@@ -38,6 +38,7 @@
 #                                                                          #
 ############################################################################
 
+import importlib.util
 import itertools
 import os
 import pickle
@@ -284,6 +285,23 @@ class BNClassifierFromTrainedModelTestCase(pyAgrumTestCase):
         auc = sklearn.metrics.auc(points[:, 0], points[:, 1])
         exact = sklearn.metrics.roc_auc_score(df["Y"] == label, np.array(posteriors)[:, i])
         self.assertAlmostEqual(auc, exact, delta=1e-9)
+
+  def testRocOfADataFrameLeavesNoTemporaryFile(self):
+    bn = gum.fastBN("Y{no|yes}->A[3];Y->B[3]")
+    with tempfile.TemporaryDirectory() as folder:
+      csvfile = os.path.join(folder, "roc.csv")
+      gum.generateSample(bn, 200, csvfile, show_progress=False)
+      expectedROC = bn2roc.getROCpoints(bn, csvfile, target="Y", label="yes")
+      expectedPR = bn2roc.getPRpoints(bn, csvfile, target="Y", label="yes")
+      frames = [pd.read_csv(csvfile, dtype=str)]
+      if importlib.util.find_spec("polars") is not None:
+        import polars
+
+        frames.append(polars.read_csv(csvfile, infer_schema=False))
+    for df in frames:
+      with self.subTest(type=type(df).__module__), self.assertLeavesNoTemporaryFile():
+        self.assertEqual(bn2roc.getROCpoints(bn, df, target="Y", label="yes"), expectedROC)
+        self.assertEqual(bn2roc.getPRpoints(bn, df, target="Y", label="yes"), expectedPR)
 
   def testFtmUnknownTargetModalityIsRefused(self):
     bn = gum.fastBN("A->Y{no|yes}")

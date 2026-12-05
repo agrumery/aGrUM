@@ -9,6 +9,11 @@
         - **New `RangeVariable(name, desc, n)`**; `LabelizedVariable(name[, desc[, n > 0]])` deprecated after 3.5.0,
           returns a `RangeVariable` (same labels); `ctbn.Learner.learnCTBN` accepts any discrete variables.
 
+    - Bug fixes
+
+        - **Temporary CSV files** of `BNLearner(dataframe)`, `pyagrum.lib.bn2roc`, `BNClassifier.fit` removed even on
+          error; `BNLearner.state()` gives `"<DataFrame>"` as `"Filename"`; `bn2roc` accepts a polars DataFrame.
+
 - aGrUM
 
     - New features and behaviour changes

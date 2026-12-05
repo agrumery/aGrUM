@@ -42,7 +42,9 @@
 The purpose of this module is to provide tools for building ROC and PR from Bayesian Network.
 """
 
+import contextlib
 import os
+import tempfile
 from typing import Any
 
 import numpy as np
@@ -53,6 +55,22 @@ from pyagrum import skbn
 from pyagrum.lib.progress import ProgressBar
 
 CSV_TMP_SUFFIX = ".x.csv"
+
+
+@contextlib.contextmanager
+def _tmpCSV(datasrc):
+  """the name of a temporary CSV file containing the DataFrame datasrc, removed at the end of the with block"""
+  csvfile = tempfile.NamedTemporaryFile(delete=False, suffix=CSV_TMP_SUFFIX)
+  csvfilename = csvfile.name
+  csvfile.close()
+  try:
+    if hasattr(datasrc, "to_csv"):
+      datasrc.to_csv(csvfilename, na_rep="?", index=False)
+    else:
+      datasrc.write_csv(csvfilename, null_value="?")
+    yield csvfilename
+  finally:
+    os.remove(csvfilename)
 
 
 def _getFilename(datasrc):
@@ -338,21 +356,10 @@ def getROCpoints(
   """
   if type(datasrc) is not str:
     if hasattr(datasrc, "to_csv") or hasattr(datasrc, "write_csv"):
-      import tempfile
-
-      csvfile = tempfile.NamedTemporaryFile(delete=False)
-      tmpfilename = csvfile.name
-      csvfilename = tmpfilename + CSV_TMP_SUFFIX
-      csvfile.close()
-      if hasattr(datasrc, "to_csv"):
-        datasrc.to_csv(csvfilename, na_rep="?", index=False)
-      else:
-        datasrc.write_csv(csvfilename, na_rep="?", index=False)
-
-      l = getROCpoints(bn, csvfilename, target, label, with_labels=with_labels, significant_digits=significant_digits)
-
-      os.remove(csvfilename)
-      return l
+      with _tmpCSV(datasrc) as csvfilename:
+        return getROCpoints(
+          bn, csvfilename, target, label, with_labels=with_labels, significant_digits=significant_digits
+        )
     else:
       raise TypeError("first argument must be a string or a DataFrame")
 
@@ -404,21 +411,10 @@ def getPRpoints(
   """
   if type(datasrc) is not str:
     if hasattr(datasrc, "to_csv") or hasattr(datasrc, "write_csv"):
-      import tempfile
-
-      csvfile = tempfile.NamedTemporaryFile(delete=False)
-      tmpfilename = csvfile.name
-      csvfilename = tmpfilename + CSV_TMP_SUFFIX
-      csvfile.close()
-      if hasattr(datasrc, "to_csv"):
-        datasrc.to_csv(csvfilename, na_rep="?", index=False)
-      else:
-        datasrc.write_csv(csvfilename, na_rep="?", index=False)
-
-      l = getPRpoints(bn, csvfilename, target, label, with_labels=with_labels, significant_digits=significant_digits)
-
-      os.remove(csvfilename)
-      return l
+      with _tmpCSV(datasrc) as csvfilename:
+        return getPRpoints(
+          bn, csvfilename, target, label, with_labels=with_labels, significant_digits=significant_digits
+        )
     else:
       raise TypeError("first argument must be a string or a DataFrame")
 
@@ -681,34 +677,21 @@ def showROC_PR(
   """
   if type(datasrc) is not str:
     if hasattr(datasrc, "to_csv") or hasattr(datasrc, "write_csv"):
-      import tempfile
-
-      csvfile = tempfile.NamedTemporaryFile(delete=False)
-      tmpfilename = csvfile.name
-      csvfilename = tmpfilename + CSV_TMP_SUFFIX
-      csvfile.close()
-      if hasattr(datasrc, "to_csv"):
-        datasrc.to_csv(csvfilename, na_rep="?", index=False)
-      else:
-        datasrc.write_csv(csvfilename, na_rep="?", index=False)
-
-      result = showROC_PR(
-        bn,
-        csvfilename,
-        target,
-        label,
-        beta=beta,
-        show_progress=show_progress,
-        show_fig=show_fig,
-        save_fig=save_fig,
-        with_labels=with_labels,
-        show_ROC=show_ROC,
-        show_PR=show_PR,
-        significant_digits=significant_digits,
-      )
-
-      os.remove(csvfilename)
-      return result
+      with _tmpCSV(datasrc) as csvfilename:
+        return showROC_PR(
+          bn,
+          csvfilename,
+          target,
+          label,
+          beta=beta,
+          show_progress=show_progress,
+          show_fig=show_fig,
+          save_fig=save_fig,
+          with_labels=with_labels,
+          show_ROC=show_ROC,
+          show_PR=show_PR,
+          significant_digits=significant_digits,
+        )
     else:
       raise TypeError("first argument must be a string or a DataFrame")
 

@@ -1734,7 +1734,8 @@ Returns a dictionary containing the current state of the BNLearner.
 Returns
 -------
 dict
-    a dictionary containing the current state of the BNLearner.
+    a dictionary containing the current state of the BNLearner: for each key, a pair (value, comment).
+    For a learner created from a DataFrame, the value of ``\"Filename\"`` is ``\"<DataFrame>\"``.
 "
 
 

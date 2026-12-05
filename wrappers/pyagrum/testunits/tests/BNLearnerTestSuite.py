@@ -38,6 +38,7 @@
 #                                                                          #
 ############################################################################
 
+import importlib.util
 import inspect
 import math
 import os
@@ -46,6 +47,7 @@ import unittest
 import warnings
 
 import numpy as np
+import pandas as pd
 
 import pyagrum as gum
 
@@ -1537,6 +1539,30 @@ class BNLearnerCSVTestCase(pyAgrumTestCase):
     self.assertEqual(bn.variable("B").labels(), ("x", "y"))
 
 
+class BNLearnerDataFrameTestCase(pyAgrumTestCase):
+  def _checkDataFrame(self, df):
+    with self.assertLeavesNoTemporaryFile():
+      learner = gum.BNLearner(df)
+      with self.assertRaises(TypeError):
+        gum.BNLearner(df, 3.5)  # the temporary file is removed when the constructor raises too
+    # the database was read by the constructor: the learner works without the file
+    self.assertEqual(learner.learnBN().size(), 8)
+    self.assertEqual(learner.state()["Filename"][0], "<DataFrame>")
+
+  def testPandasDataFrameLeavesNoTemporaryFile(self):
+    self._checkDataFrame(pd.read_csv(self.agrumSrcDir("asia.csv")))
+
+  @unittest.skipUnless(importlib.util.find_spec("polars"), "polars is not installed")
+  def testPolarsDataFrameLeavesNoTemporaryFile(self):
+    import polars
+
+    self._checkDataFrame(polars.read_csv(self.agrumSrcDir("asia.csv")))
+
+  def testStateGivesTheFilename(self):
+    filename = self.agrumSrcDir("asia.csv")
+    self.assertEqual(gum.BNLearner(filename).state()["Filename"][0], filename)
+
+
 class BNLearnerDocumentationTestCase(pyAgrumTestCase):
   def testEveryPublicMethodIsDocumented(self):
     undocumented = sorted(
@@ -1549,4 +1575,5 @@ class BNLearnerDocumentationTestCase(pyAgrumTestCase):
 
 ts = unittest.TestSuite()
 addTests(ts, BNLearnerCSVTestCase)
+addTests(ts, BNLearnerDataFrameTestCase)
 addTests(ts, BNLearnerDocumentationTestCase)

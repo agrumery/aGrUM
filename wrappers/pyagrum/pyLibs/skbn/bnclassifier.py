@@ -537,55 +537,56 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
       i = self.variableNameIndexDictionary_[var.name()]
       self.bn_.add(var, i if targetId is None or i < targetId else i + 1)
 
-    csvfile = tempfile.NamedTemporaryFile(delete=False)
-    tmpfilename = csvfile.name
-    csvfilename = tmpfilename + ".csv"
+    csvfile = tempfile.NamedTemporaryFile(delete=False, suffix=".csv")
+    csvfilename = csvfile.name
     csvfile.close()
 
-    CSV(X, y, self.target_, self.variableNameIndexDictionary_, csvfilename)
+    try:
+      CSV(X, y, self.target_, self.variableNameIndexDictionary_, csvfilename)
 
-    # An object used to stock the learner object from pyagrum
-    self.learner_ = gum.BNLearner(csvfilename, self.bn_)
+      # An object used to stock the learner object from pyagrum
+      self.learner_ = gum.BNLearner(csvfilename, self.bn_)
 
-    IPrior(self.prior, self.learner_, self.priorWeight, self.DirichletCsv)
+      IPrior(self.prior, self.learner_, self.priorWeight, self.DirichletCsv)
 
-    if self.learningMethod == "NaiveBayes":
-      self.bn_ = BN_fitNaiveBayes(Xv, y, self.bn_, self.learner_, variableNames, self.target_, self.constraints)
-    elif self.learningMethod == "TAN":
-      significance = (
-        self.TANSignificance if self.TANSignificance is not None else gum.config.typed["skbn", "tanSignificance"]
-      )
-      _checkTANSignificance(significance)
-      self.bn_ = BN_fitTAN(Xv, y, self.bn_, self.learner_, variableNames, self.target_, significance)
-    elif self.learningMethod == "Chow-Liu":
-      self.bn_ = BN_fitChowLiu(Xv, y, self.bn_, self.learner_, variableNames, self.target_)
-    else:
-      self.bn_ = BN_fitStandard(
-        X, y, self.learner_, self.learningMethod, self.possibleSkeleton, self.scoringType, self.constraints
-      )
-
-    self.label_ = self.bn_.variableFromName(self.target_).labels()[1]
-
-    self.MarkovBlanket_ = compileMarkovBlanket(self.bn_, self.target_)
-
-    if len(self.classes_) == 2:
-      if self.MarkovBlanket_.size() <= 1:
-        self.threshold_ = 0.5
-      else:
-        mb_features = [n for n in self.MarkovBlanket_.names() if n != self.target_]
-        df_full = pandas.read_csv(csvfilename)
-        df_mb = df_full[[self.target_] + mb_features]
-        mb_tmpfile = tempfile.NamedTemporaryFile(delete=False, suffix=".csv", mode="w")
-        mb_csvfilename = mb_tmpfile.name
-        mb_tmpfile.close()
-        df_mb.to_csv(mb_csvfilename, index=False)
-        self.threshold_ = CThreshold(
-          self.MarkovBlanket_, self.target_, mb_csvfilename, self.usePR, self.beta, self.significant_digit
+      if self.learningMethod == "NaiveBayes":
+        self.bn_ = BN_fitNaiveBayes(Xv, y, self.bn_, self.learner_, variableNames, self.target_, self.constraints)
+      elif self.learningMethod == "TAN":
+        significance = (
+          self.TANSignificance if self.TANSignificance is not None else gum.config.typed["skbn", "tanSignificance"]
         )
-        os.remove(mb_csvfilename)
+        _checkTANSignificance(significance)
+        self.bn_ = BN_fitTAN(Xv, y, self.bn_, self.learner_, variableNames, self.target_, significance)
+      elif self.learningMethod == "Chow-Liu":
+        self.bn_ = BN_fitChowLiu(Xv, y, self.bn_, self.learner_, variableNames, self.target_)
+      else:
+        self.bn_ = BN_fitStandard(
+          X, y, self.learner_, self.learningMethod, self.possibleSkeleton, self.scoringType, self.constraints
+        )
 
-    os.remove(csvfilename)
-    os.remove(tmpfilename)
+      self.label_ = self.bn_.variableFromName(self.target_).labels()[1]
+
+      self.MarkovBlanket_ = compileMarkovBlanket(self.bn_, self.target_)
+
+      if len(self.classes_) == 2:
+        if self.MarkovBlanket_.size() <= 1:
+          self.threshold_ = 0.5
+        else:
+          mb_features = [n for n in self.MarkovBlanket_.names() if n != self.target_]
+          df_full = pandas.read_csv(csvfilename)
+          df_mb = df_full[[self.target_] + mb_features]
+          mb_tmpfile = tempfile.NamedTemporaryFile(delete=False, suffix=".csv", mode="w")
+          mb_csvfilename = mb_tmpfile.name
+          mb_tmpfile.close()
+          try:
+            df_mb.to_csv(mb_csvfilename, index=False)
+            self.threshold_ = CThreshold(
+              self.MarkovBlanket_, self.target_, mb_csvfilename, self.usePR, self.beta, self.significant_digit
+            )
+          finally:
+            os.remove(mb_csvfilename)
+    finally:
+      os.remove(csvfilename)
     return self
 
   def fitFromTabular(self, data, targetName):

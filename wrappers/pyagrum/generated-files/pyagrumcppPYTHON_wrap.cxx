@@ -181477,7 +181477,8 @@ static PyMethodDef SwigMethods[] = {
 		"Returns\n"
 		"-------\n"
 		"dict\n"
-		"    a dictionary containing the current state of the BNLearner.\n"
+		"    a dictionary containing the current state of the BNLearner: for each key, a pair (value, comment).\n"
+		"    For a learner created from a DataFrame, the value of ``\"Filename\"`` is ``\"<DataFrame>\"``.\n"
 		"\n"
 		""},
 	 { "BNLearner_setPossibleEdges", _wrap_BNLearner_setPossibleEdges, METH_VARARGS, "\n"

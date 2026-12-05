@@ -313,6 +313,15 @@ class BNClassifierFitTestCase(pyAgrumTestCase):
       with self.assertRaises(ValueError):
         clf.fit(X, y)
 
+  def testFitLeavesNoTemporaryFile(self):
+    X, y = _make_binary()
+    # the binary target computes a threshold from a second temporary file
+    with self.assertLeavesNoTemporaryFile():
+      skbn.createBNClassifier().fit(X, y)
+    # fit raises after writing its temporary file
+    with self.assertLeavesNoTemporaryFile(), self.assertRaises(ValueError):
+      skbn.createBNClassifier(learningMethod="TAN", TANSignificance=0).fit(X, y)
+
   def testTANWithASingleFeatureIsANaiveBayes(self):
     X, y = _make_binary()
     clf = skbn.createBNClassifier(learningMethod="TAN", TANSignificance=1)

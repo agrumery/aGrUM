@@ -38,9 +38,11 @@
 #                                                                          #
 ############################################################################
 
+import contextlib
 import inspect
 import logging
 import os
+import tempfile
 import unittest
 
 from numpy import ndarray
@@ -71,6 +73,18 @@ class pyAgrumTestCase(unittest.TestCase):
   @staticmethod
   def agrumSrcDir(s: str) -> str:
     return f"{os.path.dirname(__file__)}/resources/{s}"
+
+  @contextlib.contextmanager
+  def assertLeavesNoTemporaryFile(self):
+    """the with block creates its temporary files (tempfile) in a fresh folder, which it must leave empty"""
+    with tempfile.TemporaryDirectory() as folder:
+      saved = tempfile.tempdir
+      tempfile.tempdir = folder
+      try:
+        yield
+      finally:
+        tempfile.tempdir = saved
+      self.assertEqual(os.listdir(folder), [])
 
   def assertListsAlmostEqual(self, seq1, seq2, places=7, delta=None):
     sequence = (tuple, list, ndarray)

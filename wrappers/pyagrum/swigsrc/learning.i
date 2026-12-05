@@ -90,18 +90,21 @@ static std::vector< gum::NodeId > _learnerNodeIds_(PyObject* seq, const LEARNER&
 %pythonprepend gum::learning::BNLearner<double>::BNLearner %{
   if type(args[0]) is not str:
     if hasattr(args[0],"to_csv") or hasattr(args[0],"write_csv"):
+        import os
         import tempfile
-        csvfile = tempfile.NamedTemporaryFile(delete=False)
-        tmpfilename = csvfile.name
-        csvfilename = tmpfilename + ".csv"
+        csvfile = tempfile.NamedTemporaryFile(delete=False, suffix=".csv")
+        csvfilename = csvfile.name
         csvfile.close()
-
-        if hasattr(args[0],"to_csv"):
-          args[0].to_csv(csvfilename,na_rep="?",index=False)
-        else:
-          args[0].write_csv(csvfilename,null_value="?")
-
-        self.__init__(csvfilename,*args[1:])
+        # the database is read by the constructor: the file is no longer needed afterwards
+        try:
+          if hasattr(args[0],"to_csv"):
+            args[0].to_csv(csvfilename,na_rep="?",index=False)
+          else:
+            args[0].write_csv(csvfilename,null_value="?")
+          self.__init__(csvfilename,*args[1:])
+        finally:
+          os.remove(csvfilename)
+        self._fromDataFrame = True
         return
     else:
       raise TypeError("first argument must be a string or a DataFrame")
@@ -125,6 +128,11 @@ static std::vector< gum::NodeId > _learnerNodeIds_(PyObject* seq, const LEARNER&
 %}
 %pythonappend gum::learning::BNLearner<double>::copyState %{
         return self
+%}
+// the CSV file written for a DataFrame is removed once read: its name would be meaningless
+%pythonappend gum::learning::BNLearner<double>::state %{
+        if getattr(self, "_fromDataFrame", False):
+          val["Filename"] = ("<DataFrame>", "")
 %}
 
 // the public functions (with the named argument knowing) are defined in %pythoncode, on top of
