@@ -22,7 +22,7 @@ pyAgrum's modular architecture
 
   pyAgrum also ships several **pure-Python** modules -- :doc:`pyagrum.lib
   <pyAgrum.lib>` (notebook display, image export, ...),
-  :doc:`pyagrum.causal <CausalModel>`, :doc:`pyagrum.ctbn <ctbn>`,
+  :doc:`pyagrum.ctbn <ctbn>`,
   :doc:`pyagrum.clg <clg>`, :doc:`pyagrum.bnmixture <bnmixture>`,
   `pyagrum.skbn`, :doc:`pyagrum.explain <explain>`... These are ordinary
   Python packages layered on top of the compiled core: plain ``import``

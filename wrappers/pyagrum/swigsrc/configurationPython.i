@@ -228,7 +228,7 @@ class ConfigMetadata(NamedTuple):
 
 
 class _ConfigAccessor:
-  # an accessor of pyagrum.config (typed, asInt, asFloat, asBool): its class is named after it and its instances
+  # the accessor pyagrum.config.typed: its class is named after it and its instances
   # carry the documentation of its property, so that help(pyagrum.config.typed) shows this documentation only
   def __init__(self, container):
     self._container = container
@@ -244,28 +244,8 @@ class _ConfigAccessor:
     self._container[x] = v
 
 
-class _DeprecatedConfigAccessor(_ConfigAccessor):
-  def _warn(self):
-    warnings.warn(
-      f"[pyAgrum] {self!r} is deprecated after 3.0.0, use pyagrum.config.typed instead.",
-      DeprecationWarning,
-      stacklevel=3,
-    )
-
-  def __getitem__(self, x):
-    self._warn()
-    return super().__getitem__(x)
-
-  def __setitem__(self, x, v):
-    self._warn()
-    super().__setitem__(x, v)
-
-
-# the classes of the accessors, named after them (help() titles the documentation with the name of the class)
-_CONFIG_ACCESSORS = {
-  name: type(name, (_ConfigAccessor if name == "typed" else _DeprecatedConfigAccessor,), {"__module__": "pyagrum"})
-  for name in ("typed", "asInt", "asFloat", "asBool")
-}
+# the class of the accessor, named after it (help() titles the documentation with the name of the class)
+_CONFIG_ACCESSORS = {"typed": type("typed", (_ConfigAccessor,), {"__module__": "pyagrum"})}
 %}
 
 %extend gum::Configuration {
@@ -282,42 +262,6 @@ def typed(self):
   ``pyagrum.config.typed[section, key] = value`` is the same as ``pyagrum.config[section, key] = value``.
   """
   return _CONFIG_ACCESSORS["typed"](self)
-
-@property
-def asInt(self):
-  """
-  Historical accessor ``pyagrum.config.asInt[section, key]``: the same values as ``pyagrum.config.typed[section, key]``
-  (converted according to the declared type of the key, whatever the accessor).
-
-  Warnings
-  --------
-  Deprecated after 3.0.0, use ``pyagrum.config.typed[section, key]``.
-  """
-  return _CONFIG_ACCESSORS["asInt"](self)
-
-@property
-def asFloat(self):
-  """
-  Historical accessor ``pyagrum.config.asFloat[section, key]``: the same values as ``pyagrum.config.typed[section, key]``
-  (converted according to the declared type of the key, whatever the accessor).
-
-  Warnings
-  --------
-  Deprecated after 3.0.0, use ``pyagrum.config.typed[section, key]``.
-  """
-  return _CONFIG_ACCESSORS["asFloat"](self)
-
-@property
-def asBool(self):
-  """
-  Historical accessor ``pyagrum.config.asBool[section, key]``: the same values as ``pyagrum.config.typed[section, key]``
-  (converted according to the declared type of the key, whatever the accessor).
-
-  Warnings
-  --------
-  Deprecated after 3.0.0, use ``pyagrum.config.typed[section, key]``.
-  """
-  return _CONFIG_ACCESSORS["asBool"](self)
 
 def _emitNotices(self):
   """Turn the notices queued by the C++ configuration (deprecations, problems found in a user file) into warnings."""

@@ -8,6 +8,9 @@
 
         - **New `RangeVariable(name, desc, n)`**; `LabelizedVariable(name[, desc[, n > 0]])` deprecated after 3.5.0,
           returns a `RangeVariable` (same labels); `ctbn.Learner.learnCTBN` accepts any discrete variables.
+        - **Removed (deprecated before 3.2)**: `pyagrum.causal` (use `pyagrum`), `pyagrum.lib.discretizer` (use
+          `DiscreteTypeProcessor`), `pyagrum.lib.dynamicBN` (use `pyagrum.ktbn`), `config.asInt/asFloat/asBool` (use
+          `config.typed`), argument `title` of `FlowLayout.add*` (use `caption`).
 
     - Bug fixes
 

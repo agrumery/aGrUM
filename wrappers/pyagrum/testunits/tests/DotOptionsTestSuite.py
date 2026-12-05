@@ -46,7 +46,6 @@ import shutil
 import sys
 import tempfile
 import unittest
-import warnings
 
 import pyagrum as gum
 
@@ -450,14 +449,6 @@ class TestDotOptions(pyAgrumTestCase):
       "arcsCompLegend": bnmnb.arcsCompLegend(),
       "generalizedMarkovBlanket": gexpl.generalizedMarkovBlanket(bn, "B"),
     }
-    # transitory: to be removed with pyagrum.lib.dynamicBN (deprecated after 3.1.1)
-    if importlib.util.find_spec("pyagrum.lib.dynamicBN") is not None:
-      with warnings.catch_warnings():  # the deprecation of the module itself is not checked here
-        warnings.filterwarnings(
-          "ignore", message="The module 'pyagrum.lib.dynamicBN' is deprecated", category=FutureWarning
-        )
-        import pyagrum.lib.dynamicBN as gdyn
-      graphs["_TimeSlicesToDot"] = gdyn._TimeSlicesToDot(gum.fastBN("a0->a1->at"))
     if shutil.which("dot"):  # graphDiff positions the nodes with graphviz
       graphs["graphDiff"] = gcm.graphDiff(bn, gum.fastBN("A->B<-C<-D"))
     for name, graph in graphs.items():

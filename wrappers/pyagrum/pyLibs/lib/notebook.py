@@ -118,22 +118,11 @@ class FlowLayout:
       return ""
     return f"<br><center><small><em>{caption}</em></small></center>"
 
-  def add_html(self, html: str, caption: str | None = None, title: str | None = None) -> "FlowLayout":
+  def add_html(self, html: str, caption: str | None = None) -> "FlowLayout":
     """
     add an html element in the row
-
-    Warnings
-    --------
-    ``title`` is deprecated after 0.22.7, use ``caption`` instead.
     """
-    if caption is None:
-      if title is None:
-        cap = ""
-      else:
-        warnings.warn("`title` is deprecated after 0.22.7, use `caption` instead.", DeprecationWarning, stacklevel=2)
-        cap = title
-    else:
-      cap = caption
+    cap = "" if caption is None else caption
 
     self.sHtml += f'<div class="floating-box">{html}{self._getCaption(cap)}</div>'
     return self
@@ -145,22 +134,11 @@ class FlowLayout:
     self.add_html("&nbsp;" * size)
     return self
 
-  def add_plot(self, oAxes: "mpl.axes.Axes", caption: str | None = None, title: str | None = None) -> "FlowLayout":
+  def add_plot(self, oAxes: "mpl.axes.Axes", caption: str | None = None) -> "FlowLayout":
     """
     Add a PNG representation of a Matplotlib Axes object
-
-    Warnings
-    --------
-    ``title`` is deprecated after 0.22.7, use ``caption`` instead.
     """
-    if caption is None:
-      if title is None:
-        cap = ""
-      else:
-        warnings.warn("`title` is deprecated after 0.22.7, use `caption` instead.", DeprecationWarning, stacklevel=2)
-        cap = title
-    else:
-      cap = caption
+    cap = "" if caption is None else caption
 
     Bio = io.BytesIO()  # bytes buffer for the plot
     fig = oAxes.get_figure()
@@ -195,22 +173,11 @@ class FlowLayout:
     IPython.display.display(self.html())
     self.clear()
 
-  def add(self, obj, caption: str | None = None, title: str | None = None) -> "FlowLayout":
+  def add(self, obj, caption: str | None = None) -> "FlowLayout":
     """
     add an element in the row by trying to treat it as plot or html if possible.
-
-    Warnings
-    --------
-    ``title`` is deprecated after 0.22.7, use ``caption`` instead.
     """
-    if caption is None:
-      if title is None:
-        cap = ""
-      else:
-        warnings.warn("`title` is deprecated after 0.22.7, use `caption` instead.", DeprecationWarning, stacklevel=2)
-        cap = title
-    else:
-      cap = caption
+    cap = "" if caption is None else caption
 
     if hasattr(obj, "get_figure"):
       self.add_plot(obj, cap)

@@ -115,21 +115,6 @@ class TestConfig(pyAgrumTestCase):
     finally:
       gum.config.pop()
 
-  def testDeprecatedAccessors(self):
-    # asInt/asFloat/asBool are deprecated after 3.0.0 and delegate to typed
-    for accessor, key, expected in (
-      ("asInt", ("tensor", "visibleDigits"), int),
-      ("asFloat", ("histogram", "epsilon"), float),
-      ("asBool", ("tensor", "withColors"), bool),
-    ):
-      with warnings.catch_warnings(record=True) as w:
-        warnings.simplefilter("always")
-        value = getattr(gum.config, accessor)[key]
-      self.assertIsInstance(value, expected)
-      self.assertEqual(len(w), 1)
-      self.assertTrue(issubclass(w[0].category, DeprecationWarning))
-      self.assertIn("deprecated after 3.0.0", str(w[0].message))
-
   def testSchema(self):
     found = False
     for section, option, meta, default in gum.config.schema():

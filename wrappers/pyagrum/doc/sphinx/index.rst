@@ -108,7 +108,6 @@ Reference manual
   lib.notebook
   lib.discreteTypeProcessor
   lib.image
-  lib.dBN
   pyAgrum.lib
 
 .. toctree::
