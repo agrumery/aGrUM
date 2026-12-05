@@ -4687,6 +4687,20 @@ SWIGINTERN std::string gum_InfluenceDiagram_Sl_double_Sg____repr__(gum::Influenc
    return s.str();
   }
 SWIGINTERN std::string gum_InfluenceDiagram_Sl_double_Sg____str__(gum::InfluenceDiagram< double > const *self){ return self->toString();}
+
+SWIGINTERN int
+SWIG_AsVal_bool (PyObject *obj, bool *val)
+{
+  int r;
+  if (!PyBool_Check(obj))
+    return SWIG_ERROR;
+  r = PyObject_IsTrue(obj);
+  if (r == -1)
+    return SWIG_ERROR;
+  if (val) *val = r ? true : false;
+  return SWIG_OK;
+}
+
 SWIGINTERN void gum_ShaferShenoyLIMIDInference_Sl_double_Sg__addNoForgettingAssumption(gum::ShaferShenoyLIMIDInference< double > *self,PyObject *nodes){
       std::vector< std::string > order;
       PyAgrumHelper::populateStrVectorFromPySequenceOfIntOrString(order,
@@ -10180,6 +10194,74 @@ fail:
 }
 
 
+SWIGINTERN PyObject *_wrap_ShaferShenoyLIMIDInference_setImplicitNoForgetting(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::ShaferShenoyLIMIDInference< double > *arg1 = 0 ;
+  bool arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  bool val2 ;
+  int ecode2 = 0 ;
+  PyObject *swig_obj[2] ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "ShaferShenoyLIMIDInference_setImplicitNoForgetting", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__ShaferShenoyLIMIDInferenceT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "ShaferShenoyLIMIDInference_setImplicitNoForgetting" "', argument " "1"" of type '" "gum::ShaferShenoyLIMIDInference< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::ShaferShenoyLIMIDInference< double > * >(argp1);
+  ecode2 = SWIG_AsVal_bool(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "ShaferShenoyLIMIDInference_setImplicitNoForgetting" "', argument " "2"" of type '" "bool""'");
+  } 
+  arg2 = static_cast< bool >(val2);
+  {
+    try {
+      (arg1)->setImplicitNoForgetting(arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_ShaferShenoyLIMIDInference_implicitNoForgetting(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::ShaferShenoyLIMIDInference< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  bool result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__ShaferShenoyLIMIDInferenceT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "ShaferShenoyLIMIDInference_implicitNoForgetting" "', argument " "1"" of type '" "gum::ShaferShenoyLIMIDInference< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::ShaferShenoyLIMIDInference< double > * >(argp1);
+  {
+    try {
+      result = (bool)((gum::ShaferShenoyLIMIDInference< double > const *)arg1)->implicitNoForgetting();
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
 SWIGINTERN PyObject *_wrap_ShaferShenoyLIMIDInference_reducedGraph(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::ShaferShenoyLIMIDInference< double > *arg1 = 0 ;
@@ -13665,6 +13747,31 @@ static PyMethodDef SwigMethods[] = {
 		"    True if a no-forgetting order has been given\n"
 		"\n"
 		""},
+	 { "ShaferShenoyLIMIDInference_setImplicitNoForgetting", _wrap_ShaferShenoyLIMIDInference_setImplicitNoForgetting, METH_VARARGS, "\n"
+		"\n"
+		"Switch on or off the no-forgetting assumption made when the decisions are totally ordered.\n"
+		"\n"
+		"By default, when a directed path goes through all the decisions, each decision also knows what the previous decisions\n"
+		"knew (classical influence diagram). Switched off, the diagram is solved as a LIMID: each decision only knows its\n"
+		"parents. An order given by `pyagrum.ShaferShenoyLIMIDInference.addNoForgettingAssumption` is applied in both cases.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"on : bool\n"
+		"    True (default) to make the no-forgetting assumption when the decisions are totally ordered\n"
+		"\n"
+		""},
+	 { "ShaferShenoyLIMIDInference_implicitNoForgetting", _wrap_ShaferShenoyLIMIDInference_implicitNoForgetting, METH_O, "\n"
+		"\n"
+		"Check whether the no-forgetting assumption is made when the decisions are totally ordered (see\n"
+		"`pyagrum.ShaferShenoyLIMIDInference.setImplicitNoForgetting`).\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"bool\n"
+		"    True if the no-forgetting assumption is made when the decisions are totally ordered (default)\n"
+		"\n"
+		""},
 	 { "ShaferShenoyLIMIDInference_reducedGraph", _wrap_ShaferShenoyLIMIDInference_reducedGraph, METH_O, "\n"
 		"\n"
 		"Returns the DAG build to solve the influence diagram.\n"
@@ -13703,8 +13810,9 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"A diagram with the no-forgetting assumption (given, or made because the decisions are totally ordered) is soluble. For\n"
 		"a LIMID, the decisions must be orderable so that each one is extremal once the previous ones are solved (its utility\n"
-		"descendants are d-separated from the families of the remaining decisions given its own family). The inference refuses\n"
-		"a diagram that is not soluble.\n"
+		"descendants are d-separated from the families of the remaining decisions given its own family). For a diagram that\n"
+		"is not soluble, the strategy found by the inference is only a local maximum: no change of the policy of a single\n"
+		"decision improves it.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"

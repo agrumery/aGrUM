@@ -334,6 +334,65 @@ class InfluenceDiagramTestCase(pyAgrumTestCase):
     with self.assertRaises(gum.NotFound):
       diag.isIndependent("A", "Z", "D")
 
+  @staticmethod
+  def _pigBreeding(n):
+    """The pig breeding problem of Lauritzen and Nilsson (2001) over n months."""
+    proto = "h1{ill|healthy}"
+    for i in range(1, n):
+      proto += (
+        f";h{i}->t{i}{{positive|negative}}->*d{i}{{treat|pass}}->$c{i};d{i}->h{i + 1}{{ill|healthy}};h{i}->h{i + 1}"
+      )
+    proto += f";h{n}->$v"
+    diag = gum.fastID(proto)
+    diag.cpt("h1").fillWith([0.1, 0.9])
+    for i in range(1, n):
+      diag.cpt(f"t{i}")[{f"h{i}": "ill"}] = [0.8, 0.2]
+      diag.cpt(f"t{i}")[{f"h{i}": "healthy"}] = [0.1, 0.9]
+      h = diag.cpt(f"h{i + 1}")
+      h[{f"h{i}": "ill", f"d{i}": "treat"}] = [0.5, 0.5]
+      h[{f"h{i}": "ill", f"d{i}": "pass"}] = [0.9, 0.1]
+      h[{f"h{i}": "healthy", f"d{i}": "treat"}] = [0.1, 0.9]
+      h[{f"h{i}": "healthy", f"d{i}": "pass"}] = [0.2, 0.8]
+      diag.utility(f"c{i}")[{f"d{i}": "treat"}] = -100
+      diag.utility(f"c{i}")[{f"d{i}": "pass"}] = 0
+    diag.utility("v")[{f"h{n}": "ill"}] = 300
+    diag.utility("v")[{f"h{n}": "healthy"}] = 1000
+    return diag
+
+  def testPigBreedingAsInfluenceDiagramOrLIMID(self):
+    diag = self._pigBreeding(4)
+
+    ie = gum.ShaferShenoyLIMIDInference(diag)
+    self.assertTrue(ie.implicitNoForgetting())
+    self.assertTrue(ie.isSolvable())
+    ie.makeInference()
+    self.assertAlmostEqual(ie.MEU()["mean"], 729.225, places=6)
+
+    # each decision only knows the current test: not soluble, local maximum (here the optimum)
+    ie = gum.ShaferShenoyLIMIDInference(diag)
+    ie.setImplicitNoForgetting(False)
+    self.assertFalse(ie.implicitNoForgetting())
+    self.assertFalse(ie.isSolvable())
+    ie.makeInference()
+    self.assertAlmostEqual(ie.MEU()["mean"], 726.8121, places=6)
+    self.assertEqual(ie.optimalDecision("d1")[{"t1": "positive", "d1": "treat"}], 0)
+    self.assertEqual(ie.optimalDecision("d2")[{"t2": "positive", "d2": "treat"}], 1)
+    self.assertEqual(ie.optimalDecision("d2")[{"t2": "negative", "d2": "treat"}], 0)
+
+    # an explicit order is applied even without the implicit no-forgetting
+    ie.addNoForgettingAssumption(["d1", "d2", "d3"])
+    self.assertTrue(ie.isSolvable())
+    ie.makeInference()
+    self.assertAlmostEqual(ie.MEU()["mean"], 729.225, places=6)
+
+  def testNonSolubleLIMIDIsSolved(self):
+    diag = gum.fastID("A->*D1->$U<-*D2<-B")
+    ie = gum.ShaferShenoyLIMIDInference(diag)
+    self.assertFalse(ie.isSolvable())
+    ie.makeInference()
+    for d in ("D1", "D2"):
+      self.assertAlmostEqual(ie.posterior(d).sum(), 1.0)
+
 
 ts = unittest.TestSuite()
 addTests(ts, InfluenceDiagramTestCase)

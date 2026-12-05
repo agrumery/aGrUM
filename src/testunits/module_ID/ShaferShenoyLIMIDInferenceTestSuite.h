@@ -41,10 +41,16 @@
 #pragma once
 
 
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <fstream>
+#include <functional>
 #include <iostream>
+#include <limits>
 #include <string>
+#include <tuple>
+#include <utility>
 #include <vector>
 
 #include <agrum/base/core/configuration/configuration.h>
@@ -147,6 +153,189 @@ namespace gum_tests {
                     0, 1.0 / 3.0, 2.0 / 3.0,
                     0, 4.0 / 9.0, 5.0 / 9.0});   // clang-format on
       return model;
+    }
+
+    /// the pig breeding problem of Lauritzen and Nilsson (2001) over n months: health h_i, test
+    /// t_i and treatment d_i (which only knows t_i), treatment cost c_i, market price v
+    static gum::InfluenceDiagram< double > buildPigBreeding_(gum::Size n) {
+      std::string proto = "h1{ill|healthy}";
+      for (gum::Size i = 1; i < n; ++i) {
+        const auto s = std::to_string(i);
+        const auto t = std::to_string(i + 1);
+        proto += ";h" + s + "->t" + s + "{positive|negative}->*d" + s + "{treat|pass}->$c" + s
+               + ";d" + s + "->h" + t + "{ill|healthy};h" + s + "->h" + t;
+      }
+      proto += ";h" + std::to_string(n) + "->$v";
+      auto diag = gum::InfluenceDiagram< double >::fastPrototype(proto);
+
+      auto set = [&diag](const gum::Tensor< double >&                             tensor,
+                         const std::vector< std::pair< std::string, gum::Idx > >& values,
+                         double                                                   value) {
+        gum::Instantiation inst(tensor);
+        for (const auto& [name, val]: values)
+          inst.chgVal(diag.variableFromName(name), val);
+        tensor.set(inst, value);
+      };
+
+      diag.cpt("h1").fillWith({0.1, 0.9});
+      for (gum::Size i = 1; i < n; ++i) {
+        const auto h  = "h" + std::to_string(i);
+        const auto t  = "t" + std::to_string(i);
+        const auto d  = "d" + std::to_string(i);
+        const auto h2 = "h" + std::to_string(i + 1);
+        // P(t | h): positive with probability 0.8 if ill, 0.1 if healthy
+        set(diag.cpt(t), {{h, 0}, {t, 0}}, 0.8);
+        set(diag.cpt(t), {{h, 0}, {t, 1}}, 0.2);
+        set(diag.cpt(t), {{h, 1}, {t, 0}}, 0.1);
+        set(diag.cpt(t), {{h, 1}, {t, 1}}, 0.9);
+        // P(h' = ill | h, d): 0.5 (ill, treat), 0.9 (ill, pass), 0.1 (healthy, treat), 0.2
+        // (healthy, pass)
+        for (const auto& [hv, dv, ill]:
+             std::vector< std::tuple< gum::Idx, gum::Idx, double > >{{0, 0, 0.5},
+                                                                     {0, 1, 0.9},
+                                                                     {1, 0, 0.1},
+                                                                     {1, 1, 0.2}}) {
+          set(diag.cpt(h2), {{h, hv}, {d, dv}, {h2, 0}}, ill);
+          set(diag.cpt(h2), {{h, hv}, {d, dv}, {h2, 1}}, 1 - ill);
+        }
+        const auto c = "c" + std::to_string(i);
+        set(diag.utility(c), {{d, 0}}, -100);
+        set(diag.utility(c), {{d, 1}}, 0);
+      }
+      const auto hn = "h" + std::to_string(n);
+      set(diag.utility("v"), {{hn, 0}}, 300);
+      set(diag.utility("v"), {{hn, 1}}, 1000);
+      return diag;
+    }
+
+    /// exact expected utility of a strategy (a policy over each decision and its parents in diag)
+    static double strategyEU_(const gum::InfluenceDiagram< double >&            diag,
+                              const gum::NodeProperty< gum::Tensor< double > >& strategy) {
+      gum::BayesNet< double > bn;
+      for (const auto node: diag.nodes())
+        if (!diag.isUtilityNode(node)) bn.add(diag.variable(node), node);
+      for (const auto& arc: diag.arcs())
+        if (!diag.isUtilityNode(arc.head())) bn.addArc(arc.tail(), arc.head());
+      for (const auto node: diag.nodes()) {
+        if (diag.isChanceNode(node)) bn.cpt(node).fillWith(diag.cpt(node));
+        else if (diag.isDecisionNode(node)) bn.cpt(node).fillWith(strategy[node]);
+      }
+
+      gum::LazyPropagation< double > ie(&bn);
+      for (const auto node: diag.nodes())
+        if (diag.isUtilityNode(node)) {
+          const auto& parents = diag.parents(node);
+          if (parents.size() == 1) ie.addTarget(*parents.begin());
+          else if (parents.size() > 1) ie.addJointTarget(parents);
+        }
+      ie.makeInference();
+
+      // the posteriors are on the variables of bn (copies of those of diag): the utility is read
+      // through the names of the variables
+      auto expectation = [&diag](const gum::Tensor< double >& proba, gum::NodeId u) {
+        const auto&        utility = diag.utility(u);
+        gum::Instantiation iu(utility);
+        double             res = 0;
+        gum::Instantiation ip(proba);
+        for (ip.setFirst(); !ip.end(); ip.inc()) {
+          for (gum::Idx i = 0; i < ip.nbrDim(); ++i)
+            iu.chgVal(diag.variableFromName(ip.variable(i).name()), ip.val(i));
+          res += proba[ip] * utility[iu];
+        }
+        return res;
+      };
+
+      double eu = 0;
+      for (const auto node: diag.nodes()) {
+        if (!diag.isUtilityNode(node)) continue;
+        const auto& parents = diag.parents(node);
+        if (parents.empty()) eu += diag.utility(node).sum();
+        else if (parents.size() == 1) eu += expectation(ie.posterior(*parents.begin()), node);
+        else eu += expectation(ie.jointPosterior(parents), node);
+      }
+      return eu;
+    }
+
+    /// all the deterministic policies of decision d (over d and its parents in diag)
+    static std::vector< gum::Tensor< double > >
+        deterministicPolicies_(const gum::InfluenceDiagram< double >& diag, gum::NodeId d) {
+      gum::Tensor< double > base;
+      base << diag.variable(d);
+      gum::Instantiation parents;
+      for (const auto p: diag.parents(d)) {
+        base << diag.variable(p);
+        parents << diag.variable(p);
+      }
+      const gum::Size nbActions = diag.variable(d).domainSize();
+      gum::Size       nbConfigs = 1;
+      for (gum::Idx i = 0; i < parents.nbrDim(); ++i)
+        nbConfigs *= parents.variable(i).domainSize();
+      gum::Size nbPolicies = 1;
+      for (gum::Idx i = 0; i < nbConfigs; ++i)
+        nbPolicies *= nbActions;
+
+      std::vector< gum::Tensor< double > > res;
+      for (gum::Size code = 0; code < nbPolicies; ++code) {
+        gum::Tensor< double > policy(base);
+        policy.fillWith(0);
+        gum::Instantiation inst(policy);
+        gum::Size          rest = code;
+        for (parents.setFirst(); !parents.end(); parents.inc()) {
+          inst.setVals(parents);
+          inst.chgVal(diag.variable(d), rest % nbActions);
+          rest /= nbActions;
+          policy.set(inst, 1);
+        }
+        res.push_back(policy);
+      }
+      return res;
+    }
+
+    /// maximum expected utility of a LIMID by enumeration of the deterministic strategies
+    static double bruteForceMEU_(const gum::InfluenceDiagram< double >& diag) {
+      std::vector< gum::NodeId > decisions;
+      for (const auto node: diag.nodes())
+        if (diag.isDecisionNode(node)) decisions.push_back(node);
+
+      gum::NodeProperty< gum::Tensor< double > > strategy;
+      double                                     best = -std::numeric_limits< double >::infinity();
+
+      std::function< void(gum::Idx) > enumerate = [&](gum::Idx k) {
+        if (k == decisions.size()) {
+          best = std::max(best, strategyEU_(diag, strategy));
+          return;
+        }
+        for (const auto& policy: deterministicPolicies_(diag, decisions[k])) {
+          strategy.set(decisions[k], policy);
+          enumerate(k + 1);
+        }
+      };
+      enumerate(0);
+      return best;
+    }
+
+    /// the strategy found by the inference (it must keep all the parents of the decisions)
+    static gum::NodeProperty< gum::Tensor< double > >
+        foundStrategy_(const gum::InfluenceDiagram< double >&     diag,
+                       gum::ShaferShenoyLIMIDInference< double >& ie) {
+      gum::NodeProperty< gum::Tensor< double > > strategy;
+      for (const auto node: diag.nodes())
+        if (diag.isDecisionNode(node)) strategy.insert(node, ie.optimalDecision(node));
+      return strategy;
+    }
+
+    /// true if no change of the policy of a single decision improves the strategy
+    static bool isLocalMaximum_(const gum::InfluenceDiagram< double >&            diag,
+                                const gum::NodeProperty< gum::Tensor< double > >& strategy) {
+      const double eu = strategyEU_(diag, strategy);
+      for (const auto& [d, policy]: strategy) {
+        auto other = strategy;
+        for (const auto& alternative: deterministicPolicies_(diag, d)) {
+          other.set(d, alternative);
+          if (strategyEU_(diag, other) > eu + 1e-9 * std::max(1.0, std::abs(eu))) return false;
+        }
+      }
+      return true;
     }
   };
 
@@ -500,7 +689,9 @@ namespace gum_tests {
           = gum::InfluenceDiagram< double >::fastPrototype("*D1->X->$U<-*D2;D1->Y->D2;*D3->$V");
       auto ieid = gum::ShaferShenoyLIMIDInference< double >(&infdiag);
       CHECK(!ieid.isSolvable());
-      CHECK_THROWS_AS(ieid.makeInference(), gum::FatalError);
+      // not soluble: single policy updating is iterated up to a local maximum
+      ieid.makeInference();
+      CHECK(isLocalMaximum_(infdiag, foundStrategy_(infdiag, ieid)));
     }
     {
       // the same decisions, totally ordered: no-forgetting is implicit and the diagram is soluble
@@ -509,6 +700,10 @@ namespace gum_tests {
       CHECK(ieid.isSolvable());
       CHECK(!ieid.hasNoForgettingAssumption());
       CHECK(ieid.reducedGraph().existsArc(infdiag.idFromName("D1"), infdiag.idFromName("D2")));
+      // without the implicit no-forgetting, D2 does not know D1 and the LIMID is not soluble
+      ieid.setImplicitNoForgetting(false);
+      CHECK(!ieid.isSolvable());
+      CHECK(!ieid.reducedGraph().existsArc(infdiag.idFromName("D1"), infdiag.idFromName("D2")));
     }
   }
 
@@ -985,6 +1180,119 @@ namespace gum_tests {
       const auto [mean, var] = ie.MEU();
       CHECK_EQ(mean, doctest::Approx(10.0));
       CHECK_EQ(var, doctest::Approx(50.0));
+    }
+  }
+
+  GUM_TEST(PigBreedingWithImplicitNoForgetting) {
+    // the decisions are totally ordered (d1 -> h2 -> t2 -> d2...): by default, each decision
+    // remembers the previous tests and decisions
+    auto                                      diag = buildPigBreeding_(4);
+    gum::ShaferShenoyLIMIDInference< double > ie(&diag);
+    CHECK(ie.implicitNoForgetting());
+    CHECK(ie.isSolvable());
+    ie.makeInference();
+    CHECK_EQ(ie.MEU().first, doctest::Approx(729.225).epsilon(1e-9));
+  }
+
+  GUM_TEST(PigBreedingAsLIMID) {
+    // without memory the LIMID is not soluble (Lauritzen and Nilsson, 2001): single policy updating
+    // is iterated and reaches here the optimum of the LIMID (727 in Lauritzen and Nilsson)
+    for (const auto& [n, meu]: std::vector< std::pair< gum::Size, double > >{{4, 726.8121},
+                                                                             {5, 702.56347},
+                                                                             {6, 685.589429}}) {
+      auto                                      diag = buildPigBreeding_(n);
+      gum::ShaferShenoyLIMIDInference< double > ie(&diag);
+      ie.setImplicitNoForgetting(false);
+      CHECK(!ie.implicitNoForgetting());
+      CHECK(!ie.isSolvable());
+      CHECK(!ie.hasNoForgettingAssumption());
+      ie.makeInference();
+      CHECK_EQ(ie.MEU().first, doctest::Approx(meu).epsilon(1e-9));
+
+      const auto strategy = foundStrategy_(diag, ie);
+      CHECK_EQ(strategyEU_(diag, strategy), doctest::Approx(meu).epsilon(1e-9));
+      if (n == 4) {
+        CHECK_EQ(bruteForceMEU_(diag), doctest::Approx(meu).epsilon(1e-9));
+        // P(treat | test) in the found policy (test: 0 = positive, 1 = negative)
+        auto treats = [&diag, &ie](const std::string& d, const std::string& t, gum::Idx test) {
+          const auto         policy = ie.optimalDecision(d);
+          gum::Instantiation inst(policy);
+          inst.chgVal(diag.variableFromName(t), test);
+          inst.chgVal(diag.variableFromName(d), 0);
+          return policy[inst];
+        };
+        // d1: never treat; d2, d3: treat if and only if the test is positive
+        CHECK_EQ(treats("d1", "t1", 0), 0.0);
+        CHECK_EQ(treats("d1", "t1", 1), 0.0);
+        for (const auto& [d, t]: {std::pair{"d2", "t2"}, std::pair{"d3", "t3"}}) {
+          CHECK_EQ(treats(d, t, 0), 1.0);
+          CHECK_EQ(treats(d, t, 1), 0.0);
+        }
+      }
+    }
+  }
+
+  GUM_TEST(ExplicitNoForgettingOverridesImplicitNoForgetting) {
+    auto diag = buildPigBreeding_(4);
+    {
+      gum::ShaferShenoyLIMIDInference< double > ie(&diag);
+      ie.setImplicitNoForgetting(false);
+      ie.addNoForgettingAssumption(std::vector< std::string >{"d1", "d2", "d3"});
+      CHECK(ie.isSolvable());
+      ie.makeInference();
+      CHECK_EQ(ie.MEU().first, doctest::Approx(729.225).epsilon(1e-9));
+    }
+    {
+      gum::ShaferShenoyLIMIDInference< double > ie(&diag);
+      ie.addNoForgettingAssumption(std::vector< std::string >{"d1", "d2", "d3"});
+      ie.setImplicitNoForgetting(false);
+      CHECK(ie.isSolvable());
+      ie.makeInference();
+      CHECK_EQ(ie.MEU().first, doctest::Approx(729.225).epsilon(1e-9));
+    }
+    {
+      // switching the implicit no-forgetting off and on again restores the influence diagram
+      gum::ShaferShenoyLIMIDInference< double > ie(&diag);
+      ie.setImplicitNoForgetting(false);
+      ie.makeInference();
+      CHECK_EQ(ie.MEU().first, doctest::Approx(726.8121).epsilon(1e-9));
+      ie.setImplicitNoForgetting(true);
+      CHECK(ie.isSolvable());
+      ie.makeInference();
+      CHECK_EQ(ie.MEU().first, doctest::Approx(729.225).epsilon(1e-9));
+    }
+  }
+
+  GUM_TEST(ImplicitNoForgettingOffWithExplicitMemory) {
+    // the memory arc Testing -> Drilling is in the graph: the diagram stays soluble and its MEU
+    // does not change when the implicit no-forgetting is switched off
+    std::string                     file = GET_RESSOURCES_PATH("ID/OilWildcatter.xml");
+    gum::InfluenceDiagram< double > net;
+    gum::BIFXMLIDReader< double >   reader(&net, file);
+    reader.proceed();
+
+    gum::ShaferShenoyLIMIDInference< double > withMemory(&net);
+    withMemory.makeInference();
+    gum::ShaferShenoyLIMIDInference< double > limid(&net);
+    limid.setImplicitNoForgetting(false);
+    CHECK(limid.isSolvable());
+    limid.makeInference();
+    CHECK_EQ(limid.MEU().first, doctest::Approx(withMemory.MEU().first).epsilon(1e-9));
+  }
+
+  GUM_TEST(NonSolubleLIMIDGivesALocalMaximum) {
+    for (int k = 0; k < 10; ++k) {
+      // D1 and D2 are not extremal (see Solvability)
+      auto infdiag
+          = gum::InfluenceDiagram< double >::fastPrototype("*D1->X->$U<-*D2;D1->Y->D2;*D3->$V");
+      gum::ShaferShenoyLIMIDInference< double > ie(&infdiag);
+      CHECK(!ie.isSolvable());
+      ie.makeInference();
+      const auto strategy = foundStrategy_(infdiag, ie);
+      const auto eu       = strategyEU_(infdiag, strategy);
+      CHECK_EQ(ie.MEU().first, doctest::Approx(eu).epsilon(1e-9));
+      CHECK(isLocalMaximum_(infdiag, strategy));
+      CHECK_LE(eu, bruteForceMEU_(infdiag) + 1e-9);
     }
   }
 }   // namespace gum_tests

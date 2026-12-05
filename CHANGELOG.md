@@ -12,6 +12,8 @@
           `DiscreteTypeProcessor`), `pyagrum.lib.dynamicBN` (use `pyagrum.ktbn`), `config.asInt/asFloat/asBool` (use
           `config.typed`), argument `title` of `FlowLayout.add*` (use `caption`).
         - **`CNLoopyPropagation.saveInference`** deprecated after 3.5.0: use `marginalMin` and `marginalMax`.
+        - **LIMID**: `ShaferShenoyLIMIDInference.setImplicitNoForgetting(False)` solves totally ordered decisions as a
+          LIMID; a non soluble LIMID is solved (local maximum, see `isSolvable`) instead of raising `FatalError`.
 
     - Bug fixes
 
@@ -33,6 +35,8 @@
         - **`gum::getUniqueFileName`** deprecated after 3.5.0: predictable name, file not created; use
           `std::filesystem::temp_directory_path()` with a file created by the caller.
         - **`CNLoopyPropagation::saveInference`** deprecated after 3.5.0: use `saveMarginals`.
+        - **`ShaferShenoyLIMIDInference`**: `setImplicitNoForgetting(false)` (no implicit no-forgetting); a non soluble
+          LIMID is solved by iterated single policy updating (local maximum) instead of raising `FatalError`.
 
     - Bug fixes
 

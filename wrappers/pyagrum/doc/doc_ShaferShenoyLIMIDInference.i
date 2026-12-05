@@ -48,8 +48,13 @@
 "
 This inference solves the model as a LIMID (limited memory influence diagram), where a decision only knows its
 parents. When a directed path goes through all the decisions (a classical influence diagram), the no-forgetting
-assumption is made: each decision also knows what the previous decisions knew. Another order of the decisions can be
-given by `pyagrum.ShaferShenoyLIMIDInference.addNoForgettingAssumption`.
+assumption is made: each decision also knows what the previous decisions knew. This can be switched off by
+`pyagrum.ShaferShenoyLIMIDInference.setImplicitNoForgetting`, and another order of the decisions can be given by
+`pyagrum.ShaferShenoyLIMIDInference.addNoForgettingAssumption`.
+
+If the diagram is soluble (`pyagrum.ShaferShenoyLIMIDInference.isSolvable`), the strategy found is optimal.
+Otherwise, the policies of the decisions are improved one at a time until none can be improved: the strategy found
+is then a local maximum, which may not be optimal, and its expected utility is computed exactly.
 "
 
 %feature("docstring") gum::ShaferShenoyLIMIDInference::eraseAllEvidence
@@ -273,8 +278,9 @@ Check whether the influence diagram is soluble: then the strategy found is optim
 
 A diagram with the no-forgetting assumption (given, or made because the decisions are totally ordered) is soluble. For
 a LIMID, the decisions must be orderable so that each one is extremal once the previous ones are solved (its utility
-descendants are d-separated from the families of the remaining decisions given its own family). The inference refuses
-a diagram that is not soluble.
+descendants are d-separated from the families of the remaining decisions given its own family). For a diagram that
+is not soluble, the strategy found by the inference is only a local maximum: no change of the policy of a single
+decision improves it.
 
 Returns
 -------
@@ -423,6 +429,31 @@ pyagrum.SizeError
 %feature("docstring") gum::ShaferShenoyLIMIDInference::clear
 "
 Clear all evidence and reset the inference engine to its initial state.
+"
+
+%feature("docstring") gum::ShaferShenoyLIMIDInference::setImplicitNoForgetting
+"
+Switch on or off the no-forgetting assumption made when the decisions are totally ordered.
+
+By default, when a directed path goes through all the decisions, each decision also knows what the previous decisions
+knew (classical influence diagram). Switched off, the diagram is solved as a LIMID: each decision only knows its
+parents. An order given by `pyagrum.ShaferShenoyLIMIDInference.addNoForgettingAssumption` is applied in both cases.
+
+Parameters
+----------
+on : bool
+    True (default) to make the no-forgetting assumption when the decisions are totally ordered
+"
+
+%feature("docstring") gum::ShaferShenoyLIMIDInference::implicitNoForgetting
+"
+Check whether the no-forgetting assumption is made when the decisions are totally ordered (see
+`pyagrum.ShaferShenoyLIMIDInference.setImplicitNoForgetting`).
+
+Returns
+-------
+bool
+    True if the no-forgetting assumption is made when the decisions are totally ordered (default)
 "
 
 %feature("docstring") gum::ShaferShenoyLIMIDInference::hasNoForgettingAssumption

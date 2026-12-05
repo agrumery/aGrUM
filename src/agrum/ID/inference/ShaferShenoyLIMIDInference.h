@@ -48,6 +48,8 @@
 #ifndef GUM_SHAFERSHENOY_LIMIDS_H
 #define GUM_SHAFERSHENOY_LIMIDS_H
 
+#include <algorithm>
+#include <cmath>
 #include <iostream>
 #include <string>
 #include <string_view>
@@ -79,9 +81,17 @@ namespace gum {
    * utility descendants are d-separated from the families of the decisions not solved yet given
    * its own family) once the previous ones are solved. When the decisions are totally ordered (a
    * directed path goes through all of them, as in a classical influence diagram), the no-forgetting
-   * assumption is implicit: each decision is assumed to know the family of the previous one, and
-   * the diagram is then soluble. An explicit order given by addNoForgettingAssumption() takes
-   * precedence. Otherwise (a LIMID), solubility is checked as above.
+   * assumption is implicit (unless switched off by setImplicitNoForgetting()): each decision is
+   * assumed to know the family of the previous one, and the diagram is then soluble. An explicit
+   * order given by addNoForgettingAssumption() takes precedence. Otherwise (a LIMID), solubility is
+   * checked as above.
+   *
+   * A LIMID that is not soluble is solved by iterated single policy updating (Lauritzen and Nilsson
+   * 2001): starting from the uniform strategy, each decision in turn receives its optimal policy
+   * given the current policies of the other ones, the new policy being kept only if it strictly
+   * increases the expected utility, until no policy changes. The strategy found is a local maximum:
+   * no change of a single policy improves it, but it may not be optimal. Its expected utility
+   * (MEU()) is computed exactly.
    */
   template < GUM_Numeric GUM_SCALAR >
   class PYGUM_PUBLIC ShaferShenoyLIMIDInference: public InfluenceDiagramInference< GUM_SCALAR > {
@@ -117,6 +127,21 @@ namespace gum {
     void addNoForgettingAssumption(const std::vector< std::string >& names);
     bool hasNoForgettingAssumption() const;
 
+    /**
+     * Switches on or off the implicit no-forgetting assumption.
+     *
+     * When the decisions are totally ordered (a directed path goes through all of them), each
+     * decision is by default assumed to know the family of the previous one (classical influence
+     * diagram). Switched off, the diagram is solved as a LIMID: each decision only knows its
+     * parents. An explicit order given by addNoForgettingAssumption() is applied in both cases.
+     *
+     * @param on true (default) to assume no-forgetting when the decisions are totally ordered
+     */
+    void setImplicitNoForgetting(bool on);
+
+    /// true if the no-forgetting assumption is made when the decisions are totally ordered
+    bool implicitNoForgetting() const;
+
     ///@}
 
     DAG reducedGraph() const;
@@ -125,6 +150,10 @@ namespace gum {
 
     InfluenceDiagram< GUM_SCALAR > reducedLIMID() const;
 
+    /**
+     * true if the diagram (with the no-forgetting assumption if any) is soluble: the strategy found
+     * by makeInference() is then optimal. Otherwise, it is only a local maximum (see the class).
+     */
     bool isSolvable() const;
 
 
@@ -202,8 +231,11 @@ namespace gum {
     std::vector< NodeId >  noForgettingOrder_;
 
     /// the no-forgetting order applied: noForgettingOrder_ if given, else the order of the
-    /// decisions if they are totally ordered, else empty
+    /// decisions if they are totally ordered and implicitNoForgetting_, else empty
     std::vector< NodeId > activeNoForgettingOrder_;
+
+    /// no-forgetting assumed when the decisions are totally ordered
+    bool implicitNoForgetting_ = true;
 
     private:
     /// unnormalized moments of the total utility U: (phi, phi.U, phi.U^2). A missing proba means 1,
@@ -230,13 +262,23 @@ namespace gum {
     void _creatingJunctionTree_();
     void _findingCliqueForEachNode_(DefaultTriangulation& triangulation);
 
-    void initializingInference_(PhiNodeProperty& phi, PsiArcProperty& psi);
+    /// the factors of the junction tree: the policies of the decisions given in policies, the
+    /// uniform policy for the other decisions without evidence
+    void initializingInference_(PhiNodeProperty&                            phi,
+                                PsiArcProperty&                             psi,
+                                const NodeProperty< Tensor< GUM_SCALAR > >& policies);
+    /// iterated single policy updating for a LIMID that is not soluble
+    void _iteratingSinglePolicyUpdating_();
     void collectingMessage_(PhiNodeProperty& phi, PsiArcProperty& psi, NodeId rootClique);
     void collectingToFollowingRoot_(PhiNodeProperty& phi,
                                     PsiArcProperty&  psi,
                                     NodeId           fromClique,
                                     NodeId           toClique);
-    void deciding_(PhiNodeProperty& phi, PsiArcProperty& psi, NodeId decisionNode);
+    /// computes the optimal policy of decisionNode given the factors in the junction tree (stored
+    /// in strategies_) and returns the potential on its family it is computed from (empty with
+    /// evidence)
+    DecisionTensor< GUM_SCALAR >
+         deciding_(PhiNodeProperty& phi, PsiArcProperty& psi, NodeId decisionNode);
     void transmittingMessage_(PhiNodeProperty& phi,
                               PsiArcProperty&  psi,
                               NodeId           fromClique,

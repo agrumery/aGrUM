@@ -80,6 +80,7 @@ namespace gum {
     GraphicalModelInference< GUM_SCALAR >::clear();
     noForgettingOrder_.clear();
     activeNoForgettingOrder_.clear();
+    implicitNoForgetting_ = true;
     reduced_.clear();
     reducedJunctionTree_.clear();
     solvabilityOrder_.clear();
@@ -129,14 +130,17 @@ namespace gum {
 
   template < GUM_Numeric GUM_SCALAR >
   void ShaferShenoyLIMIDInference< GUM_SCALAR >::makeInference_() {
-    if (!isSolvable()) { GUM_ERROR(FatalError, "This LIMID/Influence Diagram is not solvable.") }
+    if (!isSolvable()) {
+      _iteratingSinglePolicyUpdating_();
+      return;
+    }
 
     PhiNodeProperty phi;
     PsiArcProperty  psi;
 
     GUM_SSLI_TRACE_ON("\n\n")
 
-    initializingInference_(phi, psi);
+    initializingInference_(phi, psi, NodeProperty< Tensor< GUM_SCALAR > >());
     // message passing (using reverse order of solvabilityOrder)
     // first collect of phis into root
     const auto firstRootIndice = 0;
@@ -162,8 +166,10 @@ namespace gum {
   }
 
   template < GUM_Numeric GUM_SCALAR >
-  void ShaferShenoyLIMIDInference< GUM_SCALAR >::initializingInference_(PhiNodeProperty& phi,
-                                                                        PsiArcProperty&  psi) {
+  void ShaferShenoyLIMIDInference< GUM_SCALAR >::initializingInference_(
+      PhiNodeProperty&                            phi,
+      PsiArcProperty&                             psi,
+      const NodeProperty< Tensor< GUM_SCALAR > >& policies) {
     const auto& jt      = *junctionTree();
     const auto& infdiag = this->influenceDiagram();
     // init JT tensors and separators
@@ -189,8 +195,12 @@ namespace gum {
 
       if (infdiag.isDecisionNode(node)) {
         if (!this->hasEvidence(node)) {
-          auto p = (Tensor< GUM_SCALAR >() << infdiag.variable(node)).fillWith(1).normalize();
-          phi[clik].insertProba(p);   // WITHOUT NORMALIZATION !!!
+          if (policies.exists(node)) {
+            phi[clik].insertProba(policies[node]);
+          } else {
+            auto p = (Tensor< GUM_SCALAR >() << infdiag.variable(node)).fillWith(1).normalize();
+            phi[clik].insertProba(p);   // WITHOUT NORMALIZATION !!!
+          }
         }
       } else if (infdiag.isChanceNode(node)) phi[clik].insertProba(infdiag.cpt(node));
       else if (infdiag.isUtilityNode(node)) phi[clik].insertUtility(infdiag.utility(node));
@@ -436,17 +446,16 @@ namespace gum {
 
     // no-forgetting: explicit order, else implicit when the decisions are totally ordered
     activeNoForgettingOrder_ = noForgettingOrder_;
-    if (activeNoForgettingOrder_.empty() && infdiag.decisionNodeSize() > 1
+    if (activeNoForgettingOrder_.empty() && implicitNoForgetting_ && infdiag.decisionNodeSize() > 1
         && infdiag.decisionOrderExists())
       activeNoForgettingOrder_ = infdiag.decisionOrder();
 
     _completingNoForgettingAssumption_();
     _creatingPartialOrder_(utilities);
     _checkingSolvability_(utilities);
-    if (isSolvable()) {
-      _reducingLIMID_();
-      _creatingJunctionTree_();
-    }
+    // the reduction is only defined for a soluble LIMID
+    if (isSolvable()) _reducingLIMID_();
+    _creatingJunctionTree_();
 
     this->setState_(GraphicalModelInference< GUM_SCALAR >::StateOfInference::OutdatedStructure);
   }
@@ -599,6 +608,18 @@ namespace gum {
   }
 
   template < GUM_Numeric GUM_SCALAR >
+  void ShaferShenoyLIMIDInference< GUM_SCALAR >::setImplicitNoForgetting(bool on) {
+    if (on == implicitNoForgetting_) return;
+    implicitNoForgetting_ = on;
+    createReduced_();
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
+  bool ShaferShenoyLIMIDInference< GUM_SCALAR >::implicitNoForgetting() const {
+    return implicitNoForgetting_;
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
   void ShaferShenoyLIMIDInference< GUM_SCALAR >::addNoForgettingAssumption(
       const std::vector< std::string >& names) {
     addNoForgettingAssumption(this->influenceDiagram().ids(names));
@@ -681,7 +702,6 @@ namespace gum {
 
   template < GUM_Numeric GUM_SCALAR >
   const JunctionTree* ShaferShenoyLIMIDInference< GUM_SCALAR >::junctionTree() const {
-    if (!isSolvable()) { GUM_ERROR(FatalError, "This LIMID/Influence Diagram is not solvable.") }
     return &reducedJunctionTree_;
   }
 
@@ -736,18 +756,19 @@ namespace gum {
   }
 
   template < GUM_Numeric GUM_SCALAR >
-  void ShaferShenoyLIMIDInference< GUM_SCALAR >::deciding_(PhiNodeProperty& phi,
-                                                           PsiArcProperty&  psi,
-                                                           NodeId           decisionNode) {
+  DecisionTensor< GUM_SCALAR >
+      ShaferShenoyLIMIDInference< GUM_SCALAR >::deciding_(PhiNodeProperty& phi,
+                                                          PsiArcProperty&  psi,
+                                                          NodeId           decisionNode) {
     const auto& infdiag = this->influenceDiagram();
     GUM_SSLI_TRACE_ON("DECIDING for " << infdiag.variable(decisionNode).name())
 
     auto& decision = strategies_.getWithDefault(decisionNode, Tensor< GUM_SCALAR >());
 
+    DecisionTensor< GUM_SCALAR > dp;
     if (this->hasHardEvidence(decisionNode)) {
       decision = *(this->evidence()[decisionNode]);
     } else {
-      DecisionTensor< GUM_SCALAR > dp;
       dp = integrating_(phi, psi, node_to_clique_[decisionNode]);
       GUM_SSLI_TENSOR_TRACE_ON(dp)
 
@@ -778,6 +799,84 @@ namespace gum {
     GUM_SSLI_TENSOR_TRACE_ON(phi[node_to_clique_[decisionNode]])
     phi[node_to_clique_[decisionNode]].insertProba(decision);
     GUM_SSLI_TENSOR_TRACE_ON(phi[node_to_clique_[decisionNode]])
+    return dp;
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
+  void ShaferShenoyLIMIDInference< GUM_SCALAR >::_iteratingSinglePolicyUpdating_() {
+    // Lauritzen and Nilsson (2001): from the uniform strategy, each decision in turn receives its
+    // optimal policy given the policies of the other ones. The decisions are visited in the reverse
+    // partial order (sorted ids in a level, for a deterministic result)
+    std::vector< NodeId > order;
+    for (const auto& level: reversePartialOrder_) {
+      std::vector< NodeId > sorted(level.begin(), level.end());
+      std::ranges::sort(sorted);
+      order.insert(order.end(), sorted.begin(), sorted.end());
+    }
+
+    // the expected utility of a policy for d (up to a positive factor), from the potential on the
+    // family of d computed with the uniform policy for d
+    auto contraction = [](const DecisionTensor< GUM_SCALAR >& dp, const Tensor< GUM_SCALAR >& pol) {
+      return (dp.probPot * dp.utilPot * pol).sum();
+    };
+
+    NodeProperty< Tensor< GUM_SCALAR > > policies;   // no policy yet: uniform
+    bool                                 changed = true;
+    while (changed) {
+      changed = false;
+      for (const auto d: order) {
+        if (this->hasEvidence(d)) continue;   // the policy is given by the evidence
+
+        auto others = policies;
+        if (others.exists(d)) others.erase(d);
+        PhiNodeProperty phi;
+        PsiArcProperty  psi;
+        initializingInference_(phi, psi, others);
+        collectingMessage_(phi, psi, node_to_clique_[d]);
+        const auto  dp        = deciding_(phi, psi, d);
+        const auto& candidate = strategies_[d];
+
+        if (!policies.exists(d)) {
+          policies.insert(d, candidate);
+          changed = true;
+        } else {
+          // the policy changes only if the expected utility strictly increases: the expected
+          // utility of the strategy increases at each change, so the iteration ends
+          const GUM_SCALAR current = contraction(dp, policies[d]);
+          const GUM_SCALAR updated = contraction(dp, candidate);
+          const GUM_SCALAR tol     = GUM_SCALAR(1e-9) * std::max(GUM_SCALAR(1), std::abs(current));
+          if (updated > current + tol) {
+            policies.set(d, candidate);
+            changed = true;
+          }
+        }
+      }
+    }
+
+    // final propagation with the strategy found
+    PhiNodeProperty phi;
+    PsiArcProperty  psi;
+    initializingInference_(phi, psi, policies);
+    // collect and distribute in each connected component of the junction tree
+    const auto& jt = *junctionTree();
+    NodeSet     done;
+    for (const auto clique: jt.nodes()) {
+      if (done.contains(clique)) continue;
+      collectingMessage_(phi, psi, clique);
+      distributingMessage_(phi, psi, clique);
+      std::vector< NodeId > stack{clique};
+      done.insert(clique);
+      while (!stack.empty()) {
+        const auto current = stack.back();
+        stack.pop_back();
+        for (const auto nei: jt.neighbours(current))
+          if (!done.contains(nei)) {
+            done.insert(nei);
+            stack.push_back(nei);
+          }
+      }
+    }
+    computingPosteriors_(phi, psi);
   }
 
   template < GUM_Numeric GUM_SCALAR >
