@@ -13,10 +13,9 @@ wrappers/pyagrum/generated-files/*.pyold.py
 CMakeCache.txt
 CMakeFiles
 build
-build_auto
-build-conda-mac
-build-conda-linux
-cmake-build-*
+# build directories of act (--build-dir)
+/build*/
+/cmake-build*/
 .options.act2.py.db
 aGrUM-dev.kdev
 *.kdev4
