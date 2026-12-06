@@ -1,6 +1,12 @@
 # aGrUM/pyAgrUM
 
-[![Build Status](https://img.shields.io/badge/build-pending-lightgrey)] [![PyPI](https://img.shields.io/badge/pypi-unknown-lightgrey)] [![Docs](https://img.shields.io/badge/docs-latest-lightgrey)] [![License](https://img.shields.io/badge/license-MIT-lightgrey)] [![Release](https://img.shields.io/badge/release-vX.Y-lightgrey)]
+[![Pipeline](https://gitlab.com/agrumery/aGrUM/-/badges/master/pipeline.svg)](https://gitlab.com/agrumery/aGrUM/-/pipelines?ref=master)
+[![Tag](https://img.shields.io/gitlab/v/tag/agrumery/aGrUM?sort=semver&label=release)](https://gitlab.com/agrumery/aGrUM/-/tags)
+[![PyPI](https://img.shields.io/pypi/v/pyagrum)](https://pypi.org/project/pyagrum/)
+[![conda-forge](https://img.shields.io/conda/vn/conda-forge/pyagrum)](https://anaconda.org/conda-forge/pyagrum)
+[![Python](https://img.shields.io/pypi/pyversions/pyagrum)](https://pypi.org/project/pyagrum/)
+[![Docs](https://readthedocs.org/projects/pyagrum/badge/?version=latest)](https://pyagrum.readthedocs.io/)
+[![License](https://img.shields.io/badge/license-LGPL--3.0--or--later%20OR%20MIT-blue)](LICENSE.md)
 
 **aGrUM** is a fast and powerful C++ library for developing applications based on graphical models such as Bayesian
 networks, influence diagrams, decision trees, GAI networks, and Markov decision processes. It provides fundamental
