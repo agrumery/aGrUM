@@ -115,6 +115,7 @@ def write_test_list(l):
 class ActBuilderAgrum(ActBuilder):
   def __init__(self, current: dict[str, str | bool]):
     super().__init__(current)
+    self.client = False  # set by check_consistency, which subclasses (e.g. ActBuilderDocDoxygen) may override
 
   def check_consistency(self) -> bool:
     # act test aGrUM -m client: the client of the installed aGrUM (src/testunits/installedClient) instead of gumTest
