@@ -49,6 +49,9 @@ Before contributing to aGrUM's code you should ask us before hand at [info@agrum
 
 Outside of aGrUM's core code, you can help us [solve bugs](https://gitlab.com/agrumery/aGrUM/issues), write [new tests](https://gitlab.com/agrumery/aGrUM/tree/master/src/testunits/README.md) or contribute to one of aGrUM's [applications](https://gitlab.com/agrumery/aGrUM/tree/master/apps/README.md) or [wrappers](https://gitlab.com/agrumery/aGrUM/tree/master/wrappers/README.md).
 
+A new model, file format or algorithm is listed in [FEATURES.md](FEATURES.md), in the section of its graphical model or
+fundamental notion, and in [CHANGELOG.md](CHANGELOG.md).
+
 ### Contributing to aGrUM's Documentation
 
 Helping us to write aGrUM's documentation is one of the best way to help us making aGrUM a more usable API. aGrUM's documentation is written using [Doxygen](http://www.stack.nl/~dimitri/doxygen/) and aGrUM's wrappers is written with [Sphynx].
