@@ -42,6 +42,7 @@ import contextlib
 import inspect
 import logging
 import os
+import sys
 import tempfile
 import unittest
 
@@ -64,11 +65,50 @@ def addTests(ts, cl):
       ts.addTest(cl(met))
 
 
+class _DeprecationsAtCaller:
+  """an assertWarns context: every DeprecationWarning caught must designate the file of the test (a deprecation
+  warning attributed to pyAgrum, without or with a wrong stacklevel, is hidden by Python, even in a notebook)"""
+
+  def __init__(self, test, context, filename):
+    self._test = test
+    self._context = context
+    self._filename = filename
+
+  def __enter__(self):
+    return self._context.__enter__()
+
+  def __exit__(self, exc_type, exc_value, tb):
+    result = self._context.__exit__(exc_type, exc_value, tb)
+    if exc_type is None:
+      for w in self._context.warnings:  # all the warnings caught, whatever the category expected
+        if issubclass(w.category, DeprecationWarning):
+          self._test.assertEqual(
+            w.filename, self._filename, f"the DeprecationWarning '{w.message}' does not designate the call of the user"
+          )
+    return result
+
+
 class pyAgrumTestCase(unittest.TestCase):
   def __init__(self, *args, **kwargs):
     super().__init__(*args, **kwargs)
     self.log = logging.getLogger("pyAgrum")
     self.nbLoopForApproximatedTest = 10
+
+  @staticmethod
+  def _contextFormOnly(args):
+    # in the callable form, unittest calls pyAgrum: the file of the test cannot be checked
+    if args:
+      raise TypeError("pyAgrumTestCase: use assertWarns and assertWarnsRegex as context managers (with ...)")
+
+  def assertWarns(self, expected_warning, *args, **kwargs):
+    self._contextFormOnly(args)
+    context = super().assertWarns(expected_warning, **kwargs)
+    return _DeprecationsAtCaller(self, context, sys._getframe(1).f_code.co_filename)
+
+  def assertWarnsRegex(self, expected_warning, expected_regex, *args, **kwargs):
+    self._contextFormOnly(args)
+    context = super().assertWarnsRegex(expected_warning, expected_regex, **kwargs)
+    return _DeprecationsAtCaller(self, context, sys._getframe(1).f_code.co_filename)
 
   @staticmethod
   def agrumSrcDir(s: str) -> str:

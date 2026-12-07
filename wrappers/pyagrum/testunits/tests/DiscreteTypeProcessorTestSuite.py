@@ -313,7 +313,8 @@ class DiscreteTypeProcessorTestCase(pyAgrumTestCase):
     with self.assertWarns(DeprecationWarning):
       self.assertEqual(audit["x1"].get("nbBins"), 3)
     with self.assertWarns(DeprecationWarning):
-      self.assertNotIn("nbBins", audit["x3"])
+      found = "nbBins" in audit["x3"]  # here, not in assertNotIn: the warning designates the line of the test
+    self.assertFalse(found)
 
   def testCreateVariableFromExpert(self):
     X = pd.DataFrame.from_dict(

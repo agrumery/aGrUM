@@ -156,6 +156,7 @@ def runTests(test_module: str, test_suite: str, log) -> int:
       ("PicklerTestSuite", ()),
       ("PRMexplorerTestSuite", ()),
       ("ProgressBarTestSuite", ()),
+      ("PyAgrumTestCaseTestSuite", ()),
       ("RandomGeneratorTestSuite", ()),
       ("SamplingTestSuite", ()),
       ("ScienceTestSuite", ()),

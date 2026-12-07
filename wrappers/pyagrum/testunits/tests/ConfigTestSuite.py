@@ -190,15 +190,24 @@ class TestConfig(pyAgrumTestCase):
       self.assertEqual(cfg.typed["sec", "oldkey"], 42)
       cfg["sec", "oldkey"] = 13
       self.assertEqual(cfg["sec", "newkey"], "13")
-    self.assertEqual(len(w), 3)
+      cfg.set("sec", "oldkey", 14)
+    self.assertEqual(len(w), 4)
     for warning in w:
       self.assertTrue(issubclass(warning.category, DeprecationWarning))
+      self.assertEqual(warning.filename, __file__)  # the call of the user, whatever the path in pyAgrum
 
     # the deprecated key is hidden from displays and validated against the target type
     self.assertNotIn("oldkey", str(cfg))
     self.assertTrue(cfg.doc("sec", "oldkey").startswith("deprecated -> sec.newkey"))
     with self.assertWarns(DeprecationWarning), self.assertRaises(ValueError):
       cfg["sec", "oldkey"] = "abc"
+    # the error wins over the deprecation when warnings are turned into exceptions ("-W error")
+    with warnings.catch_warnings():
+      warnings.simplefilter("error")
+      with self.assertRaises(ValueError):
+        cfg["sec", "oldkey"] = "abc"
+      with self.assertRaises(DeprecationWarning):  # without an error, the deprecation is raised
+        cfg["sec", "oldkey"] = 15
 
   def testJgumIndentComesFromConfiguration(self):
     bn = gum.fastBN("A->B")

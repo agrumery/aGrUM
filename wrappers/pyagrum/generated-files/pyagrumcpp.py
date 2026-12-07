@@ -508,8 +508,23 @@ class FastSyntax(_enum.IntEnum):
   MarkovRandomField = _pyagrumcpp.FastSyntax_MarkovRandomField
 
 
+import contextlib
+import os
+import sys
 import warnings
 from typing import NamedTuple
+
+
+def _stacklevelOfTheUser():
+  """The stacklevel designating, for a warning emitted by the caller, the first frame outside pyAgrum (the call of
+  the user): the number of frames of pyAgrum depends on the path (``config[...]``, ``config.set``, ``config.typed``),
+  and a warning attributed to pyAgrum is hidden by Python (``skip_file_prefixes`` needs Python 3.12)."""
+  package = os.path.dirname(os.path.abspath(__file__)) + os.sep
+  level, frame = 1, sys._getframe(1)
+  while frame is not None and os.path.abspath(frame.f_code.co_filename).startswith(package):
+    level += 1
+    frame = frame.f_back
+  return level
 
 
 class ConfigMetadata(NamedTuple):
@@ -1478,20 +1493,25 @@ class _Configuration(object):
       for i in range(0, len(rows), 2):
         kind, message = rows[i], rows[i + 1]
         if kind == "deprecation":
-          warnings.warn(f"[pyAgrum] {message}", DeprecationWarning, stacklevel=4)
+          warnings.warn(f"[pyAgrum] {message}", DeprecationWarning, stacklevel=_stacklevelOfTheUser())
         else:
-          warnings.warn(message, stacklevel=4)
+          warnings.warn(message, stacklevel=_stacklevelOfTheUser())
 
     def _run(self, name, *args):
       """Call a method of the C++ configuration, with the pyAgrum conventions for errors and warnings."""
       try:
-        return getattr(self, name)(*args)
-      except InvalidArgument as e:
-        raise ValueError(str(e)) from None
-      except OperationNotAllowed:
-        raise IndexError("[pyAgrum] No configuration to pop") from None
-      finally:
-        self._emitNotices()
+        result = getattr(self, name)(*args)
+      except Exception as e:
+    # the error wins over the notices, even when a warning filter turns them into exceptions ("-W error")
+        with contextlib.suppress(Warning):
+          self._emitNotices()
+        if isinstance(e, InvalidArgument):
+          raise ValueError(str(e)) from None
+        if isinstance(e, OperationNotAllowed):
+          raise IndexError("[pyAgrum] No configuration to pop") from None
+        raise
+      self._emitNotices()
+      return result
 
     def add_hook(self, fn):
       """Register a function (without argument) called after each change of the configuration (see ``set``,

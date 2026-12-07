@@ -27,6 +27,8 @@
           `bn2roc.getROCpoints`, `getPRpoints`, `showROC`... with `with_labels=False` refused the target label.
         - **`BNClassifier.fit`, `DiscreteTypeProcessor`**: `"+1"`, `"01"` made integer labels (`"1"`) not found in the
           data; `""` or `"²"` crashed; `bn2roc` read the labels `""` and `"NA"` as NaN.
+        - **Deprecated configuration keys**: the `DeprecationWarning` designates the call of the user (hidden before,
+          attributed to pyAgrum); under `-W error`, it no longer hides the `ValueError` of the call.
         - **`Loopy*Sampling.setVirtualLBPSize`**: a size <= 0, infinite or NaN (ignored before) raises `OutOfBounds`;
           a new size outdates the inference.
         - **SHALL values (`pyagrum.explain`)**: rows with a missing value (None, NaN) of a dict or a DataFrame are left
