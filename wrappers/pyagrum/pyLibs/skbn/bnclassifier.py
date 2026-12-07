@@ -50,7 +50,7 @@ import pandas
 import sklearn
 
 import pyagrum as gum
-from pyagrum.lib.discreteTypeProcessor import DiscreteTypeProcessor, check_int
+from pyagrum.lib.discreteTypeProcessor import DiscreteTypeProcessor, check_canonical_int, check_int
 
 from ._learningMethods import _fitChowLiu as BN_fitChowLiu
 from ._learningMethods import _fitNaiveBayes as BN_fitNaiveBayes
@@ -507,7 +507,7 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     is_int_varY = True
     min_vY = max_vY = None
     for value in self.classes_:
-      if not check_int(value):
+      if not check_canonical_int(value):
         is_int_varY = False
         break
       else:
@@ -574,7 +574,7 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
           self.threshold_ = 0.5
         else:
           mb_features = [n for n in self.MarkovBlanket_.names() if n != self.target_]
-          df_full = pandas.read_csv(csvfilename)
+          df_full = pandas.read_csv(csvfilename, dtype=str, keep_default_na=False)  # labels kept as written ("01")
           df_mb = df_full[[self.target_] + mb_features]
           mb_tmpfile = tempfile.NamedTemporaryFile(delete=False, suffix=".csv", mode="w")
           mb_csvfilename = mb_tmpfile.name
@@ -599,7 +599,9 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     ----------
     data : str or pandas.DataFrame
         Either the path to a CSV file or a pandas DataFrame containing both
-        the features and the target column.
+        the features and the target column. A CSV file is read as by ``pandas.read_csv(data)``, which guesses the
+        types: ``"01"`` or ``"+1"`` gives the integer 1, ``"NA"`` or an empty cell a missing value. To keep the
+        labels as written, give the DataFrame ``pandas.read_csv(data, dtype=str, keep_default_na=False)``.
     targetName : str
         Name of the column in data that contains the target values.
 

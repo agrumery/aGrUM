@@ -25,6 +25,8 @@
           (6 significant digits or `float` before), whatever the locale of the process.
         - **`BNClassifier.XYfromCSV(with_labels=False)`** (indices of labels in the CSV) raised `TypeError`;
           `bn2roc.getROCpoints`, `getPRpoints`, `showROC`... with `with_labels=False` refused the target label.
+        - **`BNClassifier.fit`, `DiscreteTypeProcessor`**: `"+1"`, `"01"` made integer labels (`"1"`) not found in the
+          data; `""` or `"²"` crashed; `bn2roc` read the labels `""` and `"NA"` as NaN.
         - **SHALL values (`pyagrum.explain`)**: rows with a missing value (None, NaN) of a dict or a DataFrame are left
           out, as for a Series; an error while computing SHAP/SHALL values of a dict is no longer hidden.
         - **`causalEffectEstimation`**: the random learners given by name (`"RandomForestRegressor"`,

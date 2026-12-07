@@ -48,12 +48,32 @@ import numpy as np
 import pandas as pd
 
 import pyagrum as gum
-from pyagrum.lib.discreteTypeProcessor import DiscreteTypeProcessor
+from pyagrum.lib.discreteTypeProcessor import DiscreteTypeProcessor, check_canonical_int, check_int
 
 from .pyAgrumTestSuite import addTests, pyAgrumTestCase
 
 
 class DiscreteTypeProcessorTestCase(pyAgrumTestCase):
+  def testCheckInt(self):
+    # the strings read by int(); canonical: written as Python writes the int
+    for v, isInt, isCanonical in (
+      ("3", True, True),
+      ("-3", True, True),
+      ("+3", True, False),
+      ("03", True, False),
+      ("\u0663", True, False),  # an Arabic-Indic 3, read by int()
+      ("", False, False),
+      ("-", False, False),
+      ("+", False, False),
+      ("\u00b2", False, False),  # a superscript 2: a digit, not read by int()
+      ("1.0", False, False),
+      (3, True, True),
+      (True, False, False),
+    ):
+      with self.subTest(v=v):
+        self.assertEqual(check_int(v), isInt)
+        self.assertEqual(check_canonical_int(v), isCanonical)
+
   def testCreateVariableFromDf(self):
     X = pd.DataFrame.from_dict(
       {

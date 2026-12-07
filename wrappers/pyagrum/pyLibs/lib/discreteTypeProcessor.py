@@ -91,10 +91,18 @@ def check_int(v: Any) -> bool:
     return True
 
   if isinstance(v, str):
-    if v[0] in ("-", "+"):
-      return v[1:].isdigit()
-    return v.isdigit()
+    # isdecimal: the digits read by int() ("²" is a digit but not a decimal)
+    digits = v[1:] if v[:1] in ("-", "+") else v
+    return digits.isdecimal()
   return False
+
+
+def check_canonical_int(v: Any) -> bool:
+  """
+  Test if v is an int or a str written as Python writes an int: ``"+1"`` or ``"01"`` are not, since the label of
+  their value (``"1"``) would differ from them
+  """
+  return check_int(v) and (not isinstance(v, str) or v == str(int(v)))
 
 
 def check_float(v: Any) -> bool:
@@ -870,7 +878,7 @@ class DiscreteTypeProcessor:
         return var
 
       possibleValuesX = sorted(foundValuesX)
-      is_int_var = all(map(check_int, possibleValuesX))
+      is_int_var = all(map(check_canonical_int, possibleValuesX))
       if is_int_var:
         possibleValuesX = [int(x) for x in possibleValuesX]
         max_v = int(possibleValuesX[-1])  # sorted

@@ -119,6 +119,52 @@ class BNClassifierFitTestCase(pyAgrumTestCase):
     clf.fit(X, y_str)
     self.assertEqual(set(clf.classes_), {"cat", "dog"})
 
+  def testFitYStringsWrittenAsIntegers(self):
+    # classes read as integers, but not written as Python writes them: they stay the labels of the target
+    X, y = _make_binary()
+    for negative, positive in (("-1", "+1"), ("00", "01")):
+      with self.subTest(classes=(negative, positive)):
+        y_str = np.where(y == 0, negative, positive)
+        clf = skbn.createBNClassifier()
+        clf.fit(X, y_str)
+        self.assertEqual(set(clf.classes_), {negative, positive})
+        self.assertEqual(set(clf.bn_.variable(clf.target_).labels()), {negative, positive})
+        self.assertTrue(set(clf.predict(X)) <= {negative, positive})
+
+  def testFitXStringsWrittenAsIntegers(self):
+    X, y = _make_binary()
+    for negative, positive in (("-1", "+1"), ("00", "01")):
+      with self.subTest(values=(negative, positive)):
+        df = pd.DataFrame(X, columns=[f"f{i}" for i in range(X.shape[1])])
+        df["A"] = np.where(y == 0, negative, positive)
+        clf = skbn.createBNClassifier()
+        clf.fit(df, y)
+        self.assertEqual(len(clf.predict(df)), len(y))
+
+  def testFitStringsNotReadByInt(self):
+    # an empty string or a digit that int() does not read ("²") is a label, not an integer
+    X, y = _make_binary()
+    for negative, positive in (("", "1"), ("²", "1")):
+      with self.subTest(values=(negative, positive)):
+        y_str = np.where(y == 0, negative, positive)
+        clf = skbn.createBNClassifier()
+        clf.fit(X, y_str)
+        self.assertEqual(set(clf.bn_.variable(clf.target_).labels()), {negative, positive})
+
+        df = pd.DataFrame(X, columns=[f"f{i}" for i in range(X.shape[1])])
+        df["A"] = y_str
+        clf = skbn.createBNClassifier()
+        clf.fit(df, y)
+        self.assertEqual(len(clf.predict(df)), len(y))
+
+  def testFitYStringsOfIntegers(self):
+    # classes written as Python writes integers: the target is still a numerical variable
+    X, y = _make_binary()
+    clf = skbn.createBNClassifier()
+    clf.fit(X, np.where(y == 0, "-1", "1"))
+    self.assertEqual(clf.bn_.variable(clf.target_).labels(), ("-1", "1"))
+    self.assertNotEqual(clf.bn_.variable(clf.target_).varType(), pyagrum.VarType_LABELIZED)
+
   def testFitYBool(self):
     X, y = _make_binary()
     clf = skbn.createBNClassifier()
