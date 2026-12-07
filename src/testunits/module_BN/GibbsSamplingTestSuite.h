@@ -61,11 +61,16 @@
 // must be last include
 
 
-#define EPSILON_FOR_GIBBS_SIMPLE_TEST 2e-1
-#define EPSILON_FOR_GIBBS             1e-1
+#define EPSILON_FOR_GIBBS 1e-1
 
-#define EPSILON_FOR_GIBBS_HARD_TEST 2e-1
-#define EPSILON_FOR_HARD_GIBBS      1e-1
+
+// The precision tests run once, stopped by GIBBS_MAXITER samples only (after the burn-in). Largest
+// error over the nodes, measured for each block on 1000 seeds (random CPTs and samples,
+// 2026-12-07): median 0.008 to 0.015, 99% quantile 0.014 to 0.024, max 0.030. The tail,
+// extrapolated from the quantiles 90% and 99% (one decade every q99 - q90), stays below
+// GIBBS_TOLERANCE with a probability above 1 - 1e-6 for every block (but asia, see there).
+constexpr auto GIBBS_MAXITER   = gum::Size(20000);
+constexpr auto GIBBS_TOLERANCE = 0.05;
 
 namespace gum_tests {
 
@@ -105,12 +110,10 @@ namespace gum_tests {
     lazy.makeInference();
 
     try {
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::GibbsSampling< double > inf(&bn);
-        inf.setEpsilon(EPSILON_FOR_GIBBS);
-        inf.setVerbosity(false);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_GIBBS_SIMPLE_TEST)
+      gum::GibbsSampling< double > inf(&bn);
+      stopOnMaxIterOnly(inf, GIBBS_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(GIBBS_TOLERANCE);
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
       CHECK(false);
@@ -127,14 +130,12 @@ namespace gum_tests {
     lazy.makeInference();
 
     try {
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::GibbsSampling< double > inf(&bn);
-        inf.addEvidence("d", 0);
-        inf.addEvidence("g", 1);
-        inf.setEpsilon(EPSILON_FOR_GIBBS);
-        inf.setVerbosity(false);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_GIBBS_SIMPLE_TEST)
+      gum::GibbsSampling< double > inf(&bn);
+      inf.addEvidence("d", 0);
+      inf.addEvidence("g", 1);
+      stopOnMaxIterOnly(inf, GIBBS_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(GIBBS_TOLERANCE);
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
       CHECK(false);
@@ -151,13 +152,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName(ev), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::GibbsSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName(ev), 0);
-        inf.setEpsilon(EPSILON_FOR_GIBBS);
-        inf.setVerbosity(false);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_GIBBS_SIMPLE_TEST)
+      gum::GibbsSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName(ev), 0);
+      stopOnMaxIterOnly(inf, GIBBS_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(GIBBS_TOLERANCE);
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
       CHECK(false);
@@ -174,13 +173,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName(ev), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::GibbsSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName(ev), 0);
-        inf.setEpsilon(EPSILON_FOR_GIBBS);
-        inf.setVerbosity(false);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_GIBBS_SIMPLE_TEST)
+      gum::GibbsSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName(ev), 0);
+      stopOnMaxIterOnly(inf, GIBBS_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(GIBBS_TOLERANCE);
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
       CHECK(false);
@@ -197,13 +194,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName(ev), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::GibbsSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName(ev), 0);
-        inf.setEpsilon(EPSILON_FOR_GIBBS);
-        inf.setVerbosity(false);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_GIBBS_SIMPLE_TEST)
+      gum::GibbsSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName(ev), 0);
+      stopOnMaxIterOnly(inf, GIBBS_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(GIBBS_TOLERANCE);
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
       CHECK(false);
@@ -221,15 +216,13 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName("h"), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::GibbsSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName("e"), 0);
-        inf.addEvidence(bn.idFromName("b"), 1);
-        inf.addEvidence(bn.idFromName("h"), 0);
-        inf.setEpsilon(EPSILON_FOR_GIBBS);
-        inf.setVerbosity(false);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_GIBBS_SIMPLE_TEST)
+      gum::GibbsSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName("e"), 0);
+      inf.addEvidence(bn.idFromName("b"), 1);
+      inf.addEvidence(bn.idFromName("h"), 0);
+      stopOnMaxIterOnly(inf, GIBBS_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(GIBBS_TOLERANCE);
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
       CHECK(false);
@@ -248,15 +241,13 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName("h"), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::GibbsSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName("e"), 0);
-        inf.addEvidence(bn.idFromName("b"), 1);
-        inf.addEvidence(bn.idFromName("h"), 0);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_GIBBS);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_GIBBS_SIMPLE_TEST)
+      gum::GibbsSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName("e"), 0);
+      inf.addEvidence(bn.idFromName("b"), 1);
+      inf.addEvidence(bn.idFromName("h"), 0);
+      stopOnMaxIterOnly(inf, GIBBS_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(GIBBS_TOLERANCE);
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
       CHECK(false);
@@ -271,12 +262,10 @@ namespace gum_tests {
       gum::LazyPropagation< double > lazy(&bn);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::GibbsSampling< double > inf(&bn);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_GIBBS);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_GIBBS_SIMPLE_TEST)
+      gum::GibbsSampling< double > inf(&bn);
+      stopOnMaxIterOnly(inf, GIBBS_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(GIBBS_TOLERANCE);
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
       CHECK(false);
@@ -287,13 +276,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName("a"), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::GibbsSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName("a"), 0);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_GIBBS);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_GIBBS_SIMPLE_TEST)
+      gum::GibbsSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName("a"), 0);
+      stopOnMaxIterOnly(inf, GIBBS_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(GIBBS_TOLERANCE);
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
       CHECK(false);
@@ -304,13 +291,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName("d"), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::GibbsSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName("d"), 0);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_GIBBS);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_GIBBS_SIMPLE_TEST)
+      gum::GibbsSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName("d"), 0);
+      stopOnMaxIterOnly(inf, GIBBS_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(GIBBS_TOLERANCE);
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
       CHECK(false);
@@ -327,12 +312,10 @@ namespace gum_tests {
       gum::LazyPropagation< double > lazy(&bn);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::GibbsSampling< double > inf(&bn);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_GIBBS);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_GIBBS_SIMPLE_TEST)
+      gum::GibbsSampling< double > inf(&bn);
+      stopOnMaxIterOnly(inf, GIBBS_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(GIBBS_TOLERANCE);
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
       CHECK(false);
@@ -343,13 +326,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName("a"), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::GibbsSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName("a"), 0);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_GIBBS);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_GIBBS_SIMPLE_TEST)
+      gum::GibbsSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName("a"), 0);
+      stopOnMaxIterOnly(inf, GIBBS_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(GIBBS_TOLERANCE);
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
       CHECK(false);
@@ -360,13 +341,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName("d"), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::GibbsSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName("d"), 0);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_GIBBS);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_GIBBS_SIMPLE_TEST)
+      gum::GibbsSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName("d"), 0);
+      stopOnMaxIterOnly(inf, GIBBS_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(GIBBS_TOLERANCE);
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
       CHECK(false);
@@ -384,13 +363,10 @@ namespace gum_tests {
       gum::LazyPropagation< double > lazy(&bn);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::GibbsSampling< double > inf(&bn);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_HARD_GIBBS);
-        inf.setMinEpsilonRate(0.001);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_GIBBS_HARD_TEST)
+      gum::GibbsSampling< double > inf(&bn);
+      stopOnMaxIterOnly(inf, GIBBS_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(0.07);   // asia (deterministic node): measured 0.061 for 1e-6
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
       CHECK(false);
@@ -486,9 +462,10 @@ namespace gum_tests {
     fill("l", [&val](const gum::Instantiation& I) { return val(I, "g") == 1 ? 0.6 : 0.1; });
     fill("s", [&val](const gum::Instantiation& I) { return val(I, "i") == 1 ? 0.8 : 0.05; });
 
-    // stopped by 40000 samples only. Largest error over the nodes, measured on 1000 seeds for each
-    // evidence: median 0.007 to 0.009, 99% quantile 0.019 to 0.024, max 0.031; the tail decreases
-    // by a factor 10 every 0.007: RELEVANT_ERR is exceeded less than once in 10^5 runs
+    // stopped by 2 * GIBBS_MAXITER samples only. Largest error over the nodes, measured on 1000
+    // seeds for each evidence: median 0.007 to 0.009, 99% quantile 0.019 to 0.024, max 0.031; the
+    // tail decreases by a factor 10 every 0.007: RELEVANT_ERR is exceeded less than once in 10^5
+    // runs
     const double                                           RELEVANT_ERR = 0.05;
     const std::vector< std::map< std::string, gum::Idx > > evidences{{}, {{"d", 1}}, {{"g", 1}}};
     for (const auto& evidence: evidences) {
@@ -500,13 +477,9 @@ namespace gum_tests {
       gum::GibbsSampling< double > inf(&bn);
       for (const auto& [name, value]: evidence)
         inf.addEvidence(name, value);
-      inf.setVerbosity(false);
-      inf.disableEpsilon();
-      inf.disableMinEpsilonRate();
-      inf.disableMaxTime();
-      inf.setMaxIter(40000);
+      stopOnMaxIterOnly(inf, 2 * GIBBS_MAXITER);
       inf.makeInference();
-      CHECK(compareInference(__FILE__, __LINE__, bn, lazy, inf, RELEVANT_ERR));
+      GUM_CHECK_APPROXIMATION(RELEVANT_ERR);
     }
   }
 
@@ -662,11 +635,11 @@ namespace gum_tests {
     lazy.makeInference();
 
     gum::GibbsSampling< double > inf(&bn);
+    stopOnMaxIterOnly(inf, GIBBS_MAXITER);
     inf.setBurnIn(0);
-    inf.setEpsilon(1e-2);
-    inf.setVerbosity(false);
     GUM_CHECK_ASSERT_THROWS_NOTHING(inf.makeInference());
-    GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(inf.posterior("B"), lazy.posterior("B"), 0.1);
+    GUM_CHECK_APPROX_ERROR(tensorError(lazy.posterior("B"), inf.posterior("B")),
+                           0.08);   // measured: tolerance for 1e-6 below 0.068
   }
 
   GUM_TEST(GibbsWithExplicitTargetAndEvidence) {
@@ -682,17 +655,19 @@ namespace gum_tests {
     lazy.makeInference();
 
     gum::GibbsSampling< double > inf(&bn);
-    inf.setEpsilon(1e-3);
-    inf.setVerbosity(false);
+    stopOnMaxIterOnly(inf, GIBBS_MAXITER);
     inf.addTarget("A");
     inf.addEvidence("B", 1);
     GUM_CHECK_ASSERT_THROWS_NOTHING(inf.makeInference());
-    GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(lazy.posterior("A"), inf.posterior("A"), 0.1);
+    GUM_CHECK_APPROX_ERROR(tensorError(lazy.posterior("A"), inf.posterior("A")),
+                           0.02);   // measured: tolerance for 1e-6 below 0.013
   }
 
   // the inference follows the CPTs changed in place after invalidateTensors()
   GUM_TEST(GibbsInvalidateTensors) {
-    CHECK_LE(errorAfterInvalidateTensors< gum::GibbsSampling< double > >(), 0.05);
+    GUM_CHECK_APPROX_ERROR(
+        errorAfterInvalidateTensors< gum::GibbsSampling< double > >(GIBBS_MAXITER),
+        0.02);   // measured: tolerance for 1e-6 below 0.013
   }
 
   // largest difference between the posteriors of a Gibbs sampler and of an exact inference
@@ -701,9 +676,10 @@ namespace gum_tests {
                                 const std::map< std::string, gum::Idx >& evidence) {
     gum::LazyPropagation< double > lazy(&bn);
     GIBBS                          inf(&bn);
-    inf.setVerbosity(false);
-    inf.setEpsilon(1e-2);
-    inf.setMaxTime(60);
+    // asia: 0.063 for 1e-6 with GIBBS_MAXITER; with 2 * GIBBS_MAXITER, 0.049 (GibbsSampling) and
+    // 0.032 (LoopySamplingInference) for 1e-6, the other blocks below 0.034 (1000 seeds,
+    // 2026-12-09)
+    stopOnMaxIterOnly(inf, 2 * GIBBS_MAXITER);
     for (const auto& [name, value]: evidence) {
       lazy.addEvidence(name, value);
       inf.addEvidence(name, value);
@@ -728,10 +704,10 @@ namespace gum_tests {
     copies.cpt("B").fillWith({1, 0, 0, 1});
     copies.cpt("C").fillWith({1, 0, 0, 1});
     copies.cpt("D").fillWith({0.8, 0.2, 0.4, 0.6});
-    CHECK_LT(gibbsErrorWithEvidence< GIBBS >(copies, {}), 0.05);
-    CHECK_LT(gibbsErrorWithEvidence< GIBBS >(copies, {{"D", 1}}), 0.05);
+    GUM_CHECK_APPROX_ERROR(gibbsErrorWithEvidence< GIBBS >(copies, {}), 0.05);
+    GUM_CHECK_APPROX_ERROR(gibbsErrorWithEvidence< GIBBS >(copies, {{"D", 1}}), 0.05);
     // an observed deterministic node constrains its parents
-    CHECK_LT(gibbsErrorWithEvidence< GIBBS >(copies, {{"C", 0}}), 0.05);
+    GUM_CHECK_APPROX_ERROR(gibbsErrorWithEvidence< GIBBS >(copies, {{"C", 0}}), 0.05);
 
     // a deterministic OR of two variables (as either in asia)
     auto orGate = gum::BayesNet< double >::fastPrototype("A->C<-B;C->D");
@@ -739,15 +715,17 @@ namespace gum_tests {
     orGate.cpt("B").fillWith({0.7, 0.3});
     orGate.cpt("C").fillWith({1, 0, 0, 1, 0, 1, 0, 1});
     orGate.cpt("D").fillWith({0.9, 0.1, 0.2, 0.8});
-    CHECK_LT(gibbsErrorWithEvidence< GIBBS >(orGate, {}), 0.05);
-    CHECK_LT(gibbsErrorWithEvidence< GIBBS >(orGate, {{"D", 1}}), 0.05);
+    GUM_CHECK_APPROX_ERROR(gibbsErrorWithEvidence< GIBBS >(orGate, {}), 0.05);
+    GUM_CHECK_APPROX_ERROR(gibbsErrorWithEvidence< GIBBS >(orGate, {{"D", 1}}), 0.05);
 
     gum::BayesNet< double >  asia;
     gum::BIFReader< double > reader(&asia, GET_RESSOURCES_PATH("bif/asia.bif"));
     reader.trace(false);
     reader.proceed();
-    CHECK_LT(gibbsErrorWithEvidence< GIBBS >(asia, {}), 0.05);
-    CHECK_LT(gibbsErrorWithEvidence< GIBBS >(asia, {{"dyspnoea", 0}, {"positive_XraY", 0}}), 0.05);
+    GUM_CHECK_APPROX_ERROR(gibbsErrorWithEvidence< GIBBS >(asia, {}), 0.05);
+    GUM_CHECK_APPROX_ERROR(
+        gibbsErrorWithEvidence< GIBBS >(asia, {{"dyspnoea", 0}, {"positive_XraY", 0}}),
+        0.05);
 
     // every non-observed node is deterministic: the chain is constant, and exact
     CHECK_LT(gibbsErrorWithEvidence< GIBBS >(copies, {{"A", 1}, {"D", 0}}), 1e-10);

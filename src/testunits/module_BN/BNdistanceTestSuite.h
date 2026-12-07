@@ -53,6 +53,7 @@
 #include <agrum/BN/BayesNet.h>
 #include <agrum/BN/io/BIF/BIFReader.h>
 
+#include <testunits/gumtest/AgrumApproximationUtils.h>
 #include <testunits/gumtest/AgrumTestSuite.h>
 #include <testunits/gumtest/utils.h>
 
@@ -94,9 +95,7 @@ namespace gum_tests {
 
     DISTANCE kl(netP, netQ);
     kl.setVerbosity(true);
-    kl.disableEpsilon();
-    kl.disableMinEpsilonRate();
-    kl.disableMaxTime();
+    onlyMaxIterStops(kl);
     kl.setMaxIter(50000);
     CHECK_LT(std::fabs(kl.klPQ() - 0.241864114), 0.02);
     CHECK_LT(std::fabs(kl.klQP() - 0.399826689), 0.1);
@@ -339,8 +338,7 @@ namespace gum_tests {
 
     // only maxIter stops the schemes
     gum::MCBNDistance< double > mc(netP, netQ);
-    mc.disableEpsilon();
-    mc.disableMinEpsilonRate();
+    onlyMaxIterStops(mc);
     mc.setMaxIter(400);
     const double klPQ = mc.klPQ();
     CHECK_EQ(mc.nbrIterations(), static_cast< gum::Size >(400));
@@ -353,8 +351,7 @@ namespace gum_tests {
 
     gum::GibbsBNdistance< double > gibbs(netP, netQ);
     gibbs.setBurnIn(0);
-    gibbs.disableEpsilon();
-    gibbs.disableMinEpsilonRate();
+    onlyMaxIterStops(gibbs);
     gibbs.setMaxIter(400);
     gibbs.compute();
     CHECK_EQ(gibbs.nbrIterations(), static_cast< gum::Size >(400));
@@ -397,8 +394,7 @@ namespace gum_tests {
       gum::GibbsBNdistance< double > gibbs(bn1, bn2);
       for (gum::ApproximationScheme* algo: {static_cast< gum::ApproximationScheme* >(&mc),
                                             static_cast< gum::ApproximationScheme* >(&gibbs)}) {
-        algo->disableEpsilon();
-        algo->disableMinEpsilonRate();
+        onlyMaxIterStops(*algo);
         algo->setMaxIter(200000);
       }
       for (const double estimate: {mc.jsd(), gibbs.jsd()}) {
@@ -490,8 +486,7 @@ namespace gum_tests {
 
     gum::ExactBNdistance< double > exact(p, q);
     gum::GibbsBNdistance< double > gibbs(p, q);
-    gibbs.disableEpsilon();
-    gibbs.disableMinEpsilonRate();
+    onlyMaxIterStops(gibbs);
     gibbs.setMaxIter(200000);
     CHECK(fabs(gibbs.klPQ() - exact.klPQ()) < 0.02);
     CHECK(fabs(gibbs.hellinger() - exact.hellinger()) < 0.02);

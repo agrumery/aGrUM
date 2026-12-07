@@ -104,14 +104,6 @@ namespace gum_tests {
       CHECK(scheme.isEnabledMaxTime());
     }
 
-    // only maxIter stops the scheme: the number of iterations shows which parameters were used
-    static void onlyMaxIterStops(gum::IApproximationSchemeConfiguration& scheme, gum::Size period) {
-      scheme.disableEpsilon();
-      scheme.disableMinEpsilonRate();
-      scheme.disableMaxTime();
-      scheme.setPeriodSize(period);
-    }
-
     // counts the ends of the computations of a scheme
     class StopCounter: public gum::ApproximationSchemeListener {
       public:
@@ -129,7 +121,8 @@ namespace gum_tests {
     // changed: the next inference does nothing
     template < typename ENGINE >
     static void checkChangedParameterInvalidatesTheInference(ENGINE& engine, gum::Size period) {
-      onlyMaxIterStops(engine, period);
+      onlyMaxIterStops(engine);
+      engine.setPeriodSize(period);
       engine.setMaxIter(4 * period);
       StopCounter counter(engine);
       engine.makeInference();
@@ -201,7 +194,8 @@ namespace gum_tests {
     template < typename ENGINE >
     static void checkVirtualLBPSizeSetter(const gum::BayesNet< double >& bn) {
       ENGINE engine(&bn);
-      onlyMaxIterStops(engine, 100);
+      onlyMaxIterStops(engine);
+      engine.setPeriodSize(100);
       engine.setMaxIter(200);
       engine.setVirtualLBPSize(250);
       engine.makeInference();
@@ -447,7 +441,8 @@ namespace gum_tests {
     auto               bn = buildBN();
 
     gum::GibbsSampling< double > engine(&bn);
-    onlyMaxIterStops(engine, 200);
+    onlyMaxIterStops(engine);
+    engine.setPeriodSize(200);
     engine.setVerbosity(true);
     engine.setBurnIn(0);
     engine.setMaxIter(400);

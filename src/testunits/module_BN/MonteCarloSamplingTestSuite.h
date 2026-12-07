@@ -59,8 +59,15 @@
 
 // must be last include
 
-#define EPSILON_FOR_MONTECARLO_SIMPLE_TEST 15e-2
-#define EPSILON_FOR_MONTECARLO             2e-1
+#define EPSILON_FOR_MONTECARLO 2e-1
+
+// The precision tests run once, stopped by MONTECARLO_MAXITER samples only. Largest error over the
+// nodes, measured for each block on 1000 seeds (random CPTs and samples, 2026-12-07): median 0.006
+// to 0.010, 99% quantile 0.014 to 0.017, max 0.023. The tail, extrapolated from the quantiles 90%
+// and 99% (one decade every q99 - q90), stays below MONTECARLO_TOLERANCE with a probability above
+// 1 - 1e-6 for every block.
+constexpr auto MONTECARLO_MAXITER   = gum::Size(10000);
+constexpr auto MONTECARLO_TOLERANCE = 0.035;
 
 namespace gum_tests {
 
@@ -102,11 +109,10 @@ namespace gum_tests {
     lazy.makeInference();
 
     try {
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::MonteCarloSampling< double > inf(&bn);
-        inf.setEpsilon(EPSILON_FOR_MONTECARLO);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_MONTECARLO_SIMPLE_TEST)
+      gum::MonteCarloSampling< double > inf(&bn);
+      stopOnMaxIterOnly(inf, MONTECARLO_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(MONTECARLO_TOLERANCE);
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
       CHECK(false);
@@ -121,11 +127,10 @@ namespace gum_tests {
     lazy.makeInference();
 
     try {
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::MonteCarloSampling< double > inf(&bn);
-        inf.setEpsilon(EPSILON_FOR_MONTECARLO);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_MONTECARLO_SIMPLE_TEST)
+      gum::MonteCarloSampling< double > inf(&bn);
+      stopOnMaxIterOnly(inf, MONTECARLO_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(MONTECARLO_TOLERANCE);
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
       CHECK(false);
@@ -143,12 +148,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName(ev), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::MonteCarloSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName(ev), 0);
-        inf.setEpsilon(EPSILON_FOR_MONTECARLO);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_MONTECARLO_SIMPLE_TEST)
+      gum::MonteCarloSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName(ev), 0);
+      stopOnMaxIterOnly(inf, MONTECARLO_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(MONTECARLO_TOLERANCE);
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
       CHECK(false);
@@ -165,13 +169,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName(ev), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::MonteCarloSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName(ev), 0);
-        inf.setEpsilon(EPSILON_FOR_MONTECARLO);
-        inf.setVerbosity(false);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_MONTECARLO_SIMPLE_TEST)
+      gum::MonteCarloSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName(ev), 0);
+      stopOnMaxIterOnly(inf, MONTECARLO_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(MONTECARLO_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -189,13 +191,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName(ev), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::MonteCarloSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName(ev), 0);
-        inf.setEpsilon(EPSILON_FOR_MONTECARLO);
-        inf.setVerbosity(false);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_MONTECARLO_SIMPLE_TEST)
+      gum::MonteCarloSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName(ev), 0);
+      stopOnMaxIterOnly(inf, MONTECARLO_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(MONTECARLO_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -214,15 +214,13 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName("h"), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::MonteCarloSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName("e"), 0);
-        inf.addEvidence(bn.idFromName("b"), 1);
-        inf.addEvidence(bn.idFromName("h"), 0);
-        inf.setEpsilon(EPSILON_FOR_MONTECARLO);
-        inf.setVerbosity(false);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_MONTECARLO_SIMPLE_TEST)
+      gum::MonteCarloSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName("e"), 0);
+      inf.addEvidence(bn.idFromName("b"), 1);
+      inf.addEvidence(bn.idFromName("h"), 0);
+      stopOnMaxIterOnly(inf, MONTECARLO_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(MONTECARLO_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -242,15 +240,13 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName("h"), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::MonteCarloSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName("e"), 0);
-        inf.addEvidence(bn.idFromName("b"), 1);
-        inf.addEvidence(bn.idFromName("h"), 0);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_MONTECARLO);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_MONTECARLO_SIMPLE_TEST)
+      gum::MonteCarloSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName("e"), 0);
+      inf.addEvidence(bn.idFromName("b"), 1);
+      inf.addEvidence(bn.idFromName("h"), 0);
+      stopOnMaxIterOnly(inf, MONTECARLO_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(MONTECARLO_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -266,12 +262,10 @@ namespace gum_tests {
       gum::LazyPropagation< double > lazy(&bn);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::MonteCarloSampling< double > inf(&bn);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_MONTECARLO);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_MONTECARLO_SIMPLE_TEST)
+      gum::MonteCarloSampling< double > inf(&bn);
+      stopOnMaxIterOnly(inf, MONTECARLO_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(MONTECARLO_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -283,13 +277,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName("a"), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::MonteCarloSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName("a"), 0);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_MONTECARLO);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_MONTECARLO_SIMPLE_TEST)
+      gum::MonteCarloSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName("a"), 0);
+      stopOnMaxIterOnly(inf, MONTECARLO_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(MONTECARLO_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -301,13 +293,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName("d"), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::MonteCarloSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName("d"), 0);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_MONTECARLO);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_MONTECARLO_SIMPLE_TEST)
+      gum::MonteCarloSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName("d"), 0);
+      stopOnMaxIterOnly(inf, MONTECARLO_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(MONTECARLO_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -324,12 +314,10 @@ namespace gum_tests {
       gum::LazyPropagation< double > lazy(&bn);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::MonteCarloSampling< double > inf(&bn);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_MONTECARLO);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_MONTECARLO_SIMPLE_TEST)
+      gum::MonteCarloSampling< double > inf(&bn);
+      stopOnMaxIterOnly(inf, MONTECARLO_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(MONTECARLO_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -341,13 +329,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName("a"), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::MonteCarloSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName("a"), 0);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_MONTECARLO);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_MONTECARLO_SIMPLE_TEST)
+      gum::MonteCarloSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName("a"), 0);
+      stopOnMaxIterOnly(inf, MONTECARLO_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(MONTECARLO_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -359,13 +345,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName("d"), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::MonteCarloSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName("d"), 0);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_MONTECARLO);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_MONTECARLO_SIMPLE_TEST)
+      gum::MonteCarloSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName("d"), 0);
+      stopOnMaxIterOnly(inf, MONTECARLO_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(MONTECARLO_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -384,12 +368,10 @@ namespace gum_tests {
       gum::LazyPropagation< double > lazy(&bn);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::MonteCarloSampling< double > inf(&bn);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_MONTECARLO);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_MONTECARLO_SIMPLE_TEST)
+      gum::MonteCarloSampling< double > inf(&bn);
+      stopOnMaxIterOnly(inf, MONTECARLO_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(MONTECARLO_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -408,12 +390,10 @@ namespace gum_tests {
       gum::LazyPropagation< double > lazy(&bn);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::MonteCarloSampling< double > inf(&bn);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_MONTECARLO);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_MONTECARLO_SIMPLE_TEST)
+      gum::MonteCarloSampling< double > inf(&bn);
+      stopOnMaxIterOnly(inf, MONTECARLO_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(MONTECARLO_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -496,17 +476,19 @@ namespace gum_tests {
     lazy.makeInference();
 
     gum::MonteCarloSampling< double > inf(&bn);
-    inf.setEpsilon(1e-3);
-    inf.setVerbosity(false);
+    stopOnMaxIterOnly(inf, MONTECARLO_MAXITER);
     inf.addTarget("A");
     inf.addEvidence("B", 1);
     GUM_CHECK_ASSERT_THROWS_NOTHING(inf.makeInference());
-    GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(lazy.posterior("A"), inf.posterior("A"), 0.05);
+    // measured on 1000 seeds: 99% quantile 0.006, tolerance for 1e-6 below 0.013
+    GUM_CHECK_APPROX_ERROR(tensorError(lazy.posterior("A"), inf.posterior("A")), 0.015);
   }
 
   // the inference follows the CPTs changed in place after invalidateTensors()
   GUM_TEST(MonteCarloInvalidateTensors) {
-    CHECK_LE(errorAfterInvalidateTensors< gum::MonteCarloSampling< double > >(), 0.05);
+    GUM_CHECK_APPROX_ERROR(
+        errorAfterInvalidateTensors< gum::MonteCarloSampling< double > >(MONTECARLO_MAXITER),
+        0.02);   // measured on 1000 seeds: tolerance for 1e-6 below 0.015
   }
 
   // non-regression: on a deterministic BN, all the samples agree; the error (length of a Wald

@@ -60,8 +60,15 @@
 
 // must be last include
 
-#define EPSILON_FOR_IMPORTANCE_SIMPLE_TEST 15e-2
-#define EPSILON_FOR_IMPORTANCE             7e-2
+#define EPSILON_FOR_IMPORTANCE 7e-2
+
+// The precision tests run once, stopped by IMPORTANCE_MAXITER samples only. Largest error over the
+// nodes, measured for each block on 1000 seeds (random CPTs and samples, 2026-12-07): median 0.006
+// to 0.011, 99% quantile 0.015 to 0.017, max 0.021. The tail, extrapolated from the quantiles 90%
+// and 99% (one decade every q99 - q90), stays below IMPORTANCE_TOLERANCE with a probability above
+// 1 - 1e-6 for every block.
+constexpr auto IMPORTANCE_MAXITER   = gum::Size(10000);
+constexpr auto IMPORTANCE_TOLERANCE = 0.035;
 
 namespace gum_tests {
 
@@ -102,12 +109,10 @@ namespace gum_tests {
 
 
     try {
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::ImportanceSampling< double > inf(&bn);
-
-        inf.setEpsilon(EPSILON_FOR_IMPORTANCE);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_IMPORTANCE_SIMPLE_TEST)
+      gum::ImportanceSampling< double > inf(&bn);
+      stopOnMaxIterOnly(inf, IMPORTANCE_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(IMPORTANCE_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -125,12 +130,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName(ev), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::ImportanceSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName(ev), 0);
-        inf.setEpsilon(EPSILON_FOR_IMPORTANCE);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_IMPORTANCE_SIMPLE_TEST)
+      gum::ImportanceSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName(ev), 0);
+      stopOnMaxIterOnly(inf, IMPORTANCE_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(IMPORTANCE_TOLERANCE);
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
       CHECK(false);
@@ -147,13 +151,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName(ev), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::ImportanceSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName(ev), 0);
-        inf.setEpsilon(EPSILON_FOR_IMPORTANCE);
-        inf.setVerbosity(false);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_IMPORTANCE_SIMPLE_TEST)
+      gum::ImportanceSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName(ev), 0);
+      stopOnMaxIterOnly(inf, IMPORTANCE_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(IMPORTANCE_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -171,13 +173,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName(ev), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::ImportanceSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName(ev), 0);
-        inf.setEpsilon(EPSILON_FOR_IMPORTANCE);
-        inf.setVerbosity(false);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_IMPORTANCE_SIMPLE_TEST)
+      gum::ImportanceSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName(ev), 0);
+      stopOnMaxIterOnly(inf, IMPORTANCE_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(IMPORTANCE_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -196,15 +196,13 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName("h"), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::ImportanceSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName("e"), 0);
-        inf.addEvidence(bn.idFromName("b"), 1);
-        inf.addEvidence(bn.idFromName("h"), 0);
-        inf.setEpsilon(EPSILON_FOR_IMPORTANCE);
-        inf.setVerbosity(false);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_IMPORTANCE_SIMPLE_TEST)
+      gum::ImportanceSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName("e"), 0);
+      inf.addEvidence(bn.idFromName("b"), 1);
+      inf.addEvidence(bn.idFromName("h"), 0);
+      stopOnMaxIterOnly(inf, IMPORTANCE_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(IMPORTANCE_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -224,15 +222,13 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName("h"), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::ImportanceSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName("e"), 0);
-        inf.addEvidence(bn.idFromName("b"), 1);
-        inf.addEvidence(bn.idFromName("h"), 0);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_IMPORTANCE);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_IMPORTANCE_SIMPLE_TEST)
+      gum::ImportanceSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName("e"), 0);
+      inf.addEvidence(bn.idFromName("b"), 1);
+      inf.addEvidence(bn.idFromName("h"), 0);
+      stopOnMaxIterOnly(inf, IMPORTANCE_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(IMPORTANCE_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -248,12 +244,10 @@ namespace gum_tests {
       gum::LazyPropagation< double > lazy(&bn);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::ImportanceSampling< double > inf(&bn);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_IMPORTANCE);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_IMPORTANCE_SIMPLE_TEST)
+      gum::ImportanceSampling< double > inf(&bn);
+      stopOnMaxIterOnly(inf, IMPORTANCE_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(IMPORTANCE_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -265,13 +259,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName("a"), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::ImportanceSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName("a"), 0);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_IMPORTANCE);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_IMPORTANCE_SIMPLE_TEST)
+      gum::ImportanceSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName("a"), 0);
+      stopOnMaxIterOnly(inf, IMPORTANCE_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(IMPORTANCE_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -283,13 +275,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName("d"), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::ImportanceSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName("d"), 0);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_IMPORTANCE);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_IMPORTANCE_SIMPLE_TEST)
+      gum::ImportanceSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName("d"), 0);
+      stopOnMaxIterOnly(inf, IMPORTANCE_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(IMPORTANCE_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -307,12 +297,10 @@ namespace gum_tests {
       gum::LazyPropagation< double > lazy(&bn);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::ImportanceSampling< double > inf(&bn);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_IMPORTANCE);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_IMPORTANCE_SIMPLE_TEST)
+      gum::ImportanceSampling< double > inf(&bn);
+      stopOnMaxIterOnly(inf, IMPORTANCE_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(IMPORTANCE_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -324,13 +312,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName("a"), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::ImportanceSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName("a"), 0);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_IMPORTANCE);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_IMPORTANCE_SIMPLE_TEST)
+      gum::ImportanceSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName("a"), 0);
+      stopOnMaxIterOnly(inf, IMPORTANCE_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(IMPORTANCE_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -343,13 +329,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName("d"), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::ImportanceSampling< double > inf(&bn);
-        inf.addEvidence(bn.idFromName("d"), 0);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_IMPORTANCE);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_IMPORTANCE_SIMPLE_TEST)
+      gum::ImportanceSampling< double > inf(&bn);
+      inf.addEvidence(bn.idFromName("d"), 0);
+      stopOnMaxIterOnly(inf, IMPORTANCE_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(IMPORTANCE_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -391,12 +375,10 @@ namespace gum_tests {
       gum::LazyPropagation< double > lazy(&bn);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::ImportanceSampling< double > inf(&bn);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_IMPORTANCE);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_IMPORTANCE_SIMPLE_TEST)
+      gum::ImportanceSampling< double > inf(&bn);
+      stopOnMaxIterOnly(inf, IMPORTANCE_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(IMPORTANCE_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -415,12 +397,10 @@ namespace gum_tests {
       gum::LazyPropagation< double > lazy(&bn);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::ImportanceSampling< double > inf(&bn);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_IMPORTANCE);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_IMPORTANCE_SIMPLE_TEST)
+      gum::ImportanceSampling< double > inf(&bn);
+      stopOnMaxIterOnly(inf, IMPORTANCE_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(IMPORTANCE_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -482,29 +462,12 @@ namespace gum_tests {
 
     gum::ImportanceSampling< double > inf(&bn);
     inf.addEvidence("B", 1);
-    inf.setEpsilon(1e-3);
-    inf.setVerbosity(false);
+    stopOnMaxIterOnly(inf, IMPORTANCE_MAXITER);
     inf.makeInference();
 
     // exact P(A=1|B=1) = 0.72/0.74 ~ 0.973, prior P(A=1) = 0.8
-    GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(lazy.posterior("A"), inf.posterior("A"), 0.05);
-  }
-
-  GUM_TEST(ApproxTestMacroDetectsFailure) {
-    // the approximation loop must detect that none of the tries is close enough to the exact
-    // inference: with a null tolerance, a sampled posterior never matches the exact one.
-    auto bn = gum::BayesNet< double >::fastPrototype("A->B->C");
-
-    gum::LazyPropagation< double > lazy(&bn);
-    lazy.makeInference();
-
-    GUM_APPROX_TEST_BEGIN_ITERATION
-      gum::ImportanceSampling< double > inf(&bn);
-      inf.setMaxIter(10);
-      inf.setVerbosity(false);
-      inf.makeInference();
-    GUM_APPROX_TEST_END_ITERATION_NO_FAIL(0.0)
-    CHECK_FALSE(res);
+    GUM_CHECK_APPROX_ERROR(tensorError(lazy.posterior("A"), inf.posterior("A")),
+                           0.01);   // measured: tolerance for 1e-6 below 0.005
   }
 
   GUM_TEST(ImportanceWithSharpAndNullParameters) {
@@ -521,12 +484,13 @@ namespace gum_tests {
 
     gum::ImportanceSampling< double > inf(&bn);
     inf.addEvidence("C", 1);
-    inf.setEpsilon(1e-2);
-    inf.setVerbosity(false);
+    stopOnMaxIterOnly(inf, IMPORTANCE_MAXITER);
     inf.makeInference();
 
-    GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(lazy.posterior("A"), inf.posterior("A"), 0.05);
-    GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(lazy.posterior("B"), inf.posterior("B"), 0.05);
+    GUM_CHECK_APPROX_ERROR(tensorError(lazy.posterior("A"), inf.posterior("A")),
+                           0.05);   // measured: tolerance for 1e-6 below 0.027
+    GUM_CHECK_APPROX_ERROR(tensorError(lazy.posterior("B"), inf.posterior("B")),
+                           0.05);   // measured: tolerance for 1e-6 below 0.035
   }
 
   GUM_TEST(ImportanceAfterEvidenceChange) {
@@ -537,8 +501,7 @@ namespace gum_tests {
     bn.cpt("B").fillWith({0.9, 0.1, 0.2, 0.8});
 
     gum::ImportanceSampling< double > inf(&bn);
-    inf.setEpsilon(1e-3);
-    inf.setVerbosity(false);
+    stopOnMaxIterOnly(inf, IMPORTANCE_MAXITER);
     inf.addEvidence("B", 0);
     inf.makeInference();
     inf.chgEvidence("B", 1);
@@ -547,7 +510,8 @@ namespace gum_tests {
     gum::LazyPropagation< double > lazy(&bn);
     lazy.addEvidence("B", 1);
     lazy.makeInference();
-    GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(lazy.posterior("A"), inf.posterior("A"), 0.05);
+    GUM_CHECK_APPROX_ERROR(tensorError(lazy.posterior("A"), inf.posterior("A")),
+                           0.01);   // measured: tolerance for 1e-6 below 0.006
   }
 
   GUM_TEST(ImportanceAfterTargetChange) {
@@ -559,8 +523,7 @@ namespace gum_tests {
     bn.cpt("C").fillWith({0.6, 0.4, 0.1, 0.9});
 
     gum::ImportanceSampling< double > inf(&bn);
-    inf.setEpsilon(1e-3);
-    inf.setVerbosity(false);
+    stopOnMaxIterOnly(inf, IMPORTANCE_MAXITER);
     inf.addTarget("A");
     inf.addEvidence("B", 1);
     inf.makeInference();
@@ -570,7 +533,8 @@ namespace gum_tests {
     gum::LazyPropagation< double > lazy(&bn);
     lazy.addEvidence("B", 1);
     lazy.makeInference();
-    GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(lazy.posterior("C"), inf.posterior("C"), 0.05);
+    GUM_CHECK_APPROX_ERROR(tensorError(lazy.posterior("C"), inf.posterior("C")),
+                           0.03);   // measured: tolerance for 1e-6 below 0.022
   }
 
   GUM_TEST(ImportanceEvidenceImpact) {
@@ -582,16 +546,18 @@ namespace gum_tests {
     gum::LazyPropagation< double > lazy(&bn);
     for (const auto& evs: {std::vector< std::string >{"B"}, std::vector< std::string >{"C"}}) {
       gum::ImportanceSampling< double > inf(&bn);
-      inf.setEpsilon(1e-3);
-      inf.setVerbosity(false);
+      stopOnMaxIterOnly(inf, IMPORTANCE_MAXITER);
       const auto impact = inf.evidenceImpact("A", evs);
-      GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(lazy.evidenceImpact("A", evs), impact, 0.05);
+      GUM_CHECK_APPROX_ERROR(tensorError(lazy.evidenceImpact("A", evs), impact),
+                             0.05);   // measured: tolerance for 1e-6 below 0.041
     }
   }
 
   // the inference follows the CPTs changed in place after invalidateTensors() (the weights use the
   // current CPTs: a stale proposal would only slow the convergence down)
   GUM_TEST(ImportanceInvalidateTensors) {
-    CHECK_LE(errorAfterInvalidateTensors< gum::ImportanceSampling< double > >(), 0.05);
+    GUM_CHECK_APPROX_ERROR(
+        errorAfterInvalidateTensors< gum::ImportanceSampling< double > >(IMPORTANCE_MAXITER),
+        0.02);   // measured on 1000 seeds: tolerance for 1e-6 below 0.014
   }
 }   // namespace gum_tests

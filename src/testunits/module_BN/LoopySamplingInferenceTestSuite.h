@@ -64,11 +64,18 @@
 
 // must be last include
 
-#define EPSILON_FOR_HYBRID_SIMPLE_TEST 2e-1
-#define EPSILON_FOR_HYBRID             1e-1
 
-#define EPSILON_FOR_HYBRID_HARD_TEST 2e-1
-#define EPSILON_FOR_HARD_HYBRID      6e-2
+#define EPSILON_FOR_HARD_HYBRID 6e-2
+
+// The precision tests run once, stopped by LOOPY_MAXITER samples only (after the LBP prior worth
+// virtualLBPSize samples). Largest error over the nodes, measured for each block on 1000 seeds
+// (random CPTs and samples, 2026-12-07). The tail, extrapolated from the quantiles 90% and 99%
+// (one decade every q99 - q90), stays below the tolerance with a probability above 1 - 1e-6:
+// LOOPY_TOLERANCE for the trees and the small BN (below 0.047), LOOPY_HARD_TOLERANCE for the
+// complex BN, asia and alarm (below 0.068; on alarm, the LBP prior leaves a bias of about 0.05).
+constexpr auto LOOPY_MAXITER        = gum::Size(20000);
+constexpr auto LOOPY_TOLERANCE      = 0.05;
+constexpr auto LOOPY_HARD_TOLERANCE = 0.07;
 
 namespace gum_tests {
 
@@ -147,12 +154,10 @@ namespace gum_tests {
       lbp.makeInference();
       compareInference(__FILE__, __LINE__, bn, lazy, lbp);
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::LoopySamplingInference< double, gum::WeightedSampling > inf(&bn);
-        inf.setEpsilon(EPSILON_FOR_HYBRID);
-        inf.setVerbosity(false);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_HYBRID_SIMPLE_TEST)
+      gum::LoopySamplingInference< double, gum::WeightedSampling > inf(&bn);
+      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(LOOPY_TOLERANCE);
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
       CHECK(false);
@@ -168,12 +173,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName(ev), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::LoopySamplingInference< double, gum::ImportanceSampling > inf(&bn);
-        inf.addEvidence(bn.idFromName(ev), 0);
-        inf.setEpsilon(EPSILON_FOR_HYBRID);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_HYBRID_SIMPLE_TEST)
+      gum::LoopySamplingInference< double, gum::ImportanceSampling > inf(&bn);
+      inf.addEvidence(bn.idFromName(ev), 0);
+      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(LOOPY_TOLERANCE);
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
       CHECK(false);
@@ -189,13 +193,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName(ev), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::LoopySamplingInference< double, gum::MonteCarloSampling > inf(&bn);
-        inf.addEvidence(bn.idFromName(ev), 0);
-        inf.setEpsilon(EPSILON_FOR_HYBRID);
-        inf.setVerbosity(false);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_HYBRID_SIMPLE_TEST)
+      gum::LoopySamplingInference< double, gum::MonteCarloSampling > inf(&bn);
+      inf.addEvidence(bn.idFromName(ev), 0);
+      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(LOOPY_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -212,13 +214,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName(ev), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::LoopySamplingInference< double, gum::WeightedSampling > inf(&bn);
-        inf.addEvidence(bn.idFromName(ev), 0);
-        inf.setEpsilon(EPSILON_FOR_HYBRID);
-        inf.setVerbosity(false);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_HYBRID_SIMPLE_TEST)
+      gum::LoopySamplingInference< double, gum::WeightedSampling > inf(&bn);
+      inf.addEvidence(bn.idFromName(ev), 0);
+      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(LOOPY_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -236,15 +236,13 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName("h"), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::LoopySamplingInference< double, gum::ImportanceSampling > inf(&bn);
-        inf.addEvidence(bn.idFromName("e"), 0);
-        inf.addEvidence(bn.idFromName("b"), 1);
-        inf.addEvidence(bn.idFromName("h"), 0);
-        inf.setEpsilon(EPSILON_FOR_HYBRID);
-        inf.setVerbosity(false);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_HYBRID_SIMPLE_TEST);
+      gum::LoopySamplingInference< double, gum::ImportanceSampling > inf(&bn);
+      inf.addEvidence(bn.idFromName("e"), 0);
+      inf.addEvidence(bn.idFromName("b"), 1);
+      inf.addEvidence(bn.idFromName("h"), 0);
+      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(LOOPY_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -263,15 +261,13 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName("h"), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::LoopySamplingInference< double, gum::ImportanceSampling > inf(&bn);
-        inf.addEvidence(bn.idFromName("e"), 0);
-        inf.addEvidence(bn.idFromName("b"), 1);
-        inf.addEvidence(bn.idFromName("h"), 0);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_HYBRID);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_HYBRID_SIMPLE_TEST);
+      gum::LoopySamplingInference< double, gum::ImportanceSampling > inf(&bn);
+      inf.addEvidence(bn.idFromName("e"), 0);
+      inf.addEvidence(bn.idFromName("b"), 1);
+      inf.addEvidence(bn.idFromName("h"), 0);
+      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(LOOPY_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -286,12 +282,10 @@ namespace gum_tests {
       gum::LazyPropagation< double > lazy(&bn);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::LoopySamplingInference< double, gum::GibbsSampling > inf(&bn);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_HYBRID);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_HYBRID_SIMPLE_TEST);
+      gum::LoopySamplingInference< double, gum::GibbsSampling > inf(&bn);
+      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(LOOPY_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -303,13 +297,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName("a"), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::LoopySamplingInference< double, gum::ImportanceSampling > inf(&bn);
-        inf.addEvidence(bn.idFromName("a"), 0);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_HYBRID);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_HYBRID_SIMPLE_TEST);
+      gum::LoopySamplingInference< double, gum::ImportanceSampling > inf(&bn);
+      inf.addEvidence(bn.idFromName("a"), 0);
+      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(LOOPY_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -321,13 +313,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName("d"), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::LoopySamplingInference< double, gum::ImportanceSampling > inf(&bn);
-        inf.addEvidence(bn.idFromName("d"), 0);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_HYBRID);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_HYBRID_SIMPLE_TEST);
+      gum::LoopySamplingInference< double, gum::ImportanceSampling > inf(&bn);
+      inf.addEvidence(bn.idFromName("d"), 0);
+      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(LOOPY_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -344,12 +334,10 @@ namespace gum_tests {
       gum::LazyPropagation< double > lazy(&bn);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::LoopySamplingInference< double, gum::WeightedSampling > inf(&bn);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_HYBRID);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_HYBRID_SIMPLE_TEST);
+      gum::LoopySamplingInference< double, gum::WeightedSampling > inf(&bn);
+      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(LOOPY_HARD_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -361,13 +349,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName("a"), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::LoopySamplingInference< double, gum::ImportanceSampling > inf(&bn);
-        inf.addEvidence(bn.idFromName("a"), 0);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_HYBRID);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_HYBRID_SIMPLE_TEST);
+      gum::LoopySamplingInference< double, gum::ImportanceSampling > inf(&bn);
+      inf.addEvidence(bn.idFromName("a"), 0);
+      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(LOOPY_HARD_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -379,13 +365,11 @@ namespace gum_tests {
       lazy.addEvidence(bn.idFromName("d"), 0);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::LoopySamplingInference< double, gum::GibbsSampling > inf(&bn);
-        inf.addEvidence(bn.idFromName("d"), 0);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_HARD_HYBRID);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_HYBRID_HARD_TEST);
+      gum::LoopySamplingInference< double, gum::GibbsSampling > inf(&bn);
+      inf.addEvidence(bn.idFromName("d"), 0);
+      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(LOOPY_HARD_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -404,13 +388,10 @@ namespace gum_tests {
       gum::LazyPropagation< double > lazy(&bn);
       lazy.makeInference();
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::LoopySamplingInference< double, gum::GibbsSampling > inf(&bn);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_HARD_HYBRID);
-        inf.makeInference();
-        inf.setMinEpsilonRate(1e-3);
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_HYBRID_HARD_TEST);
+      gum::LoopySamplingInference< double, gum::GibbsSampling > inf(&bn);
+      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(LOOPY_HARD_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -440,12 +421,13 @@ namespace gum_tests {
     a1.chgVal(0, 1);
     CHECK_GT(std::abs(lazy.posterior("A")[a1] - lbp.posterior("A")[a1]), 0.2);
 
-    GUM_APPROX_TEST_BEGIN_ITERATION
-      gum::LoopySamplingInference< double, gum::WeightedSampling > inf(&bn);
-      inf.addEvidence("D", 1);
-      inf.setVerbosity(false);
-      inf.makeInference();
-    GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_HYBRID)
+    gum::LoopySamplingInference< double, gum::WeightedSampling > inf(&bn);
+    inf.addEvidence("D", 1);
+    stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+    inf.makeInference();
+    // measured: median 0.054 (bias left by the LBP prior), tolerance for 1e-6 below 0.096; the
+    // LBP posterior alone is 0.26 away
+    GUM_CHECK_APPROXIMATION(0.1);
   }
 
   GUM_TEST(HybridAlarm) {
@@ -460,12 +442,10 @@ namespace gum_tests {
       lazy.makeInference();
 
 
-      GUM_APPROX_TEST_BEGIN_ITERATION
-        gum::LoopySamplingInference< double, gum::WeightedSampling > inf(&bn);
-        inf.setVerbosity(false);
-        inf.setEpsilon(EPSILON_FOR_HARD_HYBRID);
-        inf.makeInference();
-      GUM_APPROX_TEST_END_ITERATION(EPSILON_FOR_HYBRID_HARD_TEST);
+      gum::LoopySamplingInference< double, gum::WeightedSampling > inf(&bn);
+      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      inf.makeInference();
+      GUM_CHECK_APPROXIMATION(LOOPY_HARD_TOLERANCE);
 
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
@@ -498,19 +478,24 @@ namespace gum_tests {
 
   // the inference (and its initialization by LBP) follows the CPTs changed in place after
   // invalidateTensors()
+  // measured on 1000 seeds: tolerance for 1e-6 below 0.012 for the four samplers
   GUM_TEST(LoopyInvalidateTensors) {
-    CHECK_LE((errorAfterInvalidateTensors<
-                 gum::LoopySamplingInference< double, gum::GibbsSampling > >()),
-             0.05);
-    CHECK_LE((errorAfterInvalidateTensors<
-                 gum::LoopySamplingInference< double, gum::WeightedSampling > >()),
-             0.05);
-    CHECK_LE((errorAfterInvalidateTensors<
-                 gum::LoopySamplingInference< double, gum::ImportanceSampling > >()),
-             0.05);
-    CHECK_LE((errorAfterInvalidateTensors<
-                 gum::LoopySamplingInference< double, gum::MonteCarloSampling > >()),
-             0.05);
+    GUM_CHECK_APPROX_ERROR(
+        (errorAfterInvalidateTensors< gum::LoopySamplingInference< double, gum::GibbsSampling > >(
+            LOOPY_MAXITER)),
+        0.02);
+    GUM_CHECK_APPROX_ERROR(
+        (errorAfterInvalidateTensors<
+            gum::LoopySamplingInference< double, gum::WeightedSampling > >(LOOPY_MAXITER)),
+        0.02);
+    GUM_CHECK_APPROX_ERROR(
+        (errorAfterInvalidateTensors<
+            gum::LoopySamplingInference< double, gum::ImportanceSampling > >(LOOPY_MAXITER)),
+        0.02);
+    GUM_CHECK_APPROX_ERROR(
+        (errorAfterInvalidateTensors<
+            gum::LoopySamplingInference< double, gum::MonteCarloSampling > >(LOOPY_MAXITER)),
+        0.02);
   }
 
 }   // namespace gum_tests

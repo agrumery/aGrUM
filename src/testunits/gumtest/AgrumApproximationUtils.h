@@ -42,6 +42,10 @@
 #ifndef AGRUM_AGRUMAPPROXIMATIONUTILS_H_H
 #define AGRUM_AGRUMAPPROXIMATIONUTILS_H_H
 #include <algorithm>
+#include <cstdlib>
+#include <filesystem>
+#include <format>
+#include <fstream>
 
 #include <agrum/agrum.h>
 
@@ -88,41 +92,49 @@ bool compareInference(const std::string&                       file,
   return err <= errmax;
 }
 
-#define GUM_APPROX_TEST_BEGIN_ITERATION \
-  bool res = false;                     \
-  for (int ii = 0; ii < 10; ii++) {
-// one try: leaves the loop with res = true if the approximation is close enough
-#define GUM_APPROX_TEST_TRY_(ERRMAX)                                 \
-  if (compareInference(__FILE__, __LINE__, bn, lazy, inf, ERRMAX)) { \
-    res = true;                                                      \
-    break;                                                           \
+namespace gum_tests {
+  // An approximate inference stopped by its number of samples only: epsilon and the rate do not
+  // bound the error, a fixed number of samples gives an error whose distribution can be measured.
+  // A debug build draws debugSampleDivisor times fewer samples: the sampling error grows by about
+  // sqrt(debugSampleDivisor), and so do the tolerances, measured in release
+  // (GUM_CHECK_APPROXIMATION, GUM_CHECK_APPROX_ERROR).
+#ifdef GUM_DEBUG_MODE
+  constexpr gum::Size debugSampleDivisor    = 4;
+  constexpr double    approxToleranceFactor = 2.0;
+#else
+  constexpr gum::Size debugSampleDivisor    = 1;
+  constexpr double    approxToleranceFactor = 1.0;
+#endif
+  static_assert(approxToleranceFactor * approxToleranceFactor == debugSampleDivisor);
+
+  // only maxIter can stop the scheme: epsilon, the rate and the time limit are disabled
+  inline void onlyMaxIterStops(gum::IApproximationSchemeConfiguration& scheme) {
+    scheme.disableEpsilon();
+    scheme.disableMinEpsilonRate();
+    scheme.disableMaxTime();
   }
-#define GUM_APPROX_TEST_END_ITERATION(ERRMAX)         \
-  GUM_APPROX_TEST_TRY_(ERRMAX)                        \
-  std::cout << "![" << __LINE__ << "]" << std::flush; \
-  }                                                   \
-  if (!res) FAIL("even with 10 tries.");
+
+  inline void stopOnMaxIterOnly(gum::IApproximationSchemeConfiguration& scheme, gum::Size maxIter) {
+    onlyMaxIterStops(scheme);
+    scheme.setMaxIter(maxIter / debugSampleDivisor);
+    scheme.setVerbosity(false);
+  }
+}   // namespace gum_tests
 
 // The CPTs of a parent (A) and of a child (C) of the hard evidence (B=1) are changed in place after
 // a first inference. After invalidateTensors(), the next inference must follow them (the samplers
 // copy the CPT of C when they contextualize the BN). Returns the largest difference with
-// LazyPropagation on A and C. The evidence is rare after the change (about 10% of the samples of
-// MonteCarloSampling are kept): a coarser epsilon in debug mode, where 1e-3 takes hours.
+// LazyPropagation on A and C. Both inferences are stopped by maxIter samples only (the evidence is
+// rare after the change: about 10% of the samples of MonteCarloSampling are kept).
 template < typename INFERENCE >
-double errorAfterInvalidateTensors() {
-#ifdef GUM_DEBUG_MODE
-  constexpr double epsilon = 1e-2;
-#else
-  constexpr double epsilon = 1e-3;
-#endif
+double errorAfterInvalidateTensors(gum::Size maxIter) {
   auto bn = gum::BayesNet< double >::fastPrototype("A->B->C");
   bn.cpt("A").fillWith({0.2, 0.8});
   bn.cpt("B").fillWith({0.9, 0.1, 0.3, 0.7});
   bn.cpt("C").fillWith({0.6, 0.4, 0.1, 0.9});
 
   INFERENCE ie(&bn);
-  ie.setEpsilon(epsilon);
-  ie.setVerbosity(false);
+  gum_tests::stopOnMaxIterOnly(ie, maxIter);
   ie.addEvidence("B", 1);
   ie.makeInference();
 
@@ -154,9 +166,7 @@ namespace gum_tests {
                     double             threshold,
                     gum::Size          safetyMaxIter,
                     RUN&&              run) {
-    scheme.disableEpsilon();
-    scheme.disableMinEpsilonRate();
-    scheme.disableMaxTime();
+    onlyMaxIterStops(scheme);
     scheme.setMaxIter(safetyMaxIter);
     switch (criterion) {
       case ApproximationSTATE::Epsilon : scheme.setEpsilon(threshold); break;
@@ -172,8 +182,51 @@ namespace gum_tests {
   }
 }   // namespace gum_tests
 
-// same loop, silent and without failure: the caller checks res itself
-#define GUM_APPROX_TEST_END_ITERATION_NO_FAIL(ERRMAX) \
-  GUM_APPROX_TEST_TRY_(ERRMAX)                        \
+namespace gum_tests {
+  // The error of one run of a precision test. When the environment variable GUM_APPROX_MEASURE
+  // names a file, the error is appended to it ("file:line error") to measure its distribution over
+  // many seeds (the tolerances of the tests come from such measures).
+  inline double recordError(double err, const char* file, int line) {
+    if (const char* measure = std::getenv("GUM_APPROX_MEASURE"); measure != nullptr) {
+      std::ofstream out(measure, std::ios::app);
+      out << std::filesystem::path(file).filename().string() << ':' << line << ' '
+          << std::format("{}", err) << '\n';
+    }
+    return err;
   }
+
+  // largest difference between two tensors on the same variables
+  template < gum::GUM_Numeric GUM_SCALAR >
+  double tensorError(const gum::Tensor< GUM_SCALAR >& expected,
+                     const gum::Tensor< GUM_SCALAR >& actual) {
+    return static_cast< double >((actual - expected).abs().max());
+  }
+
+  // One run compared with LazyPropagation (largest error on the posteriors)
+  template < gum::GUM_Numeric GUM_SCALAR >
+  double approximationError(const gum::BayesNet< GUM_SCALAR >&       bn,
+                            gum::LazyPropagation< GUM_SCALAR >&      lazy,
+                            gum::ApproximateInference< GUM_SCALAR >& inf,
+                            const char*                              file,
+                            int                                      line) {
+    double err = 0.0;
+    for (const auto& node: bn.nodes()) {
+      if (!inf.BN().internalDag().exists(node)) continue;
+      err = std::max(
+          err,
+          static_cast< double >((inf.posterior(node) - lazy.posterior(node)).abs().max()));
+    }
+    return recordError(err, file, line);
+  }
+}   // namespace gum_tests
+
+// one run of inf (stopped by stopOnMaxIterOnly) checked against LazyPropagation
+#define GUM_CHECK_APPROXIMATION(ERRMAX)                                      \
+  CHECK_LE(gum_tests::approximationError(bn, lazy, inf, __FILE__, __LINE__), \
+           (ERRMAX) * gum_tests::approxToleranceFactor)
+// the error ERR of one run (recorded when measuring) checked against ERRMAX
+#define GUM_CHECK_APPROX_ERROR(ERR, ERRMAX)                   \
+  CHECK_LE(gum_tests::recordError((ERR), __FILE__, __LINE__), \
+           (ERRMAX) * gum_tests::approxToleranceFactor)
+
 #endif   // AGRUM_AGRUMAPPROXIMATIONUTILS_H_H
