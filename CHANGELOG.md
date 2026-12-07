@@ -56,6 +56,8 @@
           modal files were misread under a decimal comma; o3prm accepts `1e-12`; `1e400` is an error at its position.
         - **`Formula`** (CPTs of o3prm too): `"1-0.1"` was refused ("too many inputs"), the sign being read as a part
           of the number; the signs are operators (unary `-` and `+`).
+        - **`GibbsSampling`**: with an evidence of a few percent, no first compatible sample was found in about one run
+          out of 1000 (`OperationNotAllowed`): 1000 forward samples are tried instead of 100.
         - **`DiscretizedVariable<float> == DiscretizedVariable<double>`**: undefined behaviour (cast to the wrong type);
           the ticks are compared as doubles.
         - **`LoopySamplingInference::setVirtualLBPSize`**: a size <= 0, infinite or NaN (ignored before) raises

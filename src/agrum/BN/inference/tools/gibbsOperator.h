@@ -167,7 +167,10 @@ namespace gum {
 
     private:
     /// number of forward samples drawn before searching a compatible sample by smoothed Gibbs moves
-    static constexpr Size _nbrRejectionTries_ = 100;
+    /// (an evidence of probability p is missed with probability (1-p)^1000: 4e-12 for p = 2.6%, the
+    /// evidence of GibbsStartsOnDiabetesWithEvidence, missed in 7% of the runs with 100 samples
+    /// while the smoothed moves do not always find a compatible sample)
+    static constexpr Size _nbrRejectionTries_ = 1000;
 
     /// number of restarts (from a new forward sample) of the smoothed Gibbs moves
     static constexpr Size _nbrSmoothingRestarts_ = 10;
