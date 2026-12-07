@@ -535,7 +535,7 @@ namespace gum {
   // Tells the factory to add a discount
 
   template < typename GUM_ELEMENT >
-  void FMDPFactory< GUM_ELEMENT >::addDiscount(float discount) {
+  void FMDPFactory< GUM_ELEMENT >::addDiscount(double discount) {
     if (state() != FMDPfactory_state::DISCOUNT) _illegalStateError_("addDiscount");
     else _fmdp_->setDiscount((GUM_ELEMENT)discount);
   }
@@ -570,7 +570,7 @@ namespace gum {
   // Insert in diagram a terminal node
 
   template < typename GUM_ELEMENT >
-  NodeId FMDPFactory< GUM_ELEMENT >::addTerminalNode(float value) {
+  NodeId FMDPFactory< GUM_ELEMENT >::addTerminalNode(double value) {
     return _FunctionGraph_->manager()->addTerminalNode((GUM_ELEMENT)value);
   }
 

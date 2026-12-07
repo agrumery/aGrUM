@@ -110,10 +110,10 @@ namespace gum {
                                   bool             scalar_attr = false)                         = 0;
       virtual void continueAttribute(std::string_view name)                                     = 0;
       virtual void addParent(std::string_view name)                                             = 0;
-      virtual void setRawCPFByFloatLines(const std::vector< float >& array)                     = 0;
-      virtual void setRawCPFByFloatColumns(const std::vector< float >& array)                   = 0;
+      virtual void setRawCPFByFloatLines(const std::vector< double >& array)                    = 0;
+      virtual void setRawCPFByFloatColumns(const std::vector< double >& array)                  = 0;
       virtual void setCPFByFloatRule(const std::vector< std::string >& labels,
-                                     const std::vector< float >&       values)                  = 0;
+                                     const std::vector< double >&      values)                  = 0;
       virtual void setCPFByRule(const std::vector< std::string >& labels,
                                 const std::vector< std::string >& values)                       = 0;
       virtual void setRawCPFByColumns(const std::vector< std::string >& array)                  = 0;
@@ -127,8 +127,8 @@ namespace gum {
                                  std::string_view                  type = "")                   = 0;
       virtual void addNoisyOrCompound(std::string_view                  name,
                                       const std::vector< std::string >& chains,
-                                      const std::vector< float >&       numbers,
-                                      float                             leak,
+                                      const std::vector< double >&      numbers,
+                                      double                            leak,
                                       const std::vector< std::string >& label)                  = 0;
       virtual void addReferenceSlot(std::string_view type, std::string_view name, bool isArray) = 0;
       virtual void startSystem(std::string_view name)                                           = 0;

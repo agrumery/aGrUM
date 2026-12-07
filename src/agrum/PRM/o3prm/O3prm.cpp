@@ -154,7 +154,7 @@ namespace gum {
         ;
       }
 
-      O3Float::O3Float(const O3Position& pos, float value) : _pos_(pos), _value_(value) {
+      O3Float::O3Float(const O3Position& pos, double value) : _pos_(pos), _value_(value) {
         GUM_CONSTRUCTOR(O3Float);
       }
 
@@ -190,9 +190,9 @@ namespace gum {
 
       O3Position& O3Float::position() { return _pos_; }
 
-      float O3Float::value() const { return _value_; }
+      double O3Float::value() const { return _value_; }
 
-      float& O3Float::value() { return _value_; }
+      double& O3Float::value() { return _value_; }
 
       O3Formula::O3Formula() : _pos_(), _formula_(std::unique_ptr< Formula >(new Formula(""))) {
         GUM_CONSTRUCTOR(O3Formula);
@@ -987,7 +987,7 @@ namespace gum {
 
       O3Parameter::O3Parameter(const O3Position& pos, const O3Label& name, const O3Integer& value) :
           _type_(O3Parameter::PRMType::INT), _pos_(pos), _name_(name),
-          _value_(O3Float(value.position(), (float)value.value())) {
+          _value_(O3Float(value.position(), (double)value.value())) {
         GUM_CONSTRUCTOR(O3Parameter);
       }
 

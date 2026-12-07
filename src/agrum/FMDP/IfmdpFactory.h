@@ -256,7 +256,7 @@ namespace gum {
     virtual void startDiscountDeclaration() = 0;
 
     /// Tells the factory to add a cost table to the current fmdp.
-    virtual void addDiscount(float discount) = 0;
+    virtual void addDiscount(double discount) = 0;
 
     /// Tells the factory that we're out of a cost declaration.
     virtual void endDiscountDeclaration() = 0;
@@ -271,7 +271,7 @@ namespace gum {
     virtual NodeId addInternalNode(std::string_view name_of_var) = 0;
 
     /// Insert in diagram a terminal node
-    virtual NodeId addTerminalNode(float value) = 0;
+    virtual NodeId addTerminalNode(double value) = 0;
 
     /// Insert in diagram an arc
     virtual void addArc(NodeId from, NodeId to, Idx modality) = 0;

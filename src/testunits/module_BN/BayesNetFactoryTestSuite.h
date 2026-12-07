@@ -86,7 +86,7 @@ namespace gum_tests {
   }
 
   GUM_TEST(IllegalCallsInNONE) {
-    std::vector< float >            aSequence;
+    std::vector< double >           aSequence;
     gum::BayesNetFactory< double >* factory = nullptr;
     GUM_CHECK_ASSERT_THROWS_NOTHING(factory = new gum::BayesNetFactory< double >(__bn_d));
 
@@ -130,7 +130,7 @@ namespace gum_tests {
   }
 
   GUM_TEST(IllegalCallsInNETWORK) {
-    std::vector< float >            aSequence;
+    std::vector< double >           aSequence;
     gum::BayesNetFactory< double >* factory = nullptr;
     GUM_CHECK_ASSERT_THROWS_NOTHING(factory = new gum::BayesNetFactory< double >(__bn_d));
 
@@ -228,21 +228,21 @@ namespace gum_tests {
     GUM_CHECK_ASSERT_THROWS_NOTHING(factory->endParentsDeclaration());
 
     // defining cpt
-    std::vector< float > cpt_1;
+    std::vector< double > cpt_1;
     cpt_1.push_back(static_cast< float >(0.2));   // 1 : true
     cpt_1.push_back(static_cast< float >(0.8));   // 1 : false
     GUM_CHECK_ASSERT_THROWS_NOTHING(factory->startRawProbabilityDeclaration("1"));
     GUM_CHECK_ASSERT_THROWS_NOTHING(factory->rawConditionalTable(cpt_1));
     GUM_CHECK_ASSERT_THROWS_NOTHING(factory->endRawProbabilityDeclaration());
 
-    std::vector< float > cpt_2;
+    std::vector< double > cpt_2;
     cpt_2.push_back(static_cast< float >(0.2));   // 2 : true
     cpt_2.push_back(static_cast< float >(0.8));   // 2 : false
     GUM_CHECK_ASSERT_THROWS_NOTHING(factory->startRawProbabilityDeclaration("2"));
     GUM_CHECK_ASSERT_THROWS_NOTHING(factory->rawConditionalTable(cpt_2));
     GUM_CHECK_ASSERT_THROWS_NOTHING(factory->endRawProbabilityDeclaration());
 
-    std::vector< float > cpt_3;
+    std::vector< double > cpt_3;
     cpt_3.push_back(static_cast< float >(0.2));   // 3 : true  given 1 : true
     cpt_3.push_back(static_cast< float >(0.5));   // 3 : true  given 1 : false
     cpt_3.push_back(static_cast< float >(0.8));   // 3 : false given 1 : true
@@ -251,7 +251,7 @@ namespace gum_tests {
     GUM_CHECK_ASSERT_THROWS_NOTHING(factory->rawConditionalTable(cpt_3));
     GUM_CHECK_ASSERT_THROWS_NOTHING(factory->endRawProbabilityDeclaration());
 
-    std::vector< float > cpt_4;
+    std::vector< double > cpt_4;
     cpt_4.push_back(static_cast< float >(0.2));     // 4 : true  given 1 : true,  2 : true
     cpt_4.push_back(static_cast< float >(0.5));     // 4 : true  given 1 : true,  2 : false
     cpt_4.push_back(static_cast< float >(0.65));    // 4 : true  given 1 : false, 2 : true
@@ -264,7 +264,7 @@ namespace gum_tests {
     GUM_CHECK_ASSERT_THROWS_NOTHING(factory->rawConditionalTable(cpt_4));
     GUM_CHECK_ASSERT_THROWS_NOTHING(factory->endRawProbabilityDeclaration());
 
-    std::vector< float > values_5;
+    std::vector< double > values_5;
     GUM_CHECK_ASSERT_THROWS_NOTHING(factory->startFactorizedProbabilityDeclaration("5"));
     GUM_CHECK_ASSERT_THROWS_NOTHING(factory->startFactorizedEntry());
     values_5.push_back(static_cast< float >(0.5));   // 5 : true  given *

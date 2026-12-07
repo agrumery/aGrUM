@@ -130,15 +130,15 @@ namespace gum {
     virtual void   endParentsDeclaration()                                                   = 0;
     virtual void   startRawProbabilityDeclaration(std::string_view var)                      = 0;
     virtual void   rawConditionalTable(const std::vector< std::string >& variables,
-                                       const std::vector< float >&       rawTable)           = 0;
-    virtual void   rawConditionalTable(const std::vector< float >& rawTable)                 = 0;
+                                       const std::vector< double >&      rawTable)           = 0;
+    virtual void   rawConditionalTable(const std::vector< double >& rawTable)                = 0;
     virtual void   endRawProbabilityDeclaration()                                            = 0;
     virtual void   startFactorizedProbabilityDeclaration(std::string_view var)               = 0;
     virtual void   startFactorizedEntry()                                                    = 0;
     virtual void   endFactorizedEntry()                                                      = 0;
     virtual void   setParentModality(std::string_view parent, std::string_view modality)     = 0;
-    virtual void   setVariableValuesUnchecked(const std::vector< float >& values)            = 0;
-    virtual void   setVariableValues(const std::vector< float >& values)                     = 0;
+    virtual void   setVariableValuesUnchecked(const std::vector< double >& values)           = 0;
+    virtual void   setVariableValues(const std::vector< double >& values)                    = 0;
     virtual void   endFactorizedProbabilityDeclaration()                                     = 0;
     virtual void   setVariable(const DiscreteVariable& var)                                  = 0;
     virtual void   setVariableCPT(std::string_view    varName,

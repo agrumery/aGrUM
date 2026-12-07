@@ -368,8 +368,8 @@ void Parser::IDENT_OR_INTEGER(std::string& name) {
 }
 
 void Parser::RAW_PROBA(const std::string& var, const std::vector<std::string>& parents ) {
-		std::vector<float> v;
-		std::vector<float> prob;
+		std::vector<double> v;
+		std::vector<double> prob;
 		gum::Size i,j, k;
 		gum::Size res = 0, max, nbLabels = 0;
 		
@@ -413,8 +413,8 @@ void Parser::RAW_PROBA(const std::string& var, const std::vector<std::string>& p
 		
 }
 
-void Parser::FLOAT_LIST(std::vector<float>& v ) {
-		float value=0.0; 
+void Parser::FLOAT_LIST(std::vector<double>& v ) {
+		double value=0.0; 
 		FLOAT(value);
 		v.push_back(value); 
 		while (StartOf(3)) {
@@ -430,13 +430,13 @@ void Parser::FLOAT_LIST(std::vector<float>& v ) {
 		}
 }
 
-void Parser::FLOAT(float& val) {
+void Parser::FLOAT(double& val) {
 		if (la->kind == _number) {
 			Get();
-			val=coco_atof(t->val); 
+			if (!coco_atof(t->val, val)) SemErr(coco_notDecimal(t->val).c_str()); 
 		} else if (la->kind == _integer) {
 			Get();
-			val=float(coco_atoi(t->val)); 
+			val=double(coco_atoi(t->val)); 
 		} else SynErr(36);
 }
 

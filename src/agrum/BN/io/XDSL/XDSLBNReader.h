@@ -102,6 +102,8 @@ GONZALES(_at_AMU)
 #include <agrum/BN/io/BNReader.h>
 #include <agrum/BN/io/xml/XmlDocument.h>
 
+#include <agrum/base/core/utils_string.h>
+
 namespace gum {
 
   /**

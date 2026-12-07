@@ -45,6 +45,7 @@
 
 
 
+#include <format>
 #include <string>
 #include <sstream>
 #include <algorithm>
@@ -76,7 +77,8 @@ CHARACTERS
 //=====================
 TOKENS
   integer     = ['+'|'-'] digit {digit}.
-  float       = ['+'|'-'] digit {digit} '.' digit {digit} [ ('E'|'e') ['+'|'-'] digit {digit} ].
+  float       = ['+'|'-'] digit {digit} ( '.' digit {digit} [ ('E'|'e') ['+'|'-'] digit {digit} ]
+                                      | ('E'|'e') ['+'|'-'] digit {digit} ).
   word        = letter { ( letter | digit ) }.
   eol         = '\n'.
   package     = "package".
@@ -141,7 +143,8 @@ Command = ( Observe |
 Observe =   (. std::string left_value, right_value; .)
           IdentArray<left_value> '='(
             word (. right_value = gum::narrow(t->val); .)
-            | float (. right_value = std::to_string(coco_atof(t->val)); .)
+            | float (. double val = 0.0;
+                     if (coco_atof(t->val, val)) right_value = std::format("{}", val); else SemErr(coco_notDecimal(t->val).c_str()); .)
             | integer (. right_value = std::to_string(coco_atoi(t->val)); .)
           )
           ';' (. currentSession__->addObserve(t->line, left_value, right_value); .) .

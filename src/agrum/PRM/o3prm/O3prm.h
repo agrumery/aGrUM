@@ -135,7 +135,7 @@ namespace gum {
       class GUM_PUBLIC_PRM O3Float {
         public:
         O3Float();
-        O3Float(const O3Position& pos, float value);
+        O3Float(const O3Position& pos, double value);
         O3Float(const O3Float& src);
         O3Float(O3Float&& src);
         ~O3Float();
@@ -146,12 +146,12 @@ namespace gum {
         O3Position&       position();
         const O3Position& position() const;
 
-        float& value();
-        float  value() const;
+        double& value();
+        double  value() const;
 
         private:
         O3Position _pos_;
-        float      _value_;
+        double     _value_;
       };
 
       /**

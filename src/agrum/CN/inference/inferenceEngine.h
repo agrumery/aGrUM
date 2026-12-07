@@ -609,6 +609,20 @@ namespace gum {
       const std::string getApproximationSchemeMsg();
 
       /// @}
+
+      private:
+      /**
+       * Reads a line of a modalities or evidence file: the name of a variable, then its values.
+       * The numbers are read whatever the locale of the program (gum::parseDecimals).
+       * @param line The line.
+       * @param name The name of the variable (set only if the line is not blank).
+       * @param values The values that follow the name.
+       * @return false if the line is blank.
+       * @throw InvalidArgument if a value is not a decimal number
+       */
+      static bool _readNamedValues_(const std::string&         line,
+                                    std::string&               name,
+                                    std::vector< GUM_SCALAR >& values);
     };
 
 

@@ -253,7 +253,7 @@ namespace gum_tests {
       // CPT of Visit To Asia
       factory.startRawProbabilityDeclaration("Visit To Asia");
       auto variables = std::vector< std::string >{"Visit To Asia"};
-      auto values    = std::vector< float >{0.01f, 0.99f};
+      auto values    = std::vector< double >{0.01, 0.99};
       factory.rawConditionalTable(variables, values);
       factory.endRawProbabilityDeclaration();
 
@@ -262,11 +262,11 @@ namespace gum_tests {
       variables = std::vector< std::string >{"Tuberculosis or Cancer",
                                              "Has Tuberculosis",
                                              "Has Lung Cancer"};
-      values    = std::vector< float >   // clang-format off
+      values    = std::vector< double >   // clang-format off
           //      True     ||    False        => Has Lung Cancer
           //  True | False || True | False    => Has Tuberculosis
-          {0.00f,0.00f,0.00f,1.00f,   // False
-           1.00f,1.00f,1.00f,0.00f};   // True
+          {0.00,0.00,0.00,1.00,   // False
+           1.00,1.00,1.00,0.00};   // True
       // clang-format on
       factory.rawConditionalTable(variables, values);
       factory.endRawProbabilityDeclaration();
@@ -276,14 +276,14 @@ namespace gum_tests {
       // Setting [ 1.00, 0.00 ] as the default distribution
       factory.startFactorizedEntry();
       // Tuberculosis or Cancer -> True | False
-      values = std::vector< float >{1.00f, 0.00f};
+      values = std::vector< double >{1.00, 0.00};
       factory.setVariableValues(values);
       factory.endFactorizedEntry();
       factory.startFactorizedEntry();
       factory.setParentModality("Has Lung Cancer", "False");
       factory.setParentModality("Has Tuberculosis", "False");
       // Tuberculosis or Cancer -> True | False
-      values = std::vector< float >{0.00f, 1.00f};
+      values = std::vector< double >{0.00, 1.00};
       factory.setVariableValues(values);
       factory.endFactorizedEntry();
       factory.endFactorizedProbabilityDeclaration();

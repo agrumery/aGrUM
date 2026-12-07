@@ -154,6 +154,27 @@ namespace gum_tests {
     CHECK(std::abs(fmdp.discount() - 0.9) < 1e-6);
   }
 
+  GUM_TEST(NumbersReadExactly) {
+    // coffee.dat declares "discount 0.9": read as a double, whatever the locale of the program
+    auto check = []() {
+      gum::FMDP< double >          fmdp(true);
+      gum::FMDPDatReader< double > reader(&fmdp, GET_RESSOURCES_PATH("FMDP/coffee/coffee.dat"));
+      reader.trace(false);
+      gum::Size nbrErr = 0;
+      GUM_CHECK_ASSERT_THROWS_NOTHING(nbrErr = reader.proceed());
+      CHECK_EQ(nbrErr, static_cast< gum::Size >(0));
+      CHECK_EQ(fmdp.discount(), 0.9);
+    };
+    check();
+
+    DecimalCommaLocaleGuard locale;
+    if (!locale.active()) {
+      MESSAGE("no locale with a decimal comma installed: locale part skipped");
+      return;
+    }
+    check();
+  }
+
   GUM_TEST(FMDPQuotedActionName) {
     // Regression: FMDPDatReader STRING rule was not stripping surrounding
     // quotes from action names, producing e.g. '"move"' instead of 'move'.
@@ -198,4 +219,33 @@ namespace gum_tests {
 
     CHECK(fmdp.reward() != nullptr);
   }
+
+  GUM_TEST(RefusedNumberReportedAtItsPosition) {
+    // 1e400 (out of the range of a double) in the file: one error at its position
+    const std::string what = ".dat";
+    TemporaryFile     file(".dat");
+    std::filesystem::copy_file(GET_RESSOURCES_PATH("FMDP/coffee/coffee.dat"),
+                               file.path,
+                               std::filesystem::copy_options::overwrite_existing);
+    const auto pos = replaceFirstInFile(file.path, "0.9", "1e400");
+    CHECK_NE(pos.first, static_cast< std::size_t >(0));
+
+    gum::FMDP< double >          fmdp(true);
+    gum::FMDPDatReader< double > reader(&fmdp, file.path);
+    reader.trace(false);
+    gum::Size errors = 0;
+    GUM_CHECK_ASSERT_THROWS_NOTHING(errors = reader.proceed());
+    CHECK_MESSAGE(errors == 1, std::format("{}: {} errors instead of 1", what, errors));
+    if (errors == 0) return;
+    CHECK_MESSAGE((reader.errLine(0) == pos.first && reader.errCol(0) == pos.second),
+                  std::format("{}: error at {}:{} instead of {}:{}",
+                              what,
+                              reader.errLine(0),
+                              reader.errCol(0),
+                              pos.first,
+                              pos.second));
+    CHECK_MESSAGE(reader.errMsg(0).find("'1e400' is not a decimal number") != std::string::npos,
+                  std::format("{}: {}", what, reader.errMsg(0)));
+  }
+
 }   // namespace gum_tests

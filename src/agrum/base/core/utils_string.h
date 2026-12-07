@@ -154,6 +154,16 @@ namespace gum {
    */
   GUM_SHARED_PUBLIC bool parseDecimal(std::string_view val, double& res);
 
+  /**
+   * @brief parse the decimal numbers of a text, separated by blanks, whatever the locale
+   *
+   * Each word is read by parseDecimal().
+   * @param text A text: decimal numbers separated by spaces, tabs or newlines
+   * @return the numbers, in the order of the text (empty if the text is blank)
+   * @throw InvalidArgument if a word is not a decimal number
+   */
+  GUM_SHARED_PUBLIC std::vector< double > parseDecimals(std::string_view text);
+
 
   /**
    * @brief trim from start (in place)

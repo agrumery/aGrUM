@@ -47,6 +47,7 @@
  * @author Lionel TORTI and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
 
+#include <format>
 #include <iostream>
 #include <sstream>
 #include <string_view>
@@ -315,7 +316,7 @@ namespace gum {
     }
 
     template < GUM_Numeric GUM_SCALAR >
-    void PRMFactory< GUM_SCALAR >::setRawCPFByFloatLines(const std::vector< float >& array) {
+    void PRMFactory< GUM_SCALAR >::setRawCPFByFloatLines(const std::vector< double >& array) {
       PRMAttribute< GUM_SCALAR >* a = static_cast< PRMAttribute< GUM_SCALAR >* >(
           _checkStack_(1, PRMClassElement< GUM_SCALAR >::prm_attribute));
       _checkStack_(2, PRMObject::prm_type::CLASS);
@@ -340,7 +341,7 @@ namespace gum {
     }
 
     template < GUM_Numeric GUM_SCALAR >
-    void PRMFactory< GUM_SCALAR >::setRawCPFByFloatColumns(const std::vector< float >& array) {
+    void PRMFactory< GUM_SCALAR >::setRawCPFByFloatColumns(const std::vector< double >& array) {
       PRMAttribute< GUM_SCALAR >* a = static_cast< PRMAttribute< GUM_SCALAR >* >(
           _checkStack_(1, PRMClassElement< GUM_SCALAR >::prm_attribute));
 
@@ -385,7 +386,7 @@ namespace gum {
 
     template < GUM_Numeric GUM_SCALAR >
     void PRMFactory< GUM_SCALAR >::setCPFByFloatRule(const std::vector< std::string >& parents,
-                                                     const std::vector< float >&       values) {
+                                                     const std::vector< double >&      values) {
       auto a = static_cast< PRMAttribute< GUM_SCALAR >* >(
           _checkStack_(1, PRMClassElement< GUM_SCALAR >::prm_attribute));
 
@@ -456,7 +457,7 @@ namespace gum {
           inst.chgVal(form->type().variable(), i);
 
           for (inst.setFirstIn(knst); !inst.end(); inst.incIn(knst)) {
-            form->formulas().set(inst, std::to_string(values[i]));
+            form->formulas().set(inst, std::format("{}", values[i]));
           }
         }
 
@@ -1089,8 +1090,8 @@ namespace gum {
     template < GUM_Numeric GUM_SCALAR >
     void PRMFactory< GUM_SCALAR >::addNoisyOrCompound(std::string_view                  name,
                                                       const std::vector< std::string >& chains,
-                                                      const std::vector< float >&       numbers,
-                                                      float                             leak,
+                                                      const std::vector< double >&      numbers,
+                                                      double                            leak,
                                                       const std::vector< std::string >& labels) {
       if (currentType() != PRMObject::prm_type::CLASS) {
         GUM_ERROR(gum::FactoryInvalidState, "invalid state to add a noisy-or")

@@ -235,7 +235,8 @@ noQuote2 = ANY - "'" .
 //________________________
 TOKENS
 integer    = ['+'|'-'] digit {digit}.
-float      = ['+'|'-'] digit {digit} '.' digit {digit} [ ('E'|'e') ['+'|'-'] digit {digit} ].
+float      = ['+'|'-'] digit {digit} ( '.' digit {digit} [ ('E'|'e') ['+'|'-'] digit {digit} ]
+                                     | ('E'|'e') ['+'|'-'] digit {digit} ).
 label      = letter {(letter | digit)}.
 eol        = '\n'.
 dot        = '.'.
@@ -943,7 +944,7 @@ INTEGER_AS_LABEL<O3Label& l> =
 INTEGER_AS_FLOAT<O3Float& f> =
   integer
   (. auto pos = O3Position( narrow( scanner->filename() ), t->line, t->col ); .)
-  (. f = O3Float( pos, (float)coco_atoi( t->val ) ); .)
+  (. f = O3Float( pos, (double)coco_atoi( t->val ) ); .)
   .
 
 //________________________
@@ -957,7 +958,7 @@ INTEGER<O3Integer& i> =
 FLOAT<O3Float& f> =
   float
   (. auto pos = O3Position( narrow( scanner->filename() ), t->line, t->col ); .)
-  (. f = O3Float( pos, coco_atof( t->val ) ); .)
+  (. double val = 0.0; if (!coco_atof(t->val, val)) SemErr(coco_notDecimal(t->val).c_str()); f = O3Float( pos, val ); .)
   .
 
 //________________________
@@ -972,11 +973,11 @@ FLOAT_OR_INT<O3Float& f> =
   (
     float
     (. auto pos = O3Position( narrow( scanner->filename() ), t->line, t->col ); .)
-    (. f = O3Float( pos, coco_atof( t->val ) ); .)
+    (. double val = 0.0; if (!coco_atof(t->val, val)) SemErr(coco_notDecimal(t->val).c_str()); f = O3Float( pos, val ); .)
   |
     integer
     (. auto pos = O3Position( narrow( scanner->filename() ), t->line, t->col ); .)
-    (. f = O3Float( pos, coco_atof( t->val ) ); .)
+    (. double val = 0.0; if (!coco_atof(t->val, val)) SemErr(coco_notDecimal(t->val).c_str()); f = O3Float( pos, val ); .)
   )
   .
 

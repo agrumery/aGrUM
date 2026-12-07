@@ -176,15 +176,9 @@ namespace gum {
           _bn_->addArc(*rit, varName);
       }
 
-      std::istringstream issTableString(
-          currentVar.firstChildElement("probabilities").textOrDefault(""));
-      std::vector< GUM_SCALAR > tablevector;
-      GUM_SCALAR                value;
-
-      while (!issTableString.eof()) {
-        issTableString >> value;
-        tablevector.push_back(value);
-      }
+      const auto values
+          = parseDecimals(currentVar.firstChildElement("probabilities").textOrDefault(""));
+      std::vector< GUM_SCALAR > tablevector(values.begin(), values.end());
 
       // Filling tables
       _bn_->cpt(varName).fillWith(tablevector);

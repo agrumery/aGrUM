@@ -53,6 +53,8 @@
 #include <sstream>
 #include <string>
 
+#include <agrum/base/core/exceptions.h>
+
 #include <agrum/base/core/utils_random.h>
 #include <agrum/base/core/utils_string.h>
 
@@ -135,6 +137,20 @@ namespace gum {
     if (res != nullptr) *res = d;
 
     return true;
+  }
+
+  std::vector< double > parseDecimals(std::string_view text) {
+    std::vector< double > res;
+    std::istringstream    words{std::string(text)};
+    words.imbue(std::locale::classic());
+    for (std::string word; words >> word;) {
+      double value;
+      if (!parseDecimal(word, value)) {
+        GUM_ERROR(InvalidArgument, "'" << word << "' is not a decimal number")
+      }
+      res.push_back(value);
+    }
+    return res;
   }
 
   bool parseDecimal(std::string_view val, double& res) {

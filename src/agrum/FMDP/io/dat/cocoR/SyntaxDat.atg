@@ -206,7 +206,7 @@ PRODUCTIONS
         /// Action declaration rule
         /// *************************************************************************************
         ACTION =                                                    (. std::string name_of_action;
-                                                                       float tolerance; .)
+                                                                       double tolerance; .)
                 "action"                                            (. factory__->startActionDeclaration(); .)
                 (IDENT<name_of_action> | STRING<name_of_action>)    (. TRY( factory__->addAction( name_of_action ) ); .)
                 [ FLOAT<tolerance> ]
@@ -253,7 +253,7 @@ PRODUCTIONS
         /// *************************************************************************************
         /// Transition diagram leaf rule
         /// *************************************************************************************
-        TRANSITION_LEAF =       (. float value=0.0;
+        TRANSITION_LEAF =       (. double value=0.0;
                                    gum::Idx i = 0;
                                    NodeId var_id = factory__->addInternalNode( currentFunctionGraphVar__ );
                                    if( !parentNode__.empty() )
@@ -334,7 +334,7 @@ PRODUCTIONS
         /// *************************************************************************************
         /// Graph leaf rule
         /// *************************************************************************************
-        LEAF =                            (. float value=0.0; .)
+        LEAF =                            (. double value=0.0; .)
                 FLOAT<value>         (. NodeId val_id = factory__->addTerminalNode( value );
                                                   factory__->addArc( parentNode__.back(), val_id, parentModality__.back() ); .)
                         {
@@ -346,7 +346,7 @@ PRODUCTIONS
         /// *************************************************************************************
         /// Graph leaf rule
         /// *************************************************************************************
-        DISCOUNT =                         (. float value=0.0;
+        DISCOUNT =                         (. double value=0.0;
                                                        factory__->startDiscountDeclaration( ); .)
                         "discount"
                         FLOAT<value>     (. factory__->addDiscount( value );
@@ -356,7 +356,7 @@ PRODUCTIONS
         /// *************************************************************************************
         /// Graph leaf rule
         /// *************************************************************************************
-        TOLERANCE =                         (. float value=0.0; .)
+        TOLERANCE =                         (. double value=0.0; .)
                         "tolerance"
                         FLOAT<value>
                         .
@@ -385,10 +385,10 @@ PRODUCTIONS
         /// *************************************************************************************
         /// Float rule
         /// *************************************************************************************
-        FLOAT<float& val> =
-                        number        (. val=coco_atof(t->val); .)
+        FLOAT<double& val> =
+                        number        (. if (!coco_atof(t->val, val)) SemErr(coco_notDecimal(t->val).c_str()); .)
                         |
-                        integer        (. val=float(coco_atoi(t->val)); .)
+                        integer        (. val=double(coco_atoi(t->val)); .)
                         .
 
         /// *************************************************************************************

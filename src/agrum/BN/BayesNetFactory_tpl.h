@@ -49,7 +49,11 @@
 
  */
 
+#include <format>
+
 #include <agrum/BN/BayesNetFactory.h>
+
+#include <agrum/base/core/utils_string.h>
 
 namespace gum {
 
@@ -284,7 +288,7 @@ namespace gum {
     if (state() != factory_state::VARIABLE) {
       _illegalStateError_("addTick");
     } else {
-      _stringBag_.push_back(std::to_string(tick));
+      _stringBag_.push_back(std::format("{}", tick));   // shortest text read back exactly
     }
   }
 
@@ -357,7 +361,13 @@ namespace gum {
                                                                        _bar_flag_ ? _stringBag_[1]
                                                                                   : "");
         for (size_t i = 3; i < _stringBag_.size(); ++i) {
-          d->addTick(std::stof(_stringBag_[i]));
+          double tick;
+          if (!parseDecimal(_stringBag_[i], tick)) {
+            GUM_ERROR(InvalidArgument,
+                      "'" << _stringBag_[i] << "' is not a decimal number (tick of variable "
+                          << _stringBag_[0] << ")")
+          }
+          d->addTick(static_cast< GUM_SCALAR >(tick));
         }
         var = std::move(d);
       }
@@ -473,7 +483,7 @@ namespace gum {
   template < GUM_Numeric GUM_SCALAR >
   void BayesNetFactory< GUM_SCALAR >::rawConditionalTable(
       const std::vector< std::string >& variables,
-      const std::vector< float >&       rawTable) {
+      const std::vector< double >&      rawTable) {
     if (state() != factory_state::RAW_CPT) {
       _illegalStateError_("rawConditionalTable");
     } else {
@@ -484,7 +494,7 @@ namespace gum {
   template < GUM_Numeric GUM_SCALAR >
   void BayesNetFactory< GUM_SCALAR >::_fillProbaWithValuesTable_(
       const std::vector< std::string >& variables,
-      const std::vector< float >&       rawTable) {
+      const std::vector< double >&      rawTable) {
     const Tensor< GUM_SCALAR >& table = _bn_->cpt(_varNameMap_[_stringBag_[0]]);
     Instantiation               cptInst(table);
 
@@ -515,7 +525,7 @@ namespace gum {
   }
 
   template < GUM_Numeric GUM_SCALAR >
-  void BayesNetFactory< GUM_SCALAR >::rawConditionalTable(const std::vector< float >& rawTable) {
+  void BayesNetFactory< GUM_SCALAR >::rawConditionalTable(const std::vector< double >& rawTable) {
     if (state() != factory_state::RAW_CPT) {
       _illegalStateError_("rawConditionalTable");
     } else {
@@ -525,7 +535,7 @@ namespace gum {
 
   template < GUM_Numeric GUM_SCALAR >
   void BayesNetFactory< GUM_SCALAR >::_fillProbaWithValuesTable_(
-      const std::vector< float >& rawTable) {
+      const std::vector< double >& rawTable) {
     const Tensor< GUM_SCALAR >& table = _bn_->cpt(_varNameMap_[_stringBag_[0]]);
 
     Instantiation cptInst(table);
@@ -670,7 +680,7 @@ namespace gum {
   // we fill by 0 the missing values.
   template < GUM_Numeric GUM_SCALAR >
   void BayesNetFactory< GUM_SCALAR >::setVariableValuesUnchecked(
-      const std::vector< float >& values) {
+      const std::vector< double >& values) {
     if (state() != factory_state::FACT_ENTRY) {
       _illegalStateError_("setVariableValues");
     } else {
@@ -717,7 +727,7 @@ namespace gum {
   }
 
   template < GUM_Numeric GUM_SCALAR >
-  void BayesNetFactory< GUM_SCALAR >::setVariableValues(const std::vector< float >& values) {
+  void BayesNetFactory< GUM_SCALAR >::setVariableValues(const std::vector< double >& values) {
     if (state() != factory_state::FACT_ENTRY) {
       _illegalStateError_("setVariableValues");
     } else {

@@ -557,7 +557,7 @@ namespace gum {
        *
        * @throw OperationNotAllowed Raised if the given operation is illegal.
        */
-      void setRawCPFByFloatLines(const std::vector< float >& array) override;
+      void setRawCPFByFloatLines(const std::vector< double >& array) override;
 
       /**
        * @brief Gives the factory the CPF in its raw form.
@@ -579,7 +579,7 @@ namespace gum {
        *
        * @throw OperationNotAllowed Raised if the given operation is illegal.
        */
-      void setRawCPFByFloatColumns(const std::vector< float >& array) override;
+      void setRawCPFByFloatColumns(const std::vector< double >& array) override;
 
       /**
        * @brief  Gives the factory the CPF in its raw form use gum::Formula.
@@ -637,7 +637,7 @@ namespace gum {
        *               the values in parenst.
        */
       void setCPFByFloatRule(const std::vector< std::string >& labels,
-                             const std::vector< float >&       values) override;
+                             const std::vector< double >&      values) override;
 
       /**
        * Tells the factory that we finished declaring an attribute.
@@ -748,8 +748,8 @@ namespace gum {
        */
       void addNoisyOrCompound(std::string_view                  name,
                               const std::vector< std::string >& chains,
-                              const std::vector< float >&       numbers,
-                              float                             leak,
+                              const std::vector< double >&      numbers,
+                              double                            leak,
                               const std::vector< std::string >& label) override;
       /// @}
       // ======================================================================

@@ -124,6 +124,22 @@ namespace gum_tests {
     std::setlocale(LC_NUMERIC, previous.c_str());
   }
 
+  GUM_TEST(ParseDecimals) {
+    CHECK_EQ(gum::parseDecimals("0.5 1e-3\t -2"), std::vector< double >{0.5, 1e-3, -2.0});
+    CHECK(gum::parseDecimals("").empty());
+    CHECK(gum::parseDecimals(" \t ").empty());
+    CHECK_THROWS_AS(gum::parseDecimals("1 x"), gum::InvalidArgument);
+    CHECK_THROWS_AS(gum::parseDecimals("0,25"), gum::InvalidArgument);
+
+    // the decimal separator of the locale of the program is ignored
+    DecimalCommaLocaleGuard locale;
+    if (!locale.active()) {
+      MESSAGE("no locale with a decimal comma installed: test skipped");
+      return;
+    }
+    CHECK_EQ(gum::parseDecimals("0.25 1.5"), std::vector< double >{0.25, 1.5});
+  }
+
   GUM_TEST(IsIntegerWithResult) {
     int res;
     CHECK(gum::isIntegerWithResult("12", &res));

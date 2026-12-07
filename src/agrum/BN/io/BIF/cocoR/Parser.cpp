@@ -170,7 +170,7 @@ void Parser::PROBA() {
 		Expect(16 /* "probability" */);
 		std::vector<std::string> var_seq;
 		std::string var;
-		std::vector<float> proba;
+		std::vector<double> proba;
 		std::vector<std::string> parents;
 		bool error_on_variable=false;
 		
@@ -227,7 +227,7 @@ void Parser::STRING(std::string& str) {
 }
 
 void Parser::PROPERTY() {
-		std::string name_of_prop,content; float val; 
+		std::string name_of_prop,content; double val; 
 		Expect(23 /* "property" */);
 		IDENT(name_of_prop);
 		if (la->kind == 24 /* "=" */) {
@@ -296,7 +296,7 @@ void Parser::LISTE_PARENTS(std::vector<std::string>& parents ) {
 		}
 }
 
-void Parser::RAW_PROBA(std::vector<float>& v ) {
+void Parser::RAW_PROBA(std::vector<double>& v ) {
 		Expect(20 /* "table" */);
 		v.clear(); 
 		LISTE_FLOAT(v);
@@ -312,8 +312,8 @@ void Parser::FACTORIZED_PROBA(std::string& var,const std::vector<std::string>& p
 		TRY(factory().endFactorizedProbabilityDeclaration()); 
 }
 
-void Parser::LISTE_FLOAT(std::vector<float>& v ) {
-		float value=0.0; 
+void Parser::LISTE_FLOAT(std::vector<double>& v ) {
+		double value=0.0; 
 		FLOAT(value);
 		v.push_back(value); 
 		if (StartOf(2)) {
@@ -329,7 +329,7 @@ void Parser::LISTE_FLOAT(std::vector<float>& v ) {
 }
 
 void Parser::ASSIGNATION(const std::string& var,const std::vector<std::string>& parents,bool is_first ) {
-		std::vector<float> v; std::vector<std::string> labels;
+		std::vector<double> v; std::vector<std::string> labels;
 		
 		if (la->kind == 17 /* "(" */) {
 			Get();
@@ -376,13 +376,13 @@ void Parser::LISTE_LABELS(const std::vector<std::string>& parents,std::vector<st
 		}
 }
 
-void Parser::FLOAT(float& val) {
+void Parser::FLOAT(double& val) {
 		if (la->kind == _number) {
 			Get();
-			val=coco_atof(t->val); 
+			if (!coco_atof(t->val, val)) SemErr(coco_notDecimal(t->val).c_str()); 
 		} else if (la->kind == _integer) {
 			Get();
-			val=float(coco_atoi(t->val)); 
+			val=double(coco_atoi(t->val)); 
 		} else SynErr(34);
 }
 

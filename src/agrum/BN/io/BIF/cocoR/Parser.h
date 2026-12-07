@@ -101,7 +101,7 @@ void Warning(std::string s) {
   Warning(widen("Warning : "+s).c_str());
 }
 
-void checkSizeOfProbabilityAssignation__(const std::vector<float>&v,const std::string& var) {
+void checkSizeOfProbabilityAssignation__(const std::vector<double>&v,const std::string& var) {
   gum::Size s=(gum::Size)0;
   TRY(s=factory().varInBN(factory().variableId(var)).domainSize());
   if (v.size()<s)
@@ -134,12 +134,12 @@ void checkSizeOfProbabilityAssignation__(const std::vector<float>&v,const std::s
 	void MODALITY_LIST();
 	void IDENT_OR_INTEGER(std::string& name);
 	void LISTE_PARENTS(std::vector<std::string>& parents );
-	void RAW_PROBA(std::vector<float>& v );
+	void RAW_PROBA(std::vector<double>& v );
 	void FACTORIZED_PROBA(std::string& var,const std::vector<std::string>& parents );
-	void LISTE_FLOAT(std::vector<float>& v );
+	void LISTE_FLOAT(std::vector<double>& v );
 	void ASSIGNATION(const std::string& var,const std::vector<std::string>& parents,bool is_first );
 	void LISTE_LABELS(const std::vector<std::string>& parents,std::vector<std::string>& labels, Idx num_label );
-	void FLOAT(float& val);
+	void FLOAT(double& val);
 
     void Parse();
 

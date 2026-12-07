@@ -200,7 +200,8 @@ void Parser::Observe() {
 			right_value = gum::narrow(t->val); 
 		} else if (la->kind == _float) {
 			Get();
-			right_value = std::to_string(coco_atof(t->val)); 
+			double val = 0.0;
+			if (coco_atof(t->val, val)) right_value = std::format("{}", val); else SemErr(coco_notDecimal(t->val).c_str()); 
 		} else if (la->kind == _integer) {
 			Get();
 			right_value = std::to_string(coco_atoi(t->val)); 

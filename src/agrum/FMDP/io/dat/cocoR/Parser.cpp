@@ -129,7 +129,7 @@ void Parser::VARIABLES_DECLARATION() {
 
 void Parser::ACTION() {
 		std::string name_of_action;
-		float tolerance; 
+		double tolerance; 
 		Expect(10 /* "action" */);
 		factory__->startActionDeclaration(); 
 		if (la->kind == _ident) {
@@ -205,7 +205,7 @@ void Parser::REWARD_FUNCTION_GRAPH() {
 }
 
 void Parser::DISCOUNT() {
-		float value=0.0;
+		double value=0.0;
 		        factory__->startDiscountDeclaration( ); 
 		Expect(16 /* "discount" */);
 		FLOAT(value);
@@ -214,7 +214,7 @@ void Parser::DISCOUNT() {
 }
 
 void Parser::TOLERANCE() {
-		float value=0.0; 
+		double value=0.0; 
 		Expect(17 /* "tolerance" */);
 		FLOAT(value);
 }
@@ -258,13 +258,13 @@ void Parser::STRING(std::string& str) {
 		str=narrow(t->val); if (str.size()>=2 && str.front()=='"' && str.back()=='"') str=str.substr(1,str.size()-2); 
 }
 
-void Parser::FLOAT(float& val) {
+void Parser::FLOAT(double& val) {
 		if (la->kind == _number) {
 			Get();
-			val=coco_atof(t->val); 
+			if (!coco_atof(t->val, val)) SemErr(coco_notDecimal(t->val).c_str()); 
 		} else if (la->kind == _integer) {
 			Get();
-			val=float(coco_atoi(t->val)); 
+			val=double(coco_atoi(t->val)); 
 		} else SynErr(23);
 }
 
@@ -333,7 +333,7 @@ void Parser::SUB_TRANSITION_FUNCTION_GRAPH() {
 }
 
 void Parser::TRANSITION_LEAF() {
-		float value=0.0;
+		double value=0.0;
 		gum::Idx i = 0;
 		NodeId var_id = factory__->addInternalNode( currentFunctionGraphVar__ );
 		if( !parentNode__.empty() )
@@ -382,7 +382,7 @@ void Parser::SUB_FUNCTION_GRAPH() {
 }
 
 void Parser::LEAF() {
-		float value=0.0; 
+		double value=0.0; 
 		FLOAT(value);
 		NodeId val_id = factory__->addTerminalNode( value );
 		         factory__->addArc( parentNode__.back(), val_id, parentModality__.back() ); 

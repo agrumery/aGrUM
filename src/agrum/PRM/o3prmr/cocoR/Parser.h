@@ -35,6 +35,7 @@ Coco/R itself) does not fall under the GNU General Public License.
 #if !defined(gum_prm_o3prmr_COCO_PARSER_H__)
 #define gum_prm_o3prmr_COCO_PARSER_H__
 
+#include <format>
 #include <string>
 #include <sstream>
 #include <algorithm>

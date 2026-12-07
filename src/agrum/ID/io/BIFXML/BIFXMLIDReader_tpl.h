@@ -231,17 +231,9 @@ namespace gum {
 
       // Recuperating tables values
       if (!_infdiag_->isDecisionNode(currentVarId)) {
-        XmlElement              tableElement = currentVar.firstChildElement("TABLE");
-        std::istringstream      issTableString(tableElement.textOrDefault(""));
-        std::list< GUM_SCALAR > tablelist;
-        GUM_SCALAR              value;
-
-        while (!issTableString.eof()) {
-          issTableString >> value;
-          tablelist.push_back(value);
-        }
-
-        std::vector< GUM_SCALAR > tablevector(tablelist.begin(), tablelist.end());
+        XmlElement                tableElement = currentVar.firstChildElement("TABLE");
+        const auto                values       = parseDecimals(tableElement.textOrDefault(""));
+        std::vector< GUM_SCALAR > tablevector(values.begin(), values.end());
 
         // Filling tables
         if (_infdiag_->isChanceNode(currentVarId)) {

@@ -279,7 +279,7 @@ namespace gum {
      * @param rawTable The raw table.
      */
     void rawConditionalTable(const std::vector< std::string >& variables,
-                             const std::vector< float >&       rawTable) final;
+                             const std::vector< double >&      rawTable) final;
 
     /**
      * @brief Fills the variable's table with the values in rawTable.
@@ -288,7 +288,7 @@ namespace gum {
      *
      * @param rawTable The raw table.
      */
-    void rawConditionalTable(const std::vector< float >& rawTable) final;
+    void rawConditionalTable(const std::vector< double >& rawTable) final;
 
     /// Tells the factory that we finished declaring a conditional probability
     /// table.
@@ -346,14 +346,14 @@ namespace gum {
      * we don't use the supplementary values and we fill by 0 the missing
      *values.
      */
-    void setVariableValuesUnchecked(const std::vector< float >& values) final;
+    void setVariableValuesUnchecked(const std::vector< double >& values) final;
 
     /**
      * @brief same than below with gum::OperationNotAllowed exception if value's
      * size
      * not OK.
      */
-    void setVariableValues(const std::vector< float >& values) final;
+    void setVariableValues(const std::vector< double >& values) final;
 
     /// Tells the factory that we finished declaring a conditional probability
     /// table.
@@ -472,9 +472,9 @@ namespace gum {
 
     /// Fill a tensor from a raw CPT.
     void _fillProbaWithValuesTable_(const std::vector< std::string >& variables,
-                                    const std::vector< float >&       rawTable);
+                                    const std::vector< double >&      rawTable);
     /// Fill a tensor from a raw CPT.(using the canonical order of vars)
-    void _fillProbaWithValuesTable_(const std::vector< float >& rawTable);
+    void _fillProbaWithValuesTable_(const std::vector< double >& rawTable);
 
     /// Increment a modality counter for the  _fillProbaWithValuesTable_ method.
     bool _increment_(std::vector< gum::Idx >&         modCounter,

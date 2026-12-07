@@ -43,6 +43,7 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <vector>
 
 #include <agrum/base/core/fastSyntax.h>
 #include <agrum/base/variables/allDiscreteVariables.h>
@@ -455,5 +456,36 @@ namespace gum_tests {
     CHECK_THROWS_AS(FASTVARDBL("A{1.5|0.5|1.5}"), const gum::DuplicateElement&);
     CHECK_THROWS_AS(FASTVARDBL("A{x|y|x}"), const gum::DuplicateElement&);
     CHECK_THROWS_AS(FASTVARDBL("A[5,1,9,1]"), const gum::DuplicateElement&);
+  }
+
+  GUM_TEST(FastNumbersIndependentOfTheLocale) {
+    // ticks, bounds and numerical labels are read the same way whatever the locale of the program
+    const std::vector< std::string > specs{"A[0.5,1.5,2.5]",
+                                           "A[0.5:2.5:4]",
+                                           "A{0.25|1.5|3}",
+                                           "A{0.5:2.5:5}",
+                                           "A+[0.1,0.3333333333333333,1]"};
+    std::vector< std::string >       expected;
+    for (const auto& s: specs)
+      expected.push_back(FASTVARDBL(s)->toFast());
+
+    DecimalCommaLocaleGuard locale;
+    if (!locale.active()) {
+      MESSAGE("no locale with a decimal comma installed: test skipped");
+      return;
+    }
+    for (std::size_t i = 0; i < specs.size(); ++i) {
+      std::string read;
+      GUM_CHECK_ASSERT_THROWS_NOTHING(read = FASTVARDBL(specs[i])->toFast());
+      CHECK_EQ(read, expected[i]);
+    }
+  }
+
+  GUM_TEST(FastInfinityStillRefused) {
+    // inf and nan are not numbers for the fast syntax: an empirical variable (A+[...]) covers the
+    // values beyond its first and last ticks
+    for (const auto* s: {"A[3,2.5,inf]", "A[-inf,0,1]", "A[0,1,NaN]", "A[0:inf:3]"}) {
+      CHECK_THROWS(FASTVARDBL(s));
+    }
   }
 }   // namespace gum_tests

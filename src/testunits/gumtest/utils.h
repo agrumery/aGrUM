@@ -42,10 +42,18 @@
 #ifndef TESTSUITE_UTILS_H
 #define TESTSUITE_UTILS_H
 
+#include <algorithm>
 #include <atomic>
+#include <clocale>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <locale>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <utility>
 
 #include <agrum/base/core/configuration/configuration.h>
 #include <agrum/base/core/threads/threads.h>
@@ -72,6 +80,37 @@ namespace gum_tests {
 
     ConfigurationGuard(const ConfigurationGuard&)            = delete;
     ConfigurationGuard& operator=(const ConfigurationGuard&) = delete;
+  };
+
+  // Scope of a test that runs under a global locale whose decimal separator is a comma (C++ global
+  // locale and C locale): the previous locales are restored on exit, even if an assertion throws.
+  // active() is false when no such locale is installed on the machine (the test is then skipped).
+  struct DecimalCommaLocaleGuard {
+    DecimalCommaLocaleGuard() : _previousCpp_(std::locale()) {
+      if (const char* c = std::setlocale(LC_ALL, nullptr); c != nullptr) _previousC_ = c;
+      for (const char* name: {"fr_FR.UTF-8", "de_DE.UTF-8", "fr_FR.utf8", "de_DE.utf8"}) {
+        try {
+          std::locale::global(std::locale(name));   // also sets the C locale
+          _active_ = true;
+          break;
+        } catch (const std::runtime_error&) {}      // locale not installed
+      }
+    }
+
+    ~DecimalCommaLocaleGuard() {
+      std::locale::global(_previousCpp_);
+      if (!_previousC_.empty()) std::setlocale(LC_ALL, _previousC_.c_str());
+    }
+
+    bool active() const { return _active_; }
+
+    DecimalCommaLocaleGuard(const DecimalCommaLocaleGuard&)            = delete;
+    DecimalCommaLocaleGuard& operator=(const DecimalCommaLocaleGuard&) = delete;
+
+    private:
+    std::locale _previousCpp_;
+    std::string _previousC_;
+    bool        _active_ = false;
   };
 
   // Scope of a test that changes the global number of threads (gum::setNumberOfThreads): the
@@ -131,6 +170,28 @@ namespace gum_tests {
 
     const std::string path;
   };
+
+  // Replaces the first occurrence of marker in the file by replacement. Returns the position of the
+  // replacement (line and column from 1, as the parsers of aGrUM report them), {0, 0} if marker is
+  // not in the file.
+  inline std::pair< std::size_t, std::size_t > replaceFirstInFile(const std::string& path,
+                                                                  std::string_view   marker,
+                                                                  std::string_view   replacement) {
+    std::string text;
+    {
+      std::ifstream     in(path, std::ios::binary);
+      std::stringstream content;
+      content << in.rdbuf();
+      text = content.str();
+    }
+    const auto pos = text.find(marker);
+    if (pos == std::string::npos) return {0, 0};
+    text.replace(pos, marker.size(), replacement);
+    std::ofstream(path, std::ios::binary) << text;
+    const auto lineStart = text.rfind('\n', pos);
+    return {static_cast< std::size_t >(std::count(text.begin(), text.begin() + pos, '\n')) + 1,
+            lineStart == std::string::npos ? pos + 1 : pos - lineStart};
+  }
 
   inline void str2file(const std::string& filename, const std::string& message) {
     std::ofstream outFile;

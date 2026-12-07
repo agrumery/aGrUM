@@ -73,7 +73,7 @@ void Warning(std::string s) {
   Warning(widen("Warning : "+s).c_str());
 }
 
-void checkSizeOfProbabilityAssignation__(const std::vector<float>&v,const std::string& var) {
+void checkSizeOfProbabilityAssignation__(const std::vector<double>&v,const std::string& var) {
   gum::Size s=(gum::Size)0;
   TRY(s=factory().varInBN(factory().variableId(var)).domainSize());
   if (v.size()<s)
@@ -177,7 +177,7 @@ PROBA =
    "probability"  (.
                 std::vector<std::string> var_seq;
                 std::string var;
-                std::vector<float> proba;
+                std::vector<double> proba;
                 std::vector<std::string> parents;
                 bool error_on_variable=false;
                .)
@@ -229,7 +229,7 @@ LISTE_PARENTS<. std::vector<std::string>& parents .> = (.std::string parent; .)
 .
 
 //==============
-RAW_PROBA<. std::vector<float>& v .> =
+RAW_PROBA<. std::vector<double>& v .> =
   "table"              (. v.clear(); .)
   LISTE_FLOAT<v>
 .
@@ -244,7 +244,7 @@ FACTORIZED_PROBA<. std::string& var,const std::vector<std::string>& parents .> =
 
 //==============
 ASSIGNATION<. const std::string& var,const std::vector<std::string>& parents,bool is_first .> = (.
-                                              std::vector<float> v; std::vector<std::string> labels;
+                                              std::vector<double> v; std::vector<std::string> labels;
                                               .)
   (
     '('                                  (. TRY(factory().startFactorizedEntry()); .)
@@ -288,13 +288,13 @@ LISTE_LABELS<. const std::vector<std::string>& parents,std::vector<std::string>&
 
 //==============
 // no "," for proba values
-LISTE_FLOAT<. std::vector<float>& v .> =   (. float value=0.0; .)
+LISTE_FLOAT<. std::vector<double>& v .> =   (. double value=0.0; .)
   FLOAT<value>                            (. v.push_back(value); .)
   [ [( ',' | '|' )] LISTE_FLOAT<v>]
 .
 
 //==============
-PROPERTY =            (. std::string name_of_prop,content; float val; .)
+PROPERTY =            (. std::string name_of_prop,content; double val; .)
   "property" IDENT<name_of_prop>
 
   ( '=' STRING<content> ';'
@@ -323,10 +323,10 @@ IDENT_OR_INTEGER<std::string& name> =
 NBR<gum::Size& val> = integer (. val=coco_atoi(t->val); .).
 
 //==============
-FLOAT<float& val> =
-  number  (. val=coco_atof(t->val); .)
+FLOAT<double& val> =
+  number  (. if (!coco_atof(t->val, val)) SemErr(coco_notDecimal(t->val).c_str()); .)
   |
-  integer (. val=float(coco_atoi(t->val)); .)
+  integer (. val=double(coco_atoi(t->val)); .)
 .
 
 

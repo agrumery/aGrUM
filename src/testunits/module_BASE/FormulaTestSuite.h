@@ -464,4 +464,22 @@ namespace gum_tests {
     // Assert
     CHECK_EQ(result.str(), expected);
   }
+
+  GUM_TEST(NumbersAreReadExactly) {
+    // a number of a formula is read as a double, whatever the locale of the program
+    auto check = []() {
+      CHECK_EQ(gum::Formula("0.1").result(), 0.1);
+      CHECK_EQ(gum::Formula("0.3333333333333333").result(), 1.0 / 3);
+      CHECK_EQ(gum::Formula("1e-300").result(), 1e-300);
+      CHECK_EQ(gum::Formula("2*0.1").result(), 2 * 0.1);
+    };
+    check();
+
+    DecimalCommaLocaleGuard locale;
+    if (!locale.active()) {
+      MESSAGE("no locale with a decimal comma installed: locale part skipped");
+      return;
+    }
+    check();
+  }
 }   // namespace gum_tests

@@ -59,6 +59,8 @@
 #include <agrum/base/graphicalModels/inference/evidenceValues.h>
 #include <agrum/CN/inference/inferenceEngine.h>
 
+#include <agrum/base/core/utils_string.h>
+
 namespace gum {
   namespace credal {
 
@@ -173,6 +175,19 @@ namespace gum {
     }
 
     template < GUM_Numeric GUM_SCALAR >
+    bool InferenceEngine< GUM_SCALAR >::_readNamedValues_(const std::string&         line,
+                                                          std::string&               name,
+                                                          std::vector< GUM_SCALAR >& values) {
+      std::istringstream words(line);
+      if (!(words >> name)) return false;
+      std::string rest;
+      std::getline(words, rest);
+      for (const auto v: parseDecimals(rest))
+        values.push_back(GUM_SCALAR(v));
+      return true;
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
     void InferenceEngine< GUM_SCALAR >::insertModalsFile(std::string_view path) {
       std::ifstream mod_stream(std::string(path), std::ios::in);
 
@@ -188,13 +203,9 @@ namespace gum {
 
       // each line: the name of a variable, then its modalities
       for (std::string line; std::getline(mod_stream, line);) {
-        std::istringstream        words(line);
         std::string               name;
         std::vector< GUM_SCALAR > values;
-        if (!(words >> name)) continue;   // a blank line
-        for (std::string word; words >> word;)
-          values.push_back(GUM_SCALAR(std::atof(word.c_str())));
-        modal_.insert(name, values);
+        if (_readNamedValues_(line, name, values)) modal_.insert(name, values);
       }
 
       mod_stream.close();
@@ -279,13 +290,9 @@ namespace gum {
         getline(evi_stream, line);
         if (line == "[QUERY]") break;
 
-        std::istringstream        words(line);
         std::string               name;
         std::vector< GUM_SCALAR > values;
-        if (!(words >> name)) continue;   // an empty line
-        for (std::string word; words >> word;)
-          values.push_back(GUM_SCALAR(std::atof(word.c_str())));
-        eviMap[name] = std::move(values);
+        if (_readNamedValues_(line, name, values)) eviMap[name] = std::move(values);
       }
 
       insertEvidence(eviMap);

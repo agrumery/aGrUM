@@ -46,11 +46,13 @@
 #include <iostream>
 #include <optional>
 #include <stdexcept>
+#include <string_view>
 
 #include <agrum/base/core/fastSyntax.h>
 #include <agrum/base/variables/allDiscreteVariables.h>
 
 #include <agrum/base/core/math/math_utils.h>
+#include <agrum/base/core/utils_string.h>
 
 namespace gum {
   template < GUM_Numeric GUM_SCALAR >
@@ -77,6 +79,29 @@ namespace gum {
     std::vector< double > numerical_values;
 
     trim(var_description);
+
+    // inf and nan are not values of the fast syntax: an empirical variable (name+[...]) covers the
+    // values beyond its first and last ticks
+    const auto isInfOrNan = [](std::string_view s) {
+      auto t = toLower(trim_copy(s));
+      if (!t.empty() && (t[0] == '+' || t[0] == '-')) t.erase(0, 1);
+      return t == "inf" || t == "infinity" || t == "nan";
+    };
+    const auto isDecimal = [&](std::string_view s) {
+      double v;
+      return parseDecimal(trim_copy(s), v) || isInfOrNan(s);
+    };
+    // a number of the description, read whatever the locale of the program
+    const auto decimal = [&](std::string_view s) {
+      double v;
+      if (parseDecimal(trim_copy(s), v)) return v;
+      if (isInfOrNan(s))
+        GUM_ERROR(DefaultInLabel,
+                  "'" << s << "' is not allowed in " << var_description
+                      << ": an empirical variable (name+[...]) covers the values beyond its first "
+                         "and last ticks")
+      GUM_ERROR(InvalidArgument, "'" << s << "' is not a decimal number in " << var_description)
+    };
 
     if (default_domain.empty()) GUM_ERROR(InvalidArgument, "default_domain can not be empty")
 
@@ -127,8 +152,8 @@ namespace gum {
 
           if (labels.size() == 3) {
             // b{1.1:3.31:5}
-            const double fmin = std::stod(labels[0]);
-            const double fmax = std::stod(labels[1]);
+            const double fmin = decimal(labels[0]);
+            const double fmax = decimal(labels[1]);
             const int    nbr  = std::stoi(labels[2]);
 
             if (fmax <= fmin) { GUM_ERROR(InvalidArgument, "last<=first in " << var_description) }
@@ -166,7 +191,7 @@ namespace gum {
         } else {
           // n[3.14,5,10,12]
           for (const auto& tick: args) {
-            ticks.push_back(static_cast< GUM_SCALAR >(std::strtod(tick.c_str(), nullptr)));
+            ticks.push_back(static_cast< GUM_SCALAR >(decimal(tick)));
           }
           ds = args.size() - 1;
         }
@@ -179,8 +204,8 @@ namespace gum {
                        ":");
         if (labels.size() == 3) {
           // b{1.1:3.31:5}
-          const auto fmin = std::stod(labels[0]);
-          const auto fmax = std::stod(labels[1]);
+          const auto fmin = decimal(labels[0]);
+          const auto fmax = decimal(labels[1]);
           const int  nbr  = std::stoi(labels[2]);
 
           if (fmax <= fmin) { GUM_ERROR(InvalidArgument, "last<=first in " << var_description) }
@@ -257,9 +282,9 @@ namespace gum {
             range_max = v - 1;
           }
         }
-      } else if (std::all_of(labels.cbegin(), labels.cend(), isNumerical))
+      } else if (std::all_of(labels.cbegin(), labels.cend(), isDecimal))
         for (const auto& label: labels)
-          numerical_values.push_back(std::stod(label));
+          numerical_values.push_back(decimal(label));
     }
 
     if (quotedName) {

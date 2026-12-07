@@ -257,7 +257,7 @@ void Parser::NODE() {
 
 void Parser::POTENTIAL() {
 		std::string variable;
-		std::vector<float> probas;
+		std::vector<double> probas;
 		std::vector<std::string> var_seq;
 		
 		Expect(16 /* "potential" */);
@@ -295,18 +295,18 @@ void Parser::PARENTS_DEFINITION(std::string& name,std::vector<std::string>& var_
 		
 }
 
-void Parser::FLOAT(float& val) {
+void Parser::FLOAT(double& val) {
 		if (la->kind == _number) {
 			Get();
-			val=coco_atof(t->val); 
+			if (!coco_atof(t->val, val)) SemErr(coco_notDecimal(t->val).c_str()); 
 		} else if (la->kind == _integer) {
 			Get();
-			val=float(coco_atoi(t->val)); 
+			val=double(coco_atoi(t->val)); 
 		} else SynErr(21);
 }
 
-void Parser::FLOAT_LIST(std::vector<float>& v ) {
-		float value=0.0; 
+void Parser::FLOAT_LIST(std::vector<double>& v ) {
+		double value=0.0; 
 		FLOAT(value);
 		v.push_back(value); 
 		while (la->kind == _integer || la->kind == _number) {
@@ -315,7 +315,7 @@ void Parser::FLOAT_LIST(std::vector<float>& v ) {
 		}
 }
 
-void Parser::FLOAT_NESTED_LIST(std::vector<float>& v ) {
+void Parser::FLOAT_NESTED_LIST(std::vector<double>& v ) {
 		Expect(5 /* "(" */);
 		if (la->kind == 5 /* "(" */) {
 			FLOAT_NESTED_LIST(v);
@@ -329,7 +329,7 @@ void Parser::FLOAT_NESTED_LIST(std::vector<float>& v ) {
 }
 
 void Parser::RAW_DATA(std::string& variable,std::vector<std::string>& var_seq ) {
-		std::vector<float> probas;
+		std::vector<double> probas;
 		Expect(14 /* "data" */);
 		Expect(9 /* "=" */);
 		FLOAT_NESTED_LIST(probas);

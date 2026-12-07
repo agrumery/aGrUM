@@ -323,7 +323,7 @@ void Parser::INTEGER(O3Integer& i) {
 void Parser::FLOAT(O3Float& f) {
 		Expect(_float);
 		auto pos = O3Position( narrow( scanner->filename() ), t->line, t->col ); 
-		f = O3Float( pos, coco_atof( t->val ) ); 
+		double val = 0.0; if (!coco_atof(t->val, val)) SemErr(coco_notDecimal(t->val).c_str()); f = O3Float( pos, val ); 
 }
 
 void Parser::TYPE_VALUE_LIST(LabelMap& labels ) {
@@ -715,11 +715,11 @@ void Parser::FLOAT_OR_INT(O3Float& f) {
 		if (la->kind == _float) {
 			Get();
 			auto pos = O3Position( narrow( scanner->filename() ), t->line, t->col ); 
-			f = O3Float( pos, coco_atof( t->val ) ); 
+			double val = 0.0; if (!coco_atof(t->val, val)) SemErr(coco_notDecimal(t->val).c_str()); f = O3Float( pos, val ); 
 		} else if (la->kind == _integer) {
 			Get();
 			auto pos = O3Position( narrow( scanner->filename() ), t->line, t->col ); 
-			f = O3Float( pos, coco_atof( t->val ) ); 
+			double val = 0.0; if (!coco_atof(t->val, val)) SemErr(coco_notDecimal(t->val).c_str()); f = O3Float( pos, val ); 
 		} else SynErr(46);
 }
 
@@ -909,7 +909,7 @@ void Parser::PARAMETER(O3InstanceParameterList& params) {
 void Parser::INTEGER_AS_FLOAT(O3Float& f) {
 		Expect(_integer);
 		auto pos = O3Position( narrow( scanner->filename() ), t->line, t->col ); 
-		f = O3Float( pos, (float)coco_atoi( t->val ) ); 
+		f = O3Float( pos, (double)coco_atoi( t->val ) ); 
 }
 
 void Parser::IMPORT_BODY() {

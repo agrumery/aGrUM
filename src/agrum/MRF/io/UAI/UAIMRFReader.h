@@ -122,7 +122,7 @@ namespace gum {
     /// @throws IOError if file not exists
     Size proceed() final;
 
-    void buildFromQuartets(std::vector< std::tuple< float, int, int, int > > quartets);
+    void buildFromQuartets(std::vector< std::tuple< double, int, int, int > > quartets);
 
     /// @{
     /// publishing Errors API

@@ -111,22 +111,22 @@ void Scanner::Init() {
   	maxT = 28;
 	noSym = 28;
 	int i;
-	for (i = 48; i <= 57; ++i) start.set(i, 10);
-	for (i = 65; i <= 90; ++i) start.set(i, 6);
-	for (i = 95; i <= 95; ++i) start.set(i, 6);
-	for (i = 97; i <= 122; ++i) start.set(i, 6);
-	for (i = 43; i <= 43; ++i) start.set(i, 11);
-	for (i = 45; i <= 45; ++i) start.set(i, 11);
-	start.set(10, 7);
-	start.set(63, 8);
-	start.set(38, 9);
-	start.set(59, 12);
-	start.set(123, 13);
-	start.set(125, 14);
-	start.set(61, 15);
-	start.set(46, 16);
-	start.set(91, 17);
-	start.set(93, 18);
+	for (i = 48; i <= 57; ++i) start.set(i, 13);
+	for (i = 65; i <= 90; ++i) start.set(i, 9);
+	for (i = 95; i <= 95; ++i) start.set(i, 9);
+	for (i = 97; i <= 122; ++i) start.set(i, 9);
+	for (i = 43; i <= 43; ++i) start.set(i, 14);
+	for (i = 45; i <= 45; ++i) start.set(i, 14);
+	start.set(10, 10);
+	start.set(63, 11);
+	start.set(38, 12);
+	start.set(59, 15);
+	start.set(123, 16);
+	start.set(125, 17);
+	start.set(61, 18);
+	start.set(46, 19);
+	start.set(91, 20);
+	start.set(93, 21);
 		start.set(Buffer::EoF, -1);
 	keywords.set(L"package", 5);
 	keywords.set(L"import", 6);
@@ -389,37 +389,52 @@ case_0:
 			else {t->kind = 2; break;}
 		case 6:
 			case_6:
-			recEnd = pos; recKind = 3;
-			if ((ch >= L'0' && ch <= L'9') || (ch >= L'A' && ch <= L'Z') || ch == L'_' || (ch >= L'a' && ch <= L'z')) {AddCh(); goto case_6;}
-			else {t->kind = 3; wchar_t *literal = coco_string_create(tval, 0, tlen); t->kind = keywords.get(literal, t->kind); coco_string_delete(literal); break;}
-		case 7:
-			{t->kind = 4; break;}
-		case 8:
-			{t->kind = 8; break;}
-		case 9:
-			{t->kind = 14; break;}
-		case 10:
-			case_10:
-			recEnd = pos; recKind = 1;
-			if ((ch >= L'0' && ch <= L'9')) {AddCh(); goto case_10;}
-			else if (ch == L'.') {AddCh(); goto case_1;}
-			else {t->kind = 1; break;}
-		case 11:
-			if ((ch >= L'0' && ch <= L'9')) {AddCh(); goto case_10;}
+			if ((ch >= L'0' && ch <= L'9')) {AddCh(); goto case_8;}
+			else if (ch == L'+' || ch == L'-') {AddCh(); goto case_7;}
 			else {goto case_0;}
+		case 7:
+			case_7:
+			if ((ch >= L'0' && ch <= L'9')) {AddCh(); goto case_8;}
+			else {goto case_0;}
+		case 8:
+			case_8:
+			recEnd = pos; recKind = 2;
+			if ((ch >= L'0' && ch <= L'9')) {AddCh(); goto case_8;}
+			else {t->kind = 2; break;}
+		case 9:
+			case_9:
+			recEnd = pos; recKind = 3;
+			if ((ch >= L'0' && ch <= L'9') || (ch >= L'A' && ch <= L'Z') || ch == L'_' || (ch >= L'a' && ch <= L'z')) {AddCh(); goto case_9;}
+			else {t->kind = 3; wchar_t *literal = coco_string_create(tval, 0, tlen); t->kind = keywords.get(literal, t->kind); coco_string_delete(literal); break;}
+		case 10:
+			{t->kind = 4; break;}
+		case 11:
+			{t->kind = 8; break;}
 		case 12:
-			{t->kind = 15; break;}
+			{t->kind = 14; break;}
 		case 13:
-			{t->kind = 16; break;}
+			case_13:
+			recEnd = pos; recKind = 1;
+			if ((ch >= L'0' && ch <= L'9')) {AddCh(); goto case_13;}
+			else if (ch == L'.') {AddCh(); goto case_1;}
+			else if (ch == L'E' || ch == L'e') {AddCh(); goto case_6;}
+			else {t->kind = 1; break;}
 		case 14:
-			{t->kind = 17; break;}
+			if ((ch >= L'0' && ch <= L'9')) {AddCh(); goto case_13;}
+			else {goto case_0;}
 		case 15:
-			{t->kind = 18; break;}
+			{t->kind = 15; break;}
 		case 16:
-			{t->kind = 25; break;}
+			{t->kind = 16; break;}
 		case 17:
-			{t->kind = 26; break;}
+			{t->kind = 17; break;}
 		case 18:
+			{t->kind = 18; break;}
+		case 19:
+			{t->kind = 25; break;}
+		case 20:
+			{t->kind = 26; break;}
+		case 21:
 			{t->kind = 27; break;}
 
   }

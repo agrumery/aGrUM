@@ -245,7 +245,7 @@ namespace gum {
     void startDiscountDeclaration() override;
 
     /// Tells the factory to add a cost table to the current fmdp.
-    void addDiscount(float discount) override;
+    void addDiscount(double discount) override;
 
     /// Tells the factory that we're out of a cost declaration.
     void endDiscountDeclaration() override;
@@ -262,7 +262,7 @@ namespace gum {
     NodeId addInternalNode(std::string_view name_of_var) override;
 
     /// Insert in diagram a terminal node
-    NodeId addTerminalNode(float value) override;
+    NodeId addTerminalNode(double value) override;
 
     ///
     void addArc(NodeId from, NodeId to, Idx modality) override;

@@ -73,7 +73,7 @@ void Warning(std::string s) {
   Warning(widen("Warning : "+s).c_str());
 }
 
-void checkSizeOfProbabilityAssignation__(const std::vector<float>&v,const std::string& var, int res) {
+void checkSizeOfProbabilityAssignation__(const std::vector<double>&v,const std::string& var, int res) {
   if ((int) v.size()<res)
     Warning("Not enough data in probability assignation for node "+var);
   if ((int) v.size()>res)
@@ -277,8 +277,8 @@ PROBA<. const std::string& var, const std::vector<std::string>& parents .> =
 //==============
 RAW_PROBA<. const std::string& var, const std::vector<std::string>& parents .> =
 	(.
-		std::vector<float> v;
-		std::vector<float> prob;
+		std::vector<double> v;
+		std::vector<double> prob;
 		gum::Size i,j, k;
 		gum::Size res = 0, max, nbLabels = 0;
 
@@ -328,7 +328,7 @@ RAW_PROBA<. const std::string& var, const std::vector<std::string>& parents .> =
 
 //==============
 // no "," for proba values
-FLOAT_LIST<. std::vector<float>& v .> =   	(. float value=0.0; .)
+FLOAT_LIST<. std::vector<double>& v .> =   	(. double value=0.0; .)
 	FLOAT<value>  							(. v.push_back(value); .)
 	{ [ (',' | '|' )] FLOAT<value> 			(. v.push_back(value); .)
 	}
@@ -349,10 +349,10 @@ IDENT_OR_INTEGER<std::string& name> =
 .
 
 //==============
-FLOAT<float& val> =
-  number  (. val=coco_atof(t->val); .)
+FLOAT<double& val> =
+  number  (. if (!coco_atof(t->val, val)) SemErr(coco_notDecimal(t->val).c_str()); .)
   |
-  integer (. val=float(coco_atoi(t->val)); .)
+  integer (. val=double(coco_atoi(t->val)); .)
 .
 
 

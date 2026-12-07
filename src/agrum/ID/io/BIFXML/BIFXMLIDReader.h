@@ -104,6 +104,8 @@ GONZALES(_at_AMU)
 #include <agrum/BN/io/xml/XmlDocument.h>
 #include <agrum/ID/io/IDReader.h>
 
+#include <agrum/base/core/utils_string.h>
+
 namespace gum {
   /**
    * @class BIFXMLIDReader

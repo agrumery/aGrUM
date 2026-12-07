@@ -101,7 +101,7 @@ void Warning(std::string s) {
   Warning(widen("Warning : "+s).c_str());
 }
 
-void checkSizeOfProbabilityAssignation__(const std::vector<float>&v,const std::string& var, int res) {
+void checkSizeOfProbabilityAssignation__(const std::vector<double>&v,const std::string& var, int res) {
   if ((int) v.size()<res)
     Warning("Not enough data in probability assignation for node "+var);
   if ((int) v.size()>res)
@@ -144,8 +144,8 @@ void checkSizeOfProbabilityAssignation__(const std::vector<float>&v,const std::s
 	void PROBA(const std::string& var, const std::vector<std::string>& parents );
 	void IDENT_OR_INTEGER(std::string& name);
 	void RAW_PROBA(const std::string& var, const std::vector<std::string>& parents );
-	void FLOAT_LIST(std::vector<float>& v );
-	void FLOAT(float& val);
+	void FLOAT_LIST(std::vector<double>& v );
+	void FLOAT(double& val);
 
     void Parse();
 

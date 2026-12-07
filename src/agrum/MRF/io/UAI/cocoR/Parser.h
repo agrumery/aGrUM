@@ -89,7 +89,7 @@ void Warning(std::string s) {
   Warning(widen("Warning : "+s).c_str());
 }
 
-std::vector<std::tuple<float,int,int,int>> quartets;
+std::vector<std::tuple<double,int,int,int>> quartets;
 
 decltype(quartets) getQuartets() {
   return quartets;

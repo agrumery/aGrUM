@@ -53,7 +53,6 @@
 #include <vector>
 
 #include <agrum/base/core/errorsContainer.h>
-#include <agrum/base/core/exceptions.h>
 #include <agrum/PRM/o3prm/O3prm.h>
 
 #ifndef GUM_PRM_O3PRM_ERRORS_H

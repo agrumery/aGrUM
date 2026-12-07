@@ -100,7 +100,7 @@ void Warning(std::string s) {
   Warning(widen("Warning : "+s).c_str());
 }
 
-void checkSizeOfProbabilityAssignation__(const std::vector<float>&v,const std::string& var, int res) {
+void checkSizeOfProbabilityAssignation__(const std::vector<double>&v,const std::string& var, int res) {
   if ((int) v.size()<res)
     Warning("Not enough data in probability assignation for node "+var);
   if ((int) v.size()>res)
@@ -131,9 +131,9 @@ void checkSizeOfProbabilityAssignation__(const std::vector<float>&v,const std::s
 	void NODE();
 	void POTENTIAL();
 	void PARENTS_DEFINITION(std::string& name,std::vector<std::string>& var_seq);
-	void FLOAT(float& val);
-	void FLOAT_LIST(std::vector<float>& v );
-	void FLOAT_NESTED_LIST(std::vector<float>& v );
+	void FLOAT(double& val);
+	void FLOAT_LIST(std::vector<double>& v );
+	void FLOAT_NESTED_LIST(std::vector<double>& v );
 	void RAW_DATA(std::string& variable,std::vector<std::string>& var_seq );
 	void EXPERIENCE();
 

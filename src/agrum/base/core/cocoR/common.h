@@ -83,6 +83,10 @@ Coco/R itself) does not fall under the GNU General Public License.
 
 #  include <agrum/agrum.h>
 
+#  include <agrum/base/core/exceptions.h>
+
+#  include <agrum/base/core/utils_string.h>
+
 // io.h and fcntl are used to ensure binary read from streams on windows
 #  if _MSC_VER >= 1300
 #    include <fcntl.h>
@@ -173,12 +177,13 @@ namespace gum {
     return stm.str();
   }
 
-  inline float coco_atof(const wchar_t* c) {
-    float              res;
-    std::istringstream istr(narrow(c));
-    istr.imbue(std::locale::classic());
-    istr >> res;
-    return res;
+  /// a decimal number of a grammar, read exactly (double) whatever the locale (gum::parseDecimal);
+  /// false if refused (the grammar reports it with coco_notDecimal at the position of the token)
+  inline bool coco_atof(const wchar_t* c, double& res) { return parseDecimal(narrow(c), res); }
+
+  /// the message of a number refused by coco_atof
+  inline std::wstring coco_notDecimal(const wchar_t* c) {
+    return L"'" + std::wstring(c) + L"' is not a decimal number";
   }
 
   inline int coco_atoi(const wchar_t* c) {

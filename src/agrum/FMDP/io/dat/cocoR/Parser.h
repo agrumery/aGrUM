@@ -149,7 +149,7 @@ class GUM_COCOR_PUBLIC Parser {
 	void MODALITY_LIST();
 	void IDENT_OR_INTEGER(std::string& name);
 	void STRING(std::string& str);
-	void FLOAT(float& val);
+	void FLOAT(double& val);
 	void TRANSITION_FUNCTION_GRAPH();
 	void COST_FUNCTION_GRAPH();
 	void SUB_TRANSITION_FUNCTION_GRAPH();
