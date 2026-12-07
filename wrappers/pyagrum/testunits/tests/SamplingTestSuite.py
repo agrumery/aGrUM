@@ -419,6 +419,22 @@ class TestChangedParameters(pyAgrumTestCase):
         ie.makeInference()
         self.assertEqual(ie.nbrIterations(), 10 * period)
 
+  def testVirtualLBPSize(self):
+    bn = gum.fastBN("a->b->c->d")
+    for engine in (
+      gum.LoopyMonteCarloSampling,
+      gum.LoopyWeightedSampling,
+      gum.LoopyImportanceSampling,
+      gum.LoopyGibbsSampling,
+    ):
+      with self.subTest(engine=engine.__name__):
+        ie = engine(bn)
+        ie.setVirtualLBPSize(250)
+        for size in (0, -1, float("nan"), float("inf")):
+          with self.assertRaises(gum.OutOfBounds):
+            ie.setVirtualLBPSize(size)
+        self.assertEqual(ie.virtualLBPSize(), 250)
+
 
 class TestMaxIter(pyAgrumTestCase):
   def testMaxIterIsNotRoundedToThePeriod(self):

@@ -51,6 +51,8 @@
  */
 
 
+#include <cmath>
+
 #include <agrum/base/core/configuration/configuration.h>
 #include <agrum/BN/inference/loopySamplingInference.h>
 
@@ -92,7 +94,12 @@ namespace gum {
 
   template < GUM_Numeric GUM_SCALAR, template < typename > class APPROX >
   void LoopySamplingInference< GUM_SCALAR, APPROX >::setVirtualLBPSize(GUM_SCALAR vlbpsize) {
-    if (vlbpsize > 0) virtualLBPSize_ = vlbpsize;
+    if (!std::isfinite(vlbpsize) || vlbpsize <= 0) {   // NaN and infinities refused too
+      GUM_ERROR(OutOfBounds,
+                "the size of the virtual LBP sample should be finite and > 0, not " << vlbpsize)
+    }
+    virtualLBPSize_ = vlbpsize;
+    this->onApproximationSchemeChanged_();
   }
 
 }   // namespace gum

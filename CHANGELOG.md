@@ -27,6 +27,8 @@
           `bn2roc.getROCpoints`, `getPRpoints`, `showROC`... with `with_labels=False` refused the target label.
         - **`BNClassifier.fit`, `DiscreteTypeProcessor`**: `"+1"`, `"01"` made integer labels (`"1"`) not found in the
           data; `""` or `"²"` crashed; `bn2roc` read the labels `""` and `"NA"` as NaN.
+        - **`Loopy*Sampling.setVirtualLBPSize`**: a size <= 0, infinite or NaN (ignored before) raises `OutOfBounds`;
+          a new size outdates the inference.
         - **SHALL values (`pyagrum.explain`)**: rows with a missing value (None, NaN) of a dict or a DataFrame are left
           out, as for a Series; an error while computing SHAP/SHALL values of a dict is no longer hidden.
         - **`causalEffectEstimation`**: the random learners given by name (`"RandomForestRegressor"`,
@@ -50,6 +52,8 @@
 
         - **Readers independent of the locale** (`gum::parseDecimal`): BIFXML BN looped, `fastPrototype` ticks and CN
           modal files were misread under a decimal comma; o3prm accepts `1e-12`; `1e400` is an error at its position.
+        - **`LoopySamplingInference::setVirtualLBPSize`**: a size <= 0, infinite or NaN (ignored before) raises
+          `OutOfBounds`; a new size outdates the inference (`onApproximationSchemeChanged_`).
         - **O3PRM aggregates**: a type or parents refused by the aggregator (`sum` of labelized variables...) is an
           error of its class (`TypeError`), no longer found at instantiation or lost behind a warning (no leak).
         - **PRM gSpan `DFSCode`**: `==`/`!=` compared each edge code with itself (equal as soon as sizes matched);

@@ -42,6 +42,7 @@
 
 
 #include <cmath>
+#include <limits>
 #include <string>
 #include <string_view>
 
@@ -195,6 +196,31 @@ namespace gum_tests {
             break;
         }
       }
+    }
+
+    template < typename ENGINE >
+    static void checkVirtualLBPSizeSetter(const gum::BayesNet< double >& bn) {
+      ENGINE engine(&bn);
+      onlyMaxIterStops(engine, 100);
+      engine.setMaxIter(200);
+      engine.setVirtualLBPSize(250);
+      engine.makeInference();
+      CHECK(engine.isInferenceDone());
+
+      // an invalid size is refused and changes nothing
+      for (const double size: {0.0,
+                               -1.0,
+                               std::numeric_limits< double >::quiet_NaN(),
+                               std::numeric_limits< double >::infinity()}) {
+        CHECK_THROWS_AS(engine.setVirtualLBPSize(size), gum::OutOfBounds);
+        CHECK_EQ(engine.virtualLBPSize(), 250.0);
+        CHECK(engine.isInferenceDone());
+      }
+
+      // a new size invalidates the inference
+      engine.setVirtualLBPSize(100);
+      CHECK_EQ(engine.virtualLBPSize(), 100.0);
+      CHECK(!engine.isInferenceDone());
     }
   };
 
@@ -434,6 +460,15 @@ namespace gum_tests {
     engine.makeInference();
     CHECK_EQ(engine.nbrIterations(), gum::Size(400));
     CHECK_EQ(engine.history().size(), gum::Size(2));
+  }
+
+  GUM_TEST(VirtualLBPSizeIsCheckedAndInvalidatesTheInference) {
+    ConfigurationGuard guard;
+    const auto         bn = buildLoopyBN();
+    checkVirtualLBPSizeSetter< gum::HybridMonteCarloSampling< double > >(bn);
+    checkVirtualLBPSizeSetter< gum::HybridWeightedSampling< double > >(bn);
+    checkVirtualLBPSizeSetter< gum::HybridImportanceSampling< double > >(bn);
+    checkVirtualLBPSizeSetter< gum::HybridGibbsSampling< double > >(bn);
   }
 
   GUM_TEST(StoppingCriteriaOfGibbsStartAfterTheBurnIn) {

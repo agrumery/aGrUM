@@ -85,6 +85,9 @@ namespace gum {
      */
     ~LoopySamplingInference() override;
 
+    /// sets the size of the virtual sample given by the loopy belief propagation; the result of a
+    /// previous inference is outdated
+    /// @throw OutOfBounds if vlbpsize is not finite and > 0 (NaN and infinities included)
     void setVirtualLBPSize(GUM_SCALAR vlbpsize);
 
     /// @return the size of the virtual sample given by the loopy belief propagation (by default,

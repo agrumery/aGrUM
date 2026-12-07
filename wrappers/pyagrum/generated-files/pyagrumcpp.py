@@ -27664,10 +27664,18 @@ class LoopyImportanceSampling(ImportanceSampling):
     def setVirtualLBPSize(self, vlbpsize: float) -> None:
         r"""
 
+        Sets the size of the virtual sample given by the loopy belief propagation. The result of a previous inference is then
+        outdated.
+
         Parameters
         ----------
         vlbpsize : float
           the size of the virtual LBP
+
+        Raises
+        ------
+        pyagrum.OutOfBounds
+          If vlbpsize is not a finite and strictly positive number.
 
         """
         return _pyagrumcpp.LoopyImportanceSampling_setVirtualLBPSize(self, vlbpsize)
@@ -28614,10 +28622,18 @@ class LoopyWeightedSampling(WeightedSampling):
     def setVirtualLBPSize(self, vlbpsize: float) -> None:
         r"""
 
+        Sets the size of the virtual sample given by the loopy belief propagation. The result of a previous inference is then
+        outdated.
+
         Parameters
         ----------
         vlbpsize : float
           the size of the virtual LBP
+
+        Raises
+        ------
+        pyagrum.OutOfBounds
+          If vlbpsize is not a finite and strictly positive number.
 
         """
         return _pyagrumcpp.LoopyWeightedSampling_setVirtualLBPSize(self, vlbpsize)
@@ -29564,10 +29580,18 @@ class LoopyGibbsSampling(GibbsSampling):
     def setVirtualLBPSize(self, vlbpsize: float) -> None:
         r"""
 
+        Sets the size of the virtual sample given by the loopy belief propagation. The result of a previous inference is then
+        outdated.
+
         Parameters
         ----------
         vlbpsize : float
           the size of the virtual LBP
+
+        Raises
+        ------
+        pyagrum.OutOfBounds
+          If vlbpsize is not a finite and strictly positive number.
 
         """
         return _pyagrumcpp.LoopyGibbsSampling_setVirtualLBPSize(self, vlbpsize)
@@ -30582,10 +30606,18 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
     def setVirtualLBPSize(self, vlbpsize: float) -> None:
         r"""
 
+        Sets the size of the virtual sample given by the loopy belief propagation. The result of a previous inference is then
+        outdated.
+
         Parameters
         ----------
         vlbpsize : float
           the size of the virtual LBP
+
+        Raises
+        ------
+        pyagrum.OutOfBounds
+          If vlbpsize is not a finite and strictly positive number.
 
         """
         return _pyagrumcpp.LoopyMonteCarloSampling_setVirtualLBPSize(self, vlbpsize)
