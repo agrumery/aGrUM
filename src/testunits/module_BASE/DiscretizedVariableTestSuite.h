@@ -426,4 +426,25 @@ namespace gum_tests {
     gum::DiscretizedVariable< double > d("d", "", {5.0, 1.0, 9.0});
     CHECK_EQ(d.ticks(), std::vector< double >{1.0, 5.0, 9.0});
   }
+
+  GUM_TEST(EqualityOfDifferentTypesOfTicks) {
+    // a DiscretizedVariable<float> and a DiscretizedVariable<double> are compared by their values
+    const gum::DiscretizedVariable< float >  f("x", "", {0.5f, 1.5f, 2.5f});
+    const gum::DiscretizedVariable< double > d("x", "", {0.5, 1.5, 2.5});
+    CHECK(f == d);
+    CHECK(d == f);
+
+    const gum::DiscretizedVariable< double > other("x", "", {0.5, 1.5, 3.5});
+    CHECK(f != other);
+    CHECK(other != f);
+
+    // 0.1f is not 0.1
+    const gum::DiscretizedVariable< float >  f1("x", "", {0.1f, 1.0f});
+    const gum::DiscretizedVariable< double > d1("x", "", {0.1, 1.0});
+    CHECK(f1 != d1);
+
+    // the empirical flag is part of the domain
+    const gum::DiscretizedVariable< float > empirical("x", "", {0.5f, 1.5f, 2.5f}, true);
+    CHECK(empirical != d);
+  }
 }   // namespace gum_tests

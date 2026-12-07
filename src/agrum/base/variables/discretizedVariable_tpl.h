@@ -282,10 +282,15 @@ namespace gum {
 
   template < typename T_TICKS >
   bool DiscretizedVariable< T_TICKS >::_checkSameDomain_(const gum::Variable& aRV) const {
-    // we can assume that aRV is a DiscretizedVariable
-    const auto& cv = static_cast< const DiscretizedVariable< T_TICKS >& >(aRV);
+    // aRV is a DiscretizedVariable (same varType), maybe with another type of ticks: then its ticks
+    // are compared as doubles
+    if (const auto* same = dynamic_cast< const DiscretizedVariable< T_TICKS >* >(&aRV);
+        same != nullptr) {
+      return same->_ticks_ == _ticks_ && same->_is_empirical == _is_empirical;
+    }
+    const auto& cv = static_cast< const IDiscretizedVariable& >(aRV);
     if (domainSize() != cv.domainSize()) { return false; }
-    return cv._ticks_ == _ticks_ && cv._is_empirical == _is_empirical;
+    return cv.isEmpirical() == isEmpirical() && cv.ticksAsDoubles() == ticksAsDoubles();
   }
 
   template < typename T_TICKS >

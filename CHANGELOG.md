@@ -56,6 +56,8 @@
           modal files were misread under a decimal comma; o3prm accepts `1e-12`; `1e400` is an error at its position.
         - **`Formula`** (CPTs of o3prm too): `"1-0.1"` was refused ("too many inputs"), the sign being read as a part
           of the number; the signs are operators (unary `-` and `+`).
+        - **`DiscretizedVariable<float> == DiscretizedVariable<double>`**: undefined behaviour (cast to the wrong type);
+          the ticks are compared as doubles.
         - **`LoopySamplingInference::setVirtualLBPSize`**: a size <= 0, infinite or NaN (ignored before) raises
           `OutOfBounds`; a new size outdates the inference (`onApproximationSchemeChanged_`).
         - **O3PRM aggregates**: a type or parents refused by the aggregator (`sum` of labelized variables...) is an
