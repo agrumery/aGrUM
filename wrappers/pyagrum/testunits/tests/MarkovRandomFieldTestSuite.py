@@ -495,6 +495,20 @@ class MarkovRandomFieldTestCase(pyAgrumTestCase):
       ie.setTargets(["B", 99])
     self.assertEqual(ie.targets(), {mrf.idFromName("A")})
 
+  def testExactRoundTripOfEveryFormat(self):
+    # values that 6 significant digits or a float do not keep
+    mrf = gum.fastMRF("A[3]--B[2]")
+    mrf.factor(["A", "B"]).fillWith([1 / 3, 1 / 7, 1e-12, 1e-300, 1e300, 123456.789012345])
+    with tempfile.TemporaryDirectory() as tmp:
+      for ext in ("uai", "jgum", "bgum", "pkl"):
+        with self.subTest(ext=ext):
+          filename = os.path.join(tmp, f"precision.{ext}")
+          gum.saveMRF(mrf, filename)
+          read = gum.loadMRF(filename)
+          # the UAI format names the variables by their ids
+          scope = ["0", "1"] if ext == "uai" else ["A", "B"]
+          self.assertEqual(read.factor(scope).tolist(), mrf.factor(["A", "B"]).tolist())
+
 
 ts = unittest.TestSuite()
 addTests(ts, MarkovRandomFieldTestCase)

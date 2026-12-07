@@ -39,6 +39,7 @@
 ############################################################################
 
 import os
+import tempfile
 import unittest
 
 import pyagrum
@@ -196,6 +197,32 @@ class PRMexplorerTestCase(pyAgrumTestCase):
     # the PRM of the first file is released: its classes are not mixed with those of the second one
     self.assertFalse(prm.isClass("Asia"))
     self.assertEqual(prm.classes(), self._load("types.o3prm").classes())
+
+  def testValuesAreReadExactly(self):
+    # tables, parameters and formulas: values that a float does not keep
+    src = """
+type t_state labels(OK, NOK);
+class Printer {
+  t_state state { [0.3, 0.7] };
+  param real lambda default 0.1;
+  t_state viaParam { ["lambda", "1-lambda"] };
+  t_state viaFormula { ["0.1", "0.9"] };
+}
+system office { Printer p; }
+"""
+    with tempfile.TemporaryDirectory() as tmp:
+      filename = os.path.join(tmp, "office.o3prm")
+      with open(filename, "w") as f:
+        f.write(src)
+      prm = gum.PRMexplorer()
+      prm.load(filename)
+      self.assertEqual(prm.cpf("Printer", "state").tolist(), [0.3, 0.7])
+      self.assertEqual(prm.cpf("Printer", "viaParam").tolist(), [0.1, 1 - 0.1])
+      self.assertEqual(prm.cpf("Printer", "viaFormula").tolist(), [0.1, 0.9])
+      bn = pyagrum.loadBN(filename, system="office")
+      self.assertEqual(bn.cpt("p.state").tolist(), [0.3, 0.7])
+      self.assertEqual(bn.cpt("p.viaParam").tolist(), [0.1, 1 - 0.1])
+      self.assertEqual(bn.cpt("p.viaFormula").tolist(), [0.1, 0.9])
 
 
 ts = unittest.TestSuite()

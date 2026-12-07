@@ -919,6 +919,22 @@ class TestSaveBN(BayesNetTestCase):
           gum.saveBN(model, filename)
           check(gum.loadBN(filename))
 
+  def testExactRoundTripOfEveryFormat(self):
+    # values that 6 significant digits or a float do not keep
+    bn = gum.fastBN("X{a|b|c|d}->Y{y0|y1}")
+    bn.cpt("X").fillWith([1 / 3, 1 / 7, 1e-12, 1 - 1 / 3 - 1 / 7 - 1e-12])
+    bn.cpt("Y").fillWith([1e-300, 1.0, 2 / 3, 1 / 3, 0.1, 0.9, 1 / 7, 6 / 7])
+    with tempfile.TemporaryDirectory() as tmp:
+      for ext in ("bif", "net", "dsl", "uai", "bifxml", "xdsl", "o3prm", "jgum", "bgum", "pkl"):
+        with self.subTest(ext=ext):
+          filename = os.path.join(tmp, f"precision.{ext}")
+          gum.saveBN(bn, filename)
+          read = gum.loadBN(filename)
+          for n in bn.nodes():
+            # the UAI format names the variables by their ids
+            cpt = read.cpt(n) if ext == "uai" else read.cpt(bn.variable(n).name())
+            self.assertEqual(cpt.tolist(), bn.cpt(n).tolist())
+
 
 class TestScore(BayesNetTestCase):
   def testSkeletonPrecision(self):

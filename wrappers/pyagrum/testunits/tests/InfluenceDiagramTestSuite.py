@@ -38,6 +38,8 @@
 #                                                                          #
 ############################################################################
 
+import os
+import tempfile
 import unittest
 
 import pyagrum.influence_diagram as gum
@@ -392,6 +394,20 @@ class InfluenceDiagramTestCase(pyAgrumTestCase):
     ie.makeInference()
     for d in ("D1", "D2"):
       self.assertAlmostEqual(ie.posterior(d).sum(), 1.0)
+
+  def testExactRoundTripOfEveryFormat(self):
+    # values that 6 significant digits or a float do not keep
+    diag = gum.fastID("*D->C{a|b|c}->$U<-D")
+    diag.cpt("C").fillWith([1 / 3, 1 / 7, 1 - 1 / 3 - 1 / 7, 1e-12, 1e-300, 1 - 1e-12])
+    diag.utility("U").fillWith([1 / 3, -2 / 7, 1e-12, 1e300, -1e-300, 123456.789012345])
+    with tempfile.TemporaryDirectory() as tmp:
+      for ext in ("bifxml", "jgum", "bgum", "pkl"):
+        with self.subTest(ext=ext):
+          filename = os.path.join(tmp, f"precision.{ext}")
+          gum.saveID(diag, filename)
+          read = gum.loadID(filename)
+          self.assertEqual(read.cpt("C").tolist(), diag.cpt("C").tolist())
+          self.assertEqual(read.utility("U").tolist(), diag.utility("U").tolist())
 
 
 ts = unittest.TestSuite()
