@@ -41,6 +41,8 @@
 #pragma once
 
 
+#include <format>
+
 #include <agrum/BN/io/BIFXML/BIFXMLBNWriter.h>   // to ease IDE parser
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 
@@ -240,7 +242,7 @@ namespace gum {
       if (inst.val(0) == 0) str << std::endl << "\t\t";
       else str << " ";
 
-      str << cpt[inst];
+      str << std::format("{}", cpt[inst]);
     }
 
     str << std::endl << "\t</TABLE>" << std::endl;

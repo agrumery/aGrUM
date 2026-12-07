@@ -48,6 +48,7 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <format>
 #include <map>
 #include <sstream>
 #include <string>
@@ -465,8 +466,11 @@ namespace gum {
         Size esize = Size(elt.second.size());
 
         for (Size mod = 0; mod < esize; mod++) {
-          m_stream << credalNet_->current_bn().variable(elt.first).name() << " " << mod << " "
-                   << (elt.second)[mod] << " " << marginalMax_[elt.first][mod] << std::endl;
+          m_stream << std::format("{} {} {} {}\n",
+                                  credalNet_->current_bn().variable(elt.first).name(),
+                                  mod,
+                                  (elt.second)[mod],
+                                  marginalMax_[elt.first][mod]);
         }
       }
 
@@ -475,46 +479,22 @@ namespace gum {
 
     template < GUM_Numeric GUM_SCALAR >
     void InferenceEngine< GUM_SCALAR >::saveExpectations(std::string_view path) const {
-      if (dynamicExpMin_.empty())   //_modal.empty())
-        return;
-
-      // else not here, to keep the const (natural with a saving process)
-      // else if(dynamicExpMin_.empty() || dynamicExpMax_.empty())
-      //_dynamicExpectations(); // works with or without a dynamic network
+      if (dynamicExpMin_.empty()) return;   // dynamicExpectations() not called
 
       std::ofstream m_stream(std::string(path), std::ios::out | std::ios::trunc);
 
       if (!m_stream.good()) {
-        GUM_ERROR(IOError,
-                  "void InferenceEngine< GUM_SCALAR "
-                  ">::saveExpectations(const std::string & path) : could "
-                  "not open output file : "
-                      << path);
+        GUM_ERROR(IOError, "saveExpectations: could not open output file " << path);
       }
 
-      for (const auto& elt: dynamicExpMin_) {
-        m_stream << elt.first;   // it->first;
-
-        // iterates over a vector
-        for (const auto& elt2: elt.second) {
-          m_stream << " " << elt2;
+      // one line per variable: its name, then its expectations; the minima, then the maxima
+      for (const auto* table: {&dynamicExpMin_, &dynamicExpMax_})
+        for (const auto& [name, values]: *table) {
+          m_stream << name;
+          for (const auto v: values)
+            m_stream << std::format(" {}", v);
+          m_stream << '\n';
         }
-
-        m_stream << std::endl;
-      }
-
-      for (const auto& elt: dynamicExpMax_) {
-        m_stream << elt.first;
-
-        // iterates over a vector
-        for (const auto& elt2: elt.second) {
-          m_stream << " " << elt2;
-        }
-
-        m_stream << std::endl;
-      }
-
-      m_stream.close();
     }
 
     template < GUM_Numeric GUM_SCALAR >
@@ -566,7 +546,7 @@ namespace gum {
           for (const auto& elt3: elt2) {
             if (!first) { m_stream << ","; }
             first = false;
-            m_stream << elt3;
+            m_stream << std::format("{}", elt3);
           }
 
           m_stream << "]\n";

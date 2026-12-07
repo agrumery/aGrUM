@@ -41,6 +41,7 @@
 #pragma once
 
 
+#include <format>
 #include <iostream>
 #include <string>
 
@@ -201,4 +202,76 @@ namespace gum_tests {
       CHECK_LT((p - bn.cpt(nam)).abs().max(), GUM_SMALL_ERROR);
     }
   }
+
+  // writes a BN whose values and ticks are not kept by 6 significant digits or a float, reads it
+  // back and checks that every value and every tick is read back exactly
+  inline void checkExactO3prmRoundTrip() {
+    auto bn = gum::BayesNet< double >::fastPrototype(
+        "X{a|b|c|d}->Y{y0|y1};Z[1e-12,0.1,0.3333333333333333,1.0000001]");
+    bn.setProperty("name", "precision");
+    bn.cpt("X").fillWith({1.0 / 3, 1.0 / 7, 1e-12, 1.0 - 1.0 / 3 - 1.0 / 7 - 1e-12});
+    bn.cpt("Y").fillWith({1e-300, 1.0, 2.0 / 3, 1.0 / 3, 0.1, 0.9, 1.0 / 7, 6.0 / 7});
+    bn.cpt("Z").fillWith({1.0 / 3, 1.0 / 7, 1.0 - 1.0 / 3 - 1.0 / 7});
+
+    TemporaryFile                file(".o3prm");
+    gum::O3prmBNWriter< double > writer;
+    GUM_CHECK_ASSERT_THROWS_NOTHING(writer.write(file.path, bn));
+
+    gum::BayesNet< double >      read;
+    gum::O3prmBNReader< double > reader(&read, file.path, "precision");
+    gum::Size                    errors = 0;
+    GUM_CHECK_ASSERT_THROWS_NOTHING(errors = reader.proceed());
+    CHECK_EQ(errors, static_cast< gum::Size >(0));
+    CHECK_EQ(read.size(), bn.size());
+    if (read.size() != bn.size()) return;
+
+    for (const auto n: bn.nodes()) {
+      const auto& name = bn.variable(n).name();
+      CHECK_EQ(read.variable(name).toFast(), bn.variable(n).toFast());   // ticks written exactly
+      checkSameValues(bn.cpt(n), read.cpt(name), "P");
+    }
+  }
+
+  GUM_TEST(ExactRoundTrip) { checkExactO3prmRoundTrip(); }
+
+  GUM_TEST(ExactRoundTripWithDecimalCommaLocale) {
+    // neither the writer nor the reader may depend on the locale of the program
+    DecimalCommaLocaleGuard locale;
+    if (!locale.active()) {
+      MESSAGE("no locale with a decimal comma installed: test skipped");
+      return;
+    }
+    checkExactO3prmRoundTrip();
+  }
+
+  GUM_TEST(RefusedNumberReportedAtItsPosition) {
+    // 1e400 (out of the range of a double) as a tick of a type (read by the grammar; the values of
+    // the CPTs are formulas, see O3prm): one error at its position
+    auto bn = gum::BayesNet< double >::fastPrototype("Z[0,0.125,1]");
+    bn.setProperty("name", "refused");
+    bn.cpt("Z").fillWith({0.25, 0.75});
+    const std::string            what = ".o3prm";
+    TemporaryFile                file(".o3prm");
+    gum::O3prmBNWriter< double > writer;
+    GUM_CHECK_ASSERT_THROWS_NOTHING(writer.write(file.path, bn));
+    const auto pos = replaceFirstInFile(file.path, "0.125", "1e400");
+    CHECK_NE(pos.first, static_cast< std::size_t >(0));
+
+    gum::BayesNet< double >      read;
+    gum::O3prmBNReader< double > reader(&read, file.path, "refused");
+    gum::Size                    errors = 0;
+    GUM_CHECK_ASSERT_THROWS_NOTHING(errors = reader.proceed());
+    CHECK_MESSAGE(errors == 1, std::format("{}: {} errors instead of 1", what, errors));
+    if (errors == 0) return;
+    CHECK_MESSAGE((reader.errLine(0) == pos.first && reader.errCol(0) == pos.second),
+                  std::format("{}: error at {}:{} instead of {}:{}",
+                              what,
+                              reader.errLine(0),
+                              reader.errCol(0),
+                              pos.first,
+                              pos.second));
+    CHECK_MESSAGE(reader.errMsg(0).find("'1e400' is not a decimal number") != std::string::npos,
+                  std::format("{}: {}", what, reader.errMsg(0)));
+  }
+
 }   // namespace gum_tests

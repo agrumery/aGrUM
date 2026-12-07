@@ -41,6 +41,8 @@
 #pragma once
 
 
+#include <format>
+
 #include <agrum/BN/io/UAI/UAIBNWriter.h>   // to ease IDE parser
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 
@@ -146,7 +148,7 @@ namespace gum {
     str << p.domainSize();
     for (I.setFirst(); !I.end(); ++I) {
       if (I.val(0) == 0) str << std::endl << "  ";
-      str << p[I] << " ";
+      str << std::format("{} ", p[I]);
     }
     str << std::endl;
 

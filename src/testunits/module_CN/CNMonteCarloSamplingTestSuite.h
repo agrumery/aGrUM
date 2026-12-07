@@ -42,7 +42,10 @@
 
 
 #include <format>
+#include <fstream>
 #include <iostream>
+#include <set>
+#include <sstream>
 #include <string>
 
 #include <agrum/base/core/approximations/approximationSchemeListener.h>
@@ -53,6 +56,7 @@
 #include <agrum/CN/credalNet.h>
 #include <agrum/CN/inference/CNMonteCarloSampling.h>
 
+#include <agrum/base/core/utils_string.h>
 #include <testunits/gumtest/AgrumApproximationUtils.h>
 #include <testunits/gumtest/AgrumTestSuite.h>
 #include <testunits/gumtest/utils.h>
@@ -285,6 +289,34 @@ namespace gum_tests {
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
       CHECK(false);
+    }
+
+    // saveExpectations: one line per variable (its name, then its expectations), the minima then
+    // the maxima, every number read back exactly
+    {
+      TemporaryFile file(".exp");
+      GUM_CHECK_ASSERT_THROWS_NOTHING(mcs.saveExpectations(file.path));
+      std::vector< std::string > lines;
+      {
+        std::ifstream in(file.path);
+        for (std::string line; std::getline(in, line);)
+          lines.push_back(line);
+      }
+      CHECK_FALSE(lines.empty());
+      CHECK_EQ(lines.size() % 2, static_cast< std::size_t >(0));
+      std::set< std::string > minNames, maxNames;
+      for (std::size_t l = 0; l < lines.size(); ++l) {
+        std::istringstream words(lines[l]);
+        std::string        name, rest;
+        words >> name;
+        std::getline(words, rest);
+        const bool isMin = l < lines.size() / 2;
+        (isMin ? minNames : maxNames).insert(name);
+        CHECK_EQ(gum::parseDecimals(rest),
+                 isMin ? mcs.dynamicExpMin(name) : mcs.dynamicExpMax(name));
+      }
+      CHECK_EQ(minNames.size(), lines.size() / 2);   // each name once among the minima
+      CHECK_EQ(minNames, maxNames);
     }
 
     GUM_CHECK_ASSERT_THROWS_NOTHING(mcs.eraseAllEvidence(););

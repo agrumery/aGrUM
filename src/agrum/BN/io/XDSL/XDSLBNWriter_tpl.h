@@ -41,6 +41,8 @@
 #pragma once
 
 
+#include <format>
+
 #include <agrum/BN/io/XDSL/XDSLBNWriter.h>   // to ease IDE parser
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 
@@ -195,7 +197,7 @@ namespace gum {
     while (!I.end()) {
       if (first) first = false;
       else output << " ";
-      output << cpt[I];
+      output << std::format("{}", cpt[I]);
       I.inc();
     }
     output << "</probabilities>" << std::endl;

@@ -41,6 +41,7 @@
 #pragma once
 
 
+#include <format>
 #include <iostream>
 #include <sstream>
 #include <string>
@@ -165,11 +166,15 @@ namespace gum_tests {
                             + std::to_string(net.idFromName("X")) + " "
                             + std::to_string(net.idFromName("Z"));
     CHECK_NE(text.find(scope), std::string::npos);
-    // rows (Y=0,X=0), (Y=0,X=1), (Y=1,X=0), (Y=1,X=1)
-    const auto r1 = text.find("0.1 0.9");
-    const auto r2 = text.find("0.3 0.7");
-    const auto r3 = text.find("0.2 0.8");
-    const auto r4 = text.find("0.4 0.6");
+    // rows (Y=0,X=0), (Y=0,X=1), (Y=1,X=0), (Y=1,X=1), values written exactly as set above
+    const auto row = [&text](gum::Idx a, gum::Idx b) {
+      const double p = 0.1 * double(1 + 2 * a + b);
+      return text.find(std::format("{} {}", p, 1 - p));
+    };
+    const auto r1 = row(0, 0);
+    const auto r2 = row(1, 0);
+    const auto r3 = row(0, 1);
+    const auto r4 = row(1, 1);
     CHECK_NE(r4, std::string::npos);
     CHECK(r1 < r2);
     CHECK(r2 < r3);

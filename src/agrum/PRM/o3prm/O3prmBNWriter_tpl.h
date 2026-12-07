@@ -41,6 +41,8 @@
 #pragma once
 
 
+#include <format>
+
 #include <agrum/PRM/o3prm/O3prmBNWriter.h>   // to ease IDE parser
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 
@@ -133,7 +135,7 @@ namespace gum {
         } else {
           first = false;
         }
-        str << bn.cpt(node)[inst];
+        str << std::format("{}", bn.cpt(node)[inst]);
       }
     } else {
       // (>1)D tensor (with parents)
@@ -155,7 +157,7 @@ namespace gum {
           str << std::endl << O3PRM_INDENT << O3PRM_INDENT;
           currentval = inst.val(0);
         }
-        str << bn.cpt(node)[inst];
+        str << std::format("{}", bn.cpt(node)[inst]);
       }
       str << std::endl << O3PRM_INDENT;
     }
@@ -204,9 +206,9 @@ namespace gum {
   std::string O3prmBNWriter< GUM_SCALAR >::_extractDiscretizedType_(const VARTYPE* var) {
     std::stringstream str;
     if (var->ticks().size() >= 3) {
-      str << "real(" << var->ticks()[0];
+      str << std::format("real({}", var->ticks()[0]);
       for (size_t i = 1; i < var->ticks().size(); ++i) {
-        str << ", " << var->ticks()[i];
+        str << std::format(", {}", var->ticks()[i]);
       }
       str << ")";
       return str.str();

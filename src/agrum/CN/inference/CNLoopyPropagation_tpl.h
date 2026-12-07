@@ -42,6 +42,7 @@
 
 
 #include <cmath>
+#include <format>
 
 #include <agrum/CN/inference/CNLoopyPropagation.h>
 
@@ -148,18 +149,20 @@ namespace gum::credal {
         res << std::endl;
       }
 
-      res << "\t\t" << _bnet_->variable(node).label(0) << "  [ " << (GUM_SCALAR)1. - msg_p_max;
+      res << std::format("\t\t{}  [ {}",
+                         _bnet_->variable(node).label(0),
+                         static_cast< GUM_SCALAR >(1.) - msg_p_max);
 
       if (msg_p_min != msg_p_max) {
-        res << ", " << (GUM_SCALAR)1. - msg_p_min << " ] | ";
+        res << std::format(", {} ] | ", static_cast< GUM_SCALAR >(1.) - msg_p_min);
       } else {
         res << " ] | ";
       }
 
-      res << _bnet_->variable(node).label(1) << "  [ " << msg_p_min;
+      res << std::format("{}  [ {}", _bnet_->variable(node).label(1), msg_p_min);
 
       if (msg_p_min != msg_p_max) {
-        res << ", " << msg_p_max << " ]" << std::endl;
+        res << std::format(", {} ]", msg_p_max) << std::endl;
       } else {
         res << " ]" << std::endl;
       }

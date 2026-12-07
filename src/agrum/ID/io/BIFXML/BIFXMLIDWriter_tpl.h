@@ -40,6 +40,7 @@
 
 #pragma once
 
+#include <format>
 #include <fstream>
 #include <sstream>
 
@@ -249,7 +250,7 @@ namespace gum {
         str << "\t<TABLE>";
 
         for (inst.setFirst(); !inst.end(); inst.inc())
-          str << infdiag.cpt(varNodeId)[inst] << " ";
+          str << std::format("{} ", infdiag.cpt(varNodeId)[inst]);
 
         str << "</TABLE>" << std::endl;
       } else if (infdiag.isUtilityNode(varNodeId)) {
@@ -258,7 +259,7 @@ namespace gum {
         str << "\t<TABLE>";
 
         for (inst.setFirst(); !inst.end(); inst.inc())
-          str << infdiag.utility(varNodeId)[inst] << " ";
+          str << std::format("{} ", infdiag.utility(varNodeId)[inst]);
 
         str << "</TABLE>" << std::endl;
       }

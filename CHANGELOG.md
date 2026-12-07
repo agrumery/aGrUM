@@ -21,6 +21,8 @@
           error; `BNLearner.state()` gives `"<DataFrame>"` as `"Filename"`; `bn2roc` accepts a polars DataFrame.
         - **`pyagrum.lib.bn2roc`**: data with only one class (no example of the label, or only examples of it) raise
           `ValueError` instead of giving NaN rates (empty data: `IndexError` before).
+        - **`saveBN`/`loadBN`, `saveID`, `saveMRF`, o3prm**: values written and read back exactly in every text format
+          (6 significant digits or `float` before), whatever the locale of the process.
         - **SHALL values (`pyagrum.explain`)**: rows with a missing value (None, NaN) of a dict or a DataFrame are left
           out, as for a Series; an error while computing SHAP/SHALL values of a dict is no longer hidden.
         - **`causalEffectEstimation`**: the random learners given by name (`"RandomForestRegressor"`,
@@ -37,9 +39,13 @@
         - **`CNLoopyPropagation::saveInference`** deprecated after 3.5.0: use `saveMarginals`.
         - **`ShaferShenoyLIMIDInference`**: `setImplicitNoForgetting(false)` (no implicit no-forgetting); a non soluble
           LIMID is solved by iterated single policy updating (local maximum) instead of raising `FatalError`.
+        - **Exact numbers in files**: writers (bif, net, dsl, uai, bifxml, xdsl, o3prm, CN `save*`) give the shortest
+          exact decimal; `BayesNetFactory`, `PRMFactory`, `fmdpFactory` take `double` instead of `float`.
 
     - Bug fixes
 
+        - **Readers independent of the locale** (`gum::parseDecimal`): BIFXML BN looped, `fastPrototype` ticks and CN
+          modal files were misread under a decimal comma; o3prm accepts `1e-12`; `1e400` is an error at its position.
         - **O3PRM aggregates**: a type or parents refused by the aggregator (`sum` of labelized variables...) is an
           error of its class (`TypeError`), no longer found at instantiation or lost behind a warning (no leak).
         - **PRM gSpan `DFSCode`**: `==`/`!=` compared each edge code with itself (equal as soon as sizes matched);

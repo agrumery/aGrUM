@@ -41,6 +41,7 @@
 #pragma once
 
 
+#include <format>
 #include <iostream>
 #include <string>
 
@@ -215,10 +216,6 @@ namespace gum_tests {
   GUM_TEST(GenerationReadWrite) {
     gum::InfluenceDiagramGenerator< double > gen;
 
-    // the values are written in the xml file with 6 digits
-    gum::config().push();
-    gum::config().set("core", "epsilonStandard", "1e-5");
-
     for (int i = 0; i < 5; i++) {
       gum::InfluenceDiagram< double >* net = gen.generateID(25, 0.3f, 0.3f, 0.1f, 4);
 
@@ -247,8 +244,6 @@ namespace gum_tests {
 
       delete net;
     }
-
-    gum::config().pop();
   }
 
   GUM_TEST(GenerationReadWrite2) {
@@ -271,5 +266,38 @@ namespace gum_tests {
         GUM_CHECK_TENSOR_ALMOST_EQUALS(net.utility(name), net2.utility(name));
       }
     }
+  }
+
+  // writes an ID whose values are not kept by 6 significant digits or a float, reads it back and
+  // checks that every probability and utility is read back exactly
+  inline void checkExactBIFXMLIDRoundTrip() {
+    auto id = gum::InfluenceDiagram< double >::fastPrototype("*D->C{a|b|c}->$U<-D");
+    id.cpt("C").fillWith({1.0 / 3, 1.0 / 7, 1.0 - 1.0 / 3 - 1.0 / 7, 1e-12, 1e-300, 1.0 - 1e-12});
+    id.utility("U").fillWith({1.0 / 3, -2.0 / 7, 1e-12, 1e300, -1e-300, 123456.789012345});
+
+    TemporaryFile                 file(".bifxml");
+    gum::BIFXMLIDWriter< double > writer;
+    GUM_CHECK_ASSERT_THROWS_NOTHING(writer.write(file.path, id));
+
+    gum::InfluenceDiagram< double > read;
+    gum::BIFXMLIDReader< double >   reader(&read, file.path);
+    GUM_CHECK_ASSERT_THROWS_NOTHING(reader.proceed());
+    CHECK_EQ(read.size(), id.size());
+    if (read.size() != id.size()) return;
+
+    checkSameValues(id.cpt("C"), read.cpt("C"), "C");
+    checkSameValues(id.utility("U"), read.utility("U"), "U");
+  }
+
+  GUM_TEST(ExactRoundTrip) { checkExactBIFXMLIDRoundTrip(); }
+
+  GUM_TEST(ExactRoundTripWithDecimalCommaLocale) {
+    // neither the writer nor the reader may depend on the locale of the program
+    DecimalCommaLocaleGuard locale;
+    if (!locale.active()) {
+      MESSAGE("no locale with a decimal comma installed: test skipped");
+      return;
+    }
+    checkExactBIFXMLIDRoundTrip();
   }
 }   // namespace gum_tests

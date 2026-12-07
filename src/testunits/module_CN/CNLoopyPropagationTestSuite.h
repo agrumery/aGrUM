@@ -57,6 +57,7 @@
 #include <agrum/CN/credalNet.h>
 #include <agrum/CN/inference/CNLoopyPropagation.h>
 
+#include <agrum/base/core/utils_string.h>
 #include <testunits/gumtest/AgrumApproximationUtils.h>
 #include <testunits/gumtest/AgrumTestSuite.h>
 #include <testunits/gumtest/utils.h>
@@ -396,6 +397,63 @@ namespace gum_tests {
     std::remove(path.c_str());
 
     clearCNet();
+  }
+
+  GUM_TEST(ExactFiles) {
+    // the marginals are saved exactly, and the modalities read from a file are the ones given
+    // directly, whatever the locale of the program
+    auto check = [&]() {
+      initCNet();
+
+      std::map< std::string, std::vector< double > > modals;
+      for (const auto node: cn->current_bn().nodes())
+        modals[cn->current_bn().variable(node).name()] = {0.1, 1.0 / 3};
+
+      gum::credal::CNLoopyPropagation< double > direct(*cn);
+      direct.insertModals(modals);
+      direct.makeInference();
+
+      TemporaryFile modalsFile(".modal");
+      {
+        std::ofstream out(modalsFile.path);
+        for (const auto& elt: modals)
+          out << elt.first << " 0.1 0.3333333333333333\n";
+      }
+      gum::credal::CNLoopyPropagation< double > fromFile(*cn);
+      fromFile.insertModalsFile(modalsFile.path);
+      fromFile.makeInference();
+
+      for (const auto& elt: modals) {
+        CHECK(fromFile.dynamicExpMin(elt.first) == direct.dynamicExpMin(elt.first));
+        CHECK(fromFile.dynamicExpMax(elt.first) == direct.dynamicExpMax(elt.first));
+      }
+
+      TemporaryFile marginals(".marginals");
+      direct.saveMarginals(marginals.path);
+      std::ifstream in(marginals.path);
+      gum::Size     lines = 0;
+      for (std::string name, mod, min, max; in >> name >> mod >> min >> max; ++lines) {
+        double vmin = 0, vmax = 0;
+        CHECK_MESSAGE(gum::parseDecimal(min, vmin), ("unreadable value " + min));
+        CHECK_MESSAGE(gum::parseDecimal(max, vmax), ("unreadable value " + max));
+        const auto         m = static_cast< gum::Idx >(std::stoul(mod));
+        gum::Instantiation i(direct.marginalMin(name));
+        i.chgVal(0, m);
+        CHECK_EQ(vmin, direct.marginalMin(name)[i]);
+        CHECK_EQ(vmax, direct.marginalMax(name)[i]);
+      }
+      CHECK_GT(lines, gum::Size(0));
+
+      clearCNet();
+    };
+    check();
+
+    DecimalCommaLocaleGuard locale;
+    if (!locale.active()) {
+      MESSAGE("no locale with a decimal comma installed: locale part skipped");
+      return;
+    }
+    check();
   }
 
   GUM_TEST(L2UDynamicExpectationsWithoutVertices) {

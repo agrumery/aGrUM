@@ -46,6 +46,7 @@
 #include <atomic>
 #include <clocale>
 #include <filesystem>
+#include <format>
 #include <fstream>
 #include <iostream>
 #include <locale>
@@ -57,6 +58,9 @@
 
 #include <agrum/base/core/configuration/configuration.h>
 #include <agrum/base/core/threads/threads.h>
+#include <agrum/base/multidim/tensor.h>
+
+#include <doctest/doctest.h>
 
 #define xstrfy(s) strfy(s)
 #define strfy(x)  #x
@@ -191,6 +195,21 @@ namespace gum_tests {
     const auto lineStart = text.rfind('\n', pos);
     return {static_cast< std::size_t >(std::count(text.begin(), text.begin() + pos, '\n')) + 1,
             lineStart == std::string::npos ? pos + 1 : pos - lineStart};
+  }
+
+  // Checks that read has exactly the values of expected (its variables are matched by name). The
+  // messages start with label.
+  template < gum::GUM_Numeric GUM_SCALAR >
+  void checkSameValues(const gum::Tensor< GUM_SCALAR >& expected,
+                       const gum::Tensor< GUM_SCALAR >& read,
+                       std::string_view                 label) {
+    gum::Tensor< GUM_SCALAR > p(expected);
+    p.fillWith(read);
+    gum::Instantiation i(p);
+    for (i.setFirst(); !i.end(); i.inc())
+      CHECK_MESSAGE(
+          p[i] == expected[i],
+          std::format("{}({}) read {} instead of {}", label, i.toString(), p[i], expected[i]));
   }
 
   inline void str2file(const std::string& filename, const std::string& message) {

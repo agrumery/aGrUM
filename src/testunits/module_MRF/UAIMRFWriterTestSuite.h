@@ -41,8 +41,10 @@
 #pragma once
 
 
+#include <format>
 #include <iostream>
 #include <string>
+#include <vector>
 
 #include <agrum/base/variables/rangeVariable.h>
 #include <agrum/MRF/io/UAI/UAIMRFReader.h>
@@ -131,4 +133,69 @@ namespace gum_tests {
     CHECK_EQ(nbErr, static_cast< gum::Size >(0));
     CHECK_EQ(*mn, net);
   }
+
+  // writes an MRF whose values are not kept by 6 significant digits or a float, reads it back and
+  // checks that every value is read back exactly (UAI names the variables by their ids)
+  inline void checkExactUAIMRFRoundTrip() {
+    auto mrf = gum::MarkovRandomField< double >::fastPrototype("'0'[3]--'1'[2]");
+    mrf.factor(std::vector< std::string >{"0", "1"})
+        .fillWith({1.0 / 3, 1.0 / 7, 1e-12, 1e-300, 1e300, 123456.789012345});
+
+    TemporaryFile               file(".uai");
+    gum::UAIMRFWriter< double > writer;
+    GUM_CHECK_ASSERT_THROWS_NOTHING(writer.write(file.path, mrf));
+
+    gum::MarkovRandomField< double > read;
+    gum::UAIMRFReader< double >      reader(&read, file.path);
+    gum::Size                        errors = 0;
+    GUM_CHECK_ASSERT_THROWS_NOTHING(errors = reader.proceed());
+    CHECK_EQ(errors, static_cast< gum::Size >(0));
+    CHECK_EQ(read.size(), mrf.size());
+    if (read.size() != mrf.size()) return;
+
+    checkSameValues(mrf.factor(std::vector< std::string >{"0", "1"}),
+                    read.factor(std::vector< std::string >{"0", "1"}),
+                    "factor");
+  }
+
+  GUM_TEST(ExactRoundTrip) { checkExactUAIMRFRoundTrip(); }
+
+  GUM_TEST(ExactRoundTripWithDecimalCommaLocale) {
+    // neither the writer nor the reader may depend on the locale of the program
+    DecimalCommaLocaleGuard locale;
+    if (!locale.active()) {
+      MESSAGE("no locale with a decimal comma installed: test skipped");
+      return;
+    }
+    checkExactUAIMRFRoundTrip();
+  }
+
+  GUM_TEST(RefusedNumberReportedAtItsPosition) {
+    // 1e400 (out of the range of a double) in the file: one error at its position
+    auto mrf = gum::MarkovRandomField< double >::fastPrototype("'0'[2]--'1'[2]");
+    mrf.factor(std::vector< std::string >{"0", "1"}).fillWith({0.125, 0.875, 0.5, 0.5});
+    const std::string           what = ".uai (MRF)";
+    TemporaryFile               file(".uai");
+    gum::UAIMRFWriter< double > writer;
+    GUM_CHECK_ASSERT_THROWS_NOTHING(writer.write(file.path, mrf));
+    const auto pos = replaceFirstInFile(file.path, "0.125", "1e400");
+    CHECK_NE(pos.first, static_cast< std::size_t >(0));
+
+    gum::MarkovRandomField< double > read;
+    gum::UAIMRFReader< double >      reader(&read, file.path);
+    gum::Size                        errors = 0;
+    GUM_CHECK_ASSERT_THROWS_NOTHING(errors = reader.proceed());
+    CHECK_MESSAGE(errors == 1, std::format("{}: {} errors instead of 1", what, errors));
+    if (errors == 0) return;
+    CHECK_MESSAGE((reader.errLine(0) == pos.first && reader.errCol(0) == pos.second),
+                  std::format("{}: error at {}:{} instead of {}:{}",
+                              what,
+                              reader.errLine(0),
+                              reader.errCol(0),
+                              pos.first,
+                              pos.second));
+    CHECK_MESSAGE(reader.errMsg(0).find("'1e400' is not a decimal number") != std::string::npos,
+                  std::format("{}: {}", what, reader.errMsg(0)));
+  }
+
 }   // namespace gum_tests

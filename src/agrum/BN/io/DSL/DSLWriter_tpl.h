@@ -46,6 +46,8 @@
  *
  * @author Lionel TORTI and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
+#include <format>
+
 #include <agrum/BN/io/DSL/DSLWriter.h>   // to ease IDE parser
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 
@@ -165,7 +167,7 @@ namespace gum {
     Instantiation iter(*bn.cpt(id).content());
     for (iter.setFirst(); i < bn.cpt(id).domainSize(); ++iter, ++i) {
       if (i != 0) oss << ", ";
-      oss << bn.cpt(id)[iter];
+      oss << std::format("{}", bn.cpt(id)[iter]);
     }
 
     oss << ");\n";
