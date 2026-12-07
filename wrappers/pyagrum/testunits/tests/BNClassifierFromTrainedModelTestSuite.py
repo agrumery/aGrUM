@@ -315,6 +315,60 @@ class BNClassifierFromTrainedModelTestCase(pyAgrumTestCase):
           with self.subTest(missing=missing, f=f.__name__), self.assertRaisesRegex(ValueError, f"no {missing} example"):
             f(bn, csvfile, target="Y", label="yes")
 
+  @staticmethod
+  def _labelsAndIndicesCSV(bn, folder, size):
+    """the same sample of bn written twice: with the labels, and with their indices"""
+    labelsfile = os.path.join(folder, "labels.csv")
+    indicesfile = os.path.join(folder, "indices.csv")
+    gum.generateSample(bn, size, labelsfile, show_progress=False)
+    df = pd.read_csv(labelsfile, dtype=str)
+    for name in df.columns:
+      df[name] = df[name].map(bn.variable(name).index)
+    df.to_csv(indicesfile, index=False)
+    return labelsfile, indicesfile
+
+  def testXYfromCSVWithIndices(self):
+    bn = gum.fastBN("Y{no|maybe|yes}->A{a0|a1|a2};Y->B{b0|b1}")
+    bn.cpt("Y").fillWith([0.3, 0.3, 0.4])
+    with tempfile.TemporaryDirectory() as folder:
+      labelsfile, indicesfile = self._labelsAndIndicesCSV(bn, folder, 100)
+      for targetModality in ("", "yes"):
+        with self.subTest(targetModality=targetModality):
+          clf = skbn.createBNClassifier()
+          clf.fromTrainedModel(bn, "Y", targetModality=targetModality)
+          X, y = clf.XYfromCSV(labelsfile, with_labels=True)
+          Xi, yi = clf.XYfromCSV(indicesfile, with_labels=False)
+          pd.testing.assert_frame_equal(Xi, X)
+          pd.testing.assert_series_equal(yi, y)
+
+  def testXYfromCSVWithIndicesAfterFit(self):
+    # with numerical labels too: pandas reads the CSV of labels 0 and 1 as integers, the translated indices also
+    for structure in ("Y{no|yes}->A{a0|a1|a2};Y->B{b0|b1};C{c0|c1}", "Y{0|1}->A{0|1|2};Y->B{b0|b1};C{c0|c1}"):
+      with self.subTest(structure=structure):
+        bn = gum.fastBN(structure)
+        bn.cpt("Y").fillWith([0.5, 0.5])
+        bn.cpt("C").fillWith([1, 0])  # constant column: left out by fit, not a variable of the classifier
+        with tempfile.TemporaryDirectory() as folder:
+          labelsfile, indicesfile = self._labelsAndIndicesCSV(bn, folder, 200)
+          clf = skbn.createBNClassifier()
+          clf.fitFromTabular(labelsfile, "Y")
+          X, y = clf.XYfromCSV(labelsfile, with_labels=True)
+          Xi, yi = clf.XYfromCSV(indicesfile, with_labels=False)
+          pd.testing.assert_frame_equal(Xi.drop(columns="C"), X.drop(columns="C"))
+          pd.testing.assert_series_equal(yi, y)
+          self.assertEqual(clf.score(Xi, yi), clf.score(X, y))
+
+  def testRocWithIndices(self):
+    bn = gum.fastBN("Y{no|yes}->A[3];Y->B[3]")
+    bn.cpt("Y").fillWith([0.5, 0.5])
+    with tempfile.TemporaryDirectory() as folder:
+      labelsfile, indicesfile = self._labelsAndIndicesCSV(bn, folder, 200)
+      for f in (bn2roc.getROCpoints, bn2roc.getPRpoints):
+        with self.subTest(f=f.__name__):
+          self.assertEqual(
+            f(bn, indicesfile, target="Y", label="yes", with_labels=False), f(bn, labelsfile, target="Y", label="yes")
+          )
+
   def testFtmUnknownTargetModalityIsRefused(self):
     bn = gum.fastBN("A->Y{no|yes}")
     with self.assertRaisesRegex(ValueError, "maybe"):

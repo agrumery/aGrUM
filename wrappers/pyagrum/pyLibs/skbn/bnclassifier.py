@@ -40,6 +40,7 @@
 
 
 import copy
+import io
 import os
 import tempfile
 import warnings
@@ -1031,48 +1032,40 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     filename: str
         the name of the csv file
     with_labels: bool
-        tells us whether the csv includes the labels themselves or their indexes.
+        tells us whether the csv includes the labels themselves or their indexes. With indexes (``False``), each
+        index is replaced by the label of the variable of the model, and the values get the types they would have in
+        the same csv written with the labels (labels ``0`` and ``1`` give integers).
     target: str or None
         The name of the column that will be put in the dataframe y. If target is None, we use the target that is
         already specified in the classifier
 
     Returns
     -------
-    Tuple(pandas.Dataframe,pandas.Dataframe)
-        Matrix X containing the data,Column-vector containing the class for each data vector in X
+    Tuple(pandas.DataFrame,pandas.Series)
+        Matrix X containing the data, column-vector containing the class for each data vector in X
     """
-    if getattr(self, "fromModel_", False):
-      dataframe = pandas.read_csv(filename, dtype="str")
+    if getattr(self, "fromModel_", False) or not with_labels:
+      # labels (or indices) kept as written: "" or "NA" is a label, "01" is not 1
+      dataframe = pandas.read_csv(filename, dtype="str", keep_default_na=False)
     else:
       dataframe = pandas.read_csv(filename)
+
+    if not with_labels:
+      # indices of labels translated into labels; a constant column left out by fit is not a variable of bn_
+      for name in dataframe.columns:
+        if self.bn_.exists(name):
+          variable = self.bn_.variableFromName(name)
+          dataframe[name] = dataframe[name].map(lambda i, v=variable: v.label(int(i)))
+      if not getattr(self, "fromModel_", False):
+        # the types guessed by pandas for the same CSV written with the labels (labels 0 and 1 give integers)
+        dataframe = pandas.read_csv(io.StringIO(dataframe.to_csv(index=False)))
 
     if target is None:
       target = self.target_
     y = dataframe[target]
     X = dataframe.drop(target, axis=1)
 
-    if not with_labels:
-      variableList = X.columns.tolist()
-      targetVariable = self.bn_.variableFromName(target)
-      for index in range(len(variableList)):
-        variableList[index] = self.bn_.variableFromName(variableList[index])
-      for row in X:
-        for i in range(len(row)):
-          row[i] = variableList[i].labels(row[i])
-      if getattr(self, "fromModel_", False):
-        if len(self.classes_) == 2:
-          labelIndex = 0
-          labelList = targetVariable.labels()
-          while labelIndex < len(labelList):
-            if labelList[labelIndex] == self.label_:
-              break
-            labelIndex += 1
-          y = y == labelIndex
-      else:
-        for index in range(len(y)):
-          y[index] = targetVariable(y[index])
-
-    elif getattr(self, "fromModel_", False):
+    if getattr(self, "fromModel_", False):
       y = y.astype("str")
       if self.label_:
         y = y == self.label_

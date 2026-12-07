@@ -191,25 +191,14 @@ def _computePoints(bn, datasrc, target, label, *, beta=1, show_progress=True, wi
     where res is a list of (proba,isWellClassified) for each line of datasrc.
 
   """
-  idTarget = bn.idFromName(target)
   label = str(label)
-
-  if not with_labels:
-    idLabel = -1
-    for i in range(bn.variable(idTarget).domainSize()):
-      if bn.variable(idTarget).label(i) == label:
-        idLabel = i
-        break
-    assert idLabel >= 0
-  else:
-    idLabel = label
 
   Classifier = skbn.createBNClassifier(beta=beta, significant_digit=significant_digits)
 
   if show_progress:
     pbar = ProgressBar(_lines_count(datasrc) - 1, _getFilename(datasrc))
 
-  Classifier.fromTrainedModel(bn, target, idLabel)
+  Classifier.fromTrainedModel(bn, target, label)
   # as a Binary classifier, y will be a list of True (good classification) and False (bad one)
   X, y = Classifier.XYfromCSV(datasrc, with_labels=with_labels, target=target)
   predictions = Classifier.predict_proba(X)
