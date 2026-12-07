@@ -45,6 +45,8 @@
         - **`CNLoopyPropagation::saveInference`** deprecated after 3.5.0: use `saveMarginals`.
         - **`ShaferShenoyLIMIDInference`**: `setImplicitNoForgetting(false)` (no implicit no-forgetting); a non soluble
           LIMID is solved by iterated single policy updating (local maximum) instead of raising `FatalError`.
+        - **`Formula`** (CPTs of o3prm too): the unary minus binds less tightly than `^`, as in mathematics: `-2^2` and
+          `-x^2` give -4 and -x² (4 and x² before); `2^-2` is still 0.25.
         - **Exact numbers in files**: writers (bif, net, dsl, uai, bifxml, xdsl, o3prm, CN `save*`) give the shortest
           exact decimal; `BayesNetFactory`, `PRMFactory`, `fmdpFactory` take `double` instead of `float`.
 
@@ -52,6 +54,8 @@
 
         - **Readers independent of the locale** (`gum::parseDecimal`): BIFXML BN looped, `fastPrototype` ticks and CN
           modal files were misread under a decimal comma; o3prm accepts `1e-12`; `1e400` is an error at its position.
+        - **`Formula`** (CPTs of o3prm too): `"1-0.1"` was refused ("too many inputs"), the sign being read as a part
+          of the number; the signs are operators (unary `-` and `+`).
         - **`LoopySamplingInference::setVirtualLBPSize`**: a size <= 0, infinite or NaN (ignored before) raises
           `OutOfBounds`; a new size outdates the inference (`onApproximationSchemeChanged_`).
         - **O3PRM aggregates**: a type or parents refused by the aggregator (`sum` of labelized variables...) is an

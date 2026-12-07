@@ -375,11 +375,13 @@ namespace gum {
         return 3;
       }
 
-      case '^' : {
+      // the unary minus binds less tightly than ^ (-2^2 = -(2^2), as in mathematics), more than *
+      // and /
+      case '_' : {
         return 4;
       }
 
-      case '_' : {
+      case '^' : {
         return 5;
       }
 

@@ -114,17 +114,16 @@ void Scanner::Init() {
 	for (i = 65; i <= 90; ++i) start.set(i, 6);
 	for (i = 95; i <= 95; ++i) start.set(i, 6);
 	for (i = 97; i <= 122; ++i) start.set(i, 6);
-	start.set(43, 8);
-	start.set(45, 9);
-	for (i = 42; i <= 42; ++i) start.set(i, 4);
+	for (i = 42; i <= 43; ++i) start.set(i, 4);
+	for (i = 45; i <= 45; ++i) start.set(i, 4);
 	for (i = 47; i <= 47; ++i) start.set(i, 4);
 	for (i = 60; i <= 60; ++i) start.set(i, 4);
 	for (i = 62; i <= 62; ++i) start.set(i, 4);
 	for (i = 94; i <= 94; ++i) start.set(i, 4);
 	start.set(10, 5);
-	start.set(40, 13);
-	start.set(41, 14);
-	start.set(44, 15);
+	start.set(40, 10);
+	start.set(41, 11);
+	start.set(44, 12);
 		start.set(Buffer::EoF, -1);
 
 
@@ -328,38 +327,24 @@ case_0:
 			case_7:
 			recEnd = pos; recKind = 1;
 			if ((ch >= L'0' && ch <= L'9')) {AddCh(); goto case_7;}
-			else if (ch == L'.') {AddCh(); goto case_10;}
+			else if (ch == L'.') {AddCh(); goto case_8;}
 			else if (ch == L'E' || ch == L'e') {AddCh(); goto case_1;}
 			else {t->kind = 1; break;}
 		case 8:
-			recEnd = pos; recKind = 4;
-			if ((ch >= L'0' && ch <= L'9')) {AddCh(); goto case_11;}
-			else {t->kind = 4; break;}
+			case_8:
+			if ((ch >= L'0' && ch <= L'9')) {AddCh(); goto case_9;}
+			else {goto case_0;}
 		case 9:
-			recEnd = pos; recKind = 4;
-			if ((ch >= L'0' && ch <= L'9')) {AddCh(); goto case_11;}
-			else {t->kind = 4; break;}
-		case 10:
-			case_10:
-			if ((ch >= L'0' && ch <= L'9')) {AddCh(); goto case_12;}
-			else {goto case_0;}
-		case 11:
-			case_11:
-			if ((ch >= L'0' && ch <= L'9')) {AddCh(); goto case_11;}
-			else if (ch == L'.') {AddCh(); goto case_10;}
-			else if (ch == L'E' || ch == L'e') {AddCh(); goto case_1;}
-			else {goto case_0;}
-		case 12:
-			case_12:
+			case_9:
 			recEnd = pos; recKind = 2;
-			if ((ch >= L'0' && ch <= L'9')) {AddCh(); goto case_12;}
+			if ((ch >= L'0' && ch <= L'9')) {AddCh(); goto case_9;}
 			else if (ch == L'E' || ch == L'e') {AddCh(); goto case_1;}
 			else {t->kind = 2; break;}
-		case 13:
+		case 10:
 			{t->kind = 7; break;}
-		case 14:
+		case 11:
 			{t->kind = 8; break;}
-		case 15:
+		case 12:
 			{t->kind = 9; break;}
 
   }

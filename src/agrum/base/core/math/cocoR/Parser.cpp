@@ -123,14 +123,16 @@ void Parser::expression() {
 			_formula_->_push_number_((double)coco_atoi(t->val)); 
 			break;
 		}
-		case _float: {
-			Get();
-			_formula_->_push_number_((double)coco_atof(t->val)); 
-			break;
-		}
-		case _scifloat: {
-			Get();
-			_formula_->_push_number_((double)coco_atof(t->val)); 
+		case _float: case _scifloat: {
+			if (la->kind == _float) {
+				Get();
+			} else {
+				Get();
+			}
+			double val = 0.0;
+			// a formula raises its errors (its parser errors are not read)
+			if (!coco_atof(t->val, val)) { GUM_ERROR(gum::InvalidArgument, narrow(coco_notDecimal(t->val))) }
+			_formula_->_push_number_(val); 
 			break;
 		}
 		case _operator: {

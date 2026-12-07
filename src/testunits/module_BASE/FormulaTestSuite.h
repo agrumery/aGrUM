@@ -482,4 +482,44 @@ namespace gum_tests {
     }
     check();
   }
+
+  GUM_TEST(RefusedNumberRaises) {
+    // out of the range of a double
+    CHECK_THROWS_AS(gum::Formula("1e400").result(), gum::InvalidArgument);
+    CHECK_THROWS_AS(gum::Formula("2*1.5e400").result(), gum::InvalidArgument);
+  }
+
+  GUM_TEST(SignsOfDecimalNumbers) {
+    // the sign is an operator, not a part of the number: "1-0.1" is a subtraction
+    CHECK_EQ(gum::Formula("1-0.1").result(), 1 - 0.1);
+    CHECK_EQ(gum::Formula("1 - 0.1").result(), 1 - 0.1);
+    CHECK_EQ(gum::Formula("1-1e-3").result(), 1 - 1e-3);
+    CHECK_EQ(gum::Formula("1.5-1.5e2").result(), 1.5 - 1.5e2);
+    CHECK_EQ(gum::Formula("(1)-0.5").result(), 0.5);
+    CHECK_EQ(gum::Formula("pow(2,-1.0)").result(), 0.5);
+    // unary signs
+    CHECK_EQ(gum::Formula("-0.5").result(), -0.5);
+    CHECK_EQ(gum::Formula("+0.5").result(), 0.5);
+    CHECK_EQ(gum::Formula("2*-0.5").result(), -1.0);
+    CHECK_EQ(gum::Formula("2*+0.5").result(), 1.0);
+    CHECK_EQ(gum::Formula("3--2.5").result(), 5.5);
+    CHECK_EQ(gum::Formula("2^-2.0").result(), 0.25);
+  }
+
+  GUM_TEST(UnaryMinusAndPower) {
+    // as in mathematics: ^ before the unary minus, the unary minus before * and /
+    CHECK_EQ(gum::Formula("-2^2").result(), -4.0);
+    CHECK_EQ(gum::Formula("-2.0^2").result(), -4.0);
+    CHECK_EQ(gum::Formula("(-2)^2").result(), 4.0);
+    CHECK_EQ(gum::Formula("2^-2").result(), 0.25);
+    CHECK_EQ(gum::Formula("2*-3^2").result(), -18.0);
+    CHECK_EQ(gum::Formula("-2*3").result(), -6.0);
+    CHECK_EQ(gum::Formula("-2-1").result(), -3.0);
+    CHECK_EQ(gum::Formula("--2").result(), 2.0);
+    CHECK_EQ(gum::Formula("2^3^2").result(), 512.0);   // ^ is right associative
+
+    gum::Formula f("-x^2");
+    f.variables().insert("x", 3.0);
+    CHECK_EQ(f.result(), -9.0);
+  }
 }   // namespace gum_tests

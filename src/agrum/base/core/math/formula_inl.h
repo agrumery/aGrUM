@@ -115,11 +115,11 @@ namespace gum {
       case FormulaPart::token_type::OPERATOR :
       case FormulaPart::token_type::NIL :
       case FormulaPart::token_type::ARG_SEP : {
-        return o == '-';
+        return o == '-' || o == '+';
       }
 
       case FormulaPart::token_type::PARENTHESIS : {
-        return (o == '-') && (_last_token_.character == '(');
+        return (o == '-' || o == '+') && (_last_token_.character == '(');
       }
 
       default : {
@@ -130,9 +130,11 @@ namespace gum {
 
   INLINE
   void Formula::_push_unaryOperator_(char o) {
-    // Only unary operator is the negative sign -
-    FormulaPart t(FormulaPart::token_type::OPERATOR, '_');
-    _push_operator_(t);
+    // the unary + is the identity: nothing to compute (the numbers have no sign, "+0.5" is read
+    // as + and 0.5)
+    if (o == '+') return;
+    // a prefix operator has no left operand: it pops nothing (2^-2 = 2^(-2))
+    _push_stack_(FormulaPart(FormulaPart::token_type::OPERATOR, '_'));
   }
 
   INLINE
