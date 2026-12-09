@@ -50,7 +50,7 @@ import pandas
 import sklearn
 
 import pyagrum as gum
-from pyagrum.lib.discreteTypeProcessor import DiscreteTypeProcessor, check_canonical_int, check_int
+from pyagrum.lib.discreteTypeProcessor import DiscreteTypeProcessor, _integer_variable, check_canonical_int, check_int
 
 from ._learningMethods import _fitChowLiu as BN_fitChowLiu
 from ._learningMethods import _fitNaiveBayes as BN_fitNaiveBayes
@@ -504,24 +504,8 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     # Used to stock the Bayesian network learned
     self.bn_ = gum.BayesNet("Template")
 
-    is_int_varY = True
-    min_vY = max_vY = None
-    for value in self.classes_:
-      if not check_canonical_int(value):
-        is_int_varY = False
-        break
-      else:
-        v = int(value)
-        if min_vY is None or min_vY > v:
-          min_vY = v
-        if max_vY is None or max_vY < v:
-          max_vY = v
-
-    if is_int_varY:
-      if len(self.classes_) == max_vY - min_vY + 1:  # no hole in the list of int
-        var = gum.RangeVariable(self.target_, "", min_vY, max_vY)
-      else:
-        var = gum.IntegerVariable(self.target_, "", [int(v) for v in self.classes_])
+    if all(map(check_canonical_int, self.classes_)):
+      var = _integer_variable(self.target_, self.classes_)
     else:
       var = gum.LabelizedVariable(self.target_, "", [str(v) for v in self.classes_])
     self.bn_.add(var, d if targetId is None else targetId)  # after the columns of X, or its column in the data

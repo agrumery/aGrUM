@@ -105,6 +105,17 @@ def check_canonical_int(v: Any) -> bool:
   return check_int(v) and (not isinstance(v, str) or v == str(int(v)))
 
 
+def _integer_variable(name: str, values) -> pyagrum.DiscreteVariable:
+  """
+  RangeVariable if the integers are consecutive, IntegerVariable otherwise (values: ints, or strings for which
+  check_canonical_int is True)
+  """
+  ints = sorted({int(v) for v in values})
+  if ints[-1] - ints[0] + 1 == len(ints):  # no hole in the list of int
+    return pyagrum.RangeVariable(name, "", ints[0], ints[-1])
+  return pyagrum.IntegerVariable(name, "", ints)
+
+
 def check_float(v: Any) -> bool:
   """
   Test if v is a float or a str representing a float.
@@ -858,8 +869,6 @@ class DiscreteTypeProcessor:
     constant = self._isConstant(variableName, X)
 
     if method == "NoDiscretization" or constant:
-      is_int_var = True
-
       varSyntax = ""
       if method == "NoDiscretization" and "param" in self.discretizationParametersDictionary[variableName]:
         varSyntax = self.discretizationParametersDictionary[variableName]["param"]
@@ -878,16 +887,8 @@ class DiscreteTypeProcessor:
         return var
 
       possibleValuesX = sorted(foundValuesX)
-      is_int_var = all(map(check_canonical_int, possibleValuesX))
-      if is_int_var:
-        possibleValuesX = [int(x) for x in possibleValuesX]
-        max_v = int(possibleValuesX[-1])  # sorted
-        min_v = int(possibleValuesX[0])
-
-        if len(possibleValuesX) == max_v - min_v + 1:  # no hole in the list of int
-          return pyagrum.RangeVariable(variableName, "", min_v, max_v)
-        else:
-          return pyagrum.IntegerVariable(variableName, "", possibleValuesX)
+      if all(map(check_canonical_int, possibleValuesX)):
+        return _integer_variable(variableName, possibleValuesX)
 
       is_float_var = all(map(check_float, possibleValuesX))
       if is_float_var:

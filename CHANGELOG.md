@@ -1,6 +1,6 @@
 # aGrUM Changelog
 
-## Changelog for next release
+## Changelog for 3.5.1
 
 - pyAgrum
 
@@ -8,9 +8,8 @@
 
         - **New `RangeVariable(name, desc, n)`**; `LabelizedVariable(name[, desc[, n > 0]])` deprecated after 3.5.0,
           returns a `RangeVariable` (same labels); `ctbn.Learner.learnCTBN` accepts any discrete variables.
-        - **Removed (deprecated before 3.2)**: `pyagrum.causal` (use `pyagrum`), `pyagrum.lib.discretizer` (use
-          `DiscreteTypeProcessor`), `pyagrum.lib.dynamicBN` (use `pyagrum.ktbn`), `config.asInt/asFloat/asBool` (use
-          `config.typed`), argument `title` of `FlowLayout.add*` (use `caption`).
+        - **Removed (deprecated before 3.2)**: `pyagrum.causal`, `lib.discretizer` (`DiscreteTypeProcessor`),
+          `lib.dynamicBN` (`pyagrum.ktbn`), `config.asInt/asFloat/asBool` (`config.typed`), `title` of `FlowLayout.add*`.
         - **`CNLoopyPropagation.saveInference`** deprecated after 3.5.0: use `marginalMin` and `marginalMax`.
         - **LIMID**: `ShaferShenoyLIMIDInference.setImplicitNoForgetting(False)` solves totally ordered decisions as a
           LIMID; a non soluble LIMID is solved (local maximum, see `isSolvable`) instead of raising `FatalError`.
@@ -27,6 +26,8 @@
           `bn2roc.getROCpoints`, `getPRpoints`, `showROC`... with `with_labels=False` refused the target label.
         - **`BNClassifier.fit`, `DiscreteTypeProcessor`**: `"+1"`, `"01"` made integer labels (`"1"`) not found in the
           data; `""` or `"²"` crashed; `bn2roc` read the labels `""` and `"NA"` as NaN.
+        - **`DiscreteTypeProcessor`**: a column of strings of consecutive integers (`"8"`, `"9"`, `"10"`) made an
+          `IntegerVariable` (strings sorted as strings) instead of a `RangeVariable`, as for the same ints or the target.
         - **Deprecated configuration keys**: the `DeprecationWarning` designates the call of the user (hidden before,
           attributed to pyAgrum); under `-W error`, it no longer hides the `ValueError` of the call.
         - **`Loopy*Sampling.setVirtualLBPSize`**: a size <= 0, infinite or NaN (ignored before) raises `OutOfBounds`;

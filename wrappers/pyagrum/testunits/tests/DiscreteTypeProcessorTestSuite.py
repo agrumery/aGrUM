@@ -161,6 +161,17 @@ class DiscreteTypeProcessorTestCase(pyAgrumTestCase):
         "var5:Discretized(<(1;2[,[2;4[,[4;5[,[5;6.5[,[6.5;8[,[8;9[,[9;11[,[11;12[,[12;13)>)",
       )
 
+  def testIntegerStringsAsIntegers(self):
+    # the integers are compared as integers, not as strings ("10" < "9"): same variable as for ints
+    discretizer = DiscreteTypeProcessor()
+    for values, expected in (
+      (["8", "9", "10"], "X:Range([8,10])"),
+      ([8, 9, 10], "X:Range([8,10])"),
+      (["9", "10", "12"], "X:Integer({9|10|12})"),
+    ):
+      with self.subTest(values=values):
+        self.assertEqual(str(discretizer._createVariable("X", np.array(values))), expected)
+
   def testBooleanCSVLeBiannic(self):
     X = pd.DataFrame.from_dict(
       {
