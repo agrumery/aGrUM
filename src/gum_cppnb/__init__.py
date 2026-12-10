@@ -55,9 +55,9 @@ from IPython.display import HTML, display
 from .notebook import show_dots
 
 _ABI_PROBE_SRC = """\
-#include <agrum/base/variables/labelizedVariable.h>
+#include <agrum/base/variables/rangeVariable.h>
 int main() {
-    gum::LabelizedVariable v("v", "v", 2);
+    gum::RangeVariable v("v", "v", 2);
     return v.domainSize() == 2 ? 0 : 1;
 }
 """

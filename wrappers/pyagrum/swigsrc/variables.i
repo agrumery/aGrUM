@@ -52,29 +52,39 @@
 %ignore **::ticksAsDoubles() const;
 
 // LabelizedVariable(name, desc, nbrLabel) is deprecated after 3.5.0 and not wrapped. In Python, the deprecated forms
-// (name), (name, desc) and (name, desc, n) with n != 0 emit a DeprecationWarning and return
-// RangeVariable(name, desc, n) (__new__); (name, desc, 0) is an empty LabelizedVariable, without warning.
+// emit a DeprecationWarning (__new__): (name), (name, desc) and (name, desc, n) with n != 0 return
+// RangeVariable(name, desc, n); (name, desc, 0) is still an empty LabelizedVariable (use (name, desc, [])).
+// Only the labels can be given by keyword (name, desc, labels=[...]): any other keyword raises TypeError (__init__,
+// which replaces the one of SWIG: the constructor is overloaded, %feature("shadow") would be ignored).
 // SWIG makes one declaration per default argument: the three are ignored.
 %ignore gum::LabelizedVariable::LabelizedVariable(std::string_view aName,
                                                   std::string_view aDesc,
                                                   const Size       nbrLabel);
 %ignore gum::LabelizedVariable::LabelizedVariable(std::string_view aName, std::string_view aDesc);
 %ignore gum::LabelizedVariable::LabelizedVariable(std::string_view aName);
-%pythonprepend gum::LabelizedVariable::LabelizedVariable %{
-        import numbers
+%pythoncode %{
+def _isNumberOfLabels(n):
+  """The (deprecated) number of labels of LabelizedVariable(name, desc, nbrLabel): an int, not a bool."""
+  import numbers
 
-        if len(args) == 3 and isinstance(args[2], numbers.Integral) and args[2] == 0:
-          args = (args[0], args[1], [])
+  return isinstance(n, numbers.Integral) and not isinstance(n, bool)
 %}
 %extend gum::LabelizedVariable {
   %pythoncode %{
     def __new__(cls, *args, **kwargs):
-      import numbers
       import warnings
 
-      names = len(args) in (1, 2, 3) and all(isinstance(a, str) for a in args[:2])
-      nbr = len(args) < 3 or (isinstance(args[2], numbers.Integral) and not isinstance(args[2], bool) and args[2] != 0)
-      if names and nbr:
+      if kwargs or not (len(args) in (1, 2, 3) and all(isinstance(a, str) for a in args[:2])):
+        return super().__new__(cls)
+      if len(args) < 3 or _isNumberOfLabels(args[2]):
+        if len(args) == 3 and args[2] == 0:
+          warnings.warn(
+            "LabelizedVariable(name, desc, 0) is deprecated after 3.5.0, use LabelizedVariable(name, desc, []) for an "
+            "empty variable",
+            DeprecationWarning,
+            stacklevel=2,
+          )
+          return super().__new__(cls)
         warnings.warn(
           "LabelizedVariable(name, desc, nbrLabel) is deprecated after 3.5.0, use RangeVariable(name, desc, n) or "
           "LabelizedVariable(name, desc, labels)",
@@ -83,6 +93,17 @@
         )
         return RangeVariable(args[0], args[1] if len(args) > 1 else "", args[2] if len(args) > 2 else 2)
       return super().__new__(cls)
+
+    def __init__(self, *args, **kwargs):
+      if kwargs:
+        if len(args) != 2 or set(kwargs) != {"labels"}:
+          raise TypeError(
+            "LabelizedVariable: only the labels can be given by keyword, LabelizedVariable(name, desc, labels=[...])"
+          )
+        args = (*args, kwargs["labels"])
+      if len(args) == 3 and _isNumberOfLabels(args[2]) and args[2] == 0:   # deprecated (__new__)
+        args = (args[0], args[1], [])
+      _pyagrumcpp.LabelizedVariable_swiginit(self, _pyagrumcpp.new_LabelizedVariable(*args))
   %}
 }
 

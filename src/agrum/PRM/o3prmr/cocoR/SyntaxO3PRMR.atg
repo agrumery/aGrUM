@@ -145,7 +145,8 @@ Observe =   (. std::string left_value, right_value; .)
             word (. right_value = gum::narrow(t->val); .)
             | float (. double val = 0.0;
                      if (coco_atof(t->val, val)) right_value = std::format("{}", val); else SemErr(coco_notDecimal(t->val).c_str()); .)
-            | integer (. right_value = std::to_string(coco_atoi(t->val)); .)
+            | integer (. int val = 0;
+                         if (coco_atoi(t->val, val)) right_value = std::to_string(val); else SemErr(coco_notInteger(t->val).c_str()); .)
           )
           ';' (. currentSession__->addObserve(t->line, left_value, right_value); .) .
 

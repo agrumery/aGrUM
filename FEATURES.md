@@ -98,7 +98,8 @@ Python. See the [pyAgrum documentation](https://pyagrum.readthedocs.io/) for the
 
 - Build: from lower/upper Bayesian networks, from intervals, from a BN with count-based perturbation, from counts
   (imprecise Dirichlet model); approximate binarization.
-- I/O: lower/upper Bayesian networks; inference results (marginals, expectations, vertices).
+- I/O: lower/upper Bayesian networks; evidence, query and modal files; inference results (marginals, expectations,
+  vertices).
 - Inference: loopy propagation (L2U, binary networks), Monte Carlo sampling of vertices; lower/upper marginals and
   expectations.
 
@@ -144,11 +145,13 @@ Python only.
 Python only.
 
 - Build: weighted mixtures, bootstrap mixtures.
-- I/O: GUM (jgum).
+- I/O: GUM (jgum/bgum).
 - Inference: weighted posteriors; reference posteriors with bootstrap intervals.
 - Learning: from several weighted databases, or by Bayesian bootstrap of one database.
 
 ## Probabilistic relational models (PRM)
+
+C++ only, except the Bayesian networks to/from O3PRM and the exploration of a PRM (Python).
 
 - Build: types, classes, interfaces, attributes (CPTs or formulas), aggregates, reference slots, systems; random
   generation.
@@ -173,3 +176,5 @@ C++ only.
 - Notebook display of every model, of inference results, of tensors and of junction trees; image export.
 - Explainability: Shapley values (marginal, conditional, causal), Shall values, independence tests of the non-arcs,
   entropy/mutual information graphs, generalized Markov blankets.
+- Evaluation: ROC and precision-recall curves of a BN used as a classifier, log-likelihood of a database, graphical
+  comparison of two BNs.

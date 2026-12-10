@@ -274,7 +274,7 @@ PARENTS_DEFINITION<.std::string& name,std::vector<std::string>& var_seq.> = (.st
 FLOAT<double& val> =
   number  (. if (!coco_atof(t->val, val)) SemErr(coco_notDecimal(t->val).c_str()); .)
   |
-  integer (. val=double(coco_atoi(t->val)); .)
+  integer (. if (!coco_atof(t->val, val)) SemErr(coco_notDecimal(t->val).c_str()); .)
 .
 
 //==============

@@ -52,10 +52,8 @@ LabelizedVariable(aName, aDesc, labels) -> LabelizedVariable
     Parameters:
         - **aName** (str) -- the name of the variable
         - **aDesc** (str) -- the description of the variable
-        - **labels** (list of str) -- the labels to create (an empty list gives an empty variable)
-
-LabelizedVariable(aName, aDesc, 0) -> LabelizedVariable
-    An empty variable (no label), same as ``LabelizedVariable(aName, aDesc, [])``.
+        - **labels** (list of str) -- the labels to create (an empty list gives an empty variable); the only
+          argument that can be given by keyword: ``LabelizedVariable(aName, aDesc, labels=[...])``
 
 LabelizedVariable(aLDRV) -> LabelizedVariable
     Parameters:
@@ -63,6 +61,8 @@ LabelizedVariable(aLDRV) -> LabelizedVariable
 
 Raises
 ------
+TypeError
+  if an argument other than ``labels`` is given by keyword
 pyagrum.InvalidArgument
   if the name is empty or has an ASCII control character (a new line, a tabulation...)
 pyagrum.InvalidArgument
@@ -70,9 +70,10 @@ pyagrum.InvalidArgument
 
 Warnings
 --------
-``LabelizedVariable(aName, aDesc='', nbrLabel=2)`` with ``nbrLabel`` different from 0 is deprecated after 3.5.0: it
-returns ``RangeVariable(aName, aDesc, nbrLabel)`` (the values ``0``, ..., ``nbrLabel-1``, with the same labels).
-Use `pyagrum.RangeVariable`, or `pyagrum.LabelizedVariable` with a list of labels.
+``LabelizedVariable(aName, aDesc='', nbrLabel=2)`` is deprecated after 3.5.0. With ``nbrLabel`` different from 0, it
+returns ``RangeVariable(aName, aDesc, nbrLabel)`` (the values ``0``, ..., ``nbrLabel-1``, with the same labels): use
+`pyagrum.RangeVariable`, or `pyagrum.LabelizedVariable` with a list of labels. With ``nbrLabel=0``, it returns an
+empty variable: use ``LabelizedVariable(aName, aDesc, [])``.
 "
 
 %feature("docstring") gum::LabelizedVariable::changeLabel

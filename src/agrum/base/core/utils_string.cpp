@@ -48,6 +48,7 @@
  */
 #include <charconv>
 #include <chrono>
+#include <cmath>
 #include <filesystem>
 #include <locale>
 #include <sstream>
@@ -158,10 +159,28 @@ namespace gum {
     if (val.empty() || val.find_first_not_of("0123456789+-.eE") != std::string_view::npos) {
       return false;
     }
+    // a subnormal number (written by std::format) is a decimal number: a stream refuses it under
+    // libc++ (strtod sets ERANGE), from_chars accepts it. libc++ does not define __cpp_lib_to_chars
+    // (to_chars of long double is missing), and its from_chars of a double depends on the
+    // deployment target (macOS)
+#if defined(__cpp_lib_to_chars) \
+    || (defined(_LIBCPP_VERSION) && _LIBCPP_AVAILABILITY_HAS_FROM_CHARS_FLOATING_POINT)
+    // from_chars handles '-' natively but not '+'
+    if (val.front() == '+') {
+      val.remove_prefix(1);
+      if (val.empty() || val.front() == '+' || val.front() == '-') return false;
+    }
+    const auto [ptr, error] = std::from_chars(val.data(), val.data() + val.size(), res);
+    return error == std::errc() && ptr == val.data() + val.size();
+#else
     std::istringstream in{std::string(val)};
     in.imbue(std::locale::classic());
     in >> res;
-    return !in.fail() && in.peek() == std::istringstream::traits_type::eof();
+    const bool whole = in.rdbuf()->in_avail() == 0;   // in.peek() is eof as soon as in.fail()
+    if (!in.fail()) return whole;
+    // a subnormal number: the stream fails (ERANGE) but keeps the value read by strtod
+    return whole && std::fpclassify(res) == FP_SUBNORMAL;
+#endif
   }
 
 

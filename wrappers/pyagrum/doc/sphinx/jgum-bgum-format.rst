@@ -192,9 +192,9 @@ the two encodings apart, with no version negotiation required.
    import pyagrum as gum
 
    bn = gum.BayesNet()
-   b1 = bn.add(gum.LabelizedVariable("B1", "", 2))
-   b2 = bn.add(gum.LabelizedVariable("B2", "", 2))
-   e = bn.addNoisyOR(gum.LabelizedVariable("E", "", 2), 0.1)
+   b1 = bn.add(gum.RangeVariable("B1", "", 2))
+   b2 = bn.add(gum.RangeVariable("B2", "", 2))
+   e = bn.addNoisyOR(gum.RangeVariable("E", "", 2), 0.1)
    bn.addWeightedArc(b1, e, 0.3)
    bn.addWeightedArc(b2, e, 0.7)
 

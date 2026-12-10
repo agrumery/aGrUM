@@ -43,6 +43,7 @@ import inspect
 import logging
 import os
 import sys
+import sysconfig
 import tempfile
 import unittest
 
@@ -81,11 +82,23 @@ class _DeprecationsAtCaller:
     result = self._context.__exit__(exc_type, exc_value, tb)
     if exc_type is None:
       for w in self._context.warnings:  # all the warnings caught, whatever the category expected
-        if issubclass(w.category, DeprecationWarning):
+        if issubclass(w.category, DeprecationWarning) and not _isThirdParty(w.filename):
           self._test.assertEqual(
             w.filename, self._filename, f"the DeprecationWarning '{w.message}' does not designate the call of the user"
           )
     return result
+
+
+def _isThirdParty(filename: str) -> bool:
+  """True if the file belongs to an installed package other than pyagrum (numpy, pandas, sklearn...): its
+  DeprecationWarnings depend on its version and are not checked"""
+  import pyagrum
+
+  path = os.path.realpath(filename)
+  if path.startswith(os.path.realpath(os.path.dirname(pyagrum.__file__)) + os.sep):
+    return False
+  libs = {os.path.realpath(sysconfig.get_paths()[k]) for k in ("purelib", "platlib")}
+  return any(path.startswith(lib + os.sep) for lib in libs)
 
 
 class pyAgrumTestCase(unittest.TestCase):

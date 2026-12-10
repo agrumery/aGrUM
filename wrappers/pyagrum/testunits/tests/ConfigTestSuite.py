@@ -287,6 +287,21 @@ class TestConfig(pyAgrumTestCase):
     self.assertEqual(res["created"], [])  # ... but nothing is created
     self.assertEqual(len(res["warnings"]), 2)  # unknown key, unknown section
 
+  def testDeprecatedKeyOfTheUserFileWarnsAtTheImport(self):
+    # a new process, with the default filters of Python: the warning designates the import of the user (it was
+    # attributed to pyagrum/__init__.py, through the frames of importlib, and hidden)
+    with tempfile.TemporaryDirectory() as tmp:
+      with open(os.path.join(tmp, "pyagrum.ini"), "w") as f:
+        f.write("[notebook]\narc_color = #FF0000\n")
+      with open(os.path.join(tmp, "user.py"), "w") as f:
+        f.write("import pyagrum\n")
+      env = dict(os.environ, PYTHONPATH=os.pathsep.join(p for p in sys.path if p))
+      env.pop("PYTHONWARNINGS", None)
+      out = subprocess.run([sys.executable, "user.py"], cwd=tmp, capture_output=True, text=True, env=env)
+      self.assertEqual(out.returncode, 0, out.stderr)
+    self.assertIn("user.py:1: DeprecationWarning", out.stderr)
+    self.assertIn("'notebook.arc_color' is deprecated", out.stderr)
+
   def testRandomSeedKeyIsReadAtStart(self):
     # a new process: the seed of pyagrum.ini reaches the generator, for the core and for a leaf module
     code = (
@@ -764,6 +779,28 @@ class TestConfig(pyAgrumTestCase):
     with self.assertRaises(RuntimeError) as cm:  # the Python exception is the one received
       cfg["s", "k"] = 2
     self.assertIn("boom in a hook", str(cm.exception))
+
+  def testNoNoticeLostUnderWError(self):
+    # with "-W error", the first notice is raised and the next ones are its notes
+    cwd = os.getcwd()
+    gum.config.push()
+    try:
+      with tempfile.TemporaryDirectory() as tmp:
+        os.chdir(tmp)
+        try:
+          with open(gum.pyagrumcpp._Configuration.userFileName(), "w") as f:
+            f.write("[tensor]\nfirstunknown = 1\nsecondunknown = 2\n")
+          with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            with self.assertRaises(UserWarning) as cm:
+              gum.config.load()
+          reported = str(cm.exception) + "\n".join(getattr(cm.exception, "__notes__", []))
+          self.assertIn("firstunknown", reported)
+          self.assertIn("secondunknown", reported)
+        finally:
+          os.chdir(cwd)
+    finally:
+      gum.config.pop()
 
   def testLoadAndSave(self):
     cwd = os.getcwd()

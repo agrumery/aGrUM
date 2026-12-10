@@ -71,6 +71,7 @@ Coco/R itself) does not fall under the GNU General Public License.
 #define COCO_R_COMMON_H
 
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
+#  include <charconv>
 #  include <climits>
 #  include <cstdio>
 #  include <cstdlib>
@@ -186,12 +187,17 @@ namespace gum {
     return L"'" + std::wstring(c) + L"' is not a decimal number";
   }
 
-  inline int coco_atoi(const wchar_t* c) {
-    int                res;
-    std::istringstream istr(narrow(c));
-    istr.imbue(std::locale::classic());
-    istr >> res;
-    return res;
+  /// an integer of a grammar (a token of digits); false if it does not fit in an int (the grammar
+  /// reports it with coco_notInteger at the position of the token)
+  inline bool coco_atoi(const wchar_t* c, int& res) {
+    const std::string s     = narrow(c);
+    const auto [ptr, error] = std::from_chars(s.data(), s.data() + s.size(), res);
+    return error == std::errc() && ptr == s.data() + s.size();
+  }
+
+  /// the message of an integer refused by coco_atoi
+  inline std::wstring coco_notInteger(const wchar_t* c) {
+    return L"'" + std::wstring(c) + L"' is not an integer (or is too large)";
   }
 
   // ==========================================================================

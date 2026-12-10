@@ -175,13 +175,13 @@ def _computePoints(bn, datasrc, target, label, *, beta=1, show_progress=True, wi
   target : str
     the target
   label : str
-    the target's label or id
+    the label of the target taken as the positive class
   beta : float
     the value of beta for the F-beta score
   show_progress : bool
     indicates if the resulting curve must be printed
   with_labels: bool
-    whether we use label or id (especially for parameter label)
+    whether the csv contains the labels (True) or the indices of the labels (False)
   significant_digits:
     number of significant digits when computing probabilities
 
@@ -195,14 +195,9 @@ def _computePoints(bn, datasrc, target, label, *, beta=1, show_progress=True, wi
 
   Classifier = skbn.createBNClassifier(beta=beta, significant_digit=significant_digits)
 
-  if show_progress:
-    pbar = ProgressBar(_lines_count(datasrc) - 1, _getFilename(datasrc))
-
   Classifier.fromTrainedModel(bn, target, label)
   # as a Binary classifier, y will be a list of True (good classification) and False (bad one)
   X, y = Classifier.XYfromCSV(datasrc, with_labels=with_labels, target=target)
-  predictions = Classifier.predict_proba(X)
-
   totalP = np.count_nonzero(y)
   totalN = len(y) - totalP
   if totalP == 0 or totalN == 0:
@@ -210,6 +205,10 @@ def _computePoints(bn, datasrc, target, label, *, beta=1, show_progress=True, wi
     raise ValueError(
       f"ROC and PR curves need both classes: the data contain no {missing} example ({target}='{label}' being positive)"
     )
+  predictions = Classifier.predict_proba(X)
+
+  if show_progress:
+    pbar = ProgressBar(_lines_count(datasrc) - 1, _getFilename(datasrc))
   res = []
   for i in range(len(X)):
     px = predictions[i][1]
@@ -339,7 +338,7 @@ def getROCpoints(
   label : str
     the target's label
   with_labels: bool
-    whether we use label or id (especially for parameter label)
+    whether the csv contains the labels (True) or the indices of the labels (False)
   significant_digits:
     number of significant digits when computing probabilities
 
@@ -399,7 +398,7 @@ def getPRpoints(
   label : str
     the target's label
   with_labels: bool
-    whether we use label or id (especially for parameter label)
+    whether the csv contains the labels (True) or the indices of the labels (False)
   significant_digits:
     number of significant digits when computing probabilities
 
@@ -662,8 +661,8 @@ def showROC_PR(
     save the result
   show_fig:
     plot the resuls
-  with_labels:
-    labels in csv
+  with_labels: bool
+    whether the csv contains the labels (True) or the indices of the labels (False)
   show_ROC: bool
     whether we show the ROC figure
   show_PR: bool
@@ -834,8 +833,8 @@ def showROC(
     save the result
   show_fig:
     plot the resuls
-  with_labels:
-    labels in csv
+  with_labels: bool
+    whether the csv contains the labels (True) or the indices of the labels (False)
   significant_digits:
     number of significant digits when computing probabilities
 
@@ -892,8 +891,8 @@ def showPR(
     save the result ?
   show_fig:
     plot the resuls ?
-  with_labels:
-    labels in csv ?
+  with_labels: bool
+    whether the csv contains the labels (True) or the indices of the labels (False)
   significant_digits:
     number of significant digits when computing probabilities
 

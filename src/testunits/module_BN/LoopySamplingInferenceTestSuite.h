@@ -79,6 +79,16 @@ constexpr auto LOOPY_HARD_TOLERANCE = 0.07;
 
 namespace gum_tests {
 
+  // A debug build draws debugSampleDivisor times fewer samples (stopOnMaxIterOnly): the LBP prior
+  // is reduced as much, so that its weight virtualLBPSize / (virtualLBPSize + samples), and the
+  // bias it leaves, are the ones measured in release (the tolerances only grow with the sampling
+  // error)
+  template < typename INFERENCE >
+  void stopLoopyOnMaxIterOnly(INFERENCE& inf, gum::Size maxIter) {
+    stopOnMaxIterOnly(inf, maxIter);
+    inf.setVirtualLBPSize(inf.virtualLBPSize() / static_cast< double >(debugSampleDivisor));
+  }
+
   class aSimpleHybridListener: public gum::ApproximationSchemeListener {
     protected:
     int         __nbr;
@@ -152,10 +162,11 @@ namespace gum_tests {
 
       gum::LoopyBeliefPropagation< double > lbp(&bn);
       lbp.makeInference();
-      compareInference(__FILE__, __LINE__, bn, lazy, lbp);
+      // the network is a polytree: loopy belief propagation is exact
+      CHECK(compareInference(bn, lazy, lbp, 1e-4));
 
       gum::LoopySamplingInference< double, gum::WeightedSampling > inf(&bn);
-      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      stopLoopyOnMaxIterOnly(inf, LOOPY_MAXITER);
       inf.makeInference();
       GUM_CHECK_APPROXIMATION(LOOPY_TOLERANCE);
     } catch (gum::Exception& e) {
@@ -175,7 +186,7 @@ namespace gum_tests {
 
       gum::LoopySamplingInference< double, gum::ImportanceSampling > inf(&bn);
       inf.addEvidence(bn.idFromName(ev), 0);
-      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      stopLoopyOnMaxIterOnly(inf, LOOPY_MAXITER);
       inf.makeInference();
       GUM_CHECK_APPROXIMATION(LOOPY_TOLERANCE);
     } catch (gum::Exception& e) {
@@ -195,7 +206,7 @@ namespace gum_tests {
 
       gum::LoopySamplingInference< double, gum::MonteCarloSampling > inf(&bn);
       inf.addEvidence(bn.idFromName(ev), 0);
-      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      stopLoopyOnMaxIterOnly(inf, LOOPY_MAXITER);
       inf.makeInference();
       GUM_CHECK_APPROXIMATION(LOOPY_TOLERANCE);
 
@@ -216,7 +227,7 @@ namespace gum_tests {
 
       gum::LoopySamplingInference< double, gum::WeightedSampling > inf(&bn);
       inf.addEvidence(bn.idFromName(ev), 0);
-      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      stopLoopyOnMaxIterOnly(inf, LOOPY_MAXITER);
       inf.makeInference();
       GUM_CHECK_APPROXIMATION(LOOPY_TOLERANCE);
 
@@ -240,7 +251,7 @@ namespace gum_tests {
       inf.addEvidence(bn.idFromName("e"), 0);
       inf.addEvidence(bn.idFromName("b"), 1);
       inf.addEvidence(bn.idFromName("h"), 0);
-      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      stopLoopyOnMaxIterOnly(inf, LOOPY_MAXITER);
       inf.makeInference();
       GUM_CHECK_APPROXIMATION(LOOPY_TOLERANCE);
 
@@ -265,7 +276,7 @@ namespace gum_tests {
       inf.addEvidence(bn.idFromName("e"), 0);
       inf.addEvidence(bn.idFromName("b"), 1);
       inf.addEvidence(bn.idFromName("h"), 0);
-      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      stopLoopyOnMaxIterOnly(inf, LOOPY_MAXITER);
       inf.makeInference();
       GUM_CHECK_APPROXIMATION(LOOPY_TOLERANCE);
 
@@ -283,7 +294,7 @@ namespace gum_tests {
       lazy.makeInference();
 
       gum::LoopySamplingInference< double, gum::GibbsSampling > inf(&bn);
-      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      stopLoopyOnMaxIterOnly(inf, LOOPY_MAXITER);
       inf.makeInference();
       GUM_CHECK_APPROXIMATION(LOOPY_TOLERANCE);
 
@@ -299,7 +310,7 @@ namespace gum_tests {
 
       gum::LoopySamplingInference< double, gum::ImportanceSampling > inf(&bn);
       inf.addEvidence(bn.idFromName("a"), 0);
-      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      stopLoopyOnMaxIterOnly(inf, LOOPY_MAXITER);
       inf.makeInference();
       GUM_CHECK_APPROXIMATION(LOOPY_TOLERANCE);
 
@@ -315,7 +326,7 @@ namespace gum_tests {
 
       gum::LoopySamplingInference< double, gum::ImportanceSampling > inf(&bn);
       inf.addEvidence(bn.idFromName("d"), 0);
-      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      stopLoopyOnMaxIterOnly(inf, LOOPY_MAXITER);
       inf.makeInference();
       GUM_CHECK_APPROXIMATION(LOOPY_TOLERANCE);
 
@@ -335,7 +346,7 @@ namespace gum_tests {
       lazy.makeInference();
 
       gum::LoopySamplingInference< double, gum::WeightedSampling > inf(&bn);
-      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      stopLoopyOnMaxIterOnly(inf, LOOPY_MAXITER);
       inf.makeInference();
       GUM_CHECK_APPROXIMATION(LOOPY_HARD_TOLERANCE);
 
@@ -351,7 +362,7 @@ namespace gum_tests {
 
       gum::LoopySamplingInference< double, gum::ImportanceSampling > inf(&bn);
       inf.addEvidence(bn.idFromName("a"), 0);
-      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      stopLoopyOnMaxIterOnly(inf, LOOPY_MAXITER);
       inf.makeInference();
       GUM_CHECK_APPROXIMATION(LOOPY_HARD_TOLERANCE);
 
@@ -367,7 +378,7 @@ namespace gum_tests {
 
       gum::LoopySamplingInference< double, gum::GibbsSampling > inf(&bn);
       inf.addEvidence(bn.idFromName("d"), 0);
-      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      stopLoopyOnMaxIterOnly(inf, LOOPY_MAXITER);
       inf.makeInference();
       GUM_CHECK_APPROXIMATION(LOOPY_HARD_TOLERANCE);
 
@@ -389,7 +400,7 @@ namespace gum_tests {
       lazy.makeInference();
 
       gum::LoopySamplingInference< double, gum::GibbsSampling > inf(&bn);
-      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      stopLoopyOnMaxIterOnly(inf, LOOPY_MAXITER);
       inf.makeInference();
       GUM_CHECK_APPROXIMATION(LOOPY_HARD_TOLERANCE);
 
@@ -423,7 +434,7 @@ namespace gum_tests {
 
     gum::LoopySamplingInference< double, gum::WeightedSampling > inf(&bn);
     inf.addEvidence("D", 1);
-    stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+    stopLoopyOnMaxIterOnly(inf, LOOPY_MAXITER);
     inf.makeInference();
     // measured: median 0.054 (bias left by the LBP prior), tolerance for 1e-6 below 0.096; the
     // LBP posterior alone is 0.26 away
@@ -443,7 +454,7 @@ namespace gum_tests {
 
 
       gum::LoopySamplingInference< double, gum::WeightedSampling > inf(&bn);
-      stopOnMaxIterOnly(inf, LOOPY_MAXITER);
+      stopLoopyOnMaxIterOnly(inf, LOOPY_MAXITER);
       inf.makeInference();
       GUM_CHECK_APPROXIMATION(LOOPY_HARD_TOLERANCE);
 

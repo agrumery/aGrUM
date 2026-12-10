@@ -54,7 +54,7 @@ class ICIModelsForBNTestCase(pyAgrumTestCase):
     age = bn.add(gum.RangeVariable("age", "", 35, 67))
     taux = bn.add(gum.RangeVariable("taux", "", 115, 171))
     angine = bn.add(gum.LabelizedVariable("angine", "", ["0", "1"]))
-    vc = gum.LabelizedVariable("coeur", "", 0)
+    vc = gum.LabelizedVariable("coeur", "", [])
     vc.addLabel("NON").addLabel("OUI")
     coeur = bn.addLogit(vc, 14.4937)
 

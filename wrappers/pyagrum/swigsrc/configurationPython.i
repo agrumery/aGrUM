@@ -205,14 +205,25 @@ import warnings
 from typing import NamedTuple
 
 
+def _isInternalFrame(frame):
+  """A frame of the import machinery: not counted in the stacklevel by ``warnings.warn``."""
+  filename = frame.f_code.co_filename
+  return "importlib" in filename and "_bootstrap" in filename
+
+
 def _stacklevelOfTheUser():
   """The stacklevel designating, for a warning emitted by the caller, the first frame outside pyAgrum (the call of
-  the user): the number of frames of pyAgrum depends on the path (``config[...]``, ``config.set``, ``config.typed``),
-  and a warning attributed to pyAgrum is hidden by Python (``skip_file_prefixes`` needs Python 3.12)."""
+  the user): the number of frames of pyAgrum depends on the path (``config[...]``, ``config.set``, ``config.typed``,
+  ``import pyagrum`` reading ``pyagrum.ini``), and a warning attributed to pyAgrum is hidden by Python
+  (``skip_file_prefixes`` needs Python 3.12). The frames of the import machinery are skipped without being counted,
+  as ``warnings.warn`` does."""
   package = os.path.dirname(os.path.abspath(__file__)) + os.sep
   level, frame = 1, sys._getframe(1)
-  while frame is not None and os.path.abspath(frame.f_code.co_filename).startswith(package):
-    level += 1
+  while frame is not None:
+    if not _isInternalFrame(frame):
+      if not os.path.abspath(frame.f_code.co_filename).startswith(package):
+        break
+      level += 1
     frame = frame.f_back
   return level
 
@@ -281,12 +292,23 @@ def typed(self):
 def _emitNotices(self):
   """Turn the notices queued by the C++ configuration (deprecations, problems found in a user file) into warnings."""
   rows = self._takeNoticeRows()
+  # the notices are no longer queued: when a filter turns them into exceptions ("-W error"), the first one is raised
+  # with the next ones as notes, none is lost
+  first = None
   for i in range(0, len(rows), 2):
     kind, message = rows[i], rows[i + 1]
-    if kind == "deprecation":
-      warnings.warn(f"[pyAgrum] {message}", DeprecationWarning, stacklevel=_stacklevelOfTheUser())
-    else:
-      warnings.warn(message, stacklevel=_stacklevelOfTheUser())
+    try:
+      if kind == "deprecation":
+        warnings.warn(f"[pyAgrum] {message}", DeprecationWarning, stacklevel=_stacklevelOfTheUser())
+      else:
+        warnings.warn(message, stacklevel=_stacklevelOfTheUser())
+    except Warning as w:
+      if first is None:
+        first = w
+      else:
+        first.add_note(f"also: {w}")
+  if first is not None:
+    raise first
 
 def _run(self, name, *args):
   """Call a method of the C++ configuration, with the pyAgrum conventions for errors and warnings."""

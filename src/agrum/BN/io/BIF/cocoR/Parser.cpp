@@ -261,7 +261,8 @@ void Parser::LABELIZE_VAR(gum::Size& nbrMod) {
 
 void Parser::NBR(gum::Size& val) {
 		Expect(_integer);
-		val=coco_atoi(t->val); 
+		int i = 0;
+		if (coco_atoi(t->val, i)) val = i; else SemErr(coco_notInteger(t->val).c_str()); 
 }
 
 void Parser::MODALITY_LIST() {
@@ -382,7 +383,7 @@ void Parser::FLOAT(double& val) {
 			if (!coco_atof(t->val, val)) SemErr(coco_notDecimal(t->val).c_str()); 
 		} else if (la->kind == _integer) {
 			Get();
-			val=double(coco_atoi(t->val)); 
+			if (!coco_atof(t->val, val)) SemErr(coco_notDecimal(t->val).c_str()); 
 		} else SynErr(34);
 }
 

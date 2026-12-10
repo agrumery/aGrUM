@@ -124,7 +124,8 @@ namespace gum {
       return;
     }
 
-    auto isInt = [&]() -> bool { return (std::get< 0 >(quartets[current]) == -1); };
+    // a quartet: the value, the int (-1 for a float or an integer too large), the line, the column
+    auto isInt = [&]() -> bool { return (std::get< 1 >(quartets[current]) != -1); };
     auto lig   = [&]() -> int { return std::get< 2 >(quartets[current]); };
     auto col   = [&]() -> int { return std::get< 3 >(quartets[current]); };
 
@@ -133,7 +134,7 @@ namespace gum {
       return std::get< 1 >(quartets[current]);
     };
     auto getVal = [&]() -> GUM_SCALAR {
-      return (isInt()) ? (std::get< 1 >(quartets[current])) : (std::get< 0 >(quartets[current]));
+      return static_cast< GUM_SCALAR >(std::get< 0 >(quartets[current]));
     };
     auto incCurrent = [&]() {
       current += 1;

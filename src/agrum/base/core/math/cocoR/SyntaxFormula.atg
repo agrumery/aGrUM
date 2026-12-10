@@ -118,7 +118,9 @@ EVAL =
   .
 
 expression =
-    integer    (. _formula_->_push_number_((double)coco_atoi(t->val)); .)
+    integer    (. double val = 0.0;
+                  if (!coco_atof(t->val, val)) { GUM_ERROR(gum::InvalidArgument, narrow(coco_notDecimal(t->val))) }
+                  _formula_->_push_number_(val); .)
     | ( float | scifloat )
                (. double val = 0.0;
                   // a formula raises its errors (its parser errors are not read)

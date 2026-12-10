@@ -54,7 +54,7 @@ class TensorTestCase(pyAgrumTestCase):
     self.var = {}
     self.var.update({"c": gum.RangeVariable("c", "nuages", 2)})
     self.var.update({"s": gum.RangeVariable("s", "arrosoir", 2)})
-    r = gum.LabelizedVariable("r", "pluie", 0).addLabel("bof").addLabel("carrement")
+    r = gum.LabelizedVariable("r", "pluie", []).addLabel("bof").addLabel("carrement")
     self.var.update({"r": r})
     self.var.update({"w": gum.RangeVariable("w", "herbe mouillée", 2)})
 
@@ -940,7 +940,7 @@ class TestOperators(pyAgrumTestCase):
 
   def testAddDummyVariables(self):
     # === LabelizedVariable
-    v = gum.LabelizedVariable("v", "v", 0)
+    v = gum.LabelizedVariable("v", "v", [])
     p = gum.Tensor()
     self.assertEqual(v.domainSize(), 0)
     with self.assertRaises(gum.InvalidArgument):
@@ -1534,7 +1534,7 @@ class TestGetSetItemPaths(pyAgrumTestCase):
 
   def testSetItem_fullTensor_dict_1D_byLabel(self):
     # Full tensor + dict on 1D tensor → falls through to dict path.
-    v = gum.LabelizedVariable("v", "", 0)
+    v = gum.LabelizedVariable("v", "", [])
     v.addLabel("no").addLabel("yes")
     t = gum.Tensor().add(v)
     t[{}] = {"yes": 0.9, "no": 0.1}
@@ -1568,7 +1568,7 @@ class TestGetSetItemPaths(pyAgrumTestCase):
 
   def testSetItem_partial_dict_1D_valid(self):
     # Partial + dict on 1D slice → label-order fill.
-    v = gum.LabelizedVariable("v", "", 0)
+    v = gum.LabelizedVariable("v", "", [])
     v.addLabel("no").addLabel("yes")
     y = gum.RangeVariable("y", "", 2)
     t = gum.Tensor().add(v).add(y)

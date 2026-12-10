@@ -29,7 +29,7 @@ bn=gum.BayesNet('exo1')
 # sexe = 0(H)/1(F)
 # daltonisme = 0(D) / 1 (nonD)
 
-sexe,daltonisme=[bn.add(gum.LabelizedVariable(nom,'',2)) for nom in 'sexe daltonisme'.split()]
+sexe,daltonisme=[bn.add(gum.RangeVariable(nom,'',2)) for nom in 'sexe daltonisme'.split()]
 bn.addArc(sexe,daltonisme)
 
 bn.cpt(sexe)[:]=[0.5, 0.5]

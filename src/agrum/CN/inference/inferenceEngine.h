@@ -623,6 +623,16 @@ namespace gum {
       static bool _readNamedValues_(const std::string&         line,
                                     std::string&               name,
                                     std::vector< GUM_SCALAR >& values);
+
+      /**
+       * @brief Whether a line of a query or evidence file is a section marker.
+       *
+       * @param line The line (blanks around the marker, such as the '\\r' of a CRLF file, are
+       * ignored).
+       * @param marker The marker, "[QUERY]" or "[EVIDENCE]".
+       * @return true if the first word of the line is the marker.
+       */
+      static bool _isMarker_(const std::string& line, std::string_view marker);
     };
 
 

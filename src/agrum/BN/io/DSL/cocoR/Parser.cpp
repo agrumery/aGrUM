@@ -436,7 +436,7 @@ void Parser::FLOAT(double& val) {
 			if (!coco_atof(t->val, val)) SemErr(coco_notDecimal(t->val).c_str()); 
 		} else if (la->kind == _integer) {
 			Get();
-			val=double(coco_atoi(t->val)); 
+			if (!coco_atof(t->val, val)) SemErr(coco_notDecimal(t->val).c_str()); 
 		} else SynErr(36);
 }
 

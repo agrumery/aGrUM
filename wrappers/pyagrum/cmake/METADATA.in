@@ -5,7 +5,7 @@ Summary: Bayesian networks and other Probabilistic Graphical Models.
 Home-page: https://agrum.gitlab.io/
 Author: Pierre-Henri Wuillemin and Christophe Gonzales
 Author-email: info@agrum.org
-License-Expression: LGPL-3.0-only OR MIT
+License-Expression: LGPL-3.0-or-later OR MIT
 Keywords: probabilities probabilistic-graphical-models inference diagnosis
 Project-URL: Bug Tracker, https://gitlab.com/agrumery/aGrUM/-/issues
 Project-URL: Documentation, https://pyagrum.readthedocs.io/

@@ -99,7 +99,7 @@ class TestGumFormat(pyAgrumTestCase):
     self.assertEqual(bn2.property("tag"), "pickle_test")
 
   def _labelizedVar(self, name, labels):
-    v = gum.LabelizedVariable(name, "", 0)
+    v = gum.LabelizedVariable(name, "", [])
     for label in labels:
       v.addLabel(label)
     return v

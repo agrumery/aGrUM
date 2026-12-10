@@ -825,4 +825,57 @@ namespace gum_tests {
     }
     clearCNet();
   }
+
+  GUM_TEST(QueryFileWithCRLFAndTrailingBlanks) {
+    // the markers are recognized with the '\r' of a CRLF file or with trailing blanks
+    initCNet();
+    gum::credal::CNLoopyPropagation< double > lp(*cn);
+    const std::string file = GET_RESSOURCES_PATH("outputs/cn_query_crlf.qry");
+    writeFile(file, "[QUERY] \r\nA 1\r\n[EVIDENCE]\t\r\nD 1\r\n");
+
+    GUM_CHECK_ASSERT_THROWS_NOTHING(lp.insertQueryFile(file));
+    const auto report = lp.toString();
+    CHECK_FALSE(isQueried(report, "A", 0));
+    CHECK(isQueried(report, "A", 1));
+    CHECK_FALSE(isQueried(report, "D", 1));
+    clearCNet();
+  }
+
+  GUM_TEST(EvidenceFileWithCRLF) {
+    // the evidence on A is read; the lines after the [QUERY] marker are not evidence
+    initCNet();
+    gum::credal::CNLoopyPropagation< double > lp(*cn);
+    const std::string file = GET_RESSOURCES_PATH("outputs/cn_evidence_crlf.evi");
+    writeFile(file, "[EVIDENCE]\r\nA 1 0\r\n[QUERY] \r\nB 1\r\n");
+
+    GUM_CHECK_ASSERT_THROWS_NOTHING(lp.insertEvidenceFile(file));
+    lp.makeInference();
+    const auto         tmin = lp.marginalMin("A");
+    const auto         tmax = lp.marginalMax("A");
+    gum::Instantiation i(tmin);
+    CHECK_EQ(tmin.get(i), doctest::Approx(1.0));   // A=0
+    ++i;
+    CHECK_EQ(tmax.get(i), doctest::Approx(0.0));   // A=1
+    clearCNet();
+  }
+
+  GUM_TEST(QueryFileModalityNotAnInteger) {
+    // a modality which is not an integer is refused, and the previous query is left unchanged
+    initCNet();
+    gum::credal::CNLoopyPropagation< double > lp(*cn);
+    const std::string file = GET_RESSOURCES_PATH("outputs/cn_query_word.qry");
+    writeFile(file, "[QUERY]\nA 1\n");
+    lp.insertQueryFile(file);
+
+    for (const auto* mod: {"x", "1x", "2"}) {
+      writeFile(file, std::string("[QUERY]\nB 0\nA ") + mod + "\n");
+      if (std::string(mod) == "2")
+        CHECK_THROWS_AS(lp.insertQueryFile(file), const gum::OutOfBounds&);
+      else CHECK_THROWS_AS(lp.insertQueryFile(file), const gum::InvalidArgument&);
+      const auto report = lp.toString();
+      CHECK(isQueried(report, "A", 1));
+      CHECK_FALSE(isQueried(report, "B", 0));
+    }
+    clearCNet();
+  }
 }   // namespace gum_tests

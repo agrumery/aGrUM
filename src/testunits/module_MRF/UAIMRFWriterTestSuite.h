@@ -42,6 +42,7 @@
 
 
 #include <format>
+#include <fstream>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -168,6 +169,46 @@ namespace gum_tests {
       return;
     }
     checkExactUAIMRFRoundTrip();
+  }
+
+  GUM_TEST(IntegersBeyondIntAreReadExactly) {
+    // 2147483648 and 3000000000 are written as integers (no point): read as their exact value, not
+    // as INT_MAX
+    auto mrf = gum::MarkovRandomField< double >::fastPrototype("'0'[2]--'1'[2]");
+    mrf.factor(std::vector< std::string >{"0", "1"}).fillWith({2147483648.0, 3e9, 1e20, 0.5});
+    TemporaryFile               file(".uai");
+    gum::UAIMRFWriter< double > writer;
+    GUM_CHECK_ASSERT_THROWS_NOTHING(writer.write(file.path, mrf));
+
+    gum::MarkovRandomField< double > read;
+    gum::UAIMRFReader< double >      reader(&read, file.path);
+    gum::Size                        errors = 0;
+    GUM_CHECK_ASSERT_THROWS_NOTHING(errors = reader.proceed());
+    CHECK_EQ(errors, static_cast< gum::Size >(0));
+    if (errors != 0) return;
+    const auto&           factor = read.factor(std::vector< std::string >{"0", "1"});
+    gum::Instantiation    I(factor);
+    std::vector< double > values;
+    for (I.setFirst(); !I.end(); I.inc())
+      values.push_back(factor[I]);
+    CHECK_EQ(values, std::vector< double >{2147483648.0, 3e9, 1e20, 0.5});
+  }
+
+  GUM_TEST(IntegerBeyondIntRefusedWhereAnIntIsExpected) {
+    // a number of variables beyond int: an error, not INT_MAX variables
+    TemporaryFile file(".uai");
+    {
+      std::ofstream out(file.path);
+      out << "MARKOV\n3000000000\n2 2\n1\n2 0 1\n4\n1 2 3 4\n";
+    }
+    gum::MarkovRandomField< double > read;
+    gum::UAIMRFReader< double >      reader(&read, file.path);
+    gum::Size                        errors = 0;
+    GUM_CHECK_ASSERT_THROWS_NOTHING(errors = reader.proceed());
+    CHECK_EQ(errors, static_cast< gum::Size >(1));
+    if (errors == 0) return;
+    CHECK_EQ(reader.errLine(0), static_cast< gum::Idx >(2));
+    CHECK_MESSAGE(reader.errMsg(0).find("int expected") != std::string::npos, reader.errMsg(0));
   }
 
   GUM_TEST(RefusedNumberReportedAtItsPosition) {

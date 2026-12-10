@@ -51,6 +51,7 @@
 #include <algorithm>
 #include <cmath>
 #include <iostream>
+#include <limits>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -89,7 +90,9 @@ namespace gum {
    * A LIMID that is not soluble is solved by iterated single policy updating (Lauritzen and Nilsson
    * 2001): starting from the uniform strategy, each decision in turn receives its optimal policy
    * given the current policies of the other ones, the new policy being kept only if it strictly
-   * increases the expected utility, until no policy changes. The strategy found is a local maximum:
+   * increases the expected utility (by more than a relative tolerance of sqrt(epsilon) of
+   * GUM_SCALAR, above the rounding errors: the iteration ends), until no policy changes. The
+   * strategy found is a local maximum:
    * no change of a single policy improves it, but it may not be optimal. Its expected utility
    * (MEU()) is computed exactly.
    */
@@ -228,7 +231,9 @@ namespace gum {
     void                   createReduced_();
     std::vector< NodeSet > reversePartialOrder_;
     std::vector< NodeId >  solvabilityOrder_;
-    std::vector< NodeId >  noForgettingOrder_;
+    /// true if the diagram is soluble (solvabilityOrder_ is empty for a diagram without decision)
+    bool                  solvable_ = false;
+    std::vector< NodeId > noForgettingOrder_;
 
     /// the no-forgetting order applied: noForgettingOrder_ if given, else the order of the
     /// decisions if they are totally ordered and implicitNoForgetting_, else empty

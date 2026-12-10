@@ -118,6 +118,13 @@ class SwigPyIterator(object):
 
 # Register SwigPyIterator in _pyagrumcpp:
 _pyagrumcpp.SwigPyIterator_swigregister(SwigPyIterator)
+
+def _isNumberOfLabels(n):
+  """The (deprecated) number of labels of LabelizedVariable(name, desc, nbrLabel): an int, not a bool."""
+  import numbers
+
+  return isinstance(n, numbers.Integral) and not isinstance(n, bool)
+
 import numpy 
 
 import enum as _enum
@@ -515,14 +522,25 @@ import warnings
 from typing import NamedTuple
 
 
+def _isInternalFrame(frame):
+  """A frame of the import machinery: not counted in the stacklevel by ``warnings.warn``."""
+  filename = frame.f_code.co_filename
+  return "importlib" in filename and "_bootstrap" in filename
+
+
 def _stacklevelOfTheUser():
   """The stacklevel designating, for a warning emitted by the caller, the first frame outside pyAgrum (the call of
-  the user): the number of frames of pyAgrum depends on the path (``config[...]``, ``config.set``, ``config.typed``),
-  and a warning attributed to pyAgrum is hidden by Python (``skip_file_prefixes`` needs Python 3.12)."""
+  the user): the number of frames of pyAgrum depends on the path (``config[...]``, ``config.set``, ``config.typed``,
+  ``import pyagrum`` reading ``pyagrum.ini``), and a warning attributed to pyAgrum is hidden by Python
+  (``skip_file_prefixes`` needs Python 3.12). The frames of the import machinery are skipped without being counted,
+  as ``warnings.warn`` does."""
   package = os.path.dirname(os.path.abspath(__file__)) + os.sep
   level, frame = 1, sys._getframe(1)
-  while frame is not None and os.path.abspath(frame.f_code.co_filename).startswith(package):
-    level += 1
+  while frame is not None:
+    if not _isInternalFrame(frame):
+      if not os.path.abspath(frame.f_code.co_filename).startswith(package):
+        break
+      level += 1
     frame = frame.f_back
   return level
 
@@ -1490,12 +1508,23 @@ class _Configuration(object):
     def _emitNotices(self):
       """Turn the notices queued by the C++ configuration (deprecations, problems found in a user file) into warnings."""
       rows = self._takeNoticeRows()
+    # the notices are no longer queued: when a filter turns them into exceptions ("-W error"), the first one is raised
+    # with the next ones as notes, none is lost
+      first = None
       for i in range(0, len(rows), 2):
         kind, message = rows[i], rows[i + 1]
-        if kind == "deprecation":
-          warnings.warn(f"[pyAgrum] {message}", DeprecationWarning, stacklevel=_stacklevelOfTheUser())
-        else:
-          warnings.warn(message, stacklevel=_stacklevelOfTheUser())
+        try:
+          if kind == "deprecation":
+            warnings.warn(f"[pyAgrum] {message}", DeprecationWarning, stacklevel=_stacklevelOfTheUser())
+          else:
+            warnings.warn(message, stacklevel=_stacklevelOfTheUser())
+        except Warning as w:
+          if first is None:
+            first = w
+          else:
+            first.add_note(f"also: {w}")
+      if first is not None:
+        raise first
 
     def _run(self, name, *args):
       """Call a method of the C++ configuration, with the pyAgrum conventions for errors and warnings."""
@@ -2826,10 +2855,8 @@ class LabelizedVariable(DiscreteVariable):
         Parameters:
             - **aName** (str) -- the name of the variable
             - **aDesc** (str) -- the description of the variable
-            - **labels** (list of str) -- the labels to create (an empty list gives an empty variable)
-
-    LabelizedVariable(aName, aDesc, 0) -> LabelizedVariable
-        An empty variable (no label), same as ``LabelizedVariable(aName, aDesc, [])``.
+            - **labels** (list of str) -- the labels to create (an empty list gives an empty variable); the only
+              argument that can be given by keyword: ``LabelizedVariable(aName, aDesc, labels=[...])``
 
     LabelizedVariable(aLDRV) -> LabelizedVariable
         Parameters:
@@ -2837,6 +2864,8 @@ class LabelizedVariable(DiscreteVariable):
 
     Raises
     ------
+    TypeError
+      if an argument other than ``labels`` is given by keyword
     pyagrum.InvalidArgument
       if the name is empty or has an ASCII control character (a new line, a tabulation...)
     pyagrum.InvalidArgument
@@ -2844,22 +2873,16 @@ class LabelizedVariable(DiscreteVariable):
 
     Warnings
     --------
-    ``LabelizedVariable(aName, aDesc='', nbrLabel=2)`` with ``nbrLabel`` different from 0 is deprecated after 3.5.0: it
-    returns ``RangeVariable(aName, aDesc, nbrLabel)`` (the values ``0``, ..., ``nbrLabel-1``, with the same labels).
-    Use `pyagrum.RangeVariable`, or `pyagrum.LabelizedVariable` with a list of labels.
+    ``LabelizedVariable(aName, aDesc='', nbrLabel=2)`` is deprecated after 3.5.0. With ``nbrLabel`` different from 0, it
+    returns ``RangeVariable(aName, aDesc, nbrLabel)`` (the values ``0``, ..., ``nbrLabel-1``, with the same labels): use
+    `pyagrum.RangeVariable`, or `pyagrum.LabelizedVariable` with a list of labels. With ``nbrLabel=0``, it returns an
+    empty variable: use ``LabelizedVariable(aName, aDesc, [])``.
 
     """
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
     def __init__(self, *args):
-
-        import numbers
-
-        if len(args) == 3 and isinstance(args[2], numbers.Integral) and args[2] == 0:
-          args = (args[0], args[1], [])
-
-
         _pyagrumcpp.LabelizedVariable_swiginit(self, _pyagrumcpp.new_LabelizedVariable(*args))
     __swig_destroy__ = _pyagrumcpp.delete_LabelizedVariable
 
@@ -3122,12 +3145,19 @@ class LabelizedVariable(DiscreteVariable):
         return _pyagrumcpp.LabelizedVariable___str__(self)
 
     def __new__(cls, *args, **kwargs):
-      import numbers
       import warnings
 
-      names = len(args) in (1, 2, 3) and all(isinstance(a, str) for a in args[:2])
-      nbr = len(args) < 3 or (isinstance(args[2], numbers.Integral) and not isinstance(args[2], bool) and args[2] != 0)
-      if names and nbr:
+      if kwargs or not (len(args) in (1, 2, 3) and all(isinstance(a, str) for a in args[:2])):
+        return super().__new__(cls)
+      if len(args) < 3 or _isNumberOfLabels(args[2]):
+        if len(args) == 3 and args[2] == 0:
+          warnings.warn(
+            "LabelizedVariable(name, desc, 0) is deprecated after 3.5.0, use LabelizedVariable(name, desc, []) for an "
+            "empty variable",
+            DeprecationWarning,
+            stacklevel=2,
+          )
+          return super().__new__(cls)
         warnings.warn(
           "LabelizedVariable(name, desc, nbrLabel) is deprecated after 3.5.0, use RangeVariable(name, desc, n) or "
           "LabelizedVariable(name, desc, labels)",
@@ -3136,6 +3166,17 @@ class LabelizedVariable(DiscreteVariable):
         )
         return RangeVariable(args[0], args[1] if len(args) > 1 else "", args[2] if len(args) > 2 else 2)
       return super().__new__(cls)
+
+    def __init__(self, *args, **kwargs):
+      if kwargs:
+        if len(args) != 2 or set(kwargs) != {"labels"}:
+          raise TypeError(
+            "LabelizedVariable: only the labels can be given by keyword, LabelizedVariable(name, desc, labels=[...])"
+          )
+        args = (*args, kwargs["labels"])
+      if len(args) == 3 and _isNumberOfLabels(args[2]) and args[2] == 0:   # deprecated (__new__)
+        args = (args[0], args[1], [])
+      _pyagrumcpp.LabelizedVariable_swiginit(self, _pyagrumcpp.new_LabelizedVariable(*args))
 
 
 # Register LabelizedVariable in _pyagrumcpp:

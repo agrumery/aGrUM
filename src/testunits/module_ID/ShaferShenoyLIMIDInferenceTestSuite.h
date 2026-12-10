@@ -1295,4 +1295,89 @@ namespace gum_tests {
       CHECK_LE(eu, bruteForceMEU_(infdiag) + 1e-9);
     }
   }
+
+  GUM_TEST(NonSolubleLIMIDWithFloat) {
+    // single policy updating in float ends with the strategy found in double
+    const std::string proto = "*D1->X->$U<-*D2;D1->Y->D2;*D3->$V";
+    for (int k = 0; k < 10; ++k) {
+      auto infdiag = gum::InfluenceDiagram< double >::fastPrototype(proto);
+      auto fdiag   = gum::InfluenceDiagram< float >::fastPrototype(proto);
+      for (const auto node: infdiag.nodes()) {
+        const auto& name = infdiag.variable(node).name();
+        if (infdiag.isDecisionNode(node)) continue;
+        const auto& src = infdiag.isUtilityNode(node) ? infdiag.utility(name) : infdiag.cpt(name);
+        auto&       dst = fdiag.isUtilityNode(name) ? fdiag.utility(name) : fdiag.cpt(name);
+        REQUIRE_EQ(dst.nbrDim(), src.nbrDim());
+        for (gum::Idx i = 0; i < dst.nbrDim(); ++i)
+          REQUIRE_EQ(dst.variable(i).name(), src.variable(i).name());
+        gum::Instantiation is(src);
+        gum::Instantiation id(dst);
+        for (is.setFirst(), id.setFirst(); !is.end(); ++is, ++id)
+          dst.set(id, static_cast< float >(src.get(is)));
+      }
+
+      gum::ShaferShenoyLIMIDInference< double > ie(&infdiag);
+      gum::ShaferShenoyLIMIDInference< float >  fie(&fdiag);
+      CHECK(!fie.isSolvable());
+      ie.makeInference();
+      fie.makeInference();
+      CHECK_EQ(fie.MEU().first, doctest::Approx(ie.MEU().first).epsilon(1e-4));
+      for (const auto d: {"D1", "D2", "D3"}) {
+        const auto         dpol = ie.optimalDecision(d);
+        const auto         fpol = fie.optimalDecision(d);
+        gum::Instantiation is(dpol);
+        gum::Instantiation id(fpol);
+        for (is.setFirst(), id.setFirst(); !is.end(); ++is, ++id)
+          CHECK_EQ(static_cast< double >(fpol.get(id)), dpol.get(is));
+      }
+    }
+  }
+
+  GUM_TEST(NoDecisionIsSolvable) {
+    // a diagram without decision is soluble: its inference is a mere propagation
+    auto infdiag = gum::InfluenceDiagram< double >::fastPrototype("X->$U");
+    infdiag.cpt("X").fillWith({0.25, 0.75});
+    infdiag.utility("U").fillWith({10.0, 2.0});
+    gum::ShaferShenoyLIMIDInference< double > ie(&infdiag);
+    CHECK(ie.isSolvable());
+    ie.makeInference();
+    CHECK_EQ(ie.MEU().first, doctest::Approx(0.25 * 10.0 + 0.75 * 2.0));
+  }
+
+  GUM_TEST(UnconditionalDecisionsAfterEvidenceChange) {
+    // a first soft evidence makes the parents of a decision deterministic (in double: [1, 1e-20]
+    // is not a hard evidence, but its normalized max is 1); after a change of this evidence, the
+    // results are the ones of a new inference with the second evidence
+    const auto check = [](const std::string& proto, const std::string& name) {
+      auto infdiag = gum::InfluenceDiagram< double >::fastPrototype(proto);
+
+      gum::ShaferShenoyLIMIDInference< double > ie(&infdiag);
+      ie.addEvidence(name, std::vector< double >{1.0, 1e-20});
+      ie.makeInference();
+      ie.chgEvidence(name, std::vector< double >{0.5, 0.5});
+      ie.makeInference();
+
+      gum::ShaferShenoyLIMIDInference< double > fresh(&infdiag);
+      fresh.addEvidence(name, std::vector< double >{0.5, 0.5});
+      fresh.makeInference();
+
+      for (const auto node: infdiag.nodes()) {
+        if (infdiag.isUtilityNode(node)) {
+          CHECK_EQ(ie.meanVar(node).first,
+                   doctest::Approx(fresh.meanVar(node).first).epsilon(1e-9));
+          CHECK_EQ(ie.meanVar(node).second,
+                   doctest::Approx(fresh.meanVar(node).second).epsilon(1e-9));
+        } else {
+          GUM_CHECK_TENSOR_ALMOST_EQUALS(ie.posterior(node), fresh.posterior(node));
+          GUM_CHECK_TENSOR_ALMOST_EQUALS(ie.posteriorUtility(node), fresh.posteriorUtility(node));
+        }
+      }
+      CHECK_EQ(ie.MEU().first, doctest::Approx(fresh.MEU().first).epsilon(1e-9));
+    };
+
+    for (int k = 0; k < 10; ++k) {
+      check("X->*D->$U<-X", "X");                        // soluble
+      check("*D1->X->$U<-*D2;D1->Y->D2;*D3->$V", "Y");   // not soluble: single policy updating
+    }
+  }
 }   // namespace gum_tests

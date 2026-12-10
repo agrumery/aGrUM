@@ -38,8 +38,12 @@
 #                                                                          #
 ############################################################################
 
+import os
+import sysconfig
 import unittest
 import warnings
+
+import pyagrum as gum
 
 from .pyAgrumTestSuite import addTests, pyAgrumTestCase
 
@@ -47,6 +51,10 @@ from .pyAgrumTestSuite import addTests, pyAgrumTestCase
 _ELSEWHERE = compile(
   "import warnings\nwarnings.warn('deprecated elsewhere', DeprecationWarning)", "elsewhere.py", "exec"
 )
+
+
+def _deprecationFrom(filename):
+  return compile("import warnings\nwarnings.warn('deprecated there', DeprecationWarning)", filename, "exec")
 
 
 class PyAgrumTestCaseTestCase(pyAgrumTestCase):
@@ -69,6 +77,18 @@ class PyAgrumTestCaseTestCase(pyAgrumTestCase):
     with self.assertRaises(AssertionError), self.assertWarnsRegex(UserWarning, "user"):
       warnings.warn("user", UserWarning)
       exec(_ELSEWHERE)
+
+  def testDeprecationOfAThirdPartyPackageIsNotChecked(self):
+    # its DeprecationWarnings depend on its version (numpy, pandas, sklearn...)
+    thirdParty = os.path.join(sysconfig.get_paths()["purelib"], "someThirdParty", "module.py")
+    with self.assertWarns(DeprecationWarning):
+      warnings.warn("deprecated here", DeprecationWarning)
+      exec(_deprecationFrom(thirdParty))
+
+  def testDeprecationFromPyAgrumElsewhereFails(self):
+    inPyAgrum = os.path.join(os.path.dirname(gum.__file__), "module.py")
+    with self.assertRaises(AssertionError), self.assertWarns(DeprecationWarning):
+      exec(_deprecationFrom(inPyAgrum))
 
   def testCallableFormRefused(self):
     called = []

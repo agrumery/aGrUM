@@ -116,7 +116,11 @@ void Parser::NUMBER() {
 			quartets.push_back(std::make_tuple(val,-1,t->line,t->col)); 
 		} else if (la->kind == _integer) {
 			Get();
-			quartets.push_back(std::make_tuple(-1.0              ,coco_atoi(t->val),t->line,t->col)); 
+			double val = 0.0;
+			int    i   = 0;
+			if (!coco_atof(t->val, val)) SemErr(coco_notDecimal(t->val).c_str());
+			if (!coco_atoi(t->val, i)) i = -1;
+			quartets.push_back(std::make_tuple(val,i,t->line,t->col)); 
 		} else SynErr(6);
 }
 

@@ -11,10 +11,5 @@ cn.intervalToCredal()
 cn.computeBinaryCPTMinMax()
 ie = gum.CNLoopyPropagation(cn)
 ie.makeInference()
-ie.saveInference("marginals.txt")
-print(open("marginals.res").read().strip())  # the extension is replaced by .res
-# [RESULTATS]
-# P(A | e) =
-# 		0  [ 0.25, 0.5 ] | 1  [ 0.5, 0.75 ]
-# P(B | e) =
-# 		0  [ 0.3125, 0.65625 ] | 1  [ 0.34375, 0.6875 ]
+ie.marginalMin("B").tolist(), ie.marginalMax("B").tolist()  # saveInference is deprecated after 3.5.0
+# ([0.3125, 0.34375], [0.65625, 0.6875])

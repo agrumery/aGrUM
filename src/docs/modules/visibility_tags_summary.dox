@@ -58,59 +58,107 @@
  * in every consumer from its header definition, so it never needs to cross
  * a binary boundary as a distinct symbol.
  *
- * 319 tagged symbols across 10 tags, as of the last run.
+ * 454 tagged symbols across 10 tags, as of the last run.
  *
- * \section tagsum_gum_shared_public `GUM_SHARED_PUBLIC` (169)
+ * \section tagsum_gum_shared_public `GUM_SHARED_PUBLIC` (299)
  *
  * | Symbol | Location |
  * |---|---|
  * | BDeuPrior | `src/agrum/base/stattests/priors/bdeuPrior.h:71` |
- * | bool contains(std::string_view s, std::string_view needle); | `src/agrum/base/core/utils_string.h:84` |
- * | bool endsWith(const std::string_view& value, const std::string_view& ending); | `src/agrum/base/core/utils_string.h:90` |
- * | bool isInteger(std::string_view val); | `src/agrum/base/core/utils_string.h:116` |
- * | bool isIntegerWithResult(std::string_view val, int* res); | `src/agrum/base/core/utils_string.h:123` |
- * | bool isNumerical(std::string_view val); | `src/agrum/base/core/utils_string.h:130` |
- * | bool isNumericalWithResult(std::string_view val, double* res); | `src/agrum/base/core/utils_string.h:137` |
+ * | bool | `src/agrum/base/graphs/algorithms/ancestral.h:134` |
+ * | bool | `src/agrum/base/graphs/algorithms/separationCriteria.h:74` |
+ * | bool | `src/agrum/base/graphs/algorithms/separationCriteria.h:78` |
+ * | bool | `src/agrum/base/graphs/algorithms/separationCriteria.h:82` |
+ * | bool | `src/agrum/base/graphs/algorithms/separationCriteria.h:86` |
+ * | bool | `src/agrum/base/graphs/algorithms/separationCriteria.h:90` |
+ * | bool contains(std::string_view s, std::string_view needle); | `src/agrum/base/core/utils_string.h:88` |
+ * | bool endsWith(const std::string_view& value, const std::string_view& ending); | `src/agrum/base/core/utils_string.h:94` |
+ * | bool fastGraphIsNodeName(std::string_view token); | `src/agrum/base/graphs/fastGraph.h:94` |
+ * | bool fastNameNeedsQuotes(std::string_view name); | `src/agrum/base/core/fastSyntax.h:80` |
+ * | bool isAncestral(const MAG& g); | `src/agrum/base/graphs/algorithms/ancestral.h:118` |
+ * | bool isAncestral(const MarkedGraph& g); | `src/agrum/base/graphs/algorithms/ancestral.h:98` |
+ * | bool isBinaryGUMFile(std::string_view      path, | `src/agrum/base/io/GumBinaryIO.h:123` |
+ * | bool isInteger(std::string_view val); | `src/agrum/base/core/utils_string.h:121` |
+ * | bool isIntegerWithResult(std::string_view val, int* res); | `src/agrum/base/core/utils_string.h:130` |
+ * | bool isMaximal(const MAG& g); | `src/agrum/base/graphs/algorithms/ancestral.h:121` |
+ * | bool isMaximal(const MarkedGraph& g); | `src/agrum/base/graphs/algorithms/ancestral.h:106` |
+ * | bool isNumerical(std::string_view val); | `src/agrum/base/core/utils_string.h:137` |
+ * | bool isNumericalWithResult(std::string_view val, double* res); | `src/agrum/base/core/utils_string.h:144` |
  * | bool isOMP(); | `src/agrum/base/core/threads/threads.h:118` |
+ * | bool isReadableGumJsonVersion(const nlohmann::json& content); | `src/agrum/base/io/GumJson.h:89` |
+ * | bool isSameVariable(const DiscreteVariable& a, const DiscreteVariable& b); | `src/agrum/base/io/GumVariableJson.h:97` |
+ * | bool opensQuote(std::string_view s, std::size_t i, bool circleMarks = false); | `src/agrum/base/core/fastSyntax.h:98` |
+ * | bool parseColor(std::string_view color, Rgb& rgb); | `src/agrum/base/core/dot/dotColor.h:81` |
+ * | bool parseDecimal(std::string_view val, double& res); | `src/agrum/base/core/utils_string.h:156` |
+ * | CausalDotStyle: DotStyle | `src/agrum/base/core/dot/dotStyle.h:160` |
+ * | ChainGraph cpdagGraph(const DAG& dag); | `src/agrum/base/graphs/algorithms/orientation.h:238` |
+ * | Configuration& config(); | `src/agrum/base/core/configuration/configuration.h:456` |
+ * | CPDAG cpdag(const DAG& dag); | `src/agrum/base/graphs/algorithms/orientation.h:231` |
+ * | DAG orientAsDAG(const PDAG& pdag, const NodeProperty< Size >& domainSizes); | `src/agrum/base/graphs/algorithms/orientation.h:193` |
+ * | DAG orientClosureAsDAG(const PDAG&                 closure, | `src/agrum/base/graphs/algorithms/orientation.h:204` |
  * | DatabaseTable final | `src/agrum/base/database/databaseTable.h:200` |
- * | double randomProba(); | `src/agrum/base/core/utils_random.h:83` |
+ * | DotAttributes arcAttributes(const DotArcOptions* options); | `src/agrum/base/core/dot/dotElements.h:105` |
+ * | DotAttributes nodeAttributes(const DotStyle&       style, | `src/agrum/base/core/dot/dotElements.h:96` |
+ * | DotOptions | `src/agrum/base/core/dot/dotOptions.h:110` |
+ * | DotOptions withCompelledArcColor(const DotOptions& options, | `src/agrum/base/core/dot/dotElements.h:120` |
+ * | DotStyle | `src/agrum/base/core/dot/dotStyle.h:75` |
+ * | DotWriter | `src/agrum/base/core/dot/dotWriter.h:99` |
+ * | double almostDifferentEpsilon(); | `src/agrum/base/core/utils_misc.h:164` |
+ * | double brightness(const Rgb& rgb); | `src/agrum/base/core/dot/dotColor.h:87` |
+ * | double randomGamma(double shape); | `src/agrum/base/core/utils_random.h:138` |
+ * | double randomProba(); | `src/agrum/base/core/utils_random.h:110` |
+ * | DynamicBNDotStyle: DotStyle | `src/agrum/base/core/dot/dotStyle.h:171` |
+ * | FactorGraphDotStyle: DotStyle | `src/agrum/base/core/dot/dotStyle.h:129` |
+ * | FastModel parseFastModel(std::string_view desc, | `src/agrum/base/graphicalModels/fastModel.h:113` |
+ * | FastQuotedName readQuotedName(std::string_view s, std::size_t i); | `src/agrum/base/core/fastSyntax.h:110` |
+ * | FastSyntaxCheck checkFastSyntax(std::string_view description, | `src/agrum/base/graphicalModels/fastSyntaxCheck.h:129` |
+ * | GRAPH graphFromGUMString< GRAPH >(std::string_view content);                  \ | `src/agrum/base/graphs/io/graphGumIO.h:178` |
+ * | GRAPH loadGraphGUM< GRAPH >(std::string_view      path,                       \ | `src/agrum/base/graphs/io/graphGumIO.h:180` |
  * | gum::ApproximationScheme | `src/agrum/base/core/approximations/approximationScheme.h:124` |
  * | gum::ApproximationSchemeListener | `src/agrum/base/core/approximations/approximationSchemeListener.h:71` |
  * | gum::Arc | `src/agrum/base/graphs/graphElements.h:267` |
  * | gum::ArcGraphPart | `src/agrum/base/graphs/parts/arcGraphPart.h:98` |
  * | gum::BinaryJoinTreeConverterDefault | `src/agrum/base/graphs/algorithms/binaryJoinTreeConverterDefault.h:54` |
- * | gum::Chi2 | `src/agrum/base/core/math/chi2.h:73` |
- * | gum::CliqueGraph | `src/agrum/base/graphs/cliqueGraph.h:77` |
- * | gum::DAG | `src/agrum/base/graphs/DAG.h:121` |
+ * | gum::ChainGraph | `src/agrum/base/graphs/chainGraph.h:99` |
+ * | gum::Chi2 | `src/agrum/base/core/math/chi2.h:71` |
+ * | gum::CliqueGraph | `src/agrum/base/graphs/cliqueGraph.h:82` |
+ * | gum::Configuration | `src/agrum/base/core/configuration/configuration.h:108` |
+ * | gum::CPDAG | `src/agrum/base/graphs/CPDAG.h:99` |
+ * | gum::CriteriaSuspension_ | `src/agrum/base/core/approximations/approximationScheme.h:463` |
+ * | gum::DAG | `src/agrum/base/graphs/DAG.h:124` |
+ * | gum::DAGCycleDetector | `src/agrum/base/graphs/algorithms/DAGCycleDetector.h:80` |
  * | gum::DAGmodel | `src/agrum/base/graphicalModels/DAGmodel.h:64` |
  * | gum::DefaultEliminationSequenceStrategy | `src/agrum/base/graphs/algorithms/triangulations/eliminationStrategies/defaultEliminationSequenceStrategy.h:94` |
  * | gum::DefaultJunctionTreeStrategy | `src/agrum/base/graphs/algorithms/triangulations/junctionTreeStrategies/defaultJunctionTreeStrategy.h:63` |
  * | gum::DefaultPartialOrderedEliminationSequenceStrategy | `src/agrum/base/graphs/algorithms/triangulations/eliminationStrategies/defaultPartialOrderedEliminationSequenceStrategy.h:99` |
  * | gum::DefaultTriangulation | `src/agrum/base/graphs/algorithms/triangulations/defaultTriangulation.h:81` |
- * | gum::DiGraph | `src/agrum/base/graphs/diGraph.h:132` |
+ * | gum::DiGraph | `src/agrum/base/graphs/diGraph.h:136` |
  * | gum::DiGraphListener | `src/agrum/base/graphs/parts/listeners/diGraphListener.h:67` |
  * | gum::DiscreteGraphicalModel | `src/agrum/base/graphicalModels/discreteGraphicalModel.h:69` |
  * | gum::DiscreteVariable | `src/agrum/base/variables/discreteVariable.h:80` |
+ * | gum::Domain | `src/agrum/base/core/configuration/configuration.h:118` |
  * | gum::Edge | `src/agrum/base/graphs/graphElements.h:164` |
  * | gum::EdgeGraphPart | `src/agrum/base/graphs/parts/edgeGraphPart.h:94` |
  * | gum::EliminationSequenceStrategy | `src/agrum/base/graphs/algorithms/triangulations/eliminationStrategies/eliminationSequenceStrategy.h:68` |
- * | gum::ErrorsContainer | `src/agrum/base/core/errorsContainer.h:180` |
- * | gum::Exception | `src/agrum/base/core/exceptions.h:133` |
+ * | gum::ErrorsContainer | `src/agrum/base/core/errorsContainer.h:182` |
+ * | gum::Exception | `src/agrum/base/core/exceptions.h:132` |
+ * | gum::FastSyntaxCheck | `src/agrum/base/graphicalModels/fastSyntaxCheck.h:91` |
  * | gum::FixedAllocator | `src/agrum/base/core/smallobjectallocator/fixedAllocator.h:79` |
  * | gum::Formula | `src/agrum/base/core/math/formula.h:293` |
  * | gum::FormulaPart | `src/agrum/base/core/math/formula.h:79` |
  * | gum::GammaLog2 | `src/agrum/base/core/math/gammaLog2.h:68` |
  * | gum::GraphicalModel | `src/agrum/base/graphicalModels/graphicalModel.h:64` |
+ * | gum::GumGraphContent | `src/agrum/base/graphs/io/graphGumIO.h:69` |
  * | gum::HashFunc< Arc > | `src/agrum/base/graphs/graphElements.h:368` |
- * | gum::HashFunc< Debug > | `src/agrum/base/core/hashFunc.h:657` |
+ * | gum::HashFunc< Debug > | `src/agrum/base/core/hashFunc.h:656` |
  * | gum::HashFunc< Edge > | `src/agrum/base/graphs/graphElements.h:350` |
- * | gum::HashFunc< Instantiation > | `src/agrum/base/multidim/instantiation.h:1247` |
- * | gum::HashFunc< learning::IdCondSet > | `src/agrum/base/stattests/idCondSet.h:428` |
- * | gum::HashFunc< std::string > | `src/agrum/base/core/hashFunc.h:604` |
- * | gum::HashFunc< std::vector< Idx > > | `src/agrum/base/core/hashFunc.h:633` |
- * | gum::HashFuncConst | `src/agrum/base/core/hashFunc.h:99` |
+ * | gum::HashFunc< Instantiation > | `src/agrum/base/multidim/instantiation.h:1258` |
+ * | gum::HashFunc< learning::IdCondSet > | `src/agrum/base/stattests/idCondSet.h:427` |
+ * | gum::HashFunc< std::string > | `src/agrum/base/core/hashFunc.h:603` |
+ * | gum::HashFunc< std::vector< Idx > > | `src/agrum/base/core/hashFunc.h:632` |
+ * | gum::HashFuncConst | `src/agrum/base/core/hashFunc.h:98` |
  * | gum::HashTableConst | `src/agrum/base/core/hashTable.h:95` |
- * | gum::IApproximationSchemeConfiguration | `src/agrum/base/core/approximations/IApproximationSchemeConfiguration.h:78` |
+ * | gum::IApproximationSchemeConfiguration | `src/agrum/base/core/approximations/IApproximationSchemeConfiguration.h:79` |
  * | gum::IDiscretizedVariable | `src/agrum/base/variables/IDiscretizedVariable.h:59` |
  * | gum::IncrementalTriangulation | `src/agrum/base/graphs/algorithms/triangulations/incrementalTriangulation.h:62` |
  * | gum::Instantiation final | `src/agrum/base/multidim/instantiation.h:102` |
@@ -121,35 +169,35 @@
  * | gum::JunctionTreeStrategy | `src/agrum/base/graphs/algorithms/triangulations/junctionTreeStrategies/junctionTreeStrategy.h:66` |
  * | gum::LabelizedVariable final | `src/agrum/base/variables/labelizedVariable.h:71` |
  * | gum::learning::CachedContingencyCounter | `src/agrum/base/stattests/cachedContingencyCounter.h:71` |
- * | gum::learning::CSVParser final | `src/agrum/base/database/CSVParser.h:78` |
- * | gum::learning::DBCell | `src/agrum/base/database/DBCell.h:94` |
+ * | gum::learning::CSVParser final | `src/agrum/base/database/CSVParser.h:99` |
+ * | gum::learning::DBCell | `src/agrum/base/database/DBCell.h:93` |
  * | gum::learning::DBInitializerFromCSV | `src/agrum/base/database/DBInitializerFromCSV.h:151` |
  * | gum::learning::DBInitializerFromSQL | `src/agrum/base/database/DBInitializerFromSQL.h:156` |
  * | gum::learning::DBRowGenerator | `src/agrum/base/database/DBRowGenerator.h:223` |
  * | gum::learning::DBRowGenerator4CompleteRows | `src/agrum/base/database/DBRowGenerator4CompleteRows.h:99` |
  * | gum::learning::DBRowGeneratorIdentity final | `src/agrum/base/database/DBRowGeneratorIdentity.h:95` |
- * | gum::learning::DBRowGeneratorParser | `src/agrum/base/database/DBRowGeneratorParser.h:84` |
+ * | gum::learning::DBRowGeneratorParser | `src/agrum/base/database/DBRowGeneratorParser.h:105` |
  * | gum::learning::DBRowGeneratorSet final | `src/agrum/base/database/DBRowGeneratorSet.h:129` |
- * | gum::learning::DBTranslator | `src/agrum/base/database/DBTranslator.h:137` |
+ * | gum::learning::DBTranslator | `src/agrum/base/database/DBTranslator.h:136` |
  * | gum::learning::DBTranslator4ContinuousVariable final | `src/agrum/base/database/DBTranslator4ContinuousVariable.h:144` |
  * | gum::learning::DBTranslator4DiscretizedVariable | `src/agrum/base/database/DBTranslator4DiscretizedVariable.h:139` |
  * | gum::learning::DBTranslator4IntegerVariable | `src/agrum/base/database/DBTranslator4IntegerVariable.h:142` |
- * | gum::learning::DBTranslator4LabelizedVariable | `src/agrum/base/database/DBTranslator4LabelizedVariable.h:155` |
+ * | gum::learning::DBTranslator4LabelizedVariable | `src/agrum/base/database/DBTranslator4LabelizedVariable.h:152` |
  * | gum::learning::DBTranslator4NumericalDiscreteVariable | `src/agrum/base/database/DBTranslator4NumericalDiscreteVariable.h:142` |
  * | gum::learning::DBTranslator4RangeVariable final | `src/agrum/base/database/DBTranslator4RangeVariable.h:149` |
- * | gum::learning::DBTranslatorSet final | `src/agrum/base/database/DBTranslatorSet.h:130` |
+ * | gum::learning::DBTranslatorSet final | `src/agrum/base/database/DBTranslatorSet.h:129` |
  * | gum::learning::DirichletPriorFromDatabase | `src/agrum/base/stattests/priors/DirichletPriorFromDatabase.h:66` |
- * | gum::learning::IDatabaseTableInsert4DBCell< true > | `src/agrum/base/database/IDatabaseTable.h:79` |
+ * | gum::learning::IDatabaseTableInsert4DBCell< true > | `src/agrum/base/database/IDatabaseTable.h:78` |
  * | gum::learning::IDBInitializer | `src/agrum/base/database/IDBInitializer.h:135` |
- * | gum::learning::IdCondSet | `src/agrum/base/stattests/idCondSet.h:214` |
- * | gum::learning::IdCondSet; | `src/agrum/base/stattests/idCondSet.h:68` |
- * | gum::learning::IdCondSetIterator | `src/agrum/base/stattests/idCondSet.h:75` |
- * | gum::learning::IndependenceTest | `src/agrum/base/stattests/independenceTest.h:61` |
+ * | gum::learning::IdCondSet | `src/agrum/base/stattests/idCondSet.h:213` |
+ * | gum::learning::IdCondSet; | `src/agrum/base/stattests/idCondSet.h:67` |
+ * | gum::learning::IdCondSetIterator | `src/agrum/base/stattests/idCondSet.h:74` |
+ * | gum::learning::IndependenceTest | `src/agrum/base/stattests/independenceTest.h:64` |
  * | gum::learning::IndepTestChi2 | `src/agrum/base/stattests/indepTestChi2.h:63` |
  * | gum::learning::IndepTestG2 | `src/agrum/base/stattests/indepTestG2.h:66` |
  * | gum::learning::K2Prior | `src/agrum/base/stattests/priors/K2Prior.h:71` |
  * | gum::learning::KNML | `src/agrum/base/stattests/kNML.h:67` |
- * | gum::learning::NanodbcParser | `src/agrum/base/database/nanodbcParser.h:53` |
+ * | gum::learning::NanodbcParser | `src/agrum/base/database/nanodbcParser.h:74` |
  * | gum::learning::NoPrior | `src/agrum/base/stattests/priors/noPrior.h:65` |
  * | gum::learning::PseudoCount | `src/agrum/base/stattests/pseudoCount.h:67` |
  * | gum::learning::RawDatabaseTable | `src/agrum/base/database/rawDatabaseTable.h:134` |
@@ -157,33 +205,41 @@
  * | gum::learning::ScoringCache | `src/agrum/base/stattests/scoringCache.h:79` |
  * | gum::learning::SmoothingPrior | `src/agrum/base/stattests/priors/smoothingPrior.h:65` |
  * | gum::Listener | `src/agrum/base/core/signal/listener.h:93` |
- * | gum::MeekRules | `src/agrum/base/graphs/algorithms/MeekRules.h:67` |
- * | gum::MixedGraph | `src/agrum/base/graphs/mixedGraph.h:146` |
+ * | gum::MAG | `src/agrum/base/graphs/MAG.h:84` |
+ * | gum::MarkedGraph | `src/agrum/base/graphs/markedGraph.h:99` |
+ * | gum::MeekRules | `src/agrum/base/graphs/algorithms/MeekRules.h:89` |
+ * | gum::Meta | `src/agrum/base/core/configuration/configuration.h:114` |
+ * | gum::MixedGraph | `src/agrum/base/graphs/mixedGraph.h:150` |
+ * | gum::MixedGraphListener | `src/agrum/base/graphs/parts/listeners/mixedGraphListener.h:69` |
+ * | gum::MPDAG | `src/agrum/base/graphs/MPDAG.h:90` |
  * | gum::MultiDimAdressable | `src/agrum/base/multidim/implementations/multiDimAdressable.h:78` |
  * | gum::MultiDimInterface | `src/agrum/base/multidim/implementations/multiDimInterface.h:82` |
- * | gum::NodeGraphPart | `src/agrum/base/graphs/parts/nodeGraphPart.h:265` |
- * | gum::NodeGraphPartIterator | `src/agrum/base/graphs/parts/nodeGraphPart.h:69` |
- * | gum::NodeGraphPartIteratorSafe final | `src/agrum/base/graphs/parts/nodeGraphPart.h:149` |
+ * | gum::NodeGraphPart | `src/agrum/base/graphs/parts/nodeGraphPart.h:272` |
+ * | gum::NodeGraphPartIterator | `src/agrum/base/graphs/parts/nodeGraphPart.h:76` |
+ * | gum::NodeGraphPartIteratorSafe final | `src/agrum/base/graphs/parts/nodeGraphPart.h:156` |
  * | gum::NumericalDiscreteVariable | `src/agrum/base/variables/numericalDiscreteVariable.h:62` |
  * | gum::O4DGContext | `src/agrum/base/multidim/utils/FunctionGraphUtilities/operators/o4DGContext.h:70` |
  * | gum::OrderedEliminationSequenceStrategy | `src/agrum/base/graphs/algorithms/triangulations/eliminationStrategies/orderedEliminationSequenceStrategy.h:65` |
  * | gum::OrderedTriangulation | `src/agrum/base/graphs/algorithms/triangulations/orderedTriangulation.h:67` |
- * | gum::PAG | `src/agrum/base/graphs/PAG.h:90` |
+ * | gum::PAG | `src/agrum/base/graphs/PAG.h:79` |
  * | gum::Parent | `src/agrum/base/multidim/utils/FunctionGraphUtilities/internalNode.h:71` |
- * | gum::ParseError | `src/agrum/base/core/errorsContainer.h:69` |
+ * | gum::ParseError | `src/agrum/base/core/errorsContainer.h:71` |
  * | gum::PartialOrderedTriangulation | `src/agrum/base/graphs/algorithms/triangulations/partialOrderedTriangulation.h:72` |
- * | gum::PDAG | `src/agrum/base/graphs/PDAG.h:130` |
+ * | gum::PDAG | `src/agrum/base/graphs/PDAG.h:155` |
  * | gum::ProgressListener | `src/agrum/base/core/progressNotification.h:80` |
  * | gum::ProgressNotifier | `src/agrum/base/core/progressNotification.h:66` |
+ * | gum::RandomGeneratorGuard | `src/agrum/base/core/utils_random.h:202` |
  * | gum::RangeVariable final | `src/agrum/base/variables/rangeVariable.h:72` |
  * | gum::Schedule | `src/agrum/base/graphicalModels/inference/scheduler/schedule.h:79` |
  * | gum::ScheduledInference | `src/agrum/base/graphicalModels/inference/scheduler/scheduledInference.h:63` |
  * | gum::ScheduleOperator | `src/agrum/base/graphicalModels/inference/scheduler/scheduleOperator.h:84` |
+ * | gum::SetInst& operator<<(gum::SetInst& inst, const gum::DiscreteVariable& i); | `src/agrum/base/multidim/setInst.h:959` |
+ * | gum::SetInst& operator>>(gum::SetInst& inst, const gum::DiscreteVariable& i); | `src/agrum/base/multidim/setInst.h:968` |
  * | gum::SimplicialSet | `src/agrum/base/graphs/algorithms/simplicialSet.h:79` |
  * | gum::SmallObjectAllocator | `src/agrum/base/core/smallobjectallocator/smallObjectAllocator.h:76` |
  * | gum::SpanningForestPrim | `src/agrum/base/graphs/algorithms/spanningForestPrim.h:63` |
  * | gum::StaticTriangulation | `src/agrum/base/graphs/algorithms/triangulations/staticTriangulation.h:67` |
- * | gum::SyntaxError final | `src/agrum/base/core/exceptions.h:678` |
+ * | gum::SyntaxError final | `src/agrum/base/core/exceptions.h:683` |
  * | gum::ThreadExecutorBase | `src/agrum/base/core/threads/threadExecutorBase.h:62` |
  * | gum::ThreadNumberManager | `src/agrum/base/core/threads/threadNumberManager.h:63` |
  * | gum::Timer | `src/agrum/base/core/timer.h:69` |
@@ -191,61 +247,136 @@
  * | gum::UGmodel | `src/agrum/base/graphicalModels/UGmodel.h:64` |
  * | gum::UnconstrainedEliminationSequenceStrategy | `src/agrum/base/graphs/algorithms/triangulations/eliminationStrategies/unconstrainedEliminationSequenceStrategy.h:79` |
  * | gum::UnconstrainedTriangulation | `src/agrum/base/graphs/algorithms/triangulations/unconstrainedTriangulation.h:64` |
- * | gum::UndiGraph | `src/agrum/base/graphs/undiGraph.h:130` |
- * | gum::Variable | `src/agrum/base/variables/variable.h:81` |
+ * | gum::UndiGraph | `src/agrum/base/graphs/undiGraph.h:134` |
+ * | gum::UndiGraphListener | `src/agrum/base/graphs/parts/listeners/undiGraphListener.h:67` |
+ * | gum::Variable | `src/agrum/base/variables/variable.h:80` |
  * | gum::VariableLog2ParamComplexity | `src/agrum/base/core/math/variableLog2ParamComplexity.h:88` |
  * | gum::VariableNodeMap | `src/agrum/base/graphicalModels/variableNodeMap.h:68` |
- * | Idx randomValue(const Size max = 2); | `src/agrum/base/core/utils_random.h:77` |
+ * | GumGraphContent gumGraphContentOf(const PDAG& g, const std::string& type); | `src/agrum/base/graphs/io/graphGumIO.h:103` |
+ * | GumGraphContent gumGraphFromFile(std::string_view      path, | `src/agrum/base/graphs/io/graphGumIO.h:98` |
+ * | GumGraphContent gumGraphFromString(std::string_view text); | `src/agrum/base/graphs/io/graphGumIO.h:85` |
+ * | Idx randomValue(const Size max = 2); | `src/agrum/base/core/utils_random.h:94` |
+ * | InfluenceDiagramDotStyle: DotStyle | `src/agrum/base/core/dot/dotStyle.h:140` |
+ * | int defaultJgumIndent(); | `src/agrum/base/io/GumBinaryIO.h:104` |
+ * | JunctionTreeDotStyle: DotStyle | `src/agrum/base/core/dot/dotStyle.h:106` |
+ * | MarkedGraph representativeGraph(const MarkedGraph& g, | `src/agrum/base/graphs/algorithms/ancestral.h:161` |
  * | MultiDimInterface& operator<<(MultiDimInterface& c, const DiscreteVariable& v); | `src/agrum/base/multidim/implementations/multiDimInterface.h:225` |
  * | MultiDimInterface& operator>>(MultiDimInterface& c, const DiscreteVariable& v); | `src/agrum/base/multidim/implementations/multiDimInterface.h:234` |
+ * | nlohmann::json parseGumBinary(const std::vector< uint8_t >& payload); | `src/agrum/base/io/GumJson.h:137` |
+ * | nlohmann::json parseGumText(std::istream& input); | `src/agrum/base/io/GumJson.h:128` |
+ * | nlohmann::json parseGumText(std::string_view text); | `src/agrum/base/io/GumJson.h:119` |
+ * | nlohmann::ordered_json variableToGumObject(const DiscreteVariable& var); | `src/agrum/base/io/GumVariableJson.h:88` |
+ * | NodeSet ancestors(const MAG& g, const NodeSet& x); | `src/agrum/base/graphs/algorithms/ancestral.h:109` |
+ * | NodeSet ancestors(const MarkedGraph& g, const NodeSet& x); | `src/agrum/base/graphs/algorithms/ancestral.h:71` |
+ * | NodeSet anteriors(const MAG& g, const NodeSet& x); | `src/agrum/base/graphs/algorithms/ancestral.h:115` |
+ * | NodeSet anteriors(const MarkedGraph& g, const NodeSet& x); | `src/agrum/base/graphs/algorithms/ancestral.h:91` |
+ * | NodeSet descendants(const MAG& g, const NodeSet& x); | `src/agrum/base/graphs/algorithms/ancestral.h:112` |
+ * | NodeSet descendants(const MarkedGraph& g, const NodeSet& x); | `src/agrum/base/graphs/algorithms/ancestral.h:80` |
+ * | NodeSet junctionTreeRoots(const JunctionTree&   jt, | `src/agrum/base/graphicalModels/inference/junctionTreeRoots.h:73` |
+ * | PDAG circleComponent(const MarkedGraph& g); | `src/agrum/base/graphs/algorithms/ancestral.h:141` |
+ * | PDAG gumGraphPDAGOf(const GumGraphContent& content, const std::string& type); | `src/agrum/base/graphs/io/graphGumIO.h:107` |
+ * | PDAG meekClosure(const PDAG& pdag, const DAG& extension); | `src/agrum/base/graphs/algorithms/orientation.h:284` |
  * | Prior | `src/agrum/base/stattests/priors/prior.h:84` |
- * | std::mt19937& generator(); | `src/agrum/base/core/utils_random.h:66` |
- * | std::mt19937& randomGenerator(); | `src/agrum/base/core/utils_random.h:118` |
+ * | Sequence< NodeId > degeneracyOrdering(const CPDAG& g); | `src/agrum/base/graphs/algorithms/orientation.h:81` |
+ * | Sequence< NodeId > degeneracyOrdering(const MixedGraph& g); | `src/agrum/base/graphs/algorithms/orientation.h:78` |
+ * | Sequence< NodeId > degeneracyOrdering(const MPDAG& g); | `src/agrum/base/graphs/algorithms/orientation.h:84` |
+ * | std::mt19937& generator(); | `src/agrum/base/core/utils_random.h:70` |
+ * | std::mt19937& randomGenerator(); | `src/agrum/base/core/utils_random.h:187` |
+ * | std::optional< bool > binaryOfGUMExtension(std::string_view path); | `src/agrum/base/io/GumBinaryIO.h:112` |
+ * | std::optional< bool > variablesMayBeObjects(const nlohmann::json& content); | `src/agrum/base/io/GumJson.h:99` |
+ * | std::optional< DAG > consistentExtension(const CPDAG& cpdag); | `src/agrum/base/graphs/algorithms/orientation.h:126` |
+ * | std::optional< DAG > consistentExtension(const MPDAG& mpdag); | `src/agrum/base/graphs/algorithms/orientation.h:129` |
+ * | std::optional< DAG > consistentExtension(const PDAG& pdag); | `src/agrum/base/graphs/algorithms/orientation.h:123` |
+ * | std::optional< NodeId > fastGraphNodeId(std::string_view token); | `src/agrum/base/graphs/fastGraph.h:89` |
+ * | std::optional< PDAG > meekClosure(const PDAG& pdag); | `src/agrum/base/graphs/algorithms/orientation.h:272` |
+ * | std::optional< std::string > unquoteFastToken(std::string_view token); | `src/agrum/base/core/fastSyntax.h:142` |
+ * | std::ostream& operator<<(std::ostream& s, const ArcGraphPart& a); | `src/agrum/base/graphs/parts/arcGraphPart.h:303` |
+ * | std::ostream& operator<<(std::ostream& s, const gum::Variable& LDRV); | `src/agrum/base/variables/variable.h:200` |
  * | std::ostream& operator<<(std::ostream& stream, const Arc& arc); | `src/agrum/base/graphs/graphElements.h:419` |
  * | std::ostream& operator<<(std::ostream& stream, const Edge& edge); | `src/agrum/base/graphs/graphElements.h:416` |
- * | std::ostream& operator<<(std::ostream&, const DiscreteVariable&); | `src/agrum/base/variables/discreteVariable.h:190` |
- * | std::ostream& operator<<(std::ostream&, const Instantiation&); | `src/agrum/base/multidim/instantiation.h:1239` |
- * | std::string | `src/agrum/base/core/utils_string.h:108` |
- * | std::string _createMsg_(std::string_view filename, | `src/agrum/base/core/exceptions.h:555` |
- * | std::string getUniqueFileName(); | `src/agrum/base/core/utils_string.h:70` |
- * | std::string remove_newline(std::string_view s); | `src/agrum/base/core/utils_string.h:170` |
- * | std::string toLower(std::string_view str); | `src/agrum/base/core/utils_string.h:76` |
- * | std::string trim_copy(std::string_view s); | `src/agrum/base/core/utils_string.h:163` |
+ * | std::ostream& operator<<(std::ostream& stream, const IdCondSet& idset); | `src/agrum/base/stattests/idCondSet.h:421` |
+ * | std::ostream& operator<<(std::ostream& stream, const MarkedGraph& g); | `src/agrum/base/graphs/markedGraph.h:246` |
+ * | std::ostream& operator<<(std::ostream& stream, FastSyntax syntax); | `src/agrum/base/graphicalModels/fastSyntaxCheck.h:76` |
+ * | std::ostream& operator<<(std::ostream&, const CliqueGraph&); | `src/agrum/base/graphs/cliqueGraph.h:361` |
+ * | std::ostream& operator<<(std::ostream&, const DiGraph&); | `src/agrum/base/graphs/diGraph.h:281` |
+ * | std::ostream& operator<<(std::ostream&, const DiscreteVariable&); | `src/agrum/base/variables/discreteVariable.h:195` |
+ * | std::ostream& operator<<(std::ostream&, const EdgeGraphPart&); | `src/agrum/base/graphs/parts/edgeGraphPart.h:252` |
+ * | std::ostream& operator<<(std::ostream&, const Instantiation&); | `src/agrum/base/multidim/instantiation.h:1250` |
+ * | std::ostream& operator<<(std::ostream&, const MixedGraph&); | `src/agrum/base/graphs/mixedGraph.h:275` |
+ * | std::ostream& operator<<(std::ostream&, const NodeGraphPart&); | `src/agrum/base/graphs/parts/nodeGraphPart.h:575` |
+ * | std::ostream& operator<<(std::ostream&, const SetInst&); | `src/agrum/base/multidim/setInst.h:950` |
+ * | std::ostream& operator<<(std::ostream&, const UndiGraph&); | `src/agrum/base/graphs/undiGraph.h:250` |
+ * | std::ostream& operator<<(std::ostream&, const VariableNodeMap&); | `src/agrum/base/graphicalModels/variableNodeMap.h:204` |
+ * | std::size_t findTopLevel(std::string_view s, | `src/agrum/base/core/fastSyntax.h:120` |
+ * | std::string | `src/agrum/base/core/dot/dotColor.h:106` |
+ * | std::string | `src/agrum/base/core/utils_string.h:112` |
+ * | std::string _createMsg_(std::string_view filename, | `src/agrum/base/core/exceptions.h:560` |
+ * | std::string configFgColor(std::string_view section, std::string_view key); | `src/agrum/base/core/dot/dotStyle.h:197` |
+ * | std::string contrastColor(const Rgb& rgb); | `src/agrum/base/core/dot/dotColor.h:93` |
+ * | std::string getUniqueFileName(); | `src/agrum/base/core/utils_string.h:74` |
+ * | std::string graphGUMType(std::string_view content); | `src/agrum/base/graphs/io/graphGumIO.h:148` |
+ * | std::string graphGUMTypeOfFile(std::string_view      path, | `src/agrum/base/graphs/io/graphGumIO.h:153` |
+ * | std::string graphToGUMString(const GRAPH& g,                                  \ | `src/agrum/base/graphs/io/graphGumIO.h:171` |
+ * | std::string gumGraphToString(const GumGraphContent& content, int indent); | `src/agrum/base/graphs/io/graphGumIO.h:81` |
+ * | std::string gumJsonVersionOf(const nlohmann::json& content); | `src/agrum/base/io/GumJson.h:107` |
+ * | std::string quoteFastName(std::string_view name); | `src/agrum/base/core/fastSyntax.h:91` |
+ * | std::string remove_newline(std::string_view s); | `src/agrum/base/core/utils_string.h:199` |
+ * | std::string toLower(std::string_view str); | `src/agrum/base/core/utils_string.h:80` |
+ * | std::string toString(FastSyntax syntax); | `src/agrum/base/graphicalModels/fastSyntaxCheck.h:73` |
+ * | std::string trim_copy(std::string_view s); | `src/agrum/base/core/utils_string.h:192` |
+ * | std::string variableToGumJsonText(const DiscreteVariable& var); | `src/agrum/base/io/GumVariableJson.h:169` |
+ * | std::unique_ptr< DiscreteVariable > | `src/agrum/base/io/GumVariableJson.h:109` |
+ * | std::unique_ptr< DiscreteVariable > | `src/agrum/base/io/GumVariableJson.h:178` |
+ * | std::vector< double > parseDecimals(std::string_view text); | `src/agrum/base/core/utils_string.h:166` |
+ * | std::vector< double > ticksOfGumObject(const nlohmann::json& object); | `src/agrum/base/io/GumVariableJson.h:118` |
+ * | std::vector< FastMarkedToken > | `src/agrum/base/graphs/fastMarkedGraph.h:80` |
  * | std::vector< std::pair< Idx, Idx > > | `src/agrum/base/core/threads/threads.h:129` |
- * | std::vector< std::string > split(std::string_view orig, | `src/agrum/base/core/utils_string.h:98` |
+ * | std::vector< std::pair< std::string, FastGraphOp > > | `src/agrum/base/graphs/fastGraph.h:84` |
+ * | std::vector< std::string > split(std::string_view orig, | `src/agrum/base/core/utils_string.h:102` |
+ * | std::vector< std::string > splitChains(std::string_view s, | `src/agrum/base/core/fastSyntax.h:134` |
+ * | std::vector< std::string > splitTopLevel(std::string_view s, | `src/agrum/base/core/fastSyntax.h:128` |
  * | std::vector< uint8_t > readVector(std::istream& is); | `src/agrum/base/io/GumBinaryIO.h:83` |
- * | TYPE | `src/agrum/base/core/exceptions.h:96` |
- * | TYPE | `src/agrum/base/core/exceptions.h:105` |
+ * | TYPE | `src/agrum/base/core/exceptions.h:95` |
+ * | TYPE | `src/agrum/base/core/exceptions.h:104` |
  * | uint64_t int2Pow(uint64_t exponent); | `src/agrum/base/core/math/pow.h:79` |
- * | unsigned int _hashTableLog2_(const Size nb); | `src/agrum/base/core/hashFunc.h:81` |
- * | unsigned int currentRandomGeneratorValue(); | `src/agrum/base/core/utils_random.h:103` |
+ * | unsigned int _hashTableLog2_(const Size nb); | `src/agrum/base/core/hashFunc.h:80` |
+ * | unsigned int currentRandomGeneratorValue(); | `src/agrum/base/core/utils_random.h:167` |
  * | unsigned int getMaxNumberOfThreads(); | `src/agrum/base/core/threads/threadsOMP.h:84` |
  * | unsigned int getMaxNumberOfThreads(); | `src/agrum/base/core/threads/threadsSTL.h:74` |
  * | unsigned int getNumberOfLogicalProcessors(); | `src/agrum/base/core/threads/threadsOMP.h:105` |
  * | unsigned int getNumberOfLogicalProcessors(); | `src/agrum/base/core/threads/threadsSTL.h:95` |
  * | unsigned int getNumberOfThreads(); | `src/agrum/base/core/threads/threadsOMP.h:98` |
  * | unsigned int getNumberOfThreads(); | `src/agrum/base/core/threads/threadsSTL.h:88` |
- * | unsigned int randomGeneratorSeed(); | `src/agrum/base/core/utils_random.h:100` |
+ * | unsigned int randomGeneratorSeed(); | `src/agrum/base/core/utils_random.h:164` |
  * | unsigned long intPow(unsigned long base, unsigned long exponent); | `src/agrum/base/core/math/pow.h:70` |
+ * | void | `src/agrum/base/core/dot/dotElements.h:111` |
  * | void | `src/agrum/base/core/math/pow.h:96` |
- * | void initRandom(unsigned int seed = 0); | `src/agrum/base/core/utils_random.h:113` |
- * | void ltrim(std::string& s); | `src/agrum/base/core/utils_string.h:144` |
- * | void rtrim(std::string& s); | `src/agrum/base/core/utils_string.h:150` |
+ * | void        saveGraphGUM(const GRAPH&          g,                             \ | `src/agrum/base/graphs/io/graphGumIO.h:173` |
+ * | void checkLabel(std::string_view variable, std::string_view label); | `src/agrum/base/variables/variable.h:195` |
+ * | void checkVariableName(std::string_view name); | `src/agrum/base/variables/variable.h:185` |
+ * | void fastGraphCheckNodeIds(std::string_view desc, std::vector< NodeId > ids); | `src/agrum/base/graphs/fastGraph.h:107` |
+ * | void gumGraphToFile(const GumGraphContent& content, | `src/agrum/base/graphs/io/graphGumIO.h:90` |
+ * | void initRandom(unsigned int seed = 0); | `src/agrum/base/core/utils_random.h:177` |
+ * | void ltrim(std::string& s); | `src/agrum/base/core/utils_string.h:173` |
+ * | void rtrim(std::string& s); | `src/agrum/base/core/utils_string.h:179` |
  * | void setNumberOfThreads(unsigned int number); | `src/agrum/base/core/threads/threads.h:115` |
- * | void trim(std::string& s); | `src/agrum/base/core/utils_string.h:156` |
+ * | void trim(std::string& s); | `src/agrum/base/core/utils_string.h:185` |
+ * | void writePreamble(DotWriter&        writer, | `src/agrum/base/core/dot/dotElements.h:78` |
  * | void writeVector(std::ostream& os, const std::vector< uint8_t >& vec); | `src/agrum/base/io/GumBinaryIO.h:95` |
  *
- * \section tagsum_gum_public_bn `GUM_PUBLIC_BN` (69)
+ * \section tagsum_gum_public_bn `GUM_PUBLIC_BN` (73)
  *
  * | Symbol | Location |
  * |---|---|
- * | Database | `src/agrum/BN/learning/BNLearnUtils/IBNLearner.h:140` |
- * | FCI | `src/agrum/BN/learning/FCI.h:79` |
+ * | Database | `src/agrum/BN/learning/BNLearnUtils/IBNLearner.h:139` |
+ * | EssentialGraph graphFromGUMString< EssentialGraph >(std::string_view content); | `src/agrum/BN/algorithms/essentialGraph.h:178` |
+ * | EssentialGraph loadGraphGUM< EssentialGraph >(std::string_view      path, | `src/agrum/BN/algorithms/essentialGraph.h:180` |
+ * | FCI | `src/agrum/BN/learning/FCI.h:89` |
  * | gum::BarrenNodesFinder | `src/agrum/BN/algorithms/barrenNodesFinder.h:65` |
  * | gum::BayesBall | `src/agrum/BN/algorithms/BayesBall.h:67` |
- * | gum::dSeparationAlgorithm | `src/agrum/BN/algorithms/dSeparationAlgorithm.h:63` |
- * | gum::EssentialGraph | `src/agrum/BN/algorithms/essentialGraph.h:76` |
- * | gum::IBayesNetFactory | `src/agrum/BN/IBayesNetFactory.h:70` |
+ * | gum::dSeparationAlgorithm | `src/agrum/BN/algorithms/dSeparationAlgorithm.h:67` |
+ * | gum::EssentialGraph | `src/agrum/BN/algorithms/essentialGraph.h:88` |
+ * | gum::IBayesNetFactory | `src/agrum/BN/IBayesNetFactory.h:69` |
  * | gum::learning::ArcAddition | `src/agrum/BN/learning/structureUtils/graphChange.h:209` |
  * | gum::learning::ArcAddition; | `src/agrum/BN/learning/structureUtils/graphChange.h:86` |
  * | gum::learning::ArcDeletion | `src/agrum/BN/learning/structureUtils/graphChange.h:262` |
@@ -298,17 +429,20 @@
  * | gum::learning::StructuralConstraintTabuList | `src/agrum/BN/learning/constraints/structuralConstraintTabuList.h:84` |
  * | gum::learning::StructuralConstraintTotalOrder | `src/agrum/BN/learning/constraints/structuralConstraintTotalOrder.h:67` |
  * | gum::learning::StructuralConstraintUndiGraph | `src/agrum/BN/learning/constraints/structuralConstraintUndiGraph.h:69` |
- * | gum::MarkovBlanket | `src/agrum/BN/algorithms/MarkovBlanket.h:67` |
- * | gum::StructuralMetrics | `src/agrum/BN/algorithms/structuralMetrics.h:63` |
+ * | gum::MarkovBlanket | `src/agrum/BN/algorithms/MarkovBlanket.h:71` |
+ * | gum::StructuralMetrics | `src/agrum/BN/algorithms/structuralMetrics.h:70` |
  * | gum::XmlDocument | `src/agrum/BN/io/xml/XmlDocument.h:125` |
  * | gum::XmlElement | `src/agrum/BN/io/xml/XmlDocument.h:89` |
  * | gum::XmlException | `src/agrum/BN/io/xml/XmlDocument.h:72` |
- * | IBNLearner | `src/agrum/BN/learning/BNLearnUtils/IBNLearner.h:104` |
+ * | IBNLearner | `src/agrum/BN/learning/BNLearnUtils/IBNLearner.h:106` |
+ * | std::ostream& operator<<(std::ostream& stream, const GraphChange& change); | `src/agrum/BN/learning/structureUtils/graphChange.h:613` |
+ * | std::string graphToGUMString(const EssentialGraph& g, | `src/agrum/BN/algorithms/essentialGraph.h:171` |
  * | StructuralConstraintIndegree | `src/agrum/BN/learning/constraints/structuralConstraintIndegree.h:66` |
  * | StructuralConstraintNoChildrenNodes | `src/agrum/BN/learning/constraints/structuralConstraintNoChildrenNodes.h:61` |
  * | StructuralConstraintNoParentNodes | `src/agrum/BN/learning/constraints/structuralConstraintNoParentNodes.h:61` |
+ * | void        saveGraphGUM(const EssentialGraph& g, | `src/agrum/BN/algorithms/essentialGraph.h:173` |
  *
- * \section tagsum_gum_public_prm `GUM_PUBLIC_PRM` (43)
+ * \section tagsum_gum_public_prm `GUM_PUBLIC_PRM` (48)
  *
  * | Symbol | Location |
  * |---|---|
@@ -316,45 +450,50 @@
  * | gum::prm::gspan::EdgeCode | `src/agrum/PRM/gspan/edgeCode.h:72` |
  * | gum::prm::gspan::Pattern | `src/agrum/PRM/gspan/pattern.h:90` |
  * | gum::prm::NameGenerator | `src/agrum/PRM/generator/nameGenerator.h:74` |
- * | gum::prm::o3prm::O3Aggregate | `src/agrum/PRM/o3prm/O3prm.h:600` |
- * | gum::prm::o3prm::O3Assignment | `src/agrum/PRM/o3prm/O3prm.h:700` |
- * | gum::prm::o3prm::O3Attribute | `src/agrum/PRM/o3prm/O3prm.h:488` |
- * | gum::prm::o3prm::O3Class | `src/agrum/PRM/o3prm/O3prm.h:642` |
+ * | gum::prm::o3prm::O3Aggregate | `src/agrum/PRM/o3prm/O3prm.h:599` |
+ * | gum::prm::o3prm::O3Assignment | `src/agrum/PRM/o3prm/O3prm.h:699` |
+ * | gum::prm::o3prm::O3Attribute | `src/agrum/PRM/o3prm/O3prm.h:487` |
+ * | gum::prm::o3prm::O3Class | `src/agrum/PRM/o3prm/O3prm.h:641` |
  * | gum::prm::o3prm::O3ClassFactory | `src/agrum/PRM/o3prm/O3ClassFactory.h:74` |
- * | gum::prm::o3prm::O3Float | `src/agrum/PRM/o3prm/O3prm.h:136` |
- * | gum::prm::o3prm::O3Formula | `src/agrum/PRM/o3prm/O3prm.h:107` |
- * | gum::prm::o3prm::O3Import | `src/agrum/PRM/o3prm/O3prm.h:891` |
- * | gum::prm::o3prm::O3Increment | `src/agrum/PRM/o3prm/O3prm.h:740` |
- * | gum::prm::o3prm::O3Instance | `src/agrum/PRM/o3prm/O3prm.h:813` |
- * | gum::prm::o3prm::O3InstanceParameter | `src/agrum/PRM/o3prm/O3prm.h:781` |
- * | gum::prm::o3prm::O3Integer | `src/agrum/PRM/o3prm/O3prm.h:165` |
- * | gum::prm::o3prm::O3Interface | `src/agrum/PRM/o3prm/O3prm.h:377` |
- * | gum::prm::o3prm::O3InterfaceElement | `src/agrum/PRM/o3prm/O3prm.h:344` |
+ * | gum::prm::o3prm::O3Float | `src/agrum/PRM/o3prm/O3prm.h:135` |
+ * | gum::prm::o3prm::O3Formula | `src/agrum/PRM/o3prm/O3prm.h:106` |
+ * | gum::prm::o3prm::O3Import | `src/agrum/PRM/o3prm/O3prm.h:890` |
+ * | gum::prm::o3prm::O3Increment | `src/agrum/PRM/o3prm/O3prm.h:739` |
+ * | gum::prm::o3prm::O3Instance | `src/agrum/PRM/o3prm/O3prm.h:812` |
+ * | gum::prm::o3prm::O3InstanceParameter | `src/agrum/PRM/o3prm/O3prm.h:780` |
+ * | gum::prm::o3prm::O3Integer | `src/agrum/PRM/o3prm/O3prm.h:164` |
+ * | gum::prm::o3prm::O3Interface | `src/agrum/PRM/o3prm/O3prm.h:376` |
+ * | gum::prm::o3prm::O3InterfaceElement | `src/agrum/PRM/o3prm/O3prm.h:343` |
  * | gum::prm::o3prm::O3InterfaceFactory | `src/agrum/PRM/o3prm/O3InterfaceFactory.h:73` |
- * | gum::prm::o3prm::O3IntType | `src/agrum/PRM/o3prm/O3prm.h:268` |
- * | gum::prm::o3prm::O3Label | `src/agrum/PRM/o3prm/O3prm.h:194` |
- * | gum::prm::o3prm::O3NameSolver | `src/agrum/PRM/o3prm/O3NameSolver.h:75` |
- * | gum::prm::o3prm::O3Parameter | `src/agrum/PRM/o3prm/O3prm.h:415` |
- * | gum::prm::o3prm::O3Position | `src/agrum/PRM/o3prm/O3prm.h:74` |
- * | gum::prm::o3prm::O3PRM | `src/agrum/PRM/o3prm/O3prm.h:915` |
- * | gum::prm::o3prm::O3RawCPT | `src/agrum/PRM/o3prm/O3prm.h:525` |
- * | gum::prm::o3prm::O3RealType | `src/agrum/PRM/o3prm/O3prm.h:308` |
- * | gum::prm::o3prm::O3ReferenceSlot | `src/agrum/PRM/o3prm/O3prm.h:455` |
- * | gum::prm::o3prm::O3RuleCPT | `src/agrum/PRM/o3prm/O3prm.h:561` |
- * | gum::prm::o3prm::O3System | `src/agrum/PRM/o3prm/O3prm.h:851` |
+ * | gum::prm::o3prm::O3IntType | `src/agrum/PRM/o3prm/O3prm.h:267` |
+ * | gum::prm::o3prm::O3Label | `src/agrum/PRM/o3prm/O3prm.h:193` |
+ * | gum::prm::o3prm::O3NameSolver | `src/agrum/PRM/o3prm/O3NameSolver.h:73` |
+ * | gum::prm::o3prm::O3Parameter | `src/agrum/PRM/o3prm/O3prm.h:414` |
+ * | gum::prm::o3prm::O3Position | `src/agrum/PRM/o3prm/O3prm.h:73` |
+ * | gum::prm::o3prm::O3PRM | `src/agrum/PRM/o3prm/O3prm.h:914` |
+ * | gum::prm::o3prm::O3RawCPT | `src/agrum/PRM/o3prm/O3prm.h:524` |
+ * | gum::prm::o3prm::O3RealType | `src/agrum/PRM/o3prm/O3prm.h:307` |
+ * | gum::prm::o3prm::O3ReferenceSlot | `src/agrum/PRM/o3prm/O3prm.h:454` |
+ * | gum::prm::o3prm::O3RuleCPT | `src/agrum/PRM/o3prm/O3prm.h:560` |
+ * | gum::prm::o3prm::O3System | `src/agrum/PRM/o3prm/O3prm.h:850` |
  * | gum::prm::o3prm::O3SystemFactory | `src/agrum/PRM/o3prm/O3SystemFactory.h:73` |
- * | gum::prm::o3prm::O3Type | `src/agrum/PRM/o3prm/O3prm.h:225` |
+ * | gum::prm::o3prm::O3Type | `src/agrum/PRM/o3prm/O3prm.h:224` |
  * | gum::prm::o3prm::O3TypeFactory | `src/agrum/PRM/o3prm/O3TypeFactory.h:74` |
- * | gum::prm::o3prmr::ImportCommand | `src/agrum/PRM/o3prmr/O3prmrContext.h:85` |
- * | gum::prm::o3prmr::O3prmrCommand | `src/agrum/PRM/o3prmr/O3prmrContext.h:69` |
- * | gum::prm::o3prmr::SetEngineCommand | `src/agrum/PRM/o3prmr/O3prmrContext.h:99` |
- * | gum::prm::o3prmr::SetGndEngineCommand | `src/agrum/PRM/o3prmr/O3prmrContext.h:113` |
- * | gum::prm::PRMClass | `src/agrum/PRM/elements/PRMClass.h:77` |
- * | gum::prm::PRMObject | `src/agrum/PRM/elements/PRMObject.h:77` |
+ * | gum::prm::o3prmr::ImportCommand | `src/agrum/PRM/o3prmr/O3prmrContext.h:84` |
+ * | gum::prm::o3prmr::O3prmrCommand | `src/agrum/PRM/o3prmr/O3prmrContext.h:68` |
+ * | gum::prm::o3prmr::SetEngineCommand | `src/agrum/PRM/o3prmr/O3prmrContext.h:98` |
+ * | gum::prm::o3prmr::SetGndEngineCommand | `src/agrum/PRM/o3prmr/O3prmrContext.h:112` |
+ * | gum::prm::PRMClass | `src/agrum/PRM/elements/PRMClass.h:76` |
+ * | gum::prm::PRMObject | `src/agrum/PRM/elements/PRMObject.h:76` |
  * | gum::prm::PRMType | `src/agrum/PRM/elements/PRMType.h:78` |
- * | gum::prm::PRMType; | `src/agrum/PRM/elements/PRMObject.h:202` |
- * | NodeId nextNodeId(); | `src/agrum/PRM/utils_prm.h:118` |
- * | void decomposePath(std::string_view path, std::vector< std::string >& v); | `src/agrum/PRM/utils_prm.h:70` |
+ * | gum::prm::PRMType; | `src/agrum/PRM/elements/PRMObject.h:201` |
+ * | NodeId nextNodeId(); | `src/agrum/PRM/utils_prm.h:117` |
+ * | std::ostream& operator<<(std::ostream& o, const O3Label& src); | `src/agrum/PRM/o3prm/O3prm.h:215` |
+ * | std::ostream& operator<<(std::ostream& out, const DFSCode& code); | `src/agrum/PRM/gspan/DFSCode.h:152` |
+ * | std::ostream& operator<<(std::ostream& out, const EdgeCode& code); | `src/agrum/PRM/gspan/edgeCode.h:154` |
+ * | std::ostream& operator<<(std::ostream& out, const LabelData& data); | `src/agrum/PRM/gspan/interfaceGraph.h:93` |
+ * | std::ostream& operator<<(std::ostream& out, PRMObject::prm_type obj_type); | `src/agrum/PRM/elements/PRMObject.h:198` |
+ * | void decomposePath(std::string_view path, std::vector< std::string >& v); | `src/agrum/PRM/utils_prm.h:69` |
  *
  * \section tagsum_gum_public_mrf `GUM_PUBLIC_MRF` (4)
  *
@@ -362,7 +501,7 @@
  * |---|---|
  * | gum::EvidenceMRFInference | `src/agrum/MRF/inference/tools/evidenceMRFInference.h:71` |
  * | gum::JointTargetedMRFInference | `src/agrum/MRF/inference/tools/jointTargetedMRFInference.h:76` |
- * | gum::MarginalTargetedMRFInference | `src/agrum/MRF/inference/tools/marginalTargetedMRFInference.h:78` |
+ * | gum::MarginalTargetedMRFInference | `src/agrum/MRF/inference/tools/marginalTargetedMRFInference.h:77` |
  * | gum::MRFInference | `src/agrum/MRF/inference/tools/MRFInference.h:135` |
  *
  * \section tagsum_gum_public_cn `GUM_PUBLIC_CN` (3)
@@ -377,7 +516,7 @@
  *
  * | Symbol | Location |
  * |---|---|
- * | gum::AbstractFMDPFactory | `src/agrum/FMDP/IfmdpFactory.h:104` |
+ * | gum::AbstractFMDPFactory | `src/agrum/FMDP/IfmdpFactory.h:103` |
  * | gum::ActionSet | `src/agrum/FMDP/planning/actionSet.h:98` |
  * | gum::AdaptiveRMaxPlaner | `src/agrum/FMDP/planning/adaptiveRMaxPlaner.h:73` |
  * | gum::E_GreedyDecider | `src/agrum/FMDP/decision/E_GreedyDecider.h:73` |
@@ -398,34 +537,30 @@
  * | gum::SimpleUTGenerator | `src/agrum/ID/generator/simpleUTGenerator.h:63` |
  * | gum::UTGenerator | `src/agrum/ID/generator/UTGenerator.h:63` |
  *
- * \section tagsum_gum_public_cm `GUM_PUBLIC_CM` (1)
+ * \section tagsum_gum_public_cm `GUM_PUBLIC_CM` (3)
  *
  * | Symbol | Location |
  * |---|---|
+ * | gum::DoorCriteria | `src/agrum/CM/doorCriteria.h:79` |
  * | gum::Separation | `src/agrum/CM/tools/separation.h:75` |
+ * | HashTable< std::string, std::string > | `src/agrum/CM/causalImpact.h:264` |
  *
  * \section tagsum_pygum_shared_public `PYGUM_SHARED_PUBLIC` (0)
  *
  * _None currently tagged._
  *
- * \section tagsum_pygum_public `PYGUM_PUBLIC` (15)
+ * \section tagsum_pygum_public `PYGUM_PUBLIC` (9)
  *
  * | Symbol | Location |
  * |---|---|
- * | gum::CausalImpact | `src/agrum/CM/causalImpact.h:82` |
- * | gum::CausalModel | `src/agrum/CM/causalModel.h:91` |
- * | gum::Counterfactual | `src/agrum/CM/counterfactual.h:102` |
- * | gum::credal::CNLoopyPropagation | `src/agrum/CN/inference/CNLoopyPropagation.h:75` |
- * | gum::credal::CNMonteCarloSampling | `src/agrum/CN/inference/CNMonteCarloSampling.h:80` |
- * | gum::credal::CredalNet | `src/agrum/CN/credalNet.h:97` |
- * | gum::credal::InferenceEngine | `src/agrum/CN/inference/inferenceEngine.h:74` |
- * | gum::credal::LRSWrapper | `src/agrum/CN/polytope/LrsWrapper.h:121` |
+ * | gum::credal::LRSWrapper | `src/agrum/CN/polytope/LrsWrapper.h:120` |
  * | gum::credal::MultipleInferenceEngine | `src/agrum/CN/inference/multipleInferenceEngine.h:74` |
- * | gum::DoorCriteria | `src/agrum/CM/doorCriteria.h:79` |
- * | gum::InfluenceDiagram | `src/agrum/ID/influenceDiagram.h:72` |
+ * | gum::InfluenceDiagram | `src/agrum/ID/influenceDiagram.h:76` |
  * | gum::InfluenceDiagramInference | `src/agrum/ID/inference/tools/influenceDiagramInference.h:68` |
- * | gum::ShaferShenoyLIMIDInference | `src/agrum/ID/inference/ShaferShenoyLIMIDInference.h:81` |
+ * | gum::ShaferShenoyLIMIDInference | `src/agrum/ID/inference/ShaferShenoyLIMIDInference.h:100` |
  * | std::tuple< CausalImpact< GUM_SCALAR >, Tensor< GUM_SCALAR >, std::string > | `src/agrum/CM/causalImpact.h:65` |
- * | Tensor< GUM_ELEMENT > | `src/agrum/CM/counterfactual.h:251` |
+ * | std::tuple< CausalImpact< GUM_SCALAR >, Tensor< GUM_SCALAR >, std::string > | `src/agrum/CM/causalImpact.h:78` |
+ * | Tensor< GUM_ELEMENT > | `src/agrum/CM/counterfactual.h:276` |
+ * | Tensor< GUM_ELEMENT > counterfactual(const CausalModel< GUM_ELEMENT >& cm, | `src/agrum/CM/counterfactual.h:291` |
  *
  */

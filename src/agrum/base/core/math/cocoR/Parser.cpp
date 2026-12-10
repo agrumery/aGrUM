@@ -120,7 +120,9 @@ void Parser::expression() {
 		switch (la->kind) {
 		case _integer: {
 			Get();
-			_formula_->_push_number_((double)coco_atoi(t->val)); 
+			double val = 0.0;
+			if (!coco_atof(t->val, val)) { GUM_ERROR(gum::InvalidArgument, narrow(coco_notDecimal(t->val))) }
+			_formula_->_push_number_(val); 
 			break;
 		}
 		case _float: case _scifloat: {

@@ -42,10 +42,10 @@ def create_qmr(nD,nF,density):
     name="qmr%d-%d-%f"%(nD,nF,density)
     bn=gum.BayesNet(name)
 
-    lDis=[bn.add(gum.LabelizedVariable("D%4d"%i,"D%4d"%i,2)) for i in range(nD)]
+    lDis=[bn.add(gum.RangeVariable("D%4d"%i,"D%4d"%i,2)) for i in range(nD)]
 
     # add noisyOR nodes with random leaks
-    lFind=[bn.addNoisyOR(gum.LabelizedVariable("F%d"%i,"F%d"%i,2),random.uniform(0.1,0.9)) for i in range(nF)]
+    lFind=[bn.addNoisyOR(gum.RangeVariable("F%d"%i,"F%d"%i,2),random.uniform(0.1,0.9)) for i in range(nF)]
 
     for node in lDis:
         prior=random.uniform(0.01,0.99)

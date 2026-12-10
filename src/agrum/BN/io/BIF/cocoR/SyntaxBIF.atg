@@ -320,13 +320,14 @@ IDENT_OR_INTEGER<std::string& name> =
 .
 
 //==============
-NBR<gum::Size& val> = integer (. val=coco_atoi(t->val); .).
+NBR<gum::Size& val> = integer (. int i = 0;
+                                 if (coco_atoi(t->val, i)) val = i; else SemErr(coco_notInteger(t->val).c_str()); .).
 
 //==============
 FLOAT<double& val> =
   number  (. if (!coco_atof(t->val, val)) SemErr(coco_notDecimal(t->val).c_str()); .)
   |
-  integer (. val=double(coco_atoi(t->val)); .)
+  integer (. if (!coco_atof(t->val, val)) SemErr(coco_notDecimal(t->val).c_str()); .)
 .
 
 

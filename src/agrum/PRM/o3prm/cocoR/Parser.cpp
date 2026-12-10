@@ -317,7 +317,7 @@ void Parser::LABEL(O3Label& l) {
 void Parser::INTEGER(O3Integer& i) {
 		Expect(_integer);
 		auto pos = O3Position( narrow( scanner->filename() ), t->line, t->col ); 
-		i = O3Integer( pos, coco_atoi( t->val ) ); 
+		int val = 0; if (!coco_atoi(t->val, val)) SemErr(coco_notInteger(t->val).c_str()); i = O3Integer( pos, val ); 
 }
 
 void Parser::FLOAT(O3Float& f) {
@@ -909,7 +909,7 @@ void Parser::PARAMETER(O3InstanceParameterList& params) {
 void Parser::INTEGER_AS_FLOAT(O3Float& f) {
 		Expect(_integer);
 		auto pos = O3Position( narrow( scanner->filename() ), t->line, t->col ); 
-		f = O3Float( pos, (double)coco_atoi( t->val ) ); 
+		double val = 0.0; if (!coco_atof(t->val, val)) SemErr(coco_notDecimal(t->val).c_str()); f = O3Float( pos, val ); 
 }
 
 void Parser::IMPORT_BODY() {

@@ -67,7 +67,8 @@ namespace gum_tests {
 
   struct BayesNetIOTestSuite {
     public:
-    // X -> Y with values that 6 significant digits or a float do not keep: 1/3, 1/7, 1e-12, 1e-300.
+    // X -> Y with values that 6 significant digits or a float do not keep: 1/3, 1/7, 1e-12, 1e-310
+    // (a subnormal number, refused by a stream under libc++).
     // The UAI format names the variables by their ids: numericNames gives the names "0" and "1".
     static gum::BayesNet< double > precisionBN(bool numericNames) {
       auto       bn = numericNames ? gum::BayesNet< double >::fastPrototype("'0'[4]->'1'[2]")
@@ -75,7 +76,7 @@ namespace gum_tests {
       const auto x  = bn.idFromName(numericNames ? "0" : "X");
       const auto y  = bn.idFromName(numericNames ? "1" : "Y");
       bn.cpt(x).fillWith({1.0 / 3, 1.0 / 7, 1e-12, 1.0 - 1.0 / 3 - 1.0 / 7 - 1e-12});
-      bn.cpt(y).fillWith({1e-300, 1.0, 2.0 / 3, 1.0 / 3, 0.1, 0.9, 1.0 / 7, 6.0 / 7});
+      bn.cpt(y).fillWith({1e-310, 1.0, 2.0 / 3, 1.0 / 3, 0.1, 0.9, 1.0 / 7, 6.0 / 7});
       return bn;
     }
 

@@ -4,77 +4,63 @@
 
 - pyAgrum
 
-    - New features and behaviour changes
+    - Behaviour changes
 
-        - **New `RangeVariable(name, desc, n)`**; `LabelizedVariable(name[, desc[, n > 0]])` deprecated after 3.5.0,
-          returns a `RangeVariable` (same labels); `ctbn.Learner.learnCTBN` accepts any discrete variables.
-        - **Removed (deprecated before 3.2)**: `pyagrum.causal`, `lib.discretizer` (`DiscreteTypeProcessor`),
-          `lib.dynamicBN` (`pyagrum.ktbn`), `config.asInt/asFloat/asBool` (`config.typed`), `title` of `FlowLayout.add*`.
-        - **`CNLoopyPropagation.saveInference`** deprecated after 3.5.0: use `marginalMin` and `marginalMax`.
-        - **LIMID**: `ShaferShenoyLIMIDInference.setImplicitNoForgetting(False)` solves totally ordered decisions as a
-          LIMID; a non soluble LIMID is solved (local maximum, see `isSolvable`) instead of raising `FatalError`.
+        - **Variables**: new `RangeVariable(name, desc, n)`; `LabelizedVariable(name, desc, n)` deprecated after 3.5.0
+          (returns a `RangeVariable`; empty variable: `[]`, not `0`); `labels=` is its only keyword argument.
+        - **Deprecations and removals**: `CNLoopyPropagation.saveInference` deprecated after 3.5.0 (`marginalMin`,
+          `marginalMax`); removed (deprecated in 3.2 or before): `pyagrum.causal`, `lib.discretizer`, `lib.dynamicBN`
+          (`pyagrum.ktbn`), `config.asInt/asFloat/asBool` (`config.typed`), `title` of `FlowLayout.add*`.
+        - **LIMID**: `ShaferShenoyLIMIDInference.setImplicitNoForgetting(False)`; a non soluble LIMID is solved (local
+          maximum, see `isSolvable`) instead of raising `FatalError`.
+        - **CTBN**: `ctbn.Learner.learnCTBN` accepts any discrete variables.
 
     - Bug fixes
 
-        - **Temporary CSV files** of `BNLearner(dataframe)`, `pyagrum.lib.bn2roc`, `BNClassifier.fit` removed even on
-          error; `BNLearner.state()` gives `"<DataFrame>"` as `"Filename"`; `bn2roc` accepts a polars DataFrame.
-        - **`pyagrum.lib.bn2roc`**: data with only one class (no example of the label, or only examples of it) raise
-          `ValueError` instead of giving NaN rates (empty data: `IndexError` before).
-        - **`saveBN`/`loadBN`, `saveID`, `saveMRF`, o3prm**: values written and read back exactly in every text format
-          (6 significant digits or `float` before), whatever the locale of the process.
-        - **`BNClassifier.XYfromCSV(with_labels=False)`** (indices of labels in the CSV) raised `TypeError`;
-          `bn2roc.getROCpoints`, `getPRpoints`, `showROC`... with `with_labels=False` refused the target label.
-        - **`BNClassifier.fit`, `DiscreteTypeProcessor`**: `"+1"`, `"01"` made integer labels (`"1"`) not found in the
-          data; `""` or `"²"` crashed; `bn2roc` read the labels `""` and `"NA"` as NaN.
-        - **`DiscreteTypeProcessor`**: a column of strings of consecutive integers (`"8"`, `"9"`, `"10"`) made an
-          `IntegerVariable` (strings sorted as strings) instead of a `RangeVariable`, as for the same ints or the target.
-        - **Deprecated configuration keys**: the `DeprecationWarning` designates the call of the user (hidden before,
-          attributed to pyAgrum); under `-W error`, it no longer hides the `ValueError` of the call.
-        - **`Loopy*Sampling.setVirtualLBPSize`**: a size <= 0, infinite or NaN (ignored before) raises `OutOfBounds`;
-          a new size outdates the inference.
-        - **SHALL values (`pyagrum.explain`)**: rows with a missing value (None, NaN) of a dict or a DataFrame are left
-          out, as for a Series; an error while computing SHAP/SHALL values of a dict is no longer hidden.
-        - **`causalEffectEstimation`**: the random learners given by name (`"RandomForestRegressor"`,
-          `"GradientBoostingRegressor"`, `"AdaBoostRegressor"`, `"DecisionTreeRegressor"`) follow `pyagrum.initRandom`.
+        - **Files**: values written and read back exactly in every text format, whatever the locale (6 digits or `float`
+          before); an integer beyond `int` (written so in UAI) was read as 2147483647 without error.
+        - **Temporary CSV files** of `BNLearner(DataFrame)`, `bn2roc` and `BNClassifier.fit` removed even on error;
+          `BNLearner.state()` gives `"<DataFrame>"` as `"Filename"`.
+        - **ROC and PR curves (`bn2roc`)**: data with one class raise `ValueError` (NaN rates before);
+          `with_labels=False`, polars DataFrames and the labels `""` and `"NA"` (read as NaN) are handled.
+        - **`BNClassifier`, `DiscreteTypeProcessor`**: `XYfromCSV(with_labels=False)` raised `TypeError`; `"+1"`,
+          `"01"`, `""`, `"²"` are labels, not integers; strings of consecutive integers give a `RangeVariable`.
+        - **Configuration**: the warning of a deprecated key designates the call of the user (or its `import pyagrum`);
+          under `-W error`, neither the `ValueError` of the call nor the next notices are lost.
+        - **Inference**: `posteriorUtility`/`meanVar` of a LIMID decision could come from a previous inference;
+          `Loopy*Sampling.setVirtualLBPSize` refuses a size <= 0, infinite or NaN, and outdates the inference.
+        - **Explanation, causality**: SHALL values leave out the rows with a missing value and no longer hide errors;
+          the random learners of `causalEffectEstimation` given by name follow `pyagrum.initRandom`.
 
 - aGrUM
 
-    - New features and behaviour changes
+    - Behaviour changes
 
-        - **New `RangeVariable(name, desc, n)`** (`0..n-1`) replaces the `LabelizedVariable`s `"0"`..`"n-1"` of UAI
-          files, `CredalNet`, `KTBNGenerator`; `LabelizedVariable(name, desc, nbrLabel)` deprecated after 3.5.0.
-        - **`gum::getUniqueFileName`** deprecated after 3.5.0: predictable name, file not created; use
-          `std::filesystem::temp_directory_path()` with a file created by the caller.
-        - **`CNLoopyPropagation::saveInference`** deprecated after 3.5.0: use `saveMarginals`.
-        - **`ShaferShenoyLIMIDInference`**: `setImplicitNoForgetting(false)` (no implicit no-forgetting); a non soluble
-          LIMID is solved by iterated single policy updating (local maximum) instead of raising `FatalError`.
-        - **`Formula`** (CPTs of o3prm too): the unary minus binds less tightly than `^`, as in mathematics: `-2^2` and
-          `-x^2` give -4 and -x² (4 and x² before); `2^-2` is still 0.25.
+        - **Variables**: new `RangeVariable(name, desc, n)` (`0..n-1`), used by the UAI readers, `CredalNet` and
+          `KTBNGenerator`; `LabelizedVariable(name, desc, nbrLabel)` deprecated after 3.5.0.
+        - **Deprecations**: after 3.5.0, `gum::getUniqueFileName` (predictable name, file not created: use
+          `std::filesystem::temp_directory_path()`) and `CNLoopyPropagation::saveInference` (use `saveMarginals`).
+        - **LIMID**: `setImplicitNoForgetting(false)`; a non soluble LIMID is solved by iterated single policy updating
+          (local maximum) instead of raising `FatalError`; a diagram without decision is soluble.
         - **Exact numbers in files**: writers (bif, net, dsl, uai, bifxml, xdsl, o3prm, CN `save*`) give the shortest
           exact decimal; `BayesNetFactory`, `PRMFactory`, `fmdpFactory` take `double` instead of `float`.
+        - **`Formula`** (CPTs of o3prm too): the unary minus binds less tightly than `^`: `-2^2` gives -4 (4 before).
 
     - Bug fixes
 
-        - **Readers independent of the locale** (`gum::parseDecimal`): BIFXML BN looped, `fastPrototype` ticks and CN
-          modal files were misread under a decimal comma; o3prm accepts `1e-12`; `1e400` is an error at its position.
-        - **`Formula`** (CPTs of o3prm too): `"1-0.1"` was refused ("too many inputs"), the sign being read as a part
-          of the number; the signs are operators (unary `-` and `+`).
-        - **`GibbsSampling`**: with an evidence of a few percent, no first compatible sample was found in about one run
-          out of 1000 (`OperationNotAllowed`): 1000 forward samples are tried instead of 100.
-        - **`DiscretizedVariable<float> == DiscretizedVariable<double>`**: undefined behaviour (cast to the wrong type);
-          the ticks are compared as doubles.
-        - **`LoopySamplingInference::setVirtualLBPSize`**: a size <= 0, infinite or NaN (ignored before) raises
-          `OutOfBounds`; a new size outdates the inference (`onApproximationSchemeChanged_`).
-        - **O3PRM aggregates**: a type or parents refused by the aggregator (`sum` of labelized variables...) is an
-          error of its class (`TypeError`), no longer found at instantiation or lost behind a warning (no leak).
-        - **PRM gSpan `DFSCode`**: `==`/`!=` compared each edge code with itself (equal as soon as sizes matched);
-          assignment kept the deleted edge codes (double free).
-        - **`BNDatabaseGenerator` with one variable**: `setVarOrderFromCSV` and `toCSV(append, checkOnAppend)` failed
-          (header without separator read as no column); an empty `csvSeparator` (endless loop) raises `InvalidArgument`.
-        - **`CredalNet(file_min, file_max)`** ignored the errors of the BIF reader (a network repaired by the parser was
-          used silently): a file with errors raises `FatalError` with these errors, as `gum.loadBN`.
-        - **CN `insertModalsFile`, `insertQueryFile`**: a line of blanks crashed; an unknown variable of a query file
-          leaked memory; words are separated by any blank (tabulations too).
+        - **Reading numbers**: independent of the locale (BIFXML looped, `fastPrototype` ticks, CN modal files);
+          `1e-12` in o3prm; subnormals under libc++; `1e400`, or a size or an index beyond `int` (read as INT_MAX),
+          is an error.
+        - **`Formula`**: `"1-0.1"` was refused ("too many inputs"): the signs are operators, not parts of the numbers.
+        - **Inference**: `posteriorUtility`/`meanVar` of a LIMID decision could come from a previous inference or SPU
+          pass; Gibbs found no compatible first sample in about one run out of 1000 (evidence of a few percent);
+          `LoopySamplingInference::setVirtualLBPSize` refuses a size <= 0, infinite or NaN, and outdates the inference.
+        - **Credal networks**: `CredalNet(file_min, file_max)` ignored the errors of the BIF reader (`FatalError`);
+          query and modal files: blank lines, any blank, CRLF, a modality not an integer refused, query kept on error.
+        - **PRM**: an aggregate refused by its type is a `TypeError` of its class (no leak); gSpan `DFSCode`: `==`
+          compared each edge code with itself, assignment kept deleted edge codes (double free).
+        - **Variables and databases**: `DiscretizedVariable<float> == DiscretizedVariable<double>` was undefined
+          behaviour; `BNDatabaseGenerator` failed with one variable and looped with an empty `csvSeparator`.
 
 ## Changelog for 3.5.0
 

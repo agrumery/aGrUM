@@ -41,6 +41,7 @@
 #pragma once
 
 
+#include <fstream>
 #include <iostream>
 #include <string>
 
@@ -1020,6 +1021,27 @@ namespace gum_tests {
       if (reader.errMsg(i).find("Not enough modalities (1) declared for variable A")
           != std::string::npos)
         found = true;
+    CHECK(found);
+  }
+
+  GUM_TEST(NumberOfStatesBeyondIntIsRefused) {
+    // 3000000000 states (beyond int, read as INT_MAX before): an error at its position
+    TemporaryFile file(".bif");
+    {
+      std::ofstream out(file.path);
+      out << "network unknown {}\n"
+          << "variable A { type discrete [ 3000000000 ] { a0, a1 }; }\n"
+          << "probability ( A ) { table 0.5, 0.5; }\n";
+    }
+    gum::BayesNet< double >  net;
+    gum::BIFReader< double > reader(&net, file.path);
+    CHECK_NE(reader.proceed(), static_cast< gum::Size >(0));
+    bool found = false;
+    for (gum::Idx i = 0; i < reader.errors() + reader.warnings(); ++i)
+      if (reader.errMsg(i).find("'3000000000' is not an integer") != std::string::npos) {
+        found = true;
+        CHECK_EQ(reader.errLine(i), static_cast< gum::Idx >(2));
+      }
     CHECK(found);
   }
 }   // namespace gum_tests

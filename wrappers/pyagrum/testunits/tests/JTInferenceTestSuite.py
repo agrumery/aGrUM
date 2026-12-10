@@ -55,7 +55,7 @@ class JTInferenceTestCase(pyAgrumTestCase):
     self.c, self.r = [self.bn.add(gum.RangeVariable(name, name, 2)) for name in ["c", "r"]]
 
     self.s, self.w = [
-      self.bn.add(gum.LabelizedVariable(name, name, 0).addLabel("no").addLabel("yes")) for name in ["s", "w"]
+      self.bn.add(gum.LabelizedVariable(name, name, []).addLabel("no").addLabel("yes")) for name in ["s", "w"]
     ]
 
     for link in [(self.c, self.s), (self.c, self.r), (self.s, self.w), (self.r, self.w)]:

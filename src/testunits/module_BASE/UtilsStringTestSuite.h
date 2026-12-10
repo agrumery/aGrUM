@@ -104,12 +104,30 @@ namespace gum_tests {
                                                          {".5", 0.5},
                                                          {"1e-3", 1e-3},
                                                          {"+1.5E2", 150.0},
-                                                         {"3", 3.0}}) {
+                                                         {"3", 3.0},
+                                                         // subnormal numbers
+                                                         {"4.9e-324", 4.9e-324},
+                                                         {"1e-310", 1e-310},
+                                                         {"-1e-310", -1e-310}}) {
       CHECK(gum::parseDecimal(s, res));
       CHECK_EQ(res, expected);
     }
 
-    for (const auto* ko: {"", "0,5", "1.5x", "0x10", "nan", "inf", "1e999", "1e", "--1", "1 2"}) {
+    for (const auto* ko: {"",
+                          "0,5",
+                          "1.5x",
+                          "0x10",
+                          "nan",
+                          "inf",
+                          "1e999",
+                          "1e-400",
+                          "1e",
+                          "--1",
+                          "+-1",
+                          "++1",
+                          "+",
+                          "1 2",
+                          "1e-310e"}) {
       CHECK(!gum::parseDecimal(ko, res));
     }
 

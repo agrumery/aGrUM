@@ -204,7 +204,8 @@ void Parser::Observe() {
 			if (coco_atof(t->val, val)) right_value = std::format("{}", val); else SemErr(coco_notDecimal(t->val).c_str()); 
 		} else if (la->kind == _integer) {
 			Get();
-			right_value = std::to_string(coco_atoi(t->val)); 
+			int val = 0;
+			if (coco_atoi(t->val, val)) right_value = std::to_string(val); else SemErr(coco_notInteger(t->val).c_str()); 
 		} else SynErr(35);
 		Expect(15 /* ";" */);
 		currentSession__->addObserve(t->line, left_value, right_value); 

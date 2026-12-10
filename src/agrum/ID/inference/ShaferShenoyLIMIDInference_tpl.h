@@ -84,6 +84,7 @@ namespace gum {
     reduced_.clear();
     reducedJunctionTree_.clear();
     solvabilityOrder_.clear();
+    solvable_ = false;
     posteriors_.clear();
     unconditionalDecisions_.clear();
     strategies_.clear();
@@ -130,7 +131,10 @@ namespace gum {
 
   template < GUM_Numeric GUM_SCALAR >
   void ShaferShenoyLIMIDInference< GUM_SCALAR >::makeInference_() {
-    if (!isSolvable()) {
+    // the unconditional decisions of a previous inference (other evidence) are outdated
+    unconditionalDecisions_.clear();
+    // without decision, single policy updating is a mere propagation
+    if (!isSolvable() || solvabilityOrder_.empty()) {
       _iteratingSinglePolicyUpdating_();
       return;
     }
@@ -416,7 +420,7 @@ namespace gum {
 
   template < GUM_Numeric GUM_SCALAR >
   bool ShaferShenoyLIMIDInference< GUM_SCALAR >::isSolvable() const {
-    return (!solvabilityOrder_.empty());
+    return solvable_;
   }
 
   template < GUM_Numeric GUM_SCALAR >
@@ -427,6 +431,7 @@ namespace gum {
     reduced_.clear();
     reducedJunctionTree_.clear();
     solvabilityOrder_.clear();
+    solvable_ = false;
     reversePartialOrder_.clear();
     posteriors_.clear();
     unconditionalDecisions_.clear();
@@ -485,6 +490,7 @@ namespace gum {
     if (!activeNoForgettingOrder_.empty()) {
       solvabilityOrder_ = activeNoForgettingOrder_;
       std::reverse(solvabilityOrder_.begin(), solvabilityOrder_.end());
+      solvable_ = true;
       return;
     }
 
@@ -519,9 +525,11 @@ namespace gum {
       }
       if (!foundOne) {   // no solvability
         solvabilityOrder_.clear();
+        solvable_ = false;
         return;
       }
     }
+    solvable_ = true;   // also without decision
   }
 
   template < GUM_Numeric GUM_SCALAR >
@@ -765,6 +773,9 @@ namespace gum {
 
     auto& decision = strategies_.getWithDefault(decisionNode, Tensor< GUM_SCALAR >());
 
+    // only the last decision on this node counts (single policy updating decides several times)
+    unconditionalDecisions_.erase(decisionNode);
+
     DecisionTensor< GUM_SCALAR > dp;
     if (this->hasHardEvidence(decisionNode)) {
       decision = *(this->evidence()[decisionNode]);
@@ -820,6 +831,9 @@ namespace gum {
       return (dp.probPot * dp.utilPot * pol).sum();
     };
 
+    // a change must exceed the rounding errors of GUM_SCALAR, else float could cycle
+    static const GUM_SCALAR relTol = std::sqrt(std::numeric_limits< GUM_SCALAR >::epsilon());
+
     NodeProperty< Tensor< GUM_SCALAR > > policies;   // no policy yet: uniform
     bool                                 changed = true;
     while (changed) {
@@ -844,7 +858,7 @@ namespace gum {
           // utility of the strategy increases at each change, so the iteration ends
           const GUM_SCALAR current = contraction(dp, policies[d]);
           const GUM_SCALAR updated = contraction(dp, candidate);
-          const GUM_SCALAR tol     = GUM_SCALAR(1e-9) * std::max(GUM_SCALAR(1), std::abs(current));
+          const GUM_SCALAR tol     = relTol * std::max(GUM_SCALAR(1), std::abs(current));
           if (updated > current + tol) {
             policies.set(d, candidate);
             changed = true;

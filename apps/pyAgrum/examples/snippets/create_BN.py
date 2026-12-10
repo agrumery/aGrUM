@@ -28,7 +28,7 @@ import pyagrum as gum
 
 bn=gum.BayesNet()
 
-x,y,z=([bn.add(gum.LabelizedVariable(nom,"",2)) for nom in "x y z".split()])
+x,y,z=([bn.add(gum.RangeVariable(nom,"",2)) for nom in "x y z".split()])
 bn.addArc(x,y)
 bn.addArc(y,z)
 

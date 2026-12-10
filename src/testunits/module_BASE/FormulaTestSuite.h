@@ -483,6 +483,13 @@ namespace gum_tests {
     check();
   }
 
+  GUM_TEST(IntegersBeyondIntAreReadExactly) {
+    // an integer is read as a double (it was INT_MAX beyond int)
+    CHECK_EQ(gum::Formula("2147483648").result(), 2147483648.0);
+    CHECK_EQ(gum::Formula("3000000000*2").result(), 6e9);
+    CHECK_EQ(gum::Formula("100000000000000000000").result(), 1e20);
+  }
+
   GUM_TEST(RefusedNumberRaises) {
     // out of the range of a double
     CHECK_THROWS_AS(gum::Formula("1e400").result(), gum::InvalidArgument);

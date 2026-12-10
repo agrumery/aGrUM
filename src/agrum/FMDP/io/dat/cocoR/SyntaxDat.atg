@@ -388,7 +388,7 @@ PRODUCTIONS
         FLOAT<double& val> =
                         number        (. if (!coco_atof(t->val, val)) SemErr(coco_notDecimal(t->val).c_str()); .)
                         |
-                        integer        (. val=double(coco_atoi(t->val)); .)
+                        integer        (. if (!coco_atof(t->val, val)) SemErr(coco_notDecimal(t->val).c_str()); .)
                         .
 
         /// *************************************************************************************

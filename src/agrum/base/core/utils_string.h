@@ -147,7 +147,8 @@ namespace gum {
    * @brief parse a decimal number, whatever the locale of the program
    *
    * Unlike isNumerical(), only the decimal notation (with a '.') and the scientific notation are
-   * accepted: hexadecimal, "inf" and "nan" are refused, on every platform.
+   * accepted: hexadecimal, "inf" and "nan" are refused, on every platform. A subnormal number
+   * (4.9e-324) is accepted; a number out of the range of a double (1e400, 1e-400) is refused.
    * @param val A string, without leading or trailing space
    * @param res The parsed value (unspecified if the function returns false)
    * @return true if val exactly contains a finite decimal number

@@ -47,11 +47,13 @@
  */
 
 #include <algorithm>
+#include <charconv>
 #include <cstdlib>
 #include <format>
 #include <map>
 #include <sstream>
 #include <string>
+#include <system_error>
 #include <vector>
 
 #include <agrum/agrum.h>
@@ -189,6 +191,14 @@ namespace gum {
     }
 
     template < GUM_Numeric GUM_SCALAR >
+    bool InferenceEngine< GUM_SCALAR >::_isMarker_(const std::string& line,
+                                                   std::string_view   marker) {
+      std::istringstream words(line);
+      std::string        first;
+      return (words >> first) && first == marker;
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
     void InferenceEngine< GUM_SCALAR >::insertModalsFile(std::string_view path) {
       std::ifstream mod_stream(std::string(path), std::ios::in);
 
@@ -281,7 +291,7 @@ namespace gum {
       }
 
       std::string line;
-      while (evi_stream.good() && line != "[EVIDENCE]") {
+      while (evi_stream.good() && !_isMarker_(line, "[EVIDENCE]")) {
         getline(evi_stream, line);
       }
 
@@ -289,7 +299,7 @@ namespace gum {
       std::map< std::string, std::vector< GUM_SCALAR > > eviMap;
       while (evi_stream.good()) {
         getline(evi_stream, line);
-        if (line == "[QUERY]") break;
+        if (_isMarker_(line, "[QUERY]")) break;
 
         std::string               name;
         std::vector< GUM_SCALAR > values;
@@ -322,16 +332,16 @@ namespace gum {
                       << path);
       }
 
-      if (!query_.empty()) query_.clear();
-
+      // read in a local query: query_ is left unchanged if the file is refused
+      query       queries;
       std::string line;
-      while (evi_stream.good() && line != "[QUERY]") {
+      while (evi_stream.good() && !_isMarker_(line, "[QUERY]")) {
         std::getline(evi_stream, line);
       }
 
       // each line: the name of a variable, then the queried modalities (all of them if none)
       while (std::getline(evi_stream, line)) {
-        if (line == "[EVIDENCE]") break;
+        if (_isMarker_(line, "[EVIDENCE]")) break;
 
         std::istringstream words(line);
         std::string        name;
@@ -344,7 +354,12 @@ namespace gum {
         std::vector< bool > values(dSize, false);
         bool                withModality = false;
         for (std::string word; words >> word;) {
-          const int mod = std::atoi(word.c_str());
+          long       mod       = 0;
+          const auto last      = word.data() + word.size();
+          const auto [ptr, ec] = std::from_chars(word.data(), last, mod);
+          if (ec != std::errc() || ptr != last)
+            GUM_ERROR(InvalidArgument,
+                      "query modality '" << word << "' of " << name << " is not an integer");
           if (mod < 0 || Size(mod) >= dSize)
             GUM_ERROR(OutOfBounds,
                       "void InferenceEngine< GUM_SCALAR "
@@ -355,10 +370,11 @@ namespace gum {
           withModality = true;
         }
         if (!withModality) values.assign(dSize, true);
-        query_.insert(node, values);
+        queries.insert(node, values);
       }
 
       evi_stream.close();
+      query_ = std::move(queries);
     }
 
     template < GUM_Numeric GUM_SCALAR >

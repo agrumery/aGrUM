@@ -81,7 +81,7 @@ class DiscreteVariableTestCase(VariablesTestCase):
     self.assertEqual(v.labels(), ("0", "1"))
     self.assertNotEqual(v.labels(), ("1", "0"))
 
-    v = gum.LabelizedVariable("b", "b", 0).addLabel("toto").addLabel("titi").addLabel("yes")
+    v = gum.LabelizedVariable("b", "b", []).addLabel("toto").addLabel("titi").addLabel("yes")
     self.assertEqual(v.labels(), ("toto", "titi", "yes"))
 
     v = gum.RangeVariable("c", "c", 0, 5)
@@ -196,7 +196,7 @@ class LabelizedVariableTestCase(VariablesTestCase):
     self.assertEqual(c.description(), "this is a test")
 
   def testLabels(self):
-    gum.LabelizedVariable("a", "", 0).addLabel("a1").addLabel("a2").addLabel("a3").addLabel("a4").addLabel(
+    gum.LabelizedVariable("a", "", []).addLabel("a1").addLabel("a2").addLabel("a3").addLabel("a4").addLabel(
       "a5"
     ).addLabel("a6")
     self.assertEqual(self.varL2.domainSize(), 5)
@@ -214,11 +214,18 @@ class LabelizedVariableTestCase(VariablesTestCase):
   def testEmptyVariable(self):
     with warnings.catch_warnings():
       warnings.simplefilter("error", DeprecationWarning)
-      for var in (gum.LabelizedVariable("a", "d", 0), gum.LabelizedVariable("a", "d", [])):
-        self.assertIsInstance(var, gum.LabelizedVariable)
-        self.assertTrue(var.empty())
-        var.addLabel("x")
-        self.assertEqual(var.labels(), ("x",))
+      empty = gum.LabelizedVariable("a", "d", [])
+    # (name, desc, 0) is deprecated after 3.5.0, but still gives an empty LabelizedVariable
+    with self.assertWarns(DeprecationWarning) as cm:
+      deprecated = gum.LabelizedVariable("a", "d", 0)
+    self.assertIn("LabelizedVariable(name, desc, [])", str(cm.warning))
+    for var in (empty, deprecated):
+      self.assertIsInstance(var, gum.LabelizedVariable)
+      self.assertTrue(var.empty())
+      var.addLabel("x")
+      self.assertEqual(var.labels(), ("x",))
+    with self.assertRaises(TypeError):  # a bool is not a number of labels
+      gum.LabelizedVariable("a", "d", False)
 
   def testDeprecatedNumberOfLabels(self):
     # transitory: to be removed with the deprecated LabelizedVariable(name, desc, nbrLabel)
@@ -234,6 +241,22 @@ class LabelizedVariableTestCase(VariablesTestCase):
       self.assertEqual(var.name(), "a")
       self.assertEqual(var.description(), args[1] if len(args) > 1 else "")
       self.assertEqual(var.labels(), labels)
+
+  def testOnlyLabelsByKeyword(self):
+    # the labels by keyword: a LabelizedVariable (it was a binary RangeVariable, the labels being lost)
+    var = gum.LabelizedVariable("a", "d", labels=["x", "y", "z"])
+    self.assertNotIsInstance(var, gum.RangeVariable)
+    self.assertEqual(var.labels(), ("x", "y", "z"))
+    self.assertTrue(gum.LabelizedVariable("a", "d", labels=[]).empty())
+    # any other keyword: TypeError, never a RangeVariable
+    for args, kwargs in (
+      (("a", "d"), {"nbrLabel": 4}),
+      (("a",), {"aDesc": "d"}),
+      (("a",), {"aDesc": "d", "labels": ["x", "y"]}),
+      (("a", "d"), {"labels": ["x", "y"], "foo": 1}),
+    ):
+      with self.assertRaises(TypeError):
+        gum.LabelizedVariable(*args, **kwargs)
 
 
 class RangeVariableTestCase(VariablesTestCase):

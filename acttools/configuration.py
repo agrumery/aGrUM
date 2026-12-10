@@ -606,8 +606,8 @@ def configure_cli_options(current: dict[str, str | bool]) -> None:
   cfg.parser.add_argument(
     "--build-dir",
     help=(
-      "build directory: a folder at the root of aGrUM (default: build), for builds that do not interact "
-      "(not saved as default)."
+      "build directory: a folder at the root of aGrUM whose name starts with build or cmake-build (default: build), "
+      "for builds that do not interact (not saved as default)."
     ),
     dest="build_dir",
     default="build",

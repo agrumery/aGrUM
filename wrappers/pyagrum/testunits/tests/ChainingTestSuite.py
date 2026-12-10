@@ -157,7 +157,7 @@ for cls in (gum.KTBNLearner, gum.KTBNAdaptiveLearner):
     self.assertEqual(inst.val(a), 2)
 
   def testVariablesReturnSelf(self):
-    v = gum.LabelizedVariable("v", "", 0)
+    v = gum.LabelizedVariable("v", "", [])
     self.assertIs(v.addLabel("x"), v)
     d = gum.DiscretizedVariable("d", "")
     self.assertIs(d.addTick(0.0), d)
