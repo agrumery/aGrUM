@@ -90,7 +90,8 @@ namespace gum {
   template < typename TABLE1, typename TABLE2, typename TABLE_RES >
   ScheduleBinaryCombination< TABLE1, TABLE2, TABLE_RES >::ScheduleBinaryCombination(
       const ScheduleBinaryCombination< TABLE1, TABLE2, TABLE_RES >& from) :
-      ScheduleOperator(from), _arg1_(from._arg1_), _arg2_(from._arg2_), _combine_(from._combine_) {
+      ScheduleOperator(from), _arg1_(from._arg1_), _arg2_(from._arg2_), _combine_(from._combine_),
+      _post_(from._post_), _post_value_(from._post_value_) {
     // copy the result of the from operator
     _result_ = from._result_->clone();
 
@@ -107,7 +108,8 @@ namespace gum {
   ScheduleBinaryCombination< TABLE1, TABLE2, TABLE_RES >::ScheduleBinaryCombination(
       ScheduleBinaryCombination< TABLE1, TABLE2, TABLE_RES >&& from) :
       ScheduleOperator(std::move(from)), _arg1_(from._arg1_), _arg2_(from._arg2_),
-      _result_(from._result_), _combine_(from._combine_) {
+      _result_(from._result_), _combine_(from._combine_), _post_(from._post_),
+      _post_value_(from._post_value_) {
     // indicate that from does not contain anything anymore
     from.makeResultsPersistent(true);   // prevent deleting nullptr
     from._result_ = nullptr;
@@ -147,10 +149,12 @@ namespace gum {
       *_result_ = *(from._result_);
       ScheduleOperator::operator=(from);
 
-      _arg1_    = from._arg1_;
-      _arg2_    = from._arg2_;
-      _args_    = from._args_;
-      _combine_ = from._combine_;
+      _arg1_       = from._arg1_;
+      _arg2_       = from._arg2_;
+      _args_       = from._args_;
+      _combine_    = from._combine_;
+      _post_       = from._post_;
+      _post_value_ = from._post_value_;
     }
     return *this;
   }
@@ -165,10 +169,12 @@ namespace gum {
       _result_ = from._result_;
       ScheduleOperator::operator=(std::move(from));
 
-      _arg1_    = from._arg1_;
-      _arg2_    = from._arg2_;
-      _args_    = std::move(from._args_);
-      _combine_ = from._combine_;
+      _arg1_       = from._arg1_;
+      _arg2_       = from._arg2_;
+      _args_       = std::move(from._args_);
+      _combine_    = from._combine_;
+      _post_       = from._post_;
+      _post_value_ = from._post_value_;
 
       from.makeResultsPersistent(true);   // prevent deleting nullptr
       from._result_ = nullptr;
@@ -180,7 +186,8 @@ namespace gum {
   template < typename TABLE1, typename TABLE2, typename TABLE_RES >
   bool ScheduleBinaryCombination< TABLE1, TABLE2, TABLE_RES >::operator==(
       const ScheduleBinaryCombination< TABLE1, TABLE2, TABLE_RES >& op) const {
-    return (_combine_ == op._combine_) && (*_arg1_ == *op._arg1_) && (*_arg2_ == *op._arg2_);
+    return (_combine_ == op._combine_) && (_post_ == op._post_) && (*_arg1_ == *op._arg1_)
+        && (*_arg2_ == *op._arg2_);
   }
 
   /// operator ==
@@ -251,7 +258,7 @@ namespace gum {
   template < typename TABLE1, typename TABLE2, typename TABLE_RES >
   bool ScheduleBinaryCombination< TABLE1, TABLE2, TABLE_RES >::isSameOperator(
       const ScheduleBinaryCombination< TABLE1, TABLE2, TABLE_RES >& op) const {
-    return _combine_ == op._combine_;
+    return (_combine_ == op._combine_) && (_post_ == op._post_);
   }
 
   /// checks whether two ScheduleOperator perform the same set of operations
@@ -353,9 +360,12 @@ namespace gum {
       const TABLE1& t1 = _arg1_->multiDim();
       const TABLE2& t2 = _arg2_->multiDim();
 
-      // perform the combination and store the result
-      TABLE_RES res = _combine_(t1, t2);
+      // post-processing before storing the result: if _post_ raises, the operator is not executed
+      TABLE_RES res   = _combine_(t1, t2);
+      int       value = 0;
+      if (_post_ != nullptr) value = _post_(res);
       _result_->setMultiDim(std::move(res));
+      if ((_post_ != nullptr) && (_post_value_ != nullptr)) *_post_value_ = value;
     }
   }
 
@@ -379,6 +389,15 @@ namespace gum {
     const double domsize
         = double(_result_->domainSize()) * _result_->sizeOfContent() + sizeof(TABLE_RES);
     return {domsize, domsize};
+  }
+
+  /// sets a function applied to the result right after its computation
+  template < typename TABLE1, typename TABLE2, typename TABLE_RES >
+  void ScheduleBinaryCombination< TABLE1, TABLE2, TABLE_RES >::setResultPostProcessing(
+      int (*post)(TABLE_RES&),
+      int* value) {
+    _post_       = post;
+    _post_value_ = value;
   }
 
   /// displays the content of the operator

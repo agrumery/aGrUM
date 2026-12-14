@@ -41,10 +41,13 @@
 #pragma once
 
 
+#include <cmath>
 #include <sstream>
+#include <utility>
 
 #include <agrum/base/graphicalModels/inference/scheduler/scheduleBinaryCombination.h>
 #include <agrum/base/multidim/tensor.h>
+#include <agrum/base/multidim/utils/tensorScaling.h>
 #include <agrum/base/variables/rangeVariable.h>
 
 #include <testunits/gumtest/AgrumTestSuite.h>
@@ -358,6 +361,154 @@ namespace gum_tests {
 
     for (unsigned int i = 0; i < vars.size(); ++i)
       delete vars[i];
+  }
+
+  // the post-processing used by the tests: a rescaling by a power of 2 returning its exponent
+  GUM_TEST(ResultPostProcessing) {
+    gum::RangeVariable    a("a", "", 0, 1);
+    gum::RangeVariable    b("b", "", 0, 2);
+    gum::Tensor< double > pot;
+    pot << a << b;
+    pot.fillWith({1e-300, 3e-301, 0, 7e-302, 2e-300, 5e-305});
+    gum::ScheduleMultiDim< gum::Tensor< double > > f(pot, false);
+
+    int (*post)(gum::Tensor< double >&)
+        = [](gum::Tensor< double >& t) { return gum::scaleIfBeyond(t, 0); };
+    gum::Tensor< double > (*mult)(const gum::Tensor< double >&, const gum::Tensor< double >&)
+        = [](const gum::Tensor< double >& t1, const gum::Tensor< double >& t2) { return t1 * t2; };
+    gum::Tensor< double > other;
+    other << b;
+    other.fillWith({0.5, 0.25, 1});
+    gum::ScheduleMultiDim< gum::Tensor< double > > g(other, false);
+    gum::ScheduleBinaryCombination< gum::Tensor< double >,
+                                    gum::Tensor< double >,
+                                    gum::Tensor< double > >
+        c1(f, g, mult);
+    gum::ScheduleBinaryCombination< gum::Tensor< double >,
+                                    gum::Tensor< double >,
+                                    gum::Tensor< double > >
+        c2(f, g, mult);
+    int value = 1000;
+    c1.setResultPostProcessing(post, &value);
+    CHECK(c1 != c2);
+    CHECK(!c1.isSameOperator(c2));
+
+    // the address receiving the value is an output, not a part of the operation
+    gum::ScheduleBinaryCombination< gum::Tensor< double >,
+                                    gum::Tensor< double >,
+                                    gum::Tensor< double > >
+        c3(f, g, mult);
+    int other_value = 1000;
+    c3.setResultPostProcessing(post, &other_value);
+    CHECK(c3 == c1);
+    CHECK(c3.isSameOperator(c1));
+    gum::ScheduleBinaryCombination< gum::Tensor< double >,
+                                    gum::Tensor< double >,
+                                    gum::Tensor< double > >
+        copy(c1);
+    CHECK(copy == c1);
+
+    c1.execute();
+    c2.execute();
+    const auto& scaled = c1.result().multiDim();
+    const auto& plain  = c2.result().multiDim();
+    int         expected;
+    CHECK(gum::exponentOfMax(plain, expected));
+    CHECK_EQ(value, expected);
+    gum::Instantiation inst(plain);
+    for (inst.setFirst(); !inst.end(); ++inst)
+      CHECK_EQ(scaled[inst], std::ldexp(plain[inst], -value));   // exact
+  }
+
+  // a post-processing that raises leaves the operator not executed (its value is not written)
+  GUM_TEST(ResultPostProcessingRaising) {
+    gum::RangeVariable    a("a", "", 0, 1);
+    gum::RangeVariable    b("b", "", 0, 2);
+    gum::Tensor< double > t1;
+    t1 << a << b;
+    t1.fillWith({1, 2, 3, 4, 5, 6});
+    gum::Tensor< double > t2;
+    t2 << b;
+    t2.fillWith({0.5, 0.25, 1});
+    gum::ScheduleMultiDim< gum::Tensor< double > > f(t1, false);
+    gum::ScheduleMultiDim< gum::Tensor< double > > g(t2, false);
+    gum::Tensor< double > (*mult)(const gum::Tensor< double >&, const gum::Tensor< double >&)
+        = [](const gum::Tensor< double >& x, const gum::Tensor< double >& y) { return x * y; };
+    int (*throwing)(gum::Tensor< double >&) = [](gum::Tensor< double >&) -> int {
+      GUM_ERROR(gum::FatalError, "post-processing failed");
+    };
+
+    gum::ScheduleBinaryCombination< gum::Tensor< double >,
+                                    gum::Tensor< double >,
+                                    gum::Tensor< double > >
+        comb(f, g, mult);
+    int value = 1000;
+    comb.setResultPostProcessing(throwing, &value);
+    CHECK_THROWS_AS(comb.execute(), const gum::FatalError&);
+    CHECK(!comb.isExecuted());
+    CHECK_EQ(value, 1000);
+
+    comb.setResultPostProcessing(nullptr, nullptr);
+    comb.execute();
+    CHECK(comb.isExecuted());
+    GUM_CHECK_TENSOR_ALMOST_EQUALS(comb.result().multiDim(), t1 * t2);
+  }
+
+  // the post-processing is kept by the moves and the assignments, applied again after undo(), and
+  // its value may be written nowhere
+  GUM_TEST(ResultPostProcessingKeptAndReapplied) {
+    using Combination = gum::ScheduleBinaryCombination< gum::Tensor< double >,
+                                                        gum::Tensor< double >,
+                                                        gum::Tensor< double > >;
+    gum::RangeVariable    a("a", "", 0, 1);
+    gum::RangeVariable    b("b", "", 0, 2);
+    gum::Tensor< double > t1;
+    t1 << a << b;
+    t1.fillWith({1e-200, 3e-200, 0, 7e-201, 2e-200, 5e-205});
+    gum::Tensor< double > t2;
+    t2 << b;
+    t2.fillWith({1e-50, 2e-50, 4e-50});
+    gum::ScheduleMultiDim< gum::Tensor< double > > f(t1, false);
+    gum::ScheduleMultiDim< gum::Tensor< double > > g(t2, false);
+    int (*post)(gum::Tensor< double >&)
+        = [](gum::Tensor< double >& t) { return gum::scaleIfBeyond(t, 0); };
+    gum::Tensor< double > (*mult)(const gum::Tensor< double >&, const gum::Tensor< double >&)
+        = [](const gum::Tensor< double >& x, const gum::Tensor< double >& y) { return x * y; };
+    int expected;
+    CHECK(gum::exponentOfMax(t1 * t2, expected));
+
+    int         value = 1000;
+    Combination c1(f, g, mult);
+    c1.setResultPostProcessing(post, &value);
+    const Combination plain(f, g, mult);
+
+    Combination moved(std::move(c1));
+    CHECK(!moved.isSameOperator(plain));
+    Combination assigned(f, g, mult);
+    assigned = moved;
+    CHECK(assigned == moved);
+    Combination move_assigned(f, g, mult);
+    move_assigned = std::move(assigned);
+    CHECK(!move_assigned.isSameOperator(plain));
+
+    move_assigned.execute();
+    CHECK_EQ(value, expected);
+    CHECK_GE(move_assigned.result().multiDim().max(), 0.5);
+
+    // undo, then execute again: post-processed again, the value written again
+    value = 1000;
+    move_assigned.undo();
+    CHECK(!move_assigned.isExecuted());
+    move_assigned.execute();
+    CHECK_EQ(value, expected);
+    CHECK_GE(move_assigned.result().multiDim().max(), 0.5);
+
+    // no address: the result is post-processed, no value written
+    Combination nowhere(f, g, mult);
+    nowhere.setResultPostProcessing(post, nullptr);
+    nowhere.execute();
+    CHECK_GE(nowhere.result().multiDim().max(), 0.5);
+    CHECK_LT(nowhere.result().multiDim().max(), 1.0);
   }
 
 } /* namespace gum_tests */

@@ -287,6 +287,20 @@ namespace gum {
     /// use a new projection function
     void setProjectionFunction(TABLE (*project)(const TABLE&, const gum::VariableSet&));
 
+    /// sets a function applied to the result right after its computation
+    /** The function modifies the result in place (e.g., rescales it) and returns an integer, which
+     * is written into *value (when value is not nullptr). It is the means to get back some
+     * information on a result computed within a schedule, the functions of the operators being
+     * plain pointers without state. It is applied each time the operator computes its result
+     * (again after undo()).
+     * @param post the function, nullptr to remove it
+     * @param value where the value returned by post is written: its address must stay valid until
+     * the execution of the operator, and be specific to it when the schedule is executed by several
+     * threads. The copies of the operator (and of its schedule) write into the same address. The
+     * post-processing is part of the operation (operator==, isSameOperator), not this address. If
+     * post raises, the operator is not executed. */
+    void setResultPostProcessing(int (*post)(TABLE&), int* value);
+
     /// @}
 
     private:
@@ -313,6 +327,12 @@ namespace gum {
 
     /// the projection operator
     TABLE (*_project_)(const TABLE&, const gum::VariableSet&);
+
+    /// the function applied to the result right after its computation (nullptr: none)
+    int (*_post_)(TABLE&) = nullptr;
+
+    /// where the value returned by _post_ is written (nullptr: nowhere)
+    int* _post_value_{nullptr};
   };
 
 } /* namespace gum */

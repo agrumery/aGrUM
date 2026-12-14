@@ -41,10 +41,13 @@
 #pragma once
 
 
+#include <cmath>
 #include <sstream>
+#include <utility>
 
 #include <agrum/base/graphicalModels/inference/scheduler/scheduleProjection.h>
 #include <agrum/base/multidim/tensor.h>
+#include <agrum/base/multidim/utils/tensorScaling.h>
 #include <agrum/base/variables/rangeVariable.h>
 
 #include <testunits/gumtest/AgrumTestSuite.h>
@@ -411,6 +414,149 @@ namespace gum_tests {
 
     for (unsigned int i = 0; i < vars.size(); ++i)
       delete vars[i];
+  }
+
+  // the post-processing used by the tests: a rescaling by a power of 2 returning its exponent
+  GUM_TEST(ResultPostProcessing) {
+    gum::RangeVariable    a("a", "", 0, 1);
+    gum::RangeVariable    b("b", "", 0, 2);
+    gum::Tensor< double > pot;
+    pot << a << b;
+    pot.fillWith({1e-300, 3e-301, 0, 7e-302, 2e-300, 5e-305});
+    gum::ScheduleMultiDim< gum::Tensor< double > > f(pot, false);
+
+    int (*post)(gum::Tensor< double >&)
+        = [](gum::Tensor< double >& t) { return gum::scaleIfBeyond(t, 0); };
+    gum::Tensor< double > (*sum)(const gum::Tensor< double >&, const gum::VariableSet&) =
+        [](const gum::Tensor< double >& t, const gum::VariableSet& vars) { return t.sumOut(vars); };
+    gum::ScheduleProjection< gum::Tensor< double > > p1(f, gum::VariableSet{&b}, sum);
+    gum::ScheduleProjection< gum::Tensor< double > > p2(f, gum::VariableSet{&b}, sum);
+    int                                              value = 1000;
+    p1.setResultPostProcessing(post, &value);
+    CHECK(p1 != p2);
+    CHECK(!p1.isSameOperator(p2));
+    gum::ScheduleProjection< gum::Tensor< double > > copy(p1);
+    CHECK(copy == p1);
+
+    // the address receiving the value is an output, not a part of the operation
+    gum::ScheduleProjection< gum::Tensor< double > > p3(f, gum::VariableSet{&b}, sum);
+    int                                              other_value = 1000;
+    p3.setResultPostProcessing(post, &other_value);
+    CHECK(p3 == p1);
+    CHECK(p3.isSameOperator(p1));
+
+    p1.execute();
+    p2.execute();
+    const auto& scaled = p1.result().multiDim();
+    const auto& plain  = p2.result().multiDim();
+    int         expected;
+    CHECK(gum::exponentOfMax(plain, expected));
+    CHECK_EQ(value, expected);
+    gum::Instantiation inst(plain);
+    for (inst.setFirst(); !inst.end(); ++inst)
+      CHECK_EQ(scaled[inst], std::ldexp(plain[inst], -value));   // exact
+  }
+
+  // a post-processing that raises leaves the operator not executed (its value is not written)
+  GUM_TEST(ResultPostProcessingRaising) {
+    gum::RangeVariable    a("a", "", 0, 1);
+    gum::RangeVariable    b("b", "", 0, 2);
+    gum::Tensor< double > pot;
+    pot << a << b;
+    pot.fillWith({1, 2, 3, 4, 5, 6});
+    gum::ScheduleMultiDim< gum::Tensor< double > > f(pot, false);
+    gum::Tensor< double > (*sum)(const gum::Tensor< double >&, const gum::VariableSet&) =
+        [](const gum::Tensor< double >& t, const gum::VariableSet& vars) { return t.sumOut(vars); };
+    int (*throwing)(gum::Tensor< double >&) = [](gum::Tensor< double >&) -> int {
+      GUM_ERROR(gum::FatalError, "post-processing failed");
+    };
+
+    gum::ScheduleProjection< gum::Tensor< double > > proj(f, gum::VariableSet{&b}, sum);
+    int                                              value = 1000;
+    proj.setResultPostProcessing(throwing, &value);
+    CHECK_THROWS_AS(proj.execute(), const gum::FatalError&);
+    CHECK(!proj.isExecuted());
+    CHECK_EQ(value, 1000);
+
+    proj.setResultPostProcessing(nullptr, nullptr);
+    proj.execute();
+    CHECK(proj.isExecuted());
+    GUM_CHECK_TENSOR_ALMOST_EQUALS(proj.result().multiDim(), pot.sumOut(gum::VariableSet{&b}));
+  }
+
+  // the post-processing is kept by the moves and the assignments, applied again after undo(), and
+  // its value may be written nowhere
+  GUM_TEST(ResultPostProcessingKeptAndReapplied) {
+    gum::RangeVariable    a("a", "", 0, 1);
+    gum::RangeVariable    b("b", "", 0, 2);
+    gum::Tensor< double > pot;
+    pot << a << b;
+    pot.fillWith({1e-300, 3e-301, 0, 7e-302, 2e-300, 5e-305});
+    gum::ScheduleMultiDim< gum::Tensor< double > > f(pot, false);
+    int (*post)(gum::Tensor< double >&)
+        = [](gum::Tensor< double >& t) { return gum::scaleIfBeyond(t, 0); };
+    gum::Tensor< double > (*sum)(const gum::Tensor< double >&, const gum::VariableSet&) =
+        [](const gum::Tensor< double >& t, const gum::VariableSet& vars) { return t.sumOut(vars); };
+    const gum::VariableSet del{&b};
+    int                    expected;
+    CHECK(gum::exponentOfMax(pot.sumOut(del), expected));
+
+    int                                              value = 1000;
+    gum::ScheduleProjection< gum::Tensor< double > > p1(f, del, sum);
+    p1.setResultPostProcessing(post, &value);
+    gum::ScheduleProjection< gum::Tensor< double > > plain(f, del, sum);
+
+    gum::ScheduleProjection< gum::Tensor< double > > moved(std::move(p1));
+    CHECK(!moved.isSameOperator(plain));
+    gum::ScheduleProjection< gum::Tensor< double > > assigned(f, del, sum);
+    assigned = moved;
+    CHECK(assigned == moved);
+    gum::ScheduleProjection< gum::Tensor< double > > move_assigned(f, del, sum);
+    move_assigned = std::move(assigned);
+    CHECK(!move_assigned.isSameOperator(plain));
+
+    move_assigned.execute();
+    CHECK_EQ(value, expected);
+    CHECK_GE(move_assigned.result().multiDim().max(), 0.5);
+
+    // undo, then execute again: post-processed again, the value written again
+    value = 1000;
+    move_assigned.undo();
+    CHECK(!move_assigned.isExecuted());
+    move_assigned.execute();
+    CHECK_EQ(value, expected);
+    CHECK_GE(move_assigned.result().multiDim().max(), 0.5);
+
+    // no address: the result is post-processed, no value written
+    gum::ScheduleProjection< gum::Tensor< double > > nowhere(f, del, sum);
+    nowhere.setResultPostProcessing(post, nullptr);
+    nowhere.execute();
+    CHECK_GE(nowhere.result().multiDim().max(), 0.5);
+    CHECK_LT(nowhere.result().multiDim().max(), 1.0);
+  }
+
+  // an argument of domain size 1 is copied, not projected: the copy is post-processed, not the
+  // argument
+  GUM_TEST(ResultPostProcessingOfAnArgumentOfDomainSize1) {
+    gum::RangeVariable    u("u", "", 0, 0);
+    gum::Tensor< double > pot;
+    pot << u;
+    pot.fillWith({1e-300});
+    gum::ScheduleMultiDim< gum::Tensor< double > > f(pot, false);
+    int (*post)(gum::Tensor< double >&)
+        = [](gum::Tensor< double >& t) { return gum::scaleIfBeyond(t, 0); };
+    gum::Tensor< double > (*sum)(const gum::Tensor< double >&, const gum::VariableSet&) =
+        [](const gum::Tensor< double >& t, const gum::VariableSet& vars) { return t.sumOut(vars); };
+
+    gum::ScheduleProjection< gum::Tensor< double > > proj(f, gum::VariableSet{&u}, sum);
+    int                                              value = 1000;
+    proj.setResultPostProcessing(post, &value);
+    proj.execute();
+    int expected;
+    CHECK(gum::exponentOfMax(pot, expected));
+    CHECK_EQ(value, expected);
+    CHECK_EQ(proj.result().multiDim().max(), std::ldexp(1e-300, -expected));
+    CHECK_EQ(f.multiDim().max(), 1e-300);
   }
 
 } /* namespace gum_tests */

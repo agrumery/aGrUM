@@ -41,10 +41,15 @@
 #pragma once
 
 
+#include <cmath>
 #include <sstream>
+#include <utility>
 
 #include <agrum/base/graphicalModels/inference/scheduler/schedule.h>
+#include <agrum/base/graphicalModels/inference/scheduler/schedulerParallel.h>
+#include <agrum/base/graphicalModels/inference/scheduler/schedulerSequential.h>
 #include <agrum/base/multidim/tensor.h>
+#include <agrum/base/multidim/utils/tensorScaling.h>
 #include <agrum/base/variables/rangeVariable.h>
 
 #include <testunits/gumtest/AgrumTestSuite.h>
@@ -533,6 +538,134 @@ namespace gum_tests {
 
     for (unsigned int i = 0; i < vars.size(); ++i)
       delete vars[i];
+  }
+
+  // a post-processing set on an operation of a schedule: the operations using its result see the
+  // post-processed table
+  GUM_TEST(ResultPostProcessing) {
+    gum::RangeVariable    a("a", "", 0, 1);
+    gum::RangeVariable    b("b", "", 0, 2);
+    gum::RangeVariable    c("c", "", 0, 1);
+    gum::Tensor< double > pot;
+    pot << a << b << c;
+    pot.fillWith(
+        {1e-300, 3e-301, 0, 7e-302, 2e-300, 5e-305, 4e-301, 1e-300, 6e-302, 0, 1e-301, 2e-300});
+
+    int (*post)(gum::Tensor< double >&)
+        = [](gum::Tensor< double >& t) { return gum::scaleIfBeyond(t, 0); };
+    gum::Tensor< double > (*sum)(const gum::Tensor< double >&, const gum::VariableSet&) =
+        [](const gum::Tensor< double >& t, const gum::VariableSet& vars) { return t.sumOut(vars); };
+
+    for (const bool parallel: {false, true}) {
+      gum::ScheduleMultiDim< gum::Tensor< double > >   f(pot, false);
+      gum::ScheduleProjection< gum::Tensor< double > > proj(f, gum::VariableSet{&c}, sum);
+      gum::ScheduleProjection< gum::Tensor< double > > after(proj.result(),
+                                                             gum::VariableSet{&b},
+                                                             sum);
+      gum::Schedule                                    schedule;
+      const auto                                       xf     = schedule.insertScheduleMultiDim(f);
+      const auto&                                      xproj  = schedule.insertOperation(proj);
+      const auto&                                      xafter = schedule.insertOperation(after);
+
+      int value = 1000;
+      schedule.setResultPostProcessing(*xproj.results()[0], post, &value);
+      CHECK_THROWS_AS(schedule.setResultPostProcessing(*xf, post, &value),
+                      const gum::OperationNotAllowed&);   // a source, not computed
+      CHECK_THROWS_AS(schedule.setResultPostProcessing(f, post, &value),
+                      const gum::NotFound&);              // not in the schedule (it holds a copy)
+
+      if (parallel) gum::SchedulerParallel().execute(schedule);
+      else gum::SchedulerSequential().execute(schedule);
+
+      const auto ac = pot.sumOut(gum::VariableSet{&c});
+      int        expected;
+      CHECK(gum::exponentOfMax(ac, expected));
+      CHECK_EQ(value, expected);
+
+      const auto& res    = dynamic_cast< const gum::ScheduleMultiDim< gum::Tensor< double > >& >(
+                               *xafter.results()[0])
+                               .multiDim();
+      const auto  a_only = ac.sumOut(gum::VariableSet{&b});
+      gum::Instantiation inst(a_only);
+      for (inst.setFirst(); !inst.end(); ++inst)
+        CHECK_EQ(res[inst], std::ldexp(a_only[inst], -value));   // exact
+    }
+  }
+
+  // two post-processings of a schedule, on a binary combination and on a projection, executed in
+  // parallel each with its own value; the post-processing is part of the schedule (operator==),
+  // and setting nullptr removes it
+  GUM_TEST(ResultPostProcessingOfSeveralOperations) {
+    using Combination = gum::ScheduleBinaryCombination< gum::Tensor< double >,
+                                                        gum::Tensor< double >,
+                                                        gum::Tensor< double > >;
+    gum::RangeVariable    a("a", "", 0, 1);
+    gum::RangeVariable    b("b", "", 0, 2);
+    gum::Tensor< double > t1;
+    t1 << a << b;
+    t1.fillWith({1e-200, 3e-200, 0, 7e-201, 2e-200, 5e-205});
+    gum::Tensor< double > t2;
+    t2 << b;
+    t2.fillWith({1e-50, 2e-50, 4e-50});
+    gum::Tensor< double > t3;
+    t3 << a;
+    t3.fillWith({1e250, 3e250});
+
+    int (*post)(gum::Tensor< double >&)
+        = [](gum::Tensor< double >& t) { return gum::scaleIfBeyond(t, 0); };
+    gum::Tensor< double > (*mult)(const gum::Tensor< double >&, const gum::Tensor< double >&)
+        = [](const gum::Tensor< double >& x, const gum::Tensor< double >& y) { return x * y; };
+    gum::Tensor< double > (*sum)(const gum::Tensor< double >&, const gum::VariableSet&) =
+        [](const gum::Tensor< double >& t, const gum::VariableSet& vars) { return t.sumOut(vars); };
+    int expected_comb, expected_proj;
+    CHECK(gum::exponentOfMax(t1 * t2, expected_comb));
+    CHECK(gum::exponentOfMax(t3.sumOut(gum::VariableSet{&a}), expected_proj));
+
+    gum::ScheduleMultiDim< gum::Tensor< double > >   f1(t1, false);
+    gum::ScheduleMultiDim< gum::Tensor< double > >   f2(t2, false);
+    gum::ScheduleMultiDim< gum::Tensor< double > >   f3(t3, false);
+    Combination                                      comb(f1, f2, mult);
+    gum::ScheduleProjection< gum::Tensor< double > > proj(f3, gum::VariableSet{&a}, sum);
+    const auto                                       build = [&](gum::Schedule& schedule) {
+      schedule.insertScheduleMultiDim(f1);
+      schedule.insertScheduleMultiDim(f2);
+      schedule.insertScheduleMultiDim(f3);
+      return std::pair< const gum::ScheduleOperator*, const gum::ScheduleOperator* >{
+          &schedule.insertOperation(comb),
+          &schedule.insertOperation(proj)};
+    };
+
+    gum::Schedule schedule, reference;
+    const auto [xcomb, xproj] = build(schedule);
+    build(reference);
+    CHECK(schedule == reference);
+
+    int value_comb = 1000, value_proj = 1000;
+    schedule.setResultPostProcessing(*xcomb->results()[0], post, &value_comb);
+    schedule.setResultPostProcessing(*xproj->results()[0], post, &value_proj);
+    CHECK(schedule != reference);
+    const gum::Schedule copy(schedule);
+    CHECK(copy == schedule);
+
+    gum::SchedulerParallel().execute(schedule);
+    CHECK_EQ(value_comb, expected_comb);
+    CHECK_EQ(value_proj, expected_proj);
+    for (const auto* op: {xcomb, xproj}) {
+      const auto& res
+          = dynamic_cast< const gum::ScheduleMultiDim< gum::Tensor< double > >& >(*op->results()[0])
+                .multiDim();
+      CHECK_GE(res.max(), 0.5);
+      CHECK_LT(res.max(), 1.0);
+    }
+
+    // nullptr removes the post-processing: the same schedule as the reference again
+    gum::Schedule removed;
+    const auto*   rcomb = build(removed).first;
+    removed.setResultPostProcessing(*rcomb->results()[0], post, &value_comb);
+    removed.setResultPostProcessing< gum::Tensor< double > >(*rcomb->results()[0],
+                                                             nullptr,
+                                                             nullptr);
+    CHECK(removed == reference);
   }
 
 } /* namespace gum_tests */

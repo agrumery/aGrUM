@@ -249,6 +249,19 @@ namespace gum {
                                                                const gum::VariableSet&),
                                               const bool is_result_persistent = false);
 
+    /// sets a function applied to a ScheduleMultiDim right after its computation
+    /** multidim is the result of a projection or of a binary combination of the schedule, not yet
+     * executed: see ScheduleProjection::setResultPostProcessing.
+     * @param multidim the result to post-process
+     * @param post the function modifying the table in place, nullptr to remove it
+     * @param value where the value returned by post is written (nullptr: nowhere)
+     * @throws NotFound if multidim does not belong to the schedule
+     * @throws OperationNotAllowed if multidim is not the result of a projection or of a binary
+     * combination of the schedule whose arguments and result are TABLEs */
+    template < typename TABLE >
+    void
+        setResultPostProcessing(const IScheduleMultiDim& multidim, int (*post)(TABLE&), int* value);
+
     /// emplace a new schedule deletion operation
     /** @throws UnknownScheduleMultiDim if some of the arguments of op do not
      * already belong to the schedule. Such arguments would indeed prevent the

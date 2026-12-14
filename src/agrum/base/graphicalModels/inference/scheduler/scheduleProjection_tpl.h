@@ -89,7 +89,7 @@ namespace gum {
   template < typename TABLE >
   ScheduleProjection< TABLE >::ScheduleProjection(const ScheduleProjection< TABLE >& from) :
       ScheduleOperator(from), _arg_(from._arg_), _del_vars_(from._del_vars_),
-      _project_(from._project_) {
+      _project_(from._project_), _post_(from._post_), _post_value_(from._post_value_) {
     // copy the result of the from operator
     _result_ = new ScheduleMultiDim< TABLE >(*(from._result_));
 
@@ -105,7 +105,8 @@ namespace gum {
   template < typename TABLE >
   ScheduleProjection< TABLE >::ScheduleProjection(ScheduleProjection< TABLE >&& from) :
       ScheduleOperator(std::move(from)), _arg_(from._arg_), _result_(from._result_),
-      _del_vars_(std::move(from._del_vars_)), _project_(from._project_) {
+      _del_vars_(std::move(from._del_vars_)), _project_(from._project_), _post_(from._post_),
+      _post_value_(from._post_value_) {
     // indicate that from does not contain anything anymore
     from.makeResultsPersistent(true);   // prevent deleting nullptr
     from._result_ = nullptr;
@@ -151,7 +152,9 @@ namespace gum {
       _arg_      = from._arg_;
       _args_.clear();
       _args_ << _arg_;
-      _project_ = from._project_;
+      _project_    = from._project_;
+      _post_       = from._post_;
+      _post_value_ = from._post_value_;
     }
     return *this;
   }
@@ -170,7 +173,9 @@ namespace gum {
       _arg_      = from._arg_;
       _args_.clear();
       _args_ << _arg_;
-      _project_ = from._project_;
+      _project_    = from._project_;
+      _post_       = from._post_;
+      _post_value_ = from._post_value_;
 
       from.makeResultsPersistent(true);   // prevent deleting nullptr
       from._result_ = nullptr;
@@ -181,7 +186,8 @@ namespace gum {
   /// operator ==
   template < typename TABLE >
   bool ScheduleProjection< TABLE >::operator==(const ScheduleProjection< TABLE >& op) const {
-    return (_project_ == op._project_) && (*_arg_ == *op._arg_) && (_del_vars_ == op._del_vars_);
+    return (_project_ == op._project_) && (_post_ == op._post_) && (*_arg_ == *op._arg_)
+        && (_del_vars_ == op._del_vars_);
   }
 
   /// operator ==
@@ -245,7 +251,7 @@ namespace gum {
   /// checks whether two ScheduleOperator perform the same operation
   template < typename TABLE >
   bool ScheduleProjection< TABLE >::isSameOperator(const ScheduleProjection< TABLE >& op) const {
-    return _project_ == op._project_;
+    return (_project_ == op._project_) && (_post_ == op._post_);
   }
 
   /// checks whether two ScheduleOperator perform the same operation
@@ -332,12 +338,17 @@ namespace gum {
   void ScheduleProjection< TABLE >::execute() {
     if (_result_->isAbstract()) {
       const TABLE& tab = _arg_->multiDim();
-      if (_arg_->domainSize() > 1) {
-        TABLE res = _project_(tab, _del_vars_);
-        _result_->setMultiDim(std::move(res));
-      } else {
-        _result_->setMultiDim(tab, true);
+      if (_post_ == nullptr) {
+        if (_arg_->domainSize() > 1) _result_->setMultiDim(_project_(tab, _del_vars_));
+        else _result_->setMultiDim(tab, true);
+        return;
       }
+
+      // post-processing before storing the result: if _post_ raises, the operator is not executed
+      TABLE     res   = (_arg_->domainSize() > 1) ? _project_(tab, _del_vars_) : tab;
+      const int value = _post_(res);
+      _result_->setMultiDim(std::move(res));
+      if (_post_value_ != nullptr) *_post_value_ = value;
     }
   }
 
@@ -375,6 +386,13 @@ namespace gum {
       TABLE (*project)(const TABLE&, const gum::VariableSet&)) {
     _project_ = project;
     _result_->makeAbstract();
+  }
+
+  /// sets a function applied to the result right after its computation
+  template < typename TABLE >
+  void ScheduleProjection< TABLE >::setResultPostProcessing(int (*post)(TABLE&), int* value) {
+    _post_       = post;
+    _post_value_ = value;
   }
 
 

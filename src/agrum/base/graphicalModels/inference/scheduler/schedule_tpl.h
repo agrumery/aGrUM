@@ -91,6 +91,25 @@ namespace gum {
         is_result_persistent);
   }
 
+  /// sets a function applied to a ScheduleMultiDim right after its computation
+  template < typename TABLE >
+  void Schedule::setResultPostProcessing(const IScheduleMultiDim& multidim,
+                                         int (*post)(TABLE&),
+                                         int* value) {
+    auto op = const_cast< ScheduleOperator* >(scheduleMultiDimCreator(&multidim));
+    if (auto proj = dynamic_cast< ScheduleProjection< TABLE >* >(op); proj != nullptr) {
+      proj->setResultPostProcessing(post, value);
+    } else if (auto comb = dynamic_cast< ScheduleBinaryCombination< TABLE, TABLE, TABLE >* >(op);
+               comb != nullptr) {
+      comb->setResultPostProcessing(post, value);
+    } else {
+      GUM_ERROR(OperationNotAllowed,
+                "The ScheduleMultiDim is not the result of a projection or of a binary "
+                "combination of the schedule whose arguments and result have the type of "
+                "the table of the post-processing: its post-processing cannot be set");
+    }
+  }
+
   /// emplace a new schedule projection operator
   template < typename TABLE >
   const ScheduleOperator& Schedule::emplaceProjection(const ScheduleMultiDim< TABLE >& table,
