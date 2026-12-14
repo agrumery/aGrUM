@@ -318,7 +318,7 @@ namespace gum {
      * looked for. */
     virtual Tensor< GUM_SCALAR >* unnormalizedJointPosterior_(const NodeSet& set) = 0;
 
-    /// returns a fresh tensor equal to P(argument,evidence)
+    /// returns a fresh tensor proportional to P(argument,evidence)
     virtual Tensor< GUM_SCALAR >* unnormalizedJointPosterior_(NodeId id) = 0;
 
 

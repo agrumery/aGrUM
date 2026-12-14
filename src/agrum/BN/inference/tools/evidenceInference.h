@@ -92,8 +92,14 @@ namespace gum {
     /// @{
 
     /// returns the probability P(e) of the evidence entered into the BN
-    /** @throw IncompatibleEvidence if the evidence is impossible (P(e) = 0) */
     virtual GUM_SCALAR evidenceProbability() = 0;
+
+    /** @brief returns the binary logarithm of the probability of evidence
+     *
+     * By default log2(evidenceProbability()): -infinity when P(e) is below the smallest positive
+     * GUM_SCALAR. An engine computing it in the log domain overrides it (finite for any possible
+     * evidence). */
+    virtual GUM_SCALAR evidenceLog2Probability();
 
     /// @}
   };

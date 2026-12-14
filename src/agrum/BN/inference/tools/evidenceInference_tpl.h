@@ -47,6 +47,8 @@
  */
 
 
+#include <cmath>
+
 #include <agrum/BN/inference/tools/evidenceInference.h>   // to ease IDE parser
 
 namespace gum {
@@ -70,5 +72,9 @@ namespace gum {
     GUM_DESTRUCTOR(EvidenceInference);
   }
 
+  template < GUM_Numeric GUM_SCALAR >
+  GUM_SCALAR EvidenceInference< GUM_SCALAR >::evidenceLog2Probability() {
+    return std::log2(evidenceProbability());
+  }
 
 } /* namespace gum */

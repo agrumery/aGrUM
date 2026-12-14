@@ -53,6 +53,8 @@
 #include <agrum/base/core/threads/threads.h>
 #include <agrum/BN/BayesNet.h>
 #include <agrum/BN/inference/lazyPropagation.h>
+#include <agrum/BN/inference/ShaferShenoyInference.h>
+#include <agrum/BN/inference/variableElimination.h>
 #include <agrum/CN/credalNet.h>
 #include <agrum/CN/inference/CNMonteCarloSampling.h>
 
@@ -99,6 +101,11 @@ namespace gum_tests {
   };   // end of : class mcSamplingListener
 
   ////////////////////////////////////////////////////////////////
+  // whether CNMonteCarloSampling accepts ENGINE as the inference engine of its threads
+  template < class ENGINE >
+  concept CanSampleWith
+      = requires { typename gum::credal::CNMonteCarloSampling< double, ENGINE >; };
+
   struct CNMonteCarloSamplingTestSuite {
     protected:
 
@@ -611,6 +618,22 @@ namespace gum_tests {
           break;
       }
     }
+    clearCNet();
+  }
+
+  // the engine of the threads must give log2 P(e): VariableElimination does not
+  GUM_TEST(CNMonteCarloSamplingEngines) {
+    CHECK(gum::credal::GUM_EvidenceLog2Inference< gum::LazyPropagation< double > >);
+    CHECK(gum::credal::GUM_EvidenceLog2Inference< gum::ShaferShenoyInference< double > >);
+    CHECK(!gum::credal::GUM_EvidenceLog2Inference< gum::VariableElimination< double > >);
+    CHECK(CanSampleWith< gum::LazyPropagation< double > >);
+    CHECK(!CanSampleWith< gum::VariableElimination< double > >);
+
+    initCNet();
+    gum::credal::CNMonteCarloSampling< double, gum::ShaferShenoyInference< double > > mcs(*cn);
+    mcs.setMaxTime(1);
+    mcs.makeInference();
+    CHECK(mcs.nbrIterations() > 0);
     clearCNet();
   }
 }   // namespace gum_tests

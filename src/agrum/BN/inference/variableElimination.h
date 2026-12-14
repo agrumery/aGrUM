@@ -55,6 +55,7 @@
 
 #include <agrum/base/graphicalModels/inference/scheduler/scheduledInference.h>
 #include <agrum/base/graphs/algorithms/triangulations/defaultTriangulation.h>
+#include <agrum/base/multidim/utils/tensorScaling.h>
 #include <agrum/BN/algorithms/barrenNodesFinder.h>
 #include <agrum/BN/inference/tools/jointTargetedInference.h>
 #include <agrum/BN/inference/tools/relevantTensorsFinderType.h>
@@ -188,6 +189,9 @@ namespace gum {
     /// fired after a new Bayes net has been assigned to the inference engine
     void onModelChanged_(const GraphicalModel* bn) final;
 
+    /// fired by invalidateTensors()
+    void onTensorsChanged_() final;
+
     /// fired after a new joint target is inserted
     /** @param set The set of target variable's ids. */
     void onJointTargetAdded_(const NodeSet& set) final;
@@ -247,10 +251,10 @@ namespace gum {
     const Tensor< GUM_SCALAR >& jointPosterior_(const NodeSet& wanted_target,
                                                 const NodeSet& declared_target) final;
 
-    /// returns a fresh tensor equal to P(argument,evidence)
+    /// returns a fresh tensor proportional to P(argument,evidence)
     Tensor< GUM_SCALAR >* unnormalizedJointPosterior_(NodeId id) final;
 
-    /// returns a fresh tensor equal to P(argument,evidence)
+    /// returns a fresh tensor proportional to P(argument,evidence)
     Tensor< GUM_SCALAR >* unnormalizedJointPosterior_(const NodeSet& set) final;
 
 
@@ -269,6 +273,34 @@ namespace gum {
     /// the operator for performing the combinations
     Tensor< GUM_SCALAR > (*_combination_op_)(const Tensor< GUM_SCALAR >&,
                                              const Tensor< GUM_SCALAR >&) = VENewmultiTensor;
+
+    /** @brief whether the combinations are multiplyAndScale (see _scaleTheCombinations_), until
+     * the next change of evidence, of tensors or of model (_resetTheCombinations_) */
+    bool _scaled_combinations_{false};
+
+    /** @brief scales all the products from now on (multiplyAndScale)
+     *
+     * A null joint posterior may come from an underflow, not from incompatible evidence: the
+     * product of the many tensors of a clique holding much evidence (a node with many observed
+     * children) is below the smallest double before any projection. The joint posterior is then
+     * computed again with scaled products; only a null result is an incompatible evidence.
+     * @return false if the products were already scaled (nothing done) */
+    bool _scaleTheCombinations_();
+
+    /** @brief puts back the plain combination after a change of evidence, of tensors or of
+     * model (see _scaleTheCombinations_): the scaled one is used again only if needed */
+    void _resetTheCombinations_();
+
+    /// the largest absolute binary exponent of the maximum of a message left unscaled
+    static constexpr int _message_exponent_limit_
+        = std::numeric_limits< GUM_SCALAR >::max_exponent / 4;
+
+    /** @brief the projection of the messages: sums out del_vars, then multiplies the result by a
+     * power of 2 if the binary exponent of its maximum is beyond _message_exponent_limit_ (the
+     * messages underflow otherwise when the probability of evidence is tiny). Its exponent is not
+     * needed: VariableElimination does not compute the probability of evidence. */
+    static Tensor< GUM_SCALAR > _projectMessage_(const Tensor< GUM_SCALAR >& t,
+                                                 const gum::VariableSet&     del_vars);
 
     /// the triangulation class creating the junction tree used for inference
     Triangulation* _triangulation_;
@@ -307,14 +339,6 @@ namespace gum {
     /// create a new junction tree as well as its related data structures
     void _createNewJT_(const NodeSet& targets);
 
-    /// sets the operator for performing the projections
-    void _setProjectionFunction_(Tensor< GUM_SCALAR > (*proj)(const Tensor< GUM_SCALAR >&,
-                                                              const gum::VariableSet&));
-
-    /// sets the operator for performing the combinations
-    void _setCombinationFunction_(Tensor< GUM_SCALAR > (*comb)(const Tensor< GUM_SCALAR >&,
-                                                               const Tensor< GUM_SCALAR >&));
-
     /// remove barren variables using schedules and return the newly created projected tensors
     _ScheduleMultiDimSet_ _removeBarrenVariables_(Schedule&              schedule,
                                                   _ScheduleMultiDimSet_& pot_list,
@@ -351,30 +375,34 @@ namespace gum {
      * returns the resulting list directly without schedules */
     _TensorSet_ _marginalizeOut_(_TensorSet_       pot_list,
                                  gum::VariableSet& del_vars,
-                                 gum::VariableSet& kept_vars);
+                                 gum::VariableSet& kept_vars,
+                                 Tensor< GUM_SCALAR > (*proj)(const Tensor< GUM_SCALAR >&,
+                                                              const gum::VariableSet&));
 
     /** @brief removes variables del_vars from a list of tensors and
      * returns the resulting list using schedules */
     _ScheduleMultiDimSet_ _marginalizeOut_(Schedule&             schedule,
                                            _ScheduleMultiDimSet_ pot_list,
                                            gum::VariableSet&     del_vars,
-                                           gum::VariableSet&     kept_vars);
+                                           gum::VariableSet&     kept_vars,
+                                           Tensor< GUM_SCALAR > (*proj)(const Tensor< GUM_SCALAR >&,
+                                                                        const gum::VariableSet&));
 
-    /// returns a fresh tensor equal to P(1st arg,evidence) without using schedules
+    /// returns a fresh tensor proportional to P(1st arg,evidence) without using schedules
     /** This function is used by unnormalizedJointPosterior_ */
     Tensor< GUM_SCALAR >* _unnormalizedJointPosterior_(NodeId id);
 
-    /// returns a fresh tensor equal to P(1st arg,evidence) without using schedules
+    /// returns a fresh tensor proportional to P(1st arg,evidence) without using schedules
     /** This function is used by unnormalizedJointPosterior_ */
     Tensor< GUM_SCALAR >* _unnormalizedJointPosterior_(Schedule& schedule, NodeId id);
 
-    /// returns a fresh tensor equal to P(1st arg,evidence) without using schedules
+    /// returns a fresh tensor proportional to P(1st arg,evidence) without using schedules
     /** This function is used by unnormalizedJointPosterior_ */
     Tensor< GUM_SCALAR >* _unnormalizedJointPosterior_(const NodeSet& set,
                                                        const NodeSet& targets,
                                                        const NodeSet& hard_evidence_nodes);
 
-    /// returns a fresh tensor equal to P(1st arg,evidence) without using schedules
+    /// returns a fresh tensor proportional to P(1st arg,evidence) without using schedules
     /** This function is used by unnormalizedJointPosterior_ */
     Tensor< GUM_SCALAR >* _unnormalizedJointPosterior_(Schedule&      schedule,
                                                        const NodeSet& set,

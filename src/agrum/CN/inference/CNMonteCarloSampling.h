@@ -49,6 +49,7 @@
 #ifndef GUM_CN_MONTE_CARLO_SAMPLING_H
 #define GUM_CN_MONTE_CARLO_SAMPLING_H
 
+#include <concepts>
 #include <cstdint>
 #include <limits>
 #include <random>
@@ -60,6 +61,15 @@ namespace gum {
   namespace credal {
 
     /**
+     * @brief An inference engine giving the binary logarithm of the probability of evidence
+     * (an EvidenceInference: LazyPropagation, ShaferShenoyInference).
+     */
+    template < class ENGINE >
+    concept GUM_EvidenceLog2Inference = requires(ENGINE& engine) {
+      { engine.evidenceLog2Probability() } -> std::floating_point;
+    };
+
+    /**
      * @class CNMonteCarloSampling CNMonteCarloSampling.h
      *<agrum/CN/CNMonteCarloSampling.h>
      * @brief Inference by basic sampling algorithm (pure random) of bnet in
@@ -67,18 +77,16 @@ namespace gum {
      *networks.
      * @ingroup cn_group
      * @tparam GUM_SCALAR A floating type ( float, double, long double ... ).
-     * @tparam BNInferenceEngine A IBayesNet inference engine such as
-     *LazyPropagation
-     *( recommended ).
+     * @tparam BNInferenceEngine An inference engine of Bayes nets giving the probability of
+     * evidence as a logarithm (GUM_EvidenceLog2Inference): LazyPropagation (recommended) or
+     * ShaferShenoyInference.
      * @author Matthieu HOURBRACQ and Pierre-Henri WUILLEMIN(_at_LIP6)
      *
-     * @warning p(e) must be available ( by a call to
-     *my_BNInferenceEngine.evidenceMarginal() ) !! the vertices are correct if
-     *p(e) >
-     *0 for a sample
-     * the test is made once
+     * @warning a sampled Bayes net contributes to the vertices only if the evidence is possible
+     * in it (P(e) > 0, tested once per sample).
      */
-    template < GUM_Numeric GUM_SCALAR, class BNInferenceEngine = LazyPropagation< GUM_SCALAR > >
+    template < GUM_Numeric               GUM_SCALAR,
+               GUM_EvidenceLog2Inference BNInferenceEngine = LazyPropagation< GUM_SCALAR > >
     class CNMonteCarloSampling: public MultipleInferenceEngine< GUM_SCALAR, BNInferenceEngine > {
       /** To easily acces MultipleInferenceEngine< GUM_SCALAR, BNInferenceEngine
        * >

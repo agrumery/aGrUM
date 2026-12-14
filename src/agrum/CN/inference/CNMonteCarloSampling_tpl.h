@@ -47,7 +47,7 @@
 
 namespace gum::credal {
 
-  template < GUM_Numeric GUM_SCALAR, class BNInferenceEngine >
+  template < GUM_Numeric GUM_SCALAR, GUM_EvidenceLog2Inference BNInferenceEngine >
   CNMonteCarloSampling< GUM_SCALAR, BNInferenceEngine >::CNMonteCarloSampling(
       const CredalNet< GUM_SCALAR >& credalNet) :
       MultipleInferenceEngine< GUM_SCALAR, BNInferenceEngine >::MultipleInferenceEngine(credalNet) {
@@ -69,12 +69,12 @@ namespace gum::credal {
     GUM_CONSTRUCTOR(CNMonteCarloSampling)
   }
 
-  template < GUM_Numeric GUM_SCALAR, class BNInferenceEngine >
+  template < GUM_Numeric GUM_SCALAR, GUM_EvidenceLog2Inference BNInferenceEngine >
   CNMonteCarloSampling< GUM_SCALAR, BNInferenceEngine >::~CNMonteCarloSampling() {
     GUM_DESTRUCTOR(CNMonteCarloSampling)
   }
 
-  template < GUM_Numeric GUM_SCALAR, class BNInferenceEngine >
+  template < GUM_Numeric GUM_SCALAR, GUM_EvidenceLog2Inference BNInferenceEngine >
   void CNMonteCarloSampling< GUM_SCALAR, BNInferenceEngine >::makeInference() {
     if (_infEs_::repetitiveInd_) {
       try {
@@ -147,9 +147,11 @@ namespace gum::credal {
     }
   }
 
-  template < GUM_Numeric GUM_SCALAR, class BNInferenceEngine >
+  template < GUM_Numeric GUM_SCALAR, GUM_EvidenceLog2Inference BNInferenceEngine >
   void CNMonteCarloSampling< GUM_SCALAR, BNInferenceEngine >::_threadUpdate_(Size tId) {
-    if (this->l_inferenceEngine_[tId]->evidenceProbability() > 0) {
+    // a compatible evidence may have a probability below the smallest GUM_SCALAR: its logarithm
+    // is finite
+    if (std::isfinite(this->l_inferenceEngine_[tId]->evidenceLog2Probability())) {
       const DAG& tDag = this->workingSet_[tId]->dag();
 
       for (auto node: tDag) {
@@ -169,7 +171,7 @@ namespace gum::credal {
     }
   }
 
-  template < GUM_Numeric GUM_SCALAR, class BNInferenceEngine >
+  template < GUM_Numeric GUM_SCALAR, GUM_EvidenceLog2Inference BNInferenceEngine >
   void CNMonteCarloSampling< GUM_SCALAR, BNInferenceEngine >::_threadInference_(Size tId) {
     _verticesSampling_(tId);
 
@@ -179,13 +181,13 @@ namespace gum::credal {
     this->l_inferenceEngine_[tId]->makeInference();
   }
 
-  template < GUM_Numeric GUM_SCALAR, class BNInferenceEngine >
+  template < GUM_Numeric GUM_SCALAR, GUM_EvidenceLog2Inference BNInferenceEngine >
   void CNMonteCarloSampling< GUM_SCALAR, BNInferenceEngine >::_mcInitApproximationScheme_() {
     // the criteria are the user's ones (defaults set by the constructor)
     this->initApproximationScheme();
   }
 
-  template < GUM_Numeric GUM_SCALAR, class BNInferenceEngine >
+  template < GUM_Numeric GUM_SCALAR, GUM_EvidenceLog2Inference BNInferenceEngine >
   double CNMonteCarloSampling< GUM_SCALAR, BNInferenceEngine >::_minimalEpsilon_() {
     // the posteriors of a sample may differ by a few ulps from one thread (inference engine) to
     // another: a variation of the bounds below this tolerance is rounding, not a new vertex (with a
@@ -193,7 +195,7 @@ namespace gum::credal {
     return 1000 * static_cast< double >(std::numeric_limits< GUM_SCALAR >::epsilon());
   }
 
-  template < GUM_Numeric GUM_SCALAR, class BNInferenceEngine >
+  template < GUM_Numeric GUM_SCALAR, GUM_EvidenceLog2Inference BNInferenceEngine >
   void CNMonteCarloSampling< GUM_SCALAR, BNInferenceEngine >::setEpsilon(double eps) {
     if (eps < _minimalEpsilon_()) {
       GUM_ERROR(OutOfBounds,
@@ -204,7 +206,7 @@ namespace gum::credal {
     _infEs_::setEpsilon(eps);
   }
 
-  template < GUM_Numeric GUM_SCALAR, class BNInferenceEngine >
+  template < GUM_Numeric GUM_SCALAR, GUM_EvidenceLog2Inference BNInferenceEngine >
   void CNMonteCarloSampling< GUM_SCALAR, BNInferenceEngine >::_mcThreadDataCopy_() {
     auto num_threads = this->getNumberOfThreads();
     this->initThreadsData_(num_threads, _infEs_::storeVertices_, _infEs_::storeBNOpt_);
@@ -246,7 +248,7 @@ namespace gum::credal {
     ThreadExecutor::execute(num_threads, threadedExec);
   }
 
-  template < GUM_Numeric GUM_SCALAR, class BNInferenceEngine >
+  template < GUM_Numeric GUM_SCALAR, GUM_EvidenceLog2Inference BNInferenceEngine >
   void CNMonteCarloSampling< GUM_SCALAR, BNInferenceEngine >::_binaryRep_(
       std::vector< bool >& toFill,
       const Idx            value) const {
@@ -260,7 +262,7 @@ namespace gum::credal {
     }
   }
 
-  template < GUM_Numeric GUM_SCALAR, class BNInferenceEngine >
+  template < GUM_Numeric GUM_SCALAR, GUM_EvidenceLog2Inference BNInferenceEngine >
   void CNMonteCarloSampling< GUM_SCALAR, BNInferenceEngine >::_verticesSampling_(Size this_thread) {
     IBayesNet< GUM_SCALAR >* working_bn       = this->workingSet_[this_thread];
     auto&                    random_generator = this->generators_[this_thread];
@@ -363,7 +365,7 @@ namespace gum::credal {
     }
   }
 
-  template < GUM_Numeric GUM_SCALAR, class BNInferenceEngine >
+  template < GUM_Numeric GUM_SCALAR, GUM_EvidenceLog2Inference BNInferenceEngine >
   void CNMonteCarloSampling< GUM_SCALAR, BNInferenceEngine >::_insertEvidence_(Size this_thread) {
     if (this->evidence_.size() == 0) { return; }
 
@@ -399,7 +401,7 @@ namespace gum::credal {
     }
   }
 
-  template < GUM_Numeric GUM_SCALAR, class BNInferenceEngine >
+  template < GUM_Numeric GUM_SCALAR, GUM_EvidenceLog2Inference BNInferenceEngine >
   void CNMonteCarloSampling< GUM_SCALAR, BNInferenceEngine >::insertEvidenceFile(
       std::string_view path) {
     InferenceEngine< GUM_SCALAR >::insertEvidenceFile(path);

@@ -50,12 +50,16 @@
 #define GUM_LAZY_PROPAGATION_H
 
 #include <algorithm>
+#include <deque>
+#include <limits>
 #include <utility>
+#include <vector>
 
 #include <agrum/agrum.h>
 
 #include <agrum/base/graphicalModels/inference/scheduler/scheduledInference.h>
 #include <agrum/base/graphs/algorithms/triangulations/defaultTriangulation.h>
+#include <agrum/base/multidim/utils/tensorScaling.h>
 #include <agrum/BN/algorithms/barrenNodesFinder.h>
 #include <agrum/BN/inference/tools/evidenceInference.h>
 #include <agrum/BN/inference/tools/jointTargetedInference.h>
@@ -163,8 +167,22 @@ namespace gum {
      **/
     const JunctionTree* junctionTree();
 
-    /// returns the probability of evidence
+    /** @brief returns the probability of evidence
+     *
+     * It is 0 when the evidence is impossible (no exception, unlike the posteriors), but also when
+     * it is below the smallest positive GUM_SCALAR (about 5e-324 for double): 0 does not mean an
+     * impossible evidence, evidenceLog2Probability() is then finite. Computed as
+     * exp2(evidenceLog2Probability()): its relative error is about |log2 P(e)| times the machine
+     * epsilon (about 1e-13 for P(e) = 1e-300). */
     GUM_SCALAR evidenceProbability() final;
+
+    /** @brief returns the binary logarithm of the probability of evidence
+     *
+     * Computed in the log domain: finite even when the probability of evidence is below the
+     * smallest positive GUM_SCALAR (long series of observations), unlike
+     * log2(evidenceProbability()).
+     * @return log2 P(e); -infinity only when the evidence is impossible (no exception) */
+    GUM_SCALAR evidenceLog2Probability() final;
 
     /// returns the most probable explanation, i.e., X* = argmax_X P(X|e)
     /** the MPE request corresponds to computing X* = argmax_X P(X|e), where X is
@@ -288,10 +306,10 @@ namespace gum {
     const Tensor< GUM_SCALAR >& jointPosterior_(const NodeSet& wanted_target,
                                                 const NodeSet& declared_target) final;
 
-    /// returns a fresh tensor equal to P(argument,evidence)
+    /// returns a fresh tensor proportional to P(argument,evidence)
     Tensor< GUM_SCALAR >* unnormalizedJointPosterior_(NodeId id) final;
 
-    /// returns a fresh tensor equal to P(argument,evidence)
+    /// returns a fresh tensor proportional to P(argument,evidence)
     Tensor< GUM_SCALAR >* unnormalizedJointPosterior_(const NodeSet& set) final;
 
 
@@ -317,6 +335,28 @@ namespace gum {
     /// the operator for performing the combinations
     Tensor< GUM_SCALAR > (*_combination_op_)(const Tensor< GUM_SCALAR >&,
                                              const Tensor< GUM_SCALAR >&) = LPNewmultiTensor;
+
+    /** @brief whether the combinations are multiplyAndScale (see _scaleTheCombinations_), until
+     * the next change of evidence, of tensors or of model (_resetTheCombinations_) */
+    bool _scaled_combinations_{false};
+
+    /** @brief the exponents written by the operations of schedules scaling the new tensors of
+     * the messages (see _MessageState_)
+     *
+     * A deque: the addresses of its elements, given to the schedules, stay valid when it grows. The
+     * slots of an arc are reused when its message is computed again. */
+    std::deque< int > _scheduled_exponents_;
+
+    /** @brief the largest absolute binary exponent of the maximum of a new tensor of a message
+     * left unscaled: a clique multiplies several messages, whose product must stay within the
+     * range of GUM_SCALAR. The messages of long chains of evidence are thus scaled in both
+     * directions. A clique combining at least 5 messages near 2^-limit may underflow: the inference
+     * is then done again with scaled products. A non-null subnormal product does not start it (it
+     * is only less precise). A clique combining more than 4 messages near 2^limit, or likelihoods
+     * near the largest GUM_SCALAR, may overflow (only likelihoods above 1 make the products grow)
+     */
+    static constexpr int _message_exponent_limit_
+        = std::numeric_limits< GUM_SCALAR >::max_exponent / 4;
 
     /// the triangulation class creating the junction tree used for inference
     Triangulation* _triangulation_;
@@ -400,11 +440,29 @@ namespace gum {
      * tensors/multidim arrays */
     NodeProperty< GUM_SCALAR > _constants_;
 
-    /// indicates whether a message (from one clique to another) has been computed
-    /** Here, all the messages, computed or not, are put into the property, only
-     * the Boolean makes the difference between messages computed and those that
-     * were not computed */
-    ArcProperty< bool > _messages_computed_;
+    /** @brief the state of a message (from one clique to another): computed or not, and the
+     * binary exponent of its scaling
+     *
+     * A message is projected by _projection_op_, then its new tensors whose maximum has a binary
+     * exponent beyond _message_exponent_limit_ are multiplied by a power of 2 (_scaleMessage_):
+     * directly, the exponents being added into exponent, or by the operations computing them with
+     * schedules, which write them into the first nb_scheduled of the nb_slots slots of
+     * _scheduled_exponents_ reserved for the arc (from first_slot) when the schedule is executed.
+     * The message was thus multiplied by 2^-e, e being the sum of exponent and of these
+     * nb_scheduled slots (0 almost always). The exponent is unknown (exponent_known false) when the
+     * message was computed with scaled combinations. */
+    struct _MessageState_ {
+      bool        computed{false};
+      bool        exponent_known{true};
+      int         exponent{0};
+      std::size_t first_slot{0};
+      std::size_t nb_slots{0};
+      std::size_t nb_scheduled{0};
+    };
+
+    /** @brief the states of all the messages, computed or not (filled when the junction tree is
+     * built) */
+    ArcProperty< _MessageState_ > _message_states_;
 
     /// the soft evidence stored in the cliques per their assigned node in the BN
     /** This variable is useful for method updateOutdatedTensors_: it
@@ -476,8 +534,54 @@ namespace gum {
     /// invalidate all messages, posteriors and created tensors
     void _invalidateAllMessages_();
 
+    /// remove all the messages and the tensors they created (the posteriors are kept)
+    void _clearAllMessages_();
+
+    /** @brief scales all the products from now on (multiplyAndScale)
+     *
+     * A null joint posterior may come from an underflow, not from incompatible evidence: the
+     * product of the many tensors of a clique holding much evidence (a node with many observed
+     * children) is below the smallest double before any projection. The messages are removed and
+     * computed again on demand with scaled products: the junction tree and the posteriors already
+     * computed are kept; only a null result is an incompatible evidence.
+     * @return false if the products were already scaled (nothing done) */
+    bool _scaleTheCombinations_();
+
+    /** @brief puts back the plain combination after a change of evidence, of tensors or of
+     * model (see _scaleTheCombinations_): the scaled one is used again only if needed */
+    void _resetTheCombinations_();
+
     /// compute a root for each connected component of  _JT_
     void _computeJoinTreeRoots_();
+
+    /** @brief the binary logarithm of the mass of the connected component of _JT_ containing
+     * root, i.e., of P(evidence in this component)
+     *
+     * The messages sent toward root are scaled by powers of 2: the message sent by a clique c to
+     * its parent p is 2^-e_(c->p) times the sum, over the variables of c not in the separator, of
+     * the product of the tensors of c with the messages sent by its children. With B_c the mass
+     * of this product, the mass of the component is log2 B_root + sum_(c->p) e_(c->p). An unknown
+     * exponent (see _MessageState_) is computed as log2 B_c - log2 M_(c->p), M_(c->p) being
+     * the mass of the message: the product B_c is only computed for root and for these cliques.
+     * @pre the messages toward root are computed
+     * @throws IncompatibleEvidence if the mass of a clique is null */
+    GUM_SCALAR _log2ComponentMass_(NodeId root);
+
+    /** @brief scales a new tensor of a message if the binary exponent of its maximum is beyond
+     * _message_exponent_limit_ (scaleIfBeyond)
+     * @return the exponent e such that t was multiplied by 2^-e */
+    static int _scaleMessage_(Tensor< GUM_SCALAR >& t);
+
+    /** @brief makes the operations of schedule computing the new tensors of the message sent
+     * along arc scale them (_scaleMessage_, see _MessageState_)
+     * @param schedule the schedule computing the message
+     * @param arc the arc along which the message is sent
+     * @param message the tensors of the message
+     * @param inputs the tensors combined into the message (passed through, they are not scaled) */
+    void _scheduleMessageScaling_(Schedule&                    schedule,
+                                  const Arc&                   arc,
+                                  const _ScheduleMultiDimSet_& message,
+                                  const _ScheduleMultiDimSet_& inputs);
 
     /// remove barren variables using schedules and return the newly created projected tensors
     _ScheduleMultiDimSet_ _removeBarrenVariables_(Schedule&              schedule,
@@ -518,10 +622,10 @@ namespace gum {
     /// computes the unnormalized posterior of a node without using schedules
     Tensor< GUM_SCALAR >* _unnormalizedJointPosterior_(NodeId id);
 
-    /// returns a fresh tensor equal to P(argument,evidence) using schedules
+    /// returns a fresh tensor proportional to P(argument,evidence) using schedules
     Tensor< GUM_SCALAR >* _unnormalizedJointPosterior_(Schedule& schedule, const NodeSet& set);
 
-    /// returns a fresh tensor equal to P(argument,evidence) without using schedules
+    /// returns a fresh tensor proportional to P(argument,evidence) without using schedules
     Tensor< GUM_SCALAR >* _unnormalizedJointPosterior_(const NodeSet& set);
   };
 

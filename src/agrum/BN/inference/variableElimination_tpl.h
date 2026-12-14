@@ -123,20 +123,6 @@ namespace gum {
   template < GUM_Numeric GUM_SCALAR >
   void VariableElimination< GUM_SCALAR >::setRelevantTensorsFinderType(RelevantTensorsFinderType) {}
 
-  /// sets the operator for performing the projections
-  template < GUM_Numeric GUM_SCALAR >
-  void VariableElimination< GUM_SCALAR >::_setProjectionFunction_(
-      Tensor< GUM_SCALAR > (*proj)(const Tensor< GUM_SCALAR >&, const gum::VariableSet&)) {
-    _projection_op_ = proj;
-  }
-
-  /// sets the operator for performing the combinations
-  template < GUM_Numeric GUM_SCALAR >
-  void VariableElimination< GUM_SCALAR >::_setCombinationFunction_(
-      Tensor< GUM_SCALAR > (*comb)(const Tensor< GUM_SCALAR >&, const Tensor< GUM_SCALAR >&)) {
-    _combination_op_ = comb;
-  }
-
   /// sets how we determine barren nodes
   template < GUM_Numeric GUM_SCALAR >
   void VariableElimination< GUM_SCALAR >::setFindBarrenNodesType(FindBarrenNodesType type) {
@@ -159,19 +145,27 @@ namespace gum {
 
   /// fired when a new evidence is inserted
   template < GUM_Numeric GUM_SCALAR >
-  void VariableElimination< GUM_SCALAR >::onEvidenceAdded_(const NodeId, bool) {}
+  void VariableElimination< GUM_SCALAR >::onEvidenceAdded_(const NodeId, bool) {
+    _resetTheCombinations_();
+  }
 
   /// fired when an evidence is removed
   template < GUM_Numeric GUM_SCALAR >
-  void VariableElimination< GUM_SCALAR >::onEvidenceErased_(const NodeId, bool) {}
+  void VariableElimination< GUM_SCALAR >::onEvidenceErased_(const NodeId, bool) {
+    _resetTheCombinations_();
+  }
 
   /// fired when all the evidence are erased
   template < GUM_Numeric GUM_SCALAR >
-  void VariableElimination< GUM_SCALAR >::onAllEvidenceErased_(bool) {}
+  void VariableElimination< GUM_SCALAR >::onAllEvidenceErased_(bool) {
+    _resetTheCombinations_();
+  }
 
   /// fired when an evidence is changed
   template < GUM_Numeric GUM_SCALAR >
-  void VariableElimination< GUM_SCALAR >::onEvidenceChanged_(const NodeId, bool) {}
+  void VariableElimination< GUM_SCALAR >::onEvidenceChanged_(const NodeId, bool) {
+    _resetTheCombinations_();
+  }
 
   /// fired after a new target is inserted
   template < GUM_Numeric GUM_SCALAR >
@@ -181,9 +175,17 @@ namespace gum {
   template < GUM_Numeric GUM_SCALAR >
   void VariableElimination< GUM_SCALAR >::onMarginalTargetErased_(const NodeId) {}
 
+  /// fired by invalidateTensors()
+  template < GUM_Numeric GUM_SCALAR >
+  void VariableElimination< GUM_SCALAR >::onTensorsChanged_() {
+    _resetTheCombinations_();
+  }
+
   /// fired after a new Bayes net has been assigned to the engine
   template < GUM_Numeric GUM_SCALAR >
-  void VariableElimination< GUM_SCALAR >::onModelChanged_(const GraphicalModel* bn) {}
+  void VariableElimination< GUM_SCALAR >::onModelChanged_(const GraphicalModel* bn) {
+    _resetTheCombinations_();
+  }
 
   /// fired after a new set target is inserted
   template < GUM_Numeric GUM_SCALAR >
@@ -763,8 +765,9 @@ namespace gum {
       }
 
       // pot_list now contains all the tensors to multiply and marginalize
-      // => combine the messages
-      _TensorSet_ new_pot_list = _marginalizeOut_(pot_list.first, del_vars, kept_vars);
+      // => combine the messages, scaled if needed (_projectMessage_)
+      _TensorSet_ new_pot_list
+          = _marginalizeOut_(pot_list.first, del_vars, kept_vars, _projectMessage_);
 
       // remove the unnecessary temporary messages
       for (auto iter = pot_list.second.beginSafe(); iter != pot_list.second.endSafe(); ++iter) {
@@ -820,9 +823,9 @@ namespace gum {
       }
 
       // pot_list now contains all the tensors to multiply and marginalize
-      // => combine the messages
+      // => combine the messages, scaled if needed (_projectMessage_)
       _ScheduleMultiDimSet_ new_pot_list
-          = _marginalizeOut_(schedule, pot_list, del_vars, kept_vars);
+          = _marginalizeOut_(schedule, pot_list, del_vars, kept_vars, _projectMessage_);
 
       // remove the unnecessary temporary messages
       for (auto pot: pot_list) {
@@ -843,7 +846,8 @@ namespace gum {
   Set< const Tensor< GUM_SCALAR >* > VariableElimination< GUM_SCALAR >::_marginalizeOut_(
       Set< const Tensor< GUM_SCALAR >* > pot_list,
       gum::VariableSet&                  del_vars,
-      gum::VariableSet&                  kept_vars) {
+      gum::VariableSet&                  kept_vars,
+      Tensor< GUM_SCALAR > (*proj)(const Tensor< GUM_SCALAR >&, const gum::VariableSet&)) {
     // if pot list is empty, do nothing. This may happen when there are many barren variables
     if (pot_list.empty()) { return _TensorSet_(); }
 
@@ -857,14 +861,14 @@ namespace gum {
     // Combine and project the remaining tensors
     _TensorSet_ new_pot_list;
     if (pot_list.size() == 1) {
-      MultiDimProjection< Tensor< GUM_SCALAR > > projector(_projection_op_);
+      MultiDimProjection< Tensor< GUM_SCALAR > > projector(proj);
       auto pot = projector.execute(**(pot_list.begin()), del_vars);
       new_pot_list.insert(pot);
     } else if (pot_list.size() > 1) {
       // create a combine and project operator that will perform the
       // marginalization
       MultiDimCombineAndProjectDefault< Tensor< GUM_SCALAR > > combine_and_project(_combination_op_,
-                                                                                   _projection_op_);
+                                                                                   proj);
       new_pot_list = combine_and_project.execute(pot_list, del_vars);
     }
 
@@ -882,11 +886,12 @@ namespace gum {
 
   // remove variables del_vars from the list of tensors pot_list
   template < GUM_Numeric GUM_SCALAR >
-  Set< const IScheduleMultiDim* >
-      VariableElimination< GUM_SCALAR >::_marginalizeOut_(Schedule&                       schedule,
-                                                          Set< const IScheduleMultiDim* > pot_list,
-                                                          gum::VariableSet&               del_vars,
-                                                          gum::VariableSet& kept_vars) {
+  Set< const IScheduleMultiDim* > VariableElimination< GUM_SCALAR >::_marginalizeOut_(
+      Schedule&                       schedule,
+      Set< const IScheduleMultiDim* > pot_list,
+      gum::VariableSet&               del_vars,
+      gum::VariableSet&               kept_vars,
+      Tensor< GUM_SCALAR > (*proj)(const Tensor< GUM_SCALAR >&, const gum::VariableSet&)) {
     // if pot list is empty, do nothing. This may happen when there are only barren variables
     if (pot_list.empty()) { return _ScheduleMultiDimSet_(); }
 
@@ -906,14 +911,14 @@ namespace gum {
     // Combine and project the tensors
     _ScheduleMultiDimSet_ new_pot_list;
     if (pot_list.size() == 1) {   // only one tensor, so just project it
-      MultiDimProjection< Tensor< GUM_SCALAR > > projector(_projection_op_);
+      MultiDimProjection< Tensor< GUM_SCALAR > > projector(proj);
       auto xpot = projector.schedule(schedule, *(pot_list.begin()), del_vars);
       new_pot_list.insert(xpot);
     } else if (pot_list.size() > 1) {
       // create a combine and project operator that will perform the
       // marginalization
       MultiDimCombineAndProjectDefault< Tensor< GUM_SCALAR > > combine_and_project(_combination_op_,
-                                                                                   _projection_op_);
+                                                                                   proj);
       new_pot_list = combine_and_project.schedule(schedule, pot_list, del_vars);
     }
 
@@ -934,7 +939,7 @@ namespace gum {
   template < GUM_Numeric GUM_SCALAR >
   void VariableElimination< GUM_SCALAR >::makeInference_() {}
 
-  /// returns a fresh tensor equal to P(1st arg,evidence)
+  /// returns a fresh tensor proportional to P(1st arg,evidence)
   template < GUM_Numeric GUM_SCALAR >
   Tensor< GUM_SCALAR >* VariableElimination< GUM_SCALAR >::unnormalizedJointPosterior_(NodeId id) {
     // hard evidence do not belong to the join tree
@@ -958,15 +963,18 @@ namespace gum {
     }
     const bool use_schedules = (overall_size > _schedule_threshold_);
 
-    if (use_schedules) {
-      Schedule schedule;
-      return _unnormalizedJointPosterior_(schedule, id);
-    } else {
+    const auto compute = [this, use_schedules, id]() {
+      if (use_schedules) {
+        Schedule schedule;
+        return _unnormalizedJointPosterior_(schedule, id);
+      }
       return _unnormalizedJointPosterior_(id);
-    }
+    };
+
+    return computeWithScalingRetry(compute, [this]() { return _scaleTheCombinations_(); });
   }
 
-  /// returns a fresh tensor equal to P(1st arg,evidence) without using schedules
+  /// returns a fresh tensor proportional to P(1st arg,evidence) without using schedules
   template < GUM_Numeric GUM_SCALAR >
   Tensor< GUM_SCALAR >* VariableElimination< GUM_SCALAR >::_unnormalizedJointPosterior_(NodeId id) {
     const auto& bn = this->BN();
@@ -984,8 +992,9 @@ namespace gum {
 
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
-    _TensorSet_           new_pot_list = _marginalizeOut_(pot_list.first, del_vars, kept_vars);
-    Tensor< GUM_SCALAR >* joint        = nullptr;
+    _TensorSet_ new_pot_list
+        = _marginalizeOut_(pot_list.first, del_vars, kept_vars, _projection_op_);
+    Tensor< GUM_SCALAR >* joint = nullptr;
 
     if (new_pot_list.size() == 0) {
       joint = new Tensor< GUM_SCALAR >;
@@ -1038,7 +1047,7 @@ namespace gum {
     return joint;
   }
 
-  /// returns a fresh tensor equal to P(1st arg,evidence) without using schedules
+  /// returns a fresh tensor proportional to P(1st arg,evidence) without using schedules
   template < GUM_Numeric GUM_SCALAR >
   Tensor< GUM_SCALAR >*
       VariableElimination< GUM_SCALAR >::_unnormalizedJointPosterior_(Schedule& schedule,
@@ -1058,8 +1067,9 @@ namespace gum {
 
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
-    _ScheduleMultiDimSet_ new_pot_list = _marginalizeOut_(schedule, pot_list, del_vars, kept_vars);
-    Tensor< GUM_SCALAR >* joint        = nullptr;
+    _ScheduleMultiDimSet_ new_pot_list
+        = _marginalizeOut_(schedule, pot_list, del_vars, kept_vars, _projection_op_);
+    Tensor< GUM_SCALAR >*                     joint         = nullptr;
     ScheduleMultiDim< Tensor< GUM_SCALAR > >* resulting_pot = nullptr;
 
     if (new_pot_list.size() == 0) {
@@ -1169,12 +1179,41 @@ namespace gum {
     }
     const bool use_schedules = (overall_size > _schedule_threshold_);
 
-    if (use_schedules) {
-      Schedule schedule;
-      return _unnormalizedJointPosterior_(schedule, set, targets, hard_ev_nodes);
-    } else {
+    const auto compute = [&]() {
+      if (use_schedules) {
+        Schedule schedule;
+        return _unnormalizedJointPosterior_(schedule, set, targets, hard_ev_nodes);
+      }
       return _unnormalizedJointPosterior_(set, targets, hard_ev_nodes);
-    }
+    };
+
+    return computeWithScalingRetry(compute, [this]() { return _scaleTheCombinations_(); });
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
+  Tensor< GUM_SCALAR >
+      VariableElimination< GUM_SCALAR >::_projectMessage_(const Tensor< GUM_SCALAR >& t,
+                                                          const gum::VariableSet&     del_vars) {
+    auto res = t.sumOut(del_vars);
+    scaleIfBeyond(res, _message_exponent_limit_);
+    return res;
+  }
+
+  /// puts back the plain combination
+  template < GUM_Numeric GUM_SCALAR >
+  void VariableElimination< GUM_SCALAR >::_resetTheCombinations_() {
+    if (!_scaled_combinations_) return;
+    _scaled_combinations_ = false;
+    _combination_op_      = VENewmultiTensor< GUM_SCALAR >;
+  }
+
+  /// scales all the products from now on
+  template < GUM_Numeric GUM_SCALAR >
+  bool VariableElimination< GUM_SCALAR >::_scaleTheCombinations_() {
+    if (_scaled_combinations_) return false;
+    _scaled_combinations_ = true;
+    _combination_op_      = multiplyAndScale< GUM_SCALAR >;
+    return true;
   }
 
   // returns the marginal a posteriori proba of a given node
@@ -1201,8 +1240,9 @@ namespace gum {
 
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
-    _TensorSet_           new_pot_list = _marginalizeOut_(pot_list.first, del_vars, kept_vars);
-    Tensor< GUM_SCALAR >* joint        = nullptr;
+    _TensorSet_ new_pot_list
+        = _marginalizeOut_(pot_list.first, del_vars, kept_vars, _projection_op_);
+    Tensor< GUM_SCALAR >* joint = nullptr;
 
     if ((new_pot_list.size() == 1) && hard_ev_nodes.empty()) {
       joint = const_cast< Tensor< GUM_SCALAR >* >(*(new_pot_list.begin()));
@@ -1279,7 +1319,8 @@ namespace gum {
 
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
-    _ScheduleMultiDimSet_ new_pot_list = _marginalizeOut_(schedule, pot_list, del_vars, kept_vars);
+    _ScheduleMultiDimSet_ new_pot_list
+        = _marginalizeOut_(schedule, pot_list, del_vars, kept_vars, _projection_op_);
     ScheduleMultiDim< Tensor< GUM_SCALAR > >* resulting_pot = nullptr;
     auto&                                     scheduler     = this->scheduler();
 

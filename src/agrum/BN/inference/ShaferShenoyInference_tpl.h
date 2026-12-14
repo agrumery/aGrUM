@@ -49,6 +49,8 @@
  * @author Christophe GONZALES(_at_AMU) and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
 
+#include <limits>
+
 #include <agrum/base/graphicalModels/inference/junctionTreeRoots.h>
 #include <agrum/BN/inference/ShaferShenoyInference.h>   // to ease IDE parser
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
@@ -177,20 +179,26 @@ namespace gum {
     _invalidateAllMessages_();
   }
 
-  /// invalidate all messages, posteriors and created tensors
+  /// remove all the messages and the tensors they created (the posteriors are kept)
   template < GUM_Numeric GUM_SCALAR >
-  void ShaferShenoyInference< GUM_SCALAR >::_invalidateAllMessages_() {
+  void ShaferShenoyInference< GUM_SCALAR >::_clearAllMessages_() {
     // remove all the messages computed
     for (auto& pot: _separator_tensors_)
       pot.second = nullptr;
 
-    for (auto& mess_computed: _messages_computed_)
-      mess_computed.second = false;
+    for (auto& mess_state: _message_states_)
+      mess_state.second.computed = false;
 
     // remove all the created tensors kept on the arcs
     for (const auto& pot: _arc_to_created_tensors_)
       if (pot.second != nullptr) delete pot.second;
     _arc_to_created_tensors_.clear();
+  }
+
+  /// invalidate all messages, posteriors and created tensors
+  template < GUM_Numeric GUM_SCALAR >
+  void ShaferShenoyInference< GUM_SCALAR >::_invalidateAllMessages_() {
+    _clearAllMessages_();
 
     // remove all the posteriors
     for (const auto& pot: _target_posteriors_)
@@ -230,6 +238,7 @@ namespace gum {
   /// fired when a new evidence is inserted
   template < GUM_Numeric GUM_SCALAR >
   void ShaferShenoyInference< GUM_SCALAR >::onEvidenceAdded_(const NodeId id, bool isHardEvidence) {
+    _resetTheCombinations_();
     // if we have a new hard evidence, this modifies the undigraph over which
     // the join tree is created. This is also the case if id is not a node of
     // of the undigraph
@@ -251,6 +260,7 @@ namespace gum {
   template < GUM_Numeric GUM_SCALAR >
   void ShaferShenoyInference< GUM_SCALAR >::onEvidenceErased_(const NodeId id,
                                                               bool         isHardEvidence) {
+    _resetTheCombinations_();
     // if we delete a hard evidence, this modifies the undigraph over which
     // the join tree is created.
     if (isHardEvidence) _is_new_jt_needed_ = true;
@@ -273,6 +283,7 @@ namespace gum {
   /// fired when all the evidence are erased
   template < GUM_Numeric GUM_SCALAR >
   void ShaferShenoyInference< GUM_SCALAR >::onAllEvidenceErased_(bool has_hard_evidence) {
+    _resetTheCombinations_();
     if (has_hard_evidence || !this->hardEvidenceNodes().empty()) _is_new_jt_needed_ = true;
     else {
       for (const auto node: this->softEvidenceNodes()) {
@@ -296,6 +307,7 @@ namespace gum {
   template < GUM_Numeric GUM_SCALAR >
   void ShaferShenoyInference< GUM_SCALAR >::onEvidenceChanged_(const NodeId id,
                                                                bool         hasChangedSoftHard) {
+    _resetTheCombinations_();
     if (hasChangedSoftHard) _is_new_jt_needed_ = true;
     else {
       try {
@@ -310,11 +322,14 @@ namespace gum {
 
   /// fired after a new Bayes net has been assigned to the engine
   template < GUM_Numeric GUM_SCALAR >
-  void ShaferShenoyInference< GUM_SCALAR >::onModelChanged_(const GraphicalModel* bn) {}
+  void ShaferShenoyInference< GUM_SCALAR >::onModelChanged_(const GraphicalModel* bn) {
+    _resetTheCombinations_();
+  }
 
   /// fired by invalidateTensors()
   template < GUM_Numeric GUM_SCALAR >
   void ShaferShenoyInference< GUM_SCALAR >::onTensorsChanged_() {
+    _resetTheCombinations_();
     // the products of the clique tensors, the CPTs projected on hard evidence, the messages and
     // the constants are computed from the former values of the CPTs
     _are_tensors_outdated_ = true;
@@ -733,17 +748,18 @@ namespace gum {
     // remove all the constants created due to projections of CPTs that were
     // defined over only hard evidence nodes
     _constants_.clear();
+    _scaled_ss_cliques_.clear();
 
     // create empty messages and indicate that no message has been computed yet
     _separator_tensors_.clear();
-    _messages_computed_.clear();
+    _message_states_.clear();
     for (const auto& edge: _JT_->edges()) {
       const Arc arc1(edge.first(), edge.second());
       _separator_tensors_.insert(arc1, nullptr);
-      _messages_computed_.insert(arc1, false);
+      _message_states_.insert(arc1, _MessageState_());
       const Arc arc2(edge.second(), edge.first());
       _separator_tensors_.insert(arc2, nullptr);
-      _messages_computed_.insert(arc2, false);
+      _message_states_.insert(arc2, _MessageState_());
     }
 
     // remove all the posteriors computed so far
@@ -854,7 +870,7 @@ namespace gum {
 
             // perform the combination of those tensors and their projection
             MultiDimCombineAndProjectDefault< Tensor< GUM_SCALAR > > combine_and_project(
-                _combination_op_,
+                SSNewmultiTensor< GUM_SCALAR >,   // never scaled: the clique tensors stay raw
                 _projection_op_);
 
             _TensorSet_ new_cpt_list = combine_and_project.execute(marg_cpt_set, hard_variables);
@@ -880,8 +896,13 @@ namespace gum {
 
     // now, in _clique_tensors_, for each clique, we have the list of
     // tensors that must be combined in order to produce the Shafer-Shenoy's
-    // tensor stored into the clique. So, perform this combination and
-    // store the result in _clique_ss_tensor_
+    // tensor stored into the clique
+    _combineCliqueTensors_();
+  }
+
+  /// combines the tensors of each clique into its Shafer-Shenoy tensor (without schedule)
+  template < GUM_Numeric GUM_SCALAR >
+  void ShaferShenoyInference< GUM_SCALAR >::_combineCliqueTensors_() {
     MultiDimCombinationDefault< Tensor< GUM_SCALAR > > fast_combination(_combination_op_);
     for (const auto& xpotset: _clique_tensors_) {
       const auto& potset = xpotset.second;
@@ -974,7 +995,7 @@ namespace gum {
 
             // perform the combination of those tensors and their projection
             MultiDimCombineAndProjectDefault< Tensor< GUM_SCALAR > > combine_and_project(
-                _combination_op_,
+                SSNewmultiTensor< GUM_SCALAR >,   // never scaled: the clique tensors stay raw
                 _projection_op_);
 
             _ScheduleMultiDimSet_ new_cpt_list
@@ -1060,7 +1081,7 @@ namespace gum {
 
     // invalidate the current arc
     const Arc arc(from_id, to_id);
-    bool&     message_computed = _messages_computed_[arc];
+    bool&     message_computed = _message_states_[arc].computed;
     if (message_computed) {
       message_computed         = false;
       _separator_tensors_[arc] = nullptr;
@@ -1148,6 +1169,7 @@ namespace gum {
     // now that we know the cliques whose set of tensors have been changed,
     // we can discard their corresponding Shafer-Shenoy tensor
     for (const auto clique: invalidated_cliques) {
+      _scaled_ss_cliques_.erase(clique);
       if (ss_tensor_to_deallocate[clique]) {
         delete _clique_ss_tensor_[clique];
         _clique_ss_tensor_[clique] = nullptr;
@@ -1248,7 +1270,7 @@ namespace gum {
 
         // perform the combination of those tensors and their projection
         MultiDimCombineAndProjectDefault< Tensor< GUM_SCALAR > > combine_and_project(
-            _combination_op_,
+            SSNewmultiTensor< GUM_SCALAR >,   // never scaled: the clique tensors stay raw
             _projection_op_);
 
         _ScheduleMultiDimSet_ new_cpt_list
@@ -1314,7 +1336,7 @@ namespace gum {
 
         // perform the combination of those tensors and their projection
         MultiDimCombineAndProjectDefault< Tensor< GUM_SCALAR > > combine_and_project(
-            _combination_op_,
+            SSNewmultiTensor< GUM_SCALAR >,   // never scaled: the clique tensors stay raw
             _projection_op_);
 
         _TensorSet_ new_cpt_list = combine_and_project.execute(marg_cpt_set, hard_variables);
@@ -1539,11 +1561,11 @@ namespace gum {
                                                              NodeId    id,
                                                              NodeId    from) {
     for (const auto other: _JT_->neighbours(id)) {
-      if ((other != from) && !_messages_computed_[Arc(other, id)])
+      if ((other != from) && !_message_states_[Arc(other, id)].computed)
         _collectMessage_(schedule, other, id);
     }
 
-    if ((id != from) && !_messages_computed_[Arc(id, from)]) {
+    if ((id != from) && !_message_states_[Arc(id, from)].computed) {
       _produceMessage_(schedule, id, from);
     }
   }
@@ -1552,10 +1574,11 @@ namespace gum {
   template < GUM_Numeric GUM_SCALAR >
   void ShaferShenoyInference< GUM_SCALAR >::_collectMessage_(NodeId id, NodeId from) {
     for (const auto other: _JT_->neighbours(id)) {
-      if ((other != from) && !_messages_computed_[Arc(other, id)]) _collectMessage_(other, id);
+      if ((other != from) && !_message_states_[Arc(other, id)].computed)
+        _collectMessage_(other, id);
     }
 
-    if ((id != from) && !_messages_computed_[Arc(id, from)]) { _produceMessage_(id, from); }
+    if ((id != from) && !_message_states_[Arc(id, from)].computed) { _produceMessage_(id, from); }
   }
 
   // remove variables del_vars from the list of tensors pot_list
@@ -1723,8 +1746,20 @@ namespace gum {
     // => combine the messages
     const IScheduleMultiDim* new_pot = _marginalizeOut_(schedule, pot_list, del_vars, kept_vars);
 
-    // keep track of the newly created tensor
+    // the operation computing a message scales it if needed and writes its exponent into the state
+    // of the message; with scaled combinations (unknown exponent), nullptr: the message is still
+    // scaled, its exponent is not kept
     const Arc arc(from_id, to_id);
+    auto&     state      = _message_states_[arc];
+    state.exponent       = 0;
+    state.exponent_known = !_scaled_combinations_ && !_scaled_ss_cliques_.contains(from_id);
+    if (!pot_list.exists(new_pot) && (schedule.scheduleMultiDimCreator(new_pot) != nullptr)) {
+      schedule.setResultPostProcessing(*new_pot,
+                                       _scaleMessage_,
+                                       state.exponent_known ? &state.exponent : nullptr);
+    }
+
+    // keep track of the newly created tensor
     if (!pot_list.exists(new_pot)) {
       if (!_arc_to_created_tensors_.exists(arc)) {
         _arc_to_created_tensors_.insert(arc, new_pot);
@@ -1736,7 +1771,7 @@ namespace gum {
     }
 
     _separator_tensors_[arc] = new_pot;
-    _messages_computed_[arc] = true;
+    state.computed           = true;
   }
 
   // creates the message sent by clique from_id to clique to_id
@@ -1773,14 +1808,25 @@ namespace gum {
     // => combine the messages
     const IScheduleMultiDim* new_pot = _marginalizeOut_(pot_list, del_vars, kept_vars);
 
-    // keep track of the newly created tensor
+    // keep track of the newly created tensor, scaled if needed (it underflows when P(e) is below
+    // the smallest double). A tensor of pot_list passed through belongs to the clique or to another
+    // message
     const Arc arc(from_id, to_id);
+    int       exponent = 0;
     if (!pot_list.exists(new_pot)) {
       if (!_arc_to_created_tensors_.exists(arc)) { _arc_to_created_tensors_.insert(arc, new_pot); }
+      const auto sched_pot
+          = static_cast< const ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(new_pot);
+      if (sched_pot->containsMultiDim())
+        exponent = _scaleMessage_(const_cast< Tensor< GUM_SCALAR >& >(sched_pot->multiDim()));
     }
 
     _separator_tensors_[arc] = new_pot;
-    _messages_computed_[arc] = true;
+    auto& state              = _message_states_[arc];
+    state.computed           = true;
+    state.exponent           = exponent;
+    // scaled by the combinations too otherwise
+    state.exponent_known = !_scaled_combinations_ && !_scaled_ss_cliques_.contains(from_id);
   }
 
   // performs a whole inference
@@ -1828,19 +1874,51 @@ namespace gum {
     }
   }
 
-  /// returns a fresh tensor equal to P(1st arg,evidence)
+  /// returns a fresh tensor proportional to P(1st arg,evidence)
   template < GUM_Numeric GUM_SCALAR >
   Tensor< GUM_SCALAR >*
       ShaferShenoyInference< GUM_SCALAR >::unnormalizedJointPosterior_(NodeId id) {
-    if (_use_schedules_) {
-      Schedule schedule;
-      return _unnormalizedJointPosterior_(schedule, id);
-    } else {
+    const auto compute = [this, id]() {
+      if (_use_schedules_) {
+        Schedule schedule;
+        return _unnormalizedJointPosterior_(schedule, id);
+      }
       return _unnormalizedJointPosterior_(id);
-    }
+    };
+
+    return computeWithScalingRetry(compute, [this]() { return _scaleTheCombinations_(); });
   }
 
-  /// returns a fresh tensor equal to P(1st arg,evidence)
+  /// puts back the plain combination. The cliques not invalidated keep their scaled products: their
+  /// messages have an unknown exponent until they are combined again
+  template < GUM_Numeric GUM_SCALAR >
+  void ShaferShenoyInference< GUM_SCALAR >::_resetTheCombinations_() {
+    if (!_scaled_combinations_) return;
+    _scaled_combinations_ = false;
+    for (const auto& [clique, tensors]: _clique_tensors_)
+      if (tensors.size() > 1) _scaled_ss_cliques_.insert(clique);
+    _combination_op_ = SSNewmultiTensor< GUM_SCALAR >;
+  }
+
+  /// scales all the products from now on (the messages are computed again on demand)
+  template < GUM_Numeric GUM_SCALAR >
+  bool ShaferShenoyInference< GUM_SCALAR >::_scaleTheCombinations_() {
+    if (_scaled_combinations_) return false;
+    _scaled_combinations_ = true;
+    _combination_op_      = multiplyAndScale< GUM_SCALAR >;
+
+    // the products of the cliques are combined again by the new operator, the tree is kept
+    for (auto& [clique, pot]: _clique_ss_tensor_)
+      if (_clique_tensors_[clique].size() > 1) {
+        delete pot;
+        pot = nullptr;
+      }
+    _combineCliqueTensors_();
+    _clearAllMessages_();
+    return true;
+  }
+
+  /// returns a fresh tensor proportional to P(1st arg,evidence)
   template < GUM_Numeric GUM_SCALAR >
   Tensor< GUM_SCALAR >*
       ShaferShenoyInference< GUM_SCALAR >::_unnormalizedJointPosterior_(Schedule& schedule,
@@ -1916,7 +1994,7 @@ namespace gum {
     return joint;
   }
 
-  /// returns a fresh tensor equal to P(1st arg,evidence)
+  /// returns a fresh tensor proportional to P(1st arg,evidence)
   template < GUM_Numeric GUM_SCALAR >
   Tensor< GUM_SCALAR >*
       ShaferShenoyInference< GUM_SCALAR >::_unnormalizedJointPosterior_(NodeId id) {
@@ -2007,12 +2085,15 @@ namespace gum {
   template < GUM_Numeric GUM_SCALAR >
   Tensor< GUM_SCALAR >*
       ShaferShenoyInference< GUM_SCALAR >::unnormalizedJointPosterior_(const NodeSet& set) {
-    if (_use_schedules_) {
-      Schedule schedule;
-      return _unnormalizedJointPosterior_(schedule, set);
-    } else {
+    const auto compute = [this, &set]() {
+      if (_use_schedules_) {
+        Schedule schedule;
+        return _unnormalizedJointPosterior_(schedule, set);
+      }
       return _unnormalizedJointPosterior_(set);
-    }
+    };
+
+    return computeWithScalingRetry(compute, [this]() { return _scaleTheCombinations_(); });
   }
 
   /// returns the marginal a posteriori proba of a given node
@@ -2418,6 +2499,11 @@ namespace gum {
 
   template < GUM_Numeric GUM_SCALAR >
   GUM_SCALAR ShaferShenoyInference< GUM_SCALAR >::evidenceProbability() {
+    return std::exp2(evidenceLog2Probability());
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
+  GUM_SCALAR ShaferShenoyInference< GUM_SCALAR >::evidenceLog2Probability() {
     // all the nodes are needed: no d-separation pruning, and a pruned junction tree is discarded
     _dsep_pruning_ = false;
     if (_is_jt_pruned_) {
@@ -2432,28 +2518,93 @@ namespace gum {
       ~Restorer_() { ss._dsep_pruning_ = true; }
     } const restorer{*this};
 
-    // perform inference in each connected component
-    this->makeInference();
+    // log2 P(e) is the sum of the masses of the connected components (computed from the messages
+    // sent toward their roots) and of the constants (CPTs whose variables all received hard
+    // evidence)
+    const auto compute = [this]() {
+      this->makeInference();
+      if (_use_schedules_) {
+        Schedule schedule;
+        for (const auto root: _roots_)
+          _collectMessage_(schedule, root, root);
+        this->scheduler().execute(schedule);
+      } else {
+        for (const auto root: _roots_)
+          _collectMessage_(root, root);
+      }
 
-    // for each connected component, select a variable X and compute the
-    // joint probability of X and evidence e. Then marginalize-out X to get
-    // p(e) in this connected component. Finally, multiply all the p(e) that
-    // we got and the elements in   _constants_. The result is the probability
-    // of evidence
+      GUM_SCALAR log2_mass = 0;
+      for (const auto root: _roots_)
+        log2_mass += _log2ComponentMass_(root);
+      for (const auto& projected_cpt: _constants_)
+        log2_mass += std::log2(projected_cpt.second);
+      return log2_mass;
+    };
 
-    GUM_SCALAR prob_ev = 1;
-    for (const auto root: _roots_) {
-      // get a node in the clique
-      NodeId                node = *(_JT_->clique(root).begin());
-      Tensor< GUM_SCALAR >* tmp  = unnormalizedJointPosterior_(node);
-      prob_ev *= tmp->sum();
-      delete tmp;
+    // a null clique mass may come from an underflow of the products (see _scaleTheCombinations_):
+    // only a null mass with scaled products is an impossible evidence, P(e) = 0
+    try {
+      return computeWithScalingRetry(compute, [this]() { return _scaleTheCombinations_(); });
+    } catch (const IncompatibleEvidence&) { return -std::numeric_limits< GUM_SCALAR >::infinity(); }
+  }
+
+  // scales a new tensor of a message if needed
+  template < GUM_Numeric GUM_SCALAR >
+  int ShaferShenoyInference< GUM_SCALAR >::_scaleMessage_(Tensor< GUM_SCALAR >& t) {
+    return scaleIfBeyond(t, _message_exponent_limit_);
+  }
+
+  // the binary logarithm of the mass of the connected component of the junction tree containing
+  // root, from the messages sent toward root
+  template < GUM_Numeric GUM_SCALAR >
+  GUM_SCALAR ShaferShenoyInference< GUM_SCALAR >::_log2ComponentMass_(NodeId root) {
+    const auto& bn     = this->BN();
+    const auto  tensor = [](const IScheduleMultiDim* pot) {
+      return &(static_cast< const ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(pot)->multiDim());
+    };
+
+    // a depth-first traversal from root: (clique, its parent), root being its own parent
+    GUM_SCALAR                                 log2_mass = 0;
+    std::vector< std::pair< NodeId, NodeId > > stack{{root, root}};
+    while (!stack.empty()) {
+      const auto [clique, parent] = stack.back();
+      stack.pop_back();
+      for (const auto child: _JT_->neighbours(clique))
+        if (child != parent) stack.emplace_back(child, clique);
+
+      // the exponent of the message sent to the parent; if unknown, log2 B_c - log2 M_(c->p)
+      if (clique != parent) {
+        if (const auto& state = _message_states_[Arc(clique, parent)]; state.exponent_known) {
+          log2_mass += GUM_SCALAR(state.exponent);
+          continue;
+        }
+        std::vector< const Tensor< GUM_SCALAR >* > message;
+        if (const auto pot = _separator_tensors_[Arc(clique, parent)]; pot != nullptr)
+          message.push_back(tensor(pot));
+        log2_mass -= log2MassOfProduct(message, bn.variables(_JT_->separator(clique, parent)));
+      }
+
+      // B_c: the tensors of the clique (not their product, whose scale may be unknown, see
+      // _scaleTheCombinations_) and the messages sent by its children. A null mass of root is
+      // propagated from any null message of the component
+      std::vector< const Tensor< GUM_SCALAR >* > pots;
+      for (const auto pot: _clique_tensors_[clique])
+        pots.push_back(tensor(pot));
+      for (const auto child: _JT_->neighbours(clique)) {
+        if (child == parent) continue;
+        if (const auto message = _separator_tensors_[Arc(child, clique)]; message != nullptr)
+          pots.push_back(tensor(message));
+      }
+      const GUM_SCALAR log2_clique_mass
+          = log2MassOfProduct(pots, bn.variables(_JT_->clique(clique)));
+      if (!std::isfinite(log2_clique_mass)) {
+        GUM_ERROR(IncompatibleEvidence,
+                  "some evidence entered into the Bayes "
+                  "net are incompatible (their joint proba = 0)");
+      }
+      log2_mass += log2_clique_mass;
     }
-
-    for (const auto& projected_cpt: _constants_)
-      prob_ev *= projected_cpt.second;
-
-    return prob_ev;
+    return log2_mass;
   }
 
   template < GUM_Numeric GUM_SCALAR >
