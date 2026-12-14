@@ -15,27 +15,33 @@ factors and messages leave the range of floating-point numbers (overflow to infi
 pass for incompatible evidence). Two kinds of tables are therefore multiplied by a power of 2, which is exact in
 floating point and leaves the normalized posteriors unchanged:
 
-- every message, whose maximum is brought into :math:`[0.5, 1)`;
+- every message, whose maximum is brought into :math:`[0.5, 1)`, the exponent of this power of 2 being kept;
 - the table of a clique, the product of its factors, only when the exponent of its maximum exceeds half the range of
   exponents (otherwise the next products could leave the range); if this product has already overflowed or
   underflowed, the factors of the clique are multiplied again, the result of each product being scaled.
 
 Usual clique tables are thus exactly the products of their factors, and the cost of this scaling is negligible.
 
-:math:`Z_e` itself is computed as a logarithm from the calibrated junction tree. Let :math:`B_c` be the mass (sum of
-all the entries) of the table of clique :math:`c`, multiplied back by its own scale, times the messages that :math:`c`
-receives, and :math:`M_s` the mass of the product of the two messages through separator :math:`s`. Then
+:math:`Z_e` itself is computed as a logarithm, from the messages sent toward a root :math:`r` of each connected
+component of the junction tree, the scales being added back. Let :math:`B_r` be the mass (sum of all the entries) of
+the table of :math:`r` times the messages that :math:`r` receives, :math:`s_c` the exponent of the power of 2 that
+divided the table of clique :math:`c` (0 for a usual table), and :math:`e_{c \to p}` the exponent of the power of
+2 that multiplied the message from :math:`c` toward the root, :math:`2^{-e_{c \to p}}`. Then
 
-.. math:: \ln Z_e = \sum_c \ln B_c - \sum_s \ln M_s + \sum_f \ln \phi_f(e_f) ,
+.. math:: \log_2 Z_e = \sum_{r} \Big( \log_2 B_r + \sum_{c} s_c + \sum_{c \to p} e_{c \to p} \Big)
+   + \sum_f \log_2 \phi_f(e_f) ,
 
-the last sum running over the factors whose variables are all observed (a consequence of the clique tree invariant,
-:cite:`koller2009probabilistic`, section 10.2.3, Proposition 10.3, p. 361). Indeed, without scaling, in a connected
-component of the junction tree, every :math:`B_c` and every :math:`M_s` would be equal to the mass of this component,
-and a tree has one clique more than separators. The scale of the message from :math:`c` to :math:`d` appears once in
-:math:`B_d` and once in the :math:`M_s` of their separator, hence the scales of the messages cancel out. The masses
-are themselves computed with the same scaling when needed. ``evidenceProbability`` returns
-:math:`\exp(\ln Z_e - \ln Z)`, which is representable whenever the probability of the evidence is, even if
+the inner sums running over the cliques and the messages of the component of :math:`r`, the last one over the
+factors whose variables are all observed. Indeed, without scaling, :math:`B_r` would be the mass of the component, and
+each scaling of a clique table or of a message divides it by a known factor. The scale of a clique table whose
+factors were multiplied again with scaled products is not known: the term of this clique is then computed from its
+factors themselves, as :math:`\log_2 B_c - \log_2 M_{c \to p}`, :math:`B_c` being the mass of the product of these
+factors with the messages that :math:`c` receives from the cliques farther from the root, and :math:`M_{c \to p}` the
+mass of its message. The masses are themselves computed with the same scaling when needed. ``evidenceProbability``
+returns :math:`2^{\log_2 Z_e - \log_2 Z}`, which is representable whenever the probability of the evidence is, even if
 :math:`Z_e` and :math:`Z` are not.
 
 Limitation of the implementation: every factor must be finite; a clique whose table is exactly 0 for every
-configuration compatible with the evidence raises ``IncompatibleEvidence``.
+configuration compatible with the evidence raises ``IncompatibleEvidence``. An impossible evidence costs two
+propagations, the second one with every product scaled, and the products stay scaled until the evidence or the
+factors change.

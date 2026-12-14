@@ -356,19 +356,6 @@ pyagrum.IncompatibleEvidence
   If some evidene entered into the Bayes net are incompatible (their joint proba = 0)
 "
 
-%feature("docstring") gum::classname::evidenceProbability
-"
-Returns
--------
-float
-  the probability of evidence
-
-Raises
-------
-pyagrum.IncompatibleEvidence
-  If the evidence is impossible (its probability is 0)
-"
-
 %feature("docstring") gum::classname::hardEvidenceNodes
 "
 Returns

@@ -1,5 +1,44 @@
 # aGrUM Changelog
 
+## Changelog for 3.6.0 (future)
+
+- pyAgrum
+
+    - New features
+
+        - **Exact inference**: messages of `LazyPropagation`, `ShaferShenoyInference`, `VariableElimination` and
+          `ShaferShenoyMRFInference` scaled by powers of 2: P(e) may be far below the smallest float.
+        - **Exact inference**: no more `IncompatibleEvidence` for a possible evidence of very small probability
+          (posteriors, `mpe`, `mpeLog2Posterior`, `CNMonteCarloSampling`, `BNMixtureInference.posterior`).
+        - **Exact inference**: `evidenceLog2Probability()` of `LazyPropagation`, `ShaferShenoyInference` and
+          `ShaferShenoyMRFInference` gives log2 P(e), finite even below the smallest float.
+
+    - Behaviour changes
+
+        - **Exact inference**: `evidenceProbability` of `LazyPropagation`, `ShaferShenoyInference` and
+          `ShaferShenoyMRFInference` returns 0 for an impossible evidence (it raised `IncompatibleEvidence`).
+
+- aGrUM
+
+    - New features
+
+        - **Exact inference**: messages of the 3 exact BN inferences and of `ShaferShenoyMRFInference` scaled by powers
+          of 2 (exponents kept): no more `IncompatibleEvidence` when P(e) underflows (posteriors, MPE, CN sampling).
+        - **Exact inference**: `evidenceLog2Probability()`, declared in `EvidenceInference` and `EvidenceMRFInference`
+          (default: log2 of `evidenceProbability()`), computed in the log domain by LP, SS and the MRF inference.
+        - **Tensors**: scaling by powers of 2 (`tensorScaling.h`); **schedules**: post-processing of the result of
+          an operation (`setResultPostProcessing`).
+
+    - Behaviour changes
+
+        - **Exact inference**: `evidenceProbability` of `LazyPropagation`, `ShaferShenoyInference` and
+          `ShaferShenoyMRFInference` returns 0 for an impossible evidence (it raised `IncompatibleEvidence`).
+
+    - Optimizations
+
+        - **Markov random fields**: `ShaferShenoyMRFInference::evidenceProbability` 12 to 39 % faster (messages
+          toward a root per component, exponents kept, instead of the calibrated junction tree).
+
 ## Changelog for 3.5.1
 
 - pyAgrum

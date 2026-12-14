@@ -38,10 +38,28 @@
 #                                                                          #
 ############################################################################
 
+import math
+
 from numpy import argsort, array, clip, concatenate, cumsum, diff
 
 import pyagrum
 import pyagrum.bnmixture as BNM
+
+
+def _log2(x: float) -> float:
+  # binary logarithm, -inf for 0
+  return math.log2(x) if x > 0 else -math.inf
+
+
+def _log2EvidenceProbability(ie) -> float:
+  # log2 P(e) of an inference engine, -inf if the evidence is impossible in its BN. Computed in the log domain when
+  # the engine can: P(e) may be below the smallest float
+  try:
+    if hasattr(ie, "evidenceLog2Probability"):
+      return ie.evidenceLog2Probability()
+    return _log2(ie.evidenceProbability())
+  except pyagrum.IncompatibleEvidence:
+    return -math.inf
 
 
 def _weightedQuantile(values, weights, q: float) -> float:
@@ -158,18 +176,20 @@ class BNMixtureInference(IMixtureInference):
     # P(x | e) = sum_i w_i P_i(e) P_i(x | e) / sum_i w_i P_i(e)
     weights = {bn_name: self._bnm.weight(bn_name) for bn_name in self._inferences}
     if any(ie.nbrEvidence() > 0 for ie in self._inferences.values()):
+      # w_i P_i(e) in the log domain: P_i(e) may be below the smallest float (many observations), only the ratios
+      # of the weights matter
+      log2_weights = {}
       for bn_name, ie in self._inferences.items():
         if not hasattr(ie, "evidenceProbability"):
           raise pyagrum.InvalidArgument(
             f"Cannot compute the posterior of the mixture: {type(ie).__name__} does not compute the probability of "
             "the evidence."
           )
-        try:
-          weights[bn_name] *= ie.evidenceProbability()
-        except pyagrum.IncompatibleEvidence:  # impossible in this BN only
-          weights[bn_name] = 0.0
-      if sum(weights.values()) == 0:
+        log2_weights[bn_name] = _log2(weights[bn_name]) + _log2EvidenceProbability(ie)
+      highest = max(log2_weights.values())
+      if highest == -math.inf:
         raise pyagrum.IncompatibleEvidence("The evidence is impossible in every BN of the mixture.")
+      weights = {bn_name: 2.0 ** (log2_weight - highest) for bn_name, log2_weight in log2_weights.items()}
 
     ret = pyagrum.Tensor().fillWith(0)
     for bn_name, ie in self._inferences.items():

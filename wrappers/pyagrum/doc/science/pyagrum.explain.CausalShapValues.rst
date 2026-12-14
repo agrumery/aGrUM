@@ -23,6 +23,8 @@ and each distinct configuration :math:`b` of the players so obtained is weighted
 The number of occurrences of a configuration in the background is not used: its probability is already the weight.
 For the empty coalition, :math:`p_\emptyset(y) = P(y)` (under the condition below).
 
-**Implementation limit.** The expectation is exact when the background contains every configuration of the players
-of :math:`\bar S` with a non-zero probability under :math:`P_S`; otherwise it is restricted to the configurations
-present (and renormalized).
+**Implementation limit.** The expectation is exact when the background contains every configuration of the players of
+:math:`\bar S` with a non-zero probability under :math:`P_S`; otherwise it is restricted to the configurations present
+(and renormalized). The weights :math:`P_S(b_{\bar S})` are floating-point numbers: a weight below the smallest positive
+double (about :math:`5\cdot10^{-324}`, a configuration of several hundred players) counts as 0, and if all the weights
+of a coalition are below it, its value is 0.

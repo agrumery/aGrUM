@@ -38,6 +38,7 @@
 #                                                                          #
 ############################################################################
 
+import math
 import unittest
 
 import pyagrum as gum
@@ -117,6 +118,49 @@ class TestMixtureInference(pyAgrumTestCase):
     ie = BNM.BNMixtureInference(bnm)
     for v, v_ref in zip(ie.posterior("A").tolist(), [9.5 / 11, 1.5 / 11]):
       self.assertAlmostEqual(v, v_ref, places=10)
+
+  def testBNMixtureInference_evidenceBelowTheSmallestFloat(self):
+    # A -> O0..O999, all the Oi observed: P(e) ~ 0.3^1000 ~ 1e-523 in both BNs, below the smallest float. The
+    # posterior of the mixture is [0.5 P1(A) + 0.5 P2(A)] L(A) normalized, with L(a) = P(O=0 | a)^1000
+    n = 1000
+    b1 = gum.fastBN("A;" + ";".join(f"A->O{i}" for i in range(n)))
+    b1.cpt("A").fillWith([0.9, 0.1])
+    for i in range(n):
+      b1.cpt(f"O{i}")[{"A": 0}] = [0.3, 0.7]
+      b1.cpt(f"O{i}")[{"A": 1}] = [0.3003, 0.6997]
+    b2 = gum.BayesNet(b1)
+    b2.cpt("A").fillWith([0.1, 0.9])
+    bnm = BNM.BNMixture()
+    bnm.add("b1", b1, w=0.5)
+    bnm.add("b2", b2, w=0.5)
+    ie = BNM.BNMixtureInference(bnm)
+    ie.setEvidence({f"O{i}": 0 for i in range(n)})
+
+    # 0.5 * 0.5 prior on each value of A: p(A=1) = 1 / (1 + (0.3 / 0.3003)^1000)
+    p1 = 1.0 / (1.0 + math.exp(n * (math.log(0.3) - math.log(0.3003))))
+    for v, v_ref in zip(ie.posterior("A").tolist(), [1 - p1, p1]):
+      self.assertAlmostEqual(v, v_ref, places=9)
+
+  def testBNMixtureInference_impossibleEvidenceInOneBNBelowTheSmallestFloatInTheOther(self):
+    # the evidence is impossible in b1 (O0 = 0 has a null probability) and has a probability about 1e-523 in b2: the
+    # posterior of the mixture is the one of b2, p(A=1) = 0.9 * 0.3003^1000 / (0.1 * 0.3^1000 + 0.9 * 0.3003^1000)
+    n = 1000
+    b2 = gum.fastBN("A;" + ";".join(f"A->O{i}" for i in range(n)))
+    b2.cpt("A").fillWith([0.1, 0.9])
+    for i in range(n):
+      b2.cpt(f"O{i}")[{"A": 0}] = [0.3, 0.7]
+      b2.cpt(f"O{i}")[{"A": 1}] = [0.3003, 0.6997]
+    b1 = gum.BayesNet(b2)
+    b1.cpt("O0").fillWith([0.0, 1.0, 0.0, 1.0])
+    bnm = BNM.BNMixture()
+    bnm.add("b1", b1, w=0.9)
+    bnm.add("b2", b2, w=0.1)
+    ie = BNM.BNMixtureInference(bnm)
+    ie.setEvidence({f"O{i}": 0 for i in range(n)})
+
+    p1 = 1.0 / (1.0 + math.exp(math.log(0.1 / 0.9) + n * (math.log(0.3) - math.log(0.3003))))
+    for v, v_ref in zip(ie.posterior("A").tolist(), [1 - p1, p1]):
+      self.assertAlmostEqual(v, v_ref, places=9)
 
   def testBNMixtureInference_impossibleEvidenceRaises(self):
     b1 = gum.fastBN("A->B")

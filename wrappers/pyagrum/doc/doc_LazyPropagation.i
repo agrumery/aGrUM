@@ -53,6 +53,35 @@ LazyPropagation(bn) -> LazyPropagation
         - **bn** (`pyagrum.BayesNet`) -- a Bayesian network
 "
 
+// replaces the docstring given by ADD_GENERIC_INFERENCE_DOC (doc_GenericInference.i, included before)
+%feature("docstring") gum::LazyPropagation<double>::evidenceProbability
+"
+Returns the probability of the evidence.
+
+Returns
+-------
+float
+  the probability of the evidence: 0 when the evidence is impossible (no exception, unlike the posteriors), but
+  also when it is below the smallest positive float (about 5e-324). A null value thus does not mean an impossible
+  evidence: `pyagrum.LazyPropagation.evidenceLog2Probability` is then finite, and -inf only for an impossible
+  evidence.
+"
+
+%feature("docstring") gum::LazyPropagation<double>::evidenceLog2Probability
+"
+Returns the binary logarithm of the probability of the evidence.
+
+Unlike ``log2(evidenceProbability())``, it is finite even when the probability of the evidence is below the smallest
+positive float (about 5e-324, for instance after a long series of observations), where
+`pyagrum.LazyPropagation.evidenceProbability` returns 0.
+
+Returns
+-------
+float
+  log2 of the probability of the evidence; -inf only when the evidence is impossible (no exception, unlike the
+  posteriors)
+"
+
 %feature("docstring") gum::LazyPropagation<double>::mpe
 "
 Find the Most Probable Explanation (MPE) given the evidence (if any) added into LazyPropagation

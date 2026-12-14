@@ -38,6 +38,7 @@
 #                                                                          #
 ############################################################################
 
+import math
 import unittest
 import warnings
 
@@ -201,6 +202,46 @@ class LazyPropagationTestCase(pyAgrumTestCase):
       with warnings.catch_warnings():
         warnings.simplefilter("error")
         engine(bn).setFindBarrenNodesType(0)
+
+  def testEvidenceLog2ProbabilityIsTheLog2OfEvidenceProbability(self):
+    bn = gum.fastBN("A->B->C<-D;A->D", 3)
+    probabilities = []
+    for engine in (gum.LazyPropagation, gum.ShaferShenoyInference):
+      ie = engine(bn)
+      ie.setEvidence({"C": 1, "A": [0.2, 0.5, 1.0]})
+      self.assertAlmostEqual(ie.evidenceLog2Probability(), math.log2(ie.evidenceProbability()), places=10)
+      probabilities.append(ie.evidenceLog2Probability())
+    self.assertAlmostEqual(probabilities[0], probabilities[1], places=10)
+
+  def testEvidenceLog2ProbabilityBelowTheSmallestFloat(self):
+    # A -> O0..O999, all the Oi observed to 0: P(e) = 0.9 * 0.3^1000 + 0.1 * 0.3003^1000, about 1e-523
+    n = 1000
+    bn = gum.fastBN("A;" + ";".join(f"A->O{i}" for i in range(n)))
+    bn.cpt("A").fillWith([0.9, 0.1])
+    for i in range(n):
+      bn.cpt(f"O{i}")[{"A": 0}] = [0.3, 0.7]
+      bn.cpt(f"O{i}")[{"A": 1}] = [0.3003, 0.6997]
+    log2_terms = [math.log2(0.9) + n * math.log2(0.3), math.log2(0.1) + n * math.log2(0.3003)]
+    top = max(log2_terms)
+    expected = top + math.log2(sum(2.0 ** (t - top) for t in log2_terms))
+
+    for engine in (gum.LazyPropagation, gum.ShaferShenoyInference):
+      ie = engine(bn)
+      ie.setEvidence({f"O{i}": 0 for i in range(n)})
+      self.assertAlmostEqual(ie.evidenceLog2Probability() / expected, 1.0, places=12)
+      self.assertEqual(ie.evidenceProbability(), 0.0)
+
+  def testEvidenceLog2ProbabilityOfAnImpossibleEvidence(self):
+    bn = gum.fastBN("A->B")
+    bn.cpt("B")[{"A": 0}] = [1.0, 0.0]
+    bn.cpt("B")[{"A": 1}] = [1.0, 0.0]
+    for engine in (gum.LazyPropagation, gum.ShaferShenoyInference):
+      ie = engine(bn)
+      ie.setEvidence({"B": 1})
+      self.assertEqual(ie.evidenceLog2Probability(), -math.inf)
+      self.assertEqual(ie.evidenceProbability(), 0.0)
+      with self.assertRaises(gum.IncompatibleEvidence):
+        ie.posterior("A")
 
 
 ts = unittest.TestSuite()

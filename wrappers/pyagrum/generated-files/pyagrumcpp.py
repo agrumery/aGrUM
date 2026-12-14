@@ -21209,18 +21209,36 @@ class LazyPropagation(object):
     def evidenceProbability(self) -> float:
         r"""
 
+        Returns the probability of the evidence.
+
         Returns
         -------
         float
-          the probability of evidence
-
-        Raises
-        ------
-        pyagrum.IncompatibleEvidence
-          If the evidence is impossible (its probability is 0)
+          the probability of the evidence: 0 when the evidence is impossible (no exception, unlike the posteriors), but
+          also when it is below the smallest positive float (about 5e-324). A null value thus does not mean an impossible
+          evidence: `pyagrum.LazyPropagation.evidenceLog2Probability` is then finite, and -inf only for an impossible
+          evidence.
 
         """
         return _pyagrumcpp.LazyPropagation_evidenceProbability(self)
+
+    def evidenceLog2Probability(self) -> float:
+        r"""
+
+        Returns the binary logarithm of the probability of the evidence.
+
+        Unlike ``log2(evidenceProbability())``, it is finite even when the probability of the evidence is below the smallest
+        positive float (about 5e-324, for instance after a long series of observations), where
+        `pyagrum.LazyPropagation.evidenceProbability` returns 0.
+
+        Returns
+        -------
+        float
+          log2 of the probability of the evidence; -inf only when the evidence is impossible (no exception, unlike the
+          posteriors)
+
+        """
+        return _pyagrumcpp.LazyPropagation_evidenceLog2Probability(self)
 
     def mpe(self) -> "pyagrum.Instantiation":
         r"""
@@ -22166,18 +22184,36 @@ class ShaferShenoyInference(object):
     def evidenceProbability(self) -> float:
         r"""
 
+        Returns the probability of the evidence.
+
         Returns
         -------
         float
-          the probability of evidence
-
-        Raises
-        ------
-        pyagrum.IncompatibleEvidence
-          If the evidence is impossible (its probability is 0)
+          the probability of the evidence: 0 when the evidence is impossible (no exception, unlike the posteriors), but
+          also when it is below the smallest positive float (about 5e-324). A null value thus does not mean an impossible
+          evidence: `pyagrum.ShaferShenoyInference.evidenceLog2Probability` is then finite, and -inf only for an impossible
+          evidence.
 
         """
         return _pyagrumcpp.ShaferShenoyInference_evidenceProbability(self)
+
+    def evidenceLog2Probability(self) -> float:
+        r"""
+
+        Returns the binary logarithm of the probability of the evidence.
+
+        Unlike ``log2(evidenceProbability())``, it is finite even when the probability of the evidence is below the smallest
+        positive float (about 5e-324, for instance after a long series of observations), where
+        `pyagrum.ShaferShenoyInference.evidenceProbability` returns 0.
+
+        Returns
+        -------
+        float
+          log2 of the probability of the evidence; -inf only when the evidence is impossible (no exception, unlike the
+          posteriors)
+
+        """
+        return _pyagrumcpp.ShaferShenoyInference_evidenceLog2Probability(self)
 
     def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
         """
@@ -23942,8 +23978,8 @@ class GibbsSampling(object):
       :class:`pyagrum.OperationNotAllowed`. This does not prove that the evidence is impossible: with
       very rare compatible configurations (e.g. long chains of deterministic constraints), the search
       may fail and its outcome may depend on the random seed. An exact inference such as
-      :class:`pyagrum.LazyPropagation` can check it (``evidenceProbability()`` raises
-      :class:`pyagrum.IncompatibleEvidence` for an impossible evidence).
+      :class:`pyagrum.LazyPropagation` can check it (`pyagrum.LazyPropagation.evidenceLog2Probability`
+      is -inf only for an impossible evidence).
 
     """
 
@@ -24938,7 +24974,7 @@ class ImportanceSampling(object):
       ``sampling.maxConsecutiveRejections`` (read when the inference is created), or if the time limit
       (`pyagrum.ImportanceSampling.setMaxTime`) is reached before any compatible draw. The evidence then has a
       null or very small probability: an exact inference such as `pyagrum.LazyPropagation` can tell
-      (``evidenceProbability()`` raises `pyagrum.IncompatibleEvidence` for an impossible evidence).
+      (`pyagrum.LazyPropagation.evidenceLog2Probability` is -inf only for an impossible evidence).
 
     """
 
@@ -25865,7 +25901,7 @@ class WeightedSampling(object):
       ``sampling.maxConsecutiveRejections`` (read when the inference is created), or if the time limit
       (`pyagrum.WeightedSampling.setMaxTime`) is reached before any compatible draw. The evidence then has a
       null or very small probability: an exact inference such as `pyagrum.LazyPropagation` can tell
-      (``evidenceProbability()`` raises `pyagrum.IncompatibleEvidence` for an impossible evidence).
+      (`pyagrum.LazyPropagation.evidenceLog2Probability` is -inf only for an impossible evidence).
 
     """
 
@@ -26792,7 +26828,7 @@ class MonteCarloSampling(object):
       ``sampling.maxConsecutiveRejections`` (read when the inference is created), or if the time limit
       (`pyagrum.MonteCarloSampling.setMaxTime`) is reached before any compatible draw. The evidence then has a
       null or very small probability: an exact inference such as `pyagrum.LazyPropagation` can tell
-      (``evidenceProbability()`` raises `pyagrum.IncompatibleEvidence` for an impossible evidence).
+      (`pyagrum.LazyPropagation.evidenceLog2Probability` is -inf only for an impossible evidence).
 
     """
 

@@ -16,5 +16,7 @@ when the background covers the support, differs from the mean log-likelihood of 
 and conditional values.
 
 **Implementation limit.** As for `pyagrum.explain.CausalShapValues`, the expectation is exact only when the background
-contains every configuration of :math:`\bar S` with a non-zero probability under :math:`P_S`; otherwise it is
-restricted to the configurations present (and renormalized).
+contains every configuration of :math:`\bar S` with a non-zero probability under :math:`P_S`; otherwise it is restricted
+to the configurations present (and renormalized). The weights :math:`P_S(b_{\bar S})` are floating-point numbers: a
+weight below the smallest positive double (about :math:`5\cdot10^{-324}`, a configuration of several hundred variables)
+counts as 0, and if all the weights of a coalition are below it, its value is 0.

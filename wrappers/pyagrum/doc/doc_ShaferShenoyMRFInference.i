@@ -63,6 +63,35 @@ pyagrum.IMarkovRandomField
     the Markov random field
 "
 
+// replaces the docstring given by ADD_GENERIC_INFERENCE_DOC (doc_GenericInference.i, included before)
+%feature("docstring") gum::ShaferShenoyMRFInference<double>::evidenceProbability
+"
+Returns the probability of the evidence.
+
+Returns
+-------
+float
+  the probability of the evidence: 0 when the evidence is impossible (no exception, unlike the posteriors), but
+  also when it is below the smallest positive float (about 5e-324). A null value thus does not mean an impossible
+  evidence: `pyagrum.ShaferShenoyMRFInference.evidenceLog2Probability` is then finite, and -inf only for an
+  impossible evidence.
+"
+
+%feature("docstring") gum::ShaferShenoyMRFInference<double>::evidenceLog2Probability
+"
+Returns the binary logarithm of the probability of the evidence.
+
+Unlike ``log2(evidenceProbability())``, it is finite even when the probability of the evidence is below the smallest
+positive float (about 5e-324, for instance with many observed variables), where
+`pyagrum.ShaferShenoyMRFInference.evidenceProbability` returns 0.
+
+Returns
+-------
+float
+  the binary logarithm of the probability of the evidence: 0 without evidence, -inf only for an impossible evidence
+  (no exception).
+"
+
 %feature("docstring") gum::ShaferShenoyMRFInference<double>::jointMutualInformation
 "
 Compute the joint mutual information (interaction information) among a set of target variables.

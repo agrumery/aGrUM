@@ -1385,18 +1385,36 @@ class ShaferShenoyMRFInference(object):
     def evidenceProbability(self) -> float:
         r"""
 
+        Returns the probability of the evidence.
+
         Returns
         -------
         float
-          the probability of evidence
-
-        Raises
-        ------
-        pyagrum.IncompatibleEvidence
-          If the evidence is impossible (its probability is 0)
+          the probability of the evidence: 0 when the evidence is impossible (no exception, unlike the posteriors), but
+          also when it is below the smallest positive float (about 5e-324). A null value thus does not mean an impossible
+          evidence: `pyagrum.ShaferShenoyMRFInference.evidenceLog2Probability` is then finite, and -inf only for an
+          impossible evidence.
 
         """
         return _mrfcpp.ShaferShenoyMRFInference_evidenceProbability(self)
+
+    def evidenceLog2Probability(self) -> float:
+        r"""
+
+        Returns the binary logarithm of the probability of the evidence.
+
+        Unlike ``log2(evidenceProbability())``, it is finite even when the probability of the evidence is below the smallest
+        positive float (about 5e-324, for instance with many observed variables), where
+        `pyagrum.ShaferShenoyMRFInference.evidenceProbability` returns 0.
+
+        Returns
+        -------
+        float
+          the binary logarithm of the probability of the evidence: 0 without evidence, -inf only for an impossible evidence
+          (no exception).
+
+        """
+        return _mrfcpp.ShaferShenoyMRFInference_evidenceLog2Probability(self)
 
     def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[pyagrum.Tensor]) -> None:
         """

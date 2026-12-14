@@ -61,7 +61,7 @@ Python. See the [pyAgrum documentation](https://pyagrum.readthedocs.io/) for the
   fragments, mutilation by interventions and observations.
 - I/O: BIF, BIFXML, DSL, XDSL, NET (Hugin), UAI, O3PRM, GUM (jgum/bgum), pickle; CNF encodings (C++).
 - Exact inference: lazy propagation, Shafer-Shenoy, variable elimination (posteriors, joint posteriors, evidence impact,
-  soft and hard evidence); MPE by lazy propagation.
+  soft and hard evidence); MPE by lazy propagation; probability of evidence, also as a logarithm.
 - Approximate inference: loopy belief propagation; Gibbs, Monte Carlo, weighted and importance sampling, each optionally
   initialised by loopy belief propagation; quantum sampling, with Grover amplification for evidence (qBN, Python).
 - Parameter learning: maximum likelihood, EM with missing values, priors.
@@ -91,7 +91,8 @@ Python. See the [pyAgrum documentation](https://pyagrum.readthedocs.io/) for the
 
 - Build: from scratch, fast syntax (`A--B--C`), from a Bayesian network (moralization).
 - I/O: UAI, GUM (jgum/bgum), pickle.
-- Inference: Shafer-Shenoy (exact: posteriors, joint posteriors, evidence impact).
+- Inference: Shafer-Shenoy (exact: posteriors, joint posteriors, evidence impact, probability of evidence, also as a
+  logarithm).
 - Display as an undirected graph or as a factor graph.
 
 ## Credal networks

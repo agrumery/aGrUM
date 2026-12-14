@@ -66,6 +66,6 @@ repaired.
   :class:`pyagrum.OperationNotAllowed`. This does not prove that the evidence is impossible: with
   very rare compatible configurations (e.g. long chains of deterministic constraints), the search
   may fail and its outcome may depend on the random seed. An exact inference such as
-  :class:`pyagrum.LazyPropagation` can check it (``evidenceProbability()`` raises
-  :class:`pyagrum.IncompatibleEvidence` for an impossible evidence).
+  :class:`pyagrum.LazyPropagation` can check it (`pyagrum.LazyPropagation.evidenceLog2Probability`
+  is -inf only for an impossible evidence).
 "
