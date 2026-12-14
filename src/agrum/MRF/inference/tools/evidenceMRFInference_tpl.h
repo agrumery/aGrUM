@@ -47,6 +47,8 @@
  */
 
 
+#include <cmath>
+
 #include <agrum/MRF/inference/tools/evidenceMRFInference.h>   // to ease IDE parser
 
 namespace gum {
@@ -68,5 +70,9 @@ namespace gum {
     GUM_DESTRUCTOR(EvidenceMRFInference);
   }
 
+  template < GUM_Numeric GUM_SCALAR >
+  GUM_SCALAR EvidenceMRFInference< GUM_SCALAR >::evidenceLog2Probability() {
+    return std::log2(evidenceProbability());
+  }
 
 } /* namespace gum */

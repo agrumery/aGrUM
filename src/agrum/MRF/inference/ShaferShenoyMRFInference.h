@@ -56,6 +56,7 @@
 
 #include <agrum/base/graphicalModels/inference/scheduler/scheduledInference.h>
 #include <agrum/base/graphs/algorithms/triangulations/defaultTriangulation.h>
+#include <agrum/base/multidim/utils/tensorScaling.h>
 #include <agrum/MRF/inference/tools/evidenceMRFInference.h>
 #include <agrum/MRF/inference/tools/jointTargetedMRFInference.h>
 
@@ -72,23 +73,6 @@ namespace gum {
   INLINE static Tensor< GUM_SCALAR > SSNewMNprojTensor(const Tensor< GUM_SCALAR >& t1,
                                                        const gum::VariableSet&     del_vars);
 
-  // whether the maximum of t is positive and finite; if so, exponent is e where max = m.2^e with
-  // m in [0.5,1)
-  template < GUM_Numeric GUM_SCALAR >
-  static bool SSNewMNmaxExponent(const Tensor< GUM_SCALAR >& t, int& exponent);
-
-  // the function used to project the tables of the messages: SSNewMNprojTensor followed by a
-  // multiplication by a power of 2 (exact in floating point) that brings the maximum into [0.5,1)
-  template < GUM_Numeric GUM_SCALAR >
-  static Tensor< GUM_SCALAR > SSNewMNprojScaledTensor(const Tensor< GUM_SCALAR >& t1,
-                                                      const gum::VariableSet&     del_vars);
-
-  // the function used to combine again the factors of a clique whose product is out of range:
-  // SSNewMNmultiTensor followed by the same multiplication by a power of 2
-  template < GUM_Numeric GUM_SCALAR >
-  static Tensor< GUM_SCALAR > SSNewMNmultiScaledTensor(const Tensor< GUM_SCALAR >& t1,
-                                                       const Tensor< GUM_SCALAR >& t2);
-
   /**
    * @class ShaferShenoyMRFInference ShaferShenoyMRFInference.h
    * <agrum/MRF/inference/ShaferShenoyMRFInference.h>
@@ -99,16 +83,16 @@ namespace gum {
    * @details The factors of a Markov random field are not normalized: the products of factors
    * and messages may overflow or underflow. Two kinds of tables are multiplied by a power of 2
    * (exact in floating point, the normalized posteriors are unchanged):
-   * - each message, whose maximum is brought into [0.5,1) (SSNewMNprojScaledTensor);
+   * - each message, whose maximum is brought into [0.5,1) after its projection (_scaleMessage_,
+   *   directly or by the operation of the schedule computing it), its exponent being kept in
+   *   _message_exponents_;
    * - the tensor of a clique combined from several tensors, only when the exponent of its
    *   maximum exceeds half the range of exponents, or combined again with scaled products if it
-   *   overflowed or underflowed (_fitCliqueTensorRange_, scale kept in _clique_ss_log_scale_).
+   *   overflowed or underflowed (_fitCliqueTensorRange_, scale kept in _clique_ss_log2_scale_).
    *
-   * Z(e) is computed as a logarithm from the calibrated junction tree, whatever the scales of the
-   * messages (_logEvidenceMass_): ln Z(e) = sum_c ln B_c - sum_s ln M_s + sum ln(constants), a
-   * consequence of the clique tree invariant (D. Koller and N. Friedman, Probabilistic Graphical
-   * Models: Principles and Techniques, MIT Press, 2009, section 10.2.3, Proposition 10.3, p. 361),
-   * and evidenceProbability() returns exp(ln Z(e) - ln Z), ln Z being computed once without
+   * Z(e) is computed as a binary logarithm from the messages sent toward a root of each connected
+   * component of the junction tree, the scales being added back (_log2EvidenceMass_), and
+   * evidenceLog2Probability() returns log2 Z(e) - log2 Z, log2 Z being computed once without
    * evidence.
    */
   template < GUM_Numeric GUM_SCALAR >
@@ -153,13 +137,25 @@ namespace gum {
      **/
     const JunctionTree* junctionTree();
 
-    /// returns the probability of evidence
-    /**
-     * P(e) = Z(e) / Z. The partition function Z is computed (by an inference without evidence) at
-     * the first call and kept until the MRF assigned to the engine changes.
+    /** @brief returns the probability of evidence
+     *
+     * It is 0 when the evidence is impossible (no exception, unlike the posteriors), but also when
+     * it is below the smallest positive GUM_SCALAR (about 5e-324 for double): 0 does not mean an
+     * impossible evidence, evidenceLog2Probability() is then finite. Computed as
+     * exp2(evidenceLog2Probability()): its relative error is about |log2 P(e)| times the machine
+     * epsilon (about 1e-13 for P(e) = 1e-300). */
+    GUM_SCALAR evidenceProbability() final;
+
+    /** @brief returns the binary logarithm of the probability of evidence
+     *
+     * P(e) = Z(e) / Z, computed in the log domain: finite even when P(e) is below the smallest
+     * positive GUM_SCALAR, unlike log2(evidenceProbability()). The partition function Z is computed
+     * (by an inference without evidence) at the first call and kept until the MRF assigned to the
+     * engine changes.
+     * @return log2 P(e); -infinity only when the evidence is impossible (no exception)
      * @warning modifying in place the values of a factor of the MRF is not detected by the engine.
      */
-    GUM_SCALAR evidenceProbability() final;
+    GUM_SCALAR evidenceLog2Probability() final;
 
     /// @}
 
@@ -264,26 +260,29 @@ namespace gum {
     const Tensor< GUM_SCALAR >& jointPosterior_(const NodeSet& wanted_target,
                                                 const NodeSet& declared_target) final;
 
-    /// returns a fresh tensor equal to P(argument,evidence)
+    /// returns a fresh tensor proportional to P(argument,evidence)
     Tensor< GUM_SCALAR >* unnormalizedJointPosterior_(NodeId id) final;
 
-    /// returns a fresh tensor equal to P(argument,evidence)
+    /// returns a fresh tensor proportional to P(argument,evidence)
     Tensor< GUM_SCALAR >* unnormalizedJointPosterior_(const NodeSet& set) final;
 
 
     private:
-    /** @brief returns the natural logarithm of the unnormalized mass Z(e) of the evidence (the
+    /** @brief returns the binary logarithm of the unnormalized mass Z(e) of the evidence (the
      * partition function without evidence)
      *
-     * The messages are scaled (see SSNewMNprojScaledTensor), hence Z(e) is computed from the
-     * calibrated junction tree, whatever the scale of the messages: for each clique c and each
-     * separator s, B_c is the mass of the product of the tensor of c (multiplied back by its scale
-     * _clique_ss_log_scale_, or the tensors of c if this scale is unknown) with the messages it
-     * receives and M_s the mass of the product of the two messages through s. Then
-     * ln Z(e) = sum_c ln B_c - sum_s ln M_s + sum ln(constants), since the product of these
-     * clique tables divided by the product of these separator tables is the product of the factors.
+     * For each connected component of the junction tree, the messages are collected toward a
+     * root r. The message sent by a clique c to its parent p is computed from the tensor of c,
+     * divided by 2^s_c (_clique_ss_log2_scale_), and is multiplied by 2^-e_(c->p)
+     * (_message_exponents_). With B_r the mass of the product of the tensor of r with the messages
+     * it receives, the binary logarithm of the mass of the component is then
+     * log2 B_r + s_r + sum_(c->p) (s_c + e_(c->p)). When s_c (NaN) or e_(c->p)
+     * (_unknown_exponent_messages_) is unknown, the term of arc (c,p) is computed as
+     * log2 B_c - log2 M_(c->p), M_(c->p) being the mass of the message, B_c being computed from
+     * the tensors of c themselves if s_c is unknown. log2 Z(e) is the sum of these masses and of
+     * the binary logarithms of the constants.
      * @throw IncompatibleEvidence if Z(e) = 0 */
-    GUM_SCALAR _logEvidenceMass_();
+    GUM_SCALAR _log2EvidenceMass_();
 
     /** @brief brings the tensor of a clique combined from several tensors back into range
      *
@@ -291,12 +290,12 @@ namespace gum {
      * half the range of exponents, it is multiplied by a power of 2 (exact, the messages and the
      * posteriors do not depend on this scale); if it is not finite or null, the tensors of the
      * clique are combined again, each product being scaled. The usual tables are left unchanged.
-     * The scale is stored into _clique_ss_log_scale_.
+     * The scale is stored into _clique_ss_log2_scale_.
      * @pre _clique_ss_tensor_[clique] is the result of a combination (owned by the engine) */
     void _fitCliqueTensorRange_(NodeId clique);
 
-    /// the natural logarithm of the partition function Z of the MRF (cache for evidenceProbability)
-    std::optional< GUM_SCALAR > _log_partition_function_;
+    /// log2 Z, Z being the partition function of the MRF (cache for evidenceLog2Probability)
+    std::optional< GUM_SCALAR > _log2_partition_function_;
 
     using _TensorSet_           = Set< const Tensor< GUM_SCALAR >* >;
     using _ScheduleMultiDimSet_ = Set< const IScheduleMultiDim* >;
@@ -306,7 +305,10 @@ namespace gum {
     Tensor< GUM_SCALAR > (*_projection_op_)(const Tensor< GUM_SCALAR >&, const gum::VariableSet&)
         = SSNewMNprojTensor;
 
-    /// the operator for performing the combinations
+    /** @brief the operator for performing the combinations of the messages and of the posteriors
+     *
+     * The tensors of the cliques are combined by plain products, their scale being set by
+     * _fitCliqueTensorRange_. multiplyAndScale after an underflow (_scaleTheCombinations_). */
     Tensor< GUM_SCALAR > (*_combination_op_)(const Tensor< GUM_SCALAR >&,
                                              const Tensor< GUM_SCALAR >&) = SSNewMNmultiTensor;
 
@@ -324,6 +326,9 @@ namespace gum {
 
     /// the join (or junction) tree used to answer the last inference query
     JoinTree* _JT_{nullptr};
+
+    /// a root for each connected component of _JT_ (for the probability of evidence)
+    std::vector< NodeId > _roots_;
 
     /// the junction tree to answer the last inference query
     JunctionTree* _junctionTree_{nullptr};
@@ -375,10 +380,28 @@ namespace gum {
      * corresponding list of tensors in _clique_ss_tensor_. */
     NodeProperty< const IScheduleMultiDim* > _clique_ss_tensor_;
 
-    /** @brief for each clique whose tensor is combined from several tensors, the natural logarithm
-     * of the factor by which _fitCliqueTensorRange_ divided it (0 if unchanged, NaN if unknown:
+    /** @brief for each clique whose tensor is combined from several tensors, the binary logarithm
+     * of the power of 2 by which _fitCliqueTensorRange_ divided it (0 if unchanged, NaN if unknown:
      * the tensors were combined again with scaled products) */
-    NodeProperty< GUM_SCALAR > _clique_ss_log_scale_;
+    NodeProperty< GUM_SCALAR > _clique_ss_log2_scale_;
+
+    /** @brief the binary exponents of the messages: the message sent along arc (c,p) was
+     * multiplied by 2^-e after its projection (_scaleMessage_), e being the exponent of the arc
+     *
+     * With schedules, e is written by the operation computing the message when the schedule is
+     * executed. */
+    ArcProperty< int > _message_exponents_;
+
+    /// the messages computed with scaled products, whose exponent does not give their scale
+    ArcSet _unknown_exponent_messages_;
+
+    /// whether the products of the messages and of the posteriors are scaled (multiplyAndScale)
+    bool _scaled_combinations_{false};
+
+    /** @brief brings the maximum of a message into [0.5,1) by a power of 2 (always, the factors of
+     * an MRF being of any magnitude)
+     * @return the exponent e such that t was multiplied by 2^-e */
+    static int _scaleMessage_(Tensor< GUM_SCALAR >& t);
 
     /// the list of all tensors stored in the separators after inferences
     /** This structure contains all the arcs of the join tree (edges in both
@@ -482,28 +505,35 @@ namespace gum {
     /// invalidate all messages, posteriors and created tensors
     void _invalidateAllMessages_();
 
-    /** @brief removes variables del_vars from a list of tensors and
-     * returns the resulting list using schedules
+    /// remove all the messages and the tensors they created (the posteriors are kept)
+    void _clearAllMessages_();
+
+    /** @brief scales the products of the messages and of the posteriors from now on
      *
-     * proj is the projection: SSNewMNprojScaledTensor for the messages, _projection_op_
-     * otherwise */
-    const IScheduleMultiDim* _marginalizeOut_(
-        Schedule&             schedule,
-        _ScheduleMultiDimSet_ pot_list,
-        gum::VariableSet&     del_vars,
-        gum::VariableSet&     kept_vars,
-        Tensor< GUM_SCALAR > (*proj)(const Tensor< GUM_SCALAR >&, const gum::VariableSet&));
+     * A product of a clique tensor and of messages may underflow although the evidence is possible:
+     * the messages are then computed again on demand with multiplyAndScale.
+     * @return false if the products were already scaled */
+    bool _scaleTheCombinations_();
+
+    /// puts back the plain products (fired by the changes of the evidence and of the model)
+    void _resetTheCombinations_();
+
+    /// log2 Z(e), -infinity if the evidence is impossible: a null mass is computed again with
+    /// scaled products (see _scaleTheCombinations_)
+    GUM_SCALAR _log2EvidenceMassWithScaling_();
 
     /** @brief removes variables del_vars from a list of tensors and
-     * returns the resulting list directly without schedules
-     *
-     * proj is the projection: SSNewMNprojScaledTensor for the messages, _projection_op_
-     * otherwise */
-    const IScheduleMultiDim* _marginalizeOut_(
-        _ScheduleMultiDimSet_& pot_list,
-        gum::VariableSet&      del_vars,
-        gum::VariableSet&      kept_vars,
-        Tensor< GUM_SCALAR > (*proj)(const Tensor< GUM_SCALAR >&, const gum::VariableSet&));
+     * returns the resulting list using schedules */
+    const IScheduleMultiDim* _marginalizeOut_(Schedule&             schedule,
+                                              _ScheduleMultiDimSet_ pot_list,
+                                              gum::VariableSet&     del_vars,
+                                              gum::VariableSet&     kept_vars);
+
+    /** @brief removes variables del_vars from a list of tensors and
+     * returns the resulting list directly without schedules */
+    const IScheduleMultiDim* _marginalizeOut_(_ScheduleMultiDimSet_& pot_list,
+                                              gum::VariableSet&      del_vars,
+                                              gum::VariableSet&      kept_vars);
 
     /// creates the message sent by clique from_id to clique to_id using schedules
     void _produceMessage_(Schedule& schedule, NodeId from_id, NodeId to_id);
@@ -523,10 +553,10 @@ namespace gum {
     /// computes the unnormalized posterior of a node without using schedules
     Tensor< GUM_SCALAR >* _unnormalizedJointPosterior_(NodeId id);
 
-    /// returns a fresh tensor equal to P(argument,evidence) using schedules
+    /// returns a fresh tensor proportional to P(argument,evidence) using schedules
     Tensor< GUM_SCALAR >* _unnormalizedJointPosterior_(Schedule& schedule, const NodeSet& set);
 
-    /// returns a fresh tensor equal to P(argument,evidence) without using schedules
+    /// returns a fresh tensor proportional to P(argument,evidence) without using schedules
     Tensor< GUM_SCALAR >* _unnormalizedJointPosterior_(const NodeSet& set);
 
 

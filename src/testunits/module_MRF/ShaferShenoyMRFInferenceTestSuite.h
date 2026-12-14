@@ -581,6 +581,41 @@ namespace gum_tests {
     GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(ie.posterior("A"), fresh.posterior("A"), epsilon);
   }
 
+  // the partition function Z kept for P(e) = Z(e) / Z is computed again after invalidateTensors()
+  GUM_TEST(EvidenceProbabilityAfterInvalidateTensors) {
+    auto  mrf       = gum::MarkovRandomField< double >::fastPrototype("A--B;B--C");
+    auto& factor_ab = mrf.factor(std::vector< std::string >{"A", "B"});
+    auto& factor_bc = mrf.factor(std::vector< std::string >{"B", "C"});
+    factor_ab.fillWith({1.0, 1.0, 1.0, 1.0});
+    factor_bc.fillWith({1.0, 2.0, 3.0, 4.0});
+
+    gum::ShaferShenoyMRFInference< double > ie(&mrf);
+    ie.addEvidence("C", 0);
+    const double pe_before = ie.evidenceProbability();   // Z is computed and kept here
+
+    // the factor over (A, B) changes the marginal of B, hence P(C = 0)
+    factor_ab.fillWith({1.0, 9.0, 1.0, 1.0});
+    ie.invalidateTensors();
+
+    gum::ShaferShenoyMRFInference< double > fresh(&mrf);
+    fresh.addEvidence("C", 0);
+    const double pe_after = fresh.evidenceProbability();
+    CHECK_GT(std::abs(pe_after - pe_before), 1e-3);   // the change really modifies P(e)
+
+    CHECK_EQ(ie.evidenceProbability(), doctest::Approx(pe_after));
+    CHECK_EQ(ie.evidenceLog2Probability(), doctest::Approx(fresh.evidenceLog2Probability()));
+
+    // a second change, once P(e) and the posteriors were computed again
+    (void)ie.posterior("A");
+    factor_bc.fillWith({4.0, 1.0, 1.0, 4.0});
+    ie.invalidateTensors();
+    fresh.invalidateTensors();
+    CHECK_EQ(ie.evidenceProbability(), doctest::Approx(fresh.evidenceProbability()));
+    GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(ie.posterior("A"),
+                                                  fresh.posterior("A"),
+                                                  gum::config().epsilonStandard());
+  }
+
   // the mass carried by the messages grows (or decreases) exponentially with the number of
   // factors: the inference must neither overflow (NaN) nor underflow (IncompatibleEvidence).
   // n = 400: direct computations; n = 1100: more than 10^6 values in the cliques, schedules
@@ -664,5 +699,192 @@ namespace gum_tests {
       for (const auto* name: {"A", "B", "C"})
         GUM_CHECK_TENSOR_ALMOST_EQUALS_DELTA(iek.posterior(name), ie.posterior(name), 1e-9);
     }
+  }
+
+  // log2 P(e) stays finite when P(e) underflows: chain of 2000 variables with 10 values, uniform
+  // factors, one variable out of two observed, P(e) = 10^-1000 = 2^-(1000 log2 10)
+  GUM_TEST(EvidenceLog2ProbabilityBelowTheSmallestDouble) {
+    const gum::Size                         n  = 2000;
+    const auto                              mn = ShaferShenoyMRFInferenceTestSuite::chain(n, 1.0);
+    gum::ShaferShenoyMRFInference< double > ie(&mn);
+    for (gum::Idx i = 0; i < n; i += 2)
+      ie.addEvidence("X" + std::to_string(i), 3);
+    CHECK_EQ(ie.evidenceLog2Probability(), doctest::Approx(-1000.0 * std::log2(10.0)));
+    CHECK_EQ(ie.evidenceProbability(), 0.0);
+
+    // also through the interface of the engines computing P(e)
+    gum::EvidenceMRFInference< double >& evidence_inference = ie;
+    CHECK_EQ(evidence_inference.evidenceLog2Probability(),
+             doctest::Approx(-1000.0 * std::log2(10.0)));
+
+    // without evidence, log2 P(e) = 0
+    gum::ShaferShenoyMRFInference< double > ie2(&mn);
+    CHECK_EQ(ie2.evidenceLog2Probability(), 0.0);
+  }
+
+  // an impossible evidence: P(e) = 0 and log2 P(e) = -inf without exception, the posteriors raise
+  GUM_TEST(ImpossibleEvidenceProbability) {
+    auto                  mn = gum::MarkovRandomField< double >::fastPrototype("A--B;B--C");
+    gum::Tensor< double > b_is_0;   // the factor of A and B is null for B = 1
+    b_is_0 << mn.variable("A") << mn.variable("B");
+    for (gum::Instantiation inst(b_is_0); !inst.end(); ++inst)
+      b_is_0.set(inst, inst.val(mn.variable("B")) == 0 ? 1.0 : 0.0);
+    mn.factor(std::vector< std::string >{"A", "B"}).fillWith(b_is_0);
+    constexpr double minus_infinity = -std::numeric_limits< double >::infinity();
+
+    // B = 1: a null mass in a clique
+    gum::ShaferShenoyMRFInference< double > ie(&mn);
+    ie.addEvidence("B", 1);
+    CHECK_EQ(ie.evidenceLog2Probability(), minus_infinity);
+    CHECK_EQ(ie.evidenceProbability(), 0.0);
+    CHECK_THROWS_AS(ie.posterior("A"), const gum::IncompatibleEvidence&);
+
+    // A and B observed: the factor of A and B is a null constant
+    ie.addEvidence("A", 0);
+    CHECK_EQ(ie.evidenceLog2Probability(), minus_infinity);
+    CHECK_EQ(ie.evidenceProbability(), 0.0);
+
+    // a possible evidence again
+    ie.chgEvidence("B", 0);
+    CHECK(std::isfinite(ie.evidenceLog2Probability()));
+    CHECK(ie.evidenceProbability() > 0.0);
+  }
+
+  // a message concentrated on B = 0 (B = 1 at 1e-200) multiplied by a factor null for B = 0 whose
+  // maximum (1e-150) is not rescaled: the product (1e-350) underflows although the posteriors are
+  // well defined, P(A) = P(C) = [0.25, 0.75] and P(B) = [0, 1]
+  GUM_TEST(ProductOfAMessageAndAFactorBelowTheSmallestDouble) {
+    auto        mn = gum::MarkovRandomField< double >::fastPrototype("A--B;B--C");
+    const auto& a  = mn.variable("A");
+    const auto& b  = mn.variable("B");
+    const auto& c  = mn.variable("C");
+
+    gum::Tensor< double > f;   // f(A, B=0) = 1, f(A, B=1) = [1e-200, 3e-200]
+    f << a << b;
+    for (gum::Instantiation inst(f); !inst.end(); ++inst)
+      f.set(inst, inst.val(b) == 0 ? 1.0 : (inst.val(a) == 0 ? 1e-200 : 3e-200));
+    mn.factor(std::vector< std::string >{"A", "B"}).fillWith(f);
+
+    gum::Tensor< double > g;   // g(B=0, C) = 0, g(B=1, C) = [1e-150, 3e-150]
+    g << b << c;
+    for (gum::Instantiation inst(g); !inst.end(); ++inst)
+      g.set(inst, inst.val(b) == 0 ? 0.0 : (inst.val(c) == 0 ? 1e-150 : 3e-150));
+    mn.factor(std::vector< std::string >{"B", "C"}).fillWith(g);
+
+    gum::ShaferShenoyMRFInference< double > ie(&mn);
+    GUM_CHECK_ASSERT_THROWS_NOTHING(ie.makeInference());
+    for (const auto* name: {"A", "C"}) {
+      const auto&        posterior = ie.posterior(name);
+      gum::Instantiation inst(posterior);
+      CHECK_EQ(posterior.get(inst), doctest::Approx(0.25));
+      ++inst;
+      CHECK_EQ(posterior.get(inst), doctest::Approx(0.75));
+    }
+    const auto&        posterior_b = ie.posterior("B");
+    gum::Instantiation inst(posterior_b);
+    CHECK_EQ(posterior_b.get(inst), doctest::Approx(0.0));
+    ++inst;
+    CHECK_EQ(posterior_b.get(inst), doctest::Approx(1.0));
+
+    // a possible evidence: log2 P(e) stays finite, P(e) = 0.25 * 1 + 0.75 * 0.5 = 0.625
+    gum::ShaferShenoyMRFInference< double > iee(&mn);
+    iee.addEvidence("C", std::vector< double >{1.0, 0.5});
+    CHECK_EQ(iee.evidenceLog2Probability(), doctest::Approx(std::log2(0.625)));
+    CHECK_EQ(iee.evidenceProbability(), doctest::Approx(0.625));
+    GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(iee.posterior("A"), ie.posterior("A"), 1e-9);
+  }
+
+  // S linked to X1..X8 by factors of scale 1e-60 (resp. 1e60), X1..X8 linked by one factor, Y
+  // linked to S: the clique {S, X1..X8} multiplies 8 factors (about 1e-480, resp. 1e480) and its
+  // message to {S, Y} sums out 8 variables. References: brute force in the log domain
+  static void checkManyVariablesSummedOutOfExtremeFactors(double scale) {
+    constexpr int                               k = 8;
+    gum::MarkovRandomField< double >            mn;
+    std::vector< std::string >                  xs;
+    std::vector< const gum::DiscreteVariable* > vars;
+    for (int i = 1; i <= k; ++i) {
+      xs.push_back("X" + std::to_string(i));
+      vars.push_back(&mn.variable(mn.add(gum::RangeVariable(xs.back(), "", 0, 1))));
+    }
+    const auto& s = mn.variable(mn.add(gum::RangeVariable("S", "", 0, 1)));
+    const auto& y = mn.variable(mn.add(gum::RangeVariable("Y", "", 0, 1)));
+
+    std::vector< gum::Tensor< double > > factors;
+    gum::Tensor< double >                psi;   // psi(X1..X8) in [1, 2]
+    for (const auto* var: vars)
+      psi << *var;
+    for (gum::Instantiation inst(psi); !inst.end(); ++inst) {
+      gum::Idx ones = 0;
+      for (gum::Idx d = 0; d < inst.nbrDim(); ++d)
+        ones += inst.val(d);
+      psi.set(inst, 1.0 + 0.5 * static_cast< double >(ones % 3));
+    }
+    factors.push_back(psi);
+    for (const auto* var: vars) {   // phi(S=0, Xi) = [1, 2] scale, phi(S=1, Xi) = [3, 1] scale
+      gum::Tensor< double > phi;
+      phi << s << *var;
+      phi.fillWith({1 * scale, 3 * scale, 2 * scale, 1 * scale});
+      factors.push_back(phi);
+    }
+    gum::Tensor< double > chi;
+    chi << s << y;
+    chi.fillWith({0.2, 0.6, 0.8, 0.4});
+    factors.push_back(chi);
+    for (const auto& f: factors)
+      mn.addFactor(f);
+
+    // log2 of the unnormalized weights of the 2^10 configurations
+    gum::Instantiation all;
+    for (const auto* var: vars)
+      all.add(*var);
+    all.add(s);
+    all.add(y);
+    std::vector< double > log2_weights;
+    for (all.setFirst(); !all.end(); ++all) {
+      double w = 0;
+      for (const auto& f: factors)
+        w += std::log2(f[all]);
+      log2_weights.push_back(w);
+    }
+    const auto log2_sum = [&](const auto& keep) {
+      double   top = -std::numeric_limits< double >::infinity();
+      gum::Idx i   = 0;
+      for (all.setFirst(); !all.end(); ++all, ++i)
+        if (keep(all)) top = std::max(top, log2_weights[i]);
+      double sum = 0;
+      i          = 0;
+      for (all.setFirst(); !all.end(); ++all, ++i)
+        if (keep(all)) sum += std::exp2(log2_weights[i] - top);
+      return top + std::log2(sum);
+    };
+    const double log2_z = log2_sum([](const gum::Instantiation&) { return true; });
+    const auto   p0     = [&](const gum::DiscreteVariable& v) {
+      return std::exp2(log2_sum([&](const gum::Instantiation& i) { return i.val(v) == 0; })
+                       - log2_z);
+    };
+
+    gum::ShaferShenoyMRFInference< double > ie(&mn);
+    GUM_CHECK_ASSERT_THROWS_NOTHING(ie.makeInference());
+    for (const auto* var: {&s, &y, vars[0], vars[k - 1]}) {
+      const auto&        posterior = ie.posterior(var->name());
+      gum::Instantiation inst(posterior);
+      CHECK_EQ(posterior.get(inst), doctest::Approx(p0(*var)).epsilon(1e-9));
+    }
+
+    // Y = 0 observed: log2 P(e) = log2 Z(Y = 0) - log2 Z
+    gum::ShaferShenoyMRFInference< double > iee(&mn);
+    iee.addEvidence("Y", 0);
+    CHECK_EQ(iee.evidenceLog2Probability(),
+             doctest::Approx(log2_sum([&](const gum::Instantiation& i) { return i.val(y) == 0; })
+                             - log2_z)
+                 .epsilon(1e-9));
+  }
+
+  GUM_TEST(ManyVariablesSummedOutOfTinyFactors) {
+    checkManyVariablesSummedOutOfExtremeFactors(1e-60);
+  }
+
+  GUM_TEST(ManyVariablesSummedOutOfHugeFactors) {
+    checkManyVariablesSummedOutOfExtremeFactors(1e60);
   }
 }   // namespace gum_tests
