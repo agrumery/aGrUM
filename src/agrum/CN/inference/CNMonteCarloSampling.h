@@ -49,6 +49,7 @@
 #ifndef GUM_CN_MONTE_CARLO_SAMPLING_H
 #define GUM_CN_MONTE_CARLO_SAMPLING_H
 
+#include <cmath>
 #include <concepts>
 #include <cstdint>
 #include <limits>
@@ -83,7 +84,8 @@ namespace gum {
      * @author Matthieu HOURBRACQ and Pierre-Henri WUILLEMIN(_at_LIP6)
      *
      * @warning a sampled Bayes net contributes to the vertices only if the evidence is possible
-     * in it (P(e) > 0, tested once per sample).
+     * in it (P(e) > 0, tested once per sample); makeInference() raises IncompatibleEvidence if it
+     * is impossible in every sampled Bayes net.
      */
     template < GUM_Numeric               GUM_SCALAR,
                GUM_EvidenceLog2Inference BNInferenceEngine = LazyPropagation< GUM_SCALAR > >
@@ -92,6 +94,10 @@ namespace gum {
        * >
        * methods. */
       using _infEs_ = MultipleInferenceEngine< GUM_SCALAR, BNInferenceEngine >;
+
+      /// for each thread, whether one of its samples was compatible with the evidence (char, not
+      /// bool: the threads write concurrently)
+      std::vector< char > _compatible_sample_;
 
       /// @name Private initialization methods
       /// @{
@@ -146,7 +152,10 @@ namespace gum {
       /// @name Public algorithm methods
       /// @{
 
-      /** Starts the inference. */
+      /**
+       * @brief Starts the inference.
+       * @throw IncompatibleEvidence if the evidence is impossible in every sampled Bayes net.
+       */
       void makeInference() override;
 
       /// @}

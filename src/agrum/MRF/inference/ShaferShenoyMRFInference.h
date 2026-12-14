@@ -522,6 +522,10 @@ namespace gum {
     /// scaled products (see _scaleTheCombinations_)
     GUM_SCALAR _log2EvidenceMassWithScaling_();
 
+    /// a new tensor of 1 over vars: the unnormalized posterior of a clique without tensor (its
+    /// variables have no factor and no evidence)
+    static Tensor< GUM_SCALAR >* _constantTensor_(const gum::VariableSet& vars);
+
     /** @brief removes variables del_vars from a list of tensors and
      * returns the resulting list using schedules */
     const IScheduleMultiDim* _marginalizeOut_(Schedule&             schedule,

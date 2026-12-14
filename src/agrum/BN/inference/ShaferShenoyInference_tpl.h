@@ -1170,10 +1170,8 @@ namespace gum {
     // we can discard their corresponding Shafer-Shenoy tensor
     for (const auto clique: invalidated_cliques) {
       _scaled_ss_cliques_.erase(clique);
-      if (ss_tensor_to_deallocate[clique]) {
-        delete _clique_ss_tensor_[clique];
-        _clique_ss_tensor_[clique] = nullptr;
-      }
+      if (ss_tensor_to_deallocate[clique]) delete _clique_ss_tensor_[clique];
+      _clique_ss_tensor_[clique] = nullptr;   // recombined below, unless the clique is now empty
     }
 
 
@@ -1226,16 +1224,20 @@ namespace gum {
       }
     }
 
-    // remove all the evidence that were entered into _node_to_soft_evidence_
-    // and _clique_ss_tensor_ and add the new soft ones
-    for (const auto& pot_pair: _node_to_soft_evidence_) {
-      delete pot_pair.second;
-      _clique_tensors_[_node_to_clique_[pot_pair.first]].erase(pot_pair.second);
+    // replace only the soft evidence that changed: the cliques that were not invalidated
+    // still use the tensors of the others
+    for (const auto& change: _evidence_changes_) {
+      if (_node_to_soft_evidence_.exists(change.first)) {
+        const auto ev_pot = _node_to_soft_evidence_[change.first];
+        _clique_tensors_[_node_to_clique_[change.first]].erase(ev_pot);
+        delete ev_pot;
+        _node_to_soft_evidence_.erase(change.first);
+      }
     }
-    _node_to_soft_evidence_.clear();
 
     const auto& evidence = this->evidence();
     for (const auto node: this->softEvidenceNodes()) {
+      if (_node_to_soft_evidence_.exists(node)) continue;
       auto ev_pot = new ScheduleMultiDim< Tensor< GUM_SCALAR > >(*evidence[node], false);
       _node_to_soft_evidence_.insert(node, ev_pot);
       _clique_tensors_[_node_to_clique_[node]].insert(ev_pot);

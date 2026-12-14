@@ -616,6 +616,54 @@ namespace gum_tests {
                                                   gum::config().epsilonStandard());
   }
 
+  // a soft evidence which did not change keeps its tensor: the clique of E (without factor)
+  // holds only its soft evidence and is not invalidated by a change of the evidence on A
+  GUM_TEST(UnchangedSoftEvidenceAfterAChangeOfAnotherEvidence) {
+    auto mrf = gum::MarkovRandomField< double >::fastPrototype("A--B");
+    mrf.add("E");
+
+    gum::ShaferShenoyMRFInference< double > ie(&mrf);
+    ie.addEvidence("A", std::vector< double >{0.2, 0.8});
+    ie.addEvidence("E", std::vector< double >{0.3, 0.6});
+    (void)ie.evidenceLog2Probability();
+    ie.chgEvidence("A", std::vector< double >{0.7, 0.1});
+
+    gum::ShaferShenoyMRFInference< double > fresh(&mrf);
+    fresh.addEvidence("A", std::vector< double >{0.7, 0.1});
+    fresh.addEvidence("E", std::vector< double >{0.3, 0.6});
+    CHECK_EQ(ie.evidenceLog2Probability(), doctest::Approx(fresh.evidenceLog2Probability()));
+    GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(ie.posterior("E"),
+                                                  fresh.posterior("E"),
+                                                  gum::config().epsilonStandard());
+
+    // without its evidence, the clique of E has no tensor at all
+    ie.eraseEvidence("E");
+    fresh.eraseEvidence("E");
+    CHECK_EQ(ie.evidenceLog2Probability(), doctest::Approx(fresh.evidenceLog2Probability()));
+    GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(ie.posterior("E"),
+                                                  fresh.posterior("E"),
+                                                  gum::config().epsilonStandard());
+  }
+
+  // a variable without factor nor evidence has a clique without tensor: uniform posterior
+  GUM_TEST(PosteriorOfAVariableWithoutFactor) {
+    auto mrf = gum::MarkovRandomField< double >::fastPrototype("A--B");
+    mrf.add("E");
+    gum::Tensor< double > uniform;
+    uniform << mrf.variableFromName("E");
+    uniform.fillWith({0.5, 0.5});
+
+    gum::ShaferShenoyMRFInference< double > ie(&mrf);
+    ie.addJointTarget(gum::NodeSet{mrf.idFromName("E")});
+    GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(ie.posterior("E"),
+                                                  uniform,
+                                                  gum::config().epsilonStandard());
+    GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(
+        ie.jointPosterior(gum::NodeSet{mrf.idFromName("E")}),
+        uniform,
+        gum::config().epsilonStandard());
+  }
+
   // the mass carried by the messages grows (or decreases) exponentially with the number of
   // factors: the inference must neither overflow (NaN) nor underflow (IncompatibleEvidence).
   // n = 400: direct computations; n = 1100: more than 10^6 values in the cliques, schedules

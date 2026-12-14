@@ -41,6 +41,8 @@
 #pragma once
 
 
+#include <algorithm>
+
 #include <agrum/base/core/configuration/configuration.h>
 #include <agrum/base/core/exceptions.h>
 #include <agrum/CN/inference/CNMonteCarloSampling.h>
@@ -86,6 +88,7 @@ namespace gum::credal {
     }
     _mcInitApproximationScheme_();
     _mcThreadDataCopy_();
+    _compatible_sample_.assign(this->l_inferenceEngine_.size(), 0);
 
     // at least one period is sampled, whatever the stopping criteria
     GUM_SCALAR eps;
@@ -136,6 +139,10 @@ namespace gum::credal {
 
     } while (this->continueApproximationScheme(eps));
 
+    if (std::ranges::none_of(_compatible_sample_, [](const char c) { return c != 0; })) {
+      GUM_ERROR(IncompatibleEvidence, "The evidence is impossible in every sampled Bayes net")
+    }
+
     if (!this->modal_.empty()) { this->expFusion_(); }
 
     if (_infEs_::storeBNOpt_) { this->optFusion_(); }
@@ -152,7 +159,8 @@ namespace gum::credal {
     // a compatible evidence may have a probability below the smallest GUM_SCALAR: its logarithm
     // is finite
     if (std::isfinite(this->l_inferenceEngine_[tId]->evidenceLog2Probability())) {
-      const DAG& tDag = this->workingSet_[tId]->dag();
+      _compatible_sample_[tId] = 1;
+      const DAG& tDag          = this->workingSet_[tId]->dag();
 
       for (auto node: tDag) {
         const Tensor< GUM_SCALAR >& tensor(this->l_inferenceEngine_[tId]->posterior(node));

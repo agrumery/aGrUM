@@ -1015,10 +1015,8 @@ namespace gum {
     // now that we know the cliques whose set of tensors have been changed,
     // we can discard their corresponding Shafer-Shenoy tensor
     for (const auto clique: invalidated_cliques) {
-      if (ss_tensor_to_deallocate[clique]) {
-        delete _clique_ss_tensor_[clique];
-        _clique_ss_tensor_[clique] = nullptr;
-      }
+      if (ss_tensor_to_deallocate[clique]) delete _clique_ss_tensor_[clique];
+      _clique_ss_tensor_[clique] = nullptr;   // recombined below, unless the clique is now empty
     }
 
 
@@ -1069,16 +1067,20 @@ namespace gum {
       }
     }
 
-    // remove all the evidence that were entered into _node_to_soft_evidence_
-    // and _clique_ss_tensor_ and add the new soft ones
-    for (const auto& pot_pair: _node_to_soft_evidence_) {
-      delete pot_pair.second;
-      _clique_tensors_[_node_to_clique_[pot_pair.first]].erase(pot_pair.second);
+    // replace only the soft evidence that changed: the cliques that were not invalidated
+    // still use the tensors of the others
+    for (const auto& change: _evidence_changes_) {
+      if (_node_to_soft_evidence_.exists(change.first)) {
+        const auto ev_pot = _node_to_soft_evidence_[change.first];
+        _clique_tensors_[_node_to_clique_[change.first]].erase(ev_pot);
+        delete ev_pot;
+        _node_to_soft_evidence_.erase(change.first);
+      }
     }
-    _node_to_soft_evidence_.clear();
 
     const auto& evidence = this->evidence();
     for (const auto node: this->softEvidenceNodes()) {
+      if (_node_to_soft_evidence_.exists(node)) continue;
       auto ev_pot = new ScheduleMultiDim< Tensor< GUM_SCALAR > >(*evidence[node], false);
       _node_to_soft_evidence_.insert(node, ev_pot);
       _clique_tensors_[_node_to_clique_[node]].insert(ev_pot);
@@ -1267,6 +1269,16 @@ namespace gum {
     }
 
     if ((id != from) && !_messages_computed_[Arc(id, from)]) { _produceMessage_(id, from); }
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
+  Tensor< GUM_SCALAR >*
+      ShaferShenoyMRFInference< GUM_SCALAR >::_constantTensor_(const gum::VariableSet& vars) {
+    auto tensor = new Tensor< GUM_SCALAR >();
+    for (const auto var: vars)
+      tensor->add(*var);
+    tensor->fill(GUM_SCALAR(1));
+    return tensor;
   }
 
   // remove variables del_vars from the list of tensors pot_list
@@ -1572,6 +1584,8 @@ namespace gum {
       if (node != id) del_vars.insert(&(mn.variable(node)));
     }
 
+    if (pot_list.empty()) return _constantTensor_(kept_vars);
+
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
     auto resulting_pot = const_cast< ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(
@@ -1644,6 +1658,8 @@ namespace gum {
     for (const auto node: nodes) {
       if (node != id) del_vars.insert(&(mn.variable(node)));
     }
+
+    if (pot_list.empty()) return _constantTensor_(kept_vars);
 
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
@@ -1840,6 +1856,8 @@ namespace gum {
       }
     }
 
+    if (pot_list.empty()) return _constantTensor_(kept_vars);
+
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
     const IScheduleMultiDim* new_pot = _marginalizeOut_(schedule, pot_list, del_vars, kept_vars);
@@ -1993,6 +2011,8 @@ namespace gum {
         kept_vars.insert(&(mn.variable(node)));
       }
     }
+
+    if (pot_list.empty()) return _constantTensor_(kept_vars);
 
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages

@@ -622,6 +622,49 @@ namespace gum_tests {
   }
 
   // the engine of the threads must give log2 P(e): VariableElimination does not
+  // the sampled Bayes nets in which the evidence is impossible are skipped; the inference raises
+  // only if the evidence is impossible in all of them
+  GUM_TEST(CNMonteCarloSamplingWithAnEvidenceImpossibleInSomeVertices) {
+    // B=1 is impossible only when both rows of the CPT of B take their vertex (1, 0)
+    auto bnmin = gum::BayesNet< double >::fastPrototype("A->B");
+    bnmin.cpt("A").fillWith({0.6, 0.4});
+    bnmin.cpt("B").fillWith({0.7, 0.0, 0.7, 0.0});
+    auto bnmax = gum::BayesNet< double >(bnmin);
+    bnmax.cpt("B").fillWith({1.0, 0.3, 1.0, 0.3});
+    gum::credal::CredalNet< double > cnet(bnmin, bnmax);
+    cnet.intervalToCredal();
+    cnet.computeBinaryCPTMinMax();
+
+    gum::credal::CNMonteCarloSampling< double > mcs(cnet);
+    mcs.disableEpsilon();
+    mcs.disableMaxTime();
+    mcs.setMaxIter(mcs.periodSize());   // a single period
+    mcs.insertEvidence(std::map< std::string, std::vector< double > >{{"B", {0.0, 1.0}}});
+    GUM_CHECK_ASSERT_THROWS_NOTHING(mcs.makeInference());
+    const auto& bn   = cnet.current_bn();
+    const auto  pmin = mcs.marginalMin(bn.idFromName("A"));
+    const auto  pmax = mcs.marginalMax(bn.idFromName("A"));
+    for (gum::Instantiation inst(pmin); !inst.end(); inst.inc())
+      CHECK_LE(pmin.get(inst), pmax.get(inst));
+  }
+
+  GUM_TEST(CNMonteCarloSamplingRaisesOnAnEvidenceImpossibleInAllVertices) {
+    auto bnmin = gum::BayesNet< double >::fastPrototype("A->B");
+    bnmin.cpt("A").fillWith({0.6, 0.4});
+    bnmin.cpt("B").fillWith({1.0, 0.0, 1.0, 0.0});   // B never takes the value 1
+    auto                             bnmax = gum::BayesNet< double >(bnmin);
+    gum::credal::CredalNet< double > cnet(bnmin, bnmax);
+    cnet.intervalToCredal();
+    cnet.computeBinaryCPTMinMax();
+
+    gum::credal::CNMonteCarloSampling< double > mcs(cnet);
+    mcs.disableEpsilon();
+    mcs.disableMaxTime();
+    mcs.setMaxIter(mcs.periodSize());
+    mcs.insertEvidence(std::map< std::string, std::vector< double > >{{"B", {0.0, 1.0}}});
+    CHECK_THROWS_AS(mcs.makeInference(), gum::IncompatibleEvidence&);
+  }
+
   GUM_TEST(CNMonteCarloSamplingEngines) {
     CHECK(gum::credal::GUM_EvidenceLog2Inference< gum::LazyPropagation< double > >);
     CHECK(gum::credal::GUM_EvidenceLog2Inference< gum::ShaferShenoyInference< double > >);

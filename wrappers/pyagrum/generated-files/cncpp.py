@@ -591,6 +591,9 @@ class CNMonteCarloSampling(object):
     disabled. These criteria can be changed; an epsilon below 1000 times the machine epsilon raises `pyagrum.OutOfBounds`,
     since the result would then depend on the number of threads.
 
+    A sampled Bayes net in which the evidence is impossible is skipped; ``makeInference()`` raises
+    `pyagrum.IncompatibleEvidence` if the evidence is impossible in every sampled Bayes net.
+
     """
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")

@@ -17,6 +17,15 @@
 
         - **Exact inference**: `evidenceProbability` of `LazyPropagation`, `ShaferShenoyInference` and
           `ShaferShenoyMRFInference` returns 0 for an impossible evidence (it raised `IncompatibleEvidence`).
+        - **Credal networks**: `CNMonteCarloSampling` skips the sampled Bayes nets in which the evidence is impossible
+          (such a Bayes net usually raised `IncompatibleEvidence`); it raises only if the evidence is impossible in all.
+
+    - Bug fixes
+
+        - **Markov random fields**: `ShaferShenoyMRFInference`, P(e) or posteriors read a freed tensor after a change of
+          evidence when a clique held only a soft evidence (unchanged, or erased since).
+        - **Markov random fields**: `ShaferShenoyMRFInference`, the posterior of a variable without factor nor evidence
+          raised `OperationNotAllowed` (now uniform).
 
 - aGrUM
 
@@ -33,6 +42,15 @@
 
         - **Exact inference**: `evidenceProbability` of `LazyPropagation`, `ShaferShenoyInference` and
           `ShaferShenoyMRFInference` returns 0 for an impossible evidence (it raised `IncompatibleEvidence`).
+        - **Credal networks**: `CNMonteCarloSampling` skips the sampled Bayes nets in which the evidence is impossible
+          (such a Bayes net usually raised `IncompatibleEvidence`); it raises only if the evidence is impossible in all.
+
+    - Bug fixes
+
+        - **Markov random fields**: `ShaferShenoyMRFInference`, P(e) or posteriors read a freed tensor after a change of
+          evidence when a clique held only a soft evidence (unchanged, or erased since).
+        - **Markov random fields**: `ShaferShenoyMRFInference`, the posterior of a variable without factor nor evidence
+          raised `OperationNotAllowed` (now uniform).
 
     - Optimizations
 

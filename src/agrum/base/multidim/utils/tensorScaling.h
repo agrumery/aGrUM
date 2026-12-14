@@ -114,8 +114,9 @@ namespace gum {
   /**
    * @brief Multiplies two tensors, then scales the product by a power of 2 (scaleByAPowerOf2).
    *
-   * If the product itself overflows or underflows (or is null), the operands are scaled first and
-   * multiplied again. Its signature is the one of the combinations of MultiDimCombinationDefault.
+   * If the product itself overflows or underflows (or is null, or its maximum is subnormal, hence
+   * imprecise), the operands are scaled first and multiplied again. Its signature is the one of the
+   * combinations of MultiDimCombinationDefault.
    * Implementation limit: if the product of the scaled operands still underflows, the result is
    * null (and not scaled).
    */

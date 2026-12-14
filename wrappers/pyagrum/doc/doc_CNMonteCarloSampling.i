@@ -57,6 +57,9 @@ By default, the sampling stops when a period finds no new bound (epsilon is 1000
 ``pyagrum.config['CNMontecarlo','periodSize']`` (1000) samples: the rate and the maximum number of iterations are
 disabled. These criteria can be changed; an epsilon below 1000 times the machine epsilon raises `pyagrum.OutOfBounds`,
 since the result would then depend on the number of threads.
+
+A sampled Bayes net in which the evidence is impossible is skipped; ``makeInference()`` raises
+`pyagrum.IncompatibleEvidence` if the evidence is impossible in every sampled Bayes net.
 "
 
 %feature("docstring") gum::credal::CNMonteCarloSampling::setEpsilon

@@ -95,9 +95,14 @@ namespace gum {
   Tensor< GUM_SCALAR > multiplyAndScale(const Tensor< GUM_SCALAR >& t1,
                                         const Tensor< GUM_SCALAR >& t2) {
     auto res = t1 * t2;
-    if (scaleByAPowerOf2(res)) return res;
+    if (int exponent; exponentOfMax(res, exponent)
+                      && (exponent >= std::numeric_limits< GUM_SCALAR >::min_exponent)) {
+      if (exponent != 0) multiplyByAPowerOf2(res, -exponent);
+      return res;
+    }
 
-    // the product itself overflowed or underflowed (or is null): multiply the scaled operands
+    // the product overflowed, underflowed or has a subnormal maximum (digits lost), or is null:
+    // multiply the scaled operands
     auto s1 = t1;
     auto s2 = t2;
     if (scaleByAPowerOf2(s1) && scaleByAPowerOf2(s2)) {

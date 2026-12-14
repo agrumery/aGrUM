@@ -250,6 +250,32 @@ namespace gum_tests {
     GUM_CHECK_TENSOR_ALMOST_EQUALS(gum::Tensor< double >(res).normalize(), expected.normalize());
   }
 
+  // a product of a few subnormal ulps: only the product of the scaled operands keeps all the
+  // significant digits (the plain product gives a ratio of 3.05 instead of 3)
+  GUM_TEST(MultiplyAndScaleWhenTheProductIsDeeplySubnormal) {
+    gum::Tensor< double > ta, tb;
+    ta << a;
+    tb << b;
+    ta.fillWith({1e-160, 3e-160, 2e-160});
+    tb.fillWith({1e-162, 0});
+
+    const auto plain = ta * tb;
+    CHECK_GT(plain.max(), 0.0);
+    CHECK_LT(plain.max(), 1e-320);
+
+    const auto res = gum::multiplyAndScale(ta, tb);
+    CHECK_GE(res.max(), 0.5);
+    CHECK_LT(res.max(), 1.0);
+    gum::Instantiation inst(res);
+    inst.chgVal(b, 0);
+    inst.chgVal(a, 0);
+    const double first = res[inst];
+    inst.chgVal(a, 1);
+    CHECK_EQ(res[inst] / first, doctest::Approx(3.0).epsilon(1e-12));
+    inst.chgVal(a, 2);
+    CHECK_EQ(res[inst] / first, doctest::Approx(2.0).epsilon(1e-12));
+  }
+
   GUM_TEST(Log2MassOfProductWithASubnormalTensor) {
     gum::Tensor< double > t1, t2, t3;
     t1 << a;
