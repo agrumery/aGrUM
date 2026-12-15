@@ -51,6 +51,7 @@
 
 
 #include <algorithm>
+#include <cmath>
 #include <exception>
 #include <functional>
 #include <vector>
@@ -592,6 +593,9 @@ namespace gum {
     /// assign to each node with a hard evidence the index of its observed value
     NodeProperty< Idx > _hard_evidence_;
 
+    /// assign to each node with a hard evidence the indicator of its observed value
+    NodeProperty< const Tensor< GUM_SCALAR >* > _hard_evidence_indicators_;
+
     /// the set of nodes that received soft evidence
     NodeSet _soft_evidence_nodes_;
 
@@ -609,6 +613,12 @@ namespace gum {
     /// computes the domain sizes of the random variables
     void _computeDomainSizes_();
 
+    /// sets the indicator of the observed value val of node id (modified in place if it exists)
+    void _setHardEvidenceIndicator_(NodeId id, Idx val);
+
+    /// removes the indicator of node id, if any
+    void _eraseHardEvidenceIndicator_(NodeId id);
+
     protected:
     /// set the state of the inference engine and
     /// call the notification onStateChanged_
@@ -621,6 +631,19 @@ namespace gum {
     void setModelDuringConstruction_(const GraphicalModel* model);
 
     bool hasNoModel_() const;
+
+    /**
+     * @brief for each node with a hard evidence, the indicator of its observed value
+     *
+     * A hard evidence is a tensor with a single non-null value, the likelihood of the observed
+     * value, which may differ from 1. The engines project the tensors containing such a node with
+     * its indicator, then add log2HardEvidenceLikelihood_() once to log2 P(e).
+     */
+    const NodeProperty< const Tensor< GUM_SCALAR >* >& hardEvidenceIndicators_() const;
+
+    /// the sum, over the nodes with a hard evidence, of log2 of the likelihood of their observed
+    /// value (0 if all these likelihoods are 1)
+    GUM_SCALAR log2HardEvidenceLikelihood_() const;
   };
 }   // namespace gum
 

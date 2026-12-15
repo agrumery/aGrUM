@@ -26,6 +26,12 @@
           evidence when a clique held only a soft evidence (unchanged, or erased since).
         - **Markov random fields**: `ShaferShenoyMRFInference`, the posterior of a variable without factor nor evidence
           raised `OperationNotAllowed` (now uniform).
+        - **Exact inference**: P(e) of `LazyPropagation`, `ShaferShenoyInference` and `ShaferShenoyMRFInference` with a
+          hard evidence of value v != 1 (`[0, 0.5]`): v counted once, as a likelihood (it was counted once per factor).
+        - **Exact inference**: after an underflow, the scaled products kept a normal maximum but lost their small cells
+          (below 2^-1074 without scaling): `IncompatibleEvidence` possible for a possible evidence.
+        - **Exact inference**: posteriors of `LazyPropagation`, `ShaferShenoyInference` and `VariableElimination` were
+          NaN when a product of likelihoods > 1 overflowed in a clique; such a product is now scaled.
 
 - aGrUM
 
@@ -51,6 +57,12 @@
           evidence when a clique held only a soft evidence (unchanged, or erased since).
         - **Markov random fields**: `ShaferShenoyMRFInference`, the posterior of a variable without factor nor evidence
           raised `OperationNotAllowed` (now uniform).
+        - **Exact inference**: P(e) of `LazyPropagation`, `ShaferShenoyInference` and `ShaferShenoyMRFInference` with a
+          hard evidence of value v != 1 (`[0, 0.5]`): v counted once, as a likelihood (it was counted once per factor).
+        - **Exact inference**: after an underflow, the scaled products kept a normal maximum but lost their small cells
+          (below 2^-1074 without scaling): `IncompatibleEvidence` possible for a possible evidence.
+        - **Exact inference**: posteriors of `LazyPropagation`, `ShaferShenoyInference` and `VariableElimination` were
+          NaN when a product of likelihoods > 1 overflowed in a clique; such a product is now scaled.
 
     - Optimizations
 

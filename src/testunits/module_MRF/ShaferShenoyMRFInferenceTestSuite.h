@@ -935,4 +935,60 @@ namespace gum_tests {
   GUM_TEST(ManyVariablesSummedOutOfHugeFactors) {
     checkManyVariablesSummedOutOfExtremeFactors(1e60);
   }
+
+  // a hard evidence [0, lambda] on X is a likelihood, as a soft evidence: P(e) = P(X = 1) lambda,
+  // lambda counted once although X belongs to 3 factors, also in a constant (a factor whose
+  // variables all received hard evidence); the posteriors do not depend on lambda, even when
+  // lambda^3 is below the smallest double; the evidence is kept as given
+  GUM_TEST(LikelihoodOfAHardEvidence) {
+    const auto mn = gum::MarkovRandomField< double >::fastPrototype("A--X;X--B;X--C");
+    const auto x  = mn.idFromName("X");
+
+    gum::ShaferShenoyMRFInference< double > observed(&mn);
+    observed.addEvidence("X", 1);
+    const double log2_px1 = observed.evidenceLog2Probability();
+
+    for (const double lambda: {0.5, 3.0, 1e-200}) {
+      gum::ShaferShenoyMRFInference< double > ie(&mn);
+      ie.addEvidence("X", std::vector< double >{0.0, lambda});
+      CHECK(ie.hasHardEvidence("X"));
+      gum::Instantiation inst(*ie.evidence()[x]);
+      inst.chgVal(mn.variable(x), 1);
+      CHECK_EQ((*ie.evidence()[x])[inst], lambda);
+      for (const auto& name: {"A", "B", "C"}) {
+        gum::Tensor< double > posterior;
+        CHECK_NOTHROW(posterior = ie.posterior(name));
+        if (posterior.domainSize() == 2)
+          GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS(observed.posterior(name), posterior);
+      }
+      CHECK(ie.evidenceLog2Probability()
+            == doctest::Approx(log2_px1 + std::log2(lambda)).epsilon(1e-9));
+
+      // continuity with the soft evidence [1e-12 lambda, lambda]
+      gum::ShaferShenoyMRFInference< double > soft(&mn);
+      soft.addEvidence("X", std::vector< double >{1e-12 * lambda, lambda});
+      CHECK(soft.hasSoftEvidence("X"));
+      CHECK(soft.evidenceLog2Probability()
+            == doctest::Approx(ie.evidenceLog2Probability()).epsilon(1e-9));
+    }
+
+    // a new lambda, then a new observed value
+    gum::ShaferShenoyMRFInference< double > ie(&mn);
+    ie.addEvidence("X", std::vector< double >{0.0, 0.5});
+    CHECK(ie.evidenceLog2Probability() == doctest::Approx(log2_px1 - 1).epsilon(1e-9));
+    ie.chgEvidence("X", std::vector< double >{0.0, 0.25});
+    CHECK(ie.evidenceLog2Probability() == doctest::Approx(log2_px1 - 2).epsilon(1e-9));
+    ie.chgEvidence("X", std::vector< double >{0.25, 0.0});
+    observed.chgEvidence("X", 0);
+    CHECK(ie.evidenceLog2Probability()
+          == doctest::Approx(observed.evidenceLog2Probability() - 2).epsilon(1e-9));
+
+    // A and X observed: the factor of A and X is a constant
+    observed.chgEvidence("X", 1);
+    observed.addEvidence("A", 0);
+    ie.chgEvidence("X", std::vector< double >{0.0, 0.5});
+    ie.addEvidence("A", 0);
+    CHECK(ie.evidenceLog2Probability()
+          == doctest::Approx(observed.evidenceLog2Probability() - 1).epsilon(1e-9));
+  }
 }   // namespace gum_tests

@@ -91,7 +91,10 @@ namespace gum {
     // ############################################################################
     /// @{
 
-    /// returns the probability P(e) of the evidence entered into the BN
+    /** @brief returns the probability P(e) of the evidence entered into the BN
+     *
+     * Each evidence is a likelihood lambda_X counted once: P(e) = sum_x P(x) prod_X lambda_X(x_X),
+     * also for a hard evidence (a single non-null value, which may differ from 1). */
     virtual GUM_SCALAR evidenceProbability() = 0;
 
     /** @brief returns the binary logarithm of the probability of evidence

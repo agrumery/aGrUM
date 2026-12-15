@@ -78,6 +78,8 @@ namespace gum {
     for (const auto& pair: _evidence_) {
       if (pair.second != nullptr) { delete (pair.second); }
     }
+    for (const auto& pair: _hard_evidence_indicators_)
+      delete pair.second;
 
     GUM_DESTRUCTOR(GraphicalModelInference);
   }
@@ -307,6 +309,7 @@ namespace gum {
     if (is_hard_evidence) {   // pot is deterministic
       _hard_evidence_.insert(id, val);
       _hard_evidence_nodes_.insert(id);
+      _setHardEvidenceIndicator_(id, val);
     } else {
       _soft_evidence_nodes_.insert(id);
     }
@@ -481,11 +484,13 @@ namespace gum {
       } else {
         _hard_evidence_[id] = val;
       }
+      _setHardEvidenceIndicator_(id, val);
     } else {
       if (hasHardEvidence(id)) {   // evidence was hard
         _hard_evidence_.erase(id);
         _hard_evidence_nodes_.erase(id);
         _soft_evidence_nodes_.insert(id);
+        _eraseHardEvidenceIndicator_(id);
       }
     }
 
@@ -504,6 +509,7 @@ namespace gum {
         onEvidenceErased_(id, true);
         _hard_evidence_.erase(id);
         _hard_evidence_nodes_.erase(id);
+        _eraseHardEvidenceIndicator_(id);
         setState_(StateOfInference::OutdatedStructure);
       } else {
         onEvidenceErased_(id, false);
@@ -536,6 +542,9 @@ namespace gum {
     _hard_evidence_.clear();
     _hard_evidence_nodes_.clear();
     _soft_evidence_nodes_.clear();
+    for (const auto& pair: _hard_evidence_indicators_)
+      delete pair.second;
+    _hard_evidence_indicators_.clear();
 
     if (has_hard_evidence) {
       setState_(StateOfInference::OutdatedStructure);
@@ -585,6 +594,50 @@ namespace gum {
   template < GUM_Numeric GUM_SCALAR >
   const NodeSet& GraphicalModelInference< GUM_SCALAR >::hardEvidenceNodes() const {
     return _hard_evidence_nodes_;
+  }
+
+  // for each node with a hard evidence, the indicator of its observed value
+  template < GUM_Numeric GUM_SCALAR >
+  const NodeProperty< const Tensor< GUM_SCALAR >* >&
+      GraphicalModelInference< GUM_SCALAR >::hardEvidenceIndicators_() const {
+    return _hard_evidence_indicators_;
+  }
+
+  // the sum of log2 of the likelihoods of the observed values of the nodes with a hard evidence
+  template < GUM_Numeric GUM_SCALAR >
+  GUM_SCALAR GraphicalModelInference< GUM_SCALAR >::log2HardEvidenceLikelihood_() const {
+    GUM_SCALAR log2_likelihood = 0;
+    for (const auto& [node, val]: _hard_evidence_) {
+      const Tensor< GUM_SCALAR >& pot = *_evidence_[node];
+      Instantiation               inst(pot);
+      inst.chgVal(0, val);
+      log2_likelihood += std::log2(pot[inst]);
+    }
+    return log2_likelihood;
+  }
+
+  // sets the indicator of the observed value val of node id
+  template < GUM_Numeric GUM_SCALAR >
+  void GraphicalModelInference< GUM_SCALAR >::_setHardEvidenceIndicator_(NodeId id, Idx val) {
+    if (!_hard_evidence_indicators_.exists(id)) {
+      _hard_evidence_indicators_.insert(id,
+                                        new Tensor< GUM_SCALAR >(_createHardEvidence_(id, val)));
+      return;
+    }
+    // in place: the engines may keep pointers to the indicator
+    const Tensor< GUM_SCALAR >* indicator = _hard_evidence_indicators_[id];
+    Instantiation               inst(*indicator);
+    for (inst.setFirst(); !inst.end(); inst.inc())
+      indicator->set(inst, inst.val(0) == val ? GUM_SCALAR(1) : GUM_SCALAR(0));
+  }
+
+  // removes the indicator of node id, if any
+  template < GUM_Numeric GUM_SCALAR >
+  void GraphicalModelInference< GUM_SCALAR >::_eraseHardEvidenceIndicator_(NodeId id) {
+    if (_hard_evidence_indicators_.exists(id)) {
+      delete _hard_evidence_indicators_[id];
+      _hard_evidence_indicators_.erase(id);
+    }
   }
 
   // ##############################################################################

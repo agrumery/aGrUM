@@ -663,8 +663,7 @@ namespace gum {
     // here, beware: all the tensors that are defined over some nodes
     // including hard evidence must be projected so that these nodes are
     // removed from the tensor
-    const NodeProperty< const Tensor< GUM_SCALAR >* >& evidence      = this->evidence();
-    const NodeProperty< Idx >&                         hard_evidence = this->hardEvidence();
+    const NodeProperty< Idx >& hard_evidence = this->hardEvidence();
 
     for (const auto& factor: mn.factors()) {
       const auto& factor_nodes = factor.first;
@@ -707,7 +706,7 @@ namespace gum {
           _TensorSet_      marg_factor_set(1 + hard_nodes.size());
           marg_factor_set.insert(&pot);
           for (const auto node: hard_nodes) {
-            marg_factor_set.insert(evidence[node]);
+            marg_factor_set.insert(this->hardEvidenceIndicators_()[node]);
             hard_variables.insert(&(mn.variable(node)));
           }
 
@@ -779,8 +778,7 @@ namespace gum {
     // here, beware: all the tensors that are defined over some nodes
     // including hard evidence must be projected so that these nodes are
     // removed from the tensor
-    const NodeProperty< const Tensor< GUM_SCALAR >* >& evidence      = this->evidence();
-    const NodeProperty< Idx >&                         hard_evidence = this->hardEvidence();
+    const NodeProperty< Idx >& hard_evidence = this->hardEvidence();
 
     for (const auto& factor: mn.factors()) {
       const auto& factor_nodes = factor.first;
@@ -826,8 +824,9 @@ namespace gum {
           marg_factor_set.insert(sched_pot);
 
           for (const auto node: hard_nodes) {
-            const IScheduleMultiDim* pot
-                = schedule.insertTable< Tensor< GUM_SCALAR > >(*evidence[node], false);
+            const IScheduleMultiDim* pot = schedule.insertTable< Tensor< GUM_SCALAR > >(
+                *this->hardEvidenceIndicators_()[node],
+                false);
             marg_factor_set.insert(pot);
             hard_variables.insert(&(mn.variable(node)));
           }
@@ -1104,8 +1103,9 @@ namespace gum {
         for (const auto var: variables) {
           NodeId xnode = mn.nodeId(*var);
           if (_hard_ev_nodes_.exists(xnode)) {
-            const auto ev_pot
-                = schedule.insertTable< Tensor< GUM_SCALAR > >(*evidence[xnode], false);
+            const auto ev_pot = schedule.insertTable< Tensor< GUM_SCALAR > >(
+                *this->hardEvidenceIndicators_()[xnode],
+                false);
             marg_pot_set.insert(ev_pot);
             hard_variables.insert(var);
           }
@@ -1173,7 +1173,7 @@ namespace gum {
         for (const auto var: variables) {
           NodeId xnode = mn.nodeId(*var);
           if (_hard_ev_nodes_.exists(xnode)) {
-            marg_pot_set.insert(evidence[xnode]);
+            marg_pot_set.insert(this->hardEvidenceIndicators_()[xnode]);
             hard_variables.insert(var);
           }
         }
@@ -2209,7 +2209,7 @@ namespace gum {
     for (const auto& projected_cpt: _constants_)
       log2_mass += std::log2(projected_cpt.second);
 
-    return log2_mass;
+    return log2_mass + this->log2HardEvidenceLikelihood_();
   }
 
   template < GUM_Numeric GUM_SCALAR >

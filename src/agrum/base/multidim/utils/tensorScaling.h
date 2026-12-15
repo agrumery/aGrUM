@@ -55,6 +55,7 @@
 #define GUM_TENSOR_SCALING_H
 
 #include <concepts>
+#include <optional>
 #include <type_traits>
 #include <vector>
 
@@ -112,11 +113,24 @@ namespace gum {
   int scaleIfBeyond(Tensor< GUM_SCALAR >& t, int limit);
 
   /**
-   * @brief Multiplies two tensors, then scales the product by a power of 2 (scaleByAPowerOf2).
+   * @brief Whether a tensor of non-negative values can be normalized: its sum is positive and
+   * finite.
    *
-   * If the product itself overflows or underflows (or is null, or its maximum is subnormal, hence
-   * imprecise), the operands are scaled first and multiplied again. Its signature is the one of the
-   * combinations of MultiDimCombinationDefault.
+   * False for a null tensor, for a tensor containing an infinite or NaN value, and for a tensor of
+   * finite values whose sum overflows. Complexity: one pass (the sum).
+   */
+  template < std::floating_point GUM_SCALAR >
+  bool isNormalizable(const Tensor< GUM_SCALAR >& t);
+
+  /**
+   * @brief Multiplies two tensors scaled by powers of 2, then scales the product
+   * (scaleByAPowerOf2).
+   *
+   * Each operand whose maximum is not in [0.5,1) is copied and scaled first: a cell of the
+   * product is null only if it is below the smallest subnormal relative to the maximum of the
+   * product, even when the plain product would keep a normal maximum and lose small cells. Its
+   * signature is the one of the combinations of MultiDimCombinationDefault. An operand whose
+   * maximum is not positive or not finite gives the plain product (not scaled).
    * Implementation limit: if the product of the scaled operands still underflows, the result is
    * null (and not scaled).
    */

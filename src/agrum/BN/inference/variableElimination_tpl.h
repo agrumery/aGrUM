@@ -602,8 +602,9 @@ namespace gum {
           marg_cpt_set.insert(sched_cpt);
 
           for (const auto xnode: hard_nodes) {
-            const IScheduleMultiDim* pot
-                = schedule.insertTable< Tensor< GUM_SCALAR > >(*evidence[xnode], false);
+            const IScheduleMultiDim* pot = schedule.insertTable< Tensor< GUM_SCALAR > >(
+                *this->hardEvidenceIndicators_()[xnode],
+                false);
             marg_cpt_set.insert(pot);
             hard_variables.insert(&(bn.variable(xnode)));
           }
@@ -694,7 +695,7 @@ namespace gum {
           marg_cpt_set.insert(&cpt);
 
           for (const auto xnode: hard_nodes) {
-            marg_cpt_set.insert(evidence[xnode]);
+            marg_cpt_set.insert(this->hardEvidenceIndicators_()[xnode]);
             hard_variables.insert(&(bn.variable(xnode)));
           }
           // perform the combination of those tensors and their projection
@@ -1026,22 +1027,15 @@ namespace gum {
     for (auto pot: pot_list.second)
       delete pot;
 
-    // check that the joint posterior is different from a 0 vector: this would
-    // indicate that some hard evidence are not compatible (their joint
-    // probability is equal to 0)
-    bool nonzero_found = false;
-    for (Instantiation inst(*joint); !inst.end(); ++inst) {
-      if ((*joint)[inst]) {
-        nonzero_found = true;
-        break;
-      }
-    }
-    if (!nonzero_found) {
+    // a null joint means incompatible evidence; a not finite one, products out of the range of
+    // GUM_SCALAR: both raise IncompatibleEvidence, the inference is then retried with scaled
+    // products
+    if (!isNormalizable(*joint)) {
       // remove joint from memory to avoid memory leaks
       delete joint;
       GUM_ERROR(IncompatibleEvidence,
-                "some evidence entered into the Bayes "
-                "net are incompatible (their joint proba = 0)");
+                "some evidence entered into the Bayes net are incompatible (their joint proba "
+                "is 0) or the joint posterior is not finite");
     }
 
     return joint;
@@ -1099,22 +1093,15 @@ namespace gum {
       }
     }
 
-    // check that the joint posterior is different from a 0 vector: this would
-    // indicate that some hard evidence are not compatible (their joint
-    // probability is equal to 0)
-    bool nonzero_found = false;
-    for (Instantiation inst(*joint); !inst.end(); ++inst) {
-      if ((*joint)[inst]) {
-        nonzero_found = true;
-        break;
-      }
-    }
-    if (!nonzero_found) {
+    // a null joint means incompatible evidence; a not finite one, products out of the range of
+    // GUM_SCALAR: both raise IncompatibleEvidence, the inference is then retried with scaled
+    // products
+    if (!isNormalizable(*joint)) {
       // remove joint from memory to avoid memory leaks
       delete joint;
       GUM_ERROR(IncompatibleEvidence,
-                "some evidence entered into the Bayes "
-                "net are incompatible (their joint proba = 0)");
+                "some evidence entered into the Bayes net are incompatible (their joint proba "
+                "is 0) or the joint posterior is not finite");
     }
 
     return joint;
@@ -1125,8 +1112,9 @@ namespace gum {
   const Tensor< GUM_SCALAR >& VariableElimination< GUM_SCALAR >::posterior_(NodeId id) {
     // compute the joint posterior and normalize
     auto joint = unnormalizedJointPosterior_(id);
-    if (joint->sum() != 1)   // hard test for ReadOnly CPT (as aggregator)
-      joint->normalize();
+    if (const GUM_SCALAR sum = joint->sum();
+        sum != 1)   // hard test for ReadOnly CPT (as aggregator)
+      joint->apply([sum](GUM_SCALAR x) { return x / sum; });
 
     if (_target_posterior_ != nullptr) delete _target_posterior_;
     _target_posterior_ = joint;
@@ -1275,21 +1263,15 @@ namespace gum {
     for (auto pot: pot_list.second)
       delete pot;
 
-    // check that the joint posterior is different from a 0 vector: this would
-    // indicate that some hard evidence are not compatible
-    bool nonzero_found = false;
-    for (Instantiation inst(*joint); !inst.end(); ++inst) {
-      if ((*joint)[inst]) {
-        nonzero_found = true;
-        break;
-      }
-    }
-    if (!nonzero_found) {
+    // a null joint means incompatible evidence; a not finite one, products out of the range of
+    // GUM_SCALAR: both raise IncompatibleEvidence, the inference is then retried with scaled
+    // products
+    if (!isNormalizable(*joint)) {
       // remove joint from memory to avoid memory leaks
       delete joint;
       GUM_ERROR(IncompatibleEvidence,
-                "some evidence entered into the Bayes "
-                "net are incompatible (their joint proba = 0)");
+                "some evidence entered into the Bayes net are incompatible (their joint proba "
+                "is 0) or the joint posterior is not finite");
     }
 
     return joint;
@@ -1352,21 +1334,15 @@ namespace gum {
       joint = resulting_pot->exportMultiDim();
     }
 
-    // check that the joint posterior is different from a 0 vector: this would
-    // indicate that some hard evidence are not compatible
-    bool nonzero_found = false;
-    for (Instantiation inst(*joint); !inst.end(); ++inst) {
-      if ((*joint)[inst]) {
-        nonzero_found = true;
-        break;
-      }
-    }
-    if (!nonzero_found) {
+    // a null joint means incompatible evidence; a not finite one, products out of the range of
+    // GUM_SCALAR: both raise IncompatibleEvidence, the inference is then retried with scaled
+    // products
+    if (!isNormalizable(*joint)) {
       // remove joint from memory to avoid memory leaks
       delete joint;
       GUM_ERROR(IncompatibleEvidence,
-                "some evidence entered into the Bayes "
-                "net are incompatible (their joint proba = 0)");
+                "some evidence entered into the Bayes net are incompatible (their joint proba "
+                "is 0) or the joint posterior is not finite");
     }
 
     return joint;

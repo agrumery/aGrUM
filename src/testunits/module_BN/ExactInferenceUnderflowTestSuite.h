@@ -446,6 +446,99 @@ namespace gum_tests {
       CHECK(ie.evidenceProbability()
             == doctest::Approx(bn.cpt("A")[ia] * bn.cpt("C")[ic]).epsilon(1e-12));
     }
+
+    // A -> B -> C, likelihoods close to 1e200 on A and B, in the same clique: their product (1e400)
+    // overflows. The posteriors are the ones of the likelihoods divided by 1e200 (no NaN)
+    template < template < typename > class ENGINE >
+    static void checkProductOfLargeLikelihoodsOverflows() {
+      const auto       bn = gum::BayesNet< double >::fastPrototype("A->B->C");
+      ENGINE< double > reference(&bn);
+      ENGINE< double > large(&bn);
+      for (const auto& name: {"A", "B"}) {
+        reference.addEvidence(name, std::vector< double >{1.0, 0.5});
+        large.addEvidence(name, std::vector< double >{1e200, 0.5e200});
+      }
+      for (const auto& name: {"A", "B", "C"}) {
+        gum::Tensor< double > posterior;
+        CHECK_NOTHROW(posterior = large.posterior(name));
+        if (posterior.domainSize() != 2) continue;
+        // the sum detects a NaN, which max() of the comparison below may skip
+        CHECK_EQ(posterior.sum(), doctest::Approx(1.0));
+        GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS(reference.posterior(name), posterior);
+      }
+    }
+
+    // the value of a tensor of one variable
+    [[nodiscard]] static double valueOf(const gum::Tensor< double >& t, gum::Idx val) {
+      gum::Instantiation inst(t);
+      inst.chgVal(t.variable(0), val);
+      return t[inst];
+    }
+
+    // a hard evidence [0, lambda] on X is a likelihood, as a soft evidence: P(e) = P(X = 1) lambda,
+    // lambda counted once although X belongs to 4 CPTs, also in a constant (a CPT whose variables
+    // all received hard evidence); the posteriors do not depend on lambda, even when lambda^4 is
+    // below the smallest double; the evidence is kept as given
+    template < template < typename > class ENGINE >
+    static void checkLikelihoodOfAHardEvidence() {
+      const auto bn = gum::BayesNet< double >::fastPrototype("A->X->B;X->C;X->D");
+      const auto x  = bn.idFromName("X");
+
+      ENGINE< double > observed(&bn);
+      observed.addEvidence("X", 1);
+      double log2_px1 = 0;
+      if constexpr (hasEvidenceProbability< ENGINE >) log2_px1 = observed.evidenceLog2Probability();
+
+      for (const double lambda: {0.5, 3.0, 1e-200}) {
+        ENGINE< double > ie(&bn);
+        ie.addEvidence("X", std::vector< double >{0.0, lambda});
+        CHECK(ie.hasHardEvidence("X"));
+        CHECK_EQ(valueOf(*ie.evidence()[x], 1), lambda);
+        for (const auto& name: {"A", "B", "C", "D"}) {
+          gum::Tensor< double > posterior;
+          CHECK_NOTHROW(posterior = ie.posterior(name));
+          if (posterior.domainSize() == 2)
+            GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS(observed.posterior(name), posterior);
+        }
+        if constexpr (hasEvidenceProbability< ENGINE >) {
+          CHECK(ie.evidenceLog2Probability()
+                == doctest::Approx(log2_px1 + std::log2(lambda)).epsilon(1e-9));
+
+          // continuity with the soft evidence [1e-12 lambda, lambda]
+          ENGINE< double > soft(&bn);
+          soft.addEvidence("X", std::vector< double >{1e-12 * lambda, lambda});
+          CHECK(soft.hasSoftEvidence("X"));
+          CHECK(soft.evidenceLog2Probability()
+                == doctest::Approx(ie.evidenceLog2Probability()).epsilon(1e-9));
+        }
+      }
+
+      if constexpr (hasEvidenceProbability< ENGINE >) {
+        // a new lambda, then a new observed value
+        ENGINE< double > ie(&bn);
+        ie.addEvidence("X", std::vector< double >{0.0, 0.5});
+        CHECK(ie.evidenceLog2Probability() == doctest::Approx(log2_px1 - 1).epsilon(1e-9));
+        ie.chgEvidence("X", std::vector< double >{0.0, 0.25});
+        CHECK(ie.evidenceLog2Probability() == doctest::Approx(log2_px1 - 2).epsilon(1e-9));
+        ie.chgEvidence("X", std::vector< double >{0.25, 0.0});
+        observed.chgEvidence("X", 0);
+        CHECK(ie.evidenceLog2Probability()
+              == doctest::Approx(observed.evidenceLog2Probability() - 2).epsilon(1e-9));
+
+        // every variable observed: the CPTs are constants
+        gum::Instantiation inst;
+        for (const auto node: bn.nodes())
+          inst.add(bn.variable(node));
+        inst.setFirst();
+        inst.chgVal(bn.variable(x), 1);
+        ENGINE< double > all(&bn);
+        for (const auto node: bn.nodes())
+          if (node != x) all.addEvidence(node, 0);
+        all.addEvidence("X", std::vector< double >{0.0, 0.5});
+        CHECK(all.evidenceLog2Probability()
+              == doctest::Approx(bn.log2JointProbability(inst) - 1).epsilon(1e-9));
+      }
+    }
   };
 
   // 2 hidden values: small cliques, the inference does not use schedules
@@ -586,5 +679,29 @@ namespace gum_tests {
 
   GUM_TEST(ImpossibleEvidenceProbabilityShaferShenoy) {
     checkImpossibleEvidenceProbability< gum::ShaferShenoyInference >();
+  }
+
+  GUM_TEST(ProductOfLargeLikelihoodsOverflowsLazyPropagation) {
+    checkProductOfLargeLikelihoodsOverflows< gum::LazyPropagation >();
+  }
+
+  GUM_TEST(ProductOfLargeLikelihoodsOverflowsShaferShenoy) {
+    checkProductOfLargeLikelihoodsOverflows< gum::ShaferShenoyInference >();
+  }
+
+  GUM_TEST(ProductOfLargeLikelihoodsOverflowsVariableElimination) {
+    checkProductOfLargeLikelihoodsOverflows< gum::VariableElimination >();
+  }
+
+  GUM_TEST(LikelihoodOfAHardEvidenceLazyPropagation) {
+    checkLikelihoodOfAHardEvidence< gum::LazyPropagation >();
+  }
+
+  GUM_TEST(LikelihoodOfAHardEvidenceShaferShenoy) {
+    checkLikelihoodOfAHardEvidence< gum::ShaferShenoyInference >();
+  }
+
+  GUM_TEST(LikelihoodOfAHardEvidenceVariableElimination) {
+    checkLikelihoodOfAHardEvidence< gum::VariableElimination >();
   }
 }   // namespace gum_tests

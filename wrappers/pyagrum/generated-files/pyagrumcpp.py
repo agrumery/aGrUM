@@ -21211,6 +21211,10 @@ class LazyPropagation(object):
 
         Returns the probability of the evidence.
 
+        Each evidence is a likelihood, counted once: the probability of the evidence sums, over the configurations, their
+        probability times the likelihoods of their values. A hard evidence (a single non-null value) is no exception:
+        ``[0, 0.5]`` gives half the probability of ``[0, 1]``.
+
         Returns
         -------
         float
@@ -22185,6 +22189,10 @@ class ShaferShenoyInference(object):
         r"""
 
         Returns the probability of the evidence.
+
+        Each evidence is a likelihood, counted once: the probability of the evidence sums, over the configurations, their
+        probability times the likelihoods of their values. A hard evidence (a single non-null value) is no exception:
+        ``[0, 0.5]`` gives half the probability of ``[0, 1]``.
 
         Returns
         -------

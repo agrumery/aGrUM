@@ -92,23 +92,29 @@ namespace gum {
   }
 
   template < std::floating_point GUM_SCALAR >
+  bool isNormalizable(const Tensor< GUM_SCALAR >& t) {
+    const GUM_SCALAR sum = t.sum();
+    return (sum > GUM_SCALAR(0)) && std::isfinite(sum);
+  }
+
+  template < std::floating_point GUM_SCALAR >
   Tensor< GUM_SCALAR > multiplyAndScale(const Tensor< GUM_SCALAR >& t1,
                                         const Tensor< GUM_SCALAR >& t2) {
-    auto res = t1 * t2;
-    if (int exponent; exponentOfMax(res, exponent)
-                      && (exponent >= std::numeric_limits< GUM_SCALAR >::min_exponent)) {
-      if (exponent != 0) multiplyByAPowerOf2(res, -exponent);
-      return res;
-    }
-
-    // the product overflowed, underflowed or has a subnormal maximum (digits lost), or is null:
-    // multiply the scaled operands
-    auto s1 = t1;
-    auto s2 = t2;
-    if (scaleByAPowerOf2(s1) && scaleByAPowerOf2(s2)) {
-      res = s1 * s2;
-      scaleByAPowerOf2(res);
-    }
+    // the operands are scaled first (a copy only if needed): a cell of the product underflows only
+    // when it is below the smallest subnormal relative to the maximum, whatever the operand scales
+    int exponent1, exponent2;
+    if (!exponentOfMax(t1, exponent1) || !exponentOfMax(t2, exponent2)) return t1 * t2;
+    std::optional< Tensor< GUM_SCALAR > > copy1, copy2;
+    const auto                            scaled
+        = [](const Tensor< GUM_SCALAR >&            t,
+             int                                    exponent,
+             std::optional< Tensor< GUM_SCALAR > >& copy) -> const Tensor< GUM_SCALAR >& {
+      if (exponent == 0) return t;
+      multiplyByAPowerOf2(copy.emplace(t), -exponent);
+      return *copy;
+    };
+    auto res = scaled(t1, exponent1, copy1) * scaled(t2, exponent2, copy2);
+    scaleByAPowerOf2(res);
     return res;
   }
 

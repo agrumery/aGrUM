@@ -276,6 +276,27 @@ namespace gum_tests {
     CHECK_EQ(res[inst] / first, doctest::Approx(2.0).epsilon(1e-12));
   }
 
+  // the plain product keeps a normal maximum (2^-256) but loses its small cell (2^-1076): the
+  // scaled operands keep it, [2^-821, 0.5]
+  GUM_TEST(MultiplyAndScaleKeepsTheSmallCellsOfANormalProduct) {
+    gum::Tensor< double > t1, t2;
+    t1 << b;
+    t2 << b;
+    t1.fillWith({std::ldexp(1.0, -820), 1.0});
+    t2.fillWith({std::ldexp(1.0, -256), std::ldexp(1.0, -256)});
+
+    const auto plain = t1 * t2;
+    CHECK_EQ(plain.max(), std::ldexp(1.0, -256));
+    CHECK_EQ(plain.min(), 0.0);
+
+    const auto         res = gum::multiplyAndScale(t1, t2);
+    gum::Instantiation inst(res);
+    inst.chgVal(b, 0);
+    CHECK_EQ(res[inst], std::ldexp(1.0, -821));
+    inst.chgVal(b, 1);
+    CHECK_EQ(res[inst], 0.5);
+  }
+
   GUM_TEST(Log2MassOfProductWithASubnormalTensor) {
     gum::Tensor< double > t1, t2, t3;
     t1 << a;

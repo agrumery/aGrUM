@@ -7,8 +7,9 @@ random field itself (with the joint targets made cliques and the observed variab
 and no d-separation pruning, each factor goes to a clique containing its variables, and the factors of a clique are
 multiplied into one table as in `pyagrum.ShaferShenoyInference`. The posteriors are normalized, so that the partition
 function :math:`Z = \sum_x \prod_f \phi_f(x_f)` is not needed for them; ``evidenceProbability`` returns
-:math:`Z_e / Z`, where :math:`Z_e` is the same sum restricted by the evidence, :math:`Z` being computed once by a
-propagation without evidence.
+:math:`Z_e / Z`, where :math:`Z_e` is the same sum weighted by the likelihoods of the evidence (the non-null value
+of a hard evidence counted once, as in `pyagrum.LazyPropagation`), :math:`Z` being computed once by a propagation
+without evidence.
 
 Unlike CPTs, factors are not normalized: on a large or strongly weighted Markov random field, the products of
 factors and messages leave the range of floating-point numbers (overflow to infinity, or underflow to 0 that would

@@ -26,7 +26,9 @@ set of small factors. A variable to be summed out that appears in a single facto
 that factor alone (barren variable). Only the messages towards the cliques of the targets are computed (collect
 phase); a posterior is the product of the factors of the clique and of its incoming messages, marginalized and
 normalized. A soft evidence is a likelihood vector :math:`\lambda(x)` multiplied as one more factor; a hard evidence
-removes the observed variable, as said above.
+removes the observed variable, as said above. Its single non-null value :math:`\lambda(x_0)`, which may differ from 1,
+is a likelihood too: it multiplies the probability of the evidence once, so that
+:math:`P(e) = \sum_x P(x)\prod_X \lambda_X(x_X)` for soft and hard evidence alike.
 
 **Scaling.** The products of many CPTs and likelihoods leave the range of normal doubles (below about
 :math:`2\cdot10^{-308}`) when the probability of the evidence does, after a long series of observations for instance,
