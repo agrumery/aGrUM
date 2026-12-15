@@ -6,10 +6,9 @@
 
     - New features
 
-        - **Exact inference**: messages of `LazyPropagation`, `ShaferShenoyInference`, `VariableElimination` and
-          `ShaferShenoyMRFInference` scaled by powers of 2: P(e) may be far below the smallest float.
-        - **Exact inference**: no more `IncompatibleEvidence` for a possible evidence of very small probability
-          (posteriors, `mpe`, `mpeLog2Posterior`, `CNMonteCarloSampling`, `BNMixtureInference.posterior`).
+        - **Exact inference**: messages of `LazyPropagation`, `ShaferShenoyInference` and `VariableElimination` scaled
+          by powers of 2, exponents of the scaled messages of `ShaferShenoyMRFInference` kept: P(e) may be far below
+          the smallest float.
         - **Exact inference**: `evidenceLog2Probability()` of `LazyPropagation`, `ShaferShenoyInference` and
           `ShaferShenoyMRFInference` gives log2 P(e), finite even below the smallest float.
 
@@ -22,6 +21,8 @@
 
     - Bug fixes
 
+        - **Exact inference**: no more `IncompatibleEvidence` for a possible evidence of very small probability
+          (posteriors, `mpe`, `mpeLog2Posterior`, `CNMonteCarloSampling`, `BNMixtureInference.posterior`).
         - **Markov random fields**: `ShaferShenoyMRFInference`, P(e) or posteriors read a freed tensor after a change of
           evidence when a clique held only a soft evidence (unchanged, or erased since).
         - **Markov random fields**: `ShaferShenoyMRFInference`, the posterior of a variable without factor nor evidence
@@ -44,8 +45,8 @@
 
     - New features
 
-        - **Exact inference**: messages of the 3 exact BN inferences and of `ShaferShenoyMRFInference` scaled by powers
-          of 2 (exponents kept): no more `IncompatibleEvidence` when P(e) underflows (posteriors, MPE, CN sampling).
+        - **Exact inference**: messages of the 3 exact BN inferences scaled by powers of 2 (exponents kept), exponents
+          of the scaled messages of `ShaferShenoyMRFInference` kept.
         - **Exact inference**: `evidenceLog2Probability()`, declared in `EvidenceInference` and `EvidenceMRFInference`
           (default: log2 of `evidenceProbability()`), computed in the log domain by LP, SS and the MRF inference.
         - **Tensors**: scaling by powers of 2 (`tensorScaling.h`); **schedules**: post-processing of the result of
@@ -60,6 +61,7 @@
 
     - Bug fixes
 
+        - **Exact inference**: no more `IncompatibleEvidence` when P(e) underflows (posteriors, MPE, CN sampling).
         - **Markov random fields**: `ShaferShenoyMRFInference`, P(e) or posteriors read a freed tensor after a change of
           evidence when a clique held only a soft evidence (unchanged, or erased since).
         - **Markov random fields**: `ShaferShenoyMRFInference`, the posterior of a variable without factor nor evidence

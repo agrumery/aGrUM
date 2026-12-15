@@ -143,7 +143,9 @@ namespace gum {
      * it is below the smallest positive GUM_SCALAR (about 5e-324 for double): 0 does not mean an
      * impossible evidence, evidenceLog2Probability() is then finite. Computed as
      * exp2(evidenceLog2Probability()): its relative error is about |log2 P(e)| times the machine
-     * epsilon (about 1e-13 for P(e) = 1e-300). */
+     * epsilon (about 1e-13 for P(e) = 1e-300).
+     * @throw IncompatibleEvidence if some evidence is entered and the partition function Z of the
+     * MRF is null (every configuration has a null weight): P(e) = Z(e) / Z is not defined. */
     GUM_SCALAR evidenceProbability() final;
 
     /** @brief returns the binary logarithm of the probability of evidence
@@ -153,6 +155,8 @@ namespace gum {
      * (by an inference without evidence) at the first call and kept until the MRF assigned to the
      * engine changes.
      * @return log2 P(e); -infinity only when the evidence is impossible (no exception)
+     * @throw IncompatibleEvidence if some evidence is entered and the partition function Z of the
+     * MRF is null (every configuration has a null weight): P(e) = Z(e) / Z is not defined.
      * @warning modifying in place the values of a factor of the MRF is not detected by the engine.
      */
     GUM_SCALAR evidenceLog2Probability() final;

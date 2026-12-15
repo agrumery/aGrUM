@@ -475,6 +475,20 @@ class MarkovRandomFieldTestCase(pyAgrumTestCase):
           self.assertAlmostEqual(p, 0.1)
       self.assertAlmostEqual(ie.evidenceProbability(), 0.01)  # every configuration has the same probability
 
+  def testNullPartitionFunction(self):
+    # every configuration has a null weight: the probability of an evidence is not defined
+    mrf = gum.MarkovRandomField()
+    for name in "ABC":
+      mrf.add(gum.RangeVariable(name, "", 0, 1))
+    mrf.addFactor(["A", "B"]).fillWith(0.0)
+    mrf.addFactor(["B", "C"]).fillWith(1.0)
+    ie = gum.ShaferShenoyMRFInference(mrf)
+    ie.addEvidence("C", [0.3, 0.9])
+    with self.assertRaises(gum.IncompatibleEvidence):
+      ie.evidenceProbability()
+    with self.assertRaises(gum.IncompatibleEvidence):
+      ie.evidenceLog2Probability()
+
   def testSetTargetsAcceptsAnyIterableOfIdsOrNames(self):
     mrf = gum.fastMRF("A--B;B--C")
     ie = gum.ShaferShenoyMRFInference(mrf)

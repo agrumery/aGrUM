@@ -1028,4 +1028,19 @@ namespace gum_tests {
       e.addEvidence("E", std::vector< double >{0.2, 0.7});
     });
   }
+
+  // a null partition function (every configuration has a null weight): P(e) = Z(e) / Z is not
+  // defined, both methods raise IncompatibleEvidence when an evidence is entered
+  GUM_TEST(NullPartitionFunction) {
+    gum::MarkovRandomField< double > mn;
+    for (const auto& name: {"A", "B", "C"})
+      mn.add(gum::RangeVariable(name, "", 0, 1));
+    mn.addFactor(std::vector< std::string >{"A", "B"}).fillWith(0.0);
+    mn.addFactor(std::vector< std::string >{"B", "C"}).fillWith(1.0);
+
+    gum::ShaferShenoyMRFInference< double > ie(&mn);
+    ie.addEvidence("C", std::vector< double >{0.3, 0.9});
+    CHECK_THROWS_AS(ie.evidenceProbability(), gum::IncompatibleEvidence);
+    CHECK_THROWS_AS(ie.evidenceLog2Probability(), gum::IncompatibleEvidence);
+  }
 }   // namespace gum_tests

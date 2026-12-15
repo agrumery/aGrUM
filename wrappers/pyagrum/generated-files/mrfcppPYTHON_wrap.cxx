@@ -15470,6 +15470,12 @@ static PyMethodDef SwigMethods[] = {
 		"  evidence: `pyagrum.ShaferShenoyMRFInference.evidenceLog2Probability` is then finite, and -inf only for an\n"
 		"  impossible evidence.\n"
 		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.IncompatibleEvidence\n"
+		"  if some evidence is entered and every configuration of the Markov random field has a null weight (null partition\n"
+		"  function): the probability of the evidence is then not defined.\n"
+		"\n"
 		""},
 	 { "ShaferShenoyMRFInference_evidenceLog2Probability", _wrap_ShaferShenoyMRFInference_evidenceLog2Probability, METH_O, "\n"
 		"\n"
@@ -15484,6 +15490,12 @@ static PyMethodDef SwigMethods[] = {
 		"float\n"
 		"  the binary logarithm of the probability of the evidence: 0 without evidence, -inf only for an impossible evidence\n"
 		"  (no exception).\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.IncompatibleEvidence\n"
+		"  if some evidence is entered and every configuration of the Markov random field has a null weight (null partition\n"
+		"  function): the probability of the evidence is then not defined.\n"
 		"\n"
 		""},
 	 { "ShaferShenoyMRFInference_setEvidence", _wrap_ShaferShenoyMRFInference_setEvidence, METH_VARARGS, NULL},

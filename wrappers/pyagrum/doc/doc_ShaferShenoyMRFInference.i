@@ -79,6 +79,12 @@ float
   also when it is below the smallest positive float (about 5e-324). A null value thus does not mean an impossible
   evidence: `pyagrum.ShaferShenoyMRFInference.evidenceLog2Probability` is then finite, and -inf only for an
   impossible evidence.
+
+Raises
+------
+pyagrum.IncompatibleEvidence
+  if some evidence is entered and every configuration of the Markov random field has a null weight (null partition
+  function): the probability of the evidence is then not defined.
 "
 
 %feature("docstring") gum::ShaferShenoyMRFInference<double>::evidenceLog2Probability
@@ -94,6 +100,12 @@ Returns
 float
   the binary logarithm of the probability of the evidence: 0 without evidence, -inf only for an impossible evidence
   (no exception).
+
+Raises
+------
+pyagrum.IncompatibleEvidence
+  if some evidence is entered and every configuration of the Markov random field has a null weight (null partition
+  function): the probability of the evidence is then not defined.
 "
 
 %feature("docstring") gum::ShaferShenoyMRFInference<double>::jointMutualInformation
