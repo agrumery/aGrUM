@@ -34,6 +34,12 @@
           NaN when a product of likelihoods > 1 overflowed in a clique; such a product is now scaled.
         - **Tensors**: `maxIn` and `maxOut` returned 2.2e-308 instead of the maximum when all the values were negative.
 
+    - Optimizations
+
+        - **Exact inference**: `evidenceProbability` and `evidenceLog2Probability` of `LazyPropagation`,
+          `ShaferShenoyInference` and `ShaferShenoyMRFInference` compute only the messages toward the roots: P(e) alone
+          25 to 43 % faster; P(e) then all the posteriors: unchanged (BN), 15 to 23 % faster (MRF).
+
 - aGrUM
 
     - New features
@@ -70,6 +76,9 @@
 
         - **Markov random fields**: `ShaferShenoyMRFInference::evidenceProbability` 12 to 39 % faster (messages
           toward a root per component, exponents kept, instead of the calibrated junction tree).
+        - **Exact inference**: `evidenceProbability` and `evidenceLog2Probability` of `LazyPropagation`,
+          `ShaferShenoyInference` and `ShaferShenoyMRFInference` compute only the messages toward the roots: P(e) alone
+          25 to 43 % faster; P(e) then all the posteriors: unchanged (BN), 15 to 23 % faster (MRF).
 
 ## Changelog for 3.5.1
 

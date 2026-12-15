@@ -447,6 +447,43 @@ namespace gum_tests {
             == doctest::Approx(bn.cpt("A")[ia] * bn.cpt("C")[ic]).epsilon(1e-12));
     }
 
+    // P(e) computes only the messages toward the roots: the posteriors asked afterwards, and P(e)
+    // after a change of evidence, are the ones of a new engine (2 connected components)
+    template < template < typename > class ENGINE >
+    static void checkPosteriorsAfterEvidenceProbability() {
+      const auto bn = gum::BayesNet< double >::fastPrototype("A->B->C;B->D;E->F->G");
+
+      const auto check = [&bn](ENGINE< double >& ie, const auto& add_evidence) {
+        ENGINE< double > reference(&bn);
+        add_evidence(reference);
+        for (const auto node: bn.nodes())
+          GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS(reference.posterior(node), ie.posterior(node));
+        ENGINE< double > other(&bn);
+        add_evidence(other);
+        CHECK(ie.evidenceLog2Probability()
+              == doctest::Approx(other.evidenceLog2Probability()).epsilon(1e-12));
+      };
+
+      ENGINE< double > ie(&bn);
+      const auto       first = [](ENGINE< double >& e) {
+        e.addEvidence("C", std::vector< double >{0.3, 0.9});
+        e.addEvidence("G", 1);
+      };
+      first(ie);
+      const double log2_pe = ie.evidenceLog2Probability();
+      CHECK(std::isfinite(log2_pe));
+      check(ie, first);
+
+      ie.chgEvidence("C", 0);
+      ie.addEvidence("E", std::vector< double >{0.2, 0.7});
+      CHECK(ie.evidenceLog2Probability() != doctest::Approx(log2_pe));
+      check(ie, [](ENGINE< double >& e) {
+        e.addEvidence("C", 0);
+        e.addEvidence("G", 1);
+        e.addEvidence("E", std::vector< double >{0.2, 0.7});
+      });
+    }
+
     // A -> B -> C, likelihoods close to 1e200 on A and B, in the same clique: their product (1e400)
     // overflows. The posteriors are the ones of the likelihoods divided by 1e200 (no NaN)
     template < template < typename > class ENGINE >
@@ -679,6 +716,14 @@ namespace gum_tests {
 
   GUM_TEST(ImpossibleEvidenceProbabilityShaferShenoy) {
     checkImpossibleEvidenceProbability< gum::ShaferShenoyInference >();
+  }
+
+  GUM_TEST(PosteriorsAfterEvidenceProbabilityLazyPropagation) {
+    checkPosteriorsAfterEvidenceProbability< gum::LazyPropagation >();
+  }
+
+  GUM_TEST(PosteriorsAfterEvidenceProbabilityShaferShenoy) {
+    checkPosteriorsAfterEvidenceProbability< gum::ShaferShenoyInference >();
   }
 
   GUM_TEST(ProductOfLargeLikelihoodsOverflowsLazyPropagation) {

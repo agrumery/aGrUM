@@ -2134,7 +2134,8 @@ namespace gum {
 
   template < GUM_Numeric GUM_SCALAR >
   GUM_SCALAR ShaferShenoyMRFInference< GUM_SCALAR >::_log2EvidenceMass_() {
-    this->makeInference();
+    // only the messages toward the roots: makeInference() would compute those toward all targets
+    this->prepareInference();
 
     // the messages toward the roots
     if (_use_schedules_) {

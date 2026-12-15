@@ -2500,7 +2500,8 @@ namespace gum {
     // sent toward their roots) and of the constants (CPTs whose variables all received hard
     // evidence)
     const auto compute = [this]() {
-      this->makeInference();
+      // only the messages toward the roots: makeInference() would compute those toward all targets
+      this->prepareInference();
       if (_use_schedules_) {
         Schedule schedule;
         for (const auto root: _roots_)

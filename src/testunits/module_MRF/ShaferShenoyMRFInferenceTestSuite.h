@@ -991,4 +991,41 @@ namespace gum_tests {
     CHECK(ie.evidenceLog2Probability()
           == doctest::Approx(observed.evidenceLog2Probability() - 1).epsilon(1e-9));
   }
+
+  // P(e) computes only the messages toward the roots: the posteriors asked afterwards, and P(e)
+  // after a change of evidence, are the ones of a new engine (2 connected components)
+  GUM_TEST(PosteriorsAfterEvidenceProbability) {
+    const auto mn = gum::MarkovRandomField< double >::fastPrototype("A--B;B--C;B--D;E--F;F--G");
+
+    const auto check = [&mn](gum::ShaferShenoyMRFInference< double >& ie,
+                             const auto&                              add_evidence) {
+      gum::ShaferShenoyMRFInference< double > reference(&mn);
+      add_evidence(reference);
+      for (const auto node: mn.nodes())
+        GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS(reference.posterior(node), ie.posterior(node));
+      gum::ShaferShenoyMRFInference< double > other(&mn);
+      add_evidence(other);
+      CHECK(ie.evidenceLog2Probability()
+            == doctest::Approx(other.evidenceLog2Probability()).epsilon(1e-12));
+    };
+
+    gum::ShaferShenoyMRFInference< double > ie(&mn);
+    const auto                              first = [](gum::ShaferShenoyMRFInference< double >& e) {
+      e.addEvidence("C", std::vector< double >{0.3, 0.9});
+      e.addEvidence("G", 1);
+    };
+    first(ie);
+    const double log2_pe = ie.evidenceLog2Probability();
+    CHECK(std::isfinite(log2_pe));
+    check(ie, first);
+
+    ie.chgEvidence("C", 0);
+    ie.addEvidence("E", std::vector< double >{0.2, 0.7});
+    CHECK(ie.evidenceLog2Probability() != doctest::Approx(log2_pe));
+    check(ie, [](gum::ShaferShenoyMRFInference< double >& e) {
+      e.addEvidence("C", 0);
+      e.addEvidence("G", 1);
+      e.addEvidence("E", std::vector< double >{0.2, 0.7});
+    });
+  }
 }   // namespace gum_tests
