@@ -32,6 +32,7 @@
           (below 2^-1074 without scaling): `IncompatibleEvidence` possible for a possible evidence.
         - **Exact inference**: posteriors of `LazyPropagation`, `ShaferShenoyInference` and `VariableElimination` were
           NaN when a product of likelihoods > 1 overflowed in a clique; such a product is now scaled.
+        - **Tensors**: `maxIn` and `maxOut` returned 2.2e-308 instead of the maximum when all the values were negative.
 
 - aGrUM
 
@@ -63,6 +64,7 @@
           (below 2^-1074 without scaling): `IncompatibleEvidence` possible for a possible evidence.
         - **Exact inference**: posteriors of `LazyPropagation`, `ShaferShenoyInference` and `VariableElimination` were
           NaN when a product of likelihoods > 1 overflowed in a clique; such a product is now scaled.
+        - **Tensors**: `maxIn` and `maxOut` returned 2.2e-308 instead of the maximum when all the values were negative.
 
     - Optimizations
 

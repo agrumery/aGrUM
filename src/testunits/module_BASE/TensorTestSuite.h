@@ -377,6 +377,23 @@ namespace gum_tests {
     } catch (gum::Exception& e) { GUM_SHOWERROR(e); }
   }
 
+  // the max of negative values is negative (the start of the max projection must be the lowest
+  // value, not the smallest positive one)
+  GUM_TEST(MaxProjectionOfNegativeValues) {
+    auto a = gum::RangeVariable("a", "afoo", 3);
+    auto b = gum::RangeVariable("b", "bfoo", 3);
+
+    gum::Tensor< double > p;
+    p << a << b;
+    p.fillWith({-1, -2, -3, -4, -5, -6, -7, -8, -9});
+
+    CHECK_EQ(p.maxOut({&a}), (gum::Tensor< double >() << b).fillWith({-1, -4, -7}));
+    CHECK_EQ(p.maxOut({&b}), (gum::Tensor< double >() << a).fillWith({-1, -2, -3}));
+    CHECK_EQ(p.maxIn({&b}), (gum::Tensor< double >() << b).fillWith({-1, -4, -7}));
+    CHECK_EQ(p.max(), -1);
+    CHECK_EQ(p.minOut({&a}), (gum::Tensor< double >() << b).fillWith({-3, -6, -9}));
+  }
+
   GUM_TEST(MarginalizingFunctions) {
     auto a = gum::RangeVariable("a", "afoo", 3);
     auto b = gum::RangeVariable("b", "bfoo", 3);

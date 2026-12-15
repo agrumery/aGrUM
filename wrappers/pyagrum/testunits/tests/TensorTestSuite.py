@@ -542,6 +542,13 @@ class TestOperators(pyAgrumTestCase):
     self.assertEqual(p.minOut(["a"]).tolist(), [1, 4, 7])
     self.assertEqual(p.minOut(["b"]).tolist(), [1, 2, 3])
 
+  def testMaxOfNegativeValues(self):
+    a, b = [gum.RangeVariable(s, s, 3) for s in "ab"]
+    p = gum.Tensor().add(a).add(b).fillWith([-1, -2, -3, -4, -5, -6, -7, -8, -9])
+    self.assertEqual(p.maxOut(["a"]).tolist(), [-1, -4, -7])
+    self.assertEqual(p.maxIn(["a"]).tolist(), [-1, -2, -3])
+    self.assertEqual(p.max(), -1)
+
   def testMargInOperators(self):
     a, b, c, d = [gum.RangeVariable(s, s, 3) for s in "abcd"]
     p = gum.Tensor()

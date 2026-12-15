@@ -62,7 +62,7 @@
 #  define GUM_MULTI_DIM_PROJECTION_EFFECTIVE_TYPE
 #  define GUM_MULTI_DIM_PROJECTION(x, y) \
     if (y > x) x = y
-#  define GUM_MULTI_DIM_PROJECTION_NEUTRAL std::numeric_limits< GUM_ELEMENT >::min()
+#  define GUM_MULTI_DIM_PROJECTION_NEUTRAL std::numeric_limits< GUM_ELEMENT >::lowest()
 #  include <agrum/base/multidim/utils/patterns/projectionPattern4MultiDimArray.h>
 #  undef GUM_MULTI_DIM_PROJECTION_NAME
 #  undef GUM_MULTI_DIM_PROJECTION_EFFECTIVE_TYPE
@@ -73,7 +73,7 @@
 #  define GUM_MULTI_DIM_PROJECTION_EFFECTIVE_TYPE
 #  define GUM_MULTI_DIM_PROJECTION(x, y) \
     if (y > x) x = y
-#  define GUM_MULTI_DIM_PROJECTION_NEUTRAL std::numeric_limits< GUM_ELEMENT >::min()
+#  define GUM_MULTI_DIM_PROJECTION_NEUTRAL std::numeric_limits< GUM_ELEMENT >::lowest()
 #  include <agrum/base/multidim/utils/patterns/projectionPattern4MultiDimArray.h>
 #  undef GUM_MULTI_DIM_PROJECTION_IMPL2ARRAY_NAME
 #  undef GUM_MULTI_DIM_PROJECTION_EFFECTIVE_TYPE
@@ -84,7 +84,7 @@
 #  define GUM_MULTI_DIM_PROJECTION_EFFECTIVE_TYPE
 #  define GUM_MULTI_DIM_PROJECTION(x, y) \
     if (*(y) > *(x)) *(x) = *(y)
-#  define GUM_MULTI_DIM_PROJECTION_NEUTRAL std::numeric_limits< GUM_ELEMENT >::min()
+#  define GUM_MULTI_DIM_PROJECTION_NEUTRAL std::numeric_limits< GUM_ELEMENT >::lowest()
 #  include <agrum/base/multidim/utils/patterns/projectionPattern4MultiDimArray.h>
 #  undef GUM_MULTI_DIM_PROJECTION_POINTER_NAME
 #  undef GUM_MULTI_DIM_PROJECTION_EFFECTIVE_TYPE
@@ -95,7 +95,7 @@
 #  define GUM_MULTI_DIM_PROJECTION_EFFECTIVE_TYPE
 #  define GUM_MULTI_DIM_PROJECTION(x, y) \
     if (*(y) > *(x)) *(x) = *(y)
-#  define GUM_MULTI_DIM_PROJECTION_NEUTRAL std::numeric_limits< GUM_ELEMENT >::min()
+#  define GUM_MULTI_DIM_PROJECTION_NEUTRAL std::numeric_limits< GUM_ELEMENT >::lowest()
 #  include <agrum/base/multidim/utils/patterns/projectionPattern4MultiDimArray.h>
 #  undef GUM_MULTI_DIM_PROJECTION_POINTER_IMPL2ARRAY_NAME
 #  undef GUM_MULTI_DIM_PROJECTION_EFFECTIVE_TYPE
@@ -350,7 +350,7 @@
 
 #  define GUM_MULTI_DIM_PROJECTION_NAME    projectMaxMultiDimImplementation
 #  define GUM_MULTI_DIM_PROJECTION(x, y)   ((x) > (y) ? (x) : (y))
-#  define GUM_MULTI_DIM_PROJECTION_NEUTRAL std::numeric_limits< GUM_ELEMENT >::min()
+#  define GUM_MULTI_DIM_PROJECTION_NEUTRAL std::numeric_limits< GUM_ELEMENT >::lowest()
 #  include <agrum/base/multidim/utils/patterns/projectionPattern4BaseName.h>
 #  undef GUM_MULTI_DIM_PROJECTION_NAME
 #  undef GUM_MULTI_DIM_PROJECTION
