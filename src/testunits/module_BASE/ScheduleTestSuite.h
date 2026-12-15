@@ -589,6 +589,10 @@ namespace gum_tests {
       gum::Instantiation inst(a_only);
       for (inst.setFirst(); !inst.end(); ++inst)
         CHECK_EQ(res[inst], std::ldexp(a_only[inst], -value));   // exact
+
+      // the projection is executed: a post-processing would have no effect, it is refused
+      CHECK_THROWS_AS(schedule.setResultPostProcessing(*xproj.results()[0], post, &value),
+                      const gum::OperationNotAllowed&);
     }
   }
 

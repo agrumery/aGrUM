@@ -257,7 +257,8 @@ namespace gum {
      * @param value where the value returned by post is written (nullptr: nowhere)
      * @throws NotFound if multidim does not belong to the schedule
      * @throws OperationNotAllowed if multidim is not the result of a projection or of a binary
-     * combination of the schedule whose arguments and result are TABLEs */
+     * combination of the schedule whose arguments and result are TABLEs, or if this operation is
+     * already executed */
     template < typename TABLE >
     void
         setResultPostProcessing(const IScheduleMultiDim& multidim, int (*post)(TABLE&), int* value);

@@ -97,6 +97,11 @@ namespace gum {
                                          int (*post)(TABLE&),
                                          int* value) {
     auto op = const_cast< ScheduleOperator* >(scheduleMultiDimCreator(&multidim));
+    if ((op != nullptr) && op->isExecuted()) {
+      GUM_ERROR(OperationNotAllowed,
+                "The operation computing the ScheduleMultiDim is already executed: its "
+                "post-processing cannot be set");
+    }
     if (auto proj = dynamic_cast< ScheduleProjection< TABLE >* >(op); proj != nullptr) {
       proj->setResultPostProcessing(post, value);
     } else if (auto comb = dynamic_cast< ScheduleBinaryCombination< TABLE, TABLE, TABLE >* >(op);

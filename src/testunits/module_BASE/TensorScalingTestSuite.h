@@ -174,6 +174,9 @@ namespace gum_tests {
     zero.fillWith({0, 0, 0});
     CHECK_EQ(gum::log2MassOfProduct< double >({&ta, &zero}, gum::VariableSet{&a, &b}),
              -std::numeric_limits< double >::infinity());
+    // a null first operand, then other ones (the product stays null)
+    CHECK_EQ(gum::log2MassOfProduct< double >({&zero, &ta, &tb}, gum::VariableSet{&a, &b, &c}),
+             -std::numeric_limits< double >::infinity());
   }
 
   GUM_TEST(MultiplyAndScaleWhenTheProductUnderflows) {

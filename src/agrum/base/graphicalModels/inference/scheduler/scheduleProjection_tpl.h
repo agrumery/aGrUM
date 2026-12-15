@@ -338,17 +338,13 @@ namespace gum {
   void ScheduleProjection< TABLE >::execute() {
     if (_result_->isAbstract()) {
       const TABLE& tab = _arg_->multiDim();
-      if (_post_ == nullptr) {
-        if (_arg_->domainSize() > 1) _result_->setMultiDim(_project_(tab, _del_vars_));
-        else _result_->setMultiDim(tab, true);
-        return;
-      }
 
       // post-processing before storing the result: if _post_ raises, the operator is not executed
-      TABLE     res   = (_arg_->domainSize() > 1) ? _project_(tab, _del_vars_) : tab;
-      const int value = _post_(res);
+      TABLE res   = (_arg_->domainSize() > 1) ? _project_(tab, _del_vars_) : tab;
+      int   value = 0;
+      if (_post_ != nullptr) value = _post_(res);
       _result_->setMultiDim(std::move(res));
-      if (_post_value_ != nullptr) *_post_value_ = value;
+      if ((_post_ != nullptr) && (_post_value_ != nullptr)) *_post_value_ = value;
     }
   }
 
