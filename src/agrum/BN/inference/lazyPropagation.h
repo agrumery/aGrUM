@@ -50,7 +50,6 @@
 #define GUM_LAZY_PROPAGATION_H
 
 #include <algorithm>
-#include <deque>
 #include <limits>
 #include <utility>
 #include <vector>
@@ -340,13 +339,6 @@ namespace gum {
      * the next change of evidence, of tensors or of model (_resetTheCombinations_) */
     bool _scaled_combinations_{false};
 
-    /** @brief the exponents written by the operations of schedules scaling the new tensors of
-     * the messages (see _MessageState_)
-     *
-     * A deque: the addresses of its elements, given to the schedules, stay valid when it grows. The
-     * slots of an arc are reused when its message is computed again. */
-    std::deque< int > _scheduled_exponents_;
-
     /** @brief the largest absolute binary exponent of the maximum of a new tensor of a message
      * left unscaled: a clique multiplies several messages, whose product must stay within the
      * range of GUM_SCALAR. The messages of long chains of evidence are thus scaled in both
@@ -446,18 +438,16 @@ namespace gum {
      * A message is projected by _projection_op_, then its new tensors whose maximum has a binary
      * exponent beyond _message_exponent_limit_ are multiplied by a power of 2 (_scaleMessage_):
      * directly, the exponents being added into exponent, or by the operations computing them with
-     * schedules, which write them into the first nb_scheduled of the nb_slots slots of
-     * _scheduled_exponents_ reserved for the arc (from first_slot) when the schedule is executed.
-     * The message was thus multiplied by 2^-e, e being the sum of exponent and of these
-     * nb_scheduled slots (0 almost always). The exponent is unknown (exponent_known false) when the
-     * message was computed with scaled combinations. */
+     * schedules, which write them into slots when the schedule is executed (one per new tensor; the
+     * addresses given to the schedule stay valid until the message is scheduled again). The message
+     * was thus multiplied by 2^-e, e being the sum of exponent and of the slots (0 almost always).
+     * The exponent is unknown (exponent_known false) when the message was computed with scaled
+     * combinations. */
     struct _MessageState_ {
-      bool        computed{false};
-      bool        exponent_known{true};
-      int         exponent{0};
-      std::size_t first_slot{0};
-      std::size_t nb_slots{0};
-      std::size_t nb_scheduled{0};
+      bool               computed{false};
+      bool               exponent_known{true};
+      int                exponent{0};
+      std::vector< int > slots;
     };
 
     /** @brief the states of all the messages, computed or not (filled when the junction tree is

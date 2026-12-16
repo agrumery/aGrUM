@@ -739,7 +739,6 @@ namespace gum {
     // message has been computed yet
     _separator_tensors_.clear();
     _message_states_.clear();
-    _scheduled_exponents_.clear();
     for (const auto& edge: _JT_->edges()) {
       const Arc arc1(edge.first(), edge.second());
       _separator_tensors_.insert(arc1, empty_set);
@@ -1618,31 +1617,22 @@ namespace gum {
       if (!inputs.exists(pot) && (schedule.scheduleMultiDimCreator(pot) != nullptr))
         created.push_back(pot);
 
-    // the exponents are written by these operations into slots of _scheduled_exponents_ when the
+    // the exponents are written by these operations into the slots of the message when the
     // schedule is executed. They are unknown with scaled combinations
     auto& state          = _message_states_[arc];
     state.exponent       = 0;
     state.exponent_known = !_scaled_combinations_;
-    state.nb_scheduled   = 0;
+    state.slots.clear();
     if (!state.exponent_known) {
       for (const auto pot: created)
         schedule.setResultPostProcessing(*pot, _scaleMessage_, nullptr);
       return;
     }
 
-    // the slots of the arc are reused if there are enough of them; otherwise new ones are added,
-    // the old ones being given back only with the next junction tree
-    if (created.size() > state.nb_slots) {
-      state.first_slot = _scheduled_exponents_.size();
-      state.nb_slots   = created.size();
-      _scheduled_exponents_.resize(state.first_slot + state.nb_slots);
-    }
-    state.nb_scheduled = created.size();
-    for (std::size_t k = 0; k < created.size(); ++k) {
-      int& slot = _scheduled_exponents_[state.first_slot + k];
-      slot      = 0;
-      schedule.setResultPostProcessing(*created[k], _scaleMessage_, &slot);
-    }
+    // sized before taking the addresses of the slots
+    state.slots.assign(created.size(), 0);
+    for (std::size_t k = 0; k < created.size(); ++k)
+      schedule.setResultPostProcessing(*created[k], _scaleMessage_, &state.slots[k]);
   }
 
   // creates the message sent by clique from_id to clique to_id
@@ -1703,7 +1693,7 @@ namespace gum {
     state.computed           = true;
     state.exponent           = exponent;
     state.exponent_known     = !_scaled_combinations_;   // scaled by the combinations too otherwise
-    state.nb_scheduled       = 0;
+    state.slots.clear();
   }
 
   // performs a whole inference
@@ -2464,8 +2454,8 @@ namespace gum {
       if (clique != parent) {
         if (const auto& state = _message_states_[Arc(clique, parent)]; state.exponent_known) {
           log2_mass += GUM_SCALAR(state.exponent);
-          for (std::size_t k = 0; k < state.nb_scheduled; ++k)
-            log2_mass += GUM_SCALAR(_scheduled_exponents_[state.first_slot + k]);
+          for (const int slot: state.slots)
+            log2_mass += GUM_SCALAR(slot);
           continue;
         }
         std::vector< const Tensor< GUM_SCALAR >* > message;
