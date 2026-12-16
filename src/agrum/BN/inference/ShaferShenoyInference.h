@@ -499,8 +499,8 @@ namespace gum {
     /// remove all the messages and the tensors they created (the posteriors are kept)
     void _clearAllMessages_();
 
-    /// combines the tensors of each clique into its Shafer-Shenoy tensor (without schedule)
-    void _combineCliqueTensors_();
+    /// combines the tensors of each given clique into its Shafer-Shenoy tensor (without schedule)
+    void _combineCliqueTensors_(const NodeSet& cliques);
 
     /** @brief scales all the products from now on (multiplyAndScale)
      *

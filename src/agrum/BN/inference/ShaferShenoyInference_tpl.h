@@ -874,22 +874,22 @@ namespace gum {
     // now, in _clique_tensors_, for each clique, we have the list of
     // tensors that must be combined in order to produce the Shafer-Shenoy's
     // tensor stored into the clique
-    _combineCliqueTensors_();
+    _combineCliqueTensors_(_JT_->nodes().asNodeSet());
   }
 
-  /// combines the tensors of each clique into its Shafer-Shenoy tensor (without schedule)
+  /// combines the tensors of each given clique into its Shafer-Shenoy tensor (without schedule)
   template < GUM_Numeric GUM_SCALAR >
-  void ShaferShenoyInference< GUM_SCALAR >::_combineCliqueTensors_() {
+  void ShaferShenoyInference< GUM_SCALAR >::_combineCliqueTensors_(const NodeSet& cliques) {
     MultiDimCombinationDefault< Tensor< GUM_SCALAR > > fast_combination(_combination_op_);
-    for (const auto& xpotset: _clique_tensors_) {
-      const auto& potset = xpotset.second;
+    for (const auto clique: cliques) {
+      const auto& potset = _clique_tensors_[clique];
       if (potset.size() > 0) {
         // here, there will be an entry in _clique_ss_tensor_
         // If there is only one element in potset, this element shall be
         // stored into _clique_ss_tensor_, else all the elements of potset
         // shall be combined and their result shall be stored
         if (potset.size() == 1) {
-          _clique_ss_tensor_[xpotset.first] = *(potset.cbegin());
+          _clique_ss_tensor_[clique] = *(potset.cbegin());
         } else {
           _TensorSet_ p_potset(potset.size());
           for (const auto pot: potset)
@@ -898,7 +898,7 @@ namespace gum {
 
           Tensor< GUM_SCALAR >* joint
               = const_cast< Tensor< GUM_SCALAR >* >(fast_combination.execute(p_potset));
-          _clique_ss_tensor_[xpotset.first]
+          _clique_ss_tensor_[clique]
               = new ScheduleMultiDim< Tensor< GUM_SCALAR > >(std::move(*joint));
           delete joint;
         }
@@ -1342,31 +1342,7 @@ namespace gum {
       // here, the list of tensors stored in the invalidated cliques have
       // been updated. So, now, we can combine them to produce the Shafer-Shenoy
       // tensor stored into the clique
-      MultiDimCombinationDefault< Tensor< GUM_SCALAR > > fast_combination(_combination_op_);
-      for (const auto clique: invalidated_cliques) {
-        const auto& potset = _clique_tensors_[clique];
-
-        if (potset.size() > 0) {
-          // here, there will be an entry in _clique_ss_tensor_
-          // If there is only one element in potset, this element shall be
-          // stored into _clique_ss_tensor_, else all the elements of potset
-          // shall be combined and their result shall be stored
-          if (potset.size() == 1) {
-            _clique_ss_tensor_[clique] = *(potset.cbegin());
-          } else {
-            _TensorSet_ p_potset(potset.size());
-            for (const auto pot: potset)
-              p_potset.insert(&(
-                  static_cast< const ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(pot)->multiDim()));
-
-            Tensor< GUM_SCALAR >* joint
-                = const_cast< Tensor< GUM_SCALAR >* >(fast_combination.execute(p_potset));
-            _clique_ss_tensor_[clique]
-                = new ScheduleMultiDim< Tensor< GUM_SCALAR > >(std::move(*joint));
-            delete joint;
-          }
-        }
-      }
+      _combineCliqueTensors_(invalidated_cliques);
     }
 
     // update the constants
@@ -1894,7 +1870,7 @@ namespace gum {
         delete pot;
         pot = nullptr;
       }
-    _combineCliqueTensors_();
+    _combineCliqueTensors_(_JT_->nodes().asNodeSet());
     _clearAllMessages_();
     return true;
   }
