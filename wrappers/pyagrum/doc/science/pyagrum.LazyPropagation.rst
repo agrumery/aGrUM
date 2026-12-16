@@ -46,4 +46,6 @@ configuration clique by clique (ties are broken by the first value found).
 
 **Implementation limit.** A clique that combines more than four messages close to :math:`2^{256}`, or likelihoods close
 to the largest double, may overflow. An impossible evidence costs two inferences, the second one with every product
-scaled, and the products stay scaled until the evidence or the Bayesian network changes.
+scaled, and the products stay scaled until the evidence or the Bayesian network changes. The factors of equal size are
+multiplied in an order that depends on where they are stored in memory: two identical inferences, even in the same
+program, may give posteriors that differ in the last bits (relative differences of the order of :math:`10^{-16}`).

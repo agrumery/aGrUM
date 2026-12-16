@@ -7,5 +7,6 @@ What differs from `pyagrum.LazyPropagation` is that nothing is lazy: the CPTs (a
 clique are multiplied once into a single table on the whole clique, and each message is a single table on its
 separator. The memory used grows with the size of the cliques instead of the size of the factors, but a message
 already computed is reused as is. The scaling of the messages, the probability of the evidence (``evidenceProbability``
-and ``evidenceLog2Probability``) and their limit are those of `pyagrum.LazyPropagation`, and the results are the same;
+and ``evidenceLog2Probability``) and their limits are those of `pyagrum.LazyPropagation`, and the results are the same
+up to the last bits;
 ``mpe`` is not available.
