@@ -41,9 +41,14 @@
 #pragma once
 
 
+#include <chrono>
 #include <cmath>
+#include <future>
+#include <memory>
 #include <sstream>
+#include <thread>
 #include <utility>
+#include <vector>
 
 #include <agrum/base/graphicalModels/inference/scheduler/schedule.h>
 #include <agrum/base/graphicalModels/inference/scheduler/schedulerParallel.h>
@@ -670,6 +675,62 @@ namespace gum_tests {
                                                              nullptr,
                                                              nullptr);
     CHECK(removed == reference);
+  }
+
+  // an operation raising under SchedulerParallel (here, its post-processing): the exception
+  // reaches the caller. Before the fix, the other threads waited forever for the operations
+  // that would never be executed. The schedule is built and executed in a detached thread so
+  // that a regression fails the test (after the timeout) instead of blocking the whole suite.
+  GUM_TEST(ExceptionInAnOperationExecutedInParallel) {
+    auto raised = std::make_shared< std::promise< bool > >();
+    auto future = raised->get_future();
+
+    std::thread([raised] {
+      gum::RangeVariable    a("a", "", 0, 1);
+      gum::RangeVariable    b("b", "", 0, 2);
+      gum::Tensor< double > pot;
+      pot << a << b;
+      pot.fillWith({1, 2, 3, 4, 5, 6});
+      gum::Tensor< double > (*sum)(const gum::Tensor< double >&, const gum::VariableSet&)
+          = [](const gum::Tensor< double >& t, const gum::VariableSet& vars) {
+              return t.sumOut(vars);
+            };
+      int (*throwing)(gum::Tensor< double >&) = [](gum::Tensor< double >&) -> int {
+        GUM_ERROR(gum::FatalError, "post-processing failed");
+      };
+
+      // 8 independent chains of 2 projections: several threads are busy when one raises
+      using Source     = gum::ScheduleMultiDim< gum::Tensor< double > >;
+      using Projection = gum::ScheduleProjection< gum::Tensor< double > >;
+      std::vector< std::unique_ptr< Source > >     sources;
+      std::vector< std::unique_ptr< Projection > > projections;
+      gum::Schedule                                schedule;
+      std::vector< const gum::ScheduleOperator* >  first_projections;
+      for (int i = 0; i < 8; ++i) {
+        sources.push_back(std::make_unique< Source >(pot, false));
+        schedule.insertScheduleMultiDim(*sources.back());
+        projections.push_back(
+            std::make_unique< Projection >(*sources.back(), gum::VariableSet{&b}, sum));
+        first_projections.push_back(&schedule.insertOperation(*projections.back()));
+        projections.push_back(std::make_unique< Projection >(projections.back()->result(),
+                                                             gum::VariableSet{&a},
+                                                             sum));
+        schedule.insertOperation(*projections.back());
+      }
+      int value = 0;
+      schedule.setResultPostProcessing(*first_projections[3]->results()[0], throwing, &value);
+
+      try {
+        gum::SchedulerParallel(4).execute(schedule);
+        raised->set_value(false);
+      } catch (const gum::FatalError&) { raised->set_value(true); } catch (...) {
+        raised->set_value(false);
+      }
+    }).detach();
+
+    const auto status = future.wait_for(std::chrono::seconds(30));
+    CHECK_MESSAGE(status == std::future_status::ready, "SchedulerParallel blocked");
+    if (status == std::future_status::ready) CHECK(future.get());
   }
 
 } /* namespace gum_tests */

@@ -34,6 +34,8 @@
         - **Exact inference**: posteriors of `LazyPropagation`, `ShaferShenoyInference` and `VariableElimination` were
           NaN when a product of likelihoods > 1 overflowed in a clique; such a product is now scaled.
         - **Tensors**: `maxIn` and `maxOut` returned 2.2e-308 instead of the maximum when all the values were negative.
+        - **Exact inference**: with several threads, an exception raised during the inference (memory shortage for
+          instance) blocked it forever instead of reaching the caller.
 
     - Optimizations
 
@@ -73,6 +75,8 @@
         - **Exact inference**: posteriors of `LazyPropagation`, `ShaferShenoyInference` and `VariableElimination` were
           NaN when a product of likelihoods > 1 overflowed in a clique; such a product is now scaled.
         - **Tensors**: `maxIn` and `maxOut` returned 2.2e-308 instead of the maximum when all the values were negative.
+        - **Schedules**: `SchedulerParallel::execute` blocked forever when an operation raised; the exception now
+          reaches the caller.
 
     - Optimizations
 

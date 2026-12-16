@@ -174,6 +174,10 @@ namespace gum {
     std::vector< std::condition_variable > thread2not_empty(nb_threads);
     std::mutex                             overall_mutex;
 
+    // set by a thread whose operation raised: the other threads stop instead of waiting
+    // for operations that will never be executed
+    std::atomic< bool > aborted(false);
+
     // std::vector< ThreadData< std::pair<int,double> > >
     //    stats(nb_threads, {std::pair<int,double>(0,0.0)});
 
@@ -187,6 +191,7 @@ namespace gum {
                       &active_threads,
                       &thread2node,
                       &available_nodes,
+                      &aborted,
                       // &stats,
                       &nb_remaining_operations](const std::size_t this_thread,
                                                 const std::size_t nb_threads) -> void {
@@ -202,11 +207,12 @@ namespace gum {
       Size  nb_remaining;
 
       // sets the condition to wait for new nodes
-      const auto duration            = std::chrono::milliseconds(2);
-      auto       has_node_to_process = [&node_to_execute, &nb_remaining_operations, &nb_remaining] {
-        nb_remaining = nb_remaining_operations.load();
-        return (node_to_execute != NodeId(0)) || (nb_remaining == Size(0));
-      };
+      const auto duration = std::chrono::milliseconds(2);
+      auto       has_node_to_process
+          = [&node_to_execute, &nb_remaining_operations, &nb_remaining, &aborted] {
+              nb_remaining = nb_remaining_operations.load();
+              return (node_to_execute != NodeId(0)) || (nb_remaining == Size(0)) || aborted.load();
+            };
 
       while (true) {
         {   // use brace for unique_lock's scope
@@ -217,8 +223,8 @@ namespace gum {
           do {
           } while (!this_not_empty.wait_for(lock, duration, has_node_to_process));
 
-          // if all the operations have been executed, stop the thread
-          if (nb_remaining == Size(0)) {
+          // if all the operations have been executed (or one raised), stop the thread
+          if ((nb_remaining == Size(0)) || aborted.load()) {
             thread2not_empty[(this_thread + 1) % nb_threads].notify_one();
             return;
           }
@@ -229,7 +235,12 @@ namespace gum {
         }
 
         // now, actually execute the operation
-        const_cast< ScheduleOperator& >(schedule.operation(node_to_execute)).execute();
+        try {
+          const_cast< ScheduleOperator& >(schedule.operation(node_to_execute)).execute();
+        } catch (...) {
+          aborted.store(true);
+          throw;   // rethrown by ThreadExecutor once all the threads have stopped
+        }
         nb_remaining_operations.fetch_sub(1);
 
         // compute the next operations available to be executed
