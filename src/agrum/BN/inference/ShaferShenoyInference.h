@@ -490,14 +490,6 @@ namespace gum {
     /// put all the CPTs into the cliques when creating the JT without using a schedule
     void _initializeJTCliques_();
 
-    /// sets the operator for performing the projections
-    void _setProjectionFunction_(Tensor< GUM_SCALAR > (*proj)(const Tensor< GUM_SCALAR >&,
-                                                              const gum::VariableSet&));
-
-    /// sets the operator for performing the combinations
-    void _setCombinationFunction_(Tensor< GUM_SCALAR > (*comb)(const Tensor< GUM_SCALAR >&,
-                                                               const Tensor< GUM_SCALAR >&));
-
     /// invalidate all the messages sent from a given clique
     void _diffuseMessageInvalidations_(NodeId from_id, NodeId to_id, NodeSet& invalidated_cliques);
 

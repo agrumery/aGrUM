@@ -159,17 +159,6 @@ namespace gum {
     _invalidateAllMessages_();
   }
 
-  /// sets the operator for performing the combinations
-  template < GUM_Numeric GUM_SCALAR >
-  void LazyPropagation< GUM_SCALAR >::_setCombinationFunction_(
-      Tensor< GUM_SCALAR > (*comb)(const Tensor< GUM_SCALAR >&, const Tensor< GUM_SCALAR >&)) {
-    _combination_op_ = comb;
-
-    // indicate that all messages need be reconstructed to take into account
-    // the change of the combination operator
-    _invalidateAllMessages_();
-  }
-
   /// remove all the messages and the tensors they created (the posteriors are kept)
   template < GUM_Numeric GUM_SCALAR >
   void LazyPropagation< GUM_SCALAR >::_clearAllMessages_() {

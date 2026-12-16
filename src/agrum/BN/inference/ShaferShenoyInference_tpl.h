@@ -157,28 +157,6 @@ namespace gum {
       ShaferShenoyInference< GUM_SCALAR >::setRelevantTensorsFinderType(RelevantTensorsFinderType) {
   }
 
-  /// sets the operator for performing the projections
-  template < GUM_Numeric GUM_SCALAR >
-  void ShaferShenoyInference< GUM_SCALAR >::_setProjectionFunction_(
-      Tensor< GUM_SCALAR > (*proj)(const Tensor< GUM_SCALAR >&, const gum::VariableSet&)) {
-    _projection_op_ = proj;
-
-    // indicate that all messages need be reconstructed to take into account
-    // the change in of the projection operator
-    _invalidateAllMessages_();
-  }
-
-  /// sets the operator for performing the combinations
-  template < GUM_Numeric GUM_SCALAR >
-  void ShaferShenoyInference< GUM_SCALAR >::_setCombinationFunction_(
-      Tensor< GUM_SCALAR > (*comb)(const Tensor< GUM_SCALAR >&, const Tensor< GUM_SCALAR >&)) {
-    _combination_op_ = comb;
-
-    // indicate that all messages need be reconstructed to take into account
-    // the change of the combination operator
-    _invalidateAllMessages_();
-  }
-
   /// remove all the messages and the tensors they created (the posteriors are kept)
   template < GUM_Numeric GUM_SCALAR >
   void ShaferShenoyInference< GUM_SCALAR >::_clearAllMessages_() {
