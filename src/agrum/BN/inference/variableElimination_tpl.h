@@ -421,7 +421,7 @@ namespace gum {
     // for each tensor with barren variables, marginalize them.
     // if the tensor has only barren variables, simply remove them from the
     // set of tensors, else just project the tensor
-    MultiDimProjection< Tensor< GUM_SCALAR > > projector(_projection_op_);
+    MultiDimProjection< Tensor< GUM_SCALAR > > projector(VENewprojTensor< GUM_SCALAR >);
     _ScheduleMultiDimSet_                      projected_pots;
     for (const auto& elt: pot2barren_var) {
       // remove the current tensor from pot_list as, anyway, we will change it
@@ -486,7 +486,7 @@ namespace gum {
     // for each tensor with barren variables, marginalize them.
     // if the tensor has only barren variables, simply remove them from the
     // set of tensors, else just project the tensor
-    MultiDimProjection< Tensor< GUM_SCALAR > > projector(_projection_op_);
+    MultiDimProjection< Tensor< GUM_SCALAR > > projector(VENewprojTensor< GUM_SCALAR >);
     _TensorSet_                                projected_pots;
     for (const auto& elt: pot2barren_var) {
       // remove the current tensor from pot_list as, anyway, we will change it
@@ -611,8 +611,8 @@ namespace gum {
 
           // perform the combination of those tensors and their projection
           MultiDimCombineAndProjectDefault< Tensor< GUM_SCALAR > > combine_and_project(
-              _combination_op_,
-              _projection_op_);
+              VENewmultiTensor< GUM_SCALAR >,   // never scaled, as in LazyPropagation
+              VENewprojTensor< GUM_SCALAR >);
           _ScheduleMultiDimSet_ new_cpt_list
               = combine_and_project.schedule(schedule, marg_cpt_set, hard_variables);
 
@@ -700,8 +700,8 @@ namespace gum {
           }
           // perform the combination of those tensors and their projection
           MultiDimCombineAndProjectDefault< Tensor< GUM_SCALAR > > combine_and_project(
-              _combination_op_,
-              VENewprojTensor);
+              VENewmultiTensor< GUM_SCALAR >,   // never scaled, as in LazyPropagation
+              VENewprojTensor< GUM_SCALAR >);
           _TensorSet_ new_cpt_list = combine_and_project.execute(marg_cpt_set, hard_variables);
 
           // there should be only one tensor in new_cpt_list
@@ -994,7 +994,7 @@ namespace gum {
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
     _TensorSet_ new_pot_list
-        = _marginalizeOut_(pot_list.first, del_vars, kept_vars, _projection_op_);
+        = _marginalizeOut_(pot_list.first, del_vars, kept_vars, VENewprojTensor< GUM_SCALAR >);
     Tensor< GUM_SCALAR >* joint = nullptr;
 
     if (new_pot_list.size() == 0) {
@@ -1062,7 +1062,7 @@ namespace gum {
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
     _ScheduleMultiDimSet_ new_pot_list
-        = _marginalizeOut_(schedule, pot_list, del_vars, kept_vars, _projection_op_);
+        = _marginalizeOut_(schedule, pot_list, del_vars, kept_vars, VENewprojTensor< GUM_SCALAR >);
     Tensor< GUM_SCALAR >*                     joint         = nullptr;
     ScheduleMultiDim< Tensor< GUM_SCALAR > >* resulting_pot = nullptr;
 
@@ -1229,7 +1229,7 @@ namespace gum {
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
     _TensorSet_ new_pot_list
-        = _marginalizeOut_(pot_list.first, del_vars, kept_vars, _projection_op_);
+        = _marginalizeOut_(pot_list.first, del_vars, kept_vars, VENewprojTensor< GUM_SCALAR >);
     Tensor< GUM_SCALAR >* joint = nullptr;
 
     if ((new_pot_list.size() == 1) && hard_ev_nodes.empty()) {
@@ -1302,7 +1302,7 @@ namespace gum {
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
     _ScheduleMultiDimSet_ new_pot_list
-        = _marginalizeOut_(schedule, pot_list, del_vars, kept_vars, _projection_op_);
+        = _marginalizeOut_(schedule, pot_list, del_vars, kept_vars, VENewprojTensor< GUM_SCALAR >);
     ScheduleMultiDim< Tensor< GUM_SCALAR > >* resulting_pot = nullptr;
     auto&                                     scheduler     = this->scheduler();
 

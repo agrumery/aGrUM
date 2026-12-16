@@ -266,10 +266,6 @@ namespace gum {
     /// the type of barren nodes computation we wish
     FindBarrenNodesType _barren_nodes_type_{FindBarrenNodesType::FIND_BARREN_NODES};
 
-    /// the operator for performing the projections
-    Tensor< GUM_SCALAR > (*_projection_op_)(const Tensor< GUM_SCALAR >&, const gum::VariableSet&)
-        = VENewprojTensor;
-
     /// the operator for performing the combinations
     Tensor< GUM_SCALAR > (*_combination_op_)(const Tensor< GUM_SCALAR >&,
                                              const Tensor< GUM_SCALAR >&) = VENewmultiTensor;
