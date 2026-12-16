@@ -44,9 +44,9 @@
  * @brief Rescaling of tensors by powers of 2, against the overflows and underflows of long
  * products of tensors (messages of the exact inferences).
  *
- * Multiplying a table by a power of 2 is exact in floating point (except for subnormal values):
- * a normalized result (a posterior) is the same with or without rescaling, as long as no value
- * overflows nor underflows.
+ * Multiplying a table by a power of 2 is exact in floating point (except when a result is
+ * subnormal): a normalized result (a posterior) is the same with or without rescaling, as long
+ * as no value overflows nor underflows.
  *
  * @author Christophe GONZALES(_at_AMU) and Pierre-Henri WUILLEMIN(_at_LIP6)
  */

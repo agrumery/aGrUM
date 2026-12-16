@@ -61,6 +61,18 @@ namespace gum_tests {
 
 
     protected:
+    // the functions given to the operations of the post-processing tests
+    static int post(gum::Tensor< double >& t) { return gum::scaleIfBeyond(t, 0); }
+
+    static gum::Tensor< double > mult(const gum::Tensor< double >& x,
+                                      const gum::Tensor< double >& y) {
+      return x * y;
+    }
+
+    static int throwing(gum::Tensor< double >&) {
+      GUM_ERROR(gum::FatalError, "post-processing failed");
+    }
+
     static gum::Tensor< double > myadd(const gum::Tensor< double >& f1,
                                        const gum::Tensor< double >& f2) {
       return f1 + f2;
@@ -372,10 +384,6 @@ namespace gum_tests {
     pot.fillWith({1e-300, 3e-301, 0, 7e-302, 2e-300, 5e-305});
     gum::ScheduleMultiDim< gum::Tensor< double > > f(pot, false);
 
-    int (*post)(gum::Tensor< double >&)
-        = [](gum::Tensor< double >& t) { return gum::scaleIfBeyond(t, 0); };
-    gum::Tensor< double > (*mult)(const gum::Tensor< double >&, const gum::Tensor< double >&)
-        = [](const gum::Tensor< double >& t1, const gum::Tensor< double >& t2) { return t1 * t2; };
     gum::Tensor< double > other;
     other << b;
     other.fillWith({0.5, 0.25, 1});
@@ -432,11 +440,6 @@ namespace gum_tests {
     t2.fillWith({0.5, 0.25, 1});
     gum::ScheduleMultiDim< gum::Tensor< double > > f(t1, false);
     gum::ScheduleMultiDim< gum::Tensor< double > > g(t2, false);
-    gum::Tensor< double > (*mult)(const gum::Tensor< double >&, const gum::Tensor< double >&)
-        = [](const gum::Tensor< double >& x, const gum::Tensor< double >& y) { return x * y; };
-    int (*throwing)(gum::Tensor< double >&) = [](gum::Tensor< double >&) -> int {
-      GUM_ERROR(gum::FatalError, "post-processing failed");
-    };
 
     gum::ScheduleBinaryCombination< gum::Tensor< double >,
                                     gum::Tensor< double >,
@@ -470,11 +473,7 @@ namespace gum_tests {
     t2.fillWith({1e-50, 2e-50, 4e-50});
     gum::ScheduleMultiDim< gum::Tensor< double > > f(t1, false);
     gum::ScheduleMultiDim< gum::Tensor< double > > g(t2, false);
-    int (*post)(gum::Tensor< double >&)
-        = [](gum::Tensor< double >& t) { return gum::scaleIfBeyond(t, 0); };
-    gum::Tensor< double > (*mult)(const gum::Tensor< double >&, const gum::Tensor< double >&)
-        = [](const gum::Tensor< double >& x, const gum::Tensor< double >& y) { return x * y; };
-    int expected;
+    int                                            expected;
     CHECK(gum::exponentOfMax(t1 * t2, expected));
 
     int         value = 1000;

@@ -68,6 +68,22 @@ namespace gum_tests {
 
 
     protected:
+    // the functions given to the operations of the post-processing tests
+    static int post(gum::Tensor< double >& t) { return gum::scaleIfBeyond(t, 0); }
+
+    static gum::Tensor< double > sum(const gum::Tensor< double >& t, const gum::VariableSet& vars) {
+      return t.sumOut(vars);
+    }
+
+    static gum::Tensor< double > mult(const gum::Tensor< double >& x,
+                                      const gum::Tensor< double >& y) {
+      return x * y;
+    }
+
+    static int throwing(gum::Tensor< double >&) {
+      GUM_ERROR(gum::FatalError, "post-processing failed");
+    }
+
     static gum::Tensor< double > myadd(const gum::Tensor< double >& f1,
                                        const gum::Tensor< double >& f2) {
       return f1 + f2;
@@ -556,11 +572,6 @@ namespace gum_tests {
     pot.fillWith(
         {1e-300, 3e-301, 0, 7e-302, 2e-300, 5e-305, 4e-301, 1e-300, 6e-302, 0, 1e-301, 2e-300});
 
-    int (*post)(gum::Tensor< double >&)
-        = [](gum::Tensor< double >& t) { return gum::scaleIfBeyond(t, 0); };
-    gum::Tensor< double > (*sum)(const gum::Tensor< double >&, const gum::VariableSet&) =
-        [](const gum::Tensor< double >& t, const gum::VariableSet& vars) { return t.sumOut(vars); };
-
     for (const bool parallel: {false, true}) {
       gum::ScheduleMultiDim< gum::Tensor< double > >   f(pot, false);
       gum::ScheduleProjection< gum::Tensor< double > > proj(f, gum::VariableSet{&c}, sum);
@@ -601,6 +612,48 @@ namespace gum_tests {
     }
   }
 
+  // a post-processing is set only on an operation whose arguments and result have its type: a
+  // combination of two Tensor<double> into a Tensor<float>, or a post-processing of Tensor<float>
+  // on an operation of Tensor<double>, are refused
+  GUM_TEST(ResultPostProcessingOfAnotherType) {
+    gum::RangeVariable    a("a", "", 0, 1);
+    gum::RangeVariable    b("b", "", 0, 2);
+    gum::Tensor< double > t1, t2;
+    t1 << a << b;
+    t1.fillWith({1, 2, 3, 4, 5, 6});
+    t2 << b;
+    t2.fillWith({1, 2, 3});
+    // never executed: the schedule is only built
+    gum::Tensor< float > (*to_float)(const gum::Tensor< double >&, const gum::Tensor< double >&)
+        = [](const gum::Tensor< double >&, const gum::Tensor< double >&) {
+            return gum::Tensor< float >();
+          };
+    int (*post_float)(gum::Tensor< float >&)
+        = [](gum::Tensor< float >& t) { return gum::scaleIfBeyond(t, 0); };
+
+    gum::ScheduleMultiDim< gum::Tensor< double > > f1(t1, false);
+    gum::ScheduleMultiDim< gum::Tensor< double > > f2(t2, false);
+    gum::ScheduleBinaryCombination< gum::Tensor< double >,
+                                    gum::Tensor< double >,
+                                    gum::Tensor< float > >
+                                                     hetero(f1, f2, to_float);
+    gum::ScheduleProjection< gum::Tensor< double > > proj(f1, gum::VariableSet{&a}, sum);
+    gum::Schedule                                    schedule;
+    schedule.insertScheduleMultiDim(f1);
+    schedule.insertScheduleMultiDim(f2);
+    const auto& xhetero = schedule.insertOperation(hetero);
+    const auto& xproj   = schedule.insertOperation(proj);
+
+    int value = 1000;
+    CHECK_THROWS_AS(schedule.setResultPostProcessing(*xhetero.results()[0], post_float, &value),
+                    const gum::OperationNotAllowed&);
+    CHECK_THROWS_AS(schedule.setResultPostProcessing(*xhetero.results()[0], post, &value),
+                    const gum::OperationNotAllowed&);
+    CHECK_THROWS_AS(schedule.setResultPostProcessing(*xproj.results()[0], post_float, &value),
+                    const gum::OperationNotAllowed&);
+    CHECK_EQ(value, 1000);
+  }
+
   // two post-processings of a schedule, on a binary combination and on a projection, executed in
   // parallel each with its own value; the post-processing is part of the schedule (operator==),
   // and setting nullptr removes it
@@ -620,12 +673,6 @@ namespace gum_tests {
     t3 << a;
     t3.fillWith({1e250, 3e250});
 
-    int (*post)(gum::Tensor< double >&)
-        = [](gum::Tensor< double >& t) { return gum::scaleIfBeyond(t, 0); };
-    gum::Tensor< double > (*mult)(const gum::Tensor< double >&, const gum::Tensor< double >&)
-        = [](const gum::Tensor< double >& x, const gum::Tensor< double >& y) { return x * y; };
-    gum::Tensor< double > (*sum)(const gum::Tensor< double >&, const gum::VariableSet&) =
-        [](const gum::Tensor< double >& t, const gum::VariableSet& vars) { return t.sumOut(vars); };
     int expected_comb, expected_proj;
     CHECK(gum::exponentOfMax(t1 * t2, expected_comb));
     CHECK(gum::exponentOfMax(t3.sumOut(gum::VariableSet{&a}), expected_proj));
@@ -691,13 +738,6 @@ namespace gum_tests {
       gum::Tensor< double > pot;
       pot << a << b;
       pot.fillWith({1, 2, 3, 4, 5, 6});
-      gum::Tensor< double > (*sum)(const gum::Tensor< double >&, const gum::VariableSet&)
-          = [](const gum::Tensor< double >& t, const gum::VariableSet& vars) {
-              return t.sumOut(vars);
-            };
-      int (*throwing)(gum::Tensor< double >&) = [](gum::Tensor< double >&) -> int {
-        GUM_ERROR(gum::FatalError, "post-processing failed");
-      };
 
       // 8 independent chains of 2 projections: several threads are busy when one raises
       using Source     = gum::ScheduleMultiDim< gum::Tensor< double > >;

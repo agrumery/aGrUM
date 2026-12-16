@@ -232,6 +232,37 @@ namespace gum_tests {
       CHECK_EQ(v[inst], std::ldexp(t[inst], -exponent));
   }
 
+  // a null operand: the plain product, null, not scaled (no 0 * infinity = NaN)
+  GUM_TEST(MultiplyAndScaleWithANullOperand) {
+    gum::Tensor< double > ta, zero;
+    ta << a;
+    zero << b;
+    ta.fillWith({1e300, 3e300, 2e300});
+    zero.fillWith({0, 0});
+    for (const auto& res: {gum::multiplyAndScale(ta, zero), gum::multiplyAndScale(zero, ta)}) {
+      CHECK_EQ(res.nbrDim(), 2);
+      CHECK_EQ(res.max(), 0.0);
+      CHECK_EQ(res.min(), 0.0);
+    }
+  }
+
+  // a tensor without variable has a single value: it is scaled as any other tensor
+  GUM_TEST(ScalingOfATensorWithoutVariable) {
+    gum::Tensor< double > s;
+    s.fillWith({0.25});
+    int exponent = 1000;
+    CHECK(gum::exponentOfMax(s, exponent));
+    CHECK_EQ(exponent, -1);   // 0.25 = 0.5 * 2^-1
+
+    auto scaled = s;
+    CHECK_EQ(gum::scaleIfBeyond(scaled, 0), -1);
+    CHECK_EQ(scaled.max(), 0.5);
+
+    CHECK_EQ(gum::log2MassOfProduct< double >({&s}, gum::VariableSet{}), -2.0);
+    CHECK(gum::log2MassOfProduct< double >({&s}, gum::VariableSet{&a})
+          == doctest::Approx(std::log2(0.25 * 3)).epsilon(1e-12));
+  }
+
   GUM_TEST(MultiplyAndScaleWhenTheProductIsSubnormal) {
     gum::Tensor< double > ta, tb;
     ta << a;

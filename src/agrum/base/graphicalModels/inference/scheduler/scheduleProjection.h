@@ -332,7 +332,7 @@ namespace gum {
     int (*_post_)(TABLE&) = nullptr;
 
     /// where the value returned by _post_ is written (nullptr: nowhere)
-    int* _post_value_{nullptr};
+    int* _post_value_ = nullptr;
   };
 
 } /* namespace gum */

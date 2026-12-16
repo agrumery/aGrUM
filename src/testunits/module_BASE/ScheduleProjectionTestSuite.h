@@ -61,6 +61,17 @@ namespace gum_tests {
 
 
     protected:
+    // the functions given to the operations of the post-processing tests
+    static int post(gum::Tensor< double >& t) { return gum::scaleIfBeyond(t, 0); }
+
+    static gum::Tensor< double > sum(const gum::Tensor< double >& t, const gum::VariableSet& vars) {
+      return t.sumOut(vars);
+    }
+
+    static int throwing(gum::Tensor< double >&) {
+      GUM_ERROR(gum::FatalError, "post-processing failed");
+    }
+
     static gum::Tensor< double > myProjectMax(const gum::Tensor< double >& pot,
                                               const gum::VariableSet&      del_vars) {
       return gum::Tensor< double >(gum::projectMax(*(pot.content()), del_vars));
@@ -423,12 +434,7 @@ namespace gum_tests {
     gum::Tensor< double > pot;
     pot << a << b;
     pot.fillWith({1e-300, 3e-301, 0, 7e-302, 2e-300, 5e-305});
-    gum::ScheduleMultiDim< gum::Tensor< double > > f(pot, false);
-
-    int (*post)(gum::Tensor< double >&)
-        = [](gum::Tensor< double >& t) { return gum::scaleIfBeyond(t, 0); };
-    gum::Tensor< double > (*sum)(const gum::Tensor< double >&, const gum::VariableSet&) =
-        [](const gum::Tensor< double >& t, const gum::VariableSet& vars) { return t.sumOut(vars); };
+    gum::ScheduleMultiDim< gum::Tensor< double > >   f(pot, false);
     gum::ScheduleProjection< gum::Tensor< double > > p1(f, gum::VariableSet{&b}, sum);
     gum::ScheduleProjection< gum::Tensor< double > > p2(f, gum::VariableSet{&b}, sum);
     int                                              value = 1000;
@@ -465,11 +471,6 @@ namespace gum_tests {
     pot << a << b;
     pot.fillWith({1, 2, 3, 4, 5, 6});
     gum::ScheduleMultiDim< gum::Tensor< double > > f(pot, false);
-    gum::Tensor< double > (*sum)(const gum::Tensor< double >&, const gum::VariableSet&) =
-        [](const gum::Tensor< double >& t, const gum::VariableSet& vars) { return t.sumOut(vars); };
-    int (*throwing)(gum::Tensor< double >&) = [](gum::Tensor< double >&) -> int {
-      GUM_ERROR(gum::FatalError, "post-processing failed");
-    };
 
     gum::ScheduleProjection< gum::Tensor< double > > proj(f, gum::VariableSet{&b}, sum);
     int                                              value = 1000;
@@ -493,12 +494,8 @@ namespace gum_tests {
     pot << a << b;
     pot.fillWith({1e-300, 3e-301, 0, 7e-302, 2e-300, 5e-305});
     gum::ScheduleMultiDim< gum::Tensor< double > > f(pot, false);
-    int (*post)(gum::Tensor< double >&)
-        = [](gum::Tensor< double >& t) { return gum::scaleIfBeyond(t, 0); };
-    gum::Tensor< double > (*sum)(const gum::Tensor< double >&, const gum::VariableSet&) =
-        [](const gum::Tensor< double >& t, const gum::VariableSet& vars) { return t.sumOut(vars); };
-    const gum::VariableSet del{&b};
-    int                    expected;
+    const gum::VariableSet                         del{&b};
+    int                                            expected;
     CHECK(gum::exponentOfMax(pot.sumOut(del), expected));
 
     int                                              value = 1000;
@@ -543,10 +540,6 @@ namespace gum_tests {
     pot << u;
     pot.fillWith({1e-300});
     gum::ScheduleMultiDim< gum::Tensor< double > > f(pot, false);
-    int (*post)(gum::Tensor< double >&)
-        = [](gum::Tensor< double >& t) { return gum::scaleIfBeyond(t, 0); };
-    gum::Tensor< double > (*sum)(const gum::Tensor< double >&, const gum::VariableSet&) =
-        [](const gum::Tensor< double >& t, const gum::VariableSet& vars) { return t.sumOut(vars); };
 
     gum::ScheduleProjection< gum::Tensor< double > > proj(f, gum::VariableSet{&u}, sum);
     int                                              value = 1000;
