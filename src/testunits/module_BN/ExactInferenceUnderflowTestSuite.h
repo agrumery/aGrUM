@@ -250,9 +250,12 @@ namespace gum_tests {
 
     // C -> Oi (n observed children, all the evidence tensors in the clique of C), C -> D -> E: the
     // product of the tensors of the clique of C underflows, not a long chain of messages. The
-    // references are computed in the log domain
+    // references are computed in the log domain. with_schedules: C -> Pad, Pad with 600001 values
+    // and a uniform CPT, targeted so that it is not pruned: the clique {C, Pad} (1.2e6 values) is
+    // beyond the threshold (1e6) of the schedules, the products are then scaled with schedules (the
+    // exponents of the messages are unknown). Pad changes neither the posteriors nor P(e)
     template < template < typename > class ENGINE >
-    static void checkManyObservedChildren(int n) {
+    static void checkManyObservedChildren(int n, bool with_schedules = false) {
       gum::BayesNet< double > bn;
       bn.add(gum::RangeVariable("C", "", 0, 1));
       bn.add(gum::RangeVariable("D", "", 0, 1));
@@ -268,6 +271,11 @@ namespace gum_tests {
       bn.cpt("E").fillWith({0.7, 0.3, 0.1, 0.9});
       for (int i = 0; i < n; ++i)
         bn.cpt("O" + std::to_string(i)).fillWith({0.3, 0.7, 0.3003, 0.6997});
+      if (with_schedules) {
+        bn.add(gum::RangeVariable("Pad", "", 0, 600000));
+        bn.addArc("C", "Pad");
+        bn.cpt("Pad").fillWith(1.0 / 600001.0);
+      }
 
       // all the Oi observed to 0: log P(C=c, o) = log P(c) + n log P(O=0 | c). Both terms are far
       // below the smallest double (0.3^1000 ~ 1e-523), their ratio is about e
@@ -289,6 +297,7 @@ namespace gum_tests {
         for (int i = 0; i < n; ++i)
           ie.addEvidence("O" + std::to_string(i), 0);
         ie.addTarget(target);
+        if (with_schedules) ie.addTarget("Pad");
 
         gum::Tensor< double > posterior;
         CHECK_NOTHROW(posterior = ie.posterior(target));
@@ -619,6 +628,14 @@ namespace gum_tests {
 
   GUM_TEST(ManyObservedChildrenVariableElimination) {
     checkManyObservedChildren< gum::VariableElimination >(1000);
+  }
+
+  GUM_TEST(ManyObservedChildrenWithSchedulesLazyPropagation) {
+    checkManyObservedChildren< gum::LazyPropagation >(1000, true);
+  }
+
+  GUM_TEST(ManyObservedChildrenWithSchedulesShaferShenoy) {
+    checkManyObservedChildren< gum::ShaferShenoyInference >(1000, true);
   }
 
   GUM_TEST(IncompatibleEvidenceIsStillDetectedLazyPropagation) {
