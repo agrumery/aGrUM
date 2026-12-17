@@ -389,6 +389,43 @@ namespace gum_tests {
       }
     }
 
+    // the model of checkManyObservedChildren: after an inference with scaled products, the values
+    // of two hard evidence change (O0 and O1: 0 -> 1). The junction tree is kept, the CPTs are
+    // projected again and the products are plain again, then scaled again (they still underflow).
+    // The posteriors and P(e) are the ones of a new engine
+    template < template < typename > class ENGINE >
+    static void checkHardEvidenceChangedAfterScaledProducts(int n, bool with_schedules = false) {
+      const auto bn = manyObservedChildren(n, with_schedules);
+
+      ENGINE< double > ie(&bn);
+      for (int i = 0; i < n; ++i)
+        ie.addEvidence("O" + std::to_string(i), 0);
+      CHECK_NOTHROW(ie.posterior("C"));
+      CHECK_NOTHROW(ie.posterior("E"));
+
+      ie.chgEvidence("O0", 1);
+      ie.chgEvidence("O1", 1);
+      ENGINE< double > fresh(&bn);
+      for (int i = 0; i < n; ++i)
+        fresh.addEvidence("O" + std::to_string(i), (i < 2) ? 1 : 0);
+
+      if constexpr (hasEvidenceProbability< ENGINE >) {
+        CHECK(ie.evidenceLog2Probability()
+              == doctest::Approx(fresh.evidenceLog2Probability()).epsilon(1e-9));
+      }
+      // compared value by value: the GUM_CHECK_TENSOR_* macros do not see NaN
+      for (const auto* name: {"C", "D", "E"}) {
+        gum::Tensor< double > posterior;
+        CHECK_NOTHROW(posterior = ie.posterior(name));
+        const auto& expected = fresh.posterior(name);
+        CHECK_EQ(posterior.domainSize(), expected.domainSize());
+        if (posterior.domainSize() != expected.domainSize()) continue;
+        gum::Instantiation inst(expected);
+        for (inst.setFirst(); !inst.end(); inst.inc())
+          CHECK(posterior[inst] == doctest::Approx(expected[inst]).epsilon(1e-9));
+      }
+    }
+
     // a null joint posterior is computed again with scaled products: an evidence really
     // incompatible must still raise IncompatibleEvidence, and the engine must still work after
     template < template < typename > class ENGINE >
@@ -740,6 +777,26 @@ namespace gum_tests {
 
   GUM_TEST(JointPosteriorsOfManyObservedChildrenWithSchedulesShaferShenoy) {
     checkJointPosteriorsOfManyObservedChildren< gum::ShaferShenoyInference >(1000, true);
+  }
+
+  GUM_TEST(HardEvidenceChangedAfterScaledProductsLazyPropagation) {
+    checkHardEvidenceChangedAfterScaledProducts< gum::LazyPropagation >(1000);
+  }
+
+  GUM_TEST(HardEvidenceChangedAfterScaledProductsShaferShenoy) {
+    checkHardEvidenceChangedAfterScaledProducts< gum::ShaferShenoyInference >(1000);
+  }
+
+  GUM_TEST(HardEvidenceChangedAfterScaledProductsVariableElimination) {
+    checkHardEvidenceChangedAfterScaledProducts< gum::VariableElimination >(1000);
+  }
+
+  GUM_TEST(HardEvidenceChangedAfterScaledProductsWithSchedulesLazyPropagation) {
+    checkHardEvidenceChangedAfterScaledProducts< gum::LazyPropagation >(1000, true);
+  }
+
+  GUM_TEST(HardEvidenceChangedAfterScaledProductsWithSchedulesShaferShenoy) {
+    checkHardEvidenceChangedAfterScaledProducts< gum::ShaferShenoyInference >(1000, true);
   }
 
   GUM_TEST(IncompatibleEvidenceIsStillDetectedLazyPropagation) {
