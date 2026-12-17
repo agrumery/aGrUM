@@ -227,6 +227,28 @@ namespace gum_tests {
         CHECK(evidence_inference.evidenceLog2Probability()
               == doctest::Approx(log2_pe).epsilon(1e-9));
       }
+
+      // a change of the last observation: the messages that it does not invalidate keep their
+      // scale, whose exponents are read again by P(e) (with schedules, written by the operations
+      // of the previous schedule). Compared to a new engine
+      const auto last    = "O" + std::to_string(n - 1);
+      const auto new_obs = (observation(n - 1, nb_obs) + 1) % static_cast< gum::Idx >(nb_obs);
+      ie.chgEvidence(last, new_obs);
+      ENGINE< double > fresh(&bn);
+      for (int i = 0; i < n - 1; ++i)
+        fresh.addEvidence("O" + std::to_string(i), observation(i, nb_obs));
+      fresh.addEvidence(last, new_obs);
+      fresh.addTarget("H0");
+      if constexpr (hasEvidenceProbability< ENGINE >) {
+        CHECK(ie.evidenceLog2Probability()
+              == doctest::Approx(fresh.evidenceLog2Probability()).epsilon(1e-9));
+      }
+      CHECK_NOTHROW(posterior = ie.posterior("H0"));
+      const auto& expected = fresh.posterior("H0");
+      for (gum::Idx h = 0; h < static_cast< gum::Idx >(nb_hidden); ++h) {
+        inst.chgVal(bn.variableFromName("H0"), h);
+        CHECK(posterior[inst] == doctest::Approx(expected[inst]).epsilon(1e-9));
+      }
     }
 
     // the MPE of the long observed HMM: the max-products underflow along the chain as the sums do
@@ -362,9 +384,10 @@ namespace gum_tests {
     // are scaled), C -> D -> E -> F -> G, soft evidence on E and G. The posterior of G is computed
     // first (messages toward G only), then the evidence on G changes: the cliques far from G keep
     // their scaled products, the messages they send afterwards toward the root (the clique {C, D},
-    // the smallest one) must not be taken as unscaled
+    // the smallest one) must not be taken as unscaled. with_schedules: C -> Pad as in
+    // checkManyObservedChildren (every node is a target), the inference uses schedules
     template < template < typename > class ENGINE >
-    static void checkSoftEvidenceChangedAfterScaledProducts(int n) {
+    static void checkSoftEvidenceChangedAfterScaledProducts(int n, bool with_schedules = false) {
       gum::BayesNet< double > bn;
       bn.add(gum::RangeVariable("C", "", 0, 1));
       bn.add(gum::RangeVariable("D", "", 0, 1));
@@ -385,6 +408,11 @@ namespace gum_tests {
       bn.cpt("G").fillWith({0.6, 0.3, 0.1, 0.3, 0.3, 0.4, 0.2, 0.2, 0.6});
       for (int i = 0; i < n; ++i)
         bn.cpt("O" + std::to_string(i)).fillWith({0.3, 0.7, 0.3003, 0.6997});
+      if (with_schedules) {
+        bn.add(gum::RangeVariable("Pad", "", 0, 600000));
+        bn.addArc("C", "Pad");
+        bn.cpt("Pad").fillWith(1.0 / 600001.0);
+      }
 
       // the product of the clique {D, E} is far from [0.5, 1): scaled by an unknown power of 2
       const std::vector< double > lik_e       = {0.1, 0.2, 0.15};
@@ -681,6 +709,14 @@ namespace gum_tests {
 
   GUM_TEST(SoftEvidenceChangedAfterScaledProductsShaferShenoy) {
     checkSoftEvidenceChangedAfterScaledProducts< gum::ShaferShenoyInference >(1000);
+  }
+
+  GUM_TEST(SoftEvidenceChangedAfterScaledProductsWithSchedulesLazyPropagation) {
+    checkSoftEvidenceChangedAfterScaledProducts< gum::LazyPropagation >(1000, true);
+  }
+
+  GUM_TEST(SoftEvidenceChangedAfterScaledProductsWithSchedulesShaferShenoy) {
+    checkSoftEvidenceChangedAfterScaledProducts< gum::ShaferShenoyInference >(1000, true);
   }
 
   // the model of checkManyObservedChildren: the max-product of the clique of C underflows during
