@@ -276,8 +276,7 @@ namespace gum_tests {
     // and a uniform CPT, targeted so that it is not pruned: the clique {C, Pad} (1.2e6 values) is
     // beyond the threshold (1e6) of the schedules, the products are then scaled with schedules (the
     // exponents of the messages are unknown). Pad changes neither the posteriors nor P(e)
-    template < template < typename > class ENGINE >
-    static void checkManyObservedChildren(int n, bool with_schedules = false) {
+    [[nodiscard]] static gum::BayesNet< double > manyObservedChildren(int n, bool with_schedules) {
       gum::BayesNet< double > bn;
       bn.add(gum::RangeVariable("C", "", 0, 1));
       bn.add(gum::RangeVariable("D", "", 0, 1));
@@ -298,13 +297,25 @@ namespace gum_tests {
         bn.addArc("C", "Pad");
         bn.cpt("Pad").fillWith(1.0 / 600001.0);
       }
+      return bn;
+    }
 
-      // all the Oi observed to 0: log P(C=c, o) = log P(c) + n log P(O=0 | c). Both terms are far
-      // below the smallest double (0.3^1000 ~ 1e-523), their ratio is about e
+    // all the Oi observed to 0: log P(C=c, o) = log P(c) + n log P(O=0 | c). Both terms are far
+    // below the smallest double (0.3^1000 ~ 1e-523), their ratio is about e. Returns P(C=0 | o)
+    [[nodiscard]] static double posteriorOfC0InManyObservedChildren(int n) {
       const double log0 = std::log(0.4) + n * std::log(0.3);
       const double log1 = std::log(0.6) + n * std::log(0.3003);
-      const double p_c1 = 1.0 / (1.0 + std::exp(log0 - log1));
-      const double p_c0 = 1.0 - p_c1;
+      return 1.0 - 1.0 / (1.0 + std::exp(log0 - log1));
+    }
+
+    template < template < typename > class ENGINE >
+    static void checkManyObservedChildren(int n, bool with_schedules = false) {
+      const auto bn = manyObservedChildren(n, with_schedules);
+
+      const double log0 = std::log(0.4) + n * std::log(0.3);
+      const double log1 = std::log(0.6) + n * std::log(0.3003);
+      const double p_c0 = posteriorOfC0InManyObservedChildren(n);
+      const double p_c1 = 1.0 - p_c0;
       const double p_d0 = p_c0 * 0.9 + p_c1 * 0.2;
       const double p_e0 = p_d0 * 0.7 + (1.0 - p_d0) * 0.1;
       const double log2_pe
@@ -330,6 +341,51 @@ namespace gum_tests {
         if constexpr (hasEvidenceProbability< ENGINE >) {
           CHECK(ie.evidenceLog2Probability() == doctest::Approx(log2_pe).epsilon(1e-9));
         }
+      }
+    }
+
+    // the model of checkManyObservedChildren, joint targets: {C, D} is in the clique of C, whose
+    // product underflows; {C, E} is in no clique of the model; {C} is a subset of the joint target
+    // {C, D}. References: p(c, d) = p(c) P(d|c), p(c, e) = sum_d p(c) P(d|c) P(e|d)
+    template < template < typename > class ENGINE >
+    static void checkJointPosteriorsOfManyObservedChildren(int n, bool with_schedules = false) {
+      const auto bn = manyObservedChildren(n, with_schedules);
+      const auto c  = bn.idFromName("C");
+      const auto d  = bn.idFromName("D");
+      const auto e  = bn.idFromName("E");
+
+      gum::Tensor< double > p_c;
+      p_c << bn.variable(c);
+      const double p_c0 = posteriorOfC0InManyObservedChildren(n);
+      p_c.fillWith({p_c0, 1.0 - p_c0});
+      const auto expected_cd = p_c * bn.cpt(d);
+      const auto expected_ce = (expected_cd * bn.cpt(e)).sumOut(gum::VariableSet{&bn.variable(d)});
+
+      const auto check_equal
+          = [](const gum::Tensor< double >& joint, const gum::Tensor< double >& expected) {
+              CHECK_EQ(joint.domainSize(), expected.domainSize());
+              if (joint.domainSize() != expected.domainSize()) return;
+              gum::Instantiation inst(expected);
+              for (inst.setFirst(); !inst.end(); inst.inc())
+                CHECK(joint[inst] == doctest::Approx(expected[inst]).epsilon(1e-9));
+            };
+
+      for (const auto& [target, expected]:
+           {std::pair< gum::NodeSet, const gum::Tensor< double >* >{{c, d}, &expected_cd},
+            std::pair< gum::NodeSet, const gum::Tensor< double >* >{{c, e}, &expected_ce}}) {
+        ENGINE< double > ie(&bn);
+        for (int i = 0; i < n; ++i)
+          ie.addEvidence("O" + std::to_string(i), 0);
+        ie.addJointTarget(target);
+        if (with_schedules) ie.addTarget("Pad");
+
+        gum::Tensor< double > joint;
+        CHECK_NOTHROW(joint = ie.jointPosterior(target));
+        check_equal(joint, *expected);
+
+        // a subset of the declared joint target
+        CHECK_NOTHROW(joint = ie.jointPosterior(gum::NodeSet{c}));
+        check_equal(joint, p_c);
       }
     }
 
@@ -664,6 +720,26 @@ namespace gum_tests {
 
   GUM_TEST(ManyObservedChildrenWithSchedulesShaferShenoy) {
     checkManyObservedChildren< gum::ShaferShenoyInference >(1000, true);
+  }
+
+  GUM_TEST(JointPosteriorsOfManyObservedChildrenLazyPropagation) {
+    checkJointPosteriorsOfManyObservedChildren< gum::LazyPropagation >(1000);
+  }
+
+  GUM_TEST(JointPosteriorsOfManyObservedChildrenShaferShenoy) {
+    checkJointPosteriorsOfManyObservedChildren< gum::ShaferShenoyInference >(1000);
+  }
+
+  GUM_TEST(JointPosteriorsOfManyObservedChildrenVariableElimination) {
+    checkJointPosteriorsOfManyObservedChildren< gum::VariableElimination >(1000);
+  }
+
+  GUM_TEST(JointPosteriorsOfManyObservedChildrenWithSchedulesLazyPropagation) {
+    checkJointPosteriorsOfManyObservedChildren< gum::LazyPropagation >(1000, true);
+  }
+
+  GUM_TEST(JointPosteriorsOfManyObservedChildrenWithSchedulesShaferShenoy) {
+    checkJointPosteriorsOfManyObservedChildren< gum::ShaferShenoyInference >(1000, true);
   }
 
   GUM_TEST(IncompatibleEvidenceIsStillDetectedLazyPropagation) {
