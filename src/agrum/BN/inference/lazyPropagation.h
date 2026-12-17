@@ -339,17 +339,6 @@ namespace gum {
      * the next change of evidence, of tensors or of model (_resetTheCombinations_) */
     bool _scaled_combinations_{false};
 
-    /** @brief the largest absolute binary exponent of the maximum of a new tensor of a message
-     * left unscaled: a clique multiplies several messages, whose product must stay within the
-     * range of GUM_SCALAR. The messages of long chains of evidence are thus scaled in both
-     * directions. A clique combining at least 5 messages near 2^-limit may underflow: the inference
-     * is then done again with scaled products. A non-null subnormal product does not start it (it
-     * is only less precise). A clique combining more than 4 messages near 2^limit, or likelihoods
-     * near the largest GUM_SCALAR, may overflow (only likelihoods above 1 make the products grow)
-     */
-    static constexpr int _message_exponent_limit_
-        = std::numeric_limits< GUM_SCALAR >::max_exponent / 4;
-
     /// the triangulation class creating the junction tree used for inference
     Triangulation* _triangulation_;
 
@@ -436,13 +425,13 @@ namespace gum {
      * binary exponent of its scaling
      *
      * A message is projected by _projection_op_, then its new tensors whose maximum has a binary
-     * exponent beyond _message_exponent_limit_ are multiplied by a power of 2 (_scaleMessage_):
-     * directly, the exponents being added into exponent, or by the operations computing them with
-     * schedules, which write them into slots when the schedule is executed (one per new tensor; the
-     * addresses given to the schedule stay valid until the message is scheduled again). The message
-     * was thus multiplied by 2^-e, e being the sum of exponent and of the slots (0 almost always).
-     * The exponent is unknown (exponent_known false) when the message was computed with scaled
-     * combinations. */
+     * exponent beyond messageExponentLimit are multiplied by a power of 2
+     * (scaleIfBeyondMessageLimit): directly, the exponents being added into exponent, or by the
+     * operations computing them with schedules, which write them into slots when the schedule is
+     * executed (one per new tensor; the addresses given to the schedule stay valid until the
+     * message is scheduled again). The message was thus multiplied by 2^-e, e being the sum of
+     * exponent and of the slots (0 almost always). The exponent is unknown (exponent_known false)
+     * when the message was computed with scaled combinations. */
     struct _MessageState_ {
       bool               computed{false};
       bool               exponent_known{true};
@@ -553,13 +542,8 @@ namespace gum {
      * @throws IncompatibleEvidence if the mass of a clique is null */
     GUM_SCALAR _log2ComponentMass_(NodeId root);
 
-    /** @brief scales a new tensor of a message if the binary exponent of its maximum is beyond
-     * _message_exponent_limit_ (scaleIfBeyond)
-     * @return the exponent e such that t was multiplied by 2^-e */
-    static int _scaleMessage_(Tensor< GUM_SCALAR >& t);
-
     /** @brief makes the operations of schedule computing the new tensors of the message sent
-     * along arc scale them (_scaleMessage_, see _MessageState_)
+     * along arc scale them (scaleIfBeyondMessageLimit, see _MessageState_)
      * @param schedule the schedule computing the message
      * @param arc the arc along which the message is sent
      * @param message the tensors of the message

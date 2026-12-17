@@ -92,6 +92,11 @@ namespace gum {
   }
 
   template < std::floating_point GUM_SCALAR >
+  int scaleIfBeyondMessageLimit(Tensor< GUM_SCALAR >& t) {
+    return scaleIfBeyond(t, messageExponentLimit< GUM_SCALAR >);
+  }
+
+  template < std::floating_point GUM_SCALAR >
   bool isNormalizable(const Tensor< GUM_SCALAR >& t) {
     const GUM_SCALAR sum = t.sum();
     return (sum > GUM_SCALAR(0)) && std::isfinite(sum);

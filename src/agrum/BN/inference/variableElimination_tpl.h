@@ -1170,7 +1170,7 @@ namespace gum {
       VariableElimination< GUM_SCALAR >::_projectMessage_(const Tensor< GUM_SCALAR >& t,
                                                           const gum::VariableSet&     del_vars) {
     auto res = t.sumOut(del_vars);
-    scaleIfBeyond(res, _message_exponent_limit_);
+    scaleIfBeyondMessageLimit(res);
     return res;
   }
 

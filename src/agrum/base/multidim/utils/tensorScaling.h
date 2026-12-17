@@ -55,6 +55,7 @@
 #define GUM_TENSOR_SCALING_H
 
 #include <concepts>
+#include <limits>
 #include <optional>
 #include <type_traits>
 #include <vector>
@@ -111,6 +112,32 @@ namespace gum {
    */
   template < std::floating_point GUM_SCALAR >
   int scaleIfBeyond(Tensor< GUM_SCALAR >& t, int limit);
+
+  /**
+   * @brief The largest absolute binary exponent of the maximum of a new tensor of a message of the
+   * exact inferences (LazyPropagation, ShaferShenoyInference, VariableElimination) left unscaled.
+   *
+   * A clique multiplies several messages, whose product must stay within the range of GUM_SCALAR.
+   * The messages of long chains of evidence are thus scaled in both directions. A clique combining
+   * at least 5 messages near 2^-limit may underflow: the inference is then done again with scaled
+   * products. A non-null subnormal product does not start it (it is only less precise). A clique
+   * combining more than 4 messages near 2^limit, or likelihoods near the largest GUM_SCALAR, may
+   * overflow (only likelihoods above 1 make the products grow).
+   */
+  template < std::floating_point GUM_SCALAR >
+  inline constexpr int messageExponentLimit = std::numeric_limits< GUM_SCALAR >::max_exponent / 4;
+
+  /**
+   * @brief Scales a new tensor of a message of the exact inferences if the binary exponent of its
+   * maximum is beyond messageExponentLimit: scaleIfBeyond(t, messageExponentLimit).
+   *
+   * Its signature is the one of the post-processings of the operations of a Schedule.
+   *
+   * @param t the tensor, modified in place.
+   * @return the exponent e such that t was multiplied by 2^-e (0 if t is unchanged).
+   */
+  template < std::floating_point GUM_SCALAR >
+  int scaleIfBeyondMessageLimit(Tensor< GUM_SCALAR >& t);
 
   /**
    * @brief Whether a tensor of non-negative values can be normalized: its sum is positive and

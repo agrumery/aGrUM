@@ -1588,14 +1588,16 @@ namespace gum {
     state.slots.clear();
     if (!state.exponent_known) {
       for (const auto pot: created)
-        schedule.setResultPostProcessing(*pot, _scaleMessage_, nullptr);
+        schedule.setResultPostProcessing(*pot, scaleIfBeyondMessageLimit< GUM_SCALAR >, nullptr);
       return;
     }
 
     // sized before taking the addresses of the slots
     state.slots.assign(created.size(), 0);
     for (std::size_t k = 0; k < created.size(); ++k)
-      schedule.setResultPostProcessing(*created[k], _scaleMessage_, &state.slots[k]);
+      schedule.setResultPostProcessing(*created[k],
+                                       scaleIfBeyondMessageLimit< GUM_SCALAR >,
+                                       &state.slots[k]);
   }
 
   // creates the message sent by clique from_id to clique to_id
@@ -1639,7 +1641,8 @@ namespace gum {
       _arc_to_created_tensors_[arc].insert(pot);
       const auto sched_pot = static_cast< const ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(pot);
       if (sched_pot->containsMultiDim())
-        exponent += _scaleMessage_(const_cast< Tensor< GUM_SCALAR >& >(sched_pot->multiDim()));
+        exponent += scaleIfBeyondMessageLimit(
+            const_cast< Tensor< GUM_SCALAR >& >(sched_pot->multiDim()));
     }
 
     _separator_tensors_[arc] = std::move(new_pot_list);
@@ -2360,12 +2363,6 @@ namespace gum {
     try {
       return computeWithScalingRetry(compute, [this]() { return _scaleTheCombinations_(); });
     } catch (const IncompatibleEvidence&) { return -std::numeric_limits< GUM_SCALAR >::infinity(); }
-  }
-
-  // scales a new tensor of a message if needed
-  template < GUM_Numeric GUM_SCALAR >
-  int LazyPropagation< GUM_SCALAR >::_scaleMessage_(Tensor< GUM_SCALAR >& t) {
-    return scaleIfBeyond(t, _message_exponent_limit_);
   }
 
   // the binary logarithm of the mass of the connected component of the junction tree containing

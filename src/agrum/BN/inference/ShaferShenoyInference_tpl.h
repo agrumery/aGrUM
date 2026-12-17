@@ -1700,7 +1700,7 @@ namespace gum {
     state.exponent_known = !_scaled_combinations_ && !_scaled_ss_cliques_.contains(from_id);
     if (!pot_list.exists(new_pot) && (schedule.scheduleMultiDimCreator(new_pot) != nullptr)) {
       schedule.setResultPostProcessing(*new_pot,
-                                       _scaleMessage_,
+                                       scaleIfBeyondMessageLimit< GUM_SCALAR >,
                                        state.exponent_known ? &state.exponent : nullptr);
     }
 
@@ -1760,7 +1760,8 @@ namespace gum {
     const auto sched_pot = static_cast< const ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(new_pot);
     int        exponent  = 0;
     if (sched_pot->containsMultiDim())
-      exponent = _scaleMessage_(const_cast< Tensor< GUM_SCALAR >& >(sched_pot->multiDim()));
+      exponent
+          = scaleIfBeyondMessageLimit(const_cast< Tensor< GUM_SCALAR >& >(sched_pot->multiDim()));
 
     _separator_tensors_[arc] = new_pot;
     auto& state              = _message_states_[arc];
@@ -2447,12 +2448,6 @@ namespace gum {
     try {
       return computeWithScalingRetry(compute, [this]() { return _scaleTheCombinations_(); });
     } catch (const IncompatibleEvidence&) { return -std::numeric_limits< GUM_SCALAR >::infinity(); }
-  }
-
-  // scales a new tensor of a message if needed
-  template < GUM_Numeric GUM_SCALAR >
-  int ShaferShenoyInference< GUM_SCALAR >::_scaleMessage_(Tensor< GUM_SCALAR >& t) {
-    return scaleIfBeyond(t, _message_exponent_limit_);
   }
 
   // the binary logarithm of the mass of the connected component of the junction tree containing

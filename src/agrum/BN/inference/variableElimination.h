@@ -288,12 +288,8 @@ namespace gum {
      * model (see _scaleTheCombinations_): the scaled one is used again only if needed */
     void _resetTheCombinations_();
 
-    /// the largest absolute binary exponent of the maximum of a message left unscaled
-    static constexpr int _message_exponent_limit_
-        = std::numeric_limits< GUM_SCALAR >::max_exponent / 4;
-
     /** @brief the projection of the messages: sums out del_vars, then multiplies the result by a
-     * power of 2 if the binary exponent of its maximum is beyond _message_exponent_limit_ (the
+     * power of 2 if the binary exponent of its maximum is beyond messageExponentLimit (the
      * messages underflow otherwise when the probability of evidence is tiny). Its exponent is not
      * needed: VariableElimination does not compute the probability of evidence. */
     static Tensor< GUM_SCALAR > _projectMessage_(const Tensor< GUM_SCALAR >& t,

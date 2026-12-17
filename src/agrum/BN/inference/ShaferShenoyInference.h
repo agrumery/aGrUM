@@ -313,17 +313,6 @@ namespace gum {
     /// _resetTheCombinations_, until they are combined again
     NodeSet _scaled_ss_cliques_;
 
-    /** @brief the largest absolute binary exponent of the maximum of a new tensor of a message
-     * left unscaled: a clique multiplies several messages, whose product must stay within the
-     * range of GUM_SCALAR. The messages of long chains of evidence are thus scaled in both
-     * directions. A clique combining at least 5 messages near 2^-limit may underflow: the inference
-     * is then done again with scaled products. A non-null subnormal product does not start it (it
-     * is only less precise). A clique combining more than 4 messages near 2^limit, or likelihoods
-     * near the largest GUM_SCALAR, may overflow (only likelihoods above 1 make the products grow)
-     */
-    static constexpr int _message_exponent_limit_
-        = std::numeric_limits< GUM_SCALAR >::max_exponent / 4;
-
     /// the triangulation class creating the junction tree used for inference
     Triangulation* _triangulation_;
 
@@ -421,7 +410,8 @@ namespace gum {
      * binary exponent of its scaling
      *
      * A message is projected by _projection_op_, then, if it is a new tensor whose maximum has a
-     * binary exponent beyond _message_exponent_limit_, multiplied by a power of 2 (_scaleMessage_):
+     * binary exponent beyond messageExponentLimit, multiplied by a power of 2
+     * (scaleIfBeyondMessageLimit):
      * directly, or by the operation computing it with schedules, which writes its exponent here
      * when the schedule is executed (the address of exponent stays valid: the states are all
      * inserted when the junction tree is built). The message was thus multiplied by 2^-exponent
@@ -532,11 +522,6 @@ namespace gum {
      * @pre the messages toward root are computed
      * @throws IncompatibleEvidence if the mass of a clique is null */
     GUM_SCALAR _log2ComponentMass_(NodeId root);
-
-    /** @brief scales a new tensor of a message if the binary exponent of its maximum is beyond
-     * _message_exponent_limit_ (scaleIfBeyond)
-     * @return the exponent e such that t was multiplied by 2^-e */
-    static int _scaleMessage_(Tensor< GUM_SCALAR >& t);
 
     /// remove barren variables and return the newly created projected tensors
     _ScheduleMultiDimSet_ _removeBarrenVariables_(Schedule&              schedule,
