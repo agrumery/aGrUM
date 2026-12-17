@@ -51,6 +51,7 @@
 
 #include <vector>
 
+#include <agrum/base/graphicalModels/inference/junctionTreeRoots.h>
 #include <agrum/MRF/inference/ShaferShenoyMRFInference.h>   // to ease IDE parser
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 #  include <algorithm>
@@ -517,6 +518,15 @@ namespace gum {
     // than a threshold, use schedules
     _use_schedules_ = (overall_size > _schedule_threshold_);
 
+    // one root per connected component (every component needs one: its mass is required by the
+    // probability of evidence), the cliques containing targets being preferred
+    NodeSet clique_targets;
+    for (const auto node: this->targets())
+      if (const auto clique = _node_to_clique_.tryGet(node)) clique_targets.insert(*clique);
+    for (const auto& set: this->jointTargets())
+      if (const auto clique = _joint_target_to_clique_.tryGet(set)) clique_targets.insert(*clique);
+    _roots_ = junctionTreeRoots(*_JT_, this->MRF(), clique_targets);
+
     // compute all the tensors of the new junction tree
     _initializeJTTensors_();
     _is_new_jt_needed_ = false;
@@ -576,26 +586,8 @@ namespace gum {
       _messages_computed_.insert(arc2, false);
       _message_exponents_.insert(arc2, 0);
     }
-
-    // a root for each connected component of the junction tree
-    _roots_.clear();
-    NodeSet visited(_JT_->size());
-    for (const auto clique: *_JT_) {
-      if (visited.contains(clique)) continue;
-      _roots_.push_back(clique);
-      visited.insert(clique);
-      std::vector< NodeId > stack{clique};
-      while (!stack.empty()) {
-        const auto current = stack.back();
-        stack.pop_back();
-        for (const auto other: _JT_->neighbours(current)) {
-          if (!visited.contains(other)) {
-            visited.insert(other);
-            stack.push_back(other);
-          }
-        }
-      }
-    }
+    _unknown_exponent_messages_.clear();
+    _clique_ss_log2_scale_.clear();
 
     // remove all the posteriors computed so far
     for (const auto& pot: _target_posteriors_)

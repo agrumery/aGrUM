@@ -333,7 +333,7 @@ namespace gum {
     JoinTree* _JT_{nullptr};
 
     /// a root for each connected component of _JT_ (for the probability of evidence)
-    std::vector< NodeId > _roots_;
+    NodeSet _roots_;
 
     /// the junction tree to answer the last inference query
     JunctionTree* _junctionTree_{nullptr};
