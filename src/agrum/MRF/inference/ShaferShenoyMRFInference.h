@@ -49,6 +49,7 @@
 #ifndef GUM_SHAFER_SHENOY_MN_INFERENCE_H
 #define GUM_SHAFER_SHENOY_MN_INFERENCE_H
 
+#include <limits>
 #include <optional>
 #include <utility>
 

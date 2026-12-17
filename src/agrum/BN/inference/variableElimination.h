@@ -49,6 +49,7 @@
 #ifndef GUM_VARIABLE_ELIMINATION_H
 #define GUM_VARIABLE_ELIMINATION_H
 
+#include <limits>
 #include <utility>
 
 #include <agrum/agrum.h>

@@ -47,6 +47,8 @@
 #ifndef GUM_LOOPYBELIEFPROPAGATION_H
 #define GUM_LOOPYBELIEFPROPAGATION_H
 
+#include <limits>
+
 #include <agrum/BN/inference/tools/approximateInference.h>
 
 namespace gum {
