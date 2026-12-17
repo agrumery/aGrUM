@@ -478,9 +478,6 @@ namespace gum {
     /// minimal number of operations to perform in the JT to use schedules
     static constexpr double _schedule_threshold_{1000000.0};
 
-    /// for comparisons with 1 - epsilon
-    static constexpr GUM_SCALAR _one_minus_epsilon_{GUM_SCALAR(1.0 - 1e-6)};
-
 
     /// check whether a new join tree is really needed for the next inference
     bool _isNewJTNeeded_() const;
@@ -565,15 +562,13 @@ namespace gum {
      * returns the resulting list using schedules */
     _ScheduleMultiDimSet_ _marginalizeOut_(Schedule&             schedule,
                                            _ScheduleMultiDimSet_ pot_list,
-                                           gum::VariableSet&     del_vars,
-                                           gum::VariableSet&     kept_vars);
+                                           gum::VariableSet&     del_vars);
 
     /** @brief removes variables del_vars from a list of tensors and
      * returns the resulting list directly without schedules (new tensors only, owned by
      * the caller) */
     _ScheduleMultiDimSet_ _marginalizeOut_(_ScheduleMultiDimSet_& pot_list,
-                                           gum::VariableSet&      del_vars,
-                                           gum::VariableSet&      kept_vars);
+                                           gum::VariableSet&      del_vars);
 
     /// creates the message sent by clique from_id to clique to_id using schedules
     void _produceMessage_(Schedule& schedule, NodeId from_id, NodeId to_id);

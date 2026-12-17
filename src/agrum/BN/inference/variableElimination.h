@@ -325,9 +325,6 @@ namespace gum {
     /// minimal number of operations to perform in the JT to use schedules
     static constexpr double _schedule_threshold_{1000000.0};
 
-    /// for comparisons with 1 - epsilon
-    const GUM_SCALAR _one_minus_epsilon_{GUM_SCALAR(1.0 - 1e-6)};
-
 
     /// create a new junction tree as well as its related data structures
     void _createNewJT_(const NodeSet& targets);
@@ -369,7 +366,6 @@ namespace gum {
      * the caller) */
     _TensorSet_ _marginalizeOut_(_TensorSet_       pot_list,
                                  gum::VariableSet& del_vars,
-                                 gum::VariableSet& kept_vars,
                                  Tensor< GUM_SCALAR > (*proj)(const Tensor< GUM_SCALAR >&,
                                                               const gum::VariableSet&));
 
@@ -378,7 +374,6 @@ namespace gum {
     _ScheduleMultiDimSet_ _marginalizeOut_(Schedule&             schedule,
                                            _ScheduleMultiDimSet_ pot_list,
                                            gum::VariableSet&     del_vars,
-                                           gum::VariableSet&     kept_vars,
                                            Tensor< GUM_SCALAR > (*proj)(const Tensor< GUM_SCALAR >&,
                                                                         const gum::VariableSet&));
 

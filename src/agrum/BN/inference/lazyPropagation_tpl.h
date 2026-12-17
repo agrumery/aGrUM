@@ -1418,8 +1418,7 @@ namespace gum {
   Set< const IScheduleMultiDim* >
       LazyPropagation< GUM_SCALAR >::_marginalizeOut_(Schedule&                       schedule,
                                                       Set< const IScheduleMultiDim* > pot_list,
-                                                      gum::VariableSet&               del_vars,
-                                                      gum::VariableSet&               kept_vars) {
+                                                      gum::VariableSet&               del_vars) {
     // if pot list is empty, do nothing. This may happen when there are only barren variables
     if (pot_list.empty()) { return _ScheduleMultiDimSet_(); }
 
@@ -1466,8 +1465,7 @@ namespace gum {
   template < GUM_Numeric GUM_SCALAR >
   Set< const IScheduleMultiDim* >
       LazyPropagation< GUM_SCALAR >::_marginalizeOut_(Set< const IScheduleMultiDim* >& pot_list,
-                                                      gum::VariableSet&                del_vars,
-                                                      gum::VariableSet&                kept_vars) {
+                                                      gum::VariableSet&                del_vars) {
     // if pot list is empty, do nothing. This may happen when there are many barren variables
     if (pot_list.empty()) { return _ScheduleMultiDimSet_(); }
 
@@ -1527,20 +1525,15 @@ namespace gum {
     const NodeSet&   from_clique = _JT_->clique(from_id);
     const NodeSet&   separator   = _JT_->separator(from_id, to_id);
     gum::VariableSet del_vars(from_clique.size());
-    gum::VariableSet kept_vars(separator.size());
     const auto&      bn = this->BN();
 
     for (const auto node: from_clique) {
-      if (!separator.contains(node)) {
-        del_vars.insert(&(bn.variable(node)));
-      } else {
-        kept_vars.insert(&(bn.variable(node)));
-      }
+      if (!separator.contains(node)) del_vars.insert(&(bn.variable(node)));
     }
 
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
-    _ScheduleMultiDimSet_ new_pot_list = _marginalizeOut_(schedule, pot_list, del_vars, kept_vars);
+    _ScheduleMultiDimSet_ new_pot_list = _marginalizeOut_(schedule, pot_list, del_vars);
 
     // the new tensors are scaled if needed: the messages underflow otherwise when the probability
     // of the evidence is below the smallest double
@@ -1615,20 +1608,15 @@ namespace gum {
     const NodeSet&   from_clique = _JT_->clique(from_id);
     const NodeSet&   separator   = _JT_->separator(from_id, to_id);
     gum::VariableSet del_vars(from_clique.size());
-    gum::VariableSet kept_vars(separator.size());
     const auto&      bn = this->BN();
 
     for (const auto node: from_clique) {
-      if (!separator.contains(node)) {
-        del_vars.insert(&(bn.variable(node)));
-      } else {
-        kept_vars.insert(&(bn.variable(node)));
-      }
+      if (!separator.contains(node)) del_vars.insert(&(bn.variable(node)));
     }
 
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
-    _ScheduleMultiDimSet_ new_pot_list = _marginalizeOut_(pot_list, del_vars, kept_vars);
+    _ScheduleMultiDimSet_ new_pot_list = _marginalizeOut_(pot_list, del_vars);
 
     // keep track of the tensors created by _marginalizeOut_ (all of them), scaled if needed: the
     // messages underflow otherwise when the probability of the evidence is below the smallest
@@ -1770,7 +1758,7 @@ namespace gum {
 
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
-    _ScheduleMultiDimSet_ new_pot_list = _marginalizeOut_(schedule, pot_list, del_vars, kept_vars);
+    _ScheduleMultiDimSet_ new_pot_list = _marginalizeOut_(schedule, pot_list, del_vars);
     Tensor< GUM_SCALAR >* joint        = nullptr;
     ScheduleMultiDim< Tensor< GUM_SCALAR > >* resulting_pot = nullptr;
 
@@ -1848,7 +1836,7 @@ namespace gum {
 
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
-    _ScheduleMultiDimSet_ new_pot_list = _marginalizeOut_(pot_list, del_vars, kept_vars);
+    _ScheduleMultiDimSet_ new_pot_list = _marginalizeOut_(pot_list, del_vars);
     Tensor< GUM_SCALAR >* joint        = nullptr;
 
     if (new_pot_list.size() == 0) {
@@ -2048,7 +2036,7 @@ namespace gum {
 
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
-    _ScheduleMultiDimSet_ new_pot_list = _marginalizeOut_(schedule, pot_list, del_vars, kept_vars);
+    _ScheduleMultiDimSet_ new_pot_list = _marginalizeOut_(schedule, pot_list, del_vars);
     ScheduleMultiDim< Tensor< GUM_SCALAR > >* resulting_pot = nullptr;
     Tensor< GUM_SCALAR >*                     joint         = nullptr;
 
@@ -2215,7 +2203,7 @@ namespace gum {
 
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
-    _ScheduleMultiDimSet_ new_pot_list = _marginalizeOut_(pot_list, del_vars, kept_vars);
+    _ScheduleMultiDimSet_ new_pot_list = _marginalizeOut_(pot_list, del_vars);
     Tensor< GUM_SCALAR >* joint        = nullptr;
     if (new_pot_list.empty()) {
       joint = new Tensor< GUM_SCALAR >();

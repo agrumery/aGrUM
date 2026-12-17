@@ -1255,8 +1255,7 @@ namespace gum {
   const IScheduleMultiDim* ShaferShenoyMRFInference< GUM_SCALAR >::_marginalizeOut_(
       Schedule&                       schedule,
       Set< const IScheduleMultiDim* > pot_list,
-      gum::VariableSet&               del_vars,
-      gum::VariableSet&               kept_vars) {
+      gum::VariableSet&               del_vars) {
     // let's guarantee that all the tensors to be combined and projected
     // belong to the schedule
     for (const auto pot: pot_list) {
@@ -1279,8 +1278,7 @@ namespace gum {
   template < GUM_Numeric GUM_SCALAR >
   const IScheduleMultiDim* ShaferShenoyMRFInference< GUM_SCALAR >::_marginalizeOut_(
       Set< const IScheduleMultiDim* >& pot_list,
-      gum::VariableSet&                del_vars,
-      gum::VariableSet&                kept_vars) {
+      gum::VariableSet&                del_vars) {
     _TensorSet_ xpot_list(pot_list.size());
     for (auto pot: pot_list)
       xpot_list.insert(
@@ -1335,20 +1333,15 @@ namespace gum {
     const NodeSet&   from_clique = _JT_->clique(from_id);
     const NodeSet&   separator   = _JT_->separator(from_id, to_id);
     gum::VariableSet del_vars(from_clique.size());
-    gum::VariableSet kept_vars(separator.size());
     const auto&      mn = this->MRF();
 
     for (const auto node: from_clique) {
-      if (!separator.contains(node)) {
-        del_vars.insert(&(mn.variable(node)));
-      } else {
-        kept_vars.insert(&(mn.variable(node)));
-      }
+      if (!separator.contains(node)) del_vars.insert(&(mn.variable(node)));
     }
 
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
-    const IScheduleMultiDim* new_pot = _marginalizeOut_(schedule, pot_list, del_vars, kept_vars);
+    const IScheduleMultiDim* new_pot = _marginalizeOut_(schedule, pot_list, del_vars);
 
     // a message computed by the schedule is scaled (its mass grows or decreases exponentially with
     // the number of factors, it would overflow or underflow otherwise) by the operation computing
@@ -1394,20 +1387,15 @@ namespace gum {
     const NodeSet&   from_clique = _JT_->clique(from_id);
     const NodeSet&   separator   = _JT_->separator(from_id, to_id);
     gum::VariableSet del_vars(from_clique.size());
-    gum::VariableSet kept_vars(separator.size());
     const auto&      mn = this->MRF();
 
     for (const auto node: from_clique) {
-      if (!separator.contains(node)) {
-        del_vars.insert(&(mn.variable(node)));
-      } else {
-        kept_vars.insert(&(mn.variable(node)));
-      }
+      if (!separator.contains(node)) del_vars.insert(&(mn.variable(node)));
     }
 
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
-    const IScheduleMultiDim* new_pot = _marginalizeOut_(pot_list, del_vars, kept_vars);
+    const IScheduleMultiDim* new_pot = _marginalizeOut_(pot_list, del_vars);
 
     // keep track of the tensor created by _marginalizeOut_, scaled (its mass varies exponentially
     // with the number of factors)
@@ -1550,7 +1538,7 @@ namespace gum {
     // => combine the messages
     auto resulting_pot = const_cast< ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(
         static_cast< const ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(
-            _marginalizeOut_(schedule, pot_list, del_vars, kept_vars)));
+            _marginalizeOut_(schedule, pot_list, del_vars)));
     Tensor< GUM_SCALAR >* joint = nullptr;
 
     scheduler.execute(schedule);
@@ -1625,7 +1613,7 @@ namespace gum {
     // => combine the messages
     auto resulting_pot = const_cast< ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(
         static_cast< const ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(
-            _marginalizeOut_(pot_list, del_vars, kept_vars)));
+            _marginalizeOut_(pot_list, del_vars)));
     Tensor< GUM_SCALAR >* joint = resulting_pot->exportMultiDim();
     delete resulting_pot;
 
@@ -1812,7 +1800,7 @@ namespace gum {
 
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
-    const IScheduleMultiDim* new_pot = _marginalizeOut_(schedule, pot_list, del_vars, kept_vars);
+    const IScheduleMultiDim* new_pot = _marginalizeOut_(schedule, pot_list, del_vars);
     scheduler.execute(schedule);
     ScheduleMultiDim< Tensor< GUM_SCALAR > >* resulting_pot
         = const_cast< ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(
@@ -1968,7 +1956,7 @@ namespace gum {
 
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
-    const IScheduleMultiDim* new_pot = _marginalizeOut_(pot_list, del_vars, kept_vars);
+    const IScheduleMultiDim*                  new_pot = _marginalizeOut_(pot_list, del_vars);
     ScheduleMultiDim< Tensor< GUM_SCALAR > >* resulting_pot
         = const_cast< ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(
             static_cast< const ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(new_pot));

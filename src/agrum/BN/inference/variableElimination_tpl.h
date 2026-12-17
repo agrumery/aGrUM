@@ -753,21 +753,15 @@ namespace gum {
       const NodeSet&   from_clique = _JT_->clique(from_id);
       const NodeSet&   separator   = _JT_->separator(from_id, to_id);
       gum::VariableSet del_vars(from_clique.size());
-      gum::VariableSet kept_vars(separator.size());
       const auto&      bn = this->BN();
 
       for (const auto node: from_clique) {
-        if (!separator.contains(node)) {
-          del_vars.insert(&(bn.variable(node)));
-        } else {
-          kept_vars.insert(&(bn.variable(node)));
-        }
+        if (!separator.contains(node)) del_vars.insert(&(bn.variable(node)));
       }
 
       // pot_list now contains all the tensors to multiply and marginalize
       // => combine the messages, scaled if needed (_projectMessage_)
-      _TensorSet_ new_pot_list
-          = _marginalizeOut_(pot_list.first, del_vars, kept_vars, _projectMessage_);
+      _TensorSet_ new_pot_list = _marginalizeOut_(pot_list.first, del_vars, _projectMessage_);
 
       // the temporary messages are replaced by the new tensors created by _marginalizeOut_
       for (const auto pot: pot_list.second)
@@ -803,21 +797,16 @@ namespace gum {
       const NodeSet&   from_clique = _JT_->clique(from_id);
       const NodeSet&   separator   = _JT_->separator(from_id, to_id);
       gum::VariableSet del_vars(from_clique.size());
-      gum::VariableSet kept_vars(separator.size());
       const auto&      bn = this->BN();
 
       for (const auto node: from_clique) {
-        if (!separator.contains(node)) {
-          del_vars.insert(&(bn.variable(node)));
-        } else {
-          kept_vars.insert(&(bn.variable(node)));
-        }
+        if (!separator.contains(node)) del_vars.insert(&(bn.variable(node)));
       }
 
       // pot_list now contains all the tensors to multiply and marginalize
       // => combine the messages, scaled if needed (_projectMessage_)
       _ScheduleMultiDimSet_ new_pot_list
-          = _marginalizeOut_(schedule, pot_list, del_vars, kept_vars, _projectMessage_);
+          = _marginalizeOut_(schedule, pot_list, del_vars, _projectMessage_);
 
       // remove the unnecessary temporary messages
       for (auto pot: pot_list) {
@@ -838,7 +827,6 @@ namespace gum {
   Set< const Tensor< GUM_SCALAR >* > VariableElimination< GUM_SCALAR >::_marginalizeOut_(
       Set< const Tensor< GUM_SCALAR >* > pot_list,
       gum::VariableSet&                  del_vars,
-      gum::VariableSet&                  kept_vars,
       Tensor< GUM_SCALAR > (*proj)(const Tensor< GUM_SCALAR >&, const gum::VariableSet&)) {
     // if pot list is empty, do nothing. This may happen when there are many barren variables
     if (pot_list.empty()) { return _TensorSet_(); }
@@ -878,7 +866,6 @@ namespace gum {
       Schedule&                       schedule,
       Set< const IScheduleMultiDim* > pot_list,
       gum::VariableSet&               del_vars,
-      gum::VariableSet&               kept_vars,
       Tensor< GUM_SCALAR > (*proj)(const Tensor< GUM_SCALAR >&, const gum::VariableSet&)) {
     // if pot list is empty, do nothing. This may happen when there are only barren variables
     if (pot_list.empty()) { return _ScheduleMultiDimSet_(); }
@@ -981,7 +968,7 @@ namespace gum {
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
     _TensorSet_ new_pot_list
-        = _marginalizeOut_(pot_list.first, del_vars, kept_vars, VENewprojTensor< GUM_SCALAR >);
+        = _marginalizeOut_(pot_list.first, del_vars, VENewprojTensor< GUM_SCALAR >);
     Tensor< GUM_SCALAR >* joint = nullptr;
 
     if (new_pot_list.size() == 0) {
@@ -1049,7 +1036,7 @@ namespace gum {
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
     _ScheduleMultiDimSet_ new_pot_list
-        = _marginalizeOut_(schedule, pot_list, del_vars, kept_vars, VENewprojTensor< GUM_SCALAR >);
+        = _marginalizeOut_(schedule, pot_list, del_vars, VENewprojTensor< GUM_SCALAR >);
     Tensor< GUM_SCALAR >*                     joint         = nullptr;
     ScheduleMultiDim< Tensor< GUM_SCALAR > >* resulting_pot = nullptr;
 
@@ -1203,20 +1190,15 @@ namespace gum {
     // get the set of variables that need be removed from the tensors
     const NodeSet&   nodes = _JT_->clique(_targets2clique_);
     gum::VariableSet del_vars(nodes.size());
-    gum::VariableSet kept_vars(targets.size());
     const auto&      bn = this->BN();
     for (const auto node: nodes) {
-      if (!targets.contains(node)) {
-        del_vars.insert(&(bn.variable(node)));
-      } else {
-        kept_vars.insert(&(bn.variable(node)));
-      }
+      if (!targets.contains(node)) del_vars.insert(&(bn.variable(node)));
     }
 
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
     _TensorSet_ new_pot_list
-        = _marginalizeOut_(pot_list.first, del_vars, kept_vars, VENewprojTensor< GUM_SCALAR >);
+        = _marginalizeOut_(pot_list.first, del_vars, VENewprojTensor< GUM_SCALAR >);
     Tensor< GUM_SCALAR >* joint = nullptr;
 
     if ((new_pot_list.size() == 1) && hard_ev_nodes.empty()) {
@@ -1276,20 +1258,15 @@ namespace gum {
     // get the set of variables that need be removed from the tensors
     const NodeSet&   nodes = _JT_->clique(_targets2clique_);
     gum::VariableSet del_vars(nodes.size());
-    gum::VariableSet kept_vars(targets.size());
     const auto&      bn = this->BN();
     for (const auto node: nodes) {
-      if (!targets.contains(node)) {
-        del_vars.insert(&(bn.variable(node)));
-      } else {
-        kept_vars.insert(&(bn.variable(node)));
-      }
+      if (!targets.contains(node)) del_vars.insert(&(bn.variable(node)));
     }
 
     // pot_list now contains all the tensors to multiply and marginalize
     // => combine the messages
     _ScheduleMultiDimSet_ new_pot_list
-        = _marginalizeOut_(schedule, pot_list, del_vars, kept_vars, VENewprojTensor< GUM_SCALAR >);
+        = _marginalizeOut_(schedule, pot_list, del_vars, VENewprojTensor< GUM_SCALAR >);
     ScheduleMultiDim< Tensor< GUM_SCALAR > >* resulting_pot = nullptr;
     auto&                                     scheduler     = this->scheduler();
 
