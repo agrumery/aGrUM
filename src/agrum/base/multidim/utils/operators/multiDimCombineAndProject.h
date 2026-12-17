@@ -116,8 +116,9 @@ namespace gum {
      * @brief creates and returns the result of the projection over the
      * variables not in del_vars of the combination of the tables within set
      *
-     * @return a new freshly created TABLE which is the result of the
-     * projection of the combination of all the TABLES passed in argument
+     * @return the tables resulting from the projection of the combination of all the TABLES
+     * passed in argument: all of them are new and owned by the caller, even a table of set
+     * untouched by the projection (copied)
      *
      * @throws InvalidArgumentsNumber exception is thrown if the set passed in
      * argument contains less than two elements

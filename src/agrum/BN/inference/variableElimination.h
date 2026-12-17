@@ -368,7 +368,8 @@ namespace gum {
                                            _ScheduleMultiDimSet_&& incoming_messages);
 
     /** @brief removes variables del_vars from a list of tensors and
-     * returns the resulting list directly without schedules */
+     * returns the resulting list directly without schedules (new tensors only, owned by
+     * the caller) */
     _TensorSet_ _marginalizeOut_(_TensorSet_       pot_list,
                                  gum::VariableSet& del_vars,
                                  gum::VariableSet& kept_vars,

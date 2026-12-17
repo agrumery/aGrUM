@@ -707,9 +707,8 @@ namespace gum {
           // there should be only one tensor in new_cpt_list
           if (new_cpt_list.size() != 1) {
             // remove the CPT created to avoid memory leaks
-            for (auto pot: new_cpt_list) {
-              if (!marg_cpt_set.contains(pot)) delete pot;
-            }
+            for (auto pot: new_cpt_list)
+              delete pot;
             GUM_ERROR(FatalError,
                       "the projection of a tensor containing " << "hard evidence is empty!");
           }
@@ -770,18 +769,10 @@ namespace gum {
       _TensorSet_ new_pot_list
           = _marginalizeOut_(pot_list.first, del_vars, kept_vars, _projectMessage_);
 
-      // remove the unnecessary temporary messages
-      for (auto iter = pot_list.second.beginSafe(); iter != pot_list.second.endSafe(); ++iter) {
-        if (!new_pot_list.contains(*iter)) {
-          delete *iter;
-          pot_list.second.erase(iter);
-        }
-      }
-
-      // keep track of all the newly created tensors
-      for (const auto pot: new_pot_list) {
-        if (!pot_list.first.contains(pot)) { pot_list.second.insert(pot); }
-      }
+      // the temporary messages are replaced by the new tensors created by _marginalizeOut_
+      for (const auto pot: pot_list.second)
+        delete pot;
+      pot_list.second = new_pot_list;
 
       // return the new set of tensors
       return std::pair< _TensorSet_, _TensorSet_ >(std::move(new_pot_list),
@@ -873,14 +864,10 @@ namespace gum {
       new_pot_list = combine_and_project.execute(pot_list, del_vars);
     }
 
-    // remove all the tensors that were created due to projections of
-    // barren nodes and that are not part of the new_pot_list: these
-    // tensors were just temporary tensors
-    for (auto iter = barren_projected_tensors.beginSafe();
-         iter != barren_projected_tensors.endSafe();
-         ++iter) {
-      if (!new_pot_list.exists(*iter)) delete *iter;
-    }
+    // the projections of the barren variables were temporary tensors (the operators always
+    // return new tensors)
+    for (const auto barren_pot: barren_projected_tensors)
+      delete barren_pot;
 
     return new_pot_list;
   }

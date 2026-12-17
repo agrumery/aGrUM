@@ -852,9 +852,8 @@ namespace gum {
 
             // there should be only one tensor in new_cpt_list
             if (new_cpt_list.size() != 1) {
-              for (const auto pot: new_cpt_list) {
-                if (!marg_cpt_set.contains(pot)) delete pot;
-              }
+              for (const auto pot: new_cpt_list)
+                delete pot;
               GUM_ERROR(FatalError,
                         "the projection of a tensor containing " << "hard evidence is empty!");
             }
@@ -1486,47 +1485,29 @@ namespace gum {
       barren_projected_tensors = _removeBarrenVariables_(xpot_list, del_vars);
     }
 
-    // Combine and project the remaining tensors
-    _TensorSet_           xnew_pot_list;
-    _ScheduleMultiDimSet_ new_pot_list;
+    // Combine and project the remaining tensors: the operators always return new tensors
+    _TensorSet_ xnew_pot_list;
     if (xpot_list.size() == 1) {
       MultiDimProjection< Tensor< GUM_SCALAR > > projector(_projection_op_);
-      auto xpot = projector.execute(**(xpot_list.begin()), del_vars);
-      ScheduleMultiDim< Tensor< GUM_SCALAR > >* pot;
-      if (xpot_list.contains(xpot))
-        pot = new ScheduleMultiDim< Tensor< GUM_SCALAR > >(*xpot, false);
-      else {
-        pot = new ScheduleMultiDim< Tensor< GUM_SCALAR > >(
-            std::move(const_cast< Tensor< GUM_SCALAR >& >(*xpot)));
-        delete xpot;
-      }
-      new_pot_list.insert(pot);
+      xnew_pot_list.insert(projector.execute(**(xpot_list.begin()), del_vars));
     } else if (xpot_list.size() > 1) {
       // create a combine and project operator that will perform the
       // marginalization
       MultiDimCombineAndProjectDefault< Tensor< GUM_SCALAR > > combine_and_project(_combination_op_,
                                                                                    _projection_op_);
       xnew_pot_list = combine_and_project.execute(xpot_list, del_vars);
-
-      for (auto xpot: xnew_pot_list) {
-        ScheduleMultiDim< Tensor< GUM_SCALAR > >* pot;
-        if (xpot_list.contains(xpot))
-          pot = new ScheduleMultiDim< Tensor< GUM_SCALAR > >(*xpot, false);
-        else {
-          pot = new ScheduleMultiDim< Tensor< GUM_SCALAR > >(
-              std::move(const_cast< Tensor< GUM_SCALAR >& >(*xpot)));
-          delete xpot;
-        }
-        new_pot_list.insert(pot);
-      }
     }
 
-    // remove all the tensors that were created due to projections of
-    // barren nodes and that are not part of the new_pot_list: these
-    // tensors were just temporary tensors
-    for (const auto barren_pot: barren_projected_tensors) {
-      if (!xnew_pot_list.exists(barren_pot)) delete barren_pot;
+    _ScheduleMultiDimSet_ new_pot_list(xnew_pot_list.size());
+    for (const auto xpot: xnew_pot_list) {
+      new_pot_list.insert(new ScheduleMultiDim< Tensor< GUM_SCALAR > >(
+          std::move(const_cast< Tensor< GUM_SCALAR >& >(*xpot))));
+      delete xpot;
     }
+
+    // the projections of the barren variables were temporary tensors
+    for (const auto barren_pot: barren_projected_tensors)
+      delete barren_pot;
 
     return new_pot_list;
   }
@@ -1568,12 +1549,7 @@ namespace gum {
     const Arc arc(from_id, to_id);
     _scheduleMessageScaling_(schedule, arc, new_pot_list, pot_list);
 
-    // keep track of the newly created tensors but first replace all the
-    // tensors whose values are all equal by constant tensors (nbrDim=0)
-    // with this very value (as probability matrix multiplications
-    // are tensorial, replacing the former tensor by constants provides the
-    // same computation results but speeds-up these computations)
-
+    // keep track of the newly created tensors
     if (!_arc_to_created_tensors_.exists(arc))
       _arc_to_created_tensors_.insert(arc, _ScheduleMultiDimSet_());
 
@@ -1654,27 +1630,18 @@ namespace gum {
     // => combine the messages
     _ScheduleMultiDimSet_ new_pot_list = _marginalizeOut_(pot_list, del_vars, kept_vars);
 
-    // keep track of the newly created tensors but first replace all the
-    // tensors whose values are all equal by constant tensors (nbrDim=0)
-    // with this very value (as probability matrix multiplications
-    // are tensorial, replacing the former tensor by constants provides the
-    // same computation results but speeds-up these computations)
+    // keep track of the tensors created by _marginalizeOut_ (all of them), scaled if needed: the
+    // messages underflow otherwise when the probability of the evidence is below the smallest
+    // double
     const Arc arc(from_id, to_id);
-
     if (!_arc_to_created_tensors_.exists(arc))
       _arc_to_created_tensors_.insert(arc, _ScheduleMultiDimSet_());
-
-    // the new tensors are scaled if needed: the messages underflow otherwise when the probability
-    // of the evidence is below the smallest double. The tensors of pot_list (passed through, not
-    // owned by their new ScheduleMultiDim) belong to the clique or to other messages
     int exponent = 0;
     for (const auto pot: new_pot_list) {
-      if (!pot_list.exists(pot)) {
-        _arc_to_created_tensors_[arc].insert(pot);
-        const auto sched_pot = static_cast< const ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(pot);
-        if (sched_pot->containsMultiDim())
-          exponent += _scaleMessage_(const_cast< Tensor< GUM_SCALAR >& >(sched_pot->multiDim()));
-      }
+      _arc_to_created_tensors_[arc].insert(pot);
+      const auto sched_pot = static_cast< const ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(pot);
+      if (sched_pot->containsMultiDim())
+        exponent += _scaleMessage_(const_cast< Tensor< GUM_SCALAR >& >(sched_pot->multiDim()));
     }
 
     _separator_tensors_[arc] = std::move(new_pot_list);
@@ -1890,19 +1857,12 @@ namespace gum {
     } else if (new_pot_list.size() == 1) {
       auto sched_joint = const_cast< ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(
           static_cast< const ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(*(new_pot_list.begin())));
+      joint = sched_joint->exportMultiDim();
 
-      // if pot already existed, create a copy, so that we can put it into
-      // the _target_posteriors_ property
-      if (pot_list.exists(sched_joint)) {
-        joint = new Tensor< GUM_SCALAR >(sched_joint->multiDim());
-      } else {
-        joint = sched_joint->exportMultiDim();
-
-        // remove the joint from new_pot_list so that it will not be
-        // removed just after the else block
-        delete sched_joint;
-        new_pot_list.clear();
-      }
+      // remove the joint from new_pot_list so that it will not be
+      // removed just after the else block
+      delete sched_joint;
+      new_pot_list.clear();
     } else {
       MultiDimCombinationDefault< Tensor< GUM_SCALAR > > fast_combination(_combination_op_);
 
@@ -1916,11 +1876,9 @@ namespace gum {
       joint = fast_combination.execute(xnew_pot_list);
     }
 
-    // remove the tensors that were created in new_pot_list
-    // note that, if joint was the result of _marginalize_out_, it has been copied,
-    // so we can remove safely all the elements of new_pot_list
+    // remove the tensors created by _marginalizeOut_ (joint is a new tensor)
     for (const auto pot: new_pot_list)
-      if (!pot_list.exists(pot)) delete pot;
+      delete pot;
 
     // a null joint means incompatible evidence; a not finite one, products out of the range of
     // GUM_SCALAR: both raise IncompatibleEvidence, the inference is then retried with scaled
@@ -2266,19 +2224,12 @@ namespace gum {
       if ((new_pot_list.size() == 1) && hard_ev_nodes.empty()) {
         auto sched_joint = const_cast< ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(
             static_cast< const ScheduleMultiDim< Tensor< GUM_SCALAR > >* >(*new_pot_list.begin()));
+        joint = sched_joint->exportMultiDim();
 
-        // if pot already existed, create a copy, so that we can put it into
-        // the _target_posteriors_ property
-        if (pot_list.exists(sched_joint)) {
-          joint = new Tensor< GUM_SCALAR >(sched_joint->multiDim());
-        } else {
-          joint = sched_joint->exportMultiDim();
-
-          // remove the joint from new_pot_list so that it will not be
-          // removed just after the else block
-          delete sched_joint;
-          new_pot_list.clear();
-        }
+        // remove the joint from new_pot_list so that it will not be
+        // removed just after the else block
+        delete sched_joint;
+        new_pot_list.clear();
       } else {
         // combine all the tensors in new_pot_list with all the hard evidence
         // of the nodes in set
@@ -2295,11 +2246,9 @@ namespace gum {
       }
     }
 
-    // remove the tensors that were created in new_pot_list
-    // note that, if joint was the result of _marginalize_out_, it has been copied,
-    // so we can remove safely all the elements of new_pot_list
+    // remove the tensors created by _marginalizeOut_ (joint is a new tensor)
     for (const auto pot: new_pot_list)
-      if (!pot_list.exists(pot)) delete pot;
+      delete pot;
 
     // a null joint means incompatible evidence; a not finite one, products out of the range of
     // GUM_SCALAR: both raise IncompatibleEvidence, the inference is then retried with scaled
