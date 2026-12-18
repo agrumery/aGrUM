@@ -61,7 +61,8 @@ Python. See the [pyAgrum documentation](https://pyagrum.readthedocs.io/) for the
   fragments, mutilation by interventions and observations.
 - I/O: BIF, BIFXML, DSL, XDSL, NET (Hugin), UAI, O3PRM, GUM (jgum/bgum), pickle; CNF encodings (C++).
 - Exact inference: lazy propagation, Shafer-Shenoy, variable elimination (posteriors, joint posteriors, evidence impact,
-  soft and hard evidence); MPE by lazy propagation; probability of evidence, also as a logarithm.
+  soft and hard evidence); MPE by lazy propagation; probability of evidence by lazy propagation and Shafer-Shenoy,
+  also as a logarithm.
 - Approximate inference: loopy belief propagation; Gibbs, Monte Carlo, weighted and importance sampling, each optionally
   initialised by loopy belief propagation; quantum sampling, with Grover amplification for evidence (qBN, Python).
 - Parameter learning: maximum likelihood, EM with missing values, priors.

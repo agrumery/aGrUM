@@ -53,7 +53,6 @@ ShaferShenoyInference(bn) -> ShaferShenoyInference
         - **bn** (`pyagrum.BayesNet`) -- a Bayesian network
 "
 
-// replaces the docstring given by ADD_GENERIC_INFERENCE_DOC (doc_GenericInference.i, included before)
 %feature("docstring") gum::ShaferShenoyInference::evidenceProbability
 "
 Returns the probability of the evidence.
@@ -82,8 +81,8 @@ positive float (about 5e-324, for instance after a long series of observations),
 Returns
 -------
 float
-  log2 of the probability of the evidence; -inf only when the evidence is impossible (no exception, unlike the
-  posteriors)
+  the binary logarithm of the probability of the evidence: 0 without evidence, -inf only for an impossible evidence
+  (no exception, unlike the posteriors)
 "
 
 %feature("docstring") gum::ShaferShenoyInference::jointMutualInformation

@@ -172785,8 +172785,8 @@ static PyMethodDef SwigMethods[] = {
 		"Returns\n"
 		"-------\n"
 		"float\n"
-		"  log2 of the probability of the evidence; -inf only when the evidence is impossible (no exception, unlike the\n"
-		"  posteriors)\n"
+		"  the binary logarithm of the probability of the evidence: 0 without evidence, -inf only for an impossible evidence\n"
+		"  (no exception, unlike the posteriors)\n"
 		"\n"
 		""},
 	 { "LazyPropagation_mpe", _wrap_LazyPropagation_mpe, METH_O, "\n"
@@ -173480,8 +173480,8 @@ static PyMethodDef SwigMethods[] = {
 		"Returns\n"
 		"-------\n"
 		"float\n"
-		"  log2 of the probability of the evidence; -inf only when the evidence is impossible (no exception, unlike the\n"
-		"  posteriors)\n"
+		"  the binary logarithm of the probability of the evidence: 0 without evidence, -inf only for an impossible evidence\n"
+		"  (no exception, unlike the posteriors)\n"
 		"\n"
 		""},
 	 { "ShaferShenoyInference_setEvidence", _wrap_ShaferShenoyInference_setEvidence, METH_VARARGS, NULL},

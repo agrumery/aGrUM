@@ -42,9 +42,10 @@ mass of its message. The masses are themselves computed with the same scaling wh
 returns :math:`2^{\log_2 Z_e - \log_2 Z}`, which is representable whenever the probability of the evidence is, even if
 :math:`Z_e` and :math:`Z` are not.
 
-Limitation of the implementation: every factor must be finite; a clique whose table is exactly 0 for every configuration
-compatible with the evidence raises ``IncompatibleEvidence``. An impossible evidence costs two propagations, the second
-one with every product scaled, and the products stay scaled until the evidence or the factors change. The factors of
-equal size are multiplied in an order that depends on where they are stored in memory: two identical inferences, even in
-the same program, may give posteriors that differ in the last bits (relative differences of the order of
-:math:`10^{-16}`).
+Limitation of the implementation: every factor must be finite. With an impossible evidence, ``evidenceProbability``
+returns 0 and ``evidenceLog2Probability`` returns :math:`-\infty`, while the posteriors raise ``IncompatibleEvidence``;
+both functions raise it when the partition function :math:`Z` itself is null. An impossible evidence costs two
+propagations, the second one with every product scaled, and the products stay scaled until the evidence or the factors
+change. The factors of equal size are multiplied in an order that depends on where they are stored in memory: two
+identical inferences, even in the same program, may give posteriors that differ in the last bits (relative differences
+of the order of :math:`10^{-16}`).

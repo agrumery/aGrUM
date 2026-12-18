@@ -63,7 +63,6 @@ pyagrum.IMarkovRandomField
     the Markov random field
 "
 
-// replaces the docstring given by ADD_GENERIC_INFERENCE_DOC (doc_GenericInference.i, included before)
 %feature("docstring") gum::ShaferShenoyMRFInference<double>::evidenceProbability
 "
 Returns the probability of the evidence.
@@ -99,7 +98,7 @@ Returns
 -------
 float
   the binary logarithm of the probability of the evidence: 0 without evidence, -inf only for an impossible evidence
-  (no exception).
+  (no exception, unlike the posteriors)
 
 Raises
 ------

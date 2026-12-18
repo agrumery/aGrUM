@@ -18,7 +18,8 @@ message from :math:`C_i` to :math:`C_j` is
 
 .. math::
 
-   \Psi_{i\to j} = \sum_{C_i \setminus S_{ij}} \;\prod_{\phi \in \Phi_{C_i} \cup \bigcup_{k \neq j} \Psi_{k\to i}} \phi ,
+   \Psi_{i\to j} = \sum_{C_i \setminus S_{ij}}
+   \;\prod_{\phi \in \Phi_{C_i} \cup \bigcup_{k \neq j} \Psi_{k\to i}} \phi ,
 
 computed lazily: the variables of :math:`C_i \setminus S_{ij}` are summed out one by one, first the one producing the
 smallest table, each time from the product of the factors where it appears only, so that a message is in general a
@@ -34,8 +35,9 @@ is a likelihood too: it multiplies the probability of the evidence once, so that
 :math:`2\cdot10^{-308}`) when the probability of the evidence does, after a long series of observations for instance,
 and lose their precision until they reach 0. The new tables of the messages are therefore multiplied by a power of 2,
 which is exact in floating point as long as the result stays normal, and leaves the posteriors unchanged, when their
-maximum is far from 1 (beyond :math:`2^{\pm 256}`); lazy propagation and Shafer-Shenoy keep the exponent. If the product of the factors of a clique itself underflows (a variable
-with many observed children), the inference is done again, every product being scaled.
+maximum is far from 1 (beyond :math:`2^{\pm 256}`); lazy propagation and Shafer-Shenoy keep the exponent. If the
+product of the factors of a clique itself underflows (a variable with many observed children), the inference is done
+again, every product being scaled.
 
 **Exact queries.** ``evidenceLog2Probability`` adds the binary logarithms of the mass of a root of each connected
 component (the product of its factors and of the messages it receives) and of the constants left by the evidence, and

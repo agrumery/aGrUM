@@ -8,5 +8,7 @@ the elimination order given by this triangulation is used. The factors are kept 
 :cite:`madsen1999lazy`, and the messages are only collected towards the clique of the target (no binary join tree, no
 distribution phase). Nothing is kept from one query to the next: VariableElimination is well suited to a few
 posteriors on a large network, and `pyagrum.LazyPropagation` to many posteriors under the same evidence. There is
-neither ``mpe`` nor ``evidenceProbability``. As for `pyagrum.LazyPropagation`, the posteriors are reproducible up to
-the last bits only (see its implementation limit).
+neither ``mpe`` nor ``evidenceProbability``. As for `pyagrum.LazyPropagation`, the messages are scaled by a power of
+2 when their maximum is far from 1, and the query is done again with every product scaled if a product of factors
+underflows; the exponents are not kept, VariableElimination computing no probability of evidence. As for
+`pyagrum.LazyPropagation`, the posteriors are reproducible up to the last bits only (see its implementation limit).

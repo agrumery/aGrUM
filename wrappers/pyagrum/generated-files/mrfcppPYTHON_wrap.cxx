@@ -15489,7 +15489,7 @@ static PyMethodDef SwigMethods[] = {
 		"-------\n"
 		"float\n"
 		"  the binary logarithm of the probability of the evidence: 0 without evidence, -inf only for an impossible evidence\n"
-		"  (no exception).\n"
+		"  (no exception, unlike the posteriors)\n"
 		"\n"
 		"Raises\n"
 		"------\n"

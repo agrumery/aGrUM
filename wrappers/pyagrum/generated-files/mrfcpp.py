@@ -1421,7 +1421,7 @@ class ShaferShenoyMRFInference(object):
         -------
         float
           the binary logarithm of the probability of the evidence: 0 without evidence, -inf only for an impossible evidence
-          (no exception).
+          (no exception, unlike the posteriors)
 
         Raises
         ------

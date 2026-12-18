@@ -21238,8 +21238,8 @@ class LazyPropagation(object):
         Returns
         -------
         float
-          log2 of the probability of the evidence; -inf only when the evidence is impossible (no exception, unlike the
-          posteriors)
+          the binary logarithm of the probability of the evidence: 0 without evidence, -inf only for an impossible evidence
+          (no exception, unlike the posteriors)
 
         """
         return _pyagrumcpp.LazyPropagation_evidenceLog2Probability(self)
@@ -22217,8 +22217,8 @@ class ShaferShenoyInference(object):
         Returns
         -------
         float
-          log2 of the probability of the evidence; -inf only when the evidence is impossible (no exception, unlike the
-          posteriors)
+          the binary logarithm of the probability of the evidence: 0 without evidence, -inf only for an impossible evidence
+          (no exception, unlike the posteriors)
 
         """
         return _pyagrumcpp.ShaferShenoyInference_evidenceLog2Probability(self)
