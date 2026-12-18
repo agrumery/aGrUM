@@ -146,7 +146,8 @@ class TestMixtureInference(pyAgrumTestCase):
     ie = BNM.BNMixtureInference(bnm)
     ie.setEvidence({f"O{i}": 0 for i in range(n)})
 
-    # 0.5 * 0.5 prior on each value of A: p(A=1) = 1 / (1 + (0.3 / 0.3003)^1000)
+    # the prior of A in the mixture is 0.5 [0.9, 0.1] + 0.5 [0.1, 0.9] = [0.5, 0.5]:
+    # p(A=1) = 1 / (1 + (0.3 / 0.3003)^1000)
     p1 = 1.0 / (1.0 + math.exp(n * (math.log(0.3) - math.log(0.3003))))
     for v, v_ref in zip(ie.posterior("A").tolist(), [1 - p1, p1]):
       self.assertAlmostEqual(v, v_ref, places=9)
