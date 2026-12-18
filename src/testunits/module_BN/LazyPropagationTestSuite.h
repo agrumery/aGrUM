@@ -43,6 +43,7 @@
 
 #include <iostream>
 #include <string>
+#include <vector>
 
 #include <agrum/base/core/configuration/configuration.h>
 #include <agrum/base/multidim/implementations/multiDimArray.h>
@@ -2333,5 +2334,42 @@ namespace gum_tests {
 
   GUM_TEST(DSeparatedNodesArePrunedShaferShenoy) {
     checkDSeparatedNodesArePruned< gum::ShaferShenoyInference >();
+  }
+
+  // without evidence, P(e) = 1 exactly (no propagation), also after all the evidence is erased;
+  // an evidence entered afterwards gives the P(e) and the posteriors of a new engine
+  template < template < typename > class ENGINE >
+  static void checkEvidenceProbabilityWithoutEvidence() {
+    const auto bn = gum::BayesNet< double >::fastPrototype("A->B->C;A->D;E->F", 3);
+
+    ENGINE< double > ie(&bn);
+    CHECK_EQ(ie.evidenceLog2Probability(), 0.0);
+    CHECK_EQ(ie.evidenceProbability(), 1.0);
+
+    ie.addEvidence("C", 1);
+    ie.addEvidence("D", std::vector< double >{0.2, 0.5, 1.0});
+    const double log2_pe = ie.evidenceLog2Probability();
+    CHECK(log2_pe < 0.0);
+    ie.eraseAllEvidence();
+    CHECK_EQ(ie.evidenceLog2Probability(), 0.0);
+    CHECK_EQ(ie.evidenceProbability(), 1.0);
+
+    ie.addEvidence("C", 1);
+    ie.addEvidence("D", std::vector< double >{0.2, 0.5, 1.0});
+    ENGINE< double > fresh(&bn);
+    fresh.addEvidence("C", 1);
+    fresh.addEvidence("D", std::vector< double >{0.2, 0.5, 1.0});
+    CHECK_EQ(ie.evidenceLog2Probability(), doctest::Approx(fresh.evidenceLog2Probability()));
+    CHECK_EQ(ie.evidenceLog2Probability(), doctest::Approx(log2_pe));
+    for (const auto* name: {"A", "B", "F"})
+      GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS(ie.posterior(name), fresh.posterior(name));
+  }
+
+  GUM_TEST(EvidenceProbabilityWithoutEvidenceLazyPropagation) {
+    checkEvidenceProbabilityWithoutEvidence< gum::LazyPropagation >();
+  }
+
+  GUM_TEST(EvidenceProbabilityWithoutEvidenceShaferShenoy) {
+    checkEvidenceProbabilityWithoutEvidence< gum::ShaferShenoyInference >();
   }
 }   // namespace gum_tests

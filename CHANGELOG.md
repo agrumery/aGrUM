@@ -42,6 +42,9 @@
         - **Exact inference**: `evidenceProbability` and `evidenceLog2Probability` of `LazyPropagation`,
           `ShaferShenoyInference` and `ShaferShenoyMRFInference` compute only the messages toward the roots: P(e) alone
           25 to 43 % faster; P(e) then all the posteriors: unchanged (BN), 15 to 23 % faster (MRF).
+        - **Exact inference**: without evidence, `evidenceLog2Probability` and `evidenceProbability` of
+          `LazyPropagation` and `ShaferShenoyInference` return 0 and 1 without propagation (as the MRF inference):
+          `CNMonteCarloSampling` without evidence about 3 % faster.
 
 - aGrUM
 
@@ -85,6 +88,9 @@
         - **Exact inference**: `evidenceProbability` and `evidenceLog2Probability` of `LazyPropagation`,
           `ShaferShenoyInference` and `ShaferShenoyMRFInference` compute only the messages toward the roots: P(e) alone
           25 to 43 % faster; P(e) then all the posteriors: unchanged (BN), 15 to 23 % faster (MRF).
+        - **Exact inference**: without evidence, `evidenceLog2Probability` and `evidenceProbability` of
+          `LazyPropagation` and `ShaferShenoyInference` return 0 and 1 without propagation (as the MRF inference):
+          `CNMonteCarloSampling` without evidence about 3 % faster.
 
 ## Changelog for 3.5.1
 

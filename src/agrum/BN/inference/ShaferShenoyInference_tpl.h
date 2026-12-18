@@ -2381,6 +2381,9 @@ namespace gum {
 
   template < GUM_Numeric GUM_SCALAR >
   GUM_SCALAR ShaferShenoyInference< GUM_SCALAR >::evidenceLog2Probability() {
+    // without evidence, P(e) = 1: no propagation
+    if (!this->hasEvidence()) return GUM_SCALAR(0);
+
     // all the nodes are needed: no d-separation pruning, and a pruned junction tree is discarded
     _dsep_pruning_ = false;
     if (_is_jt_pruned_) {

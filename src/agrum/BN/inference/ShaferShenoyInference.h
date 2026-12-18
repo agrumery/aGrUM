@@ -175,7 +175,8 @@ namespace gum {
      * Computed in the log domain: finite even when the probability of evidence is below the
      * smallest positive GUM_SCALAR (long series of observations), unlike
      * log2(evidenceProbability()).
-     * @return log2 P(e); -infinity only when the evidence is impossible (no exception) */
+     * @return log2 P(e): 0 without evidence (no propagation), -infinity only when the evidence is
+     * impossible (no exception) */
     GUM_SCALAR evidenceLog2Probability() final;
 
     /// @}
