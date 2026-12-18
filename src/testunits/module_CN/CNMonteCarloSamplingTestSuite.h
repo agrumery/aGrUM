@@ -715,10 +715,8 @@ namespace gum_tests {
   }
 
   GUM_TEST(CNMonteCarloSamplingEngines) {
-    CHECK(gum::credal::GUM_EvidenceLog2Inference< gum::LazyPropagation< double > >);
-    CHECK(gum::credal::GUM_EvidenceLog2Inference< gum::ShaferShenoyInference< double > >);
-    CHECK(!gum::credal::GUM_EvidenceLog2Inference< gum::VariableElimination< double > >);
     CHECK(CanSampleWith< gum::LazyPropagation< double > >);
+    CHECK(CanSampleWith< gum::ShaferShenoyInference< double > >);
     CHECK(!CanSampleWith< gum::VariableElimination< double > >);
 
     initCNet();
