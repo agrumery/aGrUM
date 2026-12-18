@@ -96,6 +96,35 @@ namespace gum_tests {
       return mn;
     }
 
+    // A--B--C: f(A, B=0) = 1, f(A, B=1) = [1e-200, 3e-200] ; g(B=0, C) = 0, g(B=1, C) = [1e-150,
+    // 3e-150]. The message sent to {B, C} (B = 1 at 4e-200) times g underflows (4e-350) although
+    // the posteriors are well defined. with_pad: B--Pad, Pad with 600001 values and a uniform
+    // factor, so that the cliques hold more than 10^6 values (schedules)
+    static gum::MarkovRandomField< double > messageAndFactorBelowTheSmallestDouble(bool with_pad) {
+      auto        mn = gum::MarkovRandomField< double >::fastPrototype("A--B;B--C");
+      const auto& a  = mn.variable("A");
+      const auto& b  = mn.variable("B");
+      const auto& c  = mn.variable("C");
+
+      gum::Tensor< double > f;
+      f << a << b;
+      for (gum::Instantiation inst(f); !inst.end(); ++inst)
+        f.set(inst, inst.val(b) == 0 ? 1.0 : (inst.val(a) == 0 ? 1e-200 : 3e-200));
+      mn.factor(std::vector< std::string >{"A", "B"}).fillWith(f);
+
+      gum::Tensor< double > g;
+      g << b << c;
+      for (gum::Instantiation inst(g); !inst.end(); ++inst)
+        g.set(inst, inst.val(b) == 0 ? 0.0 : (inst.val(c) == 0 ? 1e-150 : 3e-150));
+      mn.factor(std::vector< std::string >{"B", "C"}).fillWith(g);
+
+      if (with_pad) {
+        mn.add(gum::RangeVariable("Pad", "", 0, 600000));
+        mn.addFactor(std::vector< std::string >{"B", "Pad"}).fillWith(1.0 / 600001.0);
+      }
+      return mn;
+    }
+
     // the same MRF with every factor multiplied by k
     static gum::MarkovRandomField< double > scaled(const gum::MarkovRandomField< double >& mn,
                                                    double                                  k) {
@@ -802,22 +831,8 @@ namespace gum_tests {
   // maximum (1e-150) is not rescaled: the product (1e-350) underflows although the posteriors are
   // well defined, P(A) = P(C) = [0.25, 0.75] and P(B) = [0, 1]
   GUM_TEST(ProductOfAMessageAndAFactorBelowTheSmallestDouble) {
-    auto        mn = gum::MarkovRandomField< double >::fastPrototype("A--B;B--C");
-    const auto& a  = mn.variable("A");
-    const auto& b  = mn.variable("B");
-    const auto& c  = mn.variable("C");
-
-    gum::Tensor< double > f;   // f(A, B=0) = 1, f(A, B=1) = [1e-200, 3e-200]
-    f << a << b;
-    for (gum::Instantiation inst(f); !inst.end(); ++inst)
-      f.set(inst, inst.val(b) == 0 ? 1.0 : (inst.val(a) == 0 ? 1e-200 : 3e-200));
-    mn.factor(std::vector< std::string >{"A", "B"}).fillWith(f);
-
-    gum::Tensor< double > g;   // g(B=0, C) = 0, g(B=1, C) = [1e-150, 3e-150]
-    g << b << c;
-    for (gum::Instantiation inst(g); !inst.end(); ++inst)
-      g.set(inst, inst.val(b) == 0 ? 0.0 : (inst.val(c) == 0 ? 1e-150 : 3e-150));
-    mn.factor(std::vector< std::string >{"B", "C"}).fillWith(g);
+    const auto mn
+        = ShaferShenoyMRFInferenceTestSuite::messageAndFactorBelowTheSmallestDouble(false);
 
     gum::ShaferShenoyMRFInference< double > ie(&mn);
     GUM_CHECK_ASSERT_THROWS_NOTHING(ie.makeInference());
@@ -840,6 +855,64 @@ namespace gum_tests {
     CHECK_EQ(iee.evidenceLog2Probability(), doctest::Approx(std::log2(0.625)));
     CHECK_EQ(iee.evidenceProbability(), doctest::Approx(0.625));
     GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(iee.posterior("A"), ie.posterior("A"), 1e-9);
+  }
+
+  // the model of messageAndFactorBelowTheSmallestDouble: after an inference with scaled products,
+  // the evidence on the leaf C changes (hard: 0 -> 1, soft: [1, 0.5] -> [0.2, 1]). The kept
+  // messages were computed with scaled products, the new ones are plain first, then scaled again
+  // (they still underflow). The posteriors and P(e) are the ones of a new engine.
+  // P(A) = [0.25, 0.75] and P(B) = [0, 1] whatever the evidence on C
+  static void checkEvidenceOfALeafChangedAfterScaledProducts(bool with_schedules) {
+    const auto mn
+        = ShaferShenoyMRFInferenceTestSuite::messageAndFactorBelowTheSmallestDouble(with_schedules);
+
+    // a vector with a single non-null value is a hard evidence
+    // P(e): hard, P(C=0) = 0.25 and P(C=1) = 0.75 ; soft, 0.25 + 0.75 * 0.5 and 0.25 * 0.2 + 0.75
+    struct Change {
+      std::vector< double > before, after;
+      double                pe_before, pe_after;
+    };
+
+    for (const auto& [before, after, pe_before, pe_after]:
+         {Change{{1.0, 0.0}, {0.0, 1.0}, 0.25, 0.75}, Change{{1.0, 0.5}, {0.2, 1.0}, 0.625, 0.8}}) {
+      gum::ShaferShenoyMRFInference< double > ie(&mn);
+      ie.addEvidence("C", before);
+      for (const auto* name: {"A", "B", "C"})   // the messages in both directions
+        CHECK_NOTHROW(ie.posterior(name));
+      CHECK_EQ(ie.evidenceLog2Probability(), doctest::Approx(std::log2(pe_before)));
+
+      ie.chgEvidence("C", after);
+      gum::ShaferShenoyMRFInference< double > fresh(&mn);
+      fresh.addEvidence("C", after);
+
+      CHECK_EQ(ie.evidenceLog2Probability(), doctest::Approx(std::log2(pe_after)).epsilon(1e-9));
+      CHECK_EQ(ie.evidenceLog2Probability(),
+               doctest::Approx(fresh.evidenceLog2Probability()).epsilon(1e-9));
+      // compared value by value: the GUM_CHECK_TENSOR_* macros do not see NaN
+      for (const auto* name: {"A", "B", "C"}) {
+        gum::Tensor< double > posterior;
+        CHECK_NOTHROW(posterior = ie.posterior(name));
+        const auto& expected = fresh.posterior(name);
+        CHECK_EQ(posterior.domainSize(), expected.domainSize());
+        if (posterior.domainSize() != expected.domainSize()) continue;
+        gum::Instantiation inst(expected);
+        for (inst.setFirst(); !inst.end(); inst.inc())
+          CHECK(posterior[inst] == doctest::Approx(expected[inst]).epsilon(1e-9));
+      }
+      const auto&        posterior_a = ie.posterior("A");
+      gum::Instantiation inst(posterior_a);
+      CHECK_EQ(posterior_a.get(inst), doctest::Approx(0.25));
+      ++inst;
+      CHECK_EQ(posterior_a.get(inst), doctest::Approx(0.75));
+    }
+  }
+
+  GUM_TEST(EvidenceOfALeafChangedAfterScaledProducts) {
+    checkEvidenceOfALeafChangedAfterScaledProducts(false);
+  }
+
+  GUM_TEST(EvidenceOfALeafChangedAfterScaledProductsWithSchedules) {
+    checkEvidenceOfALeafChangedAfterScaledProducts(true);
   }
 
   // S linked to X1..X8 by factors of scale 1e-60 (resp. 1e60), X1..X8 linked by one factor, Y
