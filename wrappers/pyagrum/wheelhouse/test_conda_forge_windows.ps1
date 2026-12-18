@@ -40,18 +40,18 @@ function Enable-Msvc2022 {
 
     $vcvars = Join-Path $vsPath "VC\Auxiliary\Build\vcvars64.bat"
 
+    $before      = cmd.exe /s /c "set"
     $environment = cmd.exe /s /c "`"$vcvars`" >nul && set"
 
     # `set` prints one variable per line, but the multi-line GitLab variables (CI_COMMIT_MESSAGE,
-    # CI_COMMIT_TAG_MESSAGE...) span several lines: their continuation lines may contain a "=" and are
-    # not variables. Only valid names are kept, the multi-line variables (vcvars sets none) are left
-    # as they are, and SetEnvironmentVariable does not read wildcards in the name, unlike Set-Item.
+    # CI_COMMIT_TAG_MESSAGE...) span several lines, whose continuation lines may look like NAME=value.
+    # Only the lines changed by vcvars are applied: these continuation lines are the same before and
+    # after. SetEnvironmentVariable does not read wildcards in the name, unlike Set-Item.
+    $unchanged = [System.Collections.Generic.HashSet[string]]::new([string[]]$before)
     foreach ($line in $environment) {
+        if ($unchanged.Contains($line)) { continue }
         if ($line -match "^([A-Za-z_][A-Za-z0-9_()]*)=(.*)$") {
-            $name = $matches[1]
-            $current = [Environment]::GetEnvironmentVariable($name, "Process")
-            if ($current -and $current.Contains("`n")) { continue }
-            [Environment]::SetEnvironmentVariable($name, $matches[2], "Process")
+            [Environment]::SetEnvironmentVariable($matches[1], $matches[2], "Process")
         }
     }
 
