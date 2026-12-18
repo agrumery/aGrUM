@@ -185,6 +185,9 @@ class BNMixtureInference(IMixtureInference):
             f"Cannot compute the posterior of the mixture: {type(ie).__name__} does not compute the probability of "
             "the evidence."
           )
+        if weights[bn_name] == 0:  # its probability of the evidence is not needed
+          log2_weights[bn_name] = -math.inf
+          continue
         log2_weights[bn_name] = _log2(weights[bn_name]) + _log2EvidenceProbability(ie)
       highest = max(log2_weights.values())
       if highest == -math.inf:

@@ -114,6 +114,16 @@ class TestMixtureInference(pyAgrumTestCase):
     for v, v_ref in zip(ie.posterior("A").tolist(), [0.1, 0.9]):
       self.assertAlmostEqual(v, v_ref, places=10)
 
+    # a BN of weight 0 does not count either (its probability of the evidence is not computed)
+    b4 = gum.BayesNet(b1)
+    b4.cpt("A").fillWith([0.5, 0.5])
+    bnm.add("b4", b4, w=1.0)
+    bnm.setWeight("b4", 0)
+    ie = BNM.BNMixtureInference(bnm)
+    ie.setEvidence({"B": 1})
+    for v, v_ref in zip(ie.posterior("A").tolist(), [0.1, 0.9]):
+      self.assertAlmostEqual(v, v_ref, places=10)
+
     # without evidence, the weighted mean of the priors of A: (0.5 [0.9, 0.1] + 0.5 [0.1, 0.9] + 10 [0.9, 0.1]) / 11
     ie = BNM.BNMixtureInference(bnm)
     for v, v_ref in zip(ie.posterior("A").tolist(), [9.5 / 11, 1.5 / 11]):
