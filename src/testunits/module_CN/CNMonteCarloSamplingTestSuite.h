@@ -44,13 +44,16 @@
 #include <format>
 #include <fstream>
 #include <iostream>
+#include <map>
 #include <set>
 #include <sstream>
 #include <string>
+#include <vector>
 
 #include <agrum/base/core/approximations/approximationSchemeListener.h>
 #include <agrum/base/core/configuration/configuration.h>
 #include <agrum/base/core/threads/threads.h>
+#include <agrum/base/variables/rangeVariable.h>
 #include <agrum/BN/BayesNet.h>
 #include <agrum/BN/inference/lazyPropagation.h>
 #include <agrum/BN/inference/ShaferShenoyInference.h>
@@ -663,6 +666,52 @@ namespace gum_tests {
     mcs.setMaxIter(mcs.periodSize());
     mcs.insertEvidence(std::map< std::string, std::vector< double > >{{"B", {0.0, 1.0}}});
     CHECK_THROWS_AS(mcs.makeInference(), gum::IncompatibleEvidence&);
+  }
+
+  // A -> O0..O399, Oi = 0 observed, of probability 0.1 (A = 0) or 0.15 (A = 1): P(e) is about
+  // 1e-400, below the smallest double. The credal network is precise (bnmin = bnmax): the bounds of
+  // A are the posterior of the Bayes net, no sample is skipped as incompatible
+  GUM_TEST(CNMonteCarloSamplingWithAnEvidenceBelowTheSmallestDouble) {
+    constexpr int           n = 400;
+    gum::BayesNet< double > bn;
+    const auto              a = bn.add(gum::RangeVariable("A", "", 0, 1));
+    bn.cpt(a).fillWith({0.6, 0.4});
+    for (int i = 0; i < n; ++i) {
+      const auto o = bn.add(gum::RangeVariable("O" + std::to_string(i), "", 0, 1));
+      bn.addArc(a, o);
+      bn.cpt(o).fillWith({0.1, 0.9, 0.15, 0.85});
+    }
+
+    gum::LazyPropagation< double > lp(&bn);
+    for (int i = 0; i < n; ++i)
+      lp.addEvidence("O" + std::to_string(i), 0);
+    CHECK_EQ(lp.evidenceProbability(), 0.0);   // the underflow regime
+    const auto& expected = lp.posterior("A");
+
+    gum::credal::CredalNet< double > cnet(bn, bn);
+    cnet.intervalToCredal();
+    cnet.computeBinaryCPTMinMax();
+
+    gum::credal::CNMonteCarloSampling< double > mcs(cnet);
+    mcs.disableEpsilon();
+    mcs.disableMaxTime();
+    mcs.setMaxIter(mcs.periodSize());   // a single period
+    std::map< std::string, std::vector< double > > evidence;
+    for (int i = 0; i < n; ++i)
+      evidence["O" + std::to_string(i)] = {1.0, 0.0};
+    mcs.insertEvidence(evidence);
+    GUM_CHECK_ASSERT_THROWS_NOTHING(mcs.makeInference());
+
+    const auto id   = cnet.current_bn().idFromName("A");
+    const auto pmin = mcs.marginalMin(id);
+    const auto pmax = mcs.marginalMax(id);
+    REQUIRE_EQ(pmin.domainSize(), expected.domainSize());
+    gum::Instantiation inst(expected);   // one variable A, same order of its values
+    gum::Instantiation inst_cn(pmin);
+    for (inst.setFirst(), inst_cn.setFirst(); !inst.end(); inst.inc(), inst_cn.inc()) {
+      CHECK_EQ(pmin[inst_cn], doctest::Approx(expected[inst]).epsilon(1e-9));
+      CHECK_EQ(pmax[inst_cn], doctest::Approx(expected[inst]).epsilon(1e-9));
+    }
   }
 
   GUM_TEST(CNMonteCarloSamplingEngines) {
