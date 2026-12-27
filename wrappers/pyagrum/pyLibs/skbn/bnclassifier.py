@@ -41,8 +41,6 @@
 
 import copy
 import io
-import os
-import tempfile
 import warnings
 
 import numpy
@@ -50,21 +48,25 @@ import pandas
 import sklearn
 
 import pyagrum as gum
-from pyagrum.lib.discreteTypeProcessor import DiscreteTypeProcessor, _integer_variable, check_canonical_int, check_int
+from pyagrum.lib.discreteTypeProcessor import (
+  DiscreteTypeProcessor,
+  _integer_variable,
+  _thresholdAndRatio,
+  check_canonical_int,
+  check_int,
+)
 
 from ._learningMethods import _fitChowLiu as BN_fitChowLiu
 from ._learningMethods import _fitNaiveBayes as BN_fitNaiveBayes
 from ._learningMethods import _fitStandard as BN_fitStandard
 from ._learningMethods import _fitTAN as BN_fitTAN
 from ._MBCalcul import (
-  _calcul_proba_for_binary_class,
-  _calcul_proba_for_nary_class,
-  _markovBlanketConfigurations,
   _raiseNullProbabilityRows,
+  _targetWeights,
   compileMarkovBlanket,
 )
 from ._utils import _CalculateThreshold as CThreshold
-from ._utils import _createCSVfromNDArrays as CSV
+from ._utils import _createDataFrameFromNDArrays as DataFrameFromArrays
 from ._utils import _DFNames as DFNames
 from ._utils import _ImplementPrior as IPrior
 
@@ -81,7 +83,8 @@ def createBNClassifier(
   TANSignificance=None,
   discretizationStrategy="quantile",
   discretizationNbBins=5,
-  discretizationThreshold=25,
+  discretizationThreshold=None,
+  discretizationRatio=None,
   usePR=False,
   beta=1,
   significant_digit=10,
@@ -116,16 +119,23 @@ def createBNClassifier(
   discretizationStrategy : str, default="quantile"
       Possible values: quantile, uniform, kmeans, NML, CAIM, MDLP.
   discretizationNbBins : int, default=5
-  discretizationThreshold : int or float, default=25
+  discretizationThreshold : int, optional
+      A numerical variable is discretized only if it has more distinct values than this number. By default (None),
+      ``pyagrum.config['learning', 'discretizationThreshold']`` is used, unless ``discretizationRatio`` is given.
+  discretizationRatio : float, optional
+      In ]0,1]. If given (instead of ``discretizationThreshold``), a numerical variable is discretized only if the
+      proportion of distinct values among its samples is greater than this number.
   usePR : bool, default=False
   beta : float, default=1
   significant_digit : int, default=10
   """
 
+  discretizationThreshold, discretizationRatio = _thresholdAndRatio(discretizationThreshold, discretizationRatio)
   type_processor = DiscreteTypeProcessor(
     defaultDiscretizationMethod=discretizationStrategy,
     defaultNumberOfBins=discretizationNbBins,
     discretizationThreshold=discretizationThreshold,
+    discretizationRatio=discretizationRatio,
   )
   return BNClassifier(
     type_processor=type_processor,
@@ -522,56 +532,40 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
       i = self.variableNameIndexDictionary_[var.name()]
       self.bn_.add(var, i if targetId is None or i < targetId else i + 1)
 
-    csvfile = tempfile.NamedTemporaryFile(delete=False, suffix=".csv")
-    csvfilename = csvfile.name
-    csvfile.close()
+    data = DataFrameFromArrays(X, y, self.target_, self.variableNameIndexDictionary_)
 
-    try:
-      CSV(X, y, self.target_, self.variableNameIndexDictionary_, csvfilename)
+    # An object used to stock the learner object from pyagrum
+    self.learner_ = gum.BNLearner(data, self.bn_)
 
-      # An object used to stock the learner object from pyagrum
-      self.learner_ = gum.BNLearner(csvfilename, self.bn_)
+    IPrior(self.prior, self.learner_, self.priorWeight, self.DirichletCsv)
 
-      IPrior(self.prior, self.learner_, self.priorWeight, self.DirichletCsv)
+    if self.learningMethod == "NaiveBayes":
+      self.bn_ = BN_fitNaiveBayes(Xv, y, self.bn_, self.learner_, variableNames, self.target_, self.constraints)
+    elif self.learningMethod == "TAN":
+      significance = (
+        self.TANSignificance if self.TANSignificance is not None else gum.config.typed["skbn", "tanSignificance"]
+      )
+      _checkTANSignificance(significance)
+      self.bn_ = BN_fitTAN(Xv, y, self.bn_, self.learner_, variableNames, self.target_, significance)
+    elif self.learningMethod == "Chow-Liu":
+      self.bn_ = BN_fitChowLiu(Xv, y, self.bn_, self.learner_, variableNames, self.target_)
+    else:
+      self.bn_ = BN_fitStandard(
+        X, y, self.learner_, self.learningMethod, self.possibleSkeleton, self.scoringType, self.constraints
+      )
 
-      if self.learningMethod == "NaiveBayes":
-        self.bn_ = BN_fitNaiveBayes(Xv, y, self.bn_, self.learner_, variableNames, self.target_, self.constraints)
-      elif self.learningMethod == "TAN":
-        significance = (
-          self.TANSignificance if self.TANSignificance is not None else gum.config.typed["skbn", "tanSignificance"]
-        )
-        _checkTANSignificance(significance)
-        self.bn_ = BN_fitTAN(Xv, y, self.bn_, self.learner_, variableNames, self.target_, significance)
-      elif self.learningMethod == "Chow-Liu":
-        self.bn_ = BN_fitChowLiu(Xv, y, self.bn_, self.learner_, variableNames, self.target_)
+    self.label_ = self.bn_.variableFromName(self.target_).labels()[1]
+
+    self.MarkovBlanket_ = compileMarkovBlanket(self.bn_, self.target_)
+
+    if len(self.classes_) == 2:
+      if self.MarkovBlanket_.size() <= 1:
+        self.threshold_ = 0.5
       else:
-        self.bn_ = BN_fitStandard(
-          X, y, self.learner_, self.learningMethod, self.possibleSkeleton, self.scoringType, self.constraints
-        )
-
-      self.label_ = self.bn_.variableFromName(self.target_).labels()[1]
-
-      self.MarkovBlanket_ = compileMarkovBlanket(self.bn_, self.target_)
-
-      if len(self.classes_) == 2:
-        if self.MarkovBlanket_.size() <= 1:
-          self.threshold_ = 0.5
-        else:
-          mb_features = [n for n in self.MarkovBlanket_.names() if n != self.target_]
-          df_full = pandas.read_csv(csvfilename, dtype=str, keep_default_na=False)  # labels kept as written ("01")
-          df_mb = df_full[[self.target_] + mb_features]
-          mb_tmpfile = tempfile.NamedTemporaryFile(delete=False, suffix=".csv", mode="w")
-          mb_csvfilename = mb_tmpfile.name
-          mb_tmpfile.close()
-          try:
-            df_mb.to_csv(mb_csvfilename, index=False)
-            self.threshold_ = CThreshold(
-              self.MarkovBlanket_, self.target_, mb_csvfilename, self.usePR, self.beta, self.significant_digit
-            )
-          finally:
-            os.remove(mb_csvfilename)
-    finally:
-      os.remove(csvfilename)
+        probabilities = self._binaryProbabilities(X, self.variableNameIndexDictionary_)
+        # not always classes_[1]: "10" < "9" in classes_, but not in the labels of an integer variable
+        positive = self.classes_[self._labelsOfClasses().index(self.label_)]
+        self.threshold_ = CThreshold(probabilities, y == positive, self.usePR, self.beta)
     return self
 
   def fitFromTabular(self, data, targetName):
@@ -913,41 +907,24 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
 
   def _posteriors(self, X, dictName) -> numpy.ndarray:
     """
-    The posterior of the target for each row of X (in the order of the labels of the target), computed once per
-    distinct configuration of the Markov blanket. Raises IncompatibleEvidence (once every row is computed) if rows have
-    a null probability in the model.
+    The posterior of the target for each row of X (in the order of the labels of the target). Raises
+    IncompatibleEvidence (once every row is computed) if rows have a null probability in the model.
     """
-    names, configs, inverse = _markovBlanketConfigurations(X, dictName, self.MarkovBlanket_, self.target_)
-    local_inst = self.MarkovBlanket_.completeInstantiation()
-    local_inst.erase(self.target_)
-    size = self.MarkovBlanket_.variable(self.target_).domainSize()
-    posteriors = numpy.full((len(configs), size), numpy.nan)  # NaN for a null probability
-    for c, config in enumerate(configs):
-      p = _calcul_proba_for_nary_class(config, names, local_inst, self.MarkovBlanket_, self.target_)
-      if p is not None:
-        posteriors[c] = p.tolist()
-    null_rows = numpy.flatnonzero(numpy.isnan(posteriors[:, 0])[inverse]).tolist()
+    weights = _targetWeights(X, dictName, self.MarkovBlanket_, self.target_)
+    total = weights.sum(axis=1, keepdims=True)
+    null_rows = numpy.flatnonzero(total == 0).tolist()
     if null_rows:
       _raiseNullProbabilityRows(self.target_, null_rows)
-    return posteriors[inverse]
+    return weights / total
 
   def _binaryProbabilities(self, X, dictName) -> list[float]:
     """
-    P(target = label_ | Markov blanket) for each row of X, rounded to ``significant_digit``, computed once per distinct
-    configuration of the Markov blanket. Raises IncompatibleEvidence (once every row is computed) if rows have a null
-    probability in the model.
+    P(target = label_ | Markov blanket) for each row of X, rounded to ``significant_digit``. Raises IncompatibleEvidence
+    (once every row is computed) if rows have a null probability in the model.
     """
-    names, configs, inverse = _markovBlanketConfigurations(X, dictName, self.MarkovBlanket_, self.target_)
-    inst = self.MarkovBlanket_.completeInstantiation()
-    labels = self._other_labels
-    probabilities = []  # one per configuration, None for a null probability
-    for config in configs:
-      p = _calcul_proba_for_binary_class(config, names, self.label_, labels, inst, self.MarkovBlanket_, self.target_)
-      probabilities.append(None if p is None else round(p, self.significant_digit))
-    null_rows = [row for row, c in enumerate(inverse) if probabilities[c] is None]
-    if null_rows:
-      _raiseNullProbabilityRows(self.target_, null_rows)
-    return [probabilities[c] for c in inverse]
+    column = self._posteriors(X, dictName)[:, self.MarkovBlanket_.variable(self.target_).index(self.label_)]
+    # round, not numpy.round: not the same last digit
+    return [round(p, self.significant_digit) for p in column.tolist()]
 
   # ------------------interaction with sklearn, pour ROC et Precision-Recall ---------------------
 
@@ -1035,7 +1012,10 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
       dataframe = pandas.read_csv(filename, dtype="str", keep_default_na=False)
     else:
       dataframe = pandas.read_csv(filename)
+    return self._XYfromDataFrame(dataframe, with_labels, target)
 
+  def _XYfromDataFrame(self, dataframe, with_labels, target):
+    """XYfromCSV, dataframe being the content of the file"""
     if not with_labels:
       # indices of labels translated into labels; a constant column left out by fit is not a variable of bn_
       for name in dataframe.columns:
@@ -1206,7 +1186,7 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
 
     return self
 
-  def showROC_PR(self, data, *, beta=1, save_fig=False, show_progress=False, bgcolor=None):
+  def showROC_PR(self, data, *, beta=1, save_fig=False, show_progress=None, bgcolor=None):
     """
     Use the `pyagrum.lib.bn2roc` tools to create ROC and Precision-Recall curve
 
@@ -1219,12 +1199,13 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     save_fig : bool
         whether the graph should be saved
     show_progress : bool
-        indicates if the resulting curve must be printed
+        ignored, deprecated after 3.5.1: there is no progress bar any more
     bgcolor: str
         HTML background color for the figure (default: None if transparent)
     """
     from pyagrum.lib import bn2roc
 
+    bn2roc._checkShowProgress(show_progress, "BNClassifier.showROC_PR")
     bn2roc.showROC_PR(
       self.bn_,
       data,
@@ -1233,6 +1214,5 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
       beta=beta,
       significant_digits=self.significant_digit,
       save_fig=save_fig,
-      show_progress=show_progress,
       bgcolor=bgcolor,
     )

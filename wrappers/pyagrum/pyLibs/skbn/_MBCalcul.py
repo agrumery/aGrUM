@@ -38,7 +38,10 @@
 #                                                                          #
 ############################################################################
 
+import contextlib
+
 import numpy
+import pandas
 
 import pyagrum
 
@@ -139,10 +142,27 @@ def _raiseNullProbabilityRows(target, rows):
   )
 
 
-def _markovBlanketConfigurations(X, dictName, MarkovBlanket, target):
+def _indices(column, variable):
   """
-  The distinct configurations of the Markov blanket of target among the rows of X: at most one per row, whatever the
-  number of possible configurations. A posterior depends only on them, so it is computed once per configuration.
+  The indices (numpy.ndarray) of the values of a column in the domain of a variable: the ones of the values written as
+  strings. The numbers read by a discretized variable are not written.
+  """
+  if variable.varType() == pyagrum.VarType_DISCRETIZED:
+    # not float32: 0.1 is written "0.1", which is another float64
+    isNumerical = column.dtype.kind in "iu" or column.dtype == numpy.float64
+    if isNumerical or (column.dtype == object and set(map(type, column.tolist())) <= {int, float}):
+      with contextlib.suppress(OverflowError):  # a very large int
+        return variable.indexes(column)
+
+  # each distinct value is looked up once
+  codes, values = pandas.factorize(column.astype(str))
+  return numpy.array([variable.index(v) for v in values.tolist()], dtype=int)[codes]
+
+
+def _targetWeights(X, dictName, MarkovBlanket, target):
+  """
+  For each row of X and each label of target, P(label | parents) times the likelihood of the children: the posterior of
+  target up to a constant.
 
   Parameters
   ----------
@@ -156,99 +176,23 @@ def _markovBlanketConfigurations(X, dictName, MarkovBlanket, target):
           Name of the target
   Returns
   -------
-      tuple[list[str], list[tuple[str, ...]], numpy.ndarray]
-          the names of the variables of the Markov blanket except target, the configurations (their values as strings,
-          in the order of the names) and, for each row of X, the index of its configuration
+      numpy.ndarray shape: (n_samples, number of labels of target)
+          the weights (a row of zeros if the values have a null probability in the model)
   """
-  names = [n for n in MarkovBlanket.names() if n != target]
   rows = numpy.asarray(X)
-  if len(rows) == 0:
-    return names, [], numpy.empty(0, dtype=int)
-  # the values are read as strings, as chgVal does; a dict keeps the order of first appearance (no sort)
-  index = {}
-  inverse = [
-    index.setdefault(key, len(index)) for key in map(tuple, rows[:, [dictName[n] for n in names]].astype(str).tolist())
-  ]
-  return names, list(index), numpy.array(inverse, dtype=int)
+  size = MarkovBlanket.variable(target).domainSize()
 
+  # the indices, in each CPT, of the values of the rows
+  indices = {target: numpy.arange(size)[None, :]}
+  for name in MarkovBlanket.names():
+    if name != target:
+      indices[name] = _indices(rows[:, dictName[name]], MarkovBlanket.variable(name))[:, None]
 
-def _calcul_proba_for_nary_class(config, names, local_inst, MarkovBlanket, target):
-  """
-  Calculate the posterior distribution of variable target (given its Markov blanket)
-
-  Parameters
-  ----------
-      config: sequence of str
-          the values of the variables of the Markov blanket except target
-      names: list[str]
-          the names of these variables
-      local_inst: pyagrum.Instantiation
-          Instantiation of the Markov Blanket EXCEPT the target
-      MarkovBlanket: pyagrum.BayesNet
-          Markov Blanket to work on
-      target: str
-          Name of the target
-  Returns
-  -------
-      proba:
-          the probability distribution for target (None if the configuration has a null probability in the model)
-  """
-  for name, value in zip(names, config):
-    local_inst.chgVal(name, str(value))
-
-  p = MarkovBlanket.cpt(target).extract(local_inst)
-  for i in MarkovBlanket.children(target):
-    p *= MarkovBlanket.cpt(i).extract(local_inst)
-  if p.sum() == 0:  # the configuration has a null probability in the model
-    return None
-  p.normalize()
-
-  return p
-
-
-def _calcul_proba_for_binary_class(config, names, label1, labels, Inst, MarkovBlanket, target):
-  """
-  Calculate the probability of having label1 to the binary variable y
-
-  Parameters
-  ----------
-      config: sequence of str
-          the values of the variables of the Markov blanket except target
-      names: list[str]
-          the names of these variables
-      label1:
-          the True value of y
-      labels:
-          the False values of y
-      Inst: pyagrum.Instantiation
-          Instantiation of the Markov Blanket
-      MarkovBlanket: pyagrum.BayesNet
-          Markov Blanket to work on
-      target: str
-          Name of the target
-  Returns
-  -------
-      double
-          probability of getting label1 to the variable y (None if the configuration has a null probability in the
-          model)
-  """
-  for name, value in zip(names, config):
-    Inst.chgVal(name, str(value))
-
-  children = MarkovBlanket.children(target)
-
-  def weight(label):
-    # P(label | parents) times the likelihood of the children
-    Inst.chgVal(target, str(label))
-    res = MarkovBlanket.cpt(target).get(Inst)
-    for n in children:
-      res *= MarkovBlanket.cpt(n).get(Inst)
-    return res
-
-  res1 = weight(label1)
-  res2 = sum(weight(label0) for label0 in labels)
-  if res1 + res2 == 0:  # the configuration has a null probability in the model
-    return None
-
-  # normalize to have probabilities
-  return res1 / (res1 + res2)
+  weights = numpy.ones((len(rows), size))
+  for node in [target, *MarkovBlanket.children(target)]:
+    cpt = MarkovBlanket.cpt(node)
+    weights *= cpt.toarray()[tuple(indices[name] for name in reversed(cpt.names))]
+    highest = weights.max(axis=1, keepdims=True)
+    if len(rows) > 0 and highest.min() < 2.0**-300:  # many children: scaled by powers of 2 (exact), never down to 0
+      weights = numpy.ldexp(weights, -numpy.frexp(highest)[1])
+  return weights

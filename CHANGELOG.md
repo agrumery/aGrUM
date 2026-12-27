@@ -6,6 +6,7 @@
 
     - New features
 
+        - **Variables**: `DiscretizedVariable.indexes(values)`, the indices of an array of numbers, computed all at once.
         - **Exact inference**: messages of `LazyPropagation`, `ShaferShenoyInference` and `VariableElimination` scaled
           by powers of 2, exponents of the scaled messages of `ShaferShenoyMRFInference` kept: P(e) may be far below
           the smallest float.
@@ -24,6 +25,8 @@
         - **Learning**: `BNLearner`, a column of at most 25 distinct real numbers (configuration key
           `learning.discretizationThreshold`) gives a `NumericalDiscreteVariable`, used as any discrete variable (it was
           continuous, hence refused by the learning); `KTBNLearner` and `KTBNAdaptiveLearner` too.
+        - **Classifiers**: no progress bar any more in `showROC_PR`, `showROC` and `showPR`: their argument `show_progress`
+          is deprecated and ignored.
         - **Learning**: `DiscreteTypeProcessor` and `createBNClassifier`, the default `discretizationThreshold` is
           the configuration key `learning.discretizationThreshold` (25, unchanged); a proportion of distinct values is
           given by the new argument `discretizationRatio` (a `discretizationThreshold` less than 1 is deprecated).
@@ -33,6 +36,8 @@
 
         - **Learning**: `BNLearner` and the k-TBN learners, a column of integers not written in the usual way (`01`, `007`,
           `-0`: codes) keeps its labels; the constructor raised `OperationNotAllowed`.
+        - **Classifiers**: no more `IncompatibleEvidence` in the predictions of `BNClassifier` when the target has so many
+          children (hundreds) that the likelihood of a row is below the smallest float.
         - **Exact inference**: no more `IncompatibleEvidence` for a possible evidence of very small probability
           (posteriors, `mpe`, `mpeLog2Posterior`, `CNMonteCarloSampling`, `BNMixtureInference.posterior`).
         - **Markov random fields**: `ShaferShenoyMRFInference`, P(e) or posteriors read a freed tensor after a change of
@@ -77,6 +82,11 @@
           no longer read: 0.01 s instead of 1.9 s if `bn` has 2 of these 37 columns.
         - **Learning**: `BNLearner(csv, bn)`, the texts discretized by the variables of `bn` are read 2 times faster: 0.19 s
           instead of 0.40 s for 200 000 rows and 10 columns of distinct real numbers.
+        - **Classifiers**: the probabilities of `BNClassifier` are computed for all the rows at once (same values): for
+          100 000 rows, `predict` and `predict_proba` are 4 to 7 times faster, `fit` with a binary target 2 times faster.
+        - **Classifiers**: the real numbers given to `BNClassifier` are discretized without any text: for 100 000
+          rows and 20 columns of distinct values, `predict` takes 0.05 s instead of 1.0 s and `fit` (NaiveBayes, binary
+          target) 0.7 s instead of 2.2 s.
         - **Classifiers**: `DiscreteTypeProcessor` computes the distinct values of a column only once: its variables are
           created 2 to 3 times faster (0.08 s instead of 0.25 s for 200 000 rows and 10 columns of distinct real numbers).
 
@@ -84,6 +94,7 @@
 
     - New features
 
+        - **Variables**: `DiscretizedVariable::indexes`, the indices of a set of numbers.
         - **Exact inference**: messages of the 3 exact BN inferences scaled by powers of 2 (exponents kept), exponents
           of the scaled messages of `ShaferShenoyMRFInference` kept.
         - **Exact inference**: `evidenceLog2Probability()`, declared in `EvidenceInference` and `EvidenceMRFInference`

@@ -49,6 +49,7 @@ import sklearn.datasets
 
 import pyagrum
 from pyagrum import skbn
+from pyagrum.lib import bn2roc
 
 from .pyAgrumTestSuite import addTests, pyAgrumTestCase
 
@@ -361,10 +362,10 @@ class BNClassifierFitTestCase(pyAgrumTestCase):
 
   def testFitLeavesNoTemporaryFile(self):
     X, y = _make_binary()
-    # the binary target computes a threshold from a second temporary file
+    # a binary target: a threshold is computed too
     with self.assertLeavesNoTemporaryFile():
       skbn.createBNClassifier().fit(X, y)
-    # fit raises after writing its temporary file
+    # fit raises after the creation of its learner
     with self.assertLeavesNoTemporaryFile(), self.assertRaises(ValueError):
       skbn.createBNClassifier(learningMethod="TAN", TANSignificance=0).fit(X, y)
 
@@ -419,6 +420,22 @@ class BNClassifierFitTestCase(pyAgrumTestCase):
     explicit.fit(X, y)
     for name in clf.bn_.names():
       self.assertTrue(np.allclose(explicit.bn_.cpt(name).toarray(), clf.bn_.cpt(name).toarray()))
+
+  def testThresholdIsTheOneOfTheCurves(self):
+    rng = np.random.default_rng(3)
+    X = pd.DataFrame({"a": rng.normal(size=500), "b": rng.integers(0, 4, 500), "c": rng.choice(["x", "y"], 500)})
+    positives = X["a"] + X["b"] + rng.normal(size=500) > 3.5  # not balanced: two thresholds
+    for labels in ((0, 1), ("no", "yes"), (False, True), (-1, 1), ("9", "10"), ("10", "9")):
+      y = pd.Series(np.where(positives, labels[1], labels[0]), name="target")
+      for usePR in (False, True):
+        clf = skbn.createBNClassifier(learningMethod="NaiveBayes", usePR=usePR)
+        clf.fit(X, y)
+        _, roc, _, pr = bn2roc.showROC_PR(
+          clf.bn_, X.assign(target=y), "target", str(clf.label_), show_fig=False, show_ROC=False, show_PR=False
+        )
+        with self.subTest(labels=labels, usePR=usePR):
+          self.assertEqual(clf.threshold_, pr if usePR else roc)
+          self.assertNotEqual(roc, pr)
 
   def testMaxIndegreeBoundsTheNumberOfParents(self):
     X, y = _make_binary(n_samples=200, n_features=6)

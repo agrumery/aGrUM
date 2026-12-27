@@ -44,6 +44,7 @@ import numpy as np
 import pandas as pd
 import sklearn.datasets
 
+import pyagrum as gum
 from pyagrum import skbn
 
 from .pyAgrumTestSuite import addTests, pyAgrumTestCase
@@ -149,6 +150,28 @@ class BNClassifierPredictTestCase(pyAgrumTestCase):
     # the columns of predict_proba follow classes_
     self.assertEqual(clf.classes_[np.argmax(clf.predict_proba(X), axis=1)].tolist(), preds.tolist())
 
+  def testPredictProbaIsThePosterior(self):
+    # continuous features: each row has its own values, several of them in the same interval
+    for (X, y), columns in ((_make_binary(), [0, 1]), (_make_multiclass(), [0, 1, 2])):
+      for method in ("NaiveBayes", "TAN"):
+        with self.subTest(classes=len(columns), method=method):
+          clf = skbn.createBNClassifier(learningMethod=method).fit(X, y)
+          clf.threshold_ = 0.5  # no calibration of the probabilities
+          bn = clf.bn_
+          ie = gum.LazyPropagation(bn)
+          posteriors = []
+          for row in X:
+            ie.setEvidence(
+              {
+                n: bn.variable(n).index(str(row[i]))
+                for n, i in clf.variableNameIndexDictionary_.items()
+                if n in bn.names()
+              }
+            )
+            posterior = ie.posterior(clf.target_)
+            posteriors.append([posterior[{clf.target_: str(c)}] for c in columns])
+          self.assertTrue(np.allclose(clf.predict_proba(X), posteriors, atol=1e-9))
+
   def testPredictKeepsTheTypeOfTheClasses(self):
     self._checkClasses(lambda v: v)
     self._checkClasses(lambda v: v.astype(np.int32))
@@ -158,6 +181,28 @@ class BNClassifierPredictTestCase(pyAgrumTestCase):
     self._checkClasses(lambda v: (v > 0).astype(float))
     self._checkClasses(lambda v: np.where(v > 0, "yes", "no"))
     self._checkClasses(lambda v: np.where(v > 0, "yes", "no").astype(object))
+
+  def testNumbersArePredictedAsTheirTexts(self):
+    rng = np.random.default_rng(5)
+    X = pd.DataFrame({"a": rng.normal(size=400), "b": rng.normal(size=400), "c": rng.integers(0, 100, 400)})
+    y = (X["a"] + X["b"] + X["c"] / 50 > 1).astype(int)
+    clf = skbn.createBNClassifier(learningMethod="NaiveBayes").fit(X, y)
+
+    # values on the cut points, next to them and beyond them
+    columns = {}
+    for name in X.columns:
+      ticks = np.array(clf.bn_.variable(name).ticks())
+      values = np.concatenate([ticks, np.nextafter(ticks, np.inf), np.nextafter(ticks, -np.inf), [-1e6, 1e6]])
+      columns[name] = rng.choice(values, 200)
+    limits = pd.DataFrame(columns)
+
+    for data in (X, limits, limits.astype("float32"), limits.astype(int), limits.astype(object)):
+      expected = clf.predict_proba(data.astype(str))
+      self.assertTrue(np.array_equal(clf.predict_proba(data), expected))
+
+    limits.loc[3, "a"] = np.nan
+    with self.assertRaises(ValueError):
+      clf.predict_proba(limits)
 
   def testPredictProbaFollowsClassesForNumericalStrings(self):
     # sorted as strings in classes_, as numbers in the labels of the target

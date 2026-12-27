@@ -211,6 +211,20 @@ namespace gum_tests {
       CHECK_THROWS_AS(empirical.indexes(std::vector< double >{0.5, x}), const gum::NotFound&);
   }
 
+  GUM_TEST(IndexesOfNumbers) {
+    _checkIndexes_< double >();
+    _checkIndexes_< float >();
+    _checkIndexes_< int >();
+
+    // the bounds are not strict: rounding errors are accepted, as by index
+    const gum::DiscretizedVariable< double > d("d", "", {0.0, 1.0, 2.0});
+    CHECK_EQ(d.indexes(std::vector< double >{-1e-15, 2.0 + 1e-15}), std::vector< gum::Idx >{0, 1});
+
+    const gum::DiscretizedVariable< double > empty("empty", "");
+    CHECK(empty.indexes({}).empty());
+    CHECK_THROWS_AS(empty.indexes(std::vector< double >{1.0}), const gum::OutOfBounds&);
+  }
+
   GUM_TEST(TextsReadAsNumbers) {
     _checkTextsReadAsNumbers_< double >();
     _checkTextsReadAsNumbers_< float >();

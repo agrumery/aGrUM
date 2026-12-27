@@ -51,6 +51,12 @@
 %rename ( index ) gum::DiscretizedVariable<double>::index(const double& tick) const;
 %ignore **::ticksAsDoubles() const;
 
+// the indices of numbers: DiscreteVariable.indexes (below)
+%ignore gum::DiscretizedVariable<double>::indexes(std::span<const double> values) const;
+%{
+#include "extensions/PythonBuffer.h"
+%}
+
 // LabelizedVariable(name, desc, nbrLabel) is deprecated after 3.5.0 and not wrapped. In Python, the deprecated forms
 // emit a DeprecationWarning (__new__): (name), (name, desc) and (name, desc, n) with n != 0 return
 // RangeVariable(name, desc, n); (name, desc, 0) is still an empty LabelizedVariable (use (name, desc, [])).
@@ -110,6 +116,17 @@ def _isNumberOfLabels(n):
 %newobject *::clone() const;
 
 %extend gum::DiscreteVariable {
+  // values is a buffer of float64, the result a bytearray of gum::Idx
+  PyObject* _indexes(PyObject* values) const {
+    const auto* var = dynamic_cast<const gum::DiscretizedVariable<double>*>(self);
+    if (var == nullptr) GUM_ERROR(gum::OperationNotAllowed, *self << " is not a DiscretizedVariable");
+    const PythonBuffer buffer(values);
+    if (!buffer.isDouble) GUM_ERROR(gum::TypeError, "a buffer of float64 is expected");
+    const auto res = var->indexes(buffer.numbers());
+    return PyByteArray_FromStringAndSize(reinterpret_cast<const char*>(res.data()),
+                                         static_cast<Py_ssize_t>(res.size() * sizeof(gum::Idx)));
+  }
+
   %pythoncode %{
     def __iter__(self):
       """
@@ -342,6 +359,36 @@ def _isNumberOfLabels(n):
         return self.asDiscretizedVar().ticks()
       except pyagrum.OperationNotAllowed:
         raise NotImplementedError(f"ticks not implemented for {self}")
+    def indexes(self, values) -> numpy.ndarray:
+      """
+      Returns the indices of numbers in the domain of the variable (if the variable is a `pyagrum.DiscretizedVariable`).
+      They are the ones given by ``index`` for each number, but they are computed all at once.
+
+      Parameters
+      ----------
+      values : array-like of float
+          the numbers (one dimension)
+
+      Raises
+      ------
+        NotImplementedError
+          If the variable is not a `pyagrum.DiscretizedVariable`
+        pyagrum.NotFound
+          If a number is infinite or NaN
+        pyagrum.OutOfBounds
+          If the variable is not empirical and a number is out of its ticks
+
+      Returns
+      -------
+        numpy.ndarray
+          the index of the interval of each number (integers)
+      """
+      import numpy
+      try:
+        res = self._indexes(numpy.ascontiguousarray(values, dtype=numpy.float64))
+      except pyagrum.OperationNotAllowed:
+        raise NotImplementedError(f"indexes not implemented for {self}")
+      return numpy.frombuffer(res, dtype=numpy.intp)
     def isEmpirical(self)->bool:
       """
       Returns whether the variable is empirical (if the variable is a `pyagrum.DiscretizedVariable`). I.e. whether its limits (max and min) are defined by data and accept any values below or above these limits, contrary to non-empirical discretized variables for which the limits are fixed and values outside of these limits are not accepted)

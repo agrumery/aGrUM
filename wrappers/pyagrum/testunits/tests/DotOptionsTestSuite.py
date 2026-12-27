@@ -329,7 +329,7 @@ class TestDotOptions(pyAgrumTestCase):
       generator.drawSamples(200)
       generator.toCSV(csv)
       try:
-        roc.showROC_PR(bn, csv, "b", "1", show_progress=False, show_fig=False, save_fig=False, bgcolor="#123456")
+        roc.showROC_PR(bn, csv, "b", "1", show_fig=False, save_fig=False, bgcolor="#123456")
         self.assertEqual(matplotlib.colors.to_hex(pylab.gcf().get_facecolor()), "#123456")
       finally:
         pylab.close("all")

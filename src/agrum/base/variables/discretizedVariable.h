@@ -42,6 +42,7 @@
 #ifndef GUM_DISCRETIZED_VARIABLE_H
 #define GUM_DISCRETIZED_VARIABLE_H
 
+#include <span>
 #include <vector>
 
 #include <agrum/agrum.h>
@@ -186,6 +187,14 @@ namespace gum {
     /// from the T+TICKS to its index in var.
     /// @throws NotFound
     Idx index(const T_TICKS tick) const;
+
+    /// the indices of numbers in the domain of the variable, as index() on the labels of the
+    /// numbers
+    /** Complexity: O(values.size() * log(number of ticks)).
+     * @throws NotFound if a value is infinite or NaN
+     * @throws OutOfBounds if the variable is not empirical and a value is out of the ticks, or if
+     * the variable is empty (and values is not) */
+    std::vector< Idx > indexes(std::span< const double > values) const;
 
     /**
      *

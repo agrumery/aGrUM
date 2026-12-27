@@ -42,9 +42,8 @@
 The purpose of this module is to provide tools for building ROC and PR from Bayesian Network.
 """
 
-import contextlib
 import os
-import tempfile
+import warnings
 from typing import Any
 
 import numpy as np
@@ -52,54 +51,27 @@ from matplotlib import pylab
 
 import pyagrum
 from pyagrum import skbn
-from pyagrum.lib.progress import ProgressBar
-
-CSV_TMP_SUFFIX = ".x.csv"
+from pyagrum.lib._dataframe import _isDataFrame, _textFrame
 
 
-@contextlib.contextmanager
-def _tmpCSV(datasrc):
-  """the name of a temporary CSV file containing the DataFrame datasrc, removed at the end of the with block"""
-  csvfile = tempfile.NamedTemporaryFile(delete=False, suffix=CSV_TMP_SUFFIX)
-  csvfilename = csvfile.name
-  csvfile.close()
-  try:
-    if hasattr(datasrc, "to_csv"):
-      datasrc.to_csv(csvfilename, na_rep="?", index=False)
-    else:
-      datasrc.write_csv(csvfilename, null_value="?")
-    yield csvfilename
-  finally:
-    os.remove(csvfilename)
+def _checkSource(datasrc):
+  if not isinstance(datasrc, str) and not _isDataFrame(datasrc):
+    raise TypeError("first argument must be a string or a DataFrame")
+
+
+def _checkShowProgress(show_progress, name):
+  """warns the caller of the function name if the deprecated argument show_progress is given"""
+  if show_progress is not None:
+    warnings.warn(
+      f"the argument show_progress of {name} is deprecated after 3.5.1: it is ignored, there is no progress bar any more",
+      DeprecationWarning,
+      stacklevel=3,
+    )
 
 
 def _getFilename(datasrc):
-  "*.CSV_TMP_SUFFIXcsv is the signature of a temp csv file"
-  if datasrc.endswith(CSV_TMP_SUFFIX):
-    return "dataframe"
-
-  return datasrc
-
-
-def _lines_count(filename):
-  """
-  Parameters
-  ----------
-  filename : str
-    a filename
-
-  Returns
-  -------
-  int
-    the number of lines in the file
-  """
-  numlines = 0
-
-  with open(filename) as f:
-    for _ in f:
-      numlines += 1
-
-  return numlines
+  """the name of the source in the titles and the names of the figures"""
+  return datasrc if isinstance(datasrc, str) else "dataframe"
 
 
 def _checkCompatibility(bn, fields, datasrc):
@@ -162,7 +134,7 @@ def _computeFbeta(points, ind, beta=1):
   return (1 + beta**2) * points[ind][1] * points[ind][0] / ((beta**2 * points[ind][1]) + points[ind][0])
 
 
-def _computePoints(bn, datasrc, target, label, *, beta=1, show_progress=True, with_labels=True, significant_digits=10):
+def _computePoints(bn, datasrc, target, label, *, beta=1, with_labels=True, significant_digits=10):
   """
   Compute the ROC points.
 
@@ -178,8 +150,6 @@ def _computePoints(bn, datasrc, target, label, *, beta=1, show_progress=True, wi
     the label of the target taken as the positive class
   beta : float
     the value of beta for the F-beta score
-  show_progress : bool
-    indicates if the resulting curve must be printed
   with_labels: bool
     whether the csv contains the labels (True) or the indices of the labels (False)
   significant_digits:
@@ -197,7 +167,10 @@ def _computePoints(bn, datasrc, target, label, *, beta=1, show_progress=True, wi
 
   Classifier.fromTrainedModel(bn, target, label)
   # as a Binary classifier, y will be a list of True (good classification) and False (bad one)
-  X, y = Classifier.XYfromCSV(datasrc, with_labels=with_labels, target=target)
+  if isinstance(datasrc, str):
+    X, y = Classifier.XYfromCSV(datasrc, with_labels=with_labels, target=target)
+  else:
+    X, y = Classifier._XYfromDataFrame(_textFrame(datasrc), with_labels, target)
   totalP = np.count_nonzero(y)
   totalN = len(y) - totalP
   if totalP == 0 or totalN == 0:
@@ -207,20 +180,7 @@ def _computePoints(bn, datasrc, target, label, *, beta=1, show_progress=True, wi
     )
   predictions = Classifier.predict_proba(X)
 
-  if show_progress:
-    pbar = ProgressBar(_lines_count(datasrc) - 1, _getFilename(datasrc))
-  res = []
-  for i in range(len(X)):
-    px = predictions[i][1]
-    res.append((px, y[i]))
-
-    if show_progress:
-      pbar.update()
-
-  if show_progress:
-    pbar.close()
-
-  return res, totalP, totalN
+  return list(zip(predictions[:, 1].tolist(), np.asarray(y).tolist())), totalP, totalN
 
 
 def _computeROC_PR(values, totalP, totalN, beta):
@@ -352,17 +312,10 @@ def getROCpoints(
   ValueError
     if the data contain only one class (no example of the label, or only examples of it): the rates are undefined.
   """
-  if type(datasrc) is not str:
-    if hasattr(datasrc, "to_csv") or hasattr(datasrc, "write_csv"):
-      with _tmpCSV(datasrc) as csvfilename:
-        return getROCpoints(
-          bn, csvfilename, target, label, with_labels=with_labels, significant_digits=significant_digits
-        )
-    else:
-      raise TypeError("first argument must be a string or a DataFrame")
+  _checkSource(datasrc)
 
   (res, totalP, totalN) = _computePoints(
-    bn, datasrc, target, label, show_progress=False, with_labels=with_labels, significant_digits=significant_digits
+    bn, datasrc, target, label, with_labels=with_labels, significant_digits=significant_digits
   )
   (
     pointsROC,
@@ -412,22 +365,13 @@ def getPRpoints(
   ValueError
     if the data contain only one class (no example of the label, or only examples of it): the rates are undefined.
   """
-  if type(datasrc) is not str:
-    if hasattr(datasrc, "to_csv") or hasattr(datasrc, "write_csv"):
-      with _tmpCSV(datasrc) as csvfilename:
-        return getPRpoints(
-          bn, csvfilename, target, label, with_labels=with_labels, significant_digits=significant_digits
-        )
-    else:
-      raise TypeError("first argument must be a string or a DataFrame")
+  _checkSource(datasrc)
 
-  show_progress = False
   (res, totalP, totalN) = _computePoints(
     bn,
     datasrc,
     target,
     label,
-    show_progress=show_progress,
     with_labels=with_labels,
     significant_digits=significant_digits,
   )
@@ -631,7 +575,7 @@ def showROC_PR(
   label: str,
   *,
   beta: float = 1,
-  show_progress: bool = True,
+  show_progress: bool | None = None,
   show_fig: bool = True,
   save_fig: bool = False,
   with_labels: bool = True,
@@ -656,7 +600,7 @@ def showROC_PR(
   beta : float
     the value of beta for the F-beta score
   show_progress : bool
-    indicates if the progress bar must be printed
+    ignored, deprecated after 3.5.1: there is no progress bar any more
   save_fig:
     save the result
   show_fig:
@@ -682,25 +626,8 @@ def showROC_PR(
   ValueError
     if the data contain only one class (no example of the label, or only examples of it): the rates are undefined.
   """
-  if type(datasrc) is not str:
-    if hasattr(datasrc, "to_csv") or hasattr(datasrc, "write_csv"):
-      with _tmpCSV(datasrc) as csvfilename:
-        return showROC_PR(
-          bn,
-          csvfilename,
-          target,
-          label,
-          beta=beta,
-          show_progress=show_progress,
-          show_fig=show_fig,
-          save_fig=save_fig,
-          with_labels=with_labels,
-          show_ROC=show_ROC,
-          show_PR=show_PR,
-          significant_digits=significant_digits,
-        )
-    else:
-      raise TypeError("first argument must be a string or a DataFrame")
+  _checkShowProgress(show_progress, "showROC_PR")
+  _checkSource(datasrc)
 
   filename = _getFilename(datasrc)
   (res, totalP, totalN) = _computePoints(
@@ -709,7 +636,6 @@ def showROC_PR(
     target,
     label,
     beta=beta,
-    show_progress=show_progress,
     with_labels=with_labels,
     significant_digits=significant_digits,
   )
@@ -808,7 +734,7 @@ def showROC(
   datasrc: Any,
   target: str,
   label: str,
-  show_progress: bool = True,
+  show_progress: bool | None = None,
   show_fig: bool = True,
   save_fig: bool = False,
   with_labels: bool = True,
@@ -828,7 +754,7 @@ def showROC(
   label : str
     the target label
   show_progress : bool
-    indicates if the progress bar must be printed
+    ignored, deprecated after 3.5.1: there is no progress bar any more
   save_fig:
     save the result
   show_fig:
@@ -843,13 +769,12 @@ def showROC(
   ValueError
     if the data contain only one class (no example of the label, or only examples of it): the rates are undefined.
   """
-
+  _checkShowProgress(show_progress, "showROC")
   return showROC_PR(
     bn,
     datasrc,
     target,
     label,
-    show_progress=show_progress,
     show_fig=show_fig,
     save_fig=save_fig,
     with_labels=with_labels,
@@ -866,7 +791,7 @@ def showPR(
   label: str,
   *,
   beta: float = 1,
-  show_progress: bool = True,
+  show_progress: bool | None = None,
   show_fig: bool = True,
   save_fig: bool = False,
   with_labels: bool = True,
@@ -886,7 +811,7 @@ def showPR(
   label : str
     the target label
   show_progress : bool
-    indicates if the progress bar must be printed
+    ignored, deprecated after 3.5.1: there is no progress bar any more
   save_fig:
     save the result ?
   show_fig:
@@ -901,14 +826,13 @@ def showPR(
   ValueError
     if the data contain only one class (no example of the label, or only examples of it): the rates are undefined.
   """
-
+  _checkShowProgress(show_progress, "showPR")
   return showROC_PR(
     bn,
     datasrc,
     target,
     label,
     beta=beta,
-    show_progress=show_progress,
     show_fig=show_fig,
     save_fig=save_fig,
     with_labels=with_labels,

@@ -44,7 +44,9 @@ import os
 import pickle
 import tempfile
 import unittest
+import warnings
 
+import matplotlib.pyplot
 import numpy as np
 import pandas as pd
 import sklearn.datasets
@@ -286,6 +288,28 @@ class BNClassifierFromTrainedModelTestCase(pyAgrumTestCase):
         exact = sklearn.metrics.roc_auc_score(df["Y"] == label, np.array(posteriors)[:, i])
         self.assertAlmostEqual(auc, exact, delta=1e-9)
 
+  def testShowProgressIsDeprecated(self):
+    bn = gum.fastBN("Y->A[3];Y->B[3]")
+    bn.cpt("Y").fillWith([0.5, 0.5])
+    df = gum.generateSample(bn, 200, None, show_progress=False)[0].astype(str)
+    clf = skbn.createBNClassifier()
+    clf.fromTrainedModel(bn, "Y", targetModality="1")
+    calls = [
+      lambda f=f, **args: f(bn, df, "Y", "1", show_fig=False, **args)
+      for f in (bn2roc.showROC_PR, bn2roc.showROC, bn2roc.showPR)
+    ]
+    calls.append(lambda **args: clf.showROC_PR(df, **args))
+    with matplotlib.pyplot.ioff():
+      for call in calls:
+        for value in (True, False):
+          with self.assertWarnsRegex(DeprecationWarning, "deprecated after 3.5.1") as caught:
+            call(show_progress=value)
+          self.assertEqual(caught.filename, __file__)
+        with warnings.catch_warnings():
+          warnings.simplefilter("error", DeprecationWarning)
+          call()
+    matplotlib.pyplot.close("all")
+
   def testRocOfADataFrameLeavesNoTemporaryFile(self):
     bn = gum.fastBN("Y{no|yes}->A[3];Y->B[3]")
     bn.cpt("Y").fillWith([0.5, 0.5])  # both classes in the sample: no NaN in the curves
@@ -373,6 +397,31 @@ class BNClassifierFromTrainedModelTestCase(pyAgrumTestCase):
     bn = gum.fastBN("A->Y{no|yes}")
     with self.assertRaisesRegex(ValueError, "maybe"):
       skbn.createBNClassifier().fromTrainedModel(bn, "Y", targetModality="maybe")
+
+  def testManyChildrenDoNotGiveANullProbability(self):
+    # the likelihood of the first row is about 1e-800, far below the smallest float
+    nbChildren = 400
+    names = [f"v{i}" for i in range(nbChildren)]
+    bn = gum.BayesNet()
+    bn.add(gum.LabelizedVariable("y", "", ["a", "b"]))
+    bn.cpt("y").fillWith([0.5, 0.5])
+    for name in names:
+      bn.add(gum.LabelizedVariable(name, "", ["0", "1"]))
+      bn.addArc("y", name)
+      bn.cpt(name)[:] = [[0.01, 0.99], [0.0101, 0.9899]]
+    X = pd.DataFrame([[0] * nbChildren, [1] * nbChildren], columns=names)
+    expected = [1 / (1 + (0.01 / 0.0101) ** nbChildren), 1 / (1 + (0.99 / 0.9899) ** nbChildren)]
+
+    clf = skbn.createBNClassifier()
+    clf.fromTrainedModel(bn, "y", "b")
+    self.assertTrue(np.allclose(clf.predict_proba(X)[:, 1], expected, rtol=0, atol=1e-9))
+
+    # a value that is really impossible is still reported
+    bn.cpt("v0")[:] = [[0, 1], [0, 1]]
+    clf = skbn.createBNClassifier()
+    clf.fromTrainedModel(bn, "y", "b")
+    with self.assertRaisesRegex(gum.IncompatibleEvidence, r"1 row\(s\).*rows 0"):
+      clf.predict_proba(X)
 
   def testRowsOfNullProbabilityAreReported(self):
     # X=x1 is impossible whatever Y: the posterior of Y is not defined for the rows 1 and 3, the other rows are computed

@@ -244,6 +244,23 @@ namespace gum {
   }
 
   template < typename T_TICKS >
+  std::vector< Idx >
+      DiscretizedVariable< T_TICKS >::indexes(std::span< const double > values) const {
+    std::vector< Idx > res;
+    if (values.empty()) return res;
+    if (empty()) { GUM_ERROR(OutOfBounds, "empty variable : " + toString()) }
+
+    res.reserve(values.size());
+    for (const double value: values) {
+      if (!gum::isfinite< double >(value)) {
+        GUM_ERROR(NotFound, "Bad label : " << value << " for " << *this)
+      }
+      res.push_back(_indexOfNumber_(value));
+    }
+    return res;
+  }
+
+  template < typename T_TICKS >
   Idx DiscretizedVariable< T_TICKS >::index(std::string_view label) const {
     if (empty()) { GUM_ERROR(OutOfBounds, "empty variable : " + toString()) }
 

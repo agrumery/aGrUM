@@ -38,6 +38,7 @@
 #                                                                          #
 ############################################################################
 
+import math
 import unittest
 import warnings
 
@@ -304,6 +305,33 @@ class RangeVariableTestCase(VariablesTestCase):
 
 
 class DiscretizedVariableTestCase(VariablesTestCase):
+  def testIndexes(self):
+    ticks = [-2, 0, 0.1, 4]
+    inside = [-2, -1.5, -0.0, 0.0, 0.05, 0.1, math.nextafter(0.1, 0), math.nextafter(0.1, 1), 3.9, 4]
+    var = gum.DiscretizedVariable("v", "v", ticks)
+    empirical = gum.DiscretizedVariable("v", "v", ticks, True)
+    bn = gum.BayesNet()
+    bn.add(empirical)
+
+    self.assertEqual(var.indexes(inside).tolist(), [var.index(repr(x)) for x in inside])
+    values = [*inside, -3, 5, 1e300]
+    for v in (empirical, bn.variable("v")):
+      self.assertEqual(v.indexes(values).tolist(), [v.index(repr(x)) for x in values])
+    self.assertEqual(var.indexes([]).tolist(), [])
+
+    for x in (-3, 5):
+      with self.assertRaises(gum.OutOfBounds):
+        var.indexes([1, x])
+    for x in (math.nan, math.inf):
+      with self.assertRaises(gum.NotFound):
+        empirical.indexes([1, x])
+    with self.assertRaises(TypeError):
+      var.indexes([[1, 2], [0, 1]])
+    with self.assertRaises(ValueError):
+      var.indexes(["a"])
+    with self.assertRaises(NotImplementedError):
+      gum.RangeVariable("r", "r", 0, 3).indexes([1])
+
   def testAddTicks(self):
     v = gum.DiscretizedVariable("a", "").addTick(0.5).addTick(5.9).addTick(5.99).addTick(0.1).addTick(0.23).addTick(12)
     self.assertEqual(v.varType(), gum.VarType_DISCRETIZED)

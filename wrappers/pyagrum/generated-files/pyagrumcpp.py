@@ -2438,6 +2438,9 @@ class DiscreteVariable(Variable):
     def __str__(self) -> str:
         return _pyagrumcpp.DiscreteVariable___str__(self)
 
+    def _indexes(self, values: object) -> object:
+        return _pyagrumcpp.DiscreteVariable__indexes(self, values)
+
     def __iter__(self):
       """
       Iterate over the labels of the variable
@@ -2669,6 +2672,36 @@ class DiscreteVariable(Variable):
         return self.asDiscretizedVar().ticks()
       except pyagrum.OperationNotAllowed:
         raise NotImplementedError(f"ticks not implemented for {self}")
+    def indexes(self, values) -> numpy.ndarray:
+      """
+      Returns the indices of numbers in the domain of the variable (if the variable is a `pyagrum.DiscretizedVariable`).
+      They are the ones given by ``index`` for each number, but they are computed all at once.
+
+      Parameters
+      ----------
+      values : array-like of float
+          the numbers (one dimension)
+
+      Raises
+      ------
+        NotImplementedError
+          If the variable is not a `pyagrum.DiscretizedVariable`
+        pyagrum.NotFound
+          If a number is infinite or NaN
+        pyagrum.OutOfBounds
+          If the variable is not empirical and a number is out of its ticks
+
+      Returns
+      -------
+        numpy.ndarray
+          the index of the interval of each number (integers)
+      """
+      import numpy
+      try:
+        res = self._indexes(numpy.ascontiguousarray(values, dtype=numpy.float64))
+      except pyagrum.OperationNotAllowed:
+        raise NotImplementedError(f"indexes not implemented for {self}")
+      return numpy.frombuffer(res, dtype=numpy.intp)
     def isEmpirical(self)->bool:
       """
       Returns whether the variable is empirical (if the variable is a `pyagrum.DiscretizedVariable`). I.e. whether its limits (max and min) are defined by data and accept any values below or above these limits, contrary to non-empirical discretized variables for which the limits are fixed and values outside of these limits are not accepted)
@@ -17317,6 +17350,26 @@ class InformationTheory(object):
 
 # Register InformationTheory in _pyagrumcpp:
 _pyagrumcpp.InformationTheory_swigregister(InformationTheory)
+class _IDBInitializer(object):
+    thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
+
+    def __init__(self, *args, **kwargs):
+        raise AttributeError("No constructor defined")
+    __repr__ = _swig_repr
+    __swig_destroy__ = _pyagrumcpp.delete__IDBInitializer
+
+# Register _IDBInitializer in _pyagrumcpp:
+_pyagrumcpp._IDBInitializer_swigregister(_IDBInitializer)
+class _ColumnSource(_IDBInitializer):
+    thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
+    __repr__ = _swig_repr
+
+    def __init__(self, names: object, labels: object, codes: object):
+        _pyagrumcpp._ColumnSource_swiginit(self, _pyagrumcpp.new__ColumnSource(names, labels, codes))
+    __swig_destroy__ = _pyagrumcpp.delete__ColumnSource
+
+# Register _ColumnSource in _pyagrumcpp:
+_pyagrumcpp._ColumnSource_swigregister(_ColumnSource)
 class EssentialGraph(CPDAG):
     r"""
 
@@ -33751,15 +33804,24 @@ class BNLearner(object):
     learning (`pyagrum.BNLearner.nbrIterations`, `pyagrum.BNLearner.history`, etc.). EM has its own stopping
     criteria, set by `pyagrum.BNLearner.useEM` and the ``EM*`` methods.
 
+    A DataFrame (pandas or polars) is read directly in memory. The label of a value is the text that ``to_csv``
+    (``write_csv`` in polars) would write for it, kept as is: ``' a'`` and ``'a'`` are two labels. ``None`` (and ``NaN`` in
+    pandas) are always missing values. For the other dataframes, a temporary CSV file is used.
+
+    With ``inducedTypes``, a column of integers gives a `pyagrum.RangeVariable` or a `pyagrum.IntegerVariable`. A column of
+    real numbers gives a `pyagrum.NumericalDiscreteVariable` (one state per value) if it has at most
+    ``pyagrum.config['learning', 'discretizationThreshold']`` distinct values, else it is continuous and must be discretized
+    before learning. The other columns give a `pyagrum.LabelizedVariable`.
+
     BNLearner(filename,inducedTypes=True) -> BNLearner
         Parameters:
-            - **source** (*str* or *pandas.DataFrame*) -- the data to learn from
+            - **source** (*str* or *DataFrame*) -- the data to learn from: the name of a CSV file or a DataFrame
             - **missingSymbols** (*list of str*) -- list of strings that will be interpreted as missing values (by default : ``?``)
             - **inducedTypes** (*Bool*) -- whether BNLearner should try to automatically find the type of each variable
 
     BNLearner(filename,src) -> BNLearner
         Parameters:
-            - **source** (*str* or *pandas.DataFrame*) -- the data to learn from
+            - **source** (*str* or *DataFrame*) -- the data to learn from: the name of a CSV file or a DataFrame
             - **src** (`pyagrum.BayesNet`) -- the Bayesian network used to find those modalities
             - **missingSymbols** (*list of str*) -- list of strings that will be interpreted as missing values (by default : ``?``)
 
@@ -33773,26 +33835,16 @@ class BNLearner(object):
 
     def __init__(self, *args):
 
-        if type(args[0]) is not str:
-          if hasattr(args[0],"to_csv") or hasattr(args[0],"write_csv"):
-              import os
-              import tempfile
-              csvfile = tempfile.NamedTemporaryFile(delete=False, suffix=".csv")
-              csvfilename = csvfile.name
-              csvfile.close()
-        # the database is read by the constructor: the file is no longer needed afterwards
-              try:
-                if hasattr(args[0],"to_csv"):
-                  args[0].to_csv(csvfilename,na_rep="?",index=False)
-                else:
-                  args[0].write_csv(csvfilename,null_value="?")
-                self.__init__(csvfilename,*args[1:])
-              finally:
-                os.remove(csvfilename)
-              self._fromDataFrame = True
-              return
-          else:
+        if type(args[0]) is not str and not isinstance(args[0], _IDBInitializer):
+          from pyagrum.lib._dataframe import _dataSource, _isDataFrame
+          if not _isDataFrame(args[0]):
             raise TypeError("first argument must be a string or a DataFrame")
+        # the data are read by the constructor: the source is no longer needed afterwards
+        # args[1:2]: the BN that gives the variables or the missing symbols, if any
+          with _dataSource(args[0], *args[1:2]) as source:
+            self.__init__(source, *args[1:])
+          self._fromDataFrame = True
+          return
 
 
         _pyagrumcpp.BNLearner_swiginit(self, _pyagrumcpp.new_BNLearner(*args))
