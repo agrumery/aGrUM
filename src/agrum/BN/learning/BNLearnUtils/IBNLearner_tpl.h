@@ -51,10 +51,24 @@ namespace gum::learning {
   IBNLearner::Database::Database(std::string_view                  filename,
                                  const BayesNet< GUM_SCALAR >&     bn,
                                  const std::vector< std::string >& missing_symbols) {
-    // assign to each column name in the database its position
     IBNLearner::isCSVFileName_(filename);
-    DBInitializerFromCSV                  initializer{std::string(filename)};
-    const auto&                           xvar_names = initializer.variableNames();
+    DBInitializerFromCSV initializer{std::string(filename)};
+    _fillFromBN_(initializer, bn, missing_symbols);
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
+  IBNLearner::Database::Database(IDBInitializer&                   source,
+                                 const BayesNet< GUM_SCALAR >&     bn,
+                                 const std::vector< std::string >& missing_symbols) {
+    _fillFromBN_(source, bn, missing_symbols);
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
+  void IBNLearner::Database::_fillFromBN_(IDBInitializer&                   source,
+                                          const BayesNet< GUM_SCALAR >&     bn,
+                                          const std::vector< std::string >& missing_symbols) {
+    // assign to each column name in the database its position
+    const auto&                           xvar_names = source.variableNames();
     std::size_t                           nb_vars    = xvar_names.size();
     HashTable< std::string, std::size_t > var_names(nb_vars);
     for (std::size_t i = std::size_t(0); i < nb_vars; ++i)
@@ -76,7 +90,7 @@ namespace gum::learning {
     }
 
     // fill the database
-    initializer.fillDatabase(_database_);
+    source.fillDatabase(_database_);
 
     // get the domain sizes of the variables
     for (auto dom: _database_.domainSizes())
@@ -108,5 +122,14 @@ namespace gum::learning {
     GUM_CONSTRUCTOR(IBNLearner);
   }
 
+  template < GUM_Numeric GUM_SCALAR >
+  IBNLearner::IBNLearner(IDBInitializer&                    source,
+                         const gum::BayesNet< GUM_SCALAR >& bn,
+                         const std::vector< std::string >&  missing_symbols) :
+      scoreDatabase_(source, bn, missing_symbols) {
+    noPrior_      = new NoPrior(scoreDatabase_.databaseTable(), scoreDatabase_.nodeId2Columns());
+    inducedTypes_ = false;
+    GUM_CONSTRUCTOR(IBNLearner);
+  }
 
 }   // namespace gum::learning

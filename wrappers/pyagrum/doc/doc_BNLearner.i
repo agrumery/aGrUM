@@ -49,6 +49,10 @@ structure-learning algorithm, a getter returns the value of the selected algorit
 learning (`pyagrum.BNLearner.nbrIterations`, `pyagrum.BNLearner.history`, etc.). EM has its own stopping
 criteria, set by `pyagrum.BNLearner.useEM` and the ``EM*`` methods.
 
+A DataFrame (pandas or polars) is read directly in memory. The label of a value is the text that ``to_csv``
+(``write_csv`` in polars) would write for it, kept as is: ``' a'`` and ``'a'`` are two labels. ``None`` (and ``NaN`` in
+pandas) are always missing values. For the other dataframes, a temporary CSV file is used.
+
 With ``inducedTypes``, a column of integers gives a `pyagrum.RangeVariable` or a `pyagrum.IntegerVariable`. A column of
 real numbers gives a `pyagrum.NumericalDiscreteVariable` (one state per value) if it has at most
 ``pyagrum.config['learning', 'discretizationThreshold']`` distinct values, else it is continuous and must be discretized
@@ -56,13 +60,13 @@ before learning. The other columns give a `pyagrum.LabelizedVariable`.
 
 BNLearner(filename,inducedTypes=True) -> BNLearner
     Parameters:
-        - **source** (*str* or *pandas.DataFrame*) -- the data to learn from
+        - **source** (*str* or *DataFrame*) -- the data to learn from: the name of a CSV file or a DataFrame
         - **missingSymbols** (*list of str*) -- list of strings that will be interpreted as missing values (by default : ``?``)
         - **inducedTypes** (*Bool*) -- whether BNLearner should try to automatically find the type of each variable
 
 BNLearner(filename,src) -> BNLearner
     Parameters:
-        - **source** (*str* or *pandas.DataFrame*) -- the data to learn from
+        - **source** (*str* or *DataFrame*) -- the data to learn from: the name of a CSV file or a DataFrame
         - **src** (`pyagrum.BayesNet`) -- the Bayesian network used to find those modalities
         - **missingSymbols** (*list of str*) -- list of strings that will be interpreted as missing values (by default : ``?``)
 

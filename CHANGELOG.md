@@ -18,6 +18,9 @@
           `ShaferShenoyMRFInference` returns 0 for an impossible evidence (it raised `IncompatibleEvidence`).
         - **Credal networks**: `CNMonteCarloSampling` skips the sampled Bayes nets in which the evidence is impossible
           (such a Bayes net usually raised `IncompatibleEvidence`); it raises only if the evidence is impossible in all.
+        - **Learning**: `BNLearner(DataFrame)` and `BNClassifier` keep the values of a pandas or polars DataFrame as they
+          are: spaces are no longer trimmed (`" a"` is not `"a"`); `None` and `NaN` are missing values whatever the
+          `missingSymbols` (they were the label `"?"` when `"?"` was not one of them).
         - **Learning**: `BNLearner`, a column of at most 25 distinct real numbers (configuration key
           `learning.discretizationThreshold`) gives a `NumericalDiscreteVariable`, used as any discrete variable (it was
           continuous, hence refused by the learning); `KTBNLearner` and `KTBNAdaptiveLearner` too.
@@ -45,6 +48,8 @@
         - **Tensors**: `maxIn` and `maxOut` returned 2.2e-308 instead of the maximum when all the values were negative.
         - **Exact inference**: with several threads, an exception raised during the inference (memory shortage for
           instance) blocked it forever instead of reaching the caller.
+        - **Learning**: with `BNLearner(DataFrame)`, a value containing `#` truncated or removed its row, and a value
+          containing a quote raised a `SyntaxError`.
         - **Learning**: `learnParameters` with a continuous variable raises `GumTypeError` with its name (it was
           `RuntimeError: C++ Bad Cast`); a column of dates (`2020-01-01`) or of texts such as `1-2` is no longer taken as
           continuous; a column containing `-` no longer prevents `BNLearner` from being created.
@@ -63,6 +68,13 @@
         - **Exact inference**: without evidence, `evidenceLog2Probability` and `evidenceProbability` of
           `LazyPropagation` and `ShaferShenoyInference` return 0 and 1 without propagation (as the MRF inference):
           `CNMonteCarloSampling` without evidence about 3 % faster.
+        - **Learning**: `BNLearner(DataFrame)` and `BNClassifier.fit` no longer write any temporary CSV file:
+          for 200 000 rows and 37 columns, `BNLearner(DataFrame)` takes 0.12 s instead of 0.96 s (integers), 0.24 s instead
+          of 0.80 s (strings), 0.05 s instead of 0.75 s (categories).
+        - **Learning**: `BNLearner(DataFrame, bn)`, the real numbers discretized by the variables of `bn` are no longer
+          converted to texts: 0.1 s instead of 3.3 s for 200 000 rows and 37 columns of distinct values;
+          `BNClassifier.fit` on these data: 5.6 s instead of 9.3 s (MIIC). The columns that are not variables of `bn` are
+          no longer read: 0.01 s instead of 1.9 s if `bn` has 2 of these 37 columns.
         - **Learning**: `BNLearner(csv, bn)`, the texts discretized by the variables of `bn` are read 2 times faster: 0.19 s
           instead of 0.40 s for 200 000 rows and 10 columns of distinct real numbers.
         - **Classifiers**: `DiscreteTypeProcessor` computes the distinct values of a column only once: its variables are
@@ -78,6 +90,10 @@
           (default: log2 of `evidenceProbability()`), computed in the log domain by LP, SS and the MRF inference.
         - **Tensors**: scaling by powers of 2 (`tensorScaling.h`); **schedules**: post-processing of the result of
           an operation (`setResultPostProcessing`).
+        - **Learning**: `BNLearner` built from any `IDBInitializer`; `DBInitializerFromColumns` and
+          `DatabaseTable::insertColumns`: data already in memory, as columns encoded by a dictionary.
+        - **Learning**: a `DBColumn` may hold numbers instead of labels; `DBTranslator::translateNumber`, without
+          any text for a discretized variable.
 
     - Behaviour changes
 

@@ -72,6 +72,22 @@ namespace gum {
     }
 
     template < GUM_Numeric GUM_SCALAR >
+    BNLearner< GUM_SCALAR >::BNLearner(IDBInitializer&                   source,
+                                       const std::vector< std::string >& missingSymbols,
+                                       const bool                        induceTypes) :
+        IBNLearner(source, missingSymbols, induceTypes) {
+      GUM_CONSTRUCTOR(BNLearner);
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    BNLearner< GUM_SCALAR >::BNLearner(IDBInitializer&                    source,
+                                       const gum::BayesNet< GUM_SCALAR >& bn,
+                                       const std::vector< std::string >&  missing_symbols) :
+        IBNLearner(source, bn, missing_symbols) {
+      GUM_CONSTRUCTOR(BNLearner);
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
     BNLearner< GUM_SCALAR >::BNLearner(const DatabaseTable& db) : IBNLearner(db) {
       GUM_CONSTRUCTOR(BNLearner);
     }
@@ -171,6 +187,7 @@ namespace gum {
         }
         GUM_ERROR(MissingVariableInDatabase, str)
       }
+
       // a BN contains only discrete variables
       std::string continuous;
       for (const auto node: dag) {

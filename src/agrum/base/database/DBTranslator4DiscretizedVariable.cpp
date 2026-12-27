@@ -212,6 +212,18 @@ namespace gum {
         }
       }
     }
+
+    DBTranslatedValue DBTranslator4DiscretizedVariable::translateNumber(double number) {
+      // the ticks are floats, as the numbers read by translate
+      if (std::abs(number) <= std::numeric_limits< float >::max()) {
+        const auto value = static_cast< float >(number);
+        if (_variable_.isEmpirical()
+            || (value >= _variable_.tick(0) && value <= _variable_.tick(_variable_.domainSize())))
+          return DBTranslatedValue{std::size_t(_variable_.closestIndex(value))};
+      }
+      // missing symbols, numbers very close to the domain, errors
+      return DBTranslator::translateNumber(number);
+    }
   } /* namespace learning */
 
 } /* namespace gum */

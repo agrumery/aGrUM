@@ -44,6 +44,7 @@ import math
 import os
 import tempfile
 import unittest
+import unittest.mock
 import warnings
 
 import numpy as np
@@ -1557,6 +1558,334 @@ class BNLearnerDataFrameTestCase(pyAgrumTestCase):
     import polars
 
     self._checkDataFrame(polars.read_csv(self.agrumSrcDir("asia.csv")))
+
+  def _marginals(self, source, *args):
+    # the BN without arc: variables, labels and frequencies of the columns
+    learner = gum.BNLearner(source, *args)
+    dag = gum.DAG()
+    dag.addNodes(len(learner.names()))
+    bn = learner.learnParameters(dag)
+    return learner, [(str(bn.variable(i)), bn.cpt(i).tolist()) for i in sorted(bn.nodes())]
+
+  def _checkSameAsCSV(self, df, *args):
+    with tempfile.TemporaryDirectory() as tmp:
+      filename = os.path.join(tmp, "data.csv")
+      if hasattr(df, "to_csv"):
+        df.to_csv(filename, na_rep="?", index=False)
+      else:
+        df.write_csv(filename, null_value="?")
+      expected, expectedMarginals = self._marginals(filename, *args)
+    learner, marginals = self._marginals(df, *args)
+    self.assertEqual(learner.names(), expected.names())
+    self.assertEqual(learner.nbRows(), expected.nbRows())
+    self.assertEqual(learner.hasMissingValues(), expected.hasMissingValues())
+    self.assertEqual(marginals, expectedMarginals)
+
+  def testNoFileWrittenForPandas(self):
+    df = pd.read_csv(self.agrumSrcDir("asia.csv"))
+    with unittest.mock.patch("tempfile.NamedTemporaryFile", side_effect=AssertionError("a file is created")):
+      gum.BNLearner(df)
+
+  def testSameAsCSVFile(self):
+    df = pd.read_csv(self.agrumSrcDir("asia.csv"))
+    self._checkSameAsCSV(df)
+    self._checkSameAsCSV(df, ["?"], False)
+    self._checkSameAsCSV(df[::-1])  # an index which is not 0, 1, 2...
+    self._checkSameAsCSV(df, gum.BNLearner(df).learnBN())
+
+  def testColumnsOfRealNumbers(self):
+    def learn(values):
+      df = pd.DataFrame({"x": values * 4, "y": ["a", "b"] * (2 * len(values))})
+      self._checkSameAsCSV(df)
+      learner = gum.BNLearner(df)
+      dag = gum.DAG()
+      dag.addNodes(2)
+      return learner.learnParameters(dag).variable("x")
+
+    x = learn([0.5, 1.0, 2.5])
+    self.assertEqual(x.varType(), gum.VarType_NUMERICAL)
+    self.assertEqual(x.labels(), ("0.5", "1", "2.5"))
+    missing = gum.BNLearner(pd.DataFrame({"x": [1.0, 2.0, None] * 4, "y": ["a", "b"] * 6}))
+    self.assertEqual(missing.domainSize("x"), 2)
+    self.assertTrue(missing.hasMissingValues())
+    self.assertEqual(learn([-0.0, 0.0, 2.5]).domainSize(), 2)
+    self.assertEqual(learn([i + 0.5 for i in range(25)]).domainSize(), 25)
+    with self.assertRaisesRegex(gum.GumTypeError, r"continuous variables \(x\)"):
+      learn([i + 0.5 for i in range(26)])
+
+    gum.config.push()
+    try:
+      gum.config["learning", "discretizationThreshold"] = 30
+      self.assertEqual(learn([i + 0.5 for i in range(26)]).domainSize(), 26)
+    finally:
+      gum.config.pop()
+
+  def testNumbersToDiscretize(self):
+    from pyagrum.lib import _dataframe
+
+    def bn(empirical=False, ticks=(-10, -1, 0, 0.1, 1, 10)):
+      res = gum.BayesNet()
+      res.add(gum.DiscretizedVariable("x", "", list(ticks), empirical))
+      return res
+
+    def isRead(df, asNumbers, model):
+      self.assertEqual(_dataframe._encode(df, model)[1][0] == [], asNumbers)
+      self._checkSameAsCSV(df, model)
+
+    rng = np.random.default_rng(20261227)
+    values = np.concatenate([rng.normal(0, 2, 2000).clip(-10, 10), [-10, -1, 0, 0.1, 1, 10, 0.1 + 1e-12, 1 - 1e-12]])
+    for name, column in {
+      "float64": values,
+      "float32": values.astype("float32"),
+      "object": pd.Series(values, dtype=object),
+      "int": rng.permutation(np.arange(-10, 11)),
+      "mixed": pd.Series([1, 2.5, -3], dtype=object),
+    }.items():
+      for empirical in (False, True):
+        with self.subTest(column=name, empirical=empirical):
+          isRead(pd.DataFrame({"x": column}), True, bn(empirical))
+    # outside the domain: the first or the last interval of an empirical variable, refused by the others
+    outside = pd.DataFrame({"x": values * 5})
+    isRead(outside, True, bn(True))
+    with self.assertRaises(gum.UnknownLabelInDatabase):
+      gum.BNLearner(outside, bn())
+    # repeated values, texts, booleans and large integers are not read as numbers
+    isRead(pd.DataFrame({"x": [1, 2.5, -3] * 5}), False, bn())
+    isRead(pd.DataFrame({"x": ["1", "2.5", "-3"]}), False, bn())
+    isRead(pd.DataFrame({"x": [2**60, 2**61, 5]}), False, bn(ticks=(0, 10, 1e30)))
+    self.assertIsNone(_dataframe._pandasNumbers(pd.Series([True, False])))
+
+    # missing values
+    for column in ([0.5, float("nan"), 5.0], pd.Series([0.5, None, 5.0], dtype=object), pd.array([0.5, None, 5.0])):
+      learner = gum.BNLearner(pd.DataFrame({"x": column}), bn())
+      self.assertEqual((learner.nbRows(), learner.hasMissingValues()), (3, True))
+    learner = gum.BNLearner(pd.DataFrame({"x": [0.5, -999.0, 5.0]}), bn(), ["-999.0"])
+    self.assertTrue(learner.hasMissingValues())
+
+    # the learnt variable is the one of the model, and the other columns are read as before
+    model = bn()
+    model.add(gum.LabelizedVariable("y", "", ["a", "b"]))
+    df = pd.DataFrame({"y": ["a", "b"] * 1004, "x": values})
+    self._checkSameAsCSV(df, model)
+    learnt = gum.BNLearner(df, model).learnBN().variable("x")
+    self.assertEqual(learnt.varType(), gum.VarType_DISCRETIZED)
+    self.assertEqual(learnt, model.variable("x"))
+
+  @unittest.skipUnless(importlib.util.find_spec("polars"), "polars is not installed")
+  def testPolarsNumbersToDiscretize(self):
+    import polars
+
+    from pyagrum.lib import _dataframe
+
+    model = gum.BayesNet()
+    model.add(gum.DiscretizedVariable("x", "", [-10, -1, 0, 1, 10]))
+    values = np.random.default_rng(1).normal(0, 2, 500).clip(-10, 10)
+    for column in (polars.Series(values), polars.Series(values, dtype=polars.Float32), polars.Series([1, 2, -3])):
+      df = polars.DataFrame({"x": column})
+      self.assertEqual(_dataframe._encode(df, model)[1], [[]])
+      self._checkSameAsCSV(df, model)
+    learner = gum.BNLearner(polars.DataFrame({"x": [0.5, None, 5.0]}), model)
+    self.assertEqual((learner.nbRows(), learner.hasMissingValues()), (3, True))
+    with self.assertRaises(gum.GumException):  # not a missing value for polars
+      gum.BNLearner(polars.DataFrame({"x": [0.5, float("nan")]}), model)
+
+  def testTypesOfColumns(self):
+    n = 12
+    df = pd.DataFrame(
+      {
+        "int": [3, 1, 2] * 4,
+        "int8": np.array([3, 1, 2] * 4, dtype="int8"),
+        "gaps": [30, -1, 2] * 4,
+        "bool": [True, False, False] * 4,
+        "str": ["b", "a", "é"] * 4,
+        "empty": ["b", "", "c"] * 4,
+        "category": pd.Categorical(["b", "a", "c"] * 4, categories=["unused", "c", "b", "a"]),
+        "ordered": pd.Categorical([2, 1, 2] * 4, categories=[2, 1], ordered=True),
+        "interval": pd.cut([0.5, 1.5, 2.5] * 4, [0, 1, 2, 3]),
+        "date": pd.to_datetime(["2020-01-01", "2020-01-02", "2020-01-03"] * 4),
+        "time": pd.to_datetime(["2020-01-01 10:00", "2020-01-02 00:00", "2020-01-03 00:00"] * 4),
+        "Int64": pd.array([1, 2, 3] * 4, dtype="Int64"),
+        "objects": pd.Series([1, 2, 3] * 4, dtype=object),
+        "mixed": pd.Series([1, 1.0, True, "1", "a", 0, False, 2, 2.5, "b", "a", 1], dtype=object),
+        "zeros": pd.Series(["1", "01", "a"] * 4),
+      }
+    )
+    self.assertEqual(len(df), n)
+    # column by column: a date column is written according to the content of its block
+    for name in df.columns:
+      with self.subTest(column=name):
+        self._checkSameAsCSV(df[[name]])
+        self._checkSameAsCSV(df[[name]], ["?"], False)
+    floats = pd.DataFrame(
+      {
+        "f64": [0.1, 1.0, 1e-20, 1e16, 123456789.125, -2.5e300],
+        "f32": np.array([0.1, 1, 3, 1e-20, 1e16, 7], dtype="float32"),
+        "f16": np.array([0.1, 1, 3, 4, 5, 6], dtype="float16"),
+        "object": pd.Series([0.1, 1.0, 1e-20, 1e16, 5.0, 6.0], dtype=object),
+        "Float64": pd.array([0.1, 1.0, 1e-20, 1e16, 5.0, 6.0], dtype="Float64"),
+      }
+    )
+    for name in floats.columns:
+      self._checkSameAsCSV(floats[[name]], ["?"], False)
+
+  def testCodesStayLabels(self):
+    for codes in (["01", "02", "03"], ["01", "1", "2"], ["007", "1"], ["-0", "1"]):
+      df = pd.DataFrame({"x": codes * 4, "y": (["a", "b"] * 6)[: len(codes) * 4]})
+      with self.subTest(codes=codes):
+        self._checkSameAsCSV(df)
+        bn = gum.BNLearner(df).learnParameters(gum.fastBN("x->y").dag())
+        self.assertEqual(bn.variable("x").varType(), gum.VarType_LABELIZED)
+        # labels that are all numbers are in increasing order
+        self.assertEqual(bn.variable("x").labels(), tuple(sorted(codes, key=int)))
+
+  def testDiscretizedColumns(self):
+    df = pd.DataFrame({"x": [0.1, 1.0, 2.5, 0.7], "y": ["a", "b", "a", "a"], "other": [1.5, 2.5, 3.5, None]})
+    bn = gum.fastBN("x[0,1,3]->y{a|b}")
+    self._checkSameAsCSVWithBN(df, bn)
+    with self.assertRaises(gum.UnknownLabelInDatabase):
+      gum.BNLearner(df, gum.fastBN("y{a|c}"))
+    with self.assertRaises(gum.MissingVariableInDatabase):
+      gum.BNLearner(df, gum.fastBN("absent{a|c}"))
+
+  def testColumnsNotInTheBN(self):
+    from pyagrum.lib import _dataframe
+
+    class NoText:
+      def __str__(self):
+        raise ValueError("this column must not be read")
+
+    bn = gum.fastBN("x[0,1,3]->y{a|b}")
+    df = pd.DataFrame({"other": [1.5, 2.5, 3.5, None], "y": ["a", "b", "a", "a"], "x": [0.1, 1.0, 2.5, 0.7]})
+    self._checkSameAsCSVWithBN(df, bn)
+    self.assertEqual(_dataframe._encode(df, bn)[0], ["y", "x"])
+    self.assertEqual(_dataframe._encode(df)[0], ["other", "y", "x"])
+    learner = gum.BNLearner(df, bn)
+    self.assertEqual(learner.names(), ("x", "y"))
+    self.assertEqual(learner.nbRows(), 4)
+    self.assertFalse(learner.hasMissingValues())
+
+    # the same name twice: an error only for a variable of the BN
+    df.columns = ["y", "y", "x"]
+    with self.assertRaises(gum.DuplicateElement):
+      gum.BNLearner(df, bn)
+    self.assertEqual(gum.BNLearner(df, gum.fastBN("x[0,1,3]")).nbRows(), 4)
+
+    df.columns = ["other", "y", "x"]
+    df["other"] = [NoText()] * 4
+    self.assertEqual(gum.BNLearner(df, bn).nbRows(), 4)
+
+  def _checkSameAsCSVWithBN(self, df, bn):
+    with tempfile.TemporaryDirectory() as tmp:
+      filename = os.path.join(tmp, "data.csv")
+      df.to_csv(filename, na_rep="?", index=False)
+      expected = gum.BNLearner(filename, bn).learnParameters(bn.dag())
+    self.assertEqual(gum.BNLearner(df, bn).learnParameters(bn.dag()), expected)
+
+  def testTextsThatAreNotNumbers(self):
+    bn = gum.fastBN("x[0,1,2,3]->y{a|b}")
+    for text, isNumber in [("2.5", True), ("1e-40", True), ("2,5", False), ("2-3", False), ("2.5kg", False)]:
+      with self.subTest(text=text):
+        df = pd.DataFrame({"x": ["0.5", "1.5", "2.5", text], "y": ["a", "b"] * 2})
+        if isNumber:
+          self._checkSameAsCSVWithBN(df, bn)
+          continue
+        with tempfile.TemporaryDirectory() as tmp:
+          filename = os.path.join(tmp, "data.csv")
+          df.to_csv(filename, index=False)
+          for data in (filename, df):
+            with self.assertRaises(gum.GumTypeError):
+              gum.BNLearner(data, bn)
+
+  def testMissingSymbolsOutOfBounds(self):
+    huge = "99999999999999999999999"
+    for var, values, symbols in [
+      ("x[0,1,2,3]", ["0.5", "1.5", "2.5"], ["1e300", "-1e300", "?"]),
+      ("x{1|3|7}", ["1", "3", "7"], ["4294967297", huge, "?"]),
+      ("x[1,3]", ["1", "2", "3"], [huge, "-" + huge, "?"]),
+      (None, [f"{i}.5" for i in range(59)], ["1e300", "-1e300", "1e-60", "?"]),
+    ]:
+      for symbol in symbols:
+        with self.subTest(var=var, symbol=symbol):
+          column = values + [symbol]
+          df = pd.DataFrame({"x": column, "y": ["a", "b"] * (len(column) // 2)})
+          args = [] if var is None else [gum.fastBN(var + "->y{a|b}")]
+          learner = gum.BNLearner(df, *args, [symbol])
+          self.assertTrue(learner.hasMissingValues())
+          self.assertEqual(learner.nbRows(), len(column))
+
+  def testMissingValues(self):
+    df = pd.DataFrame(
+      {
+        "none": ["a", None, "b", "a"],
+        "nan": [1, float("nan"), 2, 1],
+        "symbol": ["?", "u", "v", "u"],
+        "category": pd.Categorical(["a", None, "b", "a"]),
+        "Int64": pd.array([1, None, 2, 1], dtype="Int64"),
+        "mixed": pd.Series([1, None, "b", 1.0], dtype=object),
+      }
+    )
+    for name, states in (("none", 2), ("symbol", 2), ("category", 2), ("Int64", 2), ("mixed", 3)):
+      with self.subTest(column=name):
+        learner = gum.BNLearner(df[[name]])
+        self.assertTrue(learner.hasMissingValues())
+        self.assertEqual(learner.nbRows(), 4)
+        self.assertEqual(learner.domainSize(0), states)
+    self.assertTrue(gum.BNLearner(df[["nan"]]).hasMissingValues())
+    # None is a missing value whatever the missing symbols, "?" is one only if asked
+    learner = gum.BNLearner(df[["none", "symbol"]], ["N/A"])
+    self.assertEqual((learner.domainSize("none"), learner.domainSize("symbol")), (2, 3))
+    self.assertTrue(learner.hasMissingValues())
+    self.assertFalse(gum.BNLearner(df[["symbol"]], ["N/A"]).hasMissingValues())
+
+  def testLabelsKeptAsGiven(self):
+    # these characters have a meaning in a CSV file (comment, spaces trimmed, quote, separator)
+    values = ["#a", " a", "a", 'x"y', "u,v"]
+    for column in (values, pd.Categorical(values)):
+      learner, marginals = self._marginals(pd.DataFrame({"x": column}))
+      self.assertEqual(learner.nbRows(), len(values))
+      self.assertEqual(learner.domainSize("x"), len(values))
+      self.assertEqual(marginals[0][1], [1 / 5] * 5)
+    # labels with spaces are not numbers
+    learner, marginals = self._marginals(pd.DataFrame({"x": [" 1", "1", " ", "2"]}))
+    self.assertEqual(marginals[0][1], [1 / 4] * 4)
+    bn = gum.BayesNet()
+    bn.add(gum.LabelizedVariable("x", "", values))
+    self.assertEqual(gum.BNLearner(pd.DataFrame({"x": values}), bn).nbRows(), len(values))
+
+  def testUnknownDataFrameReadThroughCSV(self):
+    df = pd.read_csv(self.agrumSrcDir("asia.csv"))
+
+    class OtherDataFrame:
+      def to_csv(self, *args, **kwargs):
+        return df.to_csv(*args, **kwargs)
+
+    self._checkDataFrame(OtherDataFrame())
+    self.assertEqual(self._marginals(OtherDataFrame())[1], self._marginals(df)[1])
+    for wrong in (3, None, [1, 2], {"a": [1]}):
+      with self.assertRaises(TypeError):
+        gum.BNLearner(wrong)
+
+  @unittest.skipUnless(importlib.util.find_spec("polars"), "polars is not installed")
+  def testPolarsSameAsCSVFile(self):
+    import polars
+
+    self._checkSameAsCSV(polars.read_csv(self.agrumSrcDir("asia.csv")))
+    df = polars.DataFrame(
+      {
+        "int": [3, 1, 2, 3],
+        "bool": [True, False, False, True],
+        "str": ["b", "a", "é", "a"],
+        "float": [0.5, 1.0, 1e-20, 0.5],
+        "category": polars.Series(["b", "a", "c", "a"], dtype=polars.Categorical),
+        "date": polars.Series(["2020-01-01", "2020-01-02", "2020-01-01", "2020-01-03"]).str.to_date(),
+      }
+    )
+    for name in df.columns:
+      with self.subTest(column=name):
+        self._checkSameAsCSV(df.select(name), ["?"], False)
+    learner = gum.BNLearner(polars.DataFrame({"x": ["#a", " a", "a", 'x"y', None]}))
+    self.assertEqual((learner.nbRows(), learner.domainSize("x")), (5, 4))
+    self.assertTrue(learner.hasMissingValues())
 
   def testStateGivesTheFilename(self):
     filename = self.agrumSrcDir("asia.csv")

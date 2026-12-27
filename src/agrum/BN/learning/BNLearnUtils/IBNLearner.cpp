@@ -86,14 +86,22 @@ namespace gum::learning {
                                  const std::vector< std::string >& missing_symbols,
                                  const bool                        induceTypes) :
       Database(IBNLearner::readFile_(filename, missing_symbols)) {
-    // if the usr wants the best translators to be inferred, just do it
-    if (induceTypes) {
-      for (const auto& [first, second]: _database_.betterTranslators()) {
-        // change the translator
-        _database_.changeTranslator(*second, first);
-        // recompute the domain size
-        _domain_sizes_[first] = second->domainSize();
-      }
+    if (induceTypes) _induceTypes_();
+  }
+
+  IBNLearner::Database::Database(IDBInitializer&                   source,
+                                 const std::vector< std::string >& missing_symbols,
+                                 const bool                        induceTypes) :
+      Database(IBNLearner::readSource_(source, missing_symbols)) {
+    if (induceTypes) _induceTypes_();
+  }
+
+  void IBNLearner::Database::_induceTypes_() {
+    for (const auto& [first, second]: _database_.inducedTranslators()) {
+      // change the translator
+      _database_.changeTranslator(*second, first);
+      // recompute the domain size
+      _domain_sizes_[first] = second->domainSize();
     }
   }
 
@@ -204,6 +212,15 @@ namespace gum::learning {
                          const bool                        induceTypes) :
       inducedTypes_(induceTypes), scoreDatabase_(filename, missing_symbols, induceTypes),
       filename_(filename) {
+    noPrior_ = new NoPrior(scoreDatabase_.databaseTable(), scoreDatabase_.nodeId2Columns());
+
+    GUM_CONSTRUCTOR(IBNLearner)
+  }
+
+  IBNLearner::IBNLearner(IDBInitializer&                   source,
+                         const std::vector< std::string >& missing_symbols,
+                         const bool                        induceTypes) :
+      inducedTypes_(induceTypes), scoreDatabase_(source, missing_symbols, induceTypes) {
     noPrior_ = new NoPrior(scoreDatabase_.databaseTable(), scoreDatabase_.nodeId2Columns());
 
     GUM_CONSTRUCTOR(IBNLearner)
@@ -506,8 +523,12 @@ namespace gum::learning {
     isCSVFileName_(filename);
 
     DBInitializerFromCSV initializer{std::string(filename)};
+    return readSource_(initializer, missing_symbols);
+  }
 
-    const auto&       var_names = initializer.variableNames();
+  DatabaseTable IBNLearner::readSource_(IDBInitializer&                   source,
+                                        const std::vector< std::string >& missing_symbols) {
+    const auto&       var_names = source.variableNames();
     const std::size_t nb_vars   = var_names.size();
 
     DBTranslatorSet                translator_set;
@@ -517,8 +538,8 @@ namespace gum::learning {
     }
 
     DatabaseTable database(missing_symbols, translator_set);
-    database.setVariableNames(initializer.variableNames());
-    initializer.fillDatabase(database);
+    database.setVariableNames(var_names);
+    source.fillDatabase(database);
 
     database.reorder();
 

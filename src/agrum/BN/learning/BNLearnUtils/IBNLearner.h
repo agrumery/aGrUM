@@ -158,6 +158,14 @@ namespace gum::learning {
                         const std::vector< std::string >& missing_symbols,
                         const bool                        induceTypes = false);
 
+      /// constructor from any source of data
+      /** @param source the initializer giving the names of the variables and the data
+       * @param missing_symbols the set of symbols that correspond to missing data
+       * @param induceTypes see the constructor from a CSV file */
+      explicit Database(IDBInitializer&                   source,
+                        const std::vector< std::string >& missing_symbols,
+                        const bool                        induceTypes = false);
+
       /// default constructor
       /** @param db an already initialized database table that is used to
        * fill the Database
@@ -188,6 +196,16 @@ namespace gum::learning {
        */
       template < GUM_Numeric GUM_SCALAR >
       Database(std::string_view                   filename,
+               const gum::BayesNet< GUM_SCALAR >& bn,
+               const std::vector< std::string >&  missing_symbols);
+
+      /// constructor from any source of data, with a BN providing the variables of interest
+      /** @param source the initializer giving the names of the variables and the data
+       * @param bn a Bayesian network indicating which variables are used for learning
+       * @param missing_symbols the set of symbols that correspond to missing data
+       * @throws MissingVariableInDatabase if a variable of bn is not in the source */
+      template < GUM_Numeric GUM_SCALAR >
+      Database(IDBInitializer&                    source,
                const gum::BayesNet< GUM_SCALAR >& bn,
                const std::vector< std::string >&  missing_symbols);
 
@@ -290,6 +308,15 @@ namespace gum::learning {
       Size _min_nb_rows_per_thread_{100};
 
       private:
+      // substitutes the translators by those that best fit the content of the database
+      void _induceTypes_();
+
+      // fills the (empty) database with the variables of bn found in source
+      template < GUM_Numeric GUM_SCALAR >
+      void _fillFromBN_(IDBInitializer&                    source,
+                        const gum::BayesNet< GUM_SCALAR >& bn,
+                        const std::vector< std::string >&  missing_symbols);
+
       // returns the set of variables as a BN. This is convenient for
       // the constructors of prior Databases
       template < GUM_Numeric GUM_SCALAR >
@@ -318,6 +345,17 @@ namespace gum::learning {
                const std::vector< std::string >& missingSymbols,
                bool                              induceTypes = true);
 
+    /**
+     * read any source of data for the score / parameter estimation and var names
+     * @param source the initializer giving the names of the variables and the data (read by the
+     * constructor: it is no longer needed afterwards)
+     * @param missingSymbols the set of symbols that should be interpreted as missing values
+     * @param induceTypes see the constructor from a CSV file
+     */
+    IBNLearner(IDBInitializer&                   source,
+               const std::vector< std::string >& missingSymbols,
+               bool                              induceTypes = true);
+
     explicit IBNLearner(const DatabaseTable& db);
 
     /**
@@ -339,6 +377,13 @@ namespace gum::learning {
      */
     template < GUM_Numeric GUM_SCALAR >
     IBNLearner(std::string_view                   filename,
+               const gum::BayesNet< GUM_SCALAR >& src,
+               const std::vector< std::string >&  missing_symbols);
+
+    /// the same, from any source of data (read by the constructor)
+    /** @throws MissingVariableInDatabase if a variable of src is not in the source */
+    template < GUM_Numeric GUM_SCALAR >
+    IBNLearner(IDBInitializer&                    source,
                const gum::BayesNet< GUM_SCALAR >& src,
                const std::vector< std::string >&  missing_symbols);
 
@@ -1404,6 +1449,10 @@ namespace gum::learning {
     /// reads a file and returns a databaseVectInRam
     static DatabaseTable readFile_(std::string_view                  filename,
                                    const std::vector< std::string >& missing_symbols);
+
+    /// reads any source of data and returns a databaseVectInRam
+    static DatabaseTable readSource_(IDBInitializer&                   source,
+                                     const std::vector< std::string >& missing_symbols);
 
     /// checks whether the extension of a CSV filename is correct
     static void isCSVFileName_(std::string_view filename);

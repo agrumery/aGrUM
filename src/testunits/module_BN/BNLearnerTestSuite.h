@@ -53,6 +53,7 @@
 #include <vector>
 
 #include <agrum/base/core/approximations/approximationSchemeListener.h>
+#include <agrum/base/database/DBInitializerFromColumns.h>
 #include <agrum/base/graphs/algorithms/orientation.h>
 #include <agrum/base/graphs/CPDAG.h>
 #include <agrum/base/variables/allDiscreteVariables.h>
@@ -3162,6 +3163,99 @@ namespace gum_tests {
       CHECK(e.errorContent().find("more than 8 parameters") != std::string::npos);
     }
   }
+
+  // the content of a learner's database, encoded by columns (labels by order of first appearance)
+  struct EncodedDatabase {
+    std::vector< std::vector< std::int32_t > > codes;
+    std::vector< gum::learning::DBColumn >     columns;
+
+    explicit EncodedDatabase(const gum::learning::DatabaseTable& db) : codes(db.nbVariables()) {
+      for (std::size_t k = 0; k < codes.size(); ++k) {
+        std::vector< std::string > labels;
+        for (const auto& row: db.content()) {
+          if (db.translator(k).isMissingValue(row[k])) {
+            codes[k].push_back(-1);
+            continue;
+          }
+          const auto label = db.translator(k).translateBack(row[k]);
+          const auto pos   = std::find(labels.begin(), labels.end(), label);
+          codes[k].push_back(std::int32_t(pos - labels.begin()));
+          if (pos == labels.end()) labels.push_back(label);
+        }
+        columns.push_back({labels, codes[k]});
+      }
+    }
+  };
+
+  static void checkSameDatabases(const gum::learning::DatabaseTable& expected,
+                                 const gum::learning::DatabaseTable& db) {
+    CHECK_EQ(db.variableNames(), expected.variableNames());
+    REQUIRE_EQ(db.nbRows(), expected.nbRows());
+    for (std::size_t k = 0; k < expected.nbVariables(); ++k)
+      CHECK((db.variable(k) == expected.variable(k)));
+    std::size_t nb_differences = 0;
+    for (std::size_t i = 0; i < expected.nbRows(); ++i) {
+      if (db.hasMissingValues(i) != expected.hasMissingValues(i)) ++nb_differences;
+      for (std::size_t k = 0; k < expected.nbVariables(); ++k)
+        if (db.content()[i][k].discr_val != expected.content()[i][k].discr_val) ++nb_differences;
+    }
+    CHECK_EQ(nb_differences, std::size_t(0));
+  }
+
+  GUM_TEST(ColumnsGiveTheSameLearnerAsTheCSVFile) {
+    for (const std::string file: {GET_RESSOURCES_PATH("csv/asia.csv"),
+                                  GET_RESSOURCES_PATH("csv/alarm.csv"),
+                                  GET_RESSOURCES_PATH("csv/database_missingvalue.csv")}) {
+      for (const bool induceTypes: {true, false}) {
+        gum::learning::BNLearner< double >      expected(file, {"?"}, induceTypes);
+        const EncodedDatabase                   encoded(expected.database());
+        gum::learning::DBInitializerFromColumns source(expected.names(), encoded.columns);
+        gum::learning::BNLearner< double >      learner(source, {"?"}, induceTypes);
+        checkSameDatabases(expected.database(), learner.database());
+        CHECK_EQ(learner.domainSizes(), expected.domainSizes());
+
+        // any other source of data
+        gum::learning::DBInitializerFromCSV csvSource(file);
+        gum::learning::BNLearner< double >  fromCSV(csvSource, {"?"}, induceTypes);
+        checkSameDatabases(expected.database(), fromCSV.database());
+      }
+    }
+  }
+
+  GUM_TEST(ColumnsWithATemplateBN) {
+    const std::string                  file = GET_RESSOURCES_PATH("csv/asia.csv");
+    gum::learning::BNLearner< double > learner(file);
+    const auto                         full = learner.learnBN();
+
+    // a part of the variables, in another order than the columns
+    gum::BayesNet< double > bn;
+    bn.add(full.variableFromName("lung_cancer"));
+    bn.add(full.variableFromName("smoking"));
+    bn.addArc("smoking", "lung_cancer");
+
+    const EncodedDatabase                   encoded(learner.database());
+    gum::learning::DBInitializerFromColumns source(learner.names(), encoded.columns);
+    gum::learning::BNLearner< double >      expected(file, bn);
+    gum::learning::BNLearner< double >      fromColumns(source, bn);
+    checkSameDatabases(expected.database(), fromColumns.database());
+    CHECK_EQ(fromColumns.learnParameters(bn.dag()), expected.learnParameters(bn.dag()));
+
+    bn.add(gum::RangeVariable("absent", "", 0, 1));
+    CHECK_THROWS_AS(gum::learning::BNLearner< double >(source, bn),
+                    const gum::MissingVariableInDatabase&);
+  }
+
+  // two columns: x with the given labels, y with 2 labels
+  static gum::learning::BNLearner< double > learnerOf(const std::vector< std::string >& labels) {
+    std::vector< std::int32_t > x, y;
+    for (int i = 0; i < 120; ++i) {
+      x.push_back(std::int32_t(i % labels.size()));
+      y.push_back(std::int32_t((i / 3) % 2));
+    }
+    gum::learning::DBInitializerFromColumns source({"x", "y"}, {{labels, x}, {{"a", "b"}, y}});
+    return gum::learning::BNLearner< double >(source);
+  }
+
   GUM_TEST(ParametersOfAContinuousVariable) {
     gum::DAG dag;
     dag.addNodeWithId(0);

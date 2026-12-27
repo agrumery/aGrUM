@@ -45,6 +45,8 @@
  * @author Christophe GONZALES(_at_AMU) and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
 
+#include <format>
+
 #include <agrum/base/database/DBTranslator.h>
 
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
@@ -53,5 +55,14 @@
 #  ifdef GUM_NO_INLINE
 #    include <agrum/base/database/DBTranslator_inl.h>
 #  endif /* GUM_NO_INLINE */
+
+namespace gum::learning {
+
+  /// returns the translation of a number
+  DBTranslatedValue DBTranslator::translateNumber(double number) {
+    return translate(std::format("{}", number));
+  }
+
+}   // namespace gum::learning
 
 #endif   // DOXYGEN_SHOULD_SKIP_THIS

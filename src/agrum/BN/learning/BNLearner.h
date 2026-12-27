@@ -95,6 +95,18 @@ namespace gum::learning {
               const std::vector< std::string >& missingSymbols = {"?"},
               const bool                        induceTypes    = true);
 
+    /// constructor from any source of data
+    /**
+     * @param source the initializer giving the names of the variables and the data (a CSV file,
+     * columns stored in RAM...). It is read by the constructor: it is no longer needed
+     * afterwards.
+     * @param missingSymbols the set of symbols that should be interpreted as missing values
+     * @param induceTypes see the constructor from a CSV file
+     */
+    BNLearner(IDBInitializer&                   source,
+              const std::vector< std::string >& missingSymbols = {"?"},
+              const bool                        induceTypes    = true);
+
     /// default constructor
     /**
      * read the database file for the score / parameter estimation and var
@@ -109,6 +121,11 @@ namespace gum::learning {
      * to find those modalities and nodeids.
      **/
     BNLearner(std::string_view                   filename,
+              const gum::BayesNet< GUM_SCALAR >& src,
+              const std::vector< std::string >&  missing_symbols = {"?"});
+
+    /// the same, from any source of data (read by the constructor)
+    BNLearner(IDBInitializer&                    source,
               const gum::BayesNet< GUM_SCALAR >& src,
               const std::vector< std::string >&  missing_symbols = {"?"});
 

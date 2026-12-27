@@ -83,6 +83,79 @@ class TestImport(pyAgrumTestCase):
       self.assertFalse(False, "Import error : " + str(e))
 
 
+class TestOptionalDataFramePackages(pyAgrumTestCase):
+  """BNLearner needs neither pandas nor polars: each of them is used only for its own dataframes."""
+
+  # in a fresh interpreter where the packages of `blocked` cannot be imported, as if they were not installed
+  CODE = """
+import importlib, sys
+
+blocked, frames, csvfile = {blocked!r}, {frames!r}, {csvfile!r}
+
+
+class Blocker:
+  def find_spec(self, name, path=None, target=None):
+    if name.split(".")[0] in blocked:
+      raise ModuleNotFoundError("No module named " + repr(name), name=name)
+
+
+sys.meta_path.insert(0, Blocker())
+for name in blocked:
+  try:
+    importlib.import_module(name)
+  except ModuleNotFoundError:
+    continue
+  raise AssertionError(name + " is not blocked")
+
+import pyagrum as gum
+
+
+class OtherDataFrame:
+  def to_csv(self, filename, na_rep="", index=True):
+    with open(csvfile) as src, open(filename, "w") as dest:
+      dest.write(src.read())
+
+
+expected = gum.BNLearner(csvfile)
+bn = gum.BNLearner(csvfile).learnBN()
+sources = [OtherDataFrame()]
+assert not set(sys.modules) & set(("pandas", "polars")), "imported without any dataframe"
+sources += [importlib.import_module(name).read_csv(csvfile) for name in frames]
+for source in sources:
+  learner = gum.BNLearner(source)
+  assert learner.names() == expected.names()
+  assert [learner.domainSize(n) for n in bn.names()] == [expected.domainSize(n) for n in bn.names()]
+  assert learner.learnParameters(bn.dag()) == expected.learnParameters(bn.dag())
+  assert gum.BNLearner(source, bn).nbRows() == expected.nbRows()
+try:
+  gum.BNLearner(3)
+except TypeError:
+  print("OK", len(sources))
+"""
+
+  def _check(self, *blocked):
+    frames = [
+      name for name in ("pandas", "polars") if name not in blocked and importlib.util.find_spec(name) is not None
+    ]
+    code = self.CODE.format(blocked=blocked, frames=frames, csvfile=self.agrumSrcDir("asia.csv"))
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join(p for p in sys.path if p))
+    res = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=env)
+    self.assertEqual(res.returncode, 0, res.stderr)
+    self.assertEqual(res.stdout.split(), ["OK", str(1 + len(frames))])
+
+  def testWithoutPandas(self):
+    self._check("pandas")
+
+  def testWithoutPolars(self):
+    self._check("polars")
+
+  def testWithoutPandasNorPolars(self):
+    self._check("pandas", "polars")
+
+  def testInstalledPackagesAreNotImportedForACSVFile(self):
+    self._check()
+
+
 class TestLazySubmodules(pyAgrumTestCase):
   """
   pyagrum exposes its compiled submodules (markov_random_field, credal_net, ...) lazily, through the
@@ -158,4 +231,5 @@ class TestLazySubmodules(pyAgrumTestCase):
 
 ts = unittest.TestSuite()
 addTests(ts, TestImport)
+addTests(ts, TestOptionalDataFramePackages)
 addTests(ts, TestLazySubmodules)

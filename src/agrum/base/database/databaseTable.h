@@ -60,6 +60,7 @@
 
 #include <agrum/agrum.h>
 
+#include <agrum/base/database/DBColumn.h>
 #include <agrum/base/database/DBTranslatorSet.h>
 #include <agrum/base/database/IDatabaseTable.h>
 
@@ -728,6 +729,23 @@ namespace gum::learning {
      * the columns of the DatabaseTable (taking into account the ignored
      * columns) */
     void insertRows(const Matrix< DBCell >& new_rows) override;
+
+    /// insert a set of new rows, given by columns, at the end of the database
+    /** The columns passed in argument are supposed to come from an external database. So they must
+     * contain the ignored columns. The result is that of insertRow(const std::vector< std::string
+     * >&) on each row, but each label is translated only once (even if no row uses it), and a
+     * negative code or a NaN is a missing value whatever the missing symbols. The numbers of a
+     * column of numbers are translated by DBTranslator::translateNumber. If an exception is raised,
+     * no row is inserted, but the dictionaries of the translators may have been extended.
+     *
+     * Complexity: O(nb rows * nb translators + total number of labels).
+     *
+     * @throws SizeError is raised if there are fewer columns than those read by the translators, if
+     * the columns do not have the same number of rows or if a dictionary is full.
+     * @throws OutOfBounds is raised if a code is neither negative nor the index of a label.
+     * @throws UnknownLabelInDatabase, OperationNotAllowed, TypeError are raised as by
+     * insertRow(const std::vector< std::string >&) */
+    void insertColumns(const std::vector< DBColumn >& columns);
 
     /// erase the content of the database, including the names of the variables
     void clear() override;

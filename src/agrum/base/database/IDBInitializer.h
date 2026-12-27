@@ -54,6 +54,7 @@
 #include <agrum/agrum.h>
 
 #include <agrum/base/database/DBCell.h>
+#include <agrum/base/database/DBColumn.h>
 #include <agrum/base/database/DBRow.h>
 
 namespace gum {
@@ -136,7 +137,7 @@ namespace gum {
       public:
       /** @brief the enumeration indicating the type of the data the
        * IDBInitializer expects as input data */
-      enum class InputType : char { STRING, DBCELL };
+      enum class InputType : char { STRING, DBCELL, COLUMNS };
 
       // ##########################################################################
       /// @name Constructors / Destructors
@@ -201,6 +202,10 @@ namespace gum {
       /// asks the child class for the content of the current row using dbcells
       /** If the child class parses DBRows, this method should be overloaded */
       virtual const DBRow< DBCell >& currentDBCellRow_();
+
+      /// asks the child class for all the rows, as columns
+      /** If the child class has the type COLUMNS, this method should be overloaded */
+      virtual const std::vector< DBColumn >& columns_();
 
       /// indicates whether there is a next row to read (and point on it)
       virtual bool nextRow_() = 0;

@@ -252,6 +252,12 @@ namespace gum {
        * due to str being impossible to be converted into an appropriate type. */
       virtual DBTranslatedValue translate(std::string_view str) = 0;
 
+      /// returns the translation of a number, which is not NaN
+      /** By default, the translation of the shortest text that represents this number.
+       * @throws UnknownLabelInDatabase, SizeError, OperationNotAllowed, TypeError are raised as by
+       * translate */
+      virtual DBTranslatedValue translateNumber(double number);
+
       /// returns the original value for a given translation
       /** @param translated_val a value that should result from a translation
        * and for which we are looking for the corresponding DBTranslator's

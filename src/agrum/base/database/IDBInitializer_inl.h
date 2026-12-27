@@ -94,6 +94,13 @@ namespace gum {
                 "overloaded in children classes.");
     }
 
+    /// asks the child class for all the rows, as columns
+    INLINE const std::vector< DBColumn >& IDBInitializer::columns_() {
+      GUM_ERROR(FatalError,
+                "Method columns_ should not be used or it should be "
+                "overloaded in children classes.");
+    }
+
   } /* namespace learning */
 
 } /* namespace gum */

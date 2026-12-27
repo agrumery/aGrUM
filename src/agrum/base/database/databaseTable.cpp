@@ -1056,6 +1056,76 @@ namespace gum::learning {
     this->insertRow(std::move(dbrow), has_missing_val ? IsMissing::True : IsMissing::False);
   }
 
+  /// insert a set of new rows, given by columns, at the end of the database
+  void DatabaseTable::insertColumns(const std::vector< DBColumn >& columns) {
+    const std::size_t nb_trans = _translators_.size();
+    if (columns.empty() || nb_trans == 0) return;
+
+    if (_translators_.highestInputColumn() >= columns.size()) {
+      GUM_ERROR(SizeError,
+                "there are " << columns.size() << " columns whereas the database requires at least "
+                             << (_translators_.highestInputColumn() + 1) << " columns")
+    }
+
+    const std::size_t nb_new_rows = columns[0].nbRows();
+    for (const auto& column: columns) {
+      if (column.nbRows() != nb_new_rows)
+        GUM_ERROR(SizeError, "all the columns do not have the same number of rows")
+    }
+
+    // translate each label once
+    std::vector< std::vector< std::pair< DBTranslatedValue, bool > > > translations(nb_trans);
+    for (std::size_t k = 0; k < nb_trans; ++k) {
+      const auto& labels     = columns[_translators_.inputColumn(k)].labels;
+      auto&       translator = _translators_[k];
+      translations[k].reserve(labels.size());
+      for (const auto& label: labels) {
+        const auto value = translator.translate(label);
+        translations[k].emplace_back(value, translator.isMissingValue(value));
+      }
+    }
+
+    // fill the rows
+    Matrix< DBTranslatedValue > new_rows;
+    DBVector< IsMissing >       has_missing_val;
+    new_rows.reserve(nb_new_rows);
+    has_missing_val.reserve(nb_new_rows);
+    for (std::size_t i = 0; i < nb_new_rows; ++i) {
+      Row< DBTranslatedValue > row(nb_trans);
+      bool                     missing = false;
+      for (std::size_t k = 0; k < nb_trans; ++k) {
+        const auto& column = columns[_translators_.inputColumn(k)];
+        if (column.hasNumbers()) {
+          const double number     = column.numbers[i];
+          const bool   is_missing = std::isnan(number);
+          row[k]                  = is_missing ? _translators_[k].missingValue()
+                                               : _translators_[k].translateNumber(number);
+          missing = missing || is_missing || _translators_[k].isMissingValue(row[k]);
+          continue;
+        }
+
+        const auto code = column.codes[i];
+        if (code < 0) {
+          row[k]  = _translators_[k].missingValue();
+          missing = true;
+        } else if (static_cast< std::size_t >(code) < translations[k].size()) {
+          const auto& [value, is_missing] = translations[k][code];
+          row[k]                          = value;
+          missing                         = missing || is_missing;
+        } else {
+          GUM_ERROR(OutOfBounds,
+                    "code " << code << " in a column that has only " << translations[k].size()
+                            << " labels")
+        }
+      }
+      new_rows.push_back(std::move(row));
+      has_missing_val.push_back(missing ? IsMissing::True : IsMissing::False);
+    }
+
+    // the values come from the translators: no need to check their compatibility
+    IDatabaseTable< DBTranslatedValue >::insertRows(std::move(new_rows), has_missing_val);
+  }
+
   /** @brief check that a row's values are compatible with those of the
    * translators' variables */
   bool DatabaseTable::_isRowCompatible_(

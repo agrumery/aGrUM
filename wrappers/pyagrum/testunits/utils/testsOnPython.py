@@ -115,7 +115,7 @@ def runTests(test_module: str, test_suite: str, log) -> int:
       ("BayesNetFragmentTestSuite", ()),
       ("BNDatabaseGeneratorTestSuite", ()),
       ("BNDistanceTestSuite", ()),
-      ("BNLearnerTestSuite", ()),
+      ("BNLearnerTestSuite", _pd, "[pyAgrum] BNLearnerTestSuite needs pandas"),
       ("BNListenerTestSuite", ()),
       ("ChainingTestSuite", ()),
       ("ConfigTestSuite", ()),

@@ -87,27 +87,35 @@ static std::vector< gum::NodeId > _learnerNodeIds_(PyObject* seq, const LEARNER&
 
 
 
+// the columns of a dataframe (see pyagrum/lib/_dataframe.py): internal, built only by BNLearner(DataFrame)
+%{
+#include "extensions/PythonColumnSource.h"
+%}
+%nodefaultctor gum::learning::IDBInitializer;
+%rename(_IDBInitializer) gum::learning::IDBInitializer;
+%rename(_ColumnSource) PythonColumnSource;
+namespace gum::learning {
+  class IDBInitializer {
+    public:
+    virtual ~IDBInitializer();
+  };
+}
+class PythonColumnSource: public gum::learning::IDBInitializer {
+  public:
+  PythonColumnSource(PyObject* names, PyObject* labels, PyObject* codes);
+};
+
 %pythonprepend gum::learning::BNLearner<double>::BNLearner %{
-  if type(args[0]) is not str:
-    if hasattr(args[0],"to_csv") or hasattr(args[0],"write_csv"):
-        import os
-        import tempfile
-        csvfile = tempfile.NamedTemporaryFile(delete=False, suffix=".csv")
-        csvfilename = csvfile.name
-        csvfile.close()
-        # the database is read by the constructor: the file is no longer needed afterwards
-        try:
-          if hasattr(args[0],"to_csv"):
-            args[0].to_csv(csvfilename,na_rep="?",index=False)
-          else:
-            args[0].write_csv(csvfilename,null_value="?")
-          self.__init__(csvfilename,*args[1:])
-        finally:
-          os.remove(csvfilename)
-        self._fromDataFrame = True
-        return
-    else:
+  if type(args[0]) is not str and not isinstance(args[0], _IDBInitializer):
+    from pyagrum.lib._dataframe import _dataSource, _isDataFrame
+    if not _isDataFrame(args[0]):
       raise TypeError("first argument must be a string or a DataFrame")
+    # the data are read by the constructor: the source is no longer needed afterwards
+    # args[1:2]: the BN that gives the variables or the missing symbols, if any
+    with _dataSource(args[0], *args[1:2]) as source:
+      self.__init__(source, *args[1:])
+    self._fromDataFrame = True
+    return
 %}
 
 // Renamed so that the public methods (added in %pythoncode below) keep named arguments and default their
@@ -129,7 +137,7 @@ static std::vector< gum::NodeId > _learnerNodeIds_(PyObject* seq, const LEARNER&
 %pythonappend gum::learning::BNLearner<double>::copyState %{
         return self
 %}
-// the CSV file written for a DataFrame is removed once read: its name would be meaningless
+// a learner built from a DataFrame has no file
 %pythonappend gum::learning::BNLearner<double>::state %{
         if getattr(self, "_fromDataFrame", False):
           val["Filename"] = ("<DataFrame>", "")

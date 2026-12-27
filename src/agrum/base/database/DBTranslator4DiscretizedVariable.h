@@ -234,6 +234,12 @@ namespace gum {
        * the translator and the string does not correspond to a number. */
       DBTranslatedValue translate(std::string_view str) final;
 
+      /// returns the index of the discretization interval that contains a number
+      /** The result is that of translate on the text of the number, without this text.
+       * @throws UnknownLabelInDatabase is raised if the number is outside the domain of a variable
+       * which is not empirical. */
+      DBTranslatedValue translateNumber(double number) final;
+
       /// returns the original value for a given translation
       /** @return the string that was translated into a given DBTranslatedValue.
        * @throws UnknownLabelInDatabase is raised if this original value

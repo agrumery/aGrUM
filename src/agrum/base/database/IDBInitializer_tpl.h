@@ -61,6 +61,11 @@ namespace gum {
         case InputType::STRING : _fillDatabaseFromStrings_(database, retry_insertion); return;
 
         case InputType::DBCELL : _fillDatabaseFromDBCells_(database, retry_insertion); return;
+
+        case InputType::COLUMNS :
+          // all the rows are inserted, or none: there is no row to retry
+          database.insertColumns(columns_());
+          return;
       }
 
       GUM_ERROR(NotImplementedYet,
