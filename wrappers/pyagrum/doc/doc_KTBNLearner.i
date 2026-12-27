@@ -73,7 +73,9 @@ KTBNLearner(dirPath, csvBaseName, nbSamples, k, atemporalVars, missingSymbols=['
         - **missingSymbols** (*list[str]*) -- symbols in the CSVs interpreted as
           missing values
         - **induceTypes** (*bool*) -- retype all-numeric columns as
-          integer/range/continuous instead of plain labels
+          integer/range/numerical variables instead of plain labels; a column
+          with more than ``pyagrum.config['learning', 'discretizationThreshold']``
+          distinct real values raises `pyagrum.GumTypeError`
         - **ignoreMissingSymbols** (*bool*) -- drop a row carrying a missing
           symbol instead of refusing the whole database (see
           :func:`nbDroppedRows` for the bias this introduces)

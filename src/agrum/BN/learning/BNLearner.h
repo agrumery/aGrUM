@@ -87,9 +87,9 @@ namespace gum::learning {
      * @param induceTypes By default, all the values in the dataset are
      * interpreted as "labels", i.e., as categorical values. But if some
      * columns of the dataset have only numerical values, it would certainly
-     * be better to tag them as corresponding to integer, range or continuous
-     * variables. By setting induceTypes to true, this is precisely what the
-     * BNLearner will do.
+     * be better to tag them as corresponding to integer, range, numerical or continuous
+     * variables (see DatabaseTable::inducedTranslators). By setting induceTypes to true, this is
+     * precisely what the BNLearner will do.
      */
     BNLearner(std::string_view                  filename,
               const std::vector< std::string >& missingSymbols = {"?"},

@@ -41,6 +41,7 @@
 import copy
 import itertools
 import math
+import pickle
 import unittest
 import warnings
 
@@ -48,6 +49,7 @@ import numpy as np
 import pandas as pd
 
 import pyagrum as gum
+from pyagrum import skbn
 from pyagrum.lib.discreteTypeProcessor import DiscreteTypeProcessor, check_canonical_int, check_int
 
 from .pyAgrumTestSuite import addTests, pyAgrumTestCase
@@ -613,6 +615,127 @@ class DiscreteTypeProcessorTestCase(pyAgrumTestCase):
     X = pd.DataFrame({"z": np.concatenate([rng.normal(m, 0.1, size=100) for m in (0, 5, 10)])})
     discretizer = DiscreteTypeProcessor(defaultDiscretizationMethod="kmeans", defaultNumberOfBins="elbowMethod")
     self.assertEqual(discretizer.discretizedTemplate(X).variable("z").domainSize(), 3)
+
+  def testThresholdFromTheConfiguration(self):
+    self.assertEqual(DiscreteTypeProcessor().discretizationThreshold, 25)
+    X = pd.DataFrame({"x": [i + 0.5 for i in range(30)] * 2})
+    gum.config.push()
+    try:
+      gum.config["learning", "discretizationThreshold"] = 30
+      discretizer = DiscreteTypeProcessor()
+      classifier = skbn.createBNClassifier()
+    finally:
+      gum.config.pop()
+    # read when the processor is created
+    self.assertEqual(discretizer.discretizationThreshold, 30)
+    self.assertEqual(classifier.type_processor.discretizationThreshold, 30)
+    self.assertEqual(discretizer.discretizedTemplate(X).variable("x").varType(), gum.VarType_NUMERICAL)
+    self.assertEqual(DiscreteTypeProcessor().discretizedTemplate(X).variable("x").varType(), gum.VarType_DISCRETIZED)
+    # an explicit value is kept
+    self.assertEqual(DiscreteTypeProcessor(discretizationThreshold=3).discretizationThreshold, 3)
+
+  def testDiscretizationRatio(self):
+    X = pd.DataFrame(
+      {
+        "many": [i + 0.5 for i in range(100)],
+        "half": [i // 2 + 0.5 for i in range(100)],
+        "text": [f"t{i}" for i in range(100)],
+      }
+    )
+    for discretizer in (
+      DiscreteTypeProcessor(discretizationRatio=0.8),
+      skbn.createBNClassifier(discretizationRatio=0.8).type_processor,
+    ):
+      audit = discretizer.audit(X)
+      self.assertEqual([audit[name]["type"] for name in X.columns], ["Continuous", "Discrete", "Discrete"])
+      template = discretizer.discretizedTemplate(X)
+      self.assertEqual(
+        [template.variable(name).varType() for name in X.columns],
+        [gum.VarType_DISCRETIZED, gum.VarType_NUMERICAL, gum.VarType_LABELIZED],
+      )
+
+  def testPickle(self):
+    X = pd.DataFrame({"many": [i + 0.5 for i in range(100)], "half": [i // 2 + 0.5 for i in range(100)]})
+
+    def types(processor):
+      audit = processor.audit(X)
+      return [audit[name]["type"] for name in X.columns]
+
+    for arguments, expected in (
+      ({}, ["Continuous", "Continuous"]),
+      ({"discretizationThreshold": 60}, ["Continuous", "Discrete"]),
+      ({"discretizationRatio": 0.8}, ["Continuous", "Discrete"]),
+    ):
+      with self.subTest(arguments=arguments):
+        processor = DiscreteTypeProcessor(**arguments)
+        restored = pickle.loads(pickle.dumps(processor))
+        self.assertEqual(restored.__dict__, processor.__dict__)
+        self.assertEqual(types(restored), expected)
+
+    # pyAgrum <= 3.5.1: no discretizationRatio, a threshold less than 1 was a proportion
+    for threshold, expected in ((25, (25, None)), (60, (60, None)), (0.8, (None, 0.8))):
+      with self.subTest(formerThreshold=threshold):
+        state = {**DiscreteTypeProcessor().__dict__, "discretizationThreshold": threshold}
+        del state["discretizationRatio"]
+        former = DiscreteTypeProcessor.__new__(DiscreteTypeProcessor)
+        former.__setstate__(state)
+        self.assertEqual((former.discretizationThreshold, former.discretizationRatio), expected)
+        self.assertEqual(types(former), ["Continuous", "Continuous" if threshold == 25 else "Discrete"])
+
+  def testInvalidThresholdAndRatio(self):
+    for create in (DiscreteTypeProcessor, skbn.createBNClassifier):
+      for arguments in (
+        {"discretizationThreshold": 10, "discretizationRatio": 0.5},
+        {"discretizationThreshold": -1},
+        {"discretizationThreshold": float("nan")},
+        {"discretizationRatio": 0},
+        {"discretizationRatio": 1.5},
+        {"discretizationRatio": float("nan")},
+      ):
+        with self.subTest(create=create, arguments=arguments), self.assertRaises(ValueError):
+          create(**arguments)
+
+  def testThresholdAndRatioSetAfterTheConstruction(self):
+    X = pd.DataFrame({"x": [i % 30 for i in range(300)]})  # 30 distinct values: 10 %
+    processor = DiscreteTypeProcessor()
+
+    def check(threshold, ratio, expected):
+      self.assertEqual((processor.discretizationThreshold, processor.discretizationRatio), (threshold, ratio))
+      self.assertEqual(processor.audit(X)["x"]["type"], expected)
+
+    check(25, None, "Continuous")
+    processor.discretizationThreshold = 40
+    check(40, None, "Discrete")
+    processor.discretizationRatio = 0.05
+    check(None, 0.05, "Continuous")
+    with self.assertWarnsRegex(DeprecationWarning, "deprecated after 3.5.1, use discretizationRatio") as context:
+      processor.discretizationThreshold = 0.95
+    self.assertEqual(context.filename, __file__)
+    check(None, 0.95, "Discrete")
+
+    # an invalid value changes nothing
+    for name, value in (("discretizationThreshold", -1), ("discretizationRatio", 1.5), ("discretizationRatio", 0)):
+      with self.subTest(name=name, value=value), self.assertRaises(ValueError):
+        setattr(processor, name, value)
+      check(None, 0.95, "Discrete")
+
+    # None: the threshold of the configuration
+    processor.discretizationRatio = None
+    check(25, None, "Continuous")
+    processor.discretizationThreshold = 40
+    processor.discretizationRatio = None
+    check(40, None, "Discrete")
+    processor.discretizationThreshold = None
+    check(25, None, "Continuous")
+
+  def testThresholdLessThanOneIsDeprecated(self):
+    for create in (DiscreteTypeProcessor, skbn.createBNClassifier):
+      with self.assertWarnsRegex(DeprecationWarning, "deprecated after 3.5.1, use discretizationRatio") as context:
+        created = create(discretizationThreshold=0.8)
+      self.assertEqual(context.filename, __file__)
+      processor = getattr(created, "type_processor", created)
+      self.assertEqual(processor.discretizationRatio, 0.8)
+      self.assertIsNone(processor.discretizationThreshold)
 
 
 ts = unittest.TestSuite()

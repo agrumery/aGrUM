@@ -125,7 +125,7 @@ namespace gum {
        *        default, since omitting it selects the inferring overload below.
        * @param missingSymbols Symbols in the CSVs to interpret as missing values.
        * @param induceTypes    When true (default), columns whose values are all
-       *        numeric are retyped (integer/range/continuous) instead of being
+       *        numeric are retyped (integer/range/numerical) instead of being
        *        treated as plain labels — same semantics as KTBNLearner.
        *
        * @warning A @b braced literal is ambiguous between this overload and the
@@ -174,7 +174,7 @@ namespace gum {
        * @param kMax           Largest order to explore. Must be @f$\geq 2@f$.
        * @param missingSymbols Symbols in the CSVs to interpret as missing values.
        * @param induceTypes    When true (default), columns whose values are all
-       *        numeric are retyped (integer/range/continuous) instead of being
+       *        numeric are retyped (integer/range/numerical) instead of being
        *        treated as plain labels.
        */
       KTBNAdaptiveLearner(std::string_view                  dirPath,

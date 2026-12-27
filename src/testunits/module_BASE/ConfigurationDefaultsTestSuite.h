@@ -100,6 +100,7 @@ namespace gum_tests {
              {"CNMontecarlo", "periodSize", 1000},
              {"learning", "tabuListSize", 100},
              {"learning", "tabuNbDecrease", 2},
+             {"learning", "discretizationThreshold", 25},
              {"graph", "orientAsDAGExactMaxSize", 100},
              {"tensor", "maxRowsConsole", 6},
              {"tensor", "columnWidthConsole", 9},

@@ -1,6 +1,7 @@
 DiscreteTypeProcessor turns the columns of a database into discrete variables. A numerical column is discretized when
-it has more than ``discretizationThreshold`` distinct values (25 by default; a threshold below 1 is a proportion of
-distinct values), otherwise its values become labels. The default method is ``quantile`` with 10 intervals; the
+it has more than ``discretizationThreshold`` distinct values (by default, the configuration key
+``learning.discretizationThreshold``: 25), or when the proportion of distinct values among its samples is greater than
+``discretizationRatio`` if it is given; otherwise its values become labels. The default method is ``quantile`` with 10 intervals; the
 candidate cut points of the supervised methods are the midpoints between consecutive distinct values.
 
 - ``quantile``, ``uniform``, ``kmeans``: intervals of equal frequency, of equal width, or the clusters of a

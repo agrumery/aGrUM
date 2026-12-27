@@ -90,6 +90,12 @@ namespace gum {
     /// returns the set of translators
     INLINE const DBTranslatorSet& DatabaseTable::translatorSet() const { return _translators_; }
 
+    /// deprecated name of inducedTranslators
+    INLINE std::vector< std::pair< Idx, std::shared_ptr< DBTranslator > > >
+           DatabaseTable::betterTranslators() const {
+      return inducedTranslators();
+    }
+
     /** @brief returns the index corresponding either to the kth translator or
      * to that of the first translator parsing the kth column of the
      * input dataset */

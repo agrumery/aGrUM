@@ -139,6 +139,34 @@ def check_float(v: Any) -> bool:
     return False
 
 
+def _thresholdAndRatio(threshold: float | None, ratio: float | None) -> tuple[float | None, float | None]:
+  """
+  Checks the parameters ``discretizationThreshold`` and ``discretizationRatio`` given by the user to a function of
+  pyAgrum (the caller of this function).
+
+  Returns
+  -------
+    tuple[float|None,float|None]
+      the threshold and the ratio, at least one of them is None
+  """
+  if threshold is not None and 0 < threshold < 1:
+    warnings.warn(
+      "A discretizationThreshold less than 1 (proportion of distinct values) is deprecated after 3.5.1, use "
+      "discretizationRatio instead",
+      DeprecationWarning,
+      stacklevel=3,
+    )
+    if ratio is None:
+      threshold, ratio = None, threshold
+  if threshold is not None and ratio is not None:
+    raise ValueError("discretizationThreshold and discretizationRatio cannot be both given")
+  if threshold is not None and not threshold >= 0:
+    raise ValueError(f"discretizationThreshold must be at least 0 (got {threshold})")
+  if ratio is not None and not 0 < ratio <= 1:
+    raise ValueError(f"discretizationRatio must be in ]0,1] (got {ratio})")
+  return threshold, ratio
+
+
 class DiscreteTypeProcessor:
   """
   Represents a tool to process the type of the variables in a database in order to obtain  a way to learn a pyAgrum's discrete Graphical Model.
@@ -162,12 +190,14 @@ class DiscreteTypeProcessor:
           If the method used is NML, this parameter sets the the maximum number of bins up to which the NML algorithm
           searches for the optimal number of bins. In this case this parameter must be an int
           If any other discretization method is used, this parameter is ignored.
-      discretizationThreshold: int or float
-          When using default parameters a variable will be treated as continuous only if it has more unique values than
-          this number (if the number is an int greater than 1).
-          If the number is a float between 0 and 1, we will test if the proportion of unique values is bigger than this
-          number. For example if you have entered 0.95, the variable will be treated as continuous only if more than 95%
-          of its values are unique.
+      discretizationThreshold: int, optional
+          With the default parameters, a numerical variable is continuous only if it has more distinct values than this
+          number. If None, ``pyagrum.config['learning', 'discretizationThreshold']`` is used (read when the processor is
+          created), unless ``discretizationRatio`` is given.
+      discretizationRatio: float, optional
+          In ]0,1]. If given, a numerical variable is continuous only if the proportion of distinct values among
+          its samples is greater than this number: with 0.95, if more than 95% of its values are distinct. It
+          cannot be given with ``discretizationThreshold``.
 
   """
 
@@ -175,7 +205,8 @@ class DiscreteTypeProcessor:
     self,
     defaultDiscretizationMethod: str = "quantile",
     defaultNumberOfBins: int | str = 10,
-    discretizationThreshold: float = 25,
+    discretizationThreshold: float | None = None,
+    discretizationRatio: float | None = None,
   ) -> None:
     """
     Initializes the DiscreteTypeProcessor object.
@@ -192,12 +223,14 @@ class DiscreteTypeProcessor:
             If the method used is NML, this parameter sets the the maximum number of bins up to which the NML algorithm
             searches for the optimal number of bins. In this case this parameter must be an int
             If any other discretization method is used, this parameter is ignored.
-        discretizationThreshold: int or float
-            When using default parameters a variable will be treated as continuous only if it has more unique values than
-            this number (if the number is an int greater than 1).
-            If the number is a float between 0 and 1, we will test if the proportion of unique values is bigger than
-            this number. For example if you have entered 0.95, the variable will be treated as continuous only if more
-            than 95% of its values are unique.
+        discretizationThreshold: int, optional
+            With the default parameters, a numerical variable is continuous only if it has more distinct values than this
+            number. If None, ``pyagrum.config['learning', 'discretizationThreshold']`` is used (read when the processor is
+            created), unless ``discretizationRatio`` is given.
+        discretizationRatio: float, optional
+            In ]0,1]. If given, a numerical variable is continuous only if the proportion of distinct values among
+            its samples is greater than this number: with 0.95, if more than 95% of its values are distinct. It
+            cannot be given with ``discretizationThreshold``.
     """
     self.discretizationParametersDictionary: dict[str, Any] = {}
     self.numberOfContinuous = 0
@@ -206,7 +239,60 @@ class DiscreteTypeProcessor:
     self.defaultParamDiscretizationMethod = None
     self.setDiscretizationParameters(None, defaultDiscretizationMethod, defaultNumberOfBins)
 
-    self.discretizationThreshold = discretizationThreshold
+    self._setThresholdAndRatio(*_thresholdAndRatio(discretizationThreshold, discretizationRatio))
+
+  def _setThresholdAndRatio(self, threshold: float | None, ratio: float | None) -> None:
+    """stores checked values: exactly one of them is not None (the threshold of the configuration by default)"""
+    if threshold is None and ratio is None:
+      threshold = pyagrum.config.typed["learning", "discretizationThreshold"]
+    # the names of the properties: the state of pyAgrum <= 3.5.1 (__setstate__)
+    self.__dict__.update(discretizationThreshold=threshold, discretizationRatio=ratio)
+
+  @property
+  def discretizationThreshold(self) -> float | None:
+    """
+    The number of distinct values above which a numerical column is discretized (None if ``discretizationRatio`` is
+    used). Setting it removes ``discretizationRatio``; None gives the threshold of the configuration.
+
+    Raises
+    ------
+    ValueError
+        If the threshold is negative
+
+    Warnings
+    --------
+    A threshold less than 1 (proportion of distinct values) is deprecated after 3.5.1, use ``discretizationRatio``.
+    """
+    return self.__dict__["discretizationThreshold"]
+
+  @discretizationThreshold.setter
+  def discretizationThreshold(self, threshold: float | None) -> None:
+    self._setThresholdAndRatio(*_thresholdAndRatio(threshold, None))
+
+  @property
+  def discretizationRatio(self) -> float | None:
+    """
+    The proportion of distinct values above which a numerical column is discretized (None if
+    ``discretizationThreshold`` is used). Setting it removes ``discretizationThreshold``; None gives the threshold of
+    the configuration, if there was no threshold.
+
+    Raises
+    ------
+    ValueError
+        If the proportion is not in ]0,1]
+    """
+    return self.__dict__["discretizationRatio"]
+
+  @discretizationRatio.setter
+  def discretizationRatio(self, ratio: float | None) -> None:
+    threshold = self.discretizationThreshold if ratio is None else None
+    self._setThresholdAndRatio(*_thresholdAndRatio(threshold, ratio))
+
+  def __setstate__(self, state: dict[str, Any]) -> None:
+    self.__dict__.update(state)
+    if "discretizationRatio" not in state:  # pyAgrum <= 3.5.1: a threshold less than 1 was a proportion
+      threshold = state["discretizationThreshold"]
+      self._setThresholdAndRatio(*((None, threshold) if 0 < threshold < 1 else (threshold, None)))
 
   def clear(self, clearDiscretizationParameters: bool = False) -> None:
     """
@@ -404,7 +490,7 @@ class DiscreteTypeProcessor:
         if self.discretizationParametersDictionary[variable]["method"] != "NoDiscretization" and not isNumeric:
           raise ValueError("The variable " + variable + " is not numeric and cannot be discretized!")
       else:
-        if len(possibleValues[i]) > self.discretizationThreshold and isNumeric:
+        if isNumeric and self._hasManyValues(len(possibleValues[i]), X.shape[0]):
           auditDict[variable]["method"] = self.defaultMethod
           auditDict[variable]["param"] = self.defaultParamDiscretizationMethod
         else:
@@ -418,13 +504,21 @@ class DiscreteTypeProcessor:
         auditDict[variable]["minInData"] = min(possibleValues[i])
         auditDict[variable]["maxInData"] = max(possibleValues[i])
 
-      if self._isConstant(variable, X[:, i]):
+      if self._isConstant(variable, len(possibleValues[i])):
         auditDict[variable]["type"] = "Constant"
         auditDict[variable]["values"] = possibleValues[i]
 
     return auditDict
 
-  def _isConstant(self, variableName, column):
+  def _hasManyValues(self, nbValues: int, nbSamples: int) -> bool:
+    """
+    Tells whether a numerical column without parameters is continuous, according to its number of distinct values
+    """
+    if self.discretizationRatio is not None:
+      return nbValues / nbSamples > self.discretizationRatio
+    return nbValues > self.discretizationThreshold
+
+  def _isConstant(self, variableName, nbValues):
     """
     Tells whether a column cannot be a variable: it has a single value in the data and its domain is not given by
     `pyagrum.lib.discreteTypeProcessor.DiscreteTypeProcessor.setDiscretizationParameters` (labels of a variable kept
@@ -434,15 +528,15 @@ class DiscreteTypeProcessor:
     ----------
         variableName: str
             the name of the column
-        column: array-like of shape (n_samples,)
-            the values of the column
+        nbValues: int
+            the number of distinct values of the column
 
     Returns
     -------
         bool
           True if the column is constant: a random variable needs at least 2 states
     """
-    if len(numpy.unique(numpy.asarray(column))) > 1:
+    if nbValues > 1:
       return False
     parameters = self.discretizationParametersDictionary.get(variableName, {})
     method = parameters.get("method", "NoDiscretization")
@@ -840,17 +934,13 @@ class DiscreteTypeProcessor:
       Xtransformed = X
       isNumeric = False
 
-    foundValuesX = set(numpy.unique(X))
+    foundValuesX = numpy.unique(X)
     n = len(X)
 
     if (
       variableName not in self.discretizationParametersDictionary
     ):  # The user has not manually set the discretization parameters for this variable
-      if (
-        isNumeric
-        and 1 <= self.discretizationThreshold < len(foundValuesX)
-        or (self.discretizationThreshold < 1 and len(foundValuesX) / len(X) > self.discretizationThreshold)
-      ):
+      if isNumeric and self._hasManyValues(len(foundValuesX), n):
         self.discretizationParametersDictionary[variableName] = {}
         self.discretizationParametersDictionary[variableName]["method"] = self.defaultMethod
         self.discretizationParametersDictionary[variableName]["param"] = self.defaultParamDiscretizationMethod
@@ -866,7 +956,7 @@ class DiscreteTypeProcessor:
     method = self.discretizationParametersDictionary[variableName]["method"]
     # a constant column ("Constant" for audit) is not discretized, whatever the method: as without parameters, it
     # gives a single-state variable, removed with a warning by _createVariables
-    constant = self._isConstant(variableName, X)
+    constant = self._isConstant(variableName, len(foundValuesX))
 
     if method == "NoDiscretization" or constant:
       varSyntax = ""
@@ -886,7 +976,7 @@ class DiscreteTypeProcessor:
           )
         return var
 
-      possibleValuesX = sorted(foundValuesX)
+      possibleValuesX = list(foundValuesX)
       if all(map(check_canonical_int, possibleValuesX)):
         return _integer_variable(variableName, possibleValuesX)
 

@@ -45,7 +45,15 @@
  * @author Christophe GONZALES(_at_AMU) and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
 
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <limits>
+
+#include <agrum/base/core/configuration/configuration.h>
 #include <agrum/base/database/databaseTable.h>
+
+#include <agrum/base/core/utils_string.h>
 
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 
@@ -432,6 +440,28 @@ namespace gum::learning {
     // Now, we should compute the mapping from the values and missing symbols of the old
     // translator to those of the new one.
 
+    // a function translating the values of the old translator by the new one: the strings of a
+    // discrete value are used only once per function (one function per thread)
+    const std::size_t nb_old_values = old_translator.getValType() == DBTranslatedValueType::DISCRETE
+                                        ? old_translator.domainSize()
+                                        : std::size_t(0);
+    const auto        retranslator  = [&old_translator, &new_translator, nb_old_values]() {
+      return [&old_translator,
+              &new_translator,
+              known  = std::vector< bool >(nb_old_values, false),
+              values = std::vector< DBTranslatedValue >(nb_old_values)](
+                 const DBTranslatedValue& old_value) mutable -> DBTranslatedValue {
+        const auto i = old_value.discr_val;
+        if (i >= known.size())
+          return new_translator.translate(old_translator.translateBack(old_value));
+        if (!known[i]) {
+          values[i] = new_translator.translate(old_translator.translateBack(old_value));
+          known[i]  = true;
+        }
+        return values[i];
+      };
+    };
+
     // When the database already contains some data, we must ensure that we will be able to
     // substitute the old translator by the new one without loosing any information. Possible
     // loss of information may occur in the following cases:
@@ -533,15 +563,16 @@ namespace gum::learning {
 
       // a lambda to parse all the translated values
       auto check_lambda
-          = [this, kk, &old_translator, &new_translator, &unmapped](std::size_t begin,
-                                                                    std::size_t end,
-                                                                    std::size_t index) -> void {
-        const auto old_miss = old_translator.missingValue().discr_val;
+          = [this, kk, &old_translator, &retranslator, &unmapped](std::size_t begin,
+                                                                  std::size_t end,
+                                                                  std::size_t index) -> void {
+        const auto old_miss    = old_translator.missingValue().discr_val;
+        auto       retranslate = retranslator();
         for (std::size_t i = begin; i < end; ++i) {
           const auto& row = this->rows_[i].row();
           if (row[kk].discr_val != old_miss) {
             try {
-              new_translator.translate(old_translator.translateBack(row[kk]));
+              retranslate(row[kk]);
             } catch (Exception const&) {
               // ok, here, the translation is impossible
               unmapped[index] = 1;
@@ -570,16 +601,17 @@ namespace gum::learning {
     // here, we know that we can perform the translator's substitution, so
     // let's do it
     auto change_lambda
-        = [this, kk, &old_translator, &new_translator, miss_mapping](std::size_t begin,
-                                                                     std::size_t end,
-                                                                     std::size_t index) -> void {
-      const auto old_miss = old_translator.missingValue().discr_val;
+        = [this, kk, &old_translator, &retranslator, miss_mapping](std::size_t begin,
+                                                                   std::size_t end,
+                                                                   std::size_t index) -> void {
+      const auto old_miss    = old_translator.missingValue().discr_val;
+      auto       retranslate = retranslator();
       for (std::size_t i = begin; i < end; ++i) {
         auto& row = this->rows_[i].row();
         if (row[kk].discr_val == old_miss) {
           row[kk] = miss_mapping.second;
         } else {
-          row[kk] = new_translator.translate(old_translator.translateBack(row[kk]));
+          row[kk] = retranslate(row[kk]);
         }
       }
     };
@@ -641,164 +673,102 @@ namespace gum::learning {
     delete new_translator;
   }
 
-  /// propose a set with translators better suited for the content of the database
-  std::vector< std::pair< Idx, std::shared_ptr< DBTranslator > > >
-      DatabaseTable::betterTranslators() const {
-    std::vector< std::pair< Idx, std::shared_ptr< DBTranslator > > > better;
+  // a RangeVariable for consecutive integers, else an IntegerVariable (values: sorted, distinct)
+  static std::shared_ptr< DBTranslator >
+      _inducedFromIntegers_(const Variable&                   var,
+                            const std::vector< int >&         values,
+                            const std::vector< std::string >& missing) {
+    const auto range = static_cast< std::int64_t >(values.back()) - values.front() + 1;
+    if (range == static_cast< std::int64_t >(values.size())) {
+      const RangeVariable new_var(var.name(), var.description(), values.front(), values.back());
+      return std::make_shared< DBTranslator4RangeVariable >(new_var, missing);
+    }
+    const IntegerVariable new_var(var.name(), var.description(), values);
+    return std::make_shared< DBTranslator4IntegerVariable >(new_var, missing);
+  }
 
-    for (Idx i = 0, size = _translators_.size(); i < size; ++i) {
-      switch (_translators_[i].variable()->varType()) {
-        // if the translator is discretized, range or continuous, we cannot
-        // improve it
-        case VarType::CONTINUOUS :
-        case VarType::NUMERICAL :
-        case VarType::DISCRETIZED :
-        case VarType::RANGE : break;
+  // integers, a few real numbers (at most max_numerical_size) or many: nullptr if the labels are
+  // not all numbers or if they are not representable by such a variable
+  static std::shared_ptr< DBTranslator >
+      _inducedFromLabels_(const LabelizedVariable&          var,
+                          const std::vector< std::string >& missing,
+                          const std::size_t                 max_numerical_size) {
+    if (var.domainSize() == 0) return nullptr;
 
-        // if the translator can only translate integers ans all the numbers
-        // are consecutive, prefer a range variable
-        case VarType::INTEGER : {
-          const auto& var = dynamic_cast< const IntegerVariable& >(*(_translators_[i].variable()));
+    std::vector< double > values;
+    bool                  only_int = true;
+    for (const auto& label: var.labels()) {
+      double x = 0.0;
+      // a label with spaces (never read from a CSV file) is not the label of a numerical variable
+      if (!DBCell::isReal(label) || label.find_first_of(" \t\r\n") != std::string::npos
+          || !isNumericalWithResult(label, &x) || !std::isfinite(x))
+        return nullptr;
+      values.push_back(x == 0.0 ? 0.0 : x);   // no -0
+      only_int = only_int && DBCell::isInteger(label);
+    }
+    std::ranges::sort(values);
+    const auto duplicates = std::ranges::unique(values);
+    values.erase(duplicates.begin(), duplicates.end());
 
-          // check that the values in the domain are consecutive
-          const auto& domain = var.integerDomain();
-          if (domain.empty()) break;   // we cannot get a better translator
-          int  prev = domain[0] - 1;
-          bool ok   = true;
-          for (const auto elt: domain) {
-            if (elt != prev + 1) {
-              ok = false;
-              break;
-            } else {
-              prev = elt;
-            }
-          }
-
-          // here, we know that the values are consecutive, hence we can
-          // change the variable to a range variable
-          if (ok) {
-            RangeVariable new_var(var.name(),
-                                  var.description(),
-                                  domain[0],
-                                  domain[domain.size() - 1]);
-
-            // get the set of missing symbols
-            const auto&                missing = _translators_[i].missingSymbols();
-            std::vector< std::string > new_missing;
-            new_missing.reserve(missing.size());
-            for (const auto& miss: missing) {
-              new_missing.push_back(miss);
-            }
-            auto new_trans = new DBTranslator4RangeVariable(new_var, new_missing);
-            better.push_back(std::pair< Idx, std::shared_ptr< DBTranslator > >(
-                i,
-                std::shared_ptr< DBTranslator >(new_trans)));
-          }
-          break;
-        }
-
-        // if the translator is a set of labels, check whether those are all
-        // numbers. In this case, if they are integers and consecutive,
-        // prefer a RangeVariable; if they are integers but not consecutive,
-        // prefer an IntegerVariable, else check whether a continuous
-        // variable could be ok
-        case VarType::LABELIZED : {
-          const auto& var
-              = dynamic_cast< const LabelizedVariable& >(*(_translators_[i].variable()));
-          if (!var.domainSize()) break;   // we cannot get a better translator
-
-          // get the numerical values of the labels
-          Set< int >   int_values;
-          Set< float > real_values;
-          bool         ok = true;
-          for (Idx j = 0, s = var.domainSize(); j < s; ++j) {
-            const auto& val = var.label(j);
-            if (DBCell::isReal(val)) {
-              if (DBCell::isInteger(val)) {
-                int_values.insert(std::stoi(val));
-              } else {
-                real_values.insert(std::stof(val));
-              }
-            } else {
-              ok = false;
-              break;
-            }
-          }
-
-          // if there are only numerical values, we can certainly do something
-          if (ok) {
-            // check whether an IntegerVariable or a Range variable would do
-            if (real_values.empty()) {
-              // get the values in increasing order
-              std::vector< int > values;
-              values.reserve(int_values.size());
-              for (const auto val: int_values)
-                values.push_back(val);
-              std::sort(values.begin(), values.end());
-
-              // if all the values are consecutive, then a range variable
-              // would be best
-              int  prev        = values[0] - 1;
-              bool consecutive = true;
-              for (const auto elt: values) {
-                if (elt != prev + 1) {
-                  consecutive = false;
-                  break;
-                } else {
-                  prev = elt;
-                }
-              }
-
-              if (consecutive) {
-                // here, we should create a range variable since all the
-                // values in the domain are consecutive
-                RangeVariable new_var(var.name(), var.description(), values[0], values.back());
-
-                // get the set of missing symbols
-                const auto&                missing = _translators_[i].missingSymbols();
-                std::vector< std::string > new_missing;
-                new_missing.reserve(missing.size());
-                for (const auto& miss: missing) {
-                  new_missing.push_back(miss);
-                }
-                auto new_trans = new DBTranslator4RangeVariable(new_var, new_missing);
-                better.emplace_back(i, std::shared_ptr< DBTranslator >(new_trans));
-              } else {
-                // here, the values in the domain are not consecutive, hence
-                // it would be better to create an IntegerVariable
-                IntegerVariable new_var(var.name(), var.description(), values);
-
-                // get the set of missing symbols
-                const auto&                missing = _translators_[i].missingSymbols();
-                std::vector< std::string > new_missing;
-                new_missing.reserve(missing.size());
-                for (const auto& miss: missing) {
-                  new_missing.push_back(miss);
-                }
-                auto new_trans = new DBTranslator4IntegerVariable(new_var, new_missing);
-                better.emplace_back(i, std::shared_ptr< DBTranslator >(new_trans));
-              }
-            } else {
-              // here, a translator for continuous variable would be suited
-              ContinuousVariable new_var(var.name(), var.description());
-
-              // get the set of missing symbols
-              const auto&                missing = _translators_[i].missingSymbols();
-              std::vector< std::string > new_missing;
-              new_missing.reserve(missing.size());
-              for (const auto& miss: missing) {
-                new_missing.push_back(miss);
-              }
-              auto new_trans = new DBTranslator4ContinuousVariable(new_var, new_missing);
-              better.emplace_back(i, std::shared_ptr< DBTranslator >(new_trans));
-            }
-          }
-          break;
-        }
-      }
+    if (only_int) {
+      // integers too large for an IntegerVariable stay labels
+      if (values.front() < std::numeric_limits< int >::min()
+          || values.back() > std::numeric_limits< int >::max())
+        return nullptr;
+      // "01" or "-0" are not the labels of such a variable: codes rather than integers
+      const auto is_code
+          = [](const std::string& label) { return label != std::to_string(std::stoi(label)); };
+      if (std::ranges::any_of(var.labels(), is_code)) return nullptr;
+      return _inducedFromIntegers_(var, std::vector< int >(values.begin(), values.end()), missing);
     }
 
-    return better;
+    if (values.size() <= max_numerical_size) {
+      const NumericalDiscreteVariable new_var(var.name(), var.description(), values);
+      // the values that the labels of the variable do not distinguish stay labels
+      const auto new_labels = new_var.labels();
+      if (std::ranges::adjacent_find(new_labels) != new_labels.end()) return nullptr;
+      return std::make_shared< DBTranslator4NumericalDiscreteVariable >(new_var, missing);
+    }
+
+    // a continuous value is stored as a float
+    const auto fit_float = [](const double x) {
+      return x == 0.0
+          || (std::abs(x) >= std::numeric_limits< float >::min()
+              && std::abs(x) <= std::numeric_limits< float >::max());
+    };
+    if (!std::ranges::all_of(values, fit_float)) return nullptr;
+    const ContinuousVariable new_var(var.name(), var.description());
+    return std::make_shared< DBTranslator4ContinuousVariable >(new_var, missing);
+  }
+
+  /// the translators whose types are induced from the content of the database
+  std::vector< std::pair< Idx, std::shared_ptr< DBTranslator > > >
+      DatabaseTable::inducedTranslators() const {
+    std::vector< std::pair< Idx, std::shared_ptr< DBTranslator > > > induced;
+    const auto max_numerical_size = static_cast< std::size_t >(
+        gum::config().typed< std::int64_t >("learning", "discretizationThreshold"));
+
+    for (Idx i = 0, size = _translators_.size(); i < size; ++i) {
+      const auto&                      var     = *_translators_[i].variable();
+      const auto&                      symbols = _translators_[i].missingSymbols();
+      const std::vector< std::string > missing(symbols.begin(), symbols.end());
+
+      std::shared_ptr< DBTranslator > translator;
+      if (var.varType() == VarType::LABELIZED) {
+        translator = _inducedFromLabels_(dynamic_cast< const LabelizedVariable& >(var),
+                                         missing,
+                                         max_numerical_size);
+      } else if (var.varType() == VarType::INTEGER) {
+        const auto& domain = dynamic_cast< const IntegerVariable& >(var).integerDomain();
+        if (!domain.empty()) translator = _inducedFromIntegers_(var, domain, missing);
+      }
+
+      // the same type is not another translator
+      if (translator != nullptr && translator->variable()->varType() != var.varType())
+        induced.emplace_back(i, std::move(translator));
+    }
+
+    return induced;
   }
 
   /// returns the kth translator of the database

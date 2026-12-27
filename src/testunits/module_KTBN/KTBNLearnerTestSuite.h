@@ -54,6 +54,7 @@
 #include <agrum/base/variables/labelizedVariable.h>
 #include <agrum/BN/BayesNet.h>
 #include <agrum/KTBN/database/KTBNDatabaseGenerator.h>
+#include <agrum/KTBN/learning/KTBNAdaptiveLearner.h>
 #include <agrum/KTBN/learning/KTBNLearner.h>
 
 #include <agrum/base/core/utils_random.h>
@@ -338,6 +339,32 @@ namespace gum_tests {
     CHECK_EQ(ltyped.domainSize("X"), gum::Size(3));
     CHECK_EQ(ltyped.domainSize("Y"), gum::Size(3));
     _checkTemporalValidity_(_learn_(ltyped));
+  }
+
+  GUM_TEST(ColumnsOfRealNumbers) {
+    const std::string          dir = GET_RESSOURCES_PATH("outputs");
+    std::vector< std::string > few, many;
+    for (int i = 0; i < 30; ++i) {
+      few.push_back(std::to_string(i % 3) + ".5," + std::to_string((i / 2) % 2));
+      many.push_back(std::to_string(i) + ".5," + std::to_string((i / 2) % 2));
+    }
+    for (const std::string i: {"1", "2"}) {
+      _writeCSV_(dir + "/ktbnl_few" + i + ".csv", "X,Y", few);
+      _writeCSV_(dir + "/ktbnl_many" + i + ".csv", "X,Y", many);
+    }
+
+    // a few values: a discrete variable, as in BNLearner
+    Learner l(dir, "ktbnl_few", 2, 2);
+    CHECK_EQ(l.domainSize("X"), gum::Size(3));
+    _checkTemporalValidity_(_learn_(l));
+
+    CHECK_THROWS_AS(Learner(dir, "ktbnl_many", 2, 2), const gum::TypeError&);
+    // the adaptive learner reads the trajectories when it learns
+    CHECK_NOTHROW(gum::learning::KTBNAdaptiveLearner< double >(dir, "ktbnl_few", 2, 2).learnKTBN());
+    gum::learning::KTBNAdaptiveLearner< double > adaptive(dir, "ktbnl_many", 2, 2);
+    CHECK_THROWS_AS(adaptive.learnKTBN(), const gum::TypeError&);
+    Learner labels(dir, "ktbnl_many", 2, 2, NO_ATEMPORAL, {"?"}, false);
+    CHECK_EQ(labels.domainSize("X"), gum::Size(30));
   }
 
   GUM_TEST(ColumnConstantInEveryTrajectoryIsRefused) {

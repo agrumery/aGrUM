@@ -645,6 +645,14 @@ class KTBNLearnerTestCase(pyAgrumTestCase):
     l.useSmoothingPrior()
     l.useLocalSearchWithTabuList()
 
+  def testColumnsOfRealNumbers(self):
+    for i in (1, 2):
+      _writeCSV(self._p(f"ktbnl_few{i}.csv"), "X,Y", [f"{j % 3}.5,{j // 2 % 2}" for j in range(30)])
+      _writeCSV(self._p(f"ktbnl_many{i}.csv"), "X,Y", [f"{j}.5,{j // 2 % 2}" for j in range(30)])
+    self.assertEqual(gum.KTBNLearner(self._dir, "ktbnl_few", 2, 2).domainSize("X"), 3)
+    with self.assertRaisesRegex(gum.GumTypeError, r"continuous variables \(X\)"):
+      gum.KTBNLearner(self._dir, "ktbnl_many", 2, 2)
+
 
 ts = unittest.TestSuite()
 addTests(ts, KTBNLearnerTestCase)

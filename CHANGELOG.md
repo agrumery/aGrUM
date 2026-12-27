@@ -18,9 +18,18 @@
           `ShaferShenoyMRFInference` returns 0 for an impossible evidence (it raised `IncompatibleEvidence`).
         - **Credal networks**: `CNMonteCarloSampling` skips the sampled Bayes nets in which the evidence is impossible
           (such a Bayes net usually raised `IncompatibleEvidence`); it raises only if the evidence is impossible in all.
+        - **Learning**: `BNLearner`, a column of at most 25 distinct real numbers (configuration key
+          `learning.discretizationThreshold`) gives a `NumericalDiscreteVariable`, used as any discrete variable (it was
+          continuous, hence refused by the learning); `KTBNLearner` and `KTBNAdaptiveLearner` too.
+        - **Learning**: `DiscreteTypeProcessor` and `createBNClassifier`, the default `discretizationThreshold` is
+          the configuration key `learning.discretizationThreshold` (25, unchanged); a proportion of distinct values is
+          given by the new argument `discretizationRatio` (a `discretizationThreshold` less than 1 is deprecated).
+          These two attributes are checked when they are set, and setting one of them removes the other.
 
     - Bug fixes
 
+        - **Learning**: `BNLearner` and the k-TBN learners, a column of integers not written in the usual way (`01`, `007`,
+          `-0`: codes) keeps its labels; the constructor raised `OperationNotAllowed`.
         - **Exact inference**: no more `IncompatibleEvidence` for a possible evidence of very small probability
           (posteriors, `mpe`, `mpeLog2Posterior`, `CNMonteCarloSampling`, `BNMixtureInference.posterior`).
         - **Markov random fields**: `ShaferShenoyMRFInference`, P(e) or posteriors read a freed tensor after a change of
@@ -41,6 +50,10 @@
           continuous; a column containing `-` no longer prevents `BNLearner` from being created.
         - **Learning**: numbers too large for an `int` or a `float` (`12345678901`, `1e300`) no longer prevent
           `BNLearner` from being created (`stoi: out of range`).
+        - **k-TBN**: `KTBNLearner` crashed with a column of real numbers; with too many distinct values, it now raises
+          `GumTypeError` with the name of the variable.
+        - **Learning**: `DiscreteTypeProcessor` with a proportion of distinct values: `audit` ignored it (every numerical
+          column was continuous), and it was also applied to the columns of texts.
 
     - Optimizations
 
@@ -52,6 +65,8 @@
           `CNMonteCarloSampling` without evidence about 3 % faster.
         - **Learning**: `BNLearner(csv, bn)`, the texts discretized by the variables of `bn` are read 2 times faster: 0.19 s
           instead of 0.40 s for 200 000 rows and 10 columns of distinct real numbers.
+        - **Classifiers**: `DiscreteTypeProcessor` computes the distinct values of a column only once: its variables are
+          created 2 to 3 times faster (0.08 s instead of 0.25 s for 200 000 rows and 10 columns of distinct real numbers).
 
 - aGrUM
 
@@ -70,6 +85,10 @@
           `ShaferShenoyMRFInference` returns 0 for an impossible evidence (it raised `IncompatibleEvidence`).
         - **Credal networks**: `CNMonteCarloSampling` skips the sampled Bayes nets in which the evidence is impossible
           (such a Bayes net usually raised `IncompatibleEvidence`); it raises only if the evidence is impossible in all.
+        - **Learning**: `BNLearner`, a column of at most 25 distinct real numbers (configuration key
+          `learning.discretizationThreshold`) gives a `NumericalDiscreteVariable` (it was continuous, hence refused by the
+          learning); `KTBNLearner` and `KTBNAdaptiveLearner` too.
+        - **Learning**: `DatabaseTable::betterTranslators` is deprecated, use `inducedTranslators`.
         - **Learning**: `DBCell::bestType` and `DBCell::bestDBCell` are deprecated after 3.5.1, use
           `inducedTypeFromString` and `inducedCellFromString`.
 

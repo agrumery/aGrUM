@@ -140,7 +140,7 @@ namespace gum {
        *        default, since omitting it selects the inferring overload below.
        * @param missingSymbols Symbols in the CSVs to interpret as missing values.
        * @param induceTypes    When true (default), columns whose values are all
-       *        numeric are retyped (integer/range/continuous) instead of being
+       *        numeric are retyped (integer/range/numerical) instead of being
        *        treated as plain labels — same semantics as gum::learning::BNLearner.
        * @param ignoreMissingSymbols When true, a row carrying a missing symbol is
        *        dropped rather than handed to the internal learners, which cannot
@@ -192,7 +192,7 @@ namespace gum {
        * @param k              Order of the k-TBN. Must be @f$\geq 2@f$.
        * @param missingSymbols Symbols in the CSVs to interpret as missing values.
        * @param induceTypes    When true (default), columns whose values are all
-       *        numeric are retyped (integer/range/continuous) instead of being
+       *        numeric are retyped (integer/range/numerical) instead of being
        *        treated as plain labels.
        * @param ignoreMissingSymbols When true, a row carrying a missing symbol is
        *        dropped rather than handed to the internal learners, which cannot
@@ -686,8 +686,8 @@ namespace gum {
 
       /// called in the member-initialiser list of the k-CSV constructor (hence static): reads the
       /// @p nbSamples trajectory CSVs into one database to type the base variables (domain = labels
-      /// of every trajectory; induceTypes promotes numeric columns to range/integer) and returns
-      /// the KTBN with its temporal/atemporal classification.
+      /// of every trajectory; induceTypes promotes numeric columns to range/integer/numerical) and
+      /// returns the KTBN with its temporal/atemporal classification.
       /// @throws InvalidArgument if @p k \< 2, @p nbSamples == 0, the headers differ or
       /// an atemporal name is not a column
       /// @throws IOError if a trajectory file is missing

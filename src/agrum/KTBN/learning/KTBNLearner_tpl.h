@@ -986,10 +986,10 @@ namespace gum::learning {
       initializer.fillDatabase(database);
     }
     database.reorder();
-    // induceTypes promotes numeric columns to range/integer variables, as BNLearner does
+    // induceTypes promotes numeric columns to range/integer/numerical variables, as BNLearner does
     if (induceTypes)
-      for (const auto& [column, better]: database.betterTranslators())
-        database.changeTranslator(*better, column);
+      for (const auto& [column, translator]: database.inducedTranslators())
+        database.changeTranslator(*translator, column);
 
     // translatorSafe(i) bounds-checks, guarding against any names()/translator-set mismatch.
     const DBTranslatorSet& translators = database.translatorSet();

@@ -49,6 +49,11 @@ structure-learning algorithm, a getter returns the value of the selected algorit
 learning (`pyagrum.BNLearner.nbrIterations`, `pyagrum.BNLearner.history`, etc.). EM has its own stopping
 criteria, set by `pyagrum.BNLearner.useEM` and the ``EM*`` methods.
 
+With ``inducedTypes``, a column of integers gives a `pyagrum.RangeVariable` or a `pyagrum.IntegerVariable`. A column of
+real numbers gives a `pyagrum.NumericalDiscreteVariable` (one state per value) if it has at most
+``pyagrum.config['learning', 'discretizationThreshold']`` distinct values, else it is continuous and must be discretized
+before learning. The other columns give a `pyagrum.LabelizedVariable`.
+
 BNLearner(filename,inducedTypes=True) -> BNLearner
     Parameters:
         - **source** (*str* or *pandas.DataFrame*) -- the data to learn from

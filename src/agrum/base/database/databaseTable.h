@@ -424,12 +424,22 @@ namespace gum::learning {
      * corresponding to k. */
     const DBTranslator& translator(const std::size_t k, const bool k_is_input_col = false) const;
 
-    /// propose a set with translators better suited for the content of the database
+    /// the translators whose types are induced from the content of the database
     /**
-     * @return A vector indicating for each column of the database in which a
-     * better translator than the current one can be used, this better
-     * translator.
+     * @return for each translator whose values would be translated by a variable of a more specific
+     * type, its index and the translator with this type.
+     *
+     * Labels that are all real numbers give a NumericalDiscreteVariable if they have at most
+     * learning.discretizationThreshold distinct values (key of the configuration), else a
+     * ContinuousVariable. They stay labels if these variables cannot represent them exactly enough
+     * (integers too large for an int, values with the same 7 first digits...). Integers that are
+     * not all written in the usual way ("01", "-0") stay labels too.
      */
+    std::vector< std::pair< Idx, std::shared_ptr< DBTranslator > > > inducedTranslators() const;
+
+    /// @deprecated deprecated after 3.5.1: use inducedTranslators()
+    [[deprecated("DatabaseTable::betterTranslators is deprecated after 3.5.1, use "
+                 "inducedTranslators")]]
     std::vector< std::pair< Idx, std::shared_ptr< DBTranslator > > > betterTranslators() const;
 
     /** @brief returns either the kth variable of the database table or the

@@ -1396,30 +1396,30 @@ namespace gum_tests {
     CHECK_THROWS_AS(db1.changeTranslator(intvar3, 2, true, missing3),
                     const gum::OperationNotAllowed&);
 
-    const auto better = db1.betterTranslators();
-    CHECK(!better.empty());
+    const auto induced = db1.inducedTranslators();
+    CHECK(!induced.empty());
   }
 
-  GUM_TEST(Better) {
+  GUM_TEST(InducedTranslators) {
     gum::learning::DBTranslatorSet                set;
     std::vector< std::string >                    missing{"?", "N/A", "???"};
     gum::learning::DBTranslator4LabelizedVariable translator1(missing);
-    set.insertTranslator(translator1, 0);   // best = integer
-    set.insertTranslator(translator1, 1);   // best = continuous
-    set.insertTranslator(translator1, 2);   // best = range
-    set.insertTranslator(translator1, 3);   // best = labelized
+    set.insertTranslator(translator1, 0);   // induced = integer
+    set.insertTranslator(translator1, 1);   // induced = numerical (4 values)
+    set.insertTranslator(translator1, 2);   // induced = range
+    set.insertTranslator(translator1, 3);   // induced = labelized
 
     gum::IntegerVariable                        var4("x4", "", {1, 2, 3, 4});
     gum::learning::DBTranslator4IntegerVariable translator4(var4, missing);
-    set.insertTranslator(translator4, 4);   // best = range
+    set.insertTranslator(translator4, 4);   // induced = range
 
     gum::IntegerVariable                        var5("x5", "", {1, 2, 4});
     gum::learning::DBTranslator4IntegerVariable translator5(var5, missing);
-    set.insertTranslator(translator5, 5);   // best = integer
+    set.insertTranslator(translator5, 5);   // induced = integer
 
     gum::RangeVariable                        var6("x6", "", 0, 4);
     gum::learning::DBTranslator4RangeVariable translator6(var6, missing);
-    set.insertTranslator(translator6, 6);   // best = range
+    set.insertTranslator(translator6, 6);   // induced = range
 
     gum::learning::DatabaseTable db1(set);
     CHECK_EQ(db1.content().size(), static_cast< gum::Size >(0));
@@ -1434,20 +1434,20 @@ namespace gum_tests {
     db1.insertRow({"7", "?", "3", "bb", "4", "???", "1"});
     db1.insertRow({"?", "0.0", "1", "0", "4", "4", "?"});
 
-    const auto better = db1.betterTranslators();
-    CHECK(!better.empty());
-    CHECK_EQ(better.size(), static_cast< gum::Size >(4));
+    const auto induced = db1.inducedTranslators();
+    CHECK(!induced.empty());
+    CHECK_EQ(induced.size(), static_cast< gum::Size >(4));
 
-    CHECK_EQ(better[0].first, static_cast< std::size_t >(0));
-    CHECK_EQ(better[0].second->variable()->varType(), gum::VarType::INTEGER);
-    CHECK_EQ(better[1].first, static_cast< std::size_t >(1));
-    CHECK_EQ(better[1].second->variable()->varType(), gum::VarType::CONTINUOUS);
-    CHECK_EQ(better[2].first, static_cast< std::size_t >(2));
-    CHECK_EQ(better[2].second->variable()->varType(), gum::VarType::RANGE);
-    CHECK_EQ(better[3].first, static_cast< std::size_t >(4));
-    CHECK_EQ(better[3].second->variable()->varType(), gum::VarType::RANGE);
+    CHECK_EQ(induced[0].first, static_cast< std::size_t >(0));
+    CHECK_EQ(induced[0].second->variable()->varType(), gum::VarType::INTEGER);
+    CHECK_EQ(induced[1].first, static_cast< std::size_t >(1));
+    CHECK_EQ(induced[1].second->variable()->varType(), gum::VarType::NUMERICAL);
+    CHECK_EQ(induced[2].first, static_cast< std::size_t >(2));
+    CHECK_EQ(induced[2].second->variable()->varType(), gum::VarType::RANGE);
+    CHECK_EQ(induced[3].first, static_cast< std::size_t >(4));
+    CHECK_EQ(induced[3].second->variable()->varType(), gum::VarType::RANGE);
 
-    for (const auto& tr: better) {
+    for (const auto& tr: induced) {
       CHECK_NOTHROW(db1.changeTranslator(*tr.second, tr.first));
     }
 
@@ -1463,11 +1463,11 @@ namespace gum_tests {
     CHECK_EQ(row2[0].discr_val, static_cast< std::size_t >(1));
     CHECK_EQ(row3[0].discr_val, static_cast< std::size_t >(3));
 
-    // col1: continuous
-    CHECK((row0[1].cont_val) == doctest::Approx(2.4f).epsilon(0.001));
-    CHECK((row1[1].cont_val) == doctest::Approx(4.0f).epsilon(0.001));
-    CHECK((row2[1].cont_val) == doctest::Approx(5.5f).epsilon(0.001));
-    CHECK_EQ(row3[1].cont_val, std::numeric_limits< float >::max());
+    // col1: numerical 0,2.4,4,5.5
+    CHECK_EQ(row0[1].discr_val, static_cast< std::size_t >(1));
+    CHECK_EQ(row1[1].discr_val, static_cast< std::size_t >(2));
+    CHECK_EQ(row2[1].discr_val, static_cast< std::size_t >(3));
+    CHECK_EQ(row3[1].discr_val, std::numeric_limits< std::size_t >::max());
 
     // col2: range(1-4)
     CHECK_EQ(row0[2].discr_val, static_cast< std::size_t >(3));
@@ -1480,6 +1480,65 @@ namespace gum_tests {
     CHECK_EQ(row1[4].discr_val, static_cast< std::size_t >(2));
     CHECK_EQ(row2[4].discr_val, static_cast< std::size_t >(0));
     CHECK_EQ(row3[4].discr_val, static_cast< std::size_t >(0));
+  }
+
+  // the type of the variable induced by these labels (LABELIZED: no induced translator)
+  static gum::VarType inducedType(const std::vector< std::string >& labels) {
+    gum::learning::DBTranslatorSet                set;
+    gum::learning::DBTranslator4LabelizedVariable translator(std::vector< std::string >{"?"});
+    set.insertTranslator(translator, 0);
+    gum::learning::DatabaseTable db(set);
+    for (const auto& label: labels)
+      db.insertRow(std::vector< std::string >{label});
+    const auto induced = db.inducedTranslators();
+    if (induced.empty()) return gum::VarType::LABELIZED;
+    CHECK_NOTHROW(db.changeTranslator(*induced[0].second, 0));
+    return induced[0].second->variable()->varType();
+  }
+
+  GUM_TEST(InducedForNumbers) {
+    std::vector< std::string > reals{"?"};
+    for (int i = 0; i < 25; ++i)
+      reals.push_back(std::to_string(i) + ".5");
+    CHECK_EQ(inducedType(reals), gum::VarType::NUMERICAL);
+    reals.push_back("-3.5");
+    CHECK_EQ(inducedType(reals), gum::VarType::CONTINUOUS);
+
+    CHECK_EQ(inducedType({"1.0", "2.0"}), gum::VarType::NUMERICAL);
+    CHECK_EQ(inducedType({"1", "2.5", "-3e2"}), gum::VarType::NUMERICAL);
+    CHECK_EQ(inducedType({"1.0", "1.00", "2.5"}), gum::VarType::NUMERICAL);
+    CHECK_EQ(inducedType({"-0.0", "0.0", "2.5"}), gum::VarType::NUMERICAL);
+    CHECK_EQ(inducedType({"1e300", "1e-60"}), gum::VarType::NUMERICAL);
+    CHECK_EQ(inducedType({"-2147483648", "2147483647"}), gum::VarType::INTEGER);
+    // consecutive integers up to the bounds of an int
+    CHECK_EQ(inducedType({"-2147483647", "-2147483648"}), gum::VarType::RANGE);
+    CHECK_EQ(inducedType({"2147483646", "2147483647"}), gum::VarType::RANGE);
+    CHECK_EQ(inducedType({"2147483647", "2147483648"}), gum::VarType::LABELIZED);
+    CHECK_EQ(inducedType({"1", "3", "a"}), gum::VarType::LABELIZED);
+
+    // not representable exactly enough
+    CHECK_EQ(inducedType({"12345678901", "12345678902"}), gum::VarType::LABELIZED);
+    CHECK_EQ(inducedType({"1.00000001", "1.00000002"}), gum::VarType::LABELIZED);
+    CHECK_EQ(inducedType({"1e999", "2.5"}), gum::VarType::LABELIZED);
+    reals.push_back("1e300");
+    CHECK_EQ(inducedType(reals), gum::VarType::LABELIZED);
+  }
+
+  GUM_TEST(CodesStayLabels) {
+    CHECK_EQ(inducedType({"01", "02", "03"}), gum::VarType::LABELIZED);
+    CHECK_EQ(inducedType({"1", "01", "2"}), gum::VarType::LABELIZED);
+    CHECK_EQ(inducedType({"007", "1"}), gum::VarType::LABELIZED);
+    CHECK_EQ(inducedType({"-0", "1"}), gum::VarType::LABELIZED);
+    CHECK_EQ(inducedType({"0", "-1", "10"}), gum::VarType::INTEGER);
+  }
+
+  GUM_TEST(InducedFollowsTheConfiguration) {
+    ConfigurationGuard guard;
+    gum::config().set("learning", "discretizationThreshold", "2");
+    CHECK_EQ(inducedType({"0.5", "1.5"}), gum::VarType::NUMERICAL);
+    CHECK_EQ(inducedType({"0.5", "1.5", "2.5"}), gum::VarType::CONTINUOUS);
+    gum::config().set("learning", "discretizationThreshold", "0");
+    CHECK_EQ(inducedType({"0.5", "1.5"}), gum::VarType::CONTINUOUS);
   }
 
 } /* namespace gum_tests */
