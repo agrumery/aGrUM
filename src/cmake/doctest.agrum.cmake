@@ -26,13 +26,6 @@ set(TEST_INCLUDES_FILES "")
 foreach (test_file ${AGRUM_TESTS})
     string(REPLACE "/" "_" test_stub_name "${test_file}")
     set(test_stub_file "${TEST_INCLUDES_DIR}/${test_stub_name}.cpp")
-    # file(GENERATE), unlike file(WRITE), only touches the output when its
-    # content actually changes -- file(WRITE) reruns unconditionally on every
-    # configure (i.e. every `act test`) and bumps every stub's mtime, forcing
-    # a full rebuild even when no test file changed.
-    file(GENERATE OUTPUT ${test_stub_file} CONTENT "// Auto-generated file - do not edit manually\n#include <${test_file}>\n")
-    list(APPEND TEST_INCLUDES_FILES ${test_stub_file})
-
     # Derive the doctest [Module][Suite] tags from the test file's own path
     # instead of requiring a #define GUM_CURRENT_SUITE/GUM_CURRENT_MODULE pair
     # in every test file: module = directory name, suite = filename stem.
@@ -46,8 +39,21 @@ foreach (test_file ${AGRUM_TESTS})
     get_filename_component(suite_name "${test_file}" NAME_WE)
     string(REGEX REPLACE "TestSuite$" "" suite_name "${suite_name}")
 
-    set_source_files_properties(${test_stub_file} PROPERTIES
-        COMPILE_DEFINITIONS "GUM_CURRENT_MODULE=${module_tag};GUM_CURRENT_SUITE=${suite_name}")
+    # The tags are #define'd in the stub, not passed as per-file COMPILE_DEFINITIONS:
+    # MSBuild only gives files with identical options to the same cl.exe, so that
+    # per-file options defeat /MP (one test file compiled at a time).
+    #
+    # file(GENERATE), unlike file(WRITE), only touches the output when its
+    # content actually changes -- file(WRITE) reruns unconditionally on every
+    # configure (i.e. every `act test`) and bumps every stub's mtime, forcing
+    # a full rebuild even when no test file changed.
+    string(CONCAT test_stub_content
+        "// Auto-generated file - do not edit manually\n"
+        "#define GUM_CURRENT_MODULE ${module_tag}\n"
+        "#define GUM_CURRENT_SUITE ${suite_name}\n"
+        "#include <${test_file}>\n")
+    file(GENERATE OUTPUT ${test_stub_file} CONTENT "${test_stub_content}")
+    list(APPEND TEST_INCLUDES_FILES ${test_stub_file})
 endforeach ()
 
 # Add the main.cpp and the generated per-test translation units
