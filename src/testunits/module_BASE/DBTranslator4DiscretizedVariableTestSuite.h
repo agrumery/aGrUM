@@ -450,4 +450,41 @@ namespace gum_tests {
     CHECK_EQ(new_order.size(), gum::Size(0));
   }
 
+  GUM_TEST(MissingSymbolsOutOfBounds) {
+    gum::DiscretizedVariable< double > var("X1", "");
+    var.addTick(1).addTick(3).addTick(7);
+    const std::vector< std::string > missing{"1e300", "-1e300", "1e-60", "1", "?"};
+    const gum::Set< std::string >    kept{"1e300", "-1e300", "1e-60", "?"};
+    const auto                       is_missing = std::numeric_limits< std::size_t >::max();
+
+    gum::learning::DBTranslator4DiscretizedVariable translator(var, missing);
+    CHECK_EQ(translator.missingSymbols(), kept);
+    CHECK_EQ(translator.translate("1e300").discr_val, is_missing);
+    CHECK_EQ(translator.translate("1").discr_val, std::size_t(0));
+
+    CHECK_THROWS_AS(translator.translate("2,5"), const gum::TypeError&);
+    CHECK_THROWS_AS(translator.translate("2.5kg"), const gum::TypeError&);
+
+    const gum::IDiscretizedVariable&                ivar = var;
+    gum::learning::DBTranslator4DiscretizedVariable translator2(ivar, missing);
+    CHECK_EQ(translator2.missingSymbols(), kept);
+
+    // a symbol equal to a bound that is not exactly a float is in the domain
+    gum::DiscretizedVariable< double > var3("X1", "");
+    var3.addTick(0.1).addTick(1);
+    gum::learning::DBTranslator4DiscretizedVariable translator3(
+        var3,
+        std::vector< std::string >{"0.1", "?"});
+    CHECK_EQ(translator3.missingSymbols(), gum::Set< std::string >{"?"});
+
+    // 1e-60 is 0
+    gum::DiscretizedVariable< double > var4("X1", "");
+    var4.addTick(0).addTick(1).addTick(2);
+    gum::learning::DBTranslator4DiscretizedVariable translator4(
+        var4,
+        std::vector< std::string >{"1e-60", "?"});
+    CHECK_EQ(translator4.missingSymbols(), gum::Set< std::string >{"?"});
+    CHECK_EQ(translator4.translate("1e-60").discr_val, std::size_t(0));
+  }
+
 } /* namespace gum_tests */

@@ -45,6 +45,7 @@
 #pragma once
 
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
+#  include <algorithm>
 #  include <limits>
 #  include <sstream>
 
@@ -52,6 +53,7 @@
 
 #  include <agrum/base/core/math/math_utils.h>
 #  include <agrum/base/core/utils_random.h>
+#  include <agrum/base/core/utils_string.h>
 
 namespace gum {
   template < typename T_TICKS >
@@ -219,42 +221,38 @@ namespace gum {
   }
 
   template < typename T_TICKS >
+  Idx DiscretizedVariable< T_TICKS >::_indexOfNumber_(const double value) const {
+    // a number too large for the type of the ticks is beyond them
+    const auto target = static_cast< T_TICKS >(
+        std::clamp(value,
+                   static_cast< double >(std::numeric_limits< T_TICKS >::lowest()),
+                   static_cast< double >(std::numeric_limits< T_TICKS >::max())));
+
+    const bool below = target < _ticks_.front();
+    if ((below || target > _ticks_.back()) && !_is_empirical) {
+      const auto bound = static_cast< double >(below ? _ticks_.front() : _ticks_.back());
+      const auto gap   = std::abs(static_cast< double >(target) - bound);
+      if (gap >= config().epsilonFine() * (1.0 + std::abs(bound))) {
+        GUM_ERROR(OutOfBounds,
+                  (below ? "less than first range (< " : "more than last range (> ")
+                      << bound << ") for " << target << " in " << *this)
+      }
+    }
+
+    // out of the ticks: the first or the last interval
+    return pos_(target);
+  }
+
+  template < typename T_TICKS >
   Idx DiscretizedVariable< T_TICKS >::index(std::string_view label) const {
     if (empty()) { GUM_ERROR(OutOfBounds, "empty variable : " + toString()) }
 
-    // first check if label contains a numeric value
-    std::istringstream i(std::string{label});
-    T_TICKS            target;
-    if (i >> target) {
-      const double epsilon = config().epsilonFine();
-      if (target < _ticks_[0]) {
-        if (_ticks_[0] - target < epsilon * (1.0 + std::abs(static_cast< double >(_ticks_[0]))))
-          return 0;
-        if (_is_empirical) return 0;
-        else
-          GUM_ERROR(OutOfBounds,
-                    "less than first range (< " << _ticks_[0] << ") for " << target << " in "
-                                                << *this)
-      }
-
-      if (const auto size = _ticks_.size(); target > _ticks_[size - 1]) {
-        if (target - _ticks_[size - 1]
-            < epsilon * (1.0 + std::abs(static_cast< double >(_ticks_[size - 1])))) {
-          return size - 2;
-        }
-        if (_is_empirical) {
-          return size - 2;
-        } else
-          GUM_ERROR(OutOfBounds,
-                    "more than last range (> " << _ticks_[size - 1] << ") for " << target << " in "
-                                               << *this << ":" << target - _ticks_[size - 1])
-      }
-
-      return pos_(target);
-    }
+    // first check if the whole label, but the blanks around it, is a number
+    if (double value; parseNumericalLabel(label, value)) return _indexOfNumber_(value);
 
     // second check if label contains an interval '[t1;t2]'
     std::istringstream ii(std::string{label});
+    T_TICKS            target;
     T_TICKS            t2;
     char               c1;
     char               c2;

@@ -994,6 +994,17 @@ namespace gum::learning {
     // translatorSafe(i) bounds-checks, guarding against any names()/translator-set mismatch.
     const DBTranslatorSet& translators = database.translatorSet();
 
+    // a k-TBN contains only discrete variables
+    std::string continuous;
+    for (std::size_t i = 0; i < names.size(); ++i) {
+      if (translators.translatorSafe(i).variable()->varType() != VarType::CONTINUOUS) continue;
+      if (!continuous.empty()) continuous += ", ";
+      continuous += names[i];
+    }
+    if (!continuous.empty())
+      GUM_ERROR(TypeError,
+                "A k-TBN cannot be learnt with continuous variables (" << continuous << ").")
+
     KTBN< GUM_SCALAR > prior(k);
     for (std::size_t i = 0; i < names.size(); ++i) {
       prior.add(static_cast< const DiscreteVariable& >(*translators.translatorSafe(i).variable()),

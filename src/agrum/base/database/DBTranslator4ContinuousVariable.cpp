@@ -45,6 +45,10 @@
  * @author Christophe GONZALES(_at_AMU) and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
 
+#include <cmath>
+#include <cstdlib>
+
+#include <agrum/base/database/DBCell.h>
 #include <agrum/base/database/DBTranslator4ContinuousVariable.h>
 
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
@@ -57,6 +61,13 @@
 namespace gum {
 
   namespace learning {
+    // get the number written in str: false if there is none or if it is too large for a float
+    static bool _toFloat_(const std::string& str, float& value) {
+      if (!DBCell::isReal(str)) return false;
+      value = std::strtof(str.c_str(), nullptr);
+      return std::isfinite(value);
+    }
+
     /// default constructor
     DBTranslator4ContinuousVariable::DBTranslator4ContinuousVariable(
         const std::vector< std::string >& missing_symbols,
@@ -72,7 +83,8 @@ namespace gum {
       // they always end up lying in the domain of the variable.
       for (auto iter = this->missing_symbols_.beginSafe(); iter != this->missing_symbols_.endSafe();
            ++iter) {
-        if (DBCell::isReal(*iter)) { this->missing_symbols_.erase(iter); }
+        float missing_val = 0.0f;
+        if (_toFloat_(*iter, missing_val)) { this->missing_symbols_.erase(iter); }
       }
 
       // the remaining symbols are not numbers. Take the first one as
@@ -125,8 +137,8 @@ namespace gum {
       bool non_float_symbol_found = false;
       for (auto iter = this->missing_symbols_.beginSafe(); iter != this->missing_symbols_.endSafe();
            ++iter) {
-        if (DBCell::isReal(*iter)) {
-          const float missing_val = std::stof(*iter);
+        float missing_val = 0.0f;
+        if (_toFloat_(*iter, missing_val)) {
           if ((missing_val >= lower_bound) && (missing_val <= upper_bound)) {
             this->missing_symbols_.erase(iter);
           } else _status_float_missing_symbols_.insert(*iter, false);
@@ -145,19 +157,7 @@ namespace gum {
     /// default constructor with a IContinuous variable as translator
     DBTranslator4ContinuousVariable::DBTranslator4ContinuousVariable(const IContinuousVariable& var,
                                                                      const bool fit_range) :
-        DBTranslator(DBTranslatedValueType::CONTINUOUS, true, fit_range, 1),
-        _variable_(var.name(), var.description()), _fit_range_(fit_range) {
-      // get the bounds of the range variable
-      const auto lower_bound = float(var.lowerBoundAsDouble());
-      const auto upper_bound = float(var.upperBoundAsDouble());
-      _variable_.setLowerBound(lower_bound);
-      _variable_.setUpperBound(upper_bound);
-
-      // store a copy of the variable, that should be used by method variable ()
-      _real_variable_ = var.clone();
-
-      GUM_CONSTRUCTOR(DBTranslator4ContinuousVariable);
-    }
+        DBTranslator4ContinuousVariable(var, std::vector< std::string >(), fit_range) {}
 
     /// copy constructor
     DBTranslator4ContinuousVariable::DBTranslator4ContinuousVariable(
@@ -229,7 +229,8 @@ namespace gum {
     DBTranslatedValue DBTranslator4ContinuousVariable::translate(std::string_view str) {
       const std::string s(str);
       // check if the string is actually a number
-      if (!DBCell::isReal(s)) {
+      float number = 0.0f;
+      if (!_toFloat_(s, number)) {
         if (this->isMissingSymbol(str)) {
           return DBTranslatedValue{std::numeric_limits< float >::max()};
         } else
@@ -237,9 +238,6 @@ namespace gum {
                     "String \"" << str << "\" cannot be translated because it is not a value for "
                                 << _variable_);
       }
-
-      // here we know that the string is a number
-      const float number = std::stof(s);
 
       // if we are in the range of the variable, return the number
       if (_variable_.belongs(number)) return DBTranslatedValue{number};
@@ -282,7 +280,7 @@ namespace gum {
         // value within the new bounds of the variable
         for (const auto& missing: _status_float_missing_symbols_) {
           if (missing.second) {
-            const float miss_val = std::stof(missing.first);
+            const float miss_val = std::strtof(missing.first.c_str(), nullptr);
             if ((miss_val >= number) && (miss_val <= upper_bound)) {
               GUM_ERROR(OperationNotAllowed,
                         "String \"" << str << "\" cannot be translated because "
@@ -298,7 +296,7 @@ namespace gum {
              iter != _status_float_missing_symbols_.endSafe();
              ++iter) {
           if (iter.val() == false) {
-            const float miss_val = std::stof(iter.key());
+            const float miss_val = std::strtof(iter.key().c_str(), nullptr);
             if ((miss_val >= number) && (miss_val <= upper_bound)) {
               this->missing_symbols_.erase(iter.key());
               _status_float_missing_symbols_.erase(iter);
@@ -315,7 +313,7 @@ namespace gum {
         // value within the new bounds of the variable
         for (const auto& missing: _status_float_missing_symbols_) {
           if (missing.second) {
-            const float miss_val = std::stof(missing.first);
+            const float miss_val = std::strtof(missing.first.c_str(), nullptr);
             if ((miss_val >= lower_bound) && (miss_val <= number)) {
               GUM_ERROR(OperationNotAllowed,
                         "String \"" << str << "\" cannot be translated because "
@@ -331,7 +329,7 @@ namespace gum {
              iter != _status_float_missing_symbols_.endSafe();
              ++iter) {
           if (iter.val() == false) {
-            const float miss_val = std::stof(iter.key());
+            const float miss_val = std::strtof(iter.key().c_str(), nullptr);
             if ((miss_val >= lower_bound) && (miss_val <= number)) {
               this->missing_symbols_.erase(iter.key());
               _status_float_missing_symbols_.erase(iter);

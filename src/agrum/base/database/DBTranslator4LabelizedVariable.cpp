@@ -45,7 +45,11 @@
  * @author Christophe GONZALES(_at_AMU) and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
 
+#include <algorithm>
+
 #include <agrum/base/database/DBTranslator4LabelizedVariable.h>
+
+#include <agrum/base/core/utils_string.h>
 
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 
@@ -57,6 +61,19 @@
 namespace gum {
 
   namespace learning {
+
+    // the values of the labels if they are all numbers (infinite if too large for a double),
+    // else an empty vector
+    static std::vector< double > _numbers_(const std::vector< std::string >& labels) {
+      std::vector< double > numbers;
+      numbers.reserve(labels.size());
+      for (const auto& label: labels) {
+        double number = 0.0;
+        if (!DBCell::isReal(label) || !isNumericalWithResult(trim_copy(label), &number)) return {};
+        numbers.push_back(number);
+      }
+      return numbers;
+    }
 
     /// default constructor
     DBTranslator4LabelizedVariable::DBTranslator4LabelizedVariable(
@@ -193,31 +210,11 @@ namespace gum {
 
     /// indicates whether the translations should be reordered
     bool DBTranslator4LabelizedVariable::needsReordering() const {
-      // if the variable contains only numbers, they should be increasing
-      const auto& labels      = _variable_.labels();
-      float       last_number = std::numeric_limits< float >::lowest();
-      float       number;
-      bool        only_numbers = true;
-      for (const auto& label: labels) {
-        if (!DBCell::isReal(label)) {
-          only_numbers = false;
-          break;
-        }
-        number = std::stof(label);
-        if (number < last_number) return true;
-        last_number = number;
-      }
-
-      if (!only_numbers) {
-        // here we shall examine whether the strings are sorted by
-        // lexicographical order
-        const std::size_t size = labels.size();
-        for (std::size_t i = 1; i < size; ++i) {
-          if (labels[i] < labels[i - 1]) return true;
-        }
-      }
-
-      return false;
+      // if the variable contains only numbers, they should be increasing, else its labels should be
+      // sorted by lexicographical order
+      const auto& labels  = _variable_.labels();
+      const auto  numbers = _numbers_(labels);
+      return numbers.empty() ? !std::ranges::is_sorted(labels) : !std::ranges::is_sorted(numbers);
     }
 
     /// returns a mapping to reorder the current dictionary and updates it
@@ -227,13 +224,7 @@ namespace gum {
       const auto&       labels = _variable_.labels();
       const std::size_t size   = labels.size();
 
-      bool only_numbers = true;
-      for (const auto& label: labels) {
-        if (!DBCell::isReal(label)) {
-          only_numbers = false;
-          break;
-        }
-      }
+      const auto numbers = _numbers_(labels);
 
       // assign to each label its current index
       std::vector< std::pair< std::size_t, std::string > > xlabels;
@@ -242,20 +233,13 @@ namespace gum {
         xlabels.push_back(std::make_pair(i, labels[i]));
 
       // reorder by increasing order
-      if (only_numbers)
-        std::sort(xlabels.begin(),
-                  xlabels.end(),
-                  [](const std::pair< std::size_t, std::string >& a,
-                     const std::pair< std::size_t, std::string >& b) -> bool {
-                    return std::stof(a.second) < std::stof(b.second);
-                  });
-      else
-        std::sort(xlabels.begin(),
-                  xlabels.end(),
-                  [](const std::pair< std::size_t, std::string >& a,
-                     const std::pair< std::size_t, std::string >& b) -> bool {
-                    return a.second < b.second;
-                  });
+      if (numbers.empty()) {
+        std::ranges::sort(xlabels, {}, &std::pair< std::size_t, std::string >::second);
+      } else {
+        std::ranges::stable_sort(xlabels, {}, [&numbers](const auto& xlabel) {
+          return numbers[xlabel.first];
+        });
+      }
 
       // check whether there were any modification
       bool modifications = false;

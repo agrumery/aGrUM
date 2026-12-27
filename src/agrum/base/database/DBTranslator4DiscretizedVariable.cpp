@@ -45,6 +45,11 @@
  * @author Christophe GONZALES(_at_AMU) and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
 
+#include <cmath>
+#include <cstdlib>
+#include <limits>
+
+#include <agrum/base/database/DBCell.h>
 #include <agrum/base/database/DBTranslator4DiscretizedVariable.h>
 
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
@@ -92,7 +97,7 @@ namespace gum {
       for (auto iter = this->missing_symbols_.beginSafe(); iter != this->missing_symbols_.endSafe();
            ++iter) {
         if (DBCell::isReal(*iter)) {
-          const float missing_val = std::stof(*iter);
+          const float missing_val = std::strtof(iter->c_str(), nullptr);
           if ((missing_val >= lower_bound) && (missing_val <= upper_bound)) {
             this->missing_symbols_.erase(iter);
           }
@@ -123,31 +128,7 @@ namespace gum {
     DBTranslator4DiscretizedVariable::DBTranslator4DiscretizedVariable(
         const IDiscretizedVariable& var,
         std::size_t                 max_dico_entries) :
-        DBTranslator(DBTranslatedValueType::DISCRETE, false, false, max_dico_entries),
-        _variable_(var.name(), var.description()) {
-      // check that the variable has not too many entries
-      if (var.domainSize() > max_dico_entries) {
-        GUM_ERROR(SizeError, "the dictionary induced by the variable is too large")
-      }
-
-      // copy the ticks of var into our internal variable
-      const auto ticks = var.ticksAsDoubles();
-      for (const auto tick: ticks) {
-        _variable_.addTick((float)tick);
-      }
-
-      // add the content of the variable into the back dictionary
-      std::size_t size = 0;
-      for (const auto& label: var.labels()) {
-        this->back_dico_.insert(size, label);
-        ++size;
-      }
-
-      // store a copy of the variable, that should be used by method variable ()
-      _real_variable_ = var.clone();
-
-      GUM_CONSTRUCTOR(DBTranslator4DiscretizedVariable);
-    }
+        DBTranslator4DiscretizedVariable(var, std::vector< std::string >(), max_dico_entries) {}
 
     /// copy constructor
     DBTranslator4DiscretizedVariable::DBTranslator4DiscretizedVariable(

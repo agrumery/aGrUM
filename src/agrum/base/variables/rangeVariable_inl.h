@@ -53,6 +53,8 @@
 // to ease IDE parsing
 #include <agrum/base/variables/rangeVariable.h>
 
+#include <agrum/base/core/utils_string.h>
+
 namespace gum {
 
   // Copy Factory.
@@ -82,12 +84,10 @@ namespace gum {
   }
 
   INLINE Idx RangeVariable::index(std::string_view label) const {
-    std::istringstream i(std::string{label});
-    long               target;
-
-    if (!(i >> target)) { GUM_ERROR(NotFound, "Bad label : " << label << " for " << *this) }
-
-    if (!belongs(target)) { GUM_ERROR(NotFound, "Bad label : " << label << " for " << *this) }
+    long target;
+    if (!parseIntegerLabel(label, target) || !belongs(target)) {
+      GUM_ERROR(NotFound, "Bad label : " << label << " for " << *this)
+    }
 
     return static_cast< Idx >(target - _minBound_);
   }

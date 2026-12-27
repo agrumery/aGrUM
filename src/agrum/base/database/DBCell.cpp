@@ -44,9 +44,14 @@
  *
  * @author Christophe GONZALES(_at_AMU) and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
+#include <cmath>
 #include <cstdio>
+#include <cstdlib>
+#include <limits>
 
 #include <agrum/base/database/DBCell.h>
+
+#include <agrum/base/core/utils_string.h>
 
 
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
@@ -84,55 +89,52 @@ namespace gum {
 
     // determines whether a string corresponds to an integer
     bool DBCell::isInteger(std::string_view str) {
-      if (str.empty()) return false;
+      auto number = withoutBlanks(str);
+      if (number.starts_with('-')) number.remove_prefix(1);   // a negative number
+      return !number.empty() && number.find_first_not_of("0123456789") == std::string_view::npos;
+    }
 
-      // trim the string
-      auto start_iter = str.begin() + str.find_first_not_of(" \t");
-      auto end_iter   = str.begin() + str.find_last_not_of(" \t\r\n") + 1;
-
-      if (start_iter == end_iter) return false;
-
-      // if the number is negative, pass the '-' sign
-      if (*start_iter == '-') ++start_iter;
-
-      // check wether we have a number
-      for (; start_iter != end_iter; ++start_iter) {
-        if ((*start_iter < '0') || (*start_iter > '9')) return false;
+    // determines whether a string corresponds to a real number
+    bool DBCell::isReal(std::string_view str) {
+      bool has_dot      = false;
+      bool has_exponent = false;
+      bool has_digit    = false;   // in the mantissa, then in the exponent
+      char previous     = 'e';     // a '-' is possible only at the beginning of a number
+      for (const char c: withoutBlanks(str)) {
+        if (c == '-') {
+          if ((previous != 'e') && (previous != 'E')) return false;
+        } else if (c == '+') {   // only in an exponent: 1e+16
+          if (!has_exponent || ((previous != 'e') && (previous != 'E'))) return false;
+        } else if (c == '.') {
+          if (has_dot || has_exponent) return false;
+          has_dot = true;
+        } else if ((c == 'e') || (c == 'E')) {
+          if (has_exponent || !has_digit) return false;
+          has_exponent = true;
+          has_digit    = false;
+        } else if ((c < '0') || (c > '9')) return false;
+        else has_digit = true;
+        previous = c;
       }
 
+      return has_digit;
+    }
+
+    // get the int written in a string
+    bool DBCell::_toInteger_(std::string_view str, int& value) {
+      long x;
+      if (!isInteger(str) || !parseIntegerLabel(str, x) || x < std::numeric_limits< int >::min()
+          || x > std::numeric_limits< int >::max())
+        return false;
+      value = static_cast< int >(x);
       return true;
     }
 
-    // determines whether a string corresponds to an integer
-    bool DBCell::isReal(std::string_view str) {
-      if (str.empty()) return false;
-
-      // trim the string
-      auto start_iter = str.begin() + str.find_first_not_of(" \t");
-      auto end_iter   = str.begin() + str.find_last_not_of(" \t\r\n") + 1;
-
-      if (start_iter == end_iter) return false;
-
-      // check wether we have a number
-      bool has_dot      = false;
-      bool has_exponent = false;
-      bool has_digit    = false;
-      bool has_negation = false;
-      for (; start_iter != end_iter; ++start_iter) {
-        if (*start_iter == '-') {
-          if (has_negation) return false;
-        } else if (*start_iter == '.') {
-          if (has_dot || has_exponent) return false;
-          has_dot = true;
-        } else if ((*start_iter == 'e') || (*start_iter == 'E')) {
-          if (has_exponent || !has_digit) return false;
-          has_exponent = true;
-          has_negation = false;
-        } else if ((*start_iter < '0') || (*start_iter > '9')) return false;
-        else has_digit = true;
-      }
-
-      return true;
+    // get the float written in a string
+    bool DBCell::_toReal_(std::string_view str, float& value) {
+      if (!isReal(str)) return false;
+      value = std::strtof(std::string(str).c_str(), nullptr);
+      return std::isfinite(value);
     }
 
     // try to convert the content of the DBCell into another type
@@ -148,13 +150,10 @@ namespace gum {
               return true;
 
             case EltType::STRING :
-              try {
-                const std::string& str = _strings_().first(_val_index_);
-                if (!isReal(str)) return false;
-                _val_real_ = std::stof(str);
-                _type_     = EltType::REAL;
+              if (float x; _toReal_(_strings_().first(_val_index_), x)) {
+                setReal(x);
                 return true;
-              } catch (std::invalid_argument&) { return false; }
+              } else return false;
 
             case EltType::MISSING : return false;
 
@@ -165,6 +164,9 @@ namespace gum {
         case EltType::INTEGER :
           switch (_type_) {
             case EltType::REAL : {
+              // -2^31 is exactly a float, the largest int is not
+              constexpr auto lowest = static_cast< float >(std::numeric_limits< int >::min());
+              if (!(_val_real_ >= lowest && _val_real_ < -lowest)) return false;
               const int nb = int(_val_real_);
               if (nb == _val_real_) {
                 _val_integer_ = nb;
@@ -174,13 +176,10 @@ namespace gum {
             }
 
             case EltType::STRING :
-              try {
-                const std::string& str = _strings_().first(_val_index_);
-                if (!isInteger(str)) return false;
-                _val_integer_ = std::stoi(str);
-                _type_        = EltType::INTEGER;
+              if (int x; _toInteger_(_strings_().first(_val_index_), x)) {
+                setInteger(x);
                 return true;
-              } catch (std::invalid_argument&) { return false; }
+              } else return false;
 
             case EltType::MISSING : return false;
 

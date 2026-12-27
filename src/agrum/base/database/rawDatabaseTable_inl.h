@@ -99,7 +99,7 @@ namespace gum {
 
     // translates a string into a DBCell and returns it
     INLINE DBCell RawDatabaseTable::_convert_(std::string_view elt) const {
-      return DBCell::bestDBCell(elt, this->missing_symbols_);
+      return DBCell::inducedCellFromString(elt, this->missing_symbols_);
     }
 
   } /* namespace learning */

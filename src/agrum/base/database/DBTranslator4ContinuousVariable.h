@@ -176,39 +176,6 @@ namespace gum {
        */
       DBTranslator4ContinuousVariable(const bool fit_range = false);
 
-      /// default constructor with a continuous variable as translator
-      /** @param var a continuous variable that will be used for
-       * translations. The translator keeps a copy of this variable
-       * @param  missing_symbols the set of symbols in the database
-       * representing missing values
-       * @param fit_range if true, the range of the variable is updated
-       * so that it precisely fits the range of the observed values in the
-       * database, else the range is kept to (-inf,inf)
-       * @warning If a missing value symbol is a number included in the range
-       * of the continuous variable, it will be discarded. If the fit_range
-       * parameter is on, the range of the variable is updated so that it
-       * can contain the range of the observed values in the database. */
-      template < GUM_Numeric GUM_SCALAR >
-      DBTranslator4ContinuousVariable(const ContinuousVariable< GUM_SCALAR >& var,
-                                      const std::vector< std::string >&       missing_symbols,
-                                      const bool                              fit_range = false);
-
-      /** @brief default constructor with a continuous variable as translator
-       * but without missing symbol
-       *
-       * @param var a continuous variable that will be used for
-       * translations. The translator keeps a copy of this variable
-       * @param fit_range if true, the range of the variable is updated
-       * so that it precisely fits the range of the observed values in the
-       * database, else the range is kept to (-inf,inf)
-       * @warning If a missing value symbol is a number included in the range
-       * of the continuous variable, it will be discarded. If the fit_range
-       * parameter is on, the range of the variable is updated so that it
-       * can contain the range of the observed values in the database. */
-      template < GUM_Numeric GUM_SCALAR >
-      DBTranslator4ContinuousVariable(const ContinuousVariable< GUM_SCALAR >& var,
-                                      const bool                              fit_range = false);
-
       /// default constructor with a IContinuous variable as translator
       /** @param var a IContinuous variable that will be used for
        * translations. The translator keeps a copy of this variable
@@ -369,9 +336,6 @@ namespace gum {
   } /* namespace learning */
 
 } /* namespace gum */
-
-// always include the template implementation
-#include <agrum/base/database/DBTranslator4ContinuousVariable_tpl.h>
 
 /// include the inlined functions if necessary
 #ifndef GUM_NO_INLINE

@@ -171,6 +171,18 @@ namespace gum {
         }
         GUM_ERROR(MissingVariableInDatabase, str)
       }
+      // a BN contains only discrete variables
+      std::string continuous;
+      for (const auto node: dag) {
+        const auto& var = scoreDatabase_.databaseTable().variable(nodeId2cols.second(node));
+        if (var.varType() != VarType::CONTINUOUS) continue;
+        if (!continuous.empty()) continuous += ", ";
+        continuous += var.name();
+      }
+      if (!continuous.empty()) {
+        GUM_ERROR(TypeError,
+                  "Parameters cannot be learnt with continuous variables (" << continuous << ").")
+      }
     }
 
     // learns a BN (its parameters) using a basic learning when its structure is known

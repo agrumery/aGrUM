@@ -178,7 +178,8 @@ namespace gum {
       void setReal(const float x);
 
       /// sets the content of the DBCell from a string
-      /** @throw TypeError if the string does not correspond to a real number */
+      /** @throw TypeError if the string does not correspond to a real number or if this number is
+       * too large for a float */
       void setReal(std::string_view elt);
 
       /// returns the DBcell as an integer
@@ -192,7 +193,8 @@ namespace gum {
       void setInteger(const int x);
 
       /// sets the content of the DBCell from a string
-      /** @throw TypeError if the string does not correspond to an integer */
+      /** @throw TypeError if the string does not correspond to an integer or if this integer does
+       * not fit in an int */
       void setInteger(std::string_view elt);
 
       /// returns the DBcell as a string
@@ -232,18 +234,32 @@ namespace gum {
        * any string */
       static const std::string& string(const int index);
 
-      /// returns the best type to store a given element encoded as a string
-      /** @param str the string to convert into a DBCell
+      /// returns the type induced by the content of a string
+      /** MISSING, else INTEGER, REAL or STRING, the first one that can store str: a number that
+       * does not fit in an int (integers) or in a float is a string.
+       * @param str the string to convert into a DBCell
        * @param missingVals a vector containing the set of strings that should
        * be interpreted as missing values. Whenever str matches one these strings,
        * the returned EltType represents a missing value. */
-      static EltType bestType(std::string_view str, const std::vector< std::string >& missingVals);
+      static EltType inducedTypeFromString(std::string_view                  str,
+                                           const std::vector< std::string >& missingVals);
 
-      /// returns the DBCell with the best type for an element encoded as a string
-      /** @param str the string to convert into a DBCell
+      /// returns the DBCell whose type is induced by the content of a string
+      /** The constructor DBCell(str) always creates a STRING.
+       * @see inducedTypeFromString
+       * @param str the string to convert into a DBCell
        * @param missingVals a vector containing the set of strings that should
        * be interpreted as missing values. Whenever str matches one these strings,
        * the returned DBCell represents a missing value. */
+      static DBCell inducedCellFromString(std::string_view                  str,
+                                          const std::vector< std::string >& missingVals);
+
+      /// @deprecated deprecated after 3.5.1: use inducedTypeFromString()
+      [[deprecated("DBCell::bestType is deprecated after 3.5.1, use inducedTypeFromString")]]
+      static EltType bestType(std::string_view str, const std::vector< std::string >& missingVals);
+
+      /// @deprecated deprecated after 3.5.1: use inducedCellFromString()
+      [[deprecated("DBCell::bestDBCell is deprecated after 3.5.1, use inducedCellFromString")]]
       static DBCell bestDBCell(std::string_view str, const std::vector< std::string >& missingVals);
 
       /// returns the content of the DBCell as a string, whatever its type
@@ -283,6 +299,12 @@ namespace gum {
 
       // raises an appropriate exception when encountering a type error
       std::string _typeErrorMsg_(std::string_view real_type) const;
+
+      /// get the int written in str: false if there is none or if it does not fit in an int
+      static bool _toInteger_(std::string_view str, int& value);
+
+      /// get the float written in str: false if there is none or if it is too large for a float
+      static bool _toReal_(std::string_view str, float& value);
 
 
       // a bijection assigning to each string index its corresponding string

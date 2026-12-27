@@ -153,6 +153,7 @@ namespace gum::learning {
      * usePriorXXX ()
      * @throw MissingVariableInDatabase if a variable of the BN is not found
      * in the database.
+     * @throw TypeError if a variable of the BN is continuous in the database.
      * @throw MissingValueInDatabase if the database contains some missing
      * values and EM is not used for the learning.
      * @throw OperationNotAllowed if EM is used but no EM stopping criterion
@@ -181,6 +182,7 @@ namespace gum::learning {
      * usePriorXXX ()
      * @throw MissingVariableInDatabase if a variable of the BN is not found
      * in the database.
+     * @throw TypeError if a variable of the BN is continuous in the database.
      * @throw OperationNotAllowed if EM is used but no EM stopping criterion
      * has been selected.
      * @warning if method useEM() has been executed, then the learning is
@@ -211,6 +213,7 @@ namespace gum::learning {
      * performed using EM, else this is a standard (e.g. ML/MAP) learning
      * @throw MissingVariableInDatabase if a variable of the BN is not found
      * in the database.
+     * @throw TypeError if a variable of the BN is continuous in the database.
      * @throw UnknownLabelInDatabase if a label is found in the databast that
      * do not correpond to the variable.
      * @throw OperationNotAllowed if EM is used but neither the min log-likelihood
@@ -592,6 +595,7 @@ namespace gum::learning {
      * @brief check that the database contains the nodes of the dag, else raise an exception
      * @throw MissingVariableInDatabase if a variable of the BN is not found
      * in the database.
+     * @throw TypeError if a variable of the BN is continuous in the database.
      * @return nothing if all the nodes of the dag belong to the dataset
      */
     void _checkDAGCompatibility_(const DAG& dag);
@@ -611,6 +615,7 @@ namespace gum::learning {
      * usePriorXXX ()
      * @throw MissingVariableInDatabase if a variable of the BN is not found
      * in the database.
+     * @throw TypeError if a variable of the BN is continuous in the database.
      * @throw MissingValueInDatabase if the database contains some missing
      * values
      */

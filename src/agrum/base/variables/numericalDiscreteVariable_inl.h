@@ -57,6 +57,7 @@
 #include <agrum/base/variables/discreteVariable.h>
 
 #include <agrum/base/core/math/math_utils.h>
+#include <agrum/base/core/utils_string.h>
 
 // to ease IDE parsers
 #include <agrum/base/variables/numericalDiscreteVariable.h>
@@ -133,9 +134,7 @@ namespace gum {
   /// returns the index of a given label
   INLINE Idx NumericalDiscreteVariable::index(std::string_view aLabel) const {
     double x;
-    try {
-      x = std::stod(std::string{aLabel});
-    } catch (const std::exception&) {
+    if (!parseNumericalLabel(aLabel, x)) {
       GUM_ERROR(NotFound, "label '" << aLabel << "' is unknown in " << toString());
     }
     const Idx ind = std::lower_bound(_domain_.begin(), _domain_.end(), x) - _domain_.begin();

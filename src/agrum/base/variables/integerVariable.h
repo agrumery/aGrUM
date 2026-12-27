@@ -144,7 +144,7 @@ namespace gum {
     /// returns the index of a given label
     /** @param label searched label
      * @return the index of this label
-     * @throw NotFound */
+     * @throw NotFound if the whole label is not an integer of the domain ("2.0" is 2) */
     Idx index(std::string_view label) const override;
 
     ///  returns the closest index of the value

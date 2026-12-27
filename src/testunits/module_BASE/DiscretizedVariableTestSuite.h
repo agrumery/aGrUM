@@ -41,9 +41,12 @@
 #pragma once
 
 
+#include <iomanip>
 #include <iostream>
+#include <limits>
 #include <sstream>
 #include <string>
+#include <vector>
 
 #include <agrum/base/core/list.h>
 #include <agrum/base/variables/discretizedVariable.h>
@@ -130,6 +133,87 @@ namespace gum_tests {
     CHECK_EQ(d["[2.0,3.1]"], d["2.5"]);
     CHECK_EQ(d["[3.1,4.0]"], d["3.5"]);
     CHECK_EQ(d["[4.0,10]"], d["6.5"]);
+  }
+
+  template < typename T_TICKS >
+  static void _checkTextsReadAsNumbers_() {
+    gum::DiscretizedVariable< T_TICKS > d("d", "", {0, 1, 2, 3});
+
+    for (const std::string text: {"1.5", " 1.5", "1.5 \t", "+1.5", "1.5e0", "15E-1"})
+      CHECK_EQ(d[text], gum::Idx(1));
+    CHECK_EQ(d["1."], gum::Idx(1));
+    CHECK_EQ(d[".5"], gum::Idx(0));
+    // very small numbers, even for a float
+    for (const std::string text: {"0", "-0", "1e-30", "1e-40", "1e-60", "1e-300"})
+      CHECK_EQ(d[text], gum::Idx(0));
+
+    // the whole text must be a number
+    for (const std::string text: {"2,5",
+                                  "2-3",
+                                  "1 2",
+                                  "2.5kg",
+                                  "2.5abc",
+                                  "2020-01-01",
+                                  "0x2",
+                                  "inf",
+                                  "nan",
+                                  "-",
+                                  "",
+                                  " ",
+                                  "[1;2",
+                                  "[1;3["})
+      CHECK_THROWS_AS(d[text], const gum::NotFound&);
+    CHECK_EQ(d["[1;2["], gum::Idx(1));
+
+    // very large numbers
+    CHECK_THROWS_AS(d["1e300"], const gum::OutOfBounds&);
+    CHECK_THROWS_AS(d["-1e300"], const gum::OutOfBounds&);
+    d.setEmpirical(true);
+    CHECK_EQ(d["1e300"], gum::Idx(2));
+    CHECK_EQ(d["-1e300"], gum::Idx(0));
+  }
+
+  // indexes gives the same results as index on the text of each number
+  template < typename T_TICKS >
+  static void _checkIndexes_() {
+    const std::vector< T_TICKS > ticks{T_TICKS(-2), T_TICKS(0), T_TICKS(1), T_TICKS(4)};
+    std::vector< double >        inside{-1.5, -0.0, 0.5, 3.999, 1e-300};
+    for (const auto tick: ticks)
+      inside.push_back(static_cast< double >(tick));
+    std::vector< double > values = inside;
+    for (const double x: {-1e300, -7.0, 4.5, 1e300})
+      values.push_back(x);
+
+    gum::DiscretizedVariable< T_TICKS > d("d", "", ticks);
+    gum::DiscretizedVariable< T_TICKS > empirical("e", "", ticks, true);
+    const auto                          text = [](double x) {
+      std::stringstream s;
+      s << std::setprecision(17) << x;
+      return s.str();
+    };
+
+    const auto res = d.indexes(inside);
+    REQUIRE_EQ(res.size(), inside.size());
+    for (std::size_t i = 0; i < inside.size(); ++i)
+      CHECK_MESSAGE(res[i] == d.index(text(inside[i])), inside[i]);
+
+    const auto res2 = empirical.indexes(values);
+    REQUIRE_EQ(res2.size(), values.size());
+    for (std::size_t i = 0; i < values.size(); ++i)
+      CHECK_MESSAGE(res2[i] == empirical.index(text(values[i])), values[i]);
+
+    for (const double x: {-1e300, -7.0, 5.0, 1e300}) {
+      CHECK_THROWS_AS(d.indexes(std::vector< double >{0.5, x}), const gum::OutOfBounds&);
+      CHECK_THROWS_AS(d.index(text(x)), const gum::OutOfBounds&);
+    }
+    for (const double x:
+         {std::numeric_limits< double >::infinity(), std::numeric_limits< double >::quiet_NaN()})
+      CHECK_THROWS_AS(empirical.indexes(std::vector< double >{0.5, x}), const gum::NotFound&);
+  }
+
+  GUM_TEST(TextsReadAsNumbers) {
+    _checkTextsReadAsNumbers_< double >();
+    _checkTextsReadAsNumbers_< float >();
   }
 
   GUM_TEST(AddTicks) {

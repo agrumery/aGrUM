@@ -3162,4 +3162,63 @@ namespace gum_tests {
       CHECK(e.errorContent().find("more than 8 parameters") != std::string::npos);
     }
   }
+  GUM_TEST(ParametersOfAContinuousVariable) {
+    gum::DAG dag;
+    dag.addNodeWithId(0);
+    dag.addNodeWithId(1);
+    dag.addArc(0, 1);
+
+    // a few values: a discrete variable
+    auto few = learnerOf({"0.5", "1.5", "2.5"});
+    CHECK_EQ(few.domainSize(0), gum::Size(3));
+    CHECK_NOTHROW(few.learnBN());
+    CHECK_EQ(few.learnParameters(dag).variable(0).varType(), gum::VarType::NUMERICAL);
+
+    std::vector< std::string > many;
+    for (int i = 0; i < 30; ++i)
+      many.push_back(std::to_string(i) + ".5");
+    auto learner = learnerOf(many);
+    CHECK_THROWS_AS(learner.learnBN(), const gum::TypeError&);
+    CHECK_THROWS_AS(learner.learnParameters(dag), const gum::TypeError&);
+    try {
+      learner.learnParameters(dag);
+    } catch (const gum::TypeError& e) {
+      CHECK(e.errorContent().find("continuous variables (x).") != std::string::npos);
+    }
+
+    // the other variables can still be used
+    gum::DAG only_y;
+    only_y.addNodeWithId(1);
+    CHECK_EQ(learner.learnParameters(only_y).size(), gum::Size(1));
+  }
+
+  GUM_TEST(NumbersTooLargeForAFloat) {
+    gum::DAG dag;
+    dag.addNodeWithId(0);
+    const auto variable = [&dag](const std::vector< std::string >& labels) {
+      auto learner = learnerOf(labels);
+      CHECK_NOTHROW(learner.learnBN());
+      return learner.learnParameters(dag).variable(0).toString();
+    };
+    CHECK_EQ(variable({"1e300", "2.5", "-1e300"}), "x:NumericalDiscrete({-1e+300|2.5|1e+300})");
+    CHECK_EQ(variable({"1e+16", "1e-60"}), "x:NumericalDiscrete({1e-60|1e+16})");
+    // these ones stay labels, sorted by value
+    CHECK_EQ(variable({"12345678902", "9", "12345678901"}),
+             "x:Labelized({9|12345678901|12345678902})");
+    CHECK_EQ(variable({"1e999", "2.5"}), "x:Labelized({2.5|1e999})");
+  }
+
+  GUM_TEST(DatesAndDashesAreLabels) {
+    gum::DAG dag;
+    dag.addNodeWithId(0);
+    for (const std::vector< std::string >& labels:
+         std::vector< std::vector< std::string > >{{"2020-01-01", "2020-01-02"},
+                                                   {"1-2", "3-4"},
+                                                   {"-", "1", "2"}}) {
+      auto learner = learnerOf(labels);
+      CHECK_EQ(learner.domainSize(0), labels.size());
+      CHECK_EQ(learner.learnParameters(dag).variable(0).domainSize(), labels.size());
+      CHECK_NOTHROW(learner.learnBN());
+    }
+  }
 } /* namespace gum_tests */

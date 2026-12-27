@@ -258,4 +258,17 @@ namespace gum_tests {
     }
   }
 
+  GUM_TEST(MissingSymbolsOutOfBounds) {
+    // 4294967297 is 1 when it is truncated to an int
+    gum::IntegerVariable             var("X1", "", {1, 3, 2147483647});
+    const std::vector< std::string > missing{"4294967297", "99999999999999999999999", "3", "?"};
+
+    gum::learning::DBTranslator4IntegerVariable translator(var, missing);
+    CHECK_EQ(translator.missingSymbols(),
+             gum::Set< std::string >{"4294967297", "99999999999999999999999", "?"});
+    CHECK_EQ(translator.translate("4294967297").discr_val,
+             std::numeric_limits< std::size_t >::max());
+    CHECK_EQ(translator.translate("3").discr_val, std::size_t(1));
+  }
+
 } /* namespace gum_tests */

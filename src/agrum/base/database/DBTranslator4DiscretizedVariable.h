@@ -144,41 +144,6 @@ namespace gum {
 
       /// @{
 
-      /// default constructor with a discretized variable as translator
-      /** @param var a discretized variable which will be used for translations.
-       * The translator keeps a copy of this variable
-       * @param  missing_symbols the set of symbols in the dataset
-       * representing missing values
-       * @param max_dico_entries the max number of entries that the dictionary
-       * can contain. During the construction, we check that the discretized
-       * variable passed in argument has fewer discretization intervals than
-       * the admissible dictionary size
-       * @warning If the variable contained into the translator has a label
-       * equal to a missing value symbol, the label will be taken into
-       * account in the translation, not the missing value. */
-      template < GUM_Numeric GUM_SCALAR >
-      DBTranslator4DiscretizedVariable(const DiscretizedVariable< GUM_SCALAR >& var,
-                                       const std::vector< std::string >&        missing_symbols,
-                                       std::size_t                              max_dico_entries
-                                       = std::numeric_limits< std::size_t >::max());
-
-      /** @brief default constructor with a discretized variable as translator
-       * but without missing symbols
-       *
-       * @param var a discretized variable which will be used for translations.
-       * The translator keeps a copy of this variable
-       * @param max_dico_entries the max number of entries that the dictionary
-       * can contain. During the construction, we check that the discretized
-       * variable passed in argument has fewer discretization intervals than
-       * the admissible dictionary size
-       * @warning If the variable contained into the translator has a label
-       * equal to a missing value symbol, the label will be taken into
-       * account in the translation, not the missing value. */
-      template < GUM_Numeric GUM_SCALAR >
-      DBTranslator4DiscretizedVariable(const DiscretizedVariable< GUM_SCALAR >& var,
-                                       std::size_t                              max_dico_entries
-                                       = std::numeric_limits< std::size_t >::max());
-
       /// default constructor with a IDiscretized variable as translator
       /** @param var a IDiscretized variable which will be used for translations.
        * The translator keeps a copy of this variable
@@ -321,9 +286,6 @@ namespace gum {
   } /* namespace learning */
 
 } /* namespace gum */
-
-// always include the template implementation
-#include <agrum/base/database/DBTranslator4DiscretizedVariable_tpl.h>
 
 // include the inlined functions if necessary
 #ifndef GUM_NO_INLINE

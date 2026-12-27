@@ -70,7 +70,9 @@ namespace gum {
       double     d;
       const bool b = isNumericalWithResult(str, &d);
       if (b) {
-        const std::string cstr = compact_tostr(d);
+        std::string cstr = compact_tostr(d);
+        // 0 and -0 are the same value
+        if (d == 0.0 && !this->back_dico_.existsSecond(cstr)) cstr = compact_tostr(-d);
         if (this->back_dico_.existsSecond(cstr)) return {this->back_dico_.first(cstr)};
       }
 

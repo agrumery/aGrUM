@@ -313,4 +313,24 @@ namespace gum_tests {
     gum::NumericalDiscreteVariable var("var", "", {5.0, 1.0, 9.0});
     CHECK_EQ(var.numericalDomain(), std::vector< double >{1.0, 5.0, 9.0});
   }
+
+  GUM_TEST(WholeLabelIsRead) {
+    gum::NumericalDiscreteVariable var("var", "", {1.5, 2, 2.5});
+    for (const std::string label: {"2", " 2", "2 \t", "+2", "2.0", "2e0", "0.2E1"})
+      CHECK_EQ(var[label], gum::Idx(1));
+    for (const std::string label: {"2,5",
+                                   "2-3",
+                                   "2 3",
+                                   "2kg",
+                                   "0x2",
+                                   "inf",
+                                   "nan",
+                                   "-",
+                                   "",
+                                   " ",
+                                   "1e400",
+                                   "2.7",
+                                   "99999999999999999999999"})
+      CHECK_THROWS_AS(var[label], const gum::NotFound&);
+  }
 }   // namespace gum_tests

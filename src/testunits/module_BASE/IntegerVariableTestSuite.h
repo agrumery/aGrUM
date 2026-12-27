@@ -125,7 +125,7 @@ namespace gum_tests {
     CHECK_EQ(var3.index("4"), gum::Idx(2));
     CHECK_EQ(var3.index("8"), gum::Idx(3));
     CHECK_EQ(var3.index("  8  "), gum::Idx(3));
-    CHECK_EQ(var3.index("  8 7"), gum::Idx(3));
+    CHECK_THROWS_AS(var3.index("  8 7"), const gum::NotFound&);
 
     CHECK_EQ(var3.label(0), "-2");
     CHECK_EQ(var3.label(1), "-1");
@@ -281,5 +281,25 @@ namespace gum_tests {
     // the values are still sorted
     gum::IntegerVariable var("var", "", {5, 1, 9});
     CHECK_EQ(var.integerDomain(), std::vector< int >{1, 5, 9});
+  }
+
+  GUM_TEST(WholeLabelIsRead) {
+    gum::IntegerVariable var("var", "", {1, 2, 7});
+    for (const std::string label: {"2", " 2", "2 \t", "+2", "2.0", "2e0", "0.2E1"})
+      CHECK_EQ(var[label], gum::Idx(1));
+    for (const std::string label: {"2,5",
+                                   "2-3",
+                                   "2 3",
+                                   "2kg",
+                                   "0x2",
+                                   "inf",
+                                   "nan",
+                                   "-",
+                                   "",
+                                   " ",
+                                   "1e400",
+                                   "2.7",
+                                   "99999999999999999999999"})
+      CHECK_THROWS_AS(var[label], const gum::NotFound&);
   }
 }   // namespace gum_tests

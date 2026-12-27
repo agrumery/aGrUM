@@ -56,6 +56,8 @@
 #include <agrum/base/core/hashTable.h>
 #include <agrum/base/variables/discreteVariable.h>
 
+#include <agrum/base/core/utils_string.h>
+
 // to ease IDE parsers
 #include <agrum/base/variables/integerVariable.h>
 
@@ -122,10 +124,8 @@ namespace gum {
 
   /// returns the index of a given label
   INLINE Idx IntegerVariable::index(std::string_view aLabel) const {
-    int x;
-    try {
-      x = std::stoi(std::string{aLabel});
-    } catch (const std::exception&) {
+    long x;
+    if (!parseIntegerLabel(aLabel, x)) {
       GUM_ERROR(NotFound, "label '" << aLabel << "' is unknown in " << toString());
     }
     const Idx ind = std::lower_bound(_domain_.begin(), _domain_.end(), x) - _domain_.begin();

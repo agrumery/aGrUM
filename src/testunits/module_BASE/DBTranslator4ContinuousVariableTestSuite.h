@@ -246,4 +246,31 @@ namespace gum_tests {
     }
   }
 
+  GUM_TEST(NumbersOutOfBounds) {
+    const float                      is_missing = std::numeric_limits< float >::max();
+    const std::vector< std::string > missing{"1e300", "1e-60", "?"};
+
+    // [1;3], as a template and as an interface
+    gum::ContinuousVariable< double >              var("X1", "", 1, 3);
+    const gum::IContinuousVariable&                ivar = var;
+    const gum::Set< std::string >                  all{"1e300", "1e-60", "?"};
+    gum::learning::DBTranslator4ContinuousVariable translator(var, missing, true);
+    gum::learning::DBTranslator4ContinuousVariable itranslator(ivar, missing, true);
+    CHECK_EQ(translator.missingSymbols(), all);
+    CHECK_EQ(itranslator.missingSymbols(), all);
+    CHECK_EQ(translator.translate("1e300").cont_val, is_missing);
+    // the domain can still be extended, up to 0 here
+    CHECK_EQ(translator.translate("5").cont_val, 5.0f);
+    CHECK_EQ(translator.translate("-1").cont_val, -1.0f);
+    CHECK_EQ(translator.missingSymbols(), gum::Set< std::string >{"1e300", "?"});
+    CHECK_THROWS_AS(translator.translate("-1e300"), const gum::TypeError&);
+
+    // not bounded: 1e300 is not a float, 1e-60 is 0
+    gum::learning::DBTranslator4ContinuousVariable translator2(missing);
+    CHECK_EQ(translator2.missingSymbols(), gum::Set< std::string >{"1e300", "?"});
+    CHECK_EQ(translator2.translate("1e300").cont_val, is_missing);
+    CHECK_EQ(translator2.translate("1e-60").cont_val, 0.0f);
+    CHECK_THROWS_AS(translator2.translate("-1e300"), const gum::TypeError&);
+  }
+
 } /* namespace gum_tests */

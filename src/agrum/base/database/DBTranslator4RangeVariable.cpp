@@ -45,7 +45,11 @@
  * @author Christophe GONZALES(_at_AMU) and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
 
+#include <charconv>
+
 #include <agrum/base/database/DBTranslator4RangeVariable.h>
+
+#include <agrum/base/core/utils_string.h>
 
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 
@@ -57,6 +61,13 @@
 namespace gum {
 
   namespace learning {
+
+    // get the integer written in str: false if there is none or if it does not fit in a long
+    static bool _toLong_(const std::string& str, long& value) {
+      if (!DBCell::isInteger(str)) return false;
+      const std::string number = trim_copy(str);
+      return std::from_chars(number.data(), number.data() + number.size(), value).ec == std::errc();
+    }
 
     /// default constructor
     DBTranslator4RangeVariable::DBTranslator4RangeVariable(
@@ -73,8 +84,9 @@ namespace gum {
       // symbol, we record it because it cannot be compomised by updating the
       // domain of the range variable
       bool non_int_symbol_found = false;
+      long missing_val          = 0;
       for (const auto& symbol: this->missing_symbols_) {
-        if (DBCell::isInteger(symbol)) {
+        if (_toLong_(symbol, missing_val)) {
           _status_int_missing_symbols_.insert(symbol, false);
         } else if (!non_int_symbol_found) {
           non_int_symbol_found    = true;
@@ -121,11 +133,10 @@ namespace gum {
         for (auto iter = this->missing_symbols_.beginSafe();
              iter != this->missing_symbols_.endSafe();
              ++iter) {
-          if (DBCell::isInteger(*iter)) {
-            const long missing_val = std::stol(*iter);
-            if ((missing_val >= lower_bound) && (missing_val <= upper_bound)) {
-              this->missing_symbols_.erase(iter);
-            }
+          long missing_val = 0;
+          if (_toLong_(*iter, missing_val) && (missing_val >= lower_bound)
+              && (missing_val <= upper_bound)) {
+            this->missing_symbols_.erase(iter);
           }
         }
       }
@@ -143,8 +154,9 @@ namespace gum {
       // we record it because it cannot be compomised by updating the domain
       // of the range variable. This will be useful for back translations
       bool non_int_symbol_found = false;
+      long missing_val          = 0;
       for (const auto& symbol: this->missing_symbols_) {
-        if (DBCell::isInteger(symbol)) {
+        if (_toLong_(symbol, missing_val)) {
           _status_int_missing_symbols_.insert(symbol, false);
         } else if (!non_int_symbol_found) {
           non_int_symbol_found    = true;
@@ -262,12 +274,12 @@ namespace gum {
         }
 
         // check if str could correspond to a bound of the range variable
-        if (!DBCell::isInteger(s)) {
+        long new_value = 0;
+        if (!_toLong_(s, new_value)) {
           GUM_ERROR(TypeError,
                     "String \"" << str << "\" cannot be translated because "
                                 << "it cannot be converted into an integer");
         }
-        const long new_value = std::stol(s);
 
         // if str corresponds to a missing symbol that we already
         // translated, raise an exception

@@ -178,7 +178,10 @@ namespace gum {
     double draw(Idx indice) const override;
 
     /// from the label to its index in var.
-    /// @throws NotFound
+    /** @param label a decimal number or an interval between two consecutive ticks ("[1;2[")
+     * @throws NotFound if label is neither a number nor an interval of the variable (the whole
+     * text is read: "2,5" and "2.5kg" are not numbers)
+     * @throws OutOfBounds if the variable is not empirical and the number is out of the ticks */
     Idx index(std::string_view label) const override;
     /// from the T+TICKS to its index in var.
     /// @throws NotFound
@@ -212,6 +215,10 @@ namespace gum {
     std::string toFast() const override;
 
     private:
+    /// the index of a (finite) number, for a variable that is not empty
+    /** @throws OutOfBounds if the variable is not empirical and the number is out of the ticks */
+    Idx _indexOfNumber_(double value) const;
+
     /// check the domain
     /**
      * this function use the assumption that the concrete type of the variable is the same as *this

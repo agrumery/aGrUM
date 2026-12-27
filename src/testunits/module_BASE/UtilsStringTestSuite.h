@@ -221,4 +221,31 @@ namespace gum_tests {
     CHECK(gum::isNumericalWithResult("1.2e-8", &res));
     CHECK_EQ(res, 1.2e-8);
   }
+
+  GUM_TEST(WithoutBlanks) {
+    for (const std::string val: {"a b", " a b", "a b \t", "\r\n a b\n"})
+      CHECK_EQ(gum::withoutBlanks(val), "a b");
+    for (const std::string val: {"", " ", " \t\r\n"})
+      CHECK(gum::withoutBlanks(val).empty());
+  }
+
+  GUM_TEST(ParseLabels) {
+    double x = 0;
+    long   n = 0;
+    CHECK(gum::parseNumericalLabel(" -2.5\n", x));
+    CHECK_EQ(x, -2.5);
+    CHECK(!gum::parseNumericalLabel("2 5", x));
+
+    // an integer is exact, even when a double is not
+    CHECK(gum::parseIntegerLabel(" -12 ", n));
+    CHECK_EQ(n, -12L);
+    const long largest = std::numeric_limits< long >::max();
+    CHECK(gum::parseIntegerLabel(std::to_string(largest), n));
+    CHECK_EQ(n, largest);
+    CHECK(gum::parseIntegerLabel("-2e3", n));
+    CHECK_EQ(n, -2000L);
+    for (const std::string label:
+         {"2.7", "1e-3", "1e30", "99999999999999999999999", "2 5", "", " "})
+      CHECK(!gum::parseIntegerLabel(label, n));
+  }
 }   // namespace gum_tests

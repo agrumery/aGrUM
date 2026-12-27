@@ -156,6 +156,28 @@ namespace gum {
   GUM_SHARED_PUBLIC bool parseDecimal(std::string_view val, double& res);
 
   /**
+   * @brief the text without the blanks (space, tab, end of line) around it
+   * @return a view on val (no copy, unlike trim_copy()), empty if val has only blanks
+   */
+  GUM_SHARED_PUBLIC std::string_view withoutBlanks(std::string_view val);
+
+  /**
+   * @brief parse the label of a numerical variable: a decimal number, blanks allowed around it
+   * @param label the whole label is read: "2,5", "2-3" and "2kg" are refused
+   * @param res The parsed value (unspecified if the function returns false)
+   * @return true if label contains a decimal number (see parseDecimal()) and nothing else
+   */
+  GUM_SHARED_PUBLIC bool parseNumericalLabel(std::string_view label, double& res);
+
+  /**
+   * @brief parse the label of an integer variable: an integer, blanks allowed around it
+   * @param label the whole label is read. "2.0" is the integer 2, "2.7" is refused
+   * @param res The parsed value (unspecified if the function returns false)
+   * @return true if label contains an integer in the range of a long and nothing else
+   */
+  GUM_SHARED_PUBLIC bool parseIntegerLabel(std::string_view label, long& res);
+
+  /**
    * @brief parse the decimal numbers of a text, separated by blanks, whatever the locale
    *
    * Each word is read by parseDecimal().

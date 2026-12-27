@@ -46,10 +46,12 @@
  * @author Pierre-Henri WUILLEMIN(_at_LIP6) & Christophe GONZALES(_at_AMU)
  *
  */
+#include <algorithm>
 #include <charconv>
 #include <chrono>
 #include <cmath>
 #include <filesystem>
+#include <limits>
 #include <locale>
 #include <sstream>
 #include <string>
@@ -181,6 +183,31 @@ namespace gum {
     // a subnormal number: the stream fails (ERANGE) but keeps the value read by strtod
     return whole && std::fpclassify(res) == FP_SUBNORMAL;
 #endif
+  }
+
+  std::string_view withoutBlanks(std::string_view val) {
+    const auto first = val.find_first_not_of(" \t\r\n");
+    if (first == std::string_view::npos) return {};
+    return val.substr(first, val.find_last_not_of(" \t\r\n") + 1 - first);
+  }
+
+  bool parseNumericalLabel(std::string_view label, double& res) {
+    return parseDecimal(withoutBlanks(label), res);
+  }
+
+  bool parseIntegerLabel(std::string_view label, long& res) {
+    const auto text         = withoutBlanks(label);
+    const auto end          = text.data() + text.size();
+    const auto [ptr, error] = std::from_chars(text.data(), end, res);
+    if (error == std::errc() && ptr == end) return true;
+
+    // other notations: +2, 2.0, 2e3 (above 2^53, a double is no longer an exact integer)
+    double value;
+    if (!parseDecimal(text, value) || value != std::floor(value)) return false;
+    if (std::abs(value) > std::min(9007199254740992.0, double(std::numeric_limits< long >::max())))
+      return false;
+    res = static_cast< long >(value);
+    return true;
   }
 
 

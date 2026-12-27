@@ -146,7 +146,7 @@ namespace gum {
     /// returns the index of a given label
     /** @param label searched label
      * @return the index of this label
-     * @throw NotFound */
+     * @throw NotFound if the whole label is not a number of the domain */
     Idx index(std::string_view label) const final;
 
     /**

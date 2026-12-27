@@ -131,4 +131,24 @@ namespace gum_tests {
     CHECK_THROWS_AS(gum::RangeVariable("big", "big", std::numeric_limits< gum::Size >::max()),
                     gum::OutOfBounds);
   }
+
+  GUM_TEST(WholeLabelIsRead) {
+    gum::RangeVariable var("var", "", 0, 5);
+    for (const std::string label: {"2", " 2", "2 \t", "+2", "2.0", "2e0", "0.2E1"})
+      CHECK_EQ(var[label], gum::Idx(2));
+    for (const std::string label: {"2,5",
+                                   "2-3",
+                                   "2 3",
+                                   "2kg",
+                                   "0x2",
+                                   "inf",
+                                   "nan",
+                                   "-",
+                                   "",
+                                   " ",
+                                   "1e400",
+                                   "2.7",
+                                   "99999999999999999999999"})
+      CHECK_THROWS_AS(var[label], const gum::NotFound&);
+  }
 }   // namespace gum_tests

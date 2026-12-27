@@ -160,7 +160,7 @@ namespace gum {
 
     /**
      * @return the modality index from the label
-     * @throw NotFound
+     * @throw NotFound if the whole label is not an integer of the range ("2.0" is 2)
      */
     Idx index(std::string_view) const final;
 

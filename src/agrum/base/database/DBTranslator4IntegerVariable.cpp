@@ -45,6 +45,9 @@
  * @author Christophe GONZALES(_at_AMU) and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
 
+#include <cstdlib>
+#include <limits>
+
 #include <agrum/base/database/DBTranslator4IntegerVariable.h>
 
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
@@ -78,8 +81,12 @@ namespace gum {
       for (auto iter = this->missing_symbols_.beginSafe(); iter != this->missing_symbols_.endSafe();
            ++iter) {
         if (DBCell::isInteger(*iter)) {
-          const int missing_val = std::stoi(*iter);
-          if (_variable_.isValue(missing_val)) { this->missing_symbols_.erase(iter); }
+          const long long missing_val = std::strtoll(iter->c_str(), nullptr, 10);
+          if (missing_val >= std::numeric_limits< int >::min()
+              && missing_val <= std::numeric_limits< int >::max()
+              && _variable_.isValue(static_cast< int >(missing_val))) {
+            this->missing_symbols_.erase(iter);
+          }
         }
       }
 

@@ -36,6 +36,11 @@
         - **Tensors**: `maxIn` and `maxOut` returned 2.2e-308 instead of the maximum when all the values were negative.
         - **Exact inference**: with several threads, an exception raised during the inference (memory shortage for
           instance) blocked it forever instead of reaching the caller.
+        - **Learning**: `learnParameters` with a continuous variable raises `GumTypeError` with its name (it was
+          `RuntimeError: C++ Bad Cast`); a column of dates (`2020-01-01`) or of texts such as `1-2` is no longer taken as
+          continuous; a column containing `-` no longer prevents `BNLearner` from being created.
+        - **Learning**: numbers too large for an `int` or a `float` (`12345678901`, `1e300`) no longer prevent
+          `BNLearner` from being created (`stoi: out of range`).
 
     - Optimizations
 
@@ -45,6 +50,8 @@
         - **Exact inference**: without evidence, `evidenceLog2Probability` and `evidenceProbability` of
           `LazyPropagation` and `ShaferShenoyInference` return 0 and 1 without propagation (as the MRF inference):
           `CNMonteCarloSampling` without evidence about 3 % faster.
+        - **Learning**: `BNLearner(csv, bn)`, the texts discretized by the variables of `bn` are read 2 times faster: 0.19 s
+          instead of 0.40 s for 200 000 rows and 10 columns of distinct real numbers.
 
 - aGrUM
 
@@ -63,6 +70,8 @@
           `ShaferShenoyMRFInference` returns 0 for an impossible evidence (it raised `IncompatibleEvidence`).
         - **Credal networks**: `CNMonteCarloSampling` skips the sampled Bayes nets in which the evidence is impossible
           (such a Bayes net usually raised `IncompatibleEvidence`); it raises only if the evidence is impossible in all.
+        - **Learning**: `DBCell::bestType` and `DBCell::bestDBCell` are deprecated after 3.5.1, use
+          `inducedTypeFromString` and `inducedCellFromString`.
 
     - Bug fixes
 
@@ -80,6 +89,15 @@
         - **Tensors**: `maxIn` and `maxOut` returned 2.2e-308 instead of the maximum when all the values were negative.
         - **Schedules**: `SchedulerParallel::execute` blocked forever when an operation raised; the exception now
           reaches the caller.
+        - **Learning**: `learnParameters` with a continuous variable raises `TypeError` with its name (it was
+          `std::bad_cast`), `KTBNLearner` too (it crashed); `DBCell::isReal` no longer accepts `-`, `2020-01-01` nor `1-2`.
+        - **Variables**: `index` of the numerical variables read only the beginning of a text: `2,5`, `2-3` or `2kg` were
+          read as 2, even by `BNLearner` for a `DiscretizedVariable`, and `2.7` as 2 by `RangeVariable` and
+          `IntegerVariable`; they now raise an error. `DiscretizedVariable< float >` accepts very small numbers (`1e-40`).
+        - **Learning**: numbers too large for an `int` or a `float` no longer raise `std::out_of_range` in `BNLearner`
+          nor in `DBCell` (`TypeError`, or the number stays a string).
+        - **Learning**: `DBTranslator4DiscretizedVariable` ignored `isEmpirical` when it was built without missing symbols
+          or from a `DiscretizedVariable< T >`; `DBCell::isReal` accepts `1e+16`.
 
     - Optimizations
 

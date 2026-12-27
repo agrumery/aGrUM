@@ -177,4 +177,58 @@ namespace gum_tests {
     CHECK_THROWS_AS(cell4.real(), const gum::TypeError&);
   }
 
+  GUM_TEST(NumbersRecognized) {
+    for (const std::string str: {"0", "12", "-3", " 12 ", "\t12\r\n", "\n-3"}) {
+      CHECK_MESSAGE(gum::learning::DBCell::isInteger(str), str);
+      CHECK_MESSAGE(gum::learning::DBCell::isReal(str), str);
+    }
+    for (const std::string str: {"1.5", "-1.5", ".5", "5.", "1e3", "-1.5e-3", "2E-10", "1e+16"}) {
+      CHECK_FALSE_MESSAGE(gum::learning::DBCell::isInteger(str), str);
+      CHECK_MESSAGE(gum::learning::DBCell::isReal(str), str);
+    }
+    for (const std::string str:
+         {"",  " \t\r\n", "- 1", "1 2",    "-",     ".", "-.", "--1", "1-2", "2020-01-01", "1-",
+          "e", "1e",      "1e-", "1e-2-3", "1.2.3", "+", "+5", "1e+", "1+2", "1e+-2"}) {
+      CHECK_FALSE_MESSAGE(gum::learning::DBCell::isInteger(str), str);
+      CHECK_FALSE_MESSAGE(gum::learning::DBCell::isReal(str), str);
+    }
+  }
+
+  GUM_TEST(NumbersOutOfBounds) {
+    using gum::learning::DBCell;
+    using EltType = DBCell::EltType;
+    const std::vector< std::string > missing{"?", "1e301"};
+    const auto                       check = [&](const std::string& str, EltType type) {
+      CHECK_EQ(DBCell::inducedTypeFromString(str, missing), type);
+      CHECK_EQ(DBCell::inducedCellFromString(str, missing).type(), type);
+    };
+    check("2147483647", EltType::INTEGER);
+    check("-2147483648", EltType::INTEGER);
+    check("1e-60", EltType::REAL);
+    check("1e301", EltType::MISSING);
+
+    // the numbers that do not fit in an int or a float stay strings
+    for (const std::string str: {"2147483648", "-2147483649", "99999999999999999999999", "1e300"}) {
+      check(str, EltType::STRING);
+      CHECK_EQ(DBCell::inducedCellFromString(str, missing).string(), str);
+      DBCell cell(str);
+      CHECK_THROWS_AS(cell.setInteger(str), const gum::TypeError&);
+      CHECK(!cell.convertType(EltType::INTEGER));
+      CHECK_EQ(cell.string(), str);
+    }
+    DBCell cell(std::string("-1e300"));
+    CHECK_THROWS_AS(cell.setReal("-1e300"), const gum::TypeError&);
+    CHECK(!cell.convertType(EltType::REAL));
+    CHECK_EQ(cell.string(), "-1e300");
+
+    cell.setReal("1e-60");
+    CHECK_EQ(cell.real(), 0.0f);
+    cell.setReal(-2147483648.0f);
+    CHECK(cell.convertType(EltType::INTEGER));
+    CHECK_EQ(cell.integer(), std::numeric_limits< int >::min());
+    for (const float x: {2147483648.0f, 1e20f, -1e20f, std::numeric_limits< float >::infinity()}) {
+      cell.setReal(x);
+      CHECK(!cell.convertType(EltType::INTEGER));
+    }
+  }
 }   // namespace gum_tests

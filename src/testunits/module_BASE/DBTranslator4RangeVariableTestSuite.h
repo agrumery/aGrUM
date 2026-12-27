@@ -620,4 +620,23 @@ namespace gum_tests {
     CHECK_EQ(translator.missingSymbols(), missing_kept);
   }
 
+  GUM_TEST(NumbersOutOfBounds) {
+    const std::string                too_large  = "99999999999999999999999";
+    const auto                       is_missing = std::numeric_limits< std::size_t >::max();
+    const std::vector< std::string > missing{too_large, "3"};
+    gum::RangeVariable               var("X1", "", 2, 4);
+
+    gum::learning::DBTranslator4RangeVariable translator(var, missing, true);
+    CHECK_EQ(translator.missingSymbols(), gum::Set< std::string >{too_large});
+    CHECK_EQ(translator.translate(too_large).discr_val, is_missing);
+    CHECK_EQ(translator.translateBack(gum::learning::DBTranslatedValue{is_missing}), too_large);
+    // the range can still be extended
+    CHECK_EQ(translator.translate("6").discr_val, std::size_t(4));
+    CHECK_THROWS_AS(translator.translate("-" + too_large), const gum::TypeError&);
+
+    gum::learning::DBTranslator4RangeVariable translator2(missing);
+    CHECK_EQ(translator2.translate(too_large).discr_val, is_missing);
+    CHECK_EQ(translator2.translate("7").discr_val, std::size_t(0));
+  }
+
 } /* namespace gum_tests */

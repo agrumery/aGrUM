@@ -181,9 +181,9 @@ namespace gum {
 
     /// sets the content of the DBCell from a string
     INLINE void DBCell::setReal(std::string_view elt) {
-      if (!isReal(elt)) GUM_ERROR(TypeError, "the string does not contain a real number")
-      _val_real_ = std::stof(std::string(elt));
-      _type_     = EltType::REAL;
+      float x;
+      if (!_toReal_(elt, x)) GUM_ERROR(TypeError, "'" << elt << "' is not a real number (float)")
+      setReal(x);
     }
 
     /// returns the DBcell as an integer
@@ -200,9 +200,9 @@ namespace gum {
 
     /// sets the content of the DBCell from a string
     INLINE void DBCell::setInteger(std::string_view elt) {
-      if (!isInteger(elt)) GUM_ERROR(TypeError, "the string does not contain an integer")
-      _val_integer_ = std::stoi(std::string(elt));
-      _type_        = EltType::INTEGER;
+      int x;
+      if (!_toInteger_(elt, x)) GUM_ERROR(TypeError, "'" << elt << "' is not an integer (int)")
+      setInteger(x);
     }
 
     /// returns the DBcell as a string
@@ -247,23 +247,36 @@ namespace gum {
       return false;
     }
 
-    // returns the best type to store a given element encoded as a string
-    INLINE DBCell::EltType DBCell::bestType(std::string_view                  str,
-                                            const std::vector< std::string >& missingVals) {
+    // returns the type induced by the content of a string
+    INLINE DBCell::EltType
+           DBCell::inducedTypeFromString(std::string_view                  str,
+                                         const std::vector< std::string >& missingVals) {
       if (isMissing(str, missingVals)) return EltType::MISSING;
-      if (isInteger(str)) return EltType::INTEGER;
-      if (isReal(str)) return EltType::REAL;
+      if (int x; isInteger(str)) return _toInteger_(str, x) ? EltType::INTEGER : EltType::STRING;
+      if (float x; _toReal_(str, x)) return EltType::REAL;
       return EltType::STRING;
     }
 
-    // returns the DBCell with the best type for an element encoded as a string
+    // returns the DBCell whose type is induced by the content of a string
+    INLINE DBCell DBCell::inducedCellFromString(std::string_view                  str,
+                                                const std::vector< std::string >& missingVals) {
+      if (isMissing(str, missingVals)) return {};
+      // an integer too large for an int is not a real number: the float would not be its value
+      if (int x; isInteger(str)) return _toInteger_(str, x) ? DBCell(x) : DBCell(std::string(str));
+      if (float x; _toReal_(str, x)) return DBCell(x);
+      return DBCell(std::string(str));
+    }
+
+    // deprecated name of inducedTypeFromString
+    INLINE DBCell::EltType DBCell::bestType(std::string_view                  str,
+                                            const std::vector< std::string >& missingVals) {
+      return inducedTypeFromString(str, missingVals);
+    }
+
+    // deprecated name of inducedCellFromString
     INLINE DBCell DBCell::bestDBCell(std::string_view                  str,
                                      const std::vector< std::string >& missingVals) {
-      if (isMissing(str, missingVals)) return {};
-      if (isInteger(str)) return DBCell(std::stoi(std::string(str)));
-      if (isReal(str)) return DBCell(std::stof(std::string(str)));
-
-      return DBCell(std::string(str));
+      return inducedCellFromString(str, missingVals);
     }
 
 
