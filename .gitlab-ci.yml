@@ -374,14 +374,7 @@ macos_pyagrum_py311:
   script:
     - bash $OSX_BUILD $PYTHON_VERSION $TARGET
 
-macos_pyagrum_py315:
-  <<: *mac_win_main_template
-  stage: pyAgrum
-  needs: []
-  tags: ["macos", "conda"]
-  variables: { PYTHON_VERSION: "py315", TARGET: "pyAgrum" }
-  script:
-    - bash $OSX_BUILD $PYTHON_VERSION $TARGET
+# no build with py315 here: slowest host of the CI. See macos_arm_pyagrum_py315, and macos_pyagrum_tests for the wheel.
 
 # --- MacOS ARM ---
 macos_arm_agrum:
