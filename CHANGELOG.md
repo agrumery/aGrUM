@@ -27,6 +27,8 @@
           continuous, hence refused by the learning); `KTBNLearner` and `KTBNAdaptiveLearner` too.
         - **Classifiers**: no progress bar any more in `showROC_PR`, `showROC` and `showPR`: their argument `show_progress`
           is deprecated and ignored.
+        - **Classifiers**: in the figures of `showROC_PR`, one threshold is written above the curve and the other one below:
+          they no longer overlap.
         - **Learning**: `DiscreteTypeProcessor` and `createBNClassifier`, the default `discretizationThreshold` is
           the configuration key `learning.discretizationThreshold` (25, unchanged); a proportion of distinct values is
           given by the new argument `discretizationRatio` (a `discretizationThreshold` less than 1 is deprecated).

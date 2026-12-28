@@ -48,6 +48,7 @@ from typing import Any
 
 import numpy as np
 from matplotlib import pylab
+from matplotlib.patheffects import withStroke
 
 import pyagrum
 from pyagrum import skbn
@@ -471,26 +472,35 @@ def _basicDraw(
     for i in range(1, len(points) - 1):
       ax.plot(points[i][0], points[i][1], "o", color="#55DD55", zorder=6)
 
-  def _show_point_from_thresh(thresh, col, shape):
+  def _show_point_from_thresh(thresh, col, shape, above=False):
+    # the text is below the curve (on the side given by align_threshold), or above it (on the other side)
     fontsize = 10 if shape == "o" else 7
-    inc_threshold = 0.01 if align_threshold == "left" else -0.01
+    on_right = (align_threshold == "left") != above
     point = _getPoint(thresh, thresholds, points)
     ax.plot(point[0], point[1], shape, color=col, zorder=6)
-    ax.text(
-      point[0] + inc_threshold,
-      point[1] - 0.01,
+    text = ax.text(
+      point[0] + (0.01 if on_right else -0.01),
+      point[1] + (0.01 if above else -0.01),
       f"{thresh:.4f}",
       {"color": col, "fontsize": fontsize},
-      horizontalalignment=align_threshold,
-      verticalalignment="top",
+      horizontalalignment="left" if on_right else "right",
+      verticalalignment="bottom" if above else "top",
       rotation=0,
       clip_on=False,
+      path_effects=[withStroke(linewidth=2, foreground="white")],  # readable over the curve
     )
+    if above:  # shifted if needed, not to hide the labels of the axis
+      box = text.get_window_extent().transformed(ax.transData.inverted())
+      text.set_x(text.get_position()[0] + max(0.0, -box.x0) - max(0.0, box.x1 - 1.0))
 
   if thresholds_to_show is not None:
-    _show_point_from_thresh(thresholds_to_show[0], main_color, shape="o")
-    if len(thresholds_to_show) > 1:
-      _show_point_from_thresh(thresholds_to_show[1], secondary_color, shape=".")
+    if len(thresholds_to_show) == 1:
+      _show_point_from_thresh(thresholds_to_show[0], main_color, shape="o")
+    else:
+      # the highest point has its text above the curve, the other one below: the two texts cannot overlap
+      y0, y1 = (_getPoint(t, thresholds, points)[1] for t in thresholds_to_show[:2])
+      _show_point_from_thresh(thresholds_to_show[0], main_color, shape="o", above=y0 >= y1)
+      _show_point_from_thresh(thresholds_to_show[1], secondary_color, shape=".", above=y0 < y1)
       if len(thresholds_to_show) > 2:
         for i in range(2, len(thresholds_to_show)):
           _show_point_from_thresh(thresholds_to_show[i], last_color, shape=".")

@@ -288,6 +288,24 @@ class BNClassifierFromTrainedModelTestCase(pyAgrumTestCase):
         exact = sklearn.metrics.roc_auc_score(df["Y"] == label, np.array(posteriors)[:, i])
         self.assertAlmostEqual(auc, exact, delta=1e-9)
 
+  def testThresholdsDoNotOverlap(self):
+    # the two thresholds are often close to each other: one is written above the curve, the other one below
+    with matplotlib.pyplot.ioff():
+      for seed in range(10):
+        gum.initRandom(seed + 1)
+        bn = gum.fastBN("Y->A[4]->B[4];Y->C[4];Y->D[5]")
+        bn.cpt("Y").fillWith([0.5, 0.5])
+        df = gum.generateSample(bn, 300, None, show_progress=False)[0]
+        _, thresholdROC, _, thresholdPR = bn2roc.showROC_PR(bn, df, "Y", "1", show_fig=False)
+        fig = matplotlib.pyplot.gcf()
+        fig.canvas.draw()
+        shown = {f"{thresholdROC:.4f}", f"{thresholdPR:.4f}"}
+        for ax in fig.axes:
+          boxes = [t.get_window_extent() for t in ax.texts if t.get_text() in shown]
+          self.assertEqual(len(boxes), 2)
+          self.assertFalse(boxes[0].overlaps(boxes[1]), f"seed {seed}, {ax.get_title()}")
+        matplotlib.pyplot.close("all")
+
   def testShowProgressIsDeprecated(self):
     bn = gum.fastBN("Y->A[3];Y->B[3]")
     bn.cpt("Y").fillWith([0.5, 0.5])
