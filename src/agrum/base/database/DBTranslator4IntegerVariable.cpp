@@ -45,10 +45,11 @@
  * @author Christophe GONZALES(_at_AMU) and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
 
-#include <cstdlib>
 #include <limits>
 
 #include <agrum/base/database/DBTranslator4IntegerVariable.h>
+
+#include <agrum/base/core/utils_string.h>
 
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 
@@ -80,13 +81,12 @@ namespace gum {
       // remove all the missing symbols corresponding to a number belonging to the variable
       for (auto iter = this->missing_symbols_.beginSafe(); iter != this->missing_symbols_.endSafe();
            ++iter) {
-        if (DBCell::isInteger(*iter)) {
-          const long long missing_val = std::strtoll(iter->c_str(), nullptr, 10);
-          if (missing_val >= std::numeric_limits< int >::min()
-              && missing_val <= std::numeric_limits< int >::max()
-              && _variable_.isValue(static_cast< int >(missing_val))) {
-            this->missing_symbols_.erase(iter);
-          }
+        long missing_val = 0;
+        if (parseIntegerLabel(*iter, missing_val)
+            && missing_val >= std::numeric_limits< int >::min()
+            && missing_val <= std::numeric_limits< int >::max()
+            && _variable_.isValue(static_cast< int >(missing_val))) {
+          this->missing_symbols_.erase(iter);
         }
       }
 

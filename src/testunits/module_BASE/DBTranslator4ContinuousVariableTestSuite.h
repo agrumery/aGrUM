@@ -273,4 +273,14 @@ namespace gum_tests {
     CHECK_THROWS_AS(translator2.translate("-1e300"), const gum::TypeError&);
   }
 
+  GUM_TEST(NumbersWithASign) {
+    gum::learning::DBTranslator4ContinuousVariable translator(
+        std::vector< std::string >{"+7", "?"});
+    CHECK_EQ(translator.missingSymbols(), gum::Set< std::string >{"?"});
+    CHECK_EQ(translator.translate("+2.5").cont_val, 2.5f);
+    CHECK_EQ(translator.translate("-2.5").cont_val, -2.5f);
+    CHECK_THROWS_AS(translator.translate("+-2.5"), const gum::TypeError&);
+    CHECK_THROWS_AS(translator.translate("+"), const gum::TypeError&);
+  }
+
 } /* namespace gum_tests */

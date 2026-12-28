@@ -43,7 +43,6 @@ from typing import Any
 
 import numpy
 import pandas
-import pandas as pd
 import sklearn
 
 import pyagrum
@@ -246,7 +245,7 @@ def _listIdtoName(bn: pyagrum.BayesNet, liste: list[int]):
   return [bn.variable(i).name() for i in liste]
 
 
-def _createDataFrameFromNDArrays(X, y, target: str, variableNameIndexDictionary: dict[str, int]) -> pd.DataFrame:
+def _createDataFrameFromNDArrays(X, y, target: str, variableNameIndexDictionary: dict[str, int]) -> pandas.DataFrame:
   """
   Creates the dataframe used by the fit function to learn the network structure and its parameters
 
@@ -269,8 +268,8 @@ def _createDataFrameFromNDArrays(X, y, target: str, variableNameIndexDictionary:
 
   # verifies if the shape of
   X, y = sklearn.utils.check_X_y(X, y, dtype=None, accept_sparse=True)
-  y = pd.DataFrame(y, columns=[target])
+  y = pandas.DataFrame(y, columns=[target])
   variableList = [k for k, v in sorted(variableNameIndexDictionary.items(), key=(lambda item: item[1]), reverse=False)]
-  X = pd.DataFrame(X, columns=variableList)
+  X = pandas.DataFrame(X, columns=variableList)
 
-  return pd.concat([y, X], axis=1)
+  return pandas.concat([y, X], axis=1)

@@ -46,10 +46,12 @@
  */
 
 #include <cmath>
-#include <cstdlib>
+#include <limits>
 
 #include <agrum/base/database/DBCell.h>
 #include <agrum/base/database/DBTranslator4ContinuousVariable.h>
+
+#include <agrum/base/core/utils_string.h>
 
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 
@@ -61,13 +63,6 @@
 namespace gum {
 
   namespace learning {
-    // get the number written in str: false if there is none or if it is too large for a float
-    static bool _toFloat_(const std::string& str, float& value) {
-      if (!DBCell::isReal(str)) return false;
-      value = std::strtof(str.c_str(), nullptr);
-      return std::isfinite(value);
-    }
-
     /// default constructor
     DBTranslator4ContinuousVariable::DBTranslator4ContinuousVariable(
         const std::vector< std::string >& missing_symbols,
@@ -84,7 +79,7 @@ namespace gum {
       for (auto iter = this->missing_symbols_.beginSafe(); iter != this->missing_symbols_.endSafe();
            ++iter) {
         float missing_val = 0.0f;
-        if (_toFloat_(*iter, missing_val)) { this->missing_symbols_.erase(iter); }
+        if (parseFloatLabel(*iter, missing_val)) { this->missing_symbols_.erase(iter); }
       }
 
       // the remaining symbols are not numbers. Take the first one as
@@ -138,7 +133,7 @@ namespace gum {
       for (auto iter = this->missing_symbols_.beginSafe(); iter != this->missing_symbols_.endSafe();
            ++iter) {
         float missing_val = 0.0f;
-        if (_toFloat_(*iter, missing_val)) {
+        if (parseFloatLabel(*iter, missing_val)) {
           if ((missing_val >= lower_bound) && (missing_val <= upper_bound)) {
             this->missing_symbols_.erase(iter);
           } else _status_float_missing_symbols_.insert(*iter, false);
@@ -230,7 +225,7 @@ namespace gum {
       const std::string s(str);
       // check if the string is actually a number
       float number = 0.0f;
-      if (!_toFloat_(s, number)) {
+      if (!parseFloatLabel(s, number)) {
         if (this->isMissingSymbol(str)) {
           return DBTranslatedValue{std::numeric_limits< float >::max()};
         } else
@@ -280,7 +275,8 @@ namespace gum {
         // value within the new bounds of the variable
         for (const auto& missing: _status_float_missing_symbols_) {
           if (missing.second) {
-            const float miss_val = std::strtof(missing.first.c_str(), nullptr);
+            float miss_val = 0.0f;
+            parseFloatLabel(missing.first, miss_val);
             if ((miss_val >= number) && (miss_val <= upper_bound)) {
               GUM_ERROR(OperationNotAllowed,
                         "String \"" << str << "\" cannot be translated because "
@@ -296,7 +292,8 @@ namespace gum {
              iter != _status_float_missing_symbols_.endSafe();
              ++iter) {
           if (iter.val() == false) {
-            const float miss_val = std::strtof(iter.key().c_str(), nullptr);
+            float miss_val = 0.0f;
+            parseFloatLabel(iter.key(), miss_val);
             if ((miss_val >= number) && (miss_val <= upper_bound)) {
               this->missing_symbols_.erase(iter.key());
               _status_float_missing_symbols_.erase(iter);
@@ -313,7 +310,8 @@ namespace gum {
         // value within the new bounds of the variable
         for (const auto& missing: _status_float_missing_symbols_) {
           if (missing.second) {
-            const float miss_val = std::strtof(missing.first.c_str(), nullptr);
+            float miss_val = 0.0f;
+            parseFloatLabel(missing.first, miss_val);
             if ((miss_val >= lower_bound) && (miss_val <= number)) {
               GUM_ERROR(OperationNotAllowed,
                         "String \"" << str << "\" cannot be translated because "
@@ -329,7 +327,8 @@ namespace gum {
              iter != _status_float_missing_symbols_.endSafe();
              ++iter) {
           if (iter.val() == false) {
-            const float miss_val = std::strtof(iter.key().c_str(), nullptr);
+            float miss_val = 0.0f;
+            parseFloatLabel(iter.key(), miss_val);
             if ((miss_val >= lower_bound) && (miss_val <= number)) {
               this->missing_symbols_.erase(iter.key());
               _status_float_missing_symbols_.erase(iter);

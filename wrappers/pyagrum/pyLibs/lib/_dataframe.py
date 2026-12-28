@@ -125,6 +125,13 @@ def _encodePolars(column) -> tuple[list[str], Any]:
   return labels, numpy.ascontiguousarray(codes.fill_null(-1).to_numpy(), dtype=numpy.int32)
 
 
+def _doubles(values) -> Any:
+  """an array of numbers as float64: a float32 gives the number that its text represents (0.7, not 0.699999988)"""
+  if values.dtype.kind == "f" and values.dtype.itemsize < 8:
+    values = values.astype(str)
+  return values.astype("float64", copy=False)
+
+
 def _pandasNumbers(column) -> Any:
   """the numbers of a pandas.Series (NaN for a missing value), None if there are other values"""
   import numpy
@@ -134,7 +141,7 @@ def _pandasNumbers(column) -> Any:
   if column.dtype.kind == "O" and not set(map(type, column.tolist())) <= {int, float}:
     return None
   try:
-    return column.to_numpy(dtype=numpy.float64)
+    return _doubles(column.to_numpy())
   except OverflowError:  # a very large int
     return None
 
@@ -146,7 +153,7 @@ def _polarsNumbers(column) -> Any:
   # NaN is not a missing value for polars
   if not column.dtype.is_numeric() or (column.dtype.is_float() and column.is_nan().any()):
     return None
-  return column.cast(polars.Float64).to_numpy()
+  return _doubles((column if column.dtype.is_float() else column.cast(polars.Float64)).to_numpy())
 
 
 def _numbers(column, variable) -> Any:

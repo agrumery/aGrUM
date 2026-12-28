@@ -47,12 +47,16 @@
  *
  * @author Christophe GONZALES(_at_AMU) and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
+#include <cmath>
+#include <limits>
 #include <sstream>
 #include <utility>
 
 #include <agrum/agrum.h>
 
 #include <agrum/base/variables/continuousVariable.h>
+
+#include <agrum/base/core/utils_string.h>
 
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 
@@ -139,15 +143,20 @@ namespace gum {
     return *this;
   }
 
-  /// returns the GUM_SCALAR corresponding to a string (unspecialized version)
+  /// returns the GUM_SCALAR corresponding to a string
   template < GUM_Numeric GUM_SCALAR >
   GUM_SCALAR ContinuousVariable< GUM_SCALAR >::operator[](std::string_view str) const {
-    std::istringstream stream{std::string(str)};
-    GUM_SCALAR         value;
-    stream >> value;
+    double number;
+    if (!parseNumericalLabel(str, number)) {
+      if (std::isnan(number)) GUM_ERROR(TypeError, "the value is not a number")
+      GUM_ERROR(OutOfBounds, "the value is too huge or too small")
+    }
+    if (std::abs(number) > static_cast< double >(std::numeric_limits< GUM_SCALAR >::max()))
+      GUM_ERROR(OutOfBounds, "the value is too huge")
 
+    const auto value = static_cast< GUM_SCALAR >(number);
     if (belongs(value)) return value;
-    else GUM_ERROR(OutOfBounds, "the value does not delong to the domain of the variable")
+    else GUM_ERROR(OutOfBounds, "the value does not belong to the domain of the variable")
   }
 
   /// returns the lower bound of the domain of the variable

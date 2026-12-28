@@ -45,8 +45,7 @@
  * @author Christophe GONZALES(_at_AMU) and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
 #include <cmath>
-#include <cstdio>
-#include <cstdlib>
+#include <format>
 #include <limits>
 
 #include <agrum/base/database/DBCell.h>
@@ -132,9 +131,7 @@ namespace gum {
 
     // get the float written in a string
     bool DBCell::_toReal_(std::string_view str, float& value) {
-      if (!isReal(str)) return false;
-      value = std::strtof(std::string(str).c_str(), nullptr);
-      return std::isfinite(value);
+      return isReal(str) && parseFloatLabel(str, value);
     }
 
     // try to convert the content of the DBCell into another type
@@ -190,9 +187,7 @@ namespace gum {
         case EltType::STRING :
           switch (_type_) {
             case EltType::REAL : {
-              char buffer[100];
-              snprintf(buffer, 100, "%g", _val_real_);
-              const std::string str(buffer);
+              const std::string str = std::format("{:g}", _val_real_);
               if (!_strings_().existsFirst(str)) {
                 _strings_().insert(str, _string_max_index_);
                 _val_index_ = _string_max_index_;
@@ -255,11 +250,7 @@ namespace gum {
       switch (_type_) {
         case EltType::STRING : return _strings_().first(_val_index_);
 
-        case EltType::REAL : {
-          char buffer[100];
-          snprintf(buffer, 100, "%g", _val_real_);
-          return {buffer};
-        }
+        case EltType::REAL : return std::format("{:g}", _val_real_);
 
         case EltType::INTEGER : return std::to_string(_val_integer_);
 

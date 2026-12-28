@@ -45,23 +45,24 @@
  * @author Lionel TORTI, Christophe GONZALES(_at_AMU) and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
 
+#include <format>
+
 #include <agrum/base/database/nanodbcParser.h>
 
 #ifdef _ODBC
 
-#ifndef DOXYGEN_SHOULD_SKIP_THIS
+#  ifndef DOXYGEN_SHOULD_SKIP_THIS
 
 /// include the inlined functions if necessary
-#  ifdef GUM_NO_INLINE
-#    include <agrum/base/database/nanodbcParser_inl.h>
-#  endif /* GUM_NO_INLINE */
+#    ifdef GUM_NO_INLINE
+#      include <agrum/base/database/nanodbcParser_inl.h>
+#    endif /* GUM_NO_INLINE */
 
 namespace gum {
 
   namespace learning {
     /// Default constructor
     NanodbcParser::NanodbcParser() { GUM_CONSTRUCTOR(NanodbcParser); }
-
 
     /// constructor that executes an SQL query if the connection is active
     NanodbcParser::NanodbcParser(nanodbc::connection& connexion, const std::string& query) {
@@ -73,10 +74,8 @@ namespace gum {
       GUM_CONSTRUCTOR(NanodbcParser);
     }
 
-
     /// destructor
     NanodbcParser::~NanodbcParser() { GUM_DESTRUCTOR(NanodbcParser); }
-
 
     /// Gets the next line of the SQL stream and parses it.
     bool NanodbcParser::next() {
@@ -98,7 +97,6 @@ namespace gum {
       try {
         if (_result_.next()) {
           const std::size_t nb_cols = std::size_t(_result_.columns());
-          char              str[100];   // buffer for retrieving floats
           for (std::size_t i = 0; i < nb_cols; ++i) {
             const short pos(i);
             try {
@@ -109,8 +107,7 @@ namespace gum {
               // WARNING: using a get<string> to get the content of a
               // real-valued field will provide incorrect results
               if ((type >= SQL_NUMERIC) && (type <= SQL_DOUBLE)) {
-                snprintf(str, 100, "%g", _result_.get< float >(pos));
-                _data_[i] = str;
+                _data_[i] = std::format("{:g}", _result_.get< float >(pos));
               } else {
                 _data_[i] = _result_.get< std::string >(pos);
               }
@@ -136,6 +133,6 @@ namespace gum {
 
 } /* namespace gum */
 
-#endif /* DOXYGEN_SHOULD_SKIP_THIS */
+#  endif /* DOXYGEN_SHOULD_SKIP_THIS */
 
-#endif // _ODBC
+#endif   // _ODBC

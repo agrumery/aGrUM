@@ -231,4 +231,17 @@ namespace gum_tests {
       CHECK(!cell.convertType(EltType::INTEGER));
     }
   }
+
+  GUM_TEST(DecimalCommaLocale) {
+    DecimalCommaLocaleGuard locale;
+    if (!locale.active()) return;
+
+    gum::learning::DBCell cell;
+    cell.setReal("0.5");
+    CHECK_EQ(cell.real(), 0.5f);
+    CHECK(cell.convertType(gum::learning::DBCell::EltType::STRING));
+    CHECK_EQ(cell.string(), "0.5");
+    CHECK(cell.convertType(gum::learning::DBCell::EltType::REAL));
+    CHECK_EQ(cell.real(), 0.5f);
+  }
 }   // namespace gum_tests

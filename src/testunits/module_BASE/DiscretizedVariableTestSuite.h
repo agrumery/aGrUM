@@ -545,4 +545,34 @@ namespace gum_tests {
     const gum::DiscretizedVariable< float > empirical("x", "", {0.5f, 1.5f, 2.5f}, true);
     CHECK(empirical != d);
   }
+
+  GUM_TEST(IndexOfAnInterval) {
+    gum::DiscretizedVariable< double > d("d", "", {0.0, 0.7, 1e-3 + 1.0, 2.5});
+    gum::DiscretizedVariable< float >  f("f", "", {0.0f, 0.7f, 2.5f});
+    const auto                         check = [&] {
+      for (gum::Idx i = 0; i < d.domainSize(); ++i)
+        CHECK_EQ(d.index(d.label(i)), i);
+      CHECK_EQ(d.index("[0;0.7["), gum::Idx(0));
+      CHECK_EQ(d.index(" ( 0.7 , 1.001 ] "), gum::Idx(1));
+      CHECK_EQ(f.index("[0.7;2.5]"), gum::Idx(1));
+      for (const std::string bad: {"",
+                                   "[",
+                                   "[]",
+                                   "[;]",
+                                   ";",
+                                   "[0;0.7",
+                                   "0;0.7]",
+                                   "[0;0.7]x",
+                                   "[0:0.7]",
+                                   "[0;0,7]",
+                                   "[0;0.7;1.001]"}) {
+        INFO(bad);
+        CHECK_THROWS_AS(d.index(bad), const gum::NotFound&);
+      }
+    };
+    check();
+
+    DecimalCommaLocaleGuard locale;
+    if (locale.active()) check();
+  }
 }   // namespace gum_tests

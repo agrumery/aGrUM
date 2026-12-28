@@ -132,25 +132,27 @@ namespace gum {
   /**
    * @brief return true is a string contains a numerical (double) value
    * @param s A string
-   * @return true if s exactly contains a double
+   * @return true if s exactly contains a decimal number (see parseDecimal())
    */
   GUM_SHARED_PUBLIC bool isNumerical(std::string_view val);
 
   /**
    * @brief return true is a string contains a numerical (double) value
    * @param s A string     *
-   * @return true if s exactly contains a double
+   * @return true if s exactly contains a decimal number (see parseDecimal())
    */
   GUM_SHARED_PUBLIC bool isNumericalWithResult(std::string_view val, double* res);
 
   /**
    * @brief parse a decimal number, whatever the locale of the program
    *
-   * Unlike isNumerical(), only the decimal notation (with a '.') and the scientific notation are
-   * accepted: hexadecimal, "inf" and "nan" are refused, on every platform. A subnormal number
-   * (4.9e-324) is accepted; a number out of the range of a double (1e400, 1e-400) is refused.
+   * Every real number read by aGrUM in a text is read by this function. Only the decimal notation
+   * (with a '.') and the scientific notation are accepted: hexadecimal, "inf" and "nan" are
+   * refused, on every platform. A subnormal number (4.9e-324) is accepted; a number out of the
+   * range of a double (1e400, 1e-400) is refused.
    * @param val A string, without leading or trailing space
-   * @param res The parsed value (unspecified if the function returns false)
+   * @param res The parsed value. If the function returns false: infinite (with its sign) if the
+   * number is too large, 0 if it is too small, NaN if val is not a decimal number
    * @return true if val exactly contains a finite decimal number
    */
   GUM_SHARED_PUBLIC bool parseDecimal(std::string_view val, double& res);
@@ -168,6 +170,15 @@ namespace gum {
    * @return true if label contains a decimal number (see parseDecimal()) and nothing else
    */
   GUM_SHARED_PUBLIC bool parseNumericalLabel(std::string_view label, double& res);
+
+  /**
+   * @brief parse the label of a numerical variable stored as a float
+   * @param label The label, blanks around it are ignored
+   * @param res The parsed value, rounded to a float (unchanged if the function returns false)
+   * @return true if label contains a decimal number (see parseNumericalLabel()) in the range of a
+   * float; a number too small for a float (1e-60) is 0
+   */
+  GUM_SHARED_PUBLIC bool parseFloatLabel(std::string_view label, float& res);
 
   /**
    * @brief parse the label of an integer variable: an integer, blanks allowed around it

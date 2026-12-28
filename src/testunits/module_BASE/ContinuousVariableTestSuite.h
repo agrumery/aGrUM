@@ -146,4 +146,24 @@ namespace gum_tests {
     CHECK_EQ(var2.toString(), ("x2" + domain));
     CHECK_EQ(var2.toStringWithDescription(), var2.description() + domain);
   }
+
+  GUM_TEST(NumbersReadFromTexts) {
+    const gum::ContinuousVariable< double > x("x", "");
+    const gum::ContinuousVariable< float >  y("y", "");
+    const auto                              check = [&] {
+      CHECK_EQ(x["0.5"], 0.5);
+      CHECK_EQ(x[" +1.5e2 "], 150.0);
+      CHECK_EQ(y["0.7"], 0.7f);
+      CHECK_THROWS_AS(x["0,5"], const gum::TypeError&);
+      CHECK_THROWS_AS(x[""], const gum::TypeError&);
+      CHECK_THROWS_AS(y["1.5 2"], const gum::TypeError&);
+      CHECK_THROWS_AS(x["1e400"], const gum::OutOfBounds&);
+      CHECK_THROWS_AS(x["1e-400"], const gum::OutOfBounds&);
+      CHECK_THROWS_AS(y["-1e300"], const gum::OutOfBounds&);
+    };
+    check();
+
+    DecimalCommaLocaleGuard locale;
+    if (locale.active()) check();
+  }
 }   // namespace gum_tests

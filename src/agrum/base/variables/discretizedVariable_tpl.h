@@ -267,26 +267,25 @@ namespace gum {
     // first check if the whole label, but the blanks around it, is a number
     if (double value; parseNumericalLabel(label, value)) return _indexOfNumber_(value);
 
-    // second check if label contains an interval '[t1;t2]'
-    std::istringstream ii(std::string{label});
-    T_TICKS            target;
-    T_TICKS            t2;
-    char               c1;
-    char               c2;
-    char               c3;
-    if (!(ii >> c1 >> target >> c2 >> t2 >> c3)) {
+    // second check if label is an interval '[t1;t2]'
+    const auto interval = withoutBlanks(label);
+    const auto sep      = interval.find_first_of(",;");
+    double     lower;
+    double     upper;
+    if (interval.size() < 2 || sep == std::string_view::npos
+        || !parseNumericalLabel(interval.substr(1, sep - 1), lower)
+        || !parseNumericalLabel(interval.substr(sep + 1, interval.size() - sep - 2), upper)) {
       GUM_ERROR(NotFound, "Bad label : " << label << " for " << *this)
     }
-
-    // check if a char is in a string
-    const std::string s1{"[]()"};
-    if (const std::string s2{",;"}; s1.find(c1) == std::string::npos
-                                    || (s1.find(c3) == std::string::npos)
-                                    || (s2.find(c2) == std::string::npos)) {
+    if (constexpr std::string_view brackets = "[]()";
+        brackets.find(interval.front()) == std::string_view::npos
+        || brackets.find(interval.back()) == std::string_view::npos) {
       GUM_ERROR(NotFound, "Bad syntax for interval : " << label << " for " << *this)
     }
 
-    const Idx it1 = pos_(target);
+    const auto target = static_cast< T_TICKS >(lower);
+    const auto t2     = static_cast< T_TICKS >(upper);
+    const Idx  it1    = pos_(target);
 
     if ((it1 + 1 >= _ticks_.size()) || (t2 != _ticks_[it1 + 1])) {
       GUM_ERROR(NotFound, "Bad interval : " << label << " for " << *this)

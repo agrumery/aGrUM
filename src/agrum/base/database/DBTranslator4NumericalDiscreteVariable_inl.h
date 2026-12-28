@@ -68,7 +68,7 @@ namespace gum {
         DBTranslator4NumericalDiscreteVariable::translate(std::string_view str) {
       // try to get the index of str within the NumericalDiscrete variable.
       double     d;
-      const bool b = isNumericalWithResult(str, &d);
+      const bool b = parseNumericalLabel(str, d);
       if (b) {
         std::string cstr = compact_tostr(d);
         // 0 and -0 are the same value

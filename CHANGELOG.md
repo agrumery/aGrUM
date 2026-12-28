@@ -34,6 +34,8 @@
 
     - Bug fixes
 
+        - **Learning**: `BNLearner(source, bn)`, the numbers of the discretized variables were read with 7 digits: large
+          numbers (dates in seconds) were counted in a wrong interval, close ticks raised `DuplicateElement`.
         - **Learning**: `BNLearner` and the k-TBN learners, a column of integers not written in the usual way (`01`, `007`,
           `-0`: codes) keeps its labels; the constructor raised `OperationNotAllowed`.
         - **Classifiers**: no more `IncompatibleEvidence` in the predictions of `BNClassifier` when the target has so many
@@ -82,6 +84,8 @@
           no longer read: 0.01 s instead of 1.9 s if `bn` has 2 of these 37 columns.
         - **Core**: the tables indexed by strings are no longer slow for strings of 8 characters that begin alike (`node_100`,
           `20200101`): `BNLearner` on 20 000 distinct dates 0.01 s instead of 0.96 s, `idFromName` up to 6 times faster.
+        - **Learning**: `BNLearner`, the time to read a column is no longer quadratic in its number of distinct texts:
+          0.02 s instead of 16 s for 40 000 distinct texts.
         - **Learning**: `BNLearner(csv, bn)`, the texts discretized by the variables of `bn` are read 2 times faster: 0.19 s
           instead of 0.40 s for 200 000 rows and 10 columns of distinct real numbers.
         - **Classifiers**: the probabilities of `BNClassifier` are computed for all the rows at once (same values): for
@@ -142,10 +146,16 @@
         - **Variables**: `index` of the numerical variables read only the beginning of a text: `2,5`, `2-3` or `2kg` were
           read as 2, even by `BNLearner` for a `DiscretizedVariable`, and `2.7` as 2 by `RangeVariable` and
           `IntegerVariable`; they now raise an error. `DiscretizedVariable< float >` accepts very small numbers (`1e-40`).
+        - **Learning**: the real numbers of a database, and of `ContinuousVariable`, are read and written with a `.` whatever the
+          locale of the program (`0.5` was not a number after `setlocale(LC_ALL, "fr_FR.UTF-8")`). As everywhere else,
+          `1e-400`, `inf` and `0x10` are no longer numbers there, nor for `isNumerical`.
+        - **Learning**: `BNLearner(data, bn)`, a `RangeVariable` or an `IntegerVariable` of `bn` accepts `1.0` for 1, as `index`: a
+          pandas column of integers with missing values raised an error.
         - **PRM**: the name of a class with several parameters (`Printer<lambda=0.4,t=4>`) could change from one run to the
           next, and the same parameters could give two classes: the parameters are now sorted by name.
         - **Learning**: numbers too large for an `int` or a `float` no longer raise `std::out_of_range` in `BNLearner`
           nor in `DBCell` (`TypeError`, or the number stays a string).
+        - **Learning**: `DBTranslator4DiscretizedVariable` reads the ticks and the numbers as doubles (they were floats).
         - **Learning**: `DBTranslator4DiscretizedVariable` ignored `isEmpirical` when it was built without missing symbols
           or from a `DiscretizedVariable< T >`; `DBCell::isReal` accepts `1e+16`.
 

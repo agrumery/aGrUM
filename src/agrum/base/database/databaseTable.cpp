@@ -701,7 +701,7 @@ namespace gum::learning {
       double x = 0.0;
       // a label with spaces (never read from a CSV file) is not the label of a numerical variable
       if (!DBCell::isReal(label) || label.find_first_of(" \t\r\n") != std::string::npos
-          || !isNumericalWithResult(label, &x) || !std::isfinite(x))
+          || !parseDecimal(label, x))
         return nullptr;
       values.push_back(x == 0.0 ? 0.0 : x);   // no -0
       only_int = only_int && DBCell::isInteger(label);

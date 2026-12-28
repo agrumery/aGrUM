@@ -142,6 +142,49 @@ namespace gum_tests {
     std::setlocale(LC_NUMERIC, previous.c_str());
   }
 
+  GUM_TEST(ParseDecimalOfARefusedNumber) {
+    const double inf = std::numeric_limits< double >::infinity();
+    double       res = 0;
+    for (const auto& [s, expected]:
+         std::vector< std::pair< std::string, double > >{{"1e400", inf},
+                                                         {"-1e400", -inf},
+                                                         {"1e-400", 0.0},
+                                                         {"-0.001e-400", 0.0}}) {
+      INFO(s);
+      CHECK(!gum::parseDecimal(s, res));
+      CHECK_EQ(res, expected);
+    }
+    for (const std::string s: {"", "0,5", "1.5x", "inf", "1e", " 1"}) {
+      INFO(s);
+      res = 0;
+      CHECK(!gum::parseDecimal(s, res));
+      CHECK(std::isnan(res));
+    }
+    for (const std::string s: {"0", "-0", "0.00", "0e5", ".0e-400"}) {
+      INFO(s);
+      CHECK(gum::parseDecimal(s, res));
+      CHECK_EQ(res, 0.0);
+    }
+    for (const std::string s: {"0x10", "inf", "nan"})
+      CHECK(!gum::isNumerical(s));
+  }
+
+  GUM_TEST(ParseFloatLabel) {
+    float res = 5.0f;
+    for (const std::string s: {"1e300", "-1e300", "1e400", "1,5", "", "abc"}) {
+      INFO(s);
+      CHECK(!gum::parseFloatLabel(s, res));
+      CHECK_EQ(res, 5.0f);
+    }
+    CHECK(gum::parseFloatLabel(" +0.7 ", res));
+    CHECK_EQ(res, 0.7f);
+    CHECK(gum::parseFloatLabel("1e-60", res));
+    CHECK_EQ(res, 0.0f);
+    CHECK_EQ(gum::compact_tostr(2.5), "2.5");
+    CHECK_EQ(gum::compact_tostr(1.23456789), "1.234568");
+    CHECK_EQ(gum::compact_tostr(-1e20), "-1e+20");
+  }
+
   GUM_TEST(ParseDecimals) {
     CHECK_EQ(gum::parseDecimals("0.5 1e-3\t -2"), std::vector< double >{0.5, 1e-3, -2.0});
     CHECK(gum::parseDecimals("").empty());

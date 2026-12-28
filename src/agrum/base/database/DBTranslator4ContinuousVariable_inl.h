@@ -41,6 +41,8 @@
 #pragma once
 
 
+#include <format>
+
 #include <agrum/base/database/DBTranslator4ContinuousVariable.h>   // to ease IDE parser
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 
@@ -74,9 +76,7 @@ namespace gum {
                       << "domain of the continuous variable");
       }
 
-      char buffer[100];
-      snprintf(buffer, 100, "%g", translated_val.cont_val);
-      return {buffer};
+      return std::format("{:g}", translated_val.cont_val);
     }
 
     /// indicates whether the translations should be reordered

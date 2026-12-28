@@ -212,15 +212,6 @@ namespace gum {
   template < typename T_VAL >
   std::ostream& operator<<(std::ostream&, const ContinuousVariable< T_VAL >&);
 
-
-  // specialized operator[] for real numbers
-  template <>
-  float ContinuousVariable< float >::operator[](std::string_view str) const;
-
-  template <>
-  double ContinuousVariable< double >::operator[](std::string_view str) const;
-
-
 } /* namespace gum */
 
 // always include the template implementation

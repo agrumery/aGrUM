@@ -77,10 +77,9 @@ namespace gum {
       // remove all the missing symbols corresponding to a number belonging to the variable
       for (auto iter = this->missing_symbols_.beginSafe(); iter != this->missing_symbols_.endSafe();
            ++iter) {
-        if (DBCell::isReal(*iter)) {
-          char*        endptr      = nullptr;
-          const double missing_val = std::strtod(iter->c_str(), &endptr);
-          if (_variable_.isValue(missing_val)) { this->missing_symbols_.erase(iter); }
+        double missing_val;
+        if (parseNumericalLabel(*iter, missing_val) && _variable_.isValue(missing_val)) {
+          this->missing_symbols_.erase(iter);
         }
       }
 

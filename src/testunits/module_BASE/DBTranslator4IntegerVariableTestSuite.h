@@ -271,4 +271,21 @@ namespace gum_tests {
     CHECK_EQ(translator.translate("3").discr_val, std::size_t(1));
   }
 
+  GUM_TEST(IntegersWrittenAsReals) {
+    const auto                 is_missing = std::numeric_limits< std::size_t >::max();
+    const gum::IntegerVariable var("x", "", {1, 2, 3});
+    gum::learning::DBTranslator4IntegerVariable translator(
+        var,
+        std::vector< std::string >{"2.0", "4.0", "?"});
+    // 2.0 is a value of the variable
+    CHECK_EQ(translator.missingSymbols(), gum::Set< std::string >{"4.0", "?"});
+    for (const std::string str: {"2", "2.0", "+2", "2e0", " 2.00 "}) {
+      INFO(str);
+      CHECK_EQ(translator.translate(str).discr_val, var.index(str));
+    }
+    CHECK_EQ(translator.translate("4.0").discr_val, is_missing);
+    CHECK_EQ(translator.translate("?").discr_val, is_missing);
+    CHECK_THROWS_AS(translator.translate("5.0"), const gum::UnknownLabelInDatabase&);
+    CHECK_THROWS_AS(translator.translate("1.5"), const gum::TypeError&);
+  }
 } /* namespace gum_tests */

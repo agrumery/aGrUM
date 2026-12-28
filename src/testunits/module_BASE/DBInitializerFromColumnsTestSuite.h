@@ -234,6 +234,22 @@ namespace gum_tests {
     CHECK_EQ(labels.translateBack(labels.translateNumber(2.5)), "2.5");
   }
 
+  GUM_TEST(NumbersWithManyDigits) {
+    // dates in seconds: more digits than a float has
+    const double                             base = 1700000000.0;
+    const gum::DiscretizedVariable< double > var("x", "", {base, base + 10, base + 20}, false);
+    gum::learning::DBTranslator4DiscretizedVariable translator(var);
+    for (const double x: {base, base + 9, base + 10, base + 11, base + 20}) {
+      INFO(x);
+      CHECK_EQ(translator.translateNumber(x).discr_val, var.index(std::format("{}", x)));
+      CHECK_EQ(translator.translate(std::format("{}", x)).discr_val,
+               translator.translateNumber(x).discr_val);
+    }
+    CHECK_EQ(translator.translateNumber(base + 9).discr_val, std::size_t(0));
+    CHECK_EQ(translator.translateNumber(base + 11).discr_val, std::size_t(1));
+    CHECK_THROWS_AS(translator.translateNumber(base + 1000), const gum::UnknownLabelInDatabase&);
+  }
+
   GUM_TEST(EmpiricalVariablesInEveryTranslator) {
     using Translator = gum::learning::DBTranslator4DiscretizedVariable;
     const gum::DiscretizedVariable< double > var("x", "", {0, 1, 2}, true);

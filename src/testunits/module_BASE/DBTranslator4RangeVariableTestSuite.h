@@ -639,4 +639,33 @@ namespace gum_tests {
     CHECK_EQ(translator2.translate("7").discr_val, std::size_t(0));
   }
 
+  GUM_TEST(IntegersWrittenAsReals) {
+    const auto               is_missing = std::numeric_limits< std::size_t >::max();
+    const gum::RangeVariable var("x", "", 1, 3);
+    gum::learning::DBTranslator4RangeVariable translator(
+        var,
+        std::vector< std::string >{"2.0", "4.0", "?"});
+    // 2.0 is a value of the variable
+    CHECK_EQ(translator.missingSymbols(), gum::Set< std::string >{"4.0", "?"});
+    for (const std::string str: {"2", "2.0", "+2", "2e0", " 2.00 "}) {
+      INFO(str);
+      CHECK_EQ(translator.translate(str).discr_val, var.index(str));
+    }
+    CHECK_EQ(translator.translate("4.0").discr_val, is_missing);
+    CHECK_EQ(translator.translate("?").discr_val, is_missing);
+    CHECK_THROWS_AS(translator.translate("5.0"), const gum::UnknownLabelInDatabase&);
+    CHECK_THROWS_AS(translator.translate("1.5"), const gum::UnknownLabelInDatabase&);
+
+    // an editable translator, with 1.0 and 7.0 as missing symbols
+    gum::learning::DBTranslator4RangeVariable editable(
+        std::vector< std::string >{"1.0", "2e3", "7.0", "?"});
+    CHECK_EQ(editable.translate("2.0").discr_val, std::size_t(0));
+    CHECK_EQ(editable.translateBack(gum::learning::DBTranslatedValue{std::size_t(0)}), "2");
+    CHECK_EQ(editable.translate("2").discr_val, std::size_t(0));
+    CHECK_EQ(editable.translate("7.0").discr_val, is_missing);
+    CHECK_EQ(editable.translate("2e3").discr_val, is_missing);
+    CHECK_THROWS_AS(editable.translate("8"), const gum::OperationNotAllowed&);
+    CHECK_EQ(editable.translate("5.0").discr_val, std::size_t(3));
+    CHECK_EQ(editable.variable()->toString(), "var:Range([2,5])");
+  }
 } /* namespace gum_tests */

@@ -40,6 +40,7 @@
 
 import importlib.util
 import inspect
+import locale
 import math
 import os
 import tempfile
@@ -1670,6 +1671,77 @@ class BNLearnerDataFrameTestCase(pyAgrumTestCase):
     learnt = gum.BNLearner(df, model).learnBN().variable("x")
     self.assertEqual(learnt.varType(), gum.VarType_DISCRETIZED)
     self.assertEqual(learnt, model.variable("x"))
+
+  def testLargeNumbersToDiscretize(self):
+    def probabilities(df, ticks):
+      model = gum.BayesNet()
+      model.add(gum.DiscretizedVariable("x", "", ticks))
+      self._checkSameAsCSV(df, model)
+      learner = gum.BNLearner(df, model)
+      learner.useNoPrior()
+      learnt = learner.learnParameters(model.dag()).cpt("x").tolist()
+      # the learner and the variable agree on the interval of each number
+      indexes = [model.variable("x").index(str(x)) for x in df["x"].tolist()]
+      self.assertEqual(learnt, [indexes.count(i) / len(indexes) for i in range(len(ticks) - 1)])
+      return learnt
+
+    # dates in seconds: more digits than a float has
+    base = 1700000000.0
+    df = pd.DataFrame({"x": [base + 150, base + 190, base + 210, base + 390]})
+    self.assertEqual(probabilities(df, [base, base + 200, base + 400, base + 600]), [0.5, 0.5, 0.0])
+    df = pd.DataFrame({"x": [base, base + 5, base + 15, base + 40]})
+    self.assertEqual(probabilities(df, [base, base + 10, base + 20, base + 40]), [0.5, 0.25, 0.25])
+    self.assertEqual(probabilities(pd.DataFrame({"x": [0.09999999999, 0.1]}), [0, 0.1, 1]), [0.5, 0.5])
+
+  def testFloat32ToDiscretize(self):
+    model = gum.BayesNet()
+    model.add(gum.DiscretizedVariable("x", "", [0, 0.7, 1]))
+    for dtype in ("float32", "float16"):
+      df = pd.DataFrame({"x": np.array([0.7, 0.1, 0.9], dtype=dtype)})
+      with self.subTest(dtype=dtype):
+        self._checkSameAsCSV(df, model)
+        learner = gum.BNLearner(df, model)
+        learner.useNoPrior()
+        np.testing.assert_allclose(learner.learnParameters(model.dag()).cpt("x").tolist(), [1 / 3, 2 / 3])
+
+  def testIntegersWithMissingValues(self):
+    # pandas stores [1, 2, None, 3] as real numbers
+    df = pd.DataFrame({"x": [1, 2, None, 3, 1]})
+    with tempfile.TemporaryDirectory() as directory:
+      name = os.path.join(directory, "x.csv")
+      df.to_csv(name, index=False, na_rep="?")
+      for variable in (gum.RangeVariable("x", "", 1, 3), gum.IntegerVariable("x", "", [1, 2, 3])):
+        model = gum.BayesNet()
+        model.add(variable)
+        for source in (df, name):
+          with self.subTest(variable=str(variable), csv=source is name):
+            learner = gum.BNLearner(source, model)
+            self.assertEqual(learner.nbRows(), 5)
+            self.assertTrue(learner.hasMissingValues())
+            self.assertEqual(learner.domainSize("x"), 3)
+        with self.assertRaises(gum.GumException):
+          gum.BNLearner(pd.DataFrame({"x": [1, 1.5, 2]}), model)
+
+  def testDecimalCommaLocale(self):
+    model = gum.BayesNet()
+    model.add(gum.NumericalDiscreteVariable("x", "", [0.5, 1.5, 2.5]))
+    df = pd.DataFrame({"x": [0.5, 1.5, 2.5, 1.5]})
+    previous = locale.setlocale(locale.LC_ALL)
+    try:
+      try:
+        locale.setlocale(locale.LC_ALL, "fr_FR.UTF-8")
+      except locale.Error:
+        self.skipTest("fr_FR.UTF-8 is not installed")
+      with tempfile.TemporaryDirectory() as directory:
+        name = os.path.join(directory, "x.csv")
+        df.to_csv(name, index=False)
+        for source in (name, df):
+          self.assertEqual(str(gum.BNLearner(source).learnBN().variable("x")), "x:NumericalDiscrete({0.5|1.5|2.5})")
+          learner = gum.BNLearner(source, model)
+          learner.useNoPrior()
+          self.assertEqual(learner.learnParameters(model.dag()).cpt("x").tolist(), [0.25, 0.5, 0.25])
+    finally:
+      locale.setlocale(locale.LC_ALL, previous)
 
   @unittest.skipUnless(importlib.util.find_spec("polars"), "polars is not installed")
   def testPolarsNumbersToDiscretize(self):

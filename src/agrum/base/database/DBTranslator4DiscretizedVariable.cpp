@@ -82,25 +82,24 @@ namespace gum {
       // copy the ticks of var into our internal variable
       const auto ticks = var.ticksAsDoubles();
       for (const auto tick: ticks) {
-        _variable_.addTick((float)tick);
+        _variable_.addTick(tick);
       }
       // copy the isEmpirical
       // (why not using clone ?)
       _variable_.setEmpirical(var.isEmpirical());
 
       // the bounds of the discretized variable
-      const auto lower_bound = float(ticks[0]);
-      const auto upper_bound = float(ticks.back());
+      const auto lower_bound = ticks[0];
+      const auto upper_bound = ticks.back();
 
       // remove all the missing symbols corresponding to a number between
       // lower_bound and upper_bound
       for (auto iter = this->missing_symbols_.beginSafe(); iter != this->missing_symbols_.endSafe();
            ++iter) {
-        if (DBCell::isReal(*iter)) {
-          const float missing_val = std::strtof(iter->c_str(), nullptr);
-          if ((missing_val >= lower_bound) && (missing_val <= upper_bound)) {
-            this->missing_symbols_.erase(iter);
-          }
+        double missing_val;
+        if (parseNumericalLabel(*iter, missing_val) && (missing_val >= lower_bound)
+            && (missing_val <= upper_bound)) {
+          this->missing_symbols_.erase(iter);
         }
       }
 
@@ -214,13 +213,11 @@ namespace gum {
     }
 
     DBTranslatedValue DBTranslator4DiscretizedVariable::translateNumber(double number) {
-      // the ticks are floats, as the numbers read by translate
-      if (std::abs(number) <= std::numeric_limits< float >::max()) {
-        const auto value = static_cast< float >(number);
-        if (_variable_.isEmpirical()
-            || (value >= _variable_.tick(0) && value <= _variable_.tick(_variable_.domainSize())))
-          return DBTranslatedValue{std::size_t(_variable_.closestIndex(value))};
-      }
+      if (std::isfinite(number)
+          && (_variable_.isEmpirical()
+              || (number >= _variable_.tick(0)
+                  && number <= _variable_.tick(_variable_.domainSize()))))
+        return DBTranslatedValue{std::size_t(_variable_.closestIndex(number))};
       // missing symbols, numbers very close to the domain, errors
       return DBTranslator::translateNumber(number);
     }

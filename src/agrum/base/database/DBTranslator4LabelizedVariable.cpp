@@ -69,7 +69,8 @@ namespace gum {
       numbers.reserve(labels.size());
       for (const auto& label: labels) {
         double number = 0.0;
-        if (!DBCell::isReal(label) || !isNumericalWithResult(trim_copy(label), &number)) return {};
+        if (!DBCell::isReal(label)) return {};
+        parseNumericalLabel(label, number);
         numbers.push_back(number);
       }
       return numbers;
@@ -178,34 +179,32 @@ namespace gum {
 
     /// returns the translation of a string, as found in the current dictionary
     DBTranslatedValue DBTranslator4LabelizedVariable::translate(std::string_view str) {
-      // try to get the index of str within the labelized variable. If this
-      // cannot be found, try to find if this corresponds to a missing value.
-      // Finally, if this is still not a missing value and, if enabled, try
-      // to add str as a new label
-      try {
-        return DBTranslatedValue{std::size_t(_variable_[str])};
-      } catch (gum::Exception&) {
-        // check that this is not a missing value
-        if (this->isMissingSymbol(str)) {
-          return DBTranslatedValue{std::numeric_limits< std::size_t >::max()};
-        }
+      // try to get the index of str within the dictionary (not by _variable_[str]: the message of
+      // its exception contains all the labels). If this cannot be found, try to find if this
+      // corresponds to a missing value. Finally, if enabled, try to add str as a new label
+      const std::string s(str);
+      if (const auto index = this->back_dico_.tryFirst(s)) return DBTranslatedValue{*index};
 
-        // try to add str as a new value if possible
-        if (this->hasEditableDictionary()) {
-          const std::size_t size = _variable_.domainSize();
-          if (size >= this->max_dico_entries_)
-            GUM_ERROR(SizeError,
-                      "String \"" << str << "\" cannot be translated "
-                                  << "because the dictionary is already full");
-          const std::string s(str);
-          _variable_.addLabel(s);
-          this->back_dico_.insert(size, s);
-          return DBTranslatedValue{size};
-        } else
-          GUM_ERROR(UnknownLabelInDatabase,
-                    "The translation of \"" << str << "\" could not be found for variable '"
-                                            << _variable_ << "'.");
+      // check that this is not a missing value
+      if (this->isMissingSymbol(str)) {
+        return DBTranslatedValue{std::numeric_limits< std::size_t >::max()};
       }
+
+      if (!this->hasEditableDictionary()) {
+        GUM_ERROR(UnknownLabelInDatabase,
+                  "The translation of \"" << str << "\" could not be found for variable '"
+                                          << _variable_ << "'.");
+      }
+
+      // try to add str as a new value if possible
+      const std::size_t size = _variable_.domainSize();
+      if (size >= this->max_dico_entries_)
+        GUM_ERROR(SizeError,
+                  "String \"" << str << "\" cannot be translated "
+                              << "because the dictionary is already full");
+      _variable_.addLabel(s);
+      this->back_dico_.insert(size, s);
+      return DBTranslatedValue{size};
     }
 
     /// indicates whether the translations should be reordered

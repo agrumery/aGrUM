@@ -49,12 +49,18 @@
 #include <algorithm>
 #include <charconv>
 #include <chrono>
+#include <clocale>
 #include <cmath>
+#include <cstdlib>
 #include <filesystem>
 #include <limits>
 #include <locale>
 #include <sstream>
 #include <string>
+
+#ifdef __APPLE__
+#  include <xlocale.h>
+#endif
 
 #include <agrum/base/core/exceptions.h>
 
@@ -131,14 +137,9 @@ namespace gum {
   }
 
   bool isNumericalWithResult(std::string_view val, double* res) {
-    std::string s(val);
-    char*       endptr = nullptr;
-    const char* str    = s.c_str();
-    double      d      = std::strtod(str, &endptr);
-
-    if (*endptr != '\0' || endptr == str) return false;
-    if (res != nullptr) *res = d;
-
+    double value;
+    if (!parseDecimal(val, value)) return false;
+    if (res != nullptr) *res = value;
     return true;
   }
 
@@ -156,33 +157,36 @@ namespace gum {
     return res;
   }
 
+  // strtod in the "C" locale, whatever the locale of the program. std::from_chars is not used: it
+  // is missing for the real numbers in the libc++ of the macOS versions targeted by the wheels, and
+  // it does not tell a number too large from a number too small
+  static double _strtodC_(const char* str, char** end) {
+#ifdef _WIN32
+    static const _locale_t c_locale = _create_locale(LC_ALL, "C");
+    return _strtod_l(str, end, c_locale);
+#else
+    static const locale_t c_locale = newlocale(LC_ALL_MASK, "C", nullptr);
+    return strtod_l(str, end, c_locale);
+#endif
+  }
+
   bool parseDecimal(std::string_view val, double& res) {
-    // the standard library accepts more than that (hexadecimal, inf, nan) on some platforms
+    res = std::numeric_limits< double >::quiet_NaN();
+    // strtod accepts more than that (hexadecimal, inf, nan, blanks)
     if (val.empty() || val.find_first_not_of("0123456789+-.eE") != std::string_view::npos) {
       return false;
     }
-    // a subnormal number (written by std::format) is a decimal number: a stream refuses it under
-    // libc++ (strtod sets ERANGE), from_chars accepts it. libc++ does not define __cpp_lib_to_chars
-    // (to_chars of long double is missing), and its from_chars of a double depends on the
-    // deployment target (macOS)
-#if defined(__cpp_lib_to_chars) \
-    || (defined(_LIBCPP_VERSION) && _LIBCPP_AVAILABILITY_HAS_FROM_CHARS_FLOATING_POINT)
-    // from_chars handles '-' natively but not '+'
-    if (val.front() == '+') {
-      val.remove_prefix(1);
-      if (val.empty() || val.front() == '+' || val.front() == '-') return false;
-    }
-    const auto [ptr, error] = std::from_chars(val.data(), val.data() + val.size(), res);
-    return error == std::errc() && ptr == val.data() + val.size();
-#else
-    std::istringstream in{std::string(val)};
-    in.imbue(std::locale::classic());
-    in >> res;
-    const bool whole = in.rdbuf()->in_avail() == 0;   // in.peek() is eof as soon as in.fail()
-    if (!in.fail()) return whole;
-    // a subnormal number: the stream fails (ERANGE) but keeps the value read by strtod
-    return whole && std::fpclassify(res) == FP_SUBNORMAL;
-#endif
+
+    const std::string str(val);   // strtod needs a final '\0'
+    char*             end    = nullptr;
+    const double      number = _strtodC_(str.c_str(), &end);
+    if (end != str.c_str() + str.size()) return false;
+
+    res = number;
+    if (number != 0.0) return std::isfinite(number);
+    // 0, or a number too small for a double (1e-400): it has a digit other than 0 in its mantissa
+    const auto mantissa = val.substr(0, val.find_first_of("eE"));
+    return mantissa.find_first_of("123456789") == std::string_view::npos;
   }
 
   std::string_view withoutBlanks(std::string_view val) {
@@ -193,6 +197,14 @@ namespace gum {
 
   bool parseNumericalLabel(std::string_view label, double& res) {
     return parseDecimal(withoutBlanks(label), res);
+  }
+
+  bool parseFloatLabel(std::string_view label, float& res) {
+    double value;
+    if (!parseNumericalLabel(label, value)) return false;
+    if (std::abs(value) > std::numeric_limits< float >::max()) return false;
+    res = static_cast< float >(value);
+    return true;
   }
 
   bool parseIntegerLabel(std::string_view label, long& res) {

@@ -45,8 +45,6 @@
  * @author Christophe GONZALES(_at_AMU) and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
 
-#include <charconv>
-
 #include <agrum/base/database/DBTranslator4RangeVariable.h>
 
 #include <agrum/base/core/utils_string.h>
@@ -61,13 +59,6 @@
 namespace gum {
 
   namespace learning {
-
-    // get the integer written in str: false if there is none or if it does not fit in a long
-    static bool _toLong_(const std::string& str, long& value) {
-      if (!DBCell::isInteger(str)) return false;
-      const std::string number = trim_copy(str);
-      return std::from_chars(number.data(), number.data() + number.size(), value).ec == std::errc();
-    }
 
     /// default constructor
     DBTranslator4RangeVariable::DBTranslator4RangeVariable(
@@ -86,7 +77,7 @@ namespace gum {
       bool non_int_symbol_found = false;
       long missing_val          = 0;
       for (const auto& symbol: this->missing_symbols_) {
-        if (_toLong_(symbol, missing_val)) {
+        if (parseIntegerLabel(symbol, missing_val)) {
           _status_int_missing_symbols_.insert(symbol, false);
         } else if (!non_int_symbol_found) {
           non_int_symbol_found    = true;
@@ -134,7 +125,7 @@ namespace gum {
              iter != this->missing_symbols_.endSafe();
              ++iter) {
           long missing_val = 0;
-          if (_toLong_(*iter, missing_val) && (missing_val >= lower_bound)
+          if (parseIntegerLabel(*iter, missing_val) && (missing_val >= lower_bound)
               && (missing_val <= upper_bound)) {
             this->missing_symbols_.erase(iter);
           }
@@ -156,7 +147,7 @@ namespace gum {
       bool non_int_symbol_found = false;
       long missing_val          = 0;
       for (const auto& symbol: this->missing_symbols_) {
-        if (_toLong_(symbol, missing_val)) {
+        if (parseIntegerLabel(symbol, missing_val)) {
           _status_int_missing_symbols_.insert(symbol, false);
         } else if (!non_int_symbol_found) {
           non_int_symbol_found    = true;
@@ -247,156 +238,161 @@ namespace gum {
 
     /// returns the translation of a string, as found in the current dictionary
     DBTranslatedValue DBTranslator4RangeVariable::translate(std::string_view str) {
-      // try to get the index of str within the labelized variable. If this
-      // cannot be found, try to find if this corresponds to a missing value.
-      // Finally, if this is still not a missing value and, if enabled, try
-      // to add str as a new label
+      // try to get the index of str, or of the integer written in str (1.0 is 1), within the
+      // dictionary. If this cannot be found, try to find if this corresponds to a missing value.
+      // Finally, if this is still not a missing value and, if enabled, try to extend the range
       const std::string s(str);
-      try {
-        return DBTranslatedValue{this->back_dico_.first(s)};
-      } catch (gum::Exception&) {
-        // check that this is not a missing value
-        if (this->isMissingSymbol(str)) {
-          if (auto ptr_is_str_translated = _status_int_missing_symbols_.tryGet(s)) {
-            if (!*ptr_is_str_translated) {   // the string is not translated yet
-              *ptr_is_str_translated = true;
-              _translated_int_missing_symbols_.insert(std::stol(s));
-            }
+      if (const auto index = this->back_dico_.tryFirst(s)) return DBTranslatedValue{*index};
+
+      long       new_value  = 0;
+      const bool is_integer = parseIntegerLabel(str, new_value);
+      if (is_integer) {
+        if (const auto index = this->back_dico_.tryFirst(std::to_string(new_value)))
+          return DBTranslatedValue{*index};
+      }
+
+      // check that this is not a missing value
+      if (this->isMissingSymbol(str)) {
+        if (auto ptr_is_str_translated = _status_int_missing_symbols_.tryGet(s)) {
+          if (!*ptr_is_str_translated) {   // the string is not translated yet
+            *ptr_is_str_translated = true;
+            _translated_int_missing_symbols_.insert(new_value);
           }
-          return DBTranslatedValue{std::numeric_limits< std::size_t >::max()};
         }
+        return DBTranslatedValue{std::numeric_limits< std::size_t >::max()};
+      }
 
-        // check if we are allowed to update the range variable
-        if (!this->hasEditableDictionary()) {
-          GUM_ERROR(UnknownLabelInDatabase,
-                    "The translation of String \"" << str << "\" could not be found for variable '"
-                                                   << _variable_ << "'.");
-        }
+      // check if we are allowed to update the range variable
+      if (!this->hasEditableDictionary()) {
+        GUM_ERROR(UnknownLabelInDatabase,
+                  "The translation of String \"" << str << "\" could not be found for variable '"
+                                                 << _variable_ << "'.");
+      }
 
-        // check if str could correspond to a bound of the range variable
-        long new_value = 0;
-        if (!_toLong_(s, new_value)) {
-          GUM_ERROR(TypeError,
+      // check if str could correspond to a bound of the range variable
+      if (!is_integer) {
+        GUM_ERROR(TypeError,
+                  "String \"" << str << "\" cannot be translated because "
+                              << "it cannot be converted into an integer");
+      }
+
+      // if str corresponds to a missing symbol that we already
+      // translated, raise an exception
+      if (_translated_int_missing_symbols_.exists(new_value)) {
+        GUM_ERROR(OperationNotAllowed,
+                  "String \"" << str << "\" cannot be translated because "
+                              << "it corresponds to an already translated missing symbol");
+      }
+
+      // now, we can try to add str as a new bound of the range variable
+      // if possible
+
+      // if the range variable is empty, set the min and max ranges. Here,
+      // there is no need to check whether the new range would contain an
+      // already translated missing symbol because this was already tested
+      // in the above test.
+      if (_variable_.minVal() > _variable_.maxVal()) {
+        if (this->max_dico_entries_ == 0) {
+          GUM_ERROR(SizeError,
                     "String \"" << str << "\" cannot be translated because "
-                                << "it cannot be converted into an integer");
+                                << "the dictionary is already full");
         }
+        _variable_.setMinVal(new_value);
+        _variable_.setMaxVal(new_value);
+        this->back_dico_.insert(std::size_t(0), std::to_string(new_value));
+        return DBTranslatedValue{std::size_t(0)};
+      }
 
-        // if str corresponds to a missing symbol that we already
-        // translated, raise an exception
-        if (_translated_int_missing_symbols_.exists(new_value)) {
-          GUM_ERROR(OperationNotAllowed,
+      // here, the domain is not empty. So we should update either the
+      // lower bound or the upper bound of the range variable, unless
+      // a missing symbol lies within the new bounds and we have already
+      // translated it.
+      const long lower_bound = _variable_.minVal();
+      const long upper_bound = _variable_.maxVal();
+
+      std::size_t size = upper_bound - lower_bound + 1;
+
+      if (new_value < _variable_.minVal()) {
+        if (std::size_t(upper_bound - new_value + 1) > this->max_dico_entries_)
+          GUM_ERROR(SizeError,
                     "String \"" << str << "\" cannot be translated because "
-                                << "it corresponds to an already translated missing symbol");
-        }
+                                << "the dictionary is already full");
 
-        // now, we can try to add str as a new bound of the range variable
-        // if possible
-
-        // if the range variable is empty, set the min and max ranges. Here,
-        // there is no need to check whether the new range would contain an
-        // already translated missing symbol because this was already tested
-        // in the above test.
-        if (_variable_.minVal() > _variable_.maxVal()) {
-          if (this->max_dico_entries_ == 0) {
-            GUM_ERROR(SizeError,
-                      "String \"" << str << "\" cannot be translated because "
-                                  << "the dictionary is already full");
+        // check that there does not already exist a translated missing
+        // value within the new bounds of the range variable
+        for (const auto& missing: _translated_int_missing_symbols_) {
+          if ((missing >= new_value) && (missing <= upper_bound)) {
+            GUM_ERROR(OperationNotAllowed,
+                      "String \"" << str << "\" cannot be translated "
+                                  << "because it would induce a new range containing "
+                                  << "an already translated missing symbol");
           }
-          _variable_.setMinVal(new_value);
-          _variable_.setMaxVal(new_value);
-          this->back_dico_.insert(std::size_t(0), s);
-          return DBTranslatedValue{std::size_t(0)};
         }
 
-        // here, the domain is not empty. So we should update either the
-        // lower bound or the upper bound of the range variable, unless
-        // a missing symbol lies within the new bounds and we have already
-        // translated it.
-        const long lower_bound = _variable_.minVal();
-        const long upper_bound = _variable_.maxVal();
-
-        std::size_t size = upper_bound - lower_bound + 1;
-
-        if (new_value < _variable_.minVal()) {
-          if (std::size_t(upper_bound - new_value + 1) > this->max_dico_entries_)
-            GUM_ERROR(SizeError,
-                      "String \"" << str << "\" cannot be translated because "
-                                  << "the dictionary is already full");
-
-          // check that there does not already exist a translated missing
-          // value within the new bounds of the range variable
-          for (const auto& missing: _translated_int_missing_symbols_) {
+        // remove all the missing symbols that were not translated yet and
+        // that lie within the new bounds of the range variable
+        for (auto iter = _status_int_missing_symbols_.beginSafe();
+             iter != _status_int_missing_symbols_.endSafe();
+             ++iter) {
+          if (iter.val() == false) {
+            long missing = 0;
+            parseIntegerLabel(iter.key(), missing);
             if ((missing >= new_value) && (missing <= upper_bound)) {
-              GUM_ERROR(OperationNotAllowed,
-                        "String \"" << str << "\" cannot be translated "
-                                    << "because it would induce a new range containing "
-                                    << "an already translated missing symbol");
+              this->missing_symbols_.erase(iter.key());
+              _status_int_missing_symbols_.erase(iter);
             }
           }
-
-          // remove all the missing symbols that were not translated yet and
-          // that lie within the new bounds of the range variable
-          for (auto iter = _status_int_missing_symbols_.beginSafe();
-               iter != _status_int_missing_symbols_.endSafe();
-               ++iter) {
-            if (iter.val() == false) {
-              const long missing = std::stol(iter.key());
-              if ((missing >= new_value) && (missing <= upper_bound)) {
-                this->missing_symbols_.erase(iter.key());
-                _status_int_missing_symbols_.erase(iter);
-              }
-            }
-          }
-
-          // update the range and the back dictionary
-          const std::size_t index = size;
-          for (long i = new_value; i < _variable_.minVal(); ++i) {
-            this->back_dico_.insert(size, std::to_string(i));
-            ++size;
-          }
-          _variable_.setMinVal(new_value);
-
-          return DBTranslatedValue{index};
-        } else {
-          if (std::size_t(new_value - lower_bound + 1) > this->max_dico_entries_)
-            GUM_ERROR(SizeError,
-                      "String \"" << str << "\" cannot be translated because "
-                                  << "the dictionary is already full");
-
-          // check that there does not already exist a translated missing
-          // value within the new bounds of the range variable
-          for (const auto& missing: _translated_int_missing_symbols_) {
-            if ((missing <= new_value) && (missing >= lower_bound)) {
-              GUM_ERROR(OperationNotAllowed,
-                        "String \"" << str << "\" cannot be translated "
-                                    << "because it would induce a new range containing "
-                                    << "an already translated missing symbol");
-            }
-          }
-
-          // remove all the missing symbols that were not translated yet and
-          // that lie within the new bounds of the range variable
-          for (auto iter = _status_int_missing_symbols_.beginSafe();
-               iter != _status_int_missing_symbols_.endSafe();
-               ++iter) {
-            if (iter.val() == false) {
-              const long missing = std::stol(iter.key());
-              if ((missing <= new_value) && (missing >= lower_bound)) {
-                this->missing_symbols_.erase(iter.key());
-                _status_int_missing_symbols_.erase(iter);
-              }
-            }
-          }
-
-          // update the range and the back dictionary
-          for (long i = _variable_.maxVal() + 1; i <= new_value; ++i) {
-            this->back_dico_.insert(size, std::to_string(i));
-            ++size;
-          }
-          _variable_.setMaxVal(new_value);
-
-          return DBTranslatedValue{size - std::size_t(1)};
         }
+
+        // update the range and the back dictionary
+        const std::size_t index = size;
+        for (long i = new_value; i < _variable_.minVal(); ++i) {
+          this->back_dico_.insert(size, std::to_string(i));
+          ++size;
+        }
+        _variable_.setMinVal(new_value);
+
+        return DBTranslatedValue{index};
+      } else {
+        if (std::size_t(new_value - lower_bound + 1) > this->max_dico_entries_)
+          GUM_ERROR(SizeError,
+                    "String \"" << str << "\" cannot be translated because "
+                                << "the dictionary is already full");
+
+        // check that there does not already exist a translated missing
+        // value within the new bounds of the range variable
+        for (const auto& missing: _translated_int_missing_symbols_) {
+          if ((missing <= new_value) && (missing >= lower_bound)) {
+            GUM_ERROR(OperationNotAllowed,
+                      "String \"" << str << "\" cannot be translated "
+                                  << "because it would induce a new range containing "
+                                  << "an already translated missing symbol");
+          }
+        }
+
+        // remove all the missing symbols that were not translated yet and
+        // that lie within the new bounds of the range variable
+        for (auto iter = _status_int_missing_symbols_.beginSafe();
+             iter != _status_int_missing_symbols_.endSafe();
+             ++iter) {
+          if (iter.val() == false) {
+            long missing = 0;
+            parseIntegerLabel(iter.key(), missing);
+            if ((missing <= new_value) && (missing >= lower_bound)) {
+              this->missing_symbols_.erase(iter.key());
+              _status_int_missing_symbols_.erase(iter);
+            }
+          }
+        }
+
+        // update the range and the back dictionary
+        for (long i = _variable_.maxVal() + 1; i <= new_value; ++i) {
+          this->back_dico_.insert(size, std::to_string(i));
+          ++size;
+        }
+        _variable_.setMaxVal(new_value);
+
+        return DBTranslatedValue{size - std::size_t(1)};
       }
     }
 

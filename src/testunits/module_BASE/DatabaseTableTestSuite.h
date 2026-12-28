@@ -1541,4 +1541,26 @@ namespace gum_tests {
     CHECK_EQ(inducedType({"0.5", "1.5"}), gum::VarType::CONTINUOUS);
   }
 
+  GUM_TEST(NumbersInADecimalCommaLocale) {
+    DecimalCommaLocaleGuard locale;
+    if (!locale.active()) return;
+
+    CHECK_EQ(inducedType({"0.5", "1.5", "2.5"}), gum::VarType::NUMERICAL);
+
+    const gum::NumericalDiscreteVariable                  num("x", "", {0.5, 1.5, 2.5});
+    gum::learning::DBTranslator4NumericalDiscreteVariable translator(num, {"1.5", "0.7", "?"});
+    CHECK_EQ(translator.missingSymbols(), gum::Set< std::string >{"0.7", "?"});
+    CHECK_EQ(translator.translate("1.5").discr_val, std::size_t(1));
+    CHECK_EQ(translator.translateBack(translator.translate("2.5")), "2.5");
+
+    gum::learning::DBTranslator4ContinuousVariable continuous(std::vector< std::string >{"?"});
+    CHECK_EQ(continuous.translate("0.5").cont_val, 0.5f);
+    CHECK_EQ(continuous.translateBack(continuous.translate("0.5")), "0.5");
+
+    // sorted as numbers
+    gum::learning::DBTranslator4LabelizedVariable labels;
+    labels.translate("10.5");
+    labels.translate("9.5");
+    CHECK(labels.needsReordering());
+  }
 } /* namespace gum_tests */

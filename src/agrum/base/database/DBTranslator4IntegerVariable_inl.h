@@ -65,10 +65,12 @@ namespace gum {
 
     /// returns the translation of a string, as found in the current dictionary
     INLINE DBTranslatedValue DBTranslator4IntegerVariable::translate(std::string_view str) {
-      const bool        b(isInteger(str));
-      const std::string s(str);
-      if (b)
-        if (this->back_dico_.existsSecond(s)) return {this->back_dico_.first(s)};
+      // the integer written in str: 1, but also 1.0
+      long       value = 0;
+      const bool b     = parseIntegerLabel(str, value);
+      if (b) {
+        if (const auto index = this->back_dico_.tryFirst(std::to_string(value))) return {*index};
+      }
 
       if (this->isMissingSymbol(str))
         return DBTranslatedValue{std::numeric_limits< std::size_t >::max()};

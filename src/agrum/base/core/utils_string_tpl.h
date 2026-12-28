@@ -40,7 +40,7 @@
 
 #pragma once
 
-#include <sstream>
+#include <format>
 
 // to ease IDE parser
 #include <agrum/base/core/utils_string.h>
@@ -49,10 +49,7 @@ namespace gum {
 
   template < typename T >
   std::string compact_tostr(T value) {
-    std::ostringstream s;
-    s.precision(7);
-    s << value;
-    return s.str();
+    return std::format("{:.7g}", static_cast< double >(value));
   }
 
 } /* namespace gum */
