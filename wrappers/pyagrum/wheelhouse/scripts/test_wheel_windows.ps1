@@ -53,10 +53,9 @@ try {
     Assert-Success "pip upgrade"
     # Wheels only: if PyPI fails to serve a package, pip would otherwise backtrack to an old source
     # distribution and fail later, compiling it, with a misleading error.
-    # constraints.txt makes this failure quick, and a new try is usually enough.
-    $REQ_DIR = "$CI_PROJECT_DIR\wrappers\pyagrum\testunits"
+    # This failure does not last: a new try is usually enough.
     foreach ($attempt in 1..3) {
-        & $PY -m pip install --only-binary=:all: -c "$REQ_DIR\constraints.txt" -r "$REQ_DIR\requirements.txt"
+        & $PY -m pip install --only-binary=:all: -r "$CI_PROJECT_DIR\wrappers\pyagrum\testunits\ci_requirements.txt"
         if ($LASTEXITCODE -eq 0) { break }
         if ($attempt -lt 3) { Start-Sleep -Seconds 30 }
     }

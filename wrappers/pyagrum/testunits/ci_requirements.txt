@@ -1,0 +1,16 @@
+# Packages needed by the tests of the wheels in the CI (wheelhouse/scripts/test_wheel_*), notebooks excluded: no Jupyter.
+# To be updated by hand: the tests which need a package missing here are skipped.
+#
+# The lower bounds are for the CI only: when PyPI fails to serve the page of a package, pip tries every older version
+# of the packages which need it. With few versions left, it fails quickly and the installation can be tried again.
+cairosvg
+ipython>=9
+jinja2
+matplotlib>=3.10
+matplotlib-inline
+numpy>=2.3
+pandas>=2.3
+polars
+pydot>=2
+scikit-learn>=1.8
+scipy>=1.16
