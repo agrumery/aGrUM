@@ -429,10 +429,15 @@ namespace gum_tests {
 
     CHECK_EQ(nb, (gum::Size) static_cast< gum::Size >(8));
 
-    bijection.eraseFirst("1");
-    bijection.eraseFirst("5");
-    bijection.eraseFirst("6");
-    bijection.eraseFirst("9");
+    // an unsafe iterator is valid as long as its own element is not erased
+    const std::string first     = iter1.first();
+    gum::Size         nb_erased = 0;
+    for (const std::string key: {"1", "5", "6", "9", "3"}) {
+      if (key != first && nb_erased < 4) {
+        bijection.eraseFirst(key);
+        ++nb_erased;
+      }
+    }
 
     nb = 0;
 
@@ -475,10 +480,15 @@ namespace gum_tests {
 
     CHECK_EQ(nb, (gum::Size) static_cast< gum::Size >(8));
 
-    bijection.eraseFirst("1");
-    bijection.eraseFirst("5");
-    bijection.eraseFirst("6");
-    bijection.eraseFirst("9");
+    // an unsafe iterator is valid as long as its own element is not erased
+    const std::string first     = iter1.first();
+    gum::Size         nb_erased = 0;
+    for (const std::string key: {"1", "5", "6", "9", "3"}) {
+      if (key != first && nb_erased < 4) {
+        bijection.eraseFirst(key);
+        ++nb_erased;
+      }
+    }
 
     nb = 0;
 

@@ -49,6 +49,7 @@
 
 #include <format>
 #include <iostream>
+#include <map>
 #include <sstream>
 #include <string_view>
 
@@ -1629,12 +1630,18 @@ namespace gum {
           if (!my_params.exists(p->name())) { my_params.insert(p->name(), p->value()); }
         }
 
-        // Building sub class name using my_params
+        // Building sub class name using my_params, sorted by name: the name of the class must not
+        // depend on the order of a hash table
+        std::map< std::string, double > sorted_params;
+        for (const auto& [param, value]: my_params) {
+          sorted_params.emplace(param, value);
+        }
+
         std::stringstream sBuff;
         sBuff << c->name() << "<";
 
-        for (const auto& p: my_params) {
-          sBuff << p.first << "=" << p.second << ",";
+        for (const auto& [param, value]: sorted_params) {
+          sBuff << param << "=" << value << ",";
         }
 
         // Removing last , and adding closing >

@@ -160,6 +160,42 @@ namespace gum_tests {
     }
   }
 
+  GUM_TEST(NameOfSubClassWithSeveralParameters) {
+    // the parameters are sorted by name, whatever the order in which they are given
+    const std::vector< std::pair< std::string, std::string > > names{{"lambda", "t"},
+                                                                     {"a", "e"},
+                                                                     {"a", "b"},
+                                                                     {"t", "x"}};
+    for (const auto& [first, second]: names) {
+      gum::prm::PRMFactory< double > f;
+      auto                           prm = f.prm();
+
+      f.startClass("MyClass");
+      f.addParameter("real", second, 0.5);
+      f.addParameter("int", first, 4);
+      f.endClass();
+
+      gum::HashTable< std::string, double > params;
+      params.insert(first, 4);
+      params.insert(second, 0.5);
+      gum::HashTable< std::string, double > reversed;
+      reversed.insert(second, 0.5);
+      reversed.insert(first, 4);
+
+      f.startSystem("MySystem");
+      f.addInstance("MyClass", "i", params);
+      f.addInstance("MyClass", "j", reversed);
+      f.addInstance("MyClass", "k");
+      f.endSystem();
+
+      INFO(first);
+      CHECK_EQ(prm->classes().size(), static_cast< gum::Size >(2));
+      GUM_CHECK_ASSERT_THROWS_NOTHING(prm->getClass("MyClass<" + first + "=4," + second + "=0.5>"));
+
+      delete prm;
+    }
+  }
+
   GUM_TEST(ParameterSpecificInstantiation) {
     try {
       gum::prm::PRMFactory< double > f;

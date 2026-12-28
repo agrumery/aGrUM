@@ -100,9 +100,10 @@ namespace gum {
     return h;
   }
 
-  // Returns the hashed value of a key.
+  // Returns the hashed value of a key. The low bits of castToSize depend only on the beginning of
+  // the last 8 characters: the slot is given by the high bits of the product
   INLINE Size HashFunc< std::string >::operator()(const std::string& key) const {
-    return castToSize(key) & this->hash_mask_;
+    return (castToSize(key) * HashFuncConst::gold) >> this->right_shift_;
   }
 
   /// returns an unnormalized hashed key for string_view (heterogeneous lookup)
@@ -125,7 +126,7 @@ namespace gum {
 
   // Non-virtual overload for heterogeneous lookup with string_view.
   INLINE Size HashFunc< std::string >::operator()(std::string_view key) const {
-    return castToSize(key) & this->hash_mask_;
+    return (castToSize(key) * HashFuncConst::gold) >> this->right_shift_;
   }
 
   // ===========================================================================

@@ -41,8 +41,11 @@
 #pragma once
 
 
+#include <algorithm>
 #include <iostream>
 #include <string>
+#include <string_view>
+#include <vector>
 
 #include <agrum/base/core/hashTable.h>
 #include <agrum/base/core/list.h>
@@ -697,6 +700,25 @@ namespace gum_tests {
       std::pair< double, double > thepair(vect[i], double(2.0 * i));
       CHECK(t1.exists(thepair));
       CHECK_EQ(t1[thepair], i * 1000 + i);
+    }
+  }
+
+  GUM_TEST(StringsAreSpread) {
+    // strings of 8 characters (once all in the same slot), shorter and longer ones
+    for (const std::string prefix:
+         {"", "id", "label", "node_", "AB100", "client-", "a_long_prefix_"}) {
+      gum::HashFunc< std::string > hash;
+      hash.resize(512);
+      std::vector< int > slots(512, 0);
+      for (int i = 100; i < 1000; ++i) {
+        const auto key  = prefix + std::to_string(i);
+        const auto slot = hash(key);
+        REQUIRE_LT(slot, gum::Size(512));
+        CHECK_EQ(hash(std::string_view(key)), slot);
+        ++slots[slot];
+      }
+      INFO(prefix);
+      CHECK_LT(*std::max_element(slots.begin(), slots.end()), 20);
     }
   }
 

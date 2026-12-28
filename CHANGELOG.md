@@ -80,6 +80,8 @@
           converted to texts: 0.1 s instead of 3.3 s for 200 000 rows and 37 columns of distinct values;
           `BNClassifier.fit` on these data: 5.6 s instead of 9.3 s (MIIC). The columns that are not variables of `bn` are
           no longer read: 0.01 s instead of 1.9 s if `bn` has 2 of these 37 columns.
+        - **Core**: the tables indexed by strings are no longer slow for strings of 8 characters that begin alike (`node_100`,
+          `20200101`): `BNLearner` on 20 000 distinct dates 0.01 s instead of 0.96 s, `idFromName` up to 6 times faster.
         - **Learning**: `BNLearner(csv, bn)`, the texts discretized by the variables of `bn` are read 2 times faster: 0.19 s
           instead of 0.40 s for 200 000 rows and 10 columns of distinct real numbers.
         - **Classifiers**: the probabilities of `BNClassifier` are computed for all the rows at once (same values): for
@@ -140,6 +142,8 @@
         - **Variables**: `index` of the numerical variables read only the beginning of a text: `2,5`, `2-3` or `2kg` were
           read as 2, even by `BNLearner` for a `DiscretizedVariable`, and `2.7` as 2 by `RangeVariable` and
           `IntegerVariable`; they now raise an error. `DiscretizedVariable< float >` accepts very small numbers (`1e-40`).
+        - **PRM**: the name of a class with several parameters (`Printer<lambda=0.4,t=4>`) could change from one run to the
+          next, and the same parameters could give two classes: the parameters are now sorted by name.
         - **Learning**: numbers too large for an `int` or a `float` no longer raise `std::out_of_range` in `BNLearner`
           nor in `DBCell` (`TypeError`, or the number stays a string).
         - **Learning**: `DBTranslator4DiscretizedVariable` ignored `isEmpirical` when it was built without missing symbols
