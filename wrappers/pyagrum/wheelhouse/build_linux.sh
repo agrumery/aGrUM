@@ -24,7 +24,7 @@ if [[ "${TARGET}" == "aGrUM" ]]; then
     /opt/python/${PYDIR}/bin/python act test release aGrUM -j half -m all -t all
 elif [[ "${TARGET}" == "pyAgrum" ]]; then
     echo "Building pyagrum..."
-    /opt/python/${PYDIR}/bin/pip install -r wrappers/pyagrum/testunits/requirements.txt
+    /opt/python/${PYDIR}/bin/pip install --only-binary=:all: -r wrappers/pyagrum/testunits/requirements.txt
     /opt/python/${PYDIR}/bin/python act install release pyAgrum -j half -m all -t all -d build
 
     # TEMPORARY DIAGNOSTIC (2026-09-07): audits every leaf module import

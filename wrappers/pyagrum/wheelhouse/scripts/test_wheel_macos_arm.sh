@@ -43,7 +43,13 @@ echo "Installing the test requirements..."
 "${PY}" -m pip install --upgrade pip
 # Wheels only: if PyPI fails to serve a package, pip would otherwise backtrack to an old source
 # distribution and fail later, compiling it, with a misleading error.
-"${PY}" -m pip install --only-binary=:all: -r "${CI_PROJECT_DIR}/wrappers/pyagrum/testunits/requirements.txt"
+# constraints.txt makes this failure quick, and a new try is usually enough.
+REQ_DIR="${CI_PROJECT_DIR}/wrappers/pyagrum/testunits"
+for attempt in 1 2 3; do
+  "${PY}" -m pip install --only-binary=:all: -c "${REQ_DIR}/constraints.txt" -r "${REQ_DIR}/requirements.txt" && break
+  [[ ${attempt} -lt 3 ]] || exit 1
+  sleep 30
+done
 
 echo "Installing new wheels..."
 "${PY}" -m pip install "${CI_PROJECT_DIR}"/wheels/*.whl

@@ -24,7 +24,13 @@ echo "Installing dependencies..."
 # Le chemin est mis à jour car nous sommes déjà à la racine du dépôt aGrUM
 # Wheels only: if PyPI fails to serve a package, pip would otherwise backtrack to an old source
 # distribution and fail later, compiling it, with a misleading error.
-pip install --only-binary=:all: -r ${CI_PROJECT_DIR}/wrappers/pyagrum/testunits/requirements.txt
+# constraints.txt makes this failure quick, and a new try is usually enough.
+REQ_DIR="${CI_PROJECT_DIR}/wrappers/pyagrum/testunits"
+for attempt in 1 2 3; do
+  pip install --only-binary=:all: -c "${REQ_DIR}/constraints.txt" -r "${REQ_DIR}/requirements.txt" && break
+  [[ ${attempt} -lt 3 ]] || exit 1
+  sleep 30
+done
 
 # Installation de la wheel générée par le job précédent
 echo "Installing wheels from the wheels directory..."
