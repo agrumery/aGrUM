@@ -6,6 +6,7 @@ Credal networks are probabilistic graphical models based on imprecise probabilit
 **Tutorial**
 
 * `Tutorial on Credal Networks <notebooks/24-Models_credalNetworks.ipynb>`_
+* `Tutorial on Dynamic Credal Networks <notebooks/27-Models_dynamicCredalNetworks.ipynb>`_
 
 **Reference**
 

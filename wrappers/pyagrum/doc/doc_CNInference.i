@@ -54,6 +54,9 @@ varName : str
 
 Returns
 -------
+tuple[float, ...]
+    the upper expectation of the variable at each time step (a single value for a variable which is not dynamic).
+
 Raises
 ------
 pyagrum.NotFound
@@ -76,6 +79,9 @@ varName : str
 
 Returns
 -------
+tuple[float, ...]
+    the lower expectation of the variable at each time step (a single value for a variable which is not dynamic).
+
 Raises
 ------
 pyagrum.NotFound
@@ -191,6 +197,13 @@ Parameters
 ----------
 path : str
     the path to the evidence file.
+
+Raises
+------
+pyagrum.GumIOError
+    If the file can not be opened.
+pyagrum.InvalidArgument
+    If a value of the file is not a number.
 "
 
 %feature("docstring") gum::credal::classname::expectationMin
@@ -257,6 +270,13 @@ The results (bounds of the posteriors and of the expectations, vertices) are tho
 the evidence makes them out of date: reading them raises `pyagrum.OperationNotAllowed` and the next inference starts
 again from scratch. With the same evidence, a new inference of `pyagrum.CNMonteCarloSampling` adds its samples to the
 former ones.
+
+Raises
+------
+pyagrum.IncompatibleEvidence
+    If the evidence is impossible.
+pyagrum.OperationNotAllowed
+    If an evidence is soft, for `pyagrum.CNLoopyPropagation` and `pyagrum.CNGL2U`.
 
 Notes
 -----
@@ -466,6 +486,16 @@ id_or_name : int | str
     the node id or name
 val_or_label : int | str
     the value index or label for the evidence
+
+Raises
+------
+pyagrum.InvalidArgument
+    If the variable already has an evidence, if the index is not in its domain, or if a soft evidence does not have one
+    value per state or has only null values.
+pyagrum.NotFound
+    If no variable has this name, or if the label is not a value of the variable.
+pyagrum.UndefinedElement
+    If the id is not the id of a node.
 
 Notes
 -----

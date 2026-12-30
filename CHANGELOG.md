@@ -14,6 +14,8 @@
           the smallest float.
         - **Exact inference**: `evidenceLog2Probability()` of `LazyPropagation`, `ShaferShenoyInference` and
           `ShaferShenoyMRFInference` gives log2 P(e), finite even below the smallest float.
+        - **Credal networks**: notebooks `24-Models_credalNetworks` (the model, its construction, learning, inference
+          and I/O) and `27-Models_dynamicCredalNetworks` (dynamic credal networks, formerly the notebook 24).
         - **Credal networks**: `expectationMin` and `expectationMax` of `CNMonteCarloSampling` and
           `CNLoopyPropagation`: bounds of the expectation of every numerical variable (values of its states, middles
           of the intervals of a `DiscretizedVariable`), computed by `makeInference` without any setting.

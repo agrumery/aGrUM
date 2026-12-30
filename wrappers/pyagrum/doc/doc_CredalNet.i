@@ -93,7 +93,7 @@ head : int | str
 
 Raises
 ------
-pyagrum.InvalidDirectedCircle
+pyagrum.InvalidDirectedCycle
     If any (directed) cycle is created by this arc
 pyagrum.InvalidNode
     If head or tail does not belong to the graph nodes
@@ -107,13 +107,19 @@ pyagrum.DuplicateElement
 "
 Perturbates the BayesNet provided as input for this CredalNet by generating intervals instead of point probabilities and then computes each vertex of each credal set.
 
+For each configuration of the parents, observed N times, each probability p becomes the interval [(1 - eps) p, (1 - eps) p + eps]
+with eps = beta ** ln(N + 1): the more cases, the less imprecision. ``beta`` is not the imprecision itself.
+
+N must be a number of cases. Without counts (the same Bayesian network of probabilities given twice, or alone), N is read in
+the probabilities and eps has no meaning: use `pyagrum.credalNetFromBN` and its argument ``contamination`` instead.
 
 Parameters
 ----------
 beta : float
-    The beta used to perturbate the network
+    The beta used to perturbate the network, in [0, 1]
 oneNet : bool
-    used as a flag. Set to True if one BayesNet if provided with counts, to False if two BayesNet are provided; one with probabilities (the lower net) and one with denominators over the first modalities (the upper net)
+    True if the CredalNet was built from one Bayesian network of counts, False if it was built from two Bayesian networks: the
+    probabilities, then the numbers of cases (N is read at the first value of the variable, for each configuration of the parents)
 keepZeroes : bool
     used as a flag as whether or not - respectively True or False - we keep zeroes as zeroes. Default is False, i.e. zeroes are not kept
 
@@ -573,6 +579,15 @@ Returns
 -------
 int
     the id of the new node
+
+Raises
+------
+pyagrum.DuplicateLabel
+    If a variable of the network already has this name.
+pyagrum.InvalidArgument
+    If the name is empty.
+pyagrum.OperationNotAllowed
+    If the variable has less than 2 values.
 "
 
 %feature("docstring") gum::credal::CredalNet::nodeType
