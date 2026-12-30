@@ -231,6 +231,8 @@
           `setInterval`, `setLinearConstraints`, reading of a GUM file) is linear in the number of rows, no longer
           quadratic: with 19683 rows, `setAllVertices` in 18 ms instead of 4.8 s, `loadGUMstring` in 46 ms instead of
           5.9 s.
+        - **Credal networks**: `CNLoopyPropagation` no longer computes again a message whose inputs did not change: up to
+          twice faster for a node with many parents (12 binary parents: 4 ms instead of 8 ms).
         - **Exact inference**: `evidenceProbability` and `evidenceLog2Probability` of `LazyPropagation`,
           `ShaferShenoyInference` and `ShaferShenoyMRFInference` compute only the messages toward the roots: P(e) alone
           25 to 43 % faster; P(e) then all the posteriors: unchanged (BN), 15 to 23 % faster (MRF).
@@ -463,6 +465,8 @@
           `setInterval`, `setLinearConstraints`, reading of a GUM file) is linear in the number of rows, no longer
           quadratic: with 19683 rows, `setAllVertices` in 18 ms instead of 4.8 s, `loadGUMstring` in 46 ms instead of
           5.9 s.
+        - **Credal networks**: `CNLoopyPropagation` no longer computes again a message whose inputs did not change: up to
+          twice faster for a node with many parents (12 binary parents: 4 ms instead of 8 ms).
         - **Markov random fields**: `ShaferShenoyMRFInference::evidenceProbability` 12 to 39 % faster (messages
           toward a root per component, exponents kept, instead of the calibrated junction tree).
         - **Exact inference**: `evidenceProbability` and `evidenceLog2Probability` of `LazyPropagation`,

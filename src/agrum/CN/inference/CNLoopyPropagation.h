@@ -203,9 +203,10 @@ namespace gum {
         std::vector< _Link_ >     children;
         std::vector< _Message_ >  fromParents;
         std::vector< _Message_ >  toParents;
-        _Message_                 pi;           // from fromParents, valid if !piOutdated
-        std::optional< Idx >      observed;     // the observed state
-        bool                      piOutdated;   // a message of fromParents changed since pi
+        _Message_                 pi;                  // from fromParents, valid if !piOutdated
+        std::optional< Idx >      observed;            // the observed state
+        bool                      piOutdated;          // a message of fromParents changed since pi
+        std::vector< bool >       toParentsOutdated;   // an input of the message changed since it
       };
 
       /// the largest number of combinations of vertices enumerated for a message (see IntervalCPT)

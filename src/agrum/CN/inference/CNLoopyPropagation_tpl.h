@@ -171,6 +171,7 @@ namespace gum::credal {
       for (Idx i = 0; i < node.parents.size(); ++i)
         node.toParents[i] = _Message_(_nodes_[node.parents[i]].cpt.size());
       node.piOutdated = true;
+      node.toParentsOutdated.assign(node.parents.size(), true);
 
       _Message_ message = _pi_(index);
       if (node.observed) {
@@ -259,6 +260,9 @@ namespace gum::credal {
     auto message = _combine_(parent, _likelihood_(parent, &link));
     if (!_replace_(child.fromParents[link.position], std::move(message))) return;
     child.piOutdated = true;
+    // the message to a parent does not depend on the message from this parent
+    for (Idx i = 0; i < child.parents.size(); ++i)
+      if (i != link.position) child.toParentsOutdated[i] = true;
     _nextActiveNodes_.insert(link.child);
   }
 
@@ -266,14 +270,20 @@ namespace gum::credal {
   void CNLoopyPropagation< GUM_SCALAR >::_sendToParent_(const _Link_& link) {
     if (_isSilent_(link.child)) return;
     auto& child = _nodes_[link.child];
+    if (!child.toParentsOutdated[link.position]) return;
 
     const auto [lower, upper] = _likelihood_(link.child, nullptr);
     typename IntervalCPT< GUM_SCALAR >::Messages messages;
     for (const auto& message: child.fromParents)
       messages.push_back(&message);
     auto message = child.cpt.lambda(link.position, lower, upper, messages, _maxCombinations_);
-    if (_replace_(child.toParents[link.position], std::move(message)))
-      _nextActiveNodes_.insert(child.parents[link.position]);
+    child.toParentsOutdated[link.position] = false;
+    if (!_replace_(child.toParents[link.position], std::move(message))) return;
+    // the likelihood of the parent changed
+    const auto index  = child.parents[link.position];
+    auto&      parent = _nodes_[index];
+    parent.toParentsOutdated.assign(parent.parents.size(), true);
+    _nextActiveNodes_.insert(index);
   }
 
   template < GUM_Numeric GUM_SCALAR >
@@ -396,7 +406,8 @@ namespace gum::credal {
                                fromParents,
                                _Message_(vars[0]->domainSize()),
                                std::nullopt,
-                               true});
+                               true,
+                               std::vector< bool >(sizes.size(), true)});
     }
 
     for (const auto& arc: bn.arcs()) {

@@ -409,6 +409,43 @@ namespace gum_tests {
     clearCNet();
   }
 
+  // the vertices are stored for labelized variables too (they were stored with the expectations
+  // only)
+  // the messages whose inputs did not change are not computed again: nothing must be left from the
+  // former evidence, for any order of the messages, with and without cycles
+  GUM_TEST(SuccessiveEvidenceGivesTheResultsOfAFreshEngine) {
+    using Engine = gum::credal::CNLoopyPropagation< double >;
+    using enum Engine::InferenceType;
+    for (const auto* net: {"A[3]->X[3];B->X;C[4]->X;X->Y[3]->Z;D->Y",
+                           "A[3]->B->D[3]->F;A->C[3]->D;C->E->F;B->E;F->G[4];D->G"}) {
+      const auto bn   = gum::BayesNet< double >::fastPrototype(net);
+      const auto cn   = gum::credal::CredalNet< double >::fromBNWithContamination(bn, 0.1);
+      const auto last = bn.nodes().size() - 1;
+      for (const auto order: {nodeToNeighbours, ordered, randomOrder}) {
+        Engine again(cn);
+        again.inferenceType(order);
+        for (const auto observed: {last, gum::Size(0), gum::Size(1), last}) {
+          Engine fresh(cn);
+          fresh.inferenceType(order);
+          again.eraseAllEvidence();
+          for (auto* ie: {&again, &fresh}) {
+            ie->addEvidence(gum::NodeId(observed), 1);
+            ie->makeInference();
+          }
+          for (const auto node: bn.nodes()) {
+            const auto         amin = again.posteriorMin(node), fmin = fresh.posteriorMin(node);
+            const auto         amax = again.posteriorMax(node), fmax = fresh.posteriorMax(node);
+            gum::Instantiation inst(amin);
+            for (inst.setFirst(); !inst.end(); inst.inc()) {
+              CHECK(amin.get(inst) == doctest::Approx(fmin.get(inst)).epsilon(1e-6));
+              CHECK(amax.get(inst) == doctest::Approx(fmax.get(inst)).epsilon(1e-6));
+            }
+          }
+        }
+      }
+    }
+  }
+
   GUM_TEST(PosteriorVerticesOfLabelizedVariables) {
     initCNet();
     gum::credal::CNLoopyPropagation< double > lp(*cn);
