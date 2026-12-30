@@ -43,6 +43,8 @@ The purpose of this module is to provide tools for mapping Conditional Linear Ga
 be displayed/saved as image.
 """
 
+from __future__ import annotations
+
 import matplotlib.pyplot as plt
 import pydot as dot
 

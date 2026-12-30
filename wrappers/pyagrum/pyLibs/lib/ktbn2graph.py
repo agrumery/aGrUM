@@ -42,6 +42,8 @@
 The purpose of this module is to provide tools for mapping KTBN models (and inference) in order to be displayed/saved as image.
 """
 
+from __future__ import annotations
+
 import pyagrum
 
 

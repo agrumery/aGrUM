@@ -200,12 +200,22 @@ Select a topological order for the variables in the database.
 
 %feature("docstring") gum::learning::BNDatabaseGenerator::setVarOrder
 "
-Set a specific order with a list of names
+Set a specific order of the variables, given by their names or their ids.
 
 Parameters
 ----------
-vars : list of str
-  order specified by the list of variable names.
+varOrder : list[str | int]
+  all the variables (names or node ids), in the new order. The result of `pyagrum.BNDatabaseGenerator.varOrder` is
+  accepted.
+
+Raises
+------
+TypeError
+  If ``varOrder`` is not an iterable of names and ids.
+pyagrum.NotFound
+  If a name is not the name of a variable.
+pyagrum.FatalError
+  If a variable is missing or repeated, or if an id is not the id of a variable.
 "
 
 %feature("docstring") gum::learning::BNDatabaseGenerator::setVarOrderFromCSV

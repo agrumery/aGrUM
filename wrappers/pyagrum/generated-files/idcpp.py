@@ -7,7 +7,10 @@
 """pyagrum.influence_diagram module"""
 
 
+from __future__ import annotations as _annotations
+
 import typing
+
 
 
 
@@ -75,7 +78,7 @@ class IDGenerator(object):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
-    def generate(self, nbrNodes: int=10, arcDensity: float=0.2, chanceNodeDensity: float=0.8, utilityNodeDensity: float=0.1, max_modality: int=2) -> "pyagrum.InfluenceDiagram":
+    def generate(self, nbrNodes: int=10, arcDensity: float=0.2, chanceNodeDensity: float=0.8, utilityNodeDensity: float=0.1, max_modality: int=2) -> pyagrum.InfluenceDiagram:
         r"""
 
         Generate a new influence diagram given the parameters.
@@ -131,8 +134,18 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
+    @typing.overload
     @staticmethod
-    def fastPrototype(*args) -> "pyagrum.InfluenceDiagram":
+    def fastPrototype(dotlike: str, domain: str=..., /) -> pyagrum.InfluenceDiagram:
+        ...
+
+    @typing.overload
+    @staticmethod
+    def fastPrototype(dotlike: str, domainSize: int, /) -> pyagrum.InfluenceDiagram:
+        ...
+
+    @staticmethod
+    def fastPrototype(*args):
         r"""
 
         Create an Influence Diagram with a dot-like syntax which specifies:
@@ -179,13 +192,29 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         return _idcpp.InfluenceDiagram__toFast(self)
     __swig_destroy__ = _idcpp.delete_InfluenceDiagram
 
+    @typing.overload
+    def __init__(self):
+        ...
+
+    @typing.overload
+    def __init__(self, source: InfluenceDiagram, /):
+        ...
+
     def __init__(self, *args):
         _idcpp.InfluenceDiagram_swiginit(self, _idcpp.new_InfluenceDiagram(*args))
 
-    def __eq__(self, other: "InfluenceDiagram") -> bool:
+    def __eq__(self, other: InfluenceDiagram) -> bool:
         return _idcpp.InfluenceDiagram___eq__(self, other)
 
-    def toDot(self, *args) -> str:
+    @typing.overload
+    def toDot(self) -> str:
+        ...
+
+    @typing.overload
+    def toDot(self, options: DotOptions, /) -> str:
+        ...
+
+    def toDot(self, *args):
         r"""
 
         Parameters
@@ -209,7 +238,15 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         """
         return _idcpp.InfluenceDiagram_clear(self)
 
-    def cpt(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def cpt(self, varId: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def cpt(self, name: str, /) -> pyagrum.Tensor:
+        ...
+
+    def cpt(self, *args):
         r"""
 
         Returns the CPT of a variable.
@@ -232,7 +269,15 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         """
         return _idcpp.InfluenceDiagram_cpt(self, *args)
 
-    def utility(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def utility(self, varId: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def utility(self, name: str, /) -> pyagrum.Tensor:
+        ...
+
+    def utility(self, *args):
         r"""
 
         Parameters
@@ -253,7 +298,15 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         """
         return _idcpp.InfluenceDiagram_utility(self, *args)
 
-    def isUtilityNode(self, *args) -> bool:
+    @typing.overload
+    def isUtilityNode(self, varId: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def isUtilityNode(self, name: str, /) -> bool:
+        ...
+
+    def isUtilityNode(self, *args):
         r"""
 
         Parameters
@@ -269,7 +322,15 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         """
         return _idcpp.InfluenceDiagram_isUtilityNode(self, *args)
 
-    def isDecisionNode(self, *args) -> bool:
+    @typing.overload
+    def isDecisionNode(self, varId: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def isDecisionNode(self, name: str, /) -> bool:
+        ...
+
+    def isDecisionNode(self, *args):
         r"""
 
         Parameters
@@ -285,7 +346,15 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         """
         return _idcpp.InfluenceDiagram_isDecisionNode(self, *args)
 
-    def isChanceNode(self, *args) -> bool:
+    @typing.overload
+    def isChanceNode(self, varId: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def isChanceNode(self, name: str, /) -> bool:
+        ...
+
+    def isChanceNode(self, *args):
         r"""
 
         Parameters
@@ -334,7 +403,15 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         """
         return _idcpp.InfluenceDiagram_decisionNodeSize(self)
 
-    def add(self, *args) -> int:
+    @typing.overload
+    def add(self, variable: pyagrum.DiscreteVariable, id: int=..., /) -> int:
+        ...
+
+    @typing.overload
+    def add(self, fast_description: str, default_nbrmod: int=2, /) -> int:
+        ...
+
+    def add(self, *args):
         r"""
 
         Add a variable, it's associate node and it's CPT.
@@ -364,7 +441,19 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         """
         return _idcpp.InfluenceDiagram_add(self, *args)
 
-    def addChanceNode(self, *args) -> int:
+    @typing.overload
+    def addChanceNode(self, variable: pyagrum.DiscreteVariable, id: int=..., /) -> int:
+        ...
+
+    @typing.overload
+    def addChanceNode(self, fast_description: str, default_nbrmod: int=2, /) -> int:
+        ...
+
+    @typing.overload
+    def addChanceNode(self, variable: pyagrum.DiscreteVariable, aContent: pyagrum.Tensor, id: int=..., /) -> int:
+        ...
+
+    def addChanceNode(self, *args):
         r"""
 
         Add a chance variable, it's associate node and it's CPT.
@@ -397,7 +486,15 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         """
         return _idcpp.InfluenceDiagram_addChanceNode(self, *args)
 
-    def addUtilityNode(self, *args) -> int:
+    @typing.overload
+    def addUtilityNode(self, variable: pyagrum.DiscreteVariable, id: int=..., /) -> int:
+        ...
+
+    @typing.overload
+    def addUtilityNode(self, fast_description: str, /) -> int:
+        ...
+
+    def addUtilityNode(self, *args):
         r"""
 
         Add a utility variable, it's associate node and it's UT.
@@ -430,7 +527,15 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         """
         return _idcpp.InfluenceDiagram_addUtilityNode(self, *args)
 
-    def addDecisionNode(self, *args) -> int:
+    @typing.overload
+    def addDecisionNode(self, variable: pyagrum.DiscreteVariable, id: int=..., /) -> int:
+        ...
+
+    @typing.overload
+    def addDecisionNode(self, fast_description: str, default_nbrmod: int=2, /) -> int:
+        ...
+
+    def addDecisionNode(self, *args):
         r"""
 
         Add a decision variable.
@@ -463,7 +568,19 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         """
         return _idcpp.InfluenceDiagram_addDecisionNode(self, *args)
 
-    def erase(self, *args) -> None:
+    @typing.overload
+    def erase(self, var: pyagrum.DiscreteVariable, /) -> None:
+        ...
+
+    @typing.overload
+    def erase(self, id: int, /) -> None:
+        ...
+
+    @typing.overload
+    def erase(self, name: str, /) -> None:
+        ...
+
+    def erase(self, *args):
         r"""
 
         Erase a Variable from the network and remove the variable from all his childs.
@@ -480,7 +597,15 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         """
         return _idcpp.InfluenceDiagram_erase(self, *args)
 
-    def changeVariableName(self, *args) -> None:
+    @typing.overload
+    def changeVariableName(self, id: int, new_name: str, /) -> None:
+        ...
+
+    @typing.overload
+    def changeVariableName(self, name: str, new_name: str, /) -> None:
+        ...
+
+    def changeVariableName(self, *args):
         r"""
 
         Parameters
@@ -500,7 +625,15 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         """
         return _idcpp.InfluenceDiagram_changeVariableName(self, *args)
 
-    def addArc(self, *args) -> None:
+    @typing.overload
+    def addArc(self, tail: int, head: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addArc(self, tail: str, head: str, /) -> None:
+        ...
+
+    def addArc(self, *args):
         r"""
 
         Add an arc in the ID, and update diagram's tensor nodes cpt if necessary.
@@ -522,7 +655,19 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         """
         return _idcpp.InfluenceDiagram_addArc(self, *args)
 
-    def eraseArc(self, *args) -> None:
+    @typing.overload
+    def eraseArc(self, arc: pyagrum.Arc, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseArc(self, tail: int, head: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseArc(self, tail: str, head: str, /) -> None:
+        ...
+
+    def eraseArc(self, *args):
         r"""
 
         Removes an arc in the ID, and update diagram's tensor nodes cpt if necessary.
@@ -552,7 +697,7 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         """
         return _idcpp.InfluenceDiagram_decisionOrderExists(self)
 
-    def getDecisionGraph(self) -> "pyagrum.DAG":
+    def getDecisionGraph(self) -> pyagrum.DAG:
         r"""
 
         Returns
@@ -581,7 +726,15 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         """
         return _idcpp.InfluenceDiagram_decisionOrder(self)
 
-    def existsPathBetween(self, *args) -> bool:
+    @typing.overload
+    def existsPathBetween(self, src: int, dest: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def existsPathBetween(self, src: str, dest: str, /) -> bool:
+        ...
+
+    def existsPathBetween(self, *args):
         r"""
 
         Returns
@@ -635,7 +788,15 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         """
         return _idcpp.InfluenceDiagram_idFromName(self, name)
 
-    def variable(self, *args) -> "pyagrum.DiscreteVariable":
+    @typing.overload
+    def variable(self, id: int) -> pyagrum.DiscreteVariable:
+        ...
+
+    @typing.overload
+    def variable(self, name: str) -> pyagrum.DiscreteVariable:
+        ...
+
+    def variable(self, *args):
         r"""
 
         Parameters
@@ -656,7 +817,7 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         """
         return _idcpp.InfluenceDiagram_variable(self, *args)
 
-    def nodeId(self, var: "pyagrum.DiscreteVariable") -> int:
+    def nodeId(self, var: pyagrum.DiscreteVariable) -> int:
         r"""
 
         Return the node id of a variable.
@@ -679,7 +840,7 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         """
         return _idcpp.InfluenceDiagram_nodeId(self, var)
 
-    def variableFromName(self, name: str) -> "pyagrum.DiscreteVariable":
+    def variableFromName(self, name: str) -> pyagrum.DiscreteVariable:
         r"""
 
         Return the variable with the given name.
@@ -890,7 +1051,15 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         """
         return _idcpp.InfluenceDiagram_minimalCondSet(self, targets, list)
 
-    def isIndependent(self, *args) -> bool:
+    @typing.overload
+    def isIndependent(self, X: object, Y: object) -> bool:
+        ...
+
+    @typing.overload
+    def isIndependent(self, X: object, Y: object, Z: object) -> bool:
+        ...
+
+    def isIndependent(self, *args):
         r"""
 
         check if nodes X and nodes Y are independent given nodes Z
@@ -917,7 +1086,7 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         """
         return _idcpp.InfluenceDiagram_isIndependent(self, *args)
 
-    def moralizedAncestralGraph(self, nodes: object) -> "pyagrum.UndiGraph":
+    def moralizedAncestralGraph(self, nodes: object) -> pyagrum.UndiGraph:
         r"""
 
         build a UndiGraph by moralizing the Ancestral Graph of a list of nodes
@@ -968,8 +1137,31 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         """
         return _idcpp.InfluenceDiagram_loadGUM(self, name, binary)
 
-    def _saveGUM(self, *args) -> None:
-        r"""
+    if typing.TYPE_CHECKING:
+        def _saveGUM(self, name: str, binary: object=None, indent: int=..., /) -> None:
+            r"""
+
+            Save the InfluenceDiagram in a jgum (JSON) or bgum (binary/msgpack) file.
+
+            Metadata properties (``software``, ``creation``, ``lastModification``) are updated automatically.
+
+            Parameters
+            ----------
+            name : str
+                the file's path
+            binary : bool
+                if True, write as bgum (msgpack); otherwise write as jgum (JSON) (default: False)
+            indent : int
+                indentation level for JSON output; -1 for compact, 2 for pretty-printed (default: ``pyagrum.config['core','jgumIndent']``)
+
+            See Also
+            --------
+            :ref:`jgum-bgum-format` : complete format reference
+
+            """
+    else:
+        def _saveGUM(self, *args) -> None:
+            r"""
 
         Save the InfluenceDiagram in a jgum (JSON) or bgum (binary/msgpack) file.
 
@@ -989,10 +1181,34 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         :ref:`jgum-bgum-format` : complete format reference
 
         """
-        return _idcpp.InfluenceDiagram__saveGUM(self, *args)
+            return _idcpp.InfluenceDiagram__saveGUM(self, *args)
 
-    def _saveGUMstring(self, *args) -> str:
-        r"""
+    if typing.TYPE_CHECKING:
+        def _saveGUMstring(self, indent: int=..., /) -> str:
+            r"""
+
+            Serialize the InfluenceDiagram to a jgum JSON string.
+
+            Metadata properties (``software``, ``creation``, ``lastModification``) are updated automatically.
+
+            Parameters
+            ----------
+            indent : int
+                indentation level; -1 for compact, 2 for pretty-printed (default: ``pyagrum.config['core','jgumIndent']``)
+
+            Returns
+            -------
+            str
+                a JSON string representing the InfluenceDiagram in jgum format
+
+            See Also
+            --------
+            :ref:`jgum-bgum-format` : complete format reference
+
+            """
+    else:
+        def _saveGUMstring(self, *args) -> str:
+            r"""
 
         Serialize the InfluenceDiagram to a jgum JSON string.
 
@@ -1013,7 +1229,7 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         :ref:`jgum-bgum-format` : complete format reference
 
         """
-        return _idcpp.InfluenceDiagram__saveGUMstring(self, *args)
+            return _idcpp.InfluenceDiagram__saveGUMstring(self, *args)
 
     def loadGUMstring(self, content: str) -> None:
         r"""
@@ -1037,8 +1253,28 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
         """
         return _idcpp.InfluenceDiagram_loadGUMstring(self, content)
 
-    def loadBIFXML(self, *args) -> bool:
-        r"""
+    if typing.TYPE_CHECKING:
+        def loadBIFXML(self, name: str, l: object=..., /) -> bool:
+            r"""
+
+            Load a BIFXML file.
+
+            Parameters
+            ----------
+            name : str
+                the name's file
+
+            Raises
+            ------
+            pyagrum.GumIOError
+                If file not found
+            pyagrum.FatalError
+                If file is not valid
+
+            """
+    else:
+        def loadBIFXML(self, *args) -> bool:
+            r"""
 
         Load a BIFXML file.
 
@@ -1055,7 +1291,7 @@ class InfluenceDiagram(pyagrum.pyagrumcpp.DAGmodel):
             If file is not valid
 
         """
-        return _idcpp.InfluenceDiagram_loadBIFXML(self, *args)
+            return _idcpp.InfluenceDiagram_loadBIFXML(self, *args)
 
     def saveBIFXML(self, name: str) -> None:
         r"""
@@ -1243,9 +1479,8 @@ class ShaferShenoyLIMIDInference(object):
     """
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
-    __repr__ = _swig_repr
 
-    def __init__(self, infDiag: "InfluenceDiagram"):
+    def __init__(self, infDiag: InfluenceDiagram):
         _idcpp.ShaferShenoyLIMIDInference_swiginit(self, _idcpp.new_ShaferShenoyLIMIDInference(infDiag))
 
         self._model=infDiag
@@ -1255,6 +1490,7 @@ class ShaferShenoyLIMIDInference(object):
     __swig_destroy__ = _idcpp.delete_ShaferShenoyLIMIDInference
 
     def junctionTree(self) -> "pyagrum.JunctionTree":
+    def junctionTree(self) -> pyagrum.JunctionTree:
         r"""
 
         Returns
@@ -1319,7 +1555,7 @@ class ShaferShenoyLIMIDInference(object):
         """
         return _idcpp.ShaferShenoyLIMIDInference_implicitNoForgetting(self)
 
-    def reducedGraph(self) -> "pyagrum.DAG":
+    def reducedGraph(self) -> pyagrum.DAG:
         r"""
 
         Returns the DAG build to solve the influence diagram.
@@ -1346,7 +1582,7 @@ class ShaferShenoyLIMIDInference(object):
         """
         return _idcpp.ShaferShenoyLIMIDInference_reversePartialOrder(self)
 
-    def reducedLIMID(self) -> "pyagrum.InfluenceDiagram":
+    def reducedLIMID(self) -> pyagrum.InfluenceDiagram:
         r"""
 
         Returns the (reduced) LIMID build to solve the influence diagram.
@@ -1379,7 +1615,15 @@ class ShaferShenoyLIMIDInference(object):
         """
         return _idcpp.ShaferShenoyLIMIDInference_isSolvable(self)
 
-    def optimalDecision(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def optimalDecision(self, decisionId: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def optimalDecision(self, decisionName: str, /) -> pyagrum.Tensor:
+        ...
+
+    def optimalDecision(self, *args):
         r"""
 
         Returns best choice for decision variable given in parameter ( based upon MEU criteria )
@@ -1399,7 +1643,15 @@ class ShaferShenoyLIMIDInference(object):
         """
         return _idcpp.ShaferShenoyLIMIDInference_optimalDecision(self, *args)
 
-    def posteriorUtility(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def posteriorUtility(self, node: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posteriorUtility(self, name: str, /) -> pyagrum.Tensor:
+        ...
+
+    def posteriorUtility(self, *args):
         r"""
 
         Returns the posterior utiliyt of a utility node (after optimisation) depending on decision nodes, if any.
@@ -1420,7 +1672,15 @@ class ShaferShenoyLIMIDInference(object):
         """
         return _idcpp.ShaferShenoyLIMIDInference_posteriorUtility(self, *args)
 
-    def meanVar(self, *args) -> dict[str, float]:
+    @typing.overload
+    def meanVar(self, node: int, /) -> dict[str, float]:
+        ...
+
+    @typing.overload
+    def meanVar(self, name: str, /) -> dict[str, float]:
+        ...
+
+    def meanVar(self, *args):
         r"""
 
         Parameters
@@ -1566,6 +1826,22 @@ class ShaferShenoyLIMIDInference(object):
         """
         return _idcpp.ShaferShenoyLIMIDInference_makeInference(self)
 
+    @typing.overload
+    def posterior(self, node: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posterior(self, var: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posterior(self, name: str, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posterior(self, nodeName: str, /) -> pyagrum.Tensor:
+        ...
+
     def posterior(self, *args):
         r"""
 
@@ -1586,7 +1862,35 @@ class ShaferShenoyLIMIDInference(object):
         """
         return _idcpp.ShaferShenoyLIMIDInference_posterior(self, *args)
 
-    def addEvidence(self, *args) -> None:
+    @typing.overload
+    def addEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def addEvidence(self, *args):
         r"""
 
         Adds a new evidence on a node (might be soft or hard).
@@ -1620,7 +1924,35 @@ class ShaferShenoyLIMIDInference(object):
         """
         return _idcpp.ShaferShenoyLIMIDInference_addEvidence(self, *args)
 
-    def chgEvidence(self, *args) -> None:
+    @typing.overload
+    def chgEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def chgEvidence(self, *args):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
@@ -1652,7 +1984,19 @@ class ShaferShenoyLIMIDInference(object):
         """
         return _idcpp.ShaferShenoyLIMIDInference_chgEvidence(self, *args)
 
-    def hasEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasEvidence(self) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasEvidence(self, *args):
         r"""
 
         Indicates whether a node has received evidence or, without argument, whether at least one node has.
@@ -1697,7 +2041,15 @@ class ShaferShenoyLIMIDInference(object):
         """
         return _idcpp.ShaferShenoyLIMIDInference_invalidateTensors(self)
 
-    def eraseEvidence(self, *args) -> None:
+    @typing.overload
+    def eraseEvidence(self, id: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseEvidence(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseEvidence(self, *args):
         r"""
 
         Remove the evidence, if any, corresponding to the node Id or name.
@@ -1717,7 +2069,15 @@ class ShaferShenoyLIMIDInference(object):
         """
         return _idcpp.ShaferShenoyLIMIDInference_eraseEvidence(self, *args)
 
-    def hasHardEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasHardEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasHardEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasHardEvidence(self, *args):
         r"""
 
         Parameters
@@ -1740,7 +2100,15 @@ class ShaferShenoyLIMIDInference(object):
         """
         return _idcpp.ShaferShenoyLIMIDInference_hasHardEvidence(self, *args)
 
-    def hasSoftEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasSoftEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasSoftEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasSoftEvidence(self, *args):
         r"""
 
         Parameters
@@ -1796,7 +2164,7 @@ class ShaferShenoyLIMIDInference(object):
         """
         return _idcpp.ShaferShenoyLIMIDInference_nbrSoftEvidence(self)
 
-    def influenceDiagram(self) -> "pyagrum.InfluenceDiagram":
+    def influenceDiagram(self) -> pyagrum.InfluenceDiagram:
         r"""
 
         Returns a constant reference over the InfluenceDiagram on which this class work.

@@ -44,7 +44,10 @@
 %module(package="pyagrum", docstring="pyagrum module", directors="1") pyagrumcpp
 
 // the annotations of the %pythoncode functions use typing: SWIG >= 4.4 imports it in the proxy, SWIG 4.3 does not
+// postponed annotations (else evaluated at import before Python 3.14, never quoted), aliased: no public name
 %pythonbegin %{
+from __future__ import annotations as _annotations
+
 import typing
 %}
 

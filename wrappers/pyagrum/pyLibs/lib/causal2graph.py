@@ -43,6 +43,8 @@ The purpose of this module is to provide tools for mapping a causal impact on it
 order to be displayed/saved as image.
 """
 
+from __future__ import annotations
+
 import os
 import sys
 import warnings

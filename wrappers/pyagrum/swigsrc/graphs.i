@@ -245,7 +245,7 @@ ADD_NODE_ITER(gum::MAG)
 
 %pythoncode {
   @staticmethod
-  def fromCPDAG(cpdag: "CPDAG", arcs) -> "MPDAG":
+  def fromCPDAG(cpdag: CPDAG, arcs) -> MPDAG:
     """
     The MPDAG of a CPDAG with some arcs imposed by background knowledge.
 
@@ -719,6 +719,9 @@ ADD_MIXED_METHOD_TO_GRAPHCLASS(gum::PDAG);
 %{
 #include <agrum/base/graphs/io/graphGumIO.h>
 %}
+// the C++ functions declared in essentialGraph.h: Python uses the methods below
+%ignore gum::graphToGUMString;
+%ignore gum::saveGraphGUM;
 %define ADD_GUM_IO_TO_GRAPH(classname)
 %extend classname {
   std::string _saveGUMstring(int indent = gum::defaultJgumIndent()) const {

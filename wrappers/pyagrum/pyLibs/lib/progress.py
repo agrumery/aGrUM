@@ -42,6 +42,8 @@
 A progress bar without dependency, for a notebook as well as for a terminal.
 """
 
+from __future__ import annotations
+
 import html
 import sys
 

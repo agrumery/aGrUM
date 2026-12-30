@@ -178,7 +178,7 @@
 // without any BayesNet -- mirrors the BN-based constructor just above.
 // ---------------------------------------------------------------------------
 %extend gum::CausalModel<double> {
-  CausalModel(const gum::DAG& dag, PyObject* latents, bool assumeNonSpurious=false) {
+  CausalModel(const gum::DAG& dag, PyObject* latents=Py_None, bool assumeNonSpurious=false) {
     auto cm = std::make_unique<gum::CausalModel<double>>(dag);
     if (!PyAgrumHelper::addLatentsFromPyObject(*cm, latents, assumeNonSpurious))
       throw PythonErrorAlreadySet();
@@ -242,7 +242,7 @@ ADD_NODE_NAME_CONVERSIONS(gum::CausalModel<double>)
 
 %pythoncode %{
     @staticmethod
-    def counterFactualModel(cm, *args) -> "pyagrum.CausalModel":
+    def counterFactualModel(cm, *args) -> pyagrum.CausalModel:
         """
         Build the twin network of Balke and Pearl (see `pyagrum.counterfactualModel`).
 
@@ -286,7 +286,7 @@ ADD_NODE_NAME_CONVERSIONS(gum::CausalModel<double>)
         p._model = cm
         return p
 
-    def impact(self) -> "pyagrum.CausalImpact":
+    def impact(self) -> pyagrum.CausalImpact:
         """
         Return the causal impact P(on* | do(whatif*), profile) in the twin network.
 

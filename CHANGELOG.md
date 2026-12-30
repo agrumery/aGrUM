@@ -7,6 +7,8 @@
     - New features
 
         - **Variables**: `DiscretizedVariable.indexes(values)`, the indices of an array of numbers, computed all at once.
+        - **Databases**: `BNDatabaseGenerator.setVarOrder` accepts node ids as well as names (for instance the result
+          of `varOrder()`).
         - **Exact inference**: messages of `LazyPropagation`, `ShaferShenoyInference` and `VariableElimination` scaled
           by powers of 2, exponents of the scaled messages of `ShaferShenoyMRFInference` kept: P(e) may be far below
           the smallest float.

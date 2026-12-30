@@ -7,6 +7,8 @@
 """pyagrum.causal_model module"""
 
 
+from __future__ import annotations as _annotations
+
 import typing
 
 
@@ -277,7 +279,7 @@ class DoorCriteria(object):
     __repr__ = _swig_repr
 
     @staticmethod
-    def satisfiesBackdoorCriterion(dag: "pyagrum.DAG", X: int, Y: int, Z: set[int] | list[int]) -> bool:
+    def satisfiesBackdoorCriterion(dag: pyagrum.DAG, X: int, Y: int, Z: set[int] | list[int]) -> bool:
         r"""
 
         Test whether Z satisfies the backdoor criterion for the effect of X on Y.
@@ -307,13 +309,53 @@ class DoorCriteria(object):
         """
         return _cmcpp.DoorCriteria_satisfiesBackdoorCriterion(dag, X, Y, Z)
 
+    @typing.overload
     @staticmethod
-    def _enumerateBackdoorSets(*args) -> list[set[int]]:
-        return _cmcpp.DoorCriteria__enumerateBackdoorSets(*args)
+    def _enumerateBackdoorSets(dag: pyagrum.DAG, X: int, Y: int, excluded_nodes: set[int] | list[int]=..., max_cardinality: int=..., only_minimal: bool=True, stopAtFirst: bool=False, /) -> list[set[int]]:
+        ...
+
+    @typing.overload
+    @staticmethod
+    def _enumerateBackdoorSets(dag: pyagrum.DAG, X: int, Y: int, stopAtFirst: bool, /) -> list[set[int]]:
+        ...
 
     @staticmethod
-    def firstBackdoor(*args) -> set[int] | None:
-        r"""
+    def _enumerateBackdoorSets(*args):
+        return _cmcpp.DoorCriteria__enumerateBackdoorSets(*args)
+
+    if typing.TYPE_CHECKING:
+        @staticmethod
+        def firstBackdoor(dag: pyagrum.DAG, X: int, Y: int, excluded_nodes: set[int] | list[int]=..., max_cardinality: int=..., only_minimal: bool=True, /) -> set[int] | None:
+            r"""
+
+            Return the first valid backdoor adjustment set for the causal effect of X on Y: the sets are tried by
+            increasing size, then by node ids, so that it is a smallest one.
+
+            Parameters
+            ----------
+            dag : pyagrum.DAG
+                The causal DAG.
+            X : int
+                NodeId of the treatment variable.
+            Y : int
+                NodeId of the outcome variable.
+            excluded_nodes : set of int, optional
+                Nodes that cannot appear in any adjustment set. Default is empty.
+            max_cardinality : int, optional
+                Maximum size of the adjustment set. 0 means no limit. Default is 0.
+            only_minimal : bool, optional
+                If True, return only a minimal adjustment set. Default is True.
+
+            Returns
+            -------
+            list of int or None
+                The first valid backdoor adjustment set as a list of NodeIds, or None if none exists.
+
+            """
+    else:
+        @staticmethod
+        def firstBackdoor(*args) -> set[int] | None:
+            r"""
 
         Return the first valid backdoor adjustment set for the causal effect of X on Y: the sets are tried by
         increasing size, then by node ids, so that it is a smallest one.
@@ -339,10 +381,10 @@ class DoorCriteria(object):
             The first valid backdoor adjustment set as a list of NodeIds, or None if none exists.
 
         """
-        return _cmcpp.DoorCriteria_firstBackdoor(*args)
+            return _cmcpp.DoorCriteria_firstBackdoor(*args)
 
     @staticmethod
-    def satisfiesFrontdoorCriterion(dag: "pyagrum.DAG", X: int, Y: int, Z: set[int] | list[int]) -> bool:
+    def satisfiesFrontdoorCriterion(dag: pyagrum.DAG, X: int, Y: int, Z: set[int] | list[int]) -> bool:
         r"""
 
         Test whether Z satisfies the frontdoor criterion for the effect of X on Y.
@@ -372,13 +414,53 @@ class DoorCriteria(object):
         """
         return _cmcpp.DoorCriteria_satisfiesFrontdoorCriterion(dag, X, Y, Z)
 
+    @typing.overload
     @staticmethod
-    def _enumerateFrontdoorSets(*args) -> list[set[int]]:
-        return _cmcpp.DoorCriteria__enumerateFrontdoorSets(*args)
+    def _enumerateFrontdoorSets(dag: pyagrum.DAG, X: int, Y: int, excluded_nodes: set[int] | list[int]=..., max_cardinality: int=..., only_minimal: bool=True, stopAtFirst: bool=False, /) -> list[set[int]]:
+        ...
+
+    @typing.overload
+    @staticmethod
+    def _enumerateFrontdoorSets(dag: pyagrum.DAG, X: int, Y: int, stopAtFirst: bool, /) -> list[set[int]]:
+        ...
 
     @staticmethod
-    def firstFrontdoor(*args) -> set[int] | None:
-        r"""
+    def _enumerateFrontdoorSets(*args):
+        return _cmcpp.DoorCriteria__enumerateFrontdoorSets(*args)
+
+    if typing.TYPE_CHECKING:
+        @staticmethod
+        def firstFrontdoor(dag: pyagrum.DAG, X: int, Y: int, excluded_nodes: set[int] | list[int]=..., max_cardinality: int=..., only_minimal: bool=True, /) -> set[int] | None:
+            r"""
+
+            Return the first valid frontdoor adjustment set for the causal effect of X on Y: the sets are tried by
+            increasing size, then by node ids, so that it is a smallest one.
+
+            Parameters
+            ----------
+            dag : pyagrum.DAG
+                The causal DAG.
+            X : int
+                NodeId of the treatment variable.
+            Y : int
+                NodeId of the outcome variable.
+            excluded_nodes : set of int, optional
+                Nodes that cannot appear in any adjustment set. Default is empty.
+            max_cardinality : int, optional
+                Maximum size of the adjustment set. 0 means no limit. Default is 0.
+            only_minimal : bool, optional
+                If True, return only a minimal adjustment set. Default is True.
+
+            Returns
+            -------
+            list of int or None
+                The first valid frontdoor adjustment set as a list of NodeIds, or None if none exists.
+
+            """
+    else:
+        @staticmethod
+        def firstFrontdoor(*args) -> set[int] | None:
+            r"""
 
         Return the first valid frontdoor adjustment set for the causal effect of X on Y: the sets are tried by
         increasing size, then by node ids, so that it is a smallest one.
@@ -404,10 +486,10 @@ class DoorCriteria(object):
             The first valid frontdoor adjustment set as a list of NodeIds, or None if none exists.
 
         """
-        return _cmcpp.DoorCriteria_firstFrontdoor(*args)
+            return _cmcpp.DoorCriteria_firstFrontdoor(*args)
 
     @staticmethod
-    def existsUnblockedDirectedPath(dag: "pyagrum.DAG", X: int, Y: int, Z: set[int] | list[int]) -> bool:
+    def existsUnblockedDirectedPath(dag: pyagrum.DAG, X: int, Y: int, Z: set[int] | list[int]) -> bool:
         r"""
 
         Test whether a directed path from X to Y exists that is not blocked by Z.
@@ -433,7 +515,7 @@ class DoorCriteria(object):
         return _cmcpp.DoorCriteria_existsUnblockedDirectedPath(dag, X, Y, Z)
 
     @staticmethod
-    def nodesOnDirectedPaths(dag: "pyagrum.DAG", X: int, Y: int) -> set[int] | None:
+    def nodesOnDirectedPaths(dag: pyagrum.DAG, X: int, Y: int) -> set[int] | None:
         r"""
 
         Return the set of the intermediate nodes of the directed paths from X to Y.
@@ -458,7 +540,7 @@ class DoorCriteria(object):
         return _cmcpp.DoorCriteria_nodesOnDirectedPaths(dag, X, Y)
 
     @staticmethod
-    def backdoorReach(dag: "pyagrum.DAG", X: int) -> set[int]:
+    def backdoorReach(dag: pyagrum.DAG, X: int) -> set[int]:
         r"""
 
         Return all nodes reachable from X via a backdoor path without collider.
@@ -483,7 +565,7 @@ class DoorCriteria(object):
         return _cmcpp.DoorCriteria_backdoorReach(dag, X)
 
     @staticmethod
-    def hasBackdoorPath(dag: "pyagrum.DAG", X: int, Y: int, Z: set[int] | list[int]) -> bool:
+    def hasBackdoorPath(dag: pyagrum.DAG, X: int, Y: int, Z: set[int] | list[int]) -> bool:
         r"""
 
         Test whether an open backdoor path from X to Y exists given evidence on Z.
@@ -582,7 +664,15 @@ class DoorCriteria(object):
 # Register DoorCriteria in _cmcpp:
 _cmcpp.DoorCriteria_swigregister(DoorCriteria)
 
-def _causalImpact(*args) -> tuple["pyagrum.CausalImpact","pyagrum.Tensor",str]:
+@typing.overload
+def _causalImpact(cm: CausalModel, on: set[str], doing: set[str], knowing: set[str]=..., values: dict[str, str]=..., /) -> tuple[pyagrum.CausalImpact,pyagrum.Tensor,str]:
+    ...
+
+@typing.overload
+def _causalImpact(cm: CausalModel, on: set[str], doing: set[str], knowing: set[str], values: pyagrum.Instantiation, /) -> tuple[pyagrum.CausalImpact,pyagrum.Tensor,str]:
+    ...
+
+def _causalImpact(*args):
     return _cmcpp._causalImpact(*args)
 class CausalModel(object):
     r"""
@@ -645,7 +735,15 @@ class CausalModel(object):
     __repr__ = _swig_repr
     __swig_destroy__ = _cmcpp.delete_CausalModel
 
-    def addLatentVariable(self, *args) -> None:
+    @typing.overload
+    def addLatentVariable(self, latentName: str, childrenOfLatent: list[int], assumeNonSpurious: bool=False, /) -> None:
+        ...
+
+    @typing.overload
+    def addLatentVariable(self, latentName: str, childrenOfLatent: tuple[str, ...], assumeNonSpurious: bool=False, /) -> None:
+        ...
+
+    def addLatentVariable(self, *args):
         r"""
 
         Add a latent (hidden) variable to the causal model.
@@ -667,7 +765,15 @@ class CausalModel(object):
         """
         return _cmcpp.CausalModel_addLatentVariable(self, *args)
 
-    def existsArc(self, *args) -> bool:
+    @typing.overload
+    def existsArc(self, x: int, y: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def existsArc(self, x: str, y: str, /) -> bool:
+        ...
+
+    def existsArc(self, *args):
         r"""
 
         Check whether an arc exists in the causal DAG.
@@ -687,7 +793,15 @@ class CausalModel(object):
         """
         return _cmcpp.CausalModel_existsArc(self, *args)
 
-    def assumeSpurious(self, *args) -> None:
+    @typing.overload
+    def assumeSpurious(self, x: int, y: int, /) -> None:
+        ...
+
+    @typing.overload
+    def assumeSpurious(self, x: str, y: str, /) -> None:
+        ...
+
+    def assumeSpurious(self, *args):
         r"""
 
         Mark an arc of the observational Bayesian network as spurious.
@@ -712,7 +826,15 @@ class CausalModel(object):
         """
         return _cmcpp.CausalModel_assumeSpurious(self, *args)
 
-    def assumeNonSpurious(self, *args) -> None:
+    @typing.overload
+    def assumeNonSpurious(self, x: int, y: int, /) -> None:
+        ...
+
+    @typing.overload
+    def assumeNonSpurious(self, x: str, y: str, /) -> None:
+        ...
+
+    def assumeNonSpurious(self, *args):
         r"""
 
         Mark an arc of the observational Bayesian network as non-spurious (a genuine
@@ -733,7 +855,15 @@ class CausalModel(object):
         """
         return _cmcpp.CausalModel_assumeNonSpurious(self, *args)
 
-    def isAssumedSpurious(self, *args) -> bool:
+    @typing.overload
+    def isAssumedSpurious(self, x: int, y: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def isAssumedSpurious(self, x: str, y: str, /) -> bool:
+        ...
+
+    def isAssumedSpurious(self, *args):
         r"""
 
         Check whether the arc x→y is assumed spurious.
@@ -754,7 +884,15 @@ class CausalModel(object):
         """
         return _cmcpp.CausalModel_isAssumedSpurious(self, *args)
 
-    def backDoor(self, *args) -> set[int] | None:
+    @typing.overload
+    def backDoor(self, cause: int, effect: int, /) -> set[int] | None:
+        ...
+
+    @typing.overload
+    def backDoor(self, cause: str, effect: str, /) -> set[int] | None:
+        ...
+
+    def backDoor(self, *args):
         r"""
 
         Find a backdoor adjustment set between cause and effect.
@@ -787,7 +925,15 @@ class CausalModel(object):
         """
         return _cmcpp.CausalModel_backDoor(self, *args)
 
-    def frontDoor(self, *args) -> set[int] | None:
+    @typing.overload
+    def frontDoor(self, cause: int, effect: int, /) -> set[int] | None:
+        ...
+
+    @typing.overload
+    def frontDoor(self, cause: str, effect: str, /) -> set[int] | None:
+        ...
+
+    def frontDoor(self, *args):
         r"""
 
         Find a frontdoor adjustment set between cause and effect.
@@ -819,7 +965,7 @@ class CausalModel(object):
         """
         return _cmcpp.CausalModel_frontDoor(self, *args)
 
-    def inducedCausalSubModel(self, cm: "CausalModel", subset: set[int] | list[int]) -> "pyagrum.CausalModel":
+    def inducedCausalSubModel(self, cm: CausalModel, subset: set[int] | list[int]) -> pyagrum.CausalModel:
         r"""
 
         Return the causal sub-model induced by a subset of observed nodes.
@@ -842,7 +988,19 @@ class CausalModel(object):
         """
         return _cmcpp.CausalModel_inducedCausalSubModel(self, cm, subset)
 
-    def toDot(self, *args) -> str:
+    @typing.overload
+    def toDot(self) -> str:
+        ...
+
+    @typing.overload
+    def toDot(self, options: DotOptions, /) -> str:
+        ...
+
+    @typing.overload
+    def toDot(self, SHOW_LATENT_NAMES: bool, NODE_BG: str=None, NODE_FG: str=None, EDGE_COL: str=None, /) -> str:
+        ...
+
+    def toDot(self, *args):
         r"""
 
         Return a Graphviz dot string representing the causal model.
@@ -883,7 +1041,7 @@ class CausalModel(object):
         """
         return _cmcpp.CausalModel_hasObservationalBN(self)
 
-    def observationalBN(self) -> "pyagrum.BayesNet":
+    def observationalBN(self) -> pyagrum.BayesNet:
         r"""
 
         Return the observational Bayesian network underlying the causal model.
@@ -908,7 +1066,7 @@ class CausalModel(object):
         """
         return _cmcpp.CausalModel_observationalBN(self)
 
-    def causalDAG(self) -> "pyagrum.DAG":
+    def causalDAG(self) -> pyagrum.DAG:
         r"""
 
         Return the full causal DAG, including latent variables.
@@ -1006,7 +1164,15 @@ class CausalModel(object):
         """
         return _cmcpp.CausalModel_latentVariablesNames(self)
 
-    def parents(self, *args) -> set[int]:
+    @typing.overload
+    def parents(self, x: int, /) -> set[int]:
+        ...
+
+    @typing.overload
+    def parents(self, name: str, /) -> set[int]:
+        ...
+
+    def parents(self, *args):
         r"""
 
         Return the parents of a variable in the causal DAG.
@@ -1024,7 +1190,15 @@ class CausalModel(object):
         """
         return _cmcpp.CausalModel_parents(self, *args)
 
-    def children(self, *args) -> set[int]:
+    @typing.overload
+    def children(self, x: int, /) -> set[int]:
+        ...
+
+    @typing.overload
+    def children(self, name: str, /) -> set[int]:
+        ...
+
+    def children(self, *args):
         r"""
 
         Return the children of a variable in the causal DAG.
@@ -1063,7 +1237,15 @@ class CausalModel(object):
         """
         return _cmcpp.CausalModel_connectedComponents(self)
 
-    def variable(self, *args) -> "pyagrum.DiscreteVariable":
+    @typing.overload
+    def variable(self, id: int, /) -> pyagrum.DiscreteVariable:
+        ...
+
+    @typing.overload
+    def variable(self, name: str, /) -> pyagrum.DiscreteVariable:
+        ...
+
+    def variable(self, *args):
         r"""
 
         Return the variable with the given id or name (observed variables only).
@@ -1087,6 +1269,26 @@ class CausalModel(object):
 
         """
         return _cmcpp.CausalModel_variable(self, *args)
+
+    @typing.overload
+    def __init__(self, observationalBN: pyagrum.BayesNet, /):
+        ...
+
+    @typing.overload
+    def __init__(self, other: CausalModel, /):
+        ...
+
+    @typing.overload
+    def __init__(self, dag: pyagrum.DAG, latents: object=..., assumeNonSpurious: bool=False, /):
+        ...
+
+    @typing.overload
+    def __init__(self, bn: pyagrum.BayesNet, latents: object, assumeNonSpurious: bool=False, /):
+        ...
+
+    @typing.overload
+    def __init__(self, structure: CausalModel, observationalBN: pyagrum.BayesNet, /):
+        ...
 
     def __init__(self, *args):
         _cmcpp.CausalModel_swiginit(self, _cmcpp.new_CausalModel(*args))
@@ -1218,7 +1420,7 @@ class CausalImpact(object):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
-    def eval(self) -> "pyagrum.Tensor":
+    def eval(self) -> pyagrum.Tensor:
         r"""
 
         Evaluate the identified causal formula and return the result as a tensor.
@@ -1274,8 +1476,30 @@ class CausalImpact(object):
 
 
 
-    def latexQuery(self, *args) -> str:
-        r"""
+    if typing.TYPE_CHECKING:
+        def latexQuery(self, doOperatorPrefix: str=..., doOperatorSuffix: str=..., /) -> str:
+            r"""
+
+            Return a LaTeX string for the original causal query before identification.
+
+            The query has the form P(on | do(doing), knowing).
+
+            Parameters
+            ----------
+            doOperatorPrefix : str, optional
+                Prefix for the do-operator notation. Default is 'do('.
+            doOperatorSuffix : str, optional
+                Suffix for the do-operator notation. Default is ')'.
+
+            Returns
+            -------
+            str
+                LaTeX string of the causal query.
+
+            """
+    else:
+        def latexQuery(self, *args) -> str:
+            r"""
 
         Return a LaTeX string for the original causal query before identification.
 
@@ -1294,7 +1518,7 @@ class CausalImpact(object):
             LaTeX string of the causal query.
 
         """
-        return _cmcpp.CausalImpact_latexQuery(self, *args)
+            return _cmcpp.CausalImpact_latexQuery(self, *args)
 
     def isIdentified(self) -> bool:
         r"""
@@ -1312,7 +1536,7 @@ class CausalImpact(object):
         """
         return _cmcpp.CausalImpact_isIdentified(self)
 
-    def cm(self) -> "pyagrum.CausalModel":
+    def cm(self) -> pyagrum.CausalModel:
         r"""
 
         Return the causal model associated with this query.
@@ -1474,7 +1698,7 @@ class CausalImpact(object):
         else:
             print(f"{indent}{marker}{name}: {node}")
 
-      def print_title(label:"AST"):
+      def print_title(label:AST):
         width = len(label) + 2
         print(f"┌{'─' * width}┐")
         print(f"│ {label} │")
@@ -1610,7 +1834,7 @@ class Counterfactual(object):
         """
         return _cmcpp.Counterfactual_run(self)
 
-    def originalModel(self) -> "pyagrum.CausalModel":
+    def originalModel(self) -> pyagrum.CausalModel:
         r"""
 
         Return the original causal model.
@@ -1623,7 +1847,7 @@ class Counterfactual(object):
         """
         return _cmcpp.Counterfactual_originalModel(self)
 
-    def twinModel(self) -> "pyagrum.CausalModel":
+    def twinModel(self) -> pyagrum.CausalModel:
         r"""
 
         Return the twin network of Balke and Pearl used for the computation.
@@ -1640,7 +1864,7 @@ class Counterfactual(object):
         """
         return _cmcpp.Counterfactual_twinModel(self)
 
-    def value(self) -> "pyagrum.Tensor":
+    def value(self) -> pyagrum.Tensor:
         r"""
 
         Return the counterfactual distribution as a tensor.
@@ -1721,11 +1945,11 @@ class Counterfactual(object):
         return _cmcpp.Counterfactual_toString(self)
 
     @staticmethod
-    def _twinNetwork(cm: "CausalModel", whatif: set[str]) -> "pyagrum.CausalModel":
+    def _twinNetwork(cm: CausalModel, whatif: set[str]) -> pyagrum.CausalModel:
         return _cmcpp.Counterfactual__twinNetwork(cm, whatif)
 
     @staticmethod
-    def counterFactualModel(cm, *args) -> "pyagrum.CausalModel":
+    def counterFactualModel(cm, *args) -> pyagrum.CausalModel:
         """
         Build the twin network of Balke and Pearl (see `pyagrum.counterfactualModel`).
 
@@ -1769,7 +1993,7 @@ class Counterfactual(object):
         p._model = cm
         return p
 
-    def impact(self) -> "pyagrum.CausalImpact":
+    def impact(self) -> pyagrum.CausalImpact:
         """
         Return the causal impact P(on* | do(whatif*), profile) in the twin network.
 
@@ -1805,6 +2029,14 @@ class Counterfactual(object):
 # Register Counterfactual in _cmcpp:
 _cmcpp.Counterfactual_swigregister(Counterfactual)
 
-def _counterfactual(*args) -> "pyagrum.Tensor":
+@typing.overload
+def _counterfactual(cm: CausalModel, on: set[str], whatif: set[str], profile: dict[str, str]=..., values: dict[str, str]=..., /) -> pyagrum.Tensor:
+    ...
+
+@typing.overload
+def _counterfactual(cm: CausalModel, on: set[str], whatif: set[str], profile: pyagrum.Instantiation, values: pyagrum.Instantiation, /) -> pyagrum.Tensor:
+    ...
+
+def _counterfactual(*args):
     return _cmcpp._counterfactual(*args)
 

@@ -59,3 +59,11 @@
   $result = PyAgrumHelper::PyTupleFromArcVector($1);
   if (!$result) SWIG_fail;
 }
+
+// the parents are given by a dict in Python (ktbn_after_templates.i)
+%ignore gum::KTBN<double>::fillCPT(std::string_view, int,
+                                   const std::map< std::pair< std::string, int >, KTBNModality >&,
+                                   const std::vector< double >&) const;
+%ignore gum::KTBN<double>::fillCPT(std::string_view,
+                                   const std::map< std::variant< std::string, std::pair< std::string, int > >, KTBNModality >&,
+                                   const std::vector< double >&) const;

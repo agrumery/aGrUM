@@ -43,6 +43,8 @@ Look of the graphs drawn with graphviz: colors and their conversions, theme, rea
 completion of the dot graphs built in Python by pyAgrum (prepareDot) and filling of `pyagrum.DotOptions`.
 """
 
+from __future__ import annotations
+
 import hashlib
 import os
 import warnings

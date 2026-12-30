@@ -42,6 +42,8 @@
 This module contains the SEM class, which is used to parse a SEM into a CLG model or convert a CLG model into a SEM.
 """
 
+from __future__ import annotations
+
 import re
 import warnings
 

@@ -1,0 +1,6 @@
+# pyLibs = library code: annotations are postponed (evaluated at import before Python 3.14) and never quoted
+# (UP037, selected in the root configuration).
+extend = "../../../ruff.toml"
+
+[lint.isort]
+required-imports = ["from __future__ import annotations"]

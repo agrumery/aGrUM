@@ -42,6 +42,8 @@
 This module implements the canonical form of a CLG density.
 """
 
+from __future__ import annotations
+
 import numpy as np
 from numpy.linalg import det, inv
 
@@ -83,7 +85,7 @@ class CanonicalForm:
     return self._scope
 
   @classmethod
-  def fromCLG(cls, variable: int, parents: list[int], mu: float, sigma: float, B: list[float]) -> "CanonicalForm":
+  def fromCLG(cls, variable: int, parents: list[int], mu: float, sigma: float, B: list[float]) -> CanonicalForm:
     """
     Factory to construct a canonical form from a conditional linear gaussian.
 
@@ -201,7 +203,7 @@ class CanonicalForm:
       self._h = CanonicalForm._permute_vector(self._h, permutation)
       self._scope = sorted_scope
 
-  def augment(self, variables: list[int]) -> "CanonicalForm":
+  def augment(self, variables: list[int]) -> CanonicalForm:
     """
     Augment the scope of the canonical form with variables.
 
@@ -250,7 +252,7 @@ class CanonicalForm:
 
     return CanonicalForm(new_scope, augmented_K, augmented_h, self._g)
 
-  def __mul__(self, other: "CanonicalForm") -> "CanonicalForm":
+  def __mul__(self, other: CanonicalForm) -> CanonicalForm:
     """
     Multiplies two canonical forms.
 
@@ -278,7 +280,7 @@ class CanonicalForm:
 
     return CanonicalForm(scope, K, h, g)
 
-  def __truediv__(self, other: "CanonicalForm") -> "CanonicalForm":
+  def __truediv__(self, other: CanonicalForm) -> CanonicalForm:
     """
     Divides two canonical forms.
 
@@ -316,7 +318,7 @@ class CanonicalForm:
 
     return False
 
-  def marginalize(self, variables: list[int]) -> "CanonicalForm":
+  def marginalize(self, variables: list[int]) -> CanonicalForm:
     """
     Marginalize the variables from the canonical form.
 
@@ -360,7 +362,7 @@ class CanonicalForm:
 
     return CanonicalForm(new_scope, K, h, g[0][0])
 
-  def reduce(self, evidences: dict[int, float]) -> "CanonicalForm":
+  def reduce(self, evidences: dict[int, float]) -> CanonicalForm:
     """
     Reduce the canonical form given a set of evidences.
 

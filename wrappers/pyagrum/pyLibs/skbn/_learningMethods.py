@@ -43,6 +43,8 @@ Created on Thu Jun 11 14:08:14 2020
 
 """
 
+from __future__ import annotations
+
 import math
 import warnings
 

@@ -42,6 +42,8 @@
 The purpose of this module is to provide tools for comaring different BNs.
 """
 
+from __future__ import annotations
+
 import math
 import os
 

@@ -38,6 +38,8 @@
 #                                                                          #
 ############################################################################
 
+from __future__ import annotations
+
 __author__ = "Thierry Rioual, Tibor Dubois, Mehmet Gunes, Pierre-Henri Wuillemin"
 
 from ._qBNMC import qBNMC

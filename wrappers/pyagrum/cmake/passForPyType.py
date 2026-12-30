@@ -44,6 +44,7 @@ types for wrapped function. This utility change many
 different c++ oddities in generated pyagrum.py
 """
 
+import ast
 import os
 import re
 import shutil
@@ -222,6 +223,14 @@ _RULES_PYTHON_RAW: list[tuple] = [
   ("gum::NodeGraphPart", "set[int]"),
   ("gum::EdgeSet", "set[tuple[int,int]]"),
   ("gum::ArcSet", "set[tuple[int,int]]"),
+  # BNdistance (abstract base of the divergences) has no proxy: the distances which can be given in Python
+  (
+    "gum::BNdistance< double >",
+    "pyagrum.ExactBNdistance | pyagrum.GibbsBNdistance | pyagrum.MCBNDistance",
+    ARG_ONLY,
+  ),
+  ("gum::ShaferShenoyMRFInference< double >", "pyagrum.ShaferShenoyMRFInference"),
+  ("gum::learning::KTBNDatabaseGenerator< double >::VarOrderMode", "int"),
   # removing templates and correct namespace for pyAgrum's classes
   ("gum::Tensor< double >", "pyagrum.Tensor"),
   ("gum::BayesNet< double >", "pyagrum.BayesNet"),
@@ -345,7 +354,7 @@ _RULES_PYTHON_RAW: list[tuple] = [
   # ("gum::MarkovNet", 'pyagrum.MarkovRandomField'),
   ("gum::DiGraph", "pyagrum.DiGraph"),
   ("gum::", "pyagrum."),
-  ("gum\\.", "pyagrum."),
+  ("\\bgum\\.", "pyagrum."),
 ]
 
 # --- C++ rules: fix up the raw SWIG C++ wrapper file ---
@@ -360,15 +369,63 @@ _RULES_CPP: list[tuple] = [
 ]
 
 
-def _build_rules(raw_rules: list[tuple], is_python: bool) -> list[_Rule]:
-  """Compile raw rule tuples into _Rule objects, applying Python-mode quoting if needed."""
+def _build_rules(raw_rules: list[tuple]) -> list[_Rule]:
+  """Compile raw rule tuples into _Rule objects."""
   rules = []
   for raw in raw_rules:
     pattern, replacement, *options = raw
-    if is_python and replacement.startswith("pyagrum.") and replacement != "pyagrum.":
-      replacement = f'"{replacement}"'
     rules.append(_make_rule(pattern, replacement, *options))
   return rules
+
+
+def _strings_in(annotation: ast.AST | None):
+  """Yield the strings of an annotation, nested ones included, but the values of a Literal."""
+  if annotation is None:
+    return
+  if isinstance(annotation, ast.Constant) and isinstance(annotation.value, str):
+    yield annotation
+  elif not (isinstance(annotation, ast.Subscript) and ast.unparse(annotation.value).split(".")[-1] == "Literal"):
+    for child in ast.iter_child_nodes(annotation):
+      yield from _strings_in(child)
+
+
+def _string_annotations(tree: ast.AST):
+  """Yield the strings in the annotations (parameters and return) of the signatures of tree."""
+  for node in ast.walk(tree):
+    if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+      continue
+    args = node.args
+    params = args.posonlyargs + args.args + args.kwonlyargs + [args.vararg, args.kwarg]
+    for annotation in [a.annotation for a in params if a is not None] + [node.returns]:
+      yield from _strings_in(annotation)
+
+
+def _is_expression(text: str) -> bool:
+  try:
+    compile(text, "<annotation>", "eval")
+  except SyntaxError:
+    return False
+  return True
+
+
+def _unquote_annotations(content: str) -> tuple[str, int]:
+  """Replace each string in the annotations of a signature that is a Python expression by the expression itself.
+
+  The proxies start with ``from __future__ import annotations``: a quoted annotation would stay quoted at
+  runtime (``"'pyagrum.BayesNet'"`` in ``help()``). A C++ spelling left untranslated stays quoted.
+  """
+  lines = content.split("\n")
+  segments = [
+    (a.lineno - 1, a.col_offset, a.end_col_offset, a.value)
+    for a in _string_annotations(ast.parse(content))
+    if a.lineno == a.end_lineno and _is_expression(a.value)
+  ]
+
+  # col_offset counts UTF-8 bytes: the line is edited as bytes, from the end so that offsets stay valid
+  for lineno, start, end, value in sorted(segments, reverse=True):
+    raw = lines[lineno].encode("utf-8")
+    lines[lineno] = (raw[:start] + value.encode("utf-8") + raw[end:]).decode("utf-8")
+  return "\n".join(lines), len(segments)
 
 
 def process_filters(src_filename: str, is_python: bool, debug_mode: bool) -> tuple[str, list[_Rule]]:
@@ -377,7 +434,7 @@ def process_filters(src_filename: str, is_python: bool, debug_mode: bool) -> tup
   Returns the transformed content as a string and the list of rules (with
   triggered counts), so the caller can decide whether to print the stats.
   """
-  rules = _build_rules(_RULES_PYTHON_RAW if is_python else _RULES_CPP, is_python)
+  rules = _build_rules(_RULES_PYTHON_RAW if is_python else _RULES_CPP)
 
   commentstr = "# ##" if is_python else "// ## "
 
@@ -409,7 +466,11 @@ def process_filters(src_filename: str, is_python: bool, debug_mode: bool) -> tup
           typing_added = True
       output_lines.append(line)
 
-  return "\n".join(output_lines) + "\n", rules
+  content = "\n".join(output_lines) + "\n"
+  if is_python:
+    content, nb_unquoted = _unquote_annotations(content)
+    notif(f"  - {nb_unquoted} quoted annotation(s) unquoted")
+  return content, rules
 
 
 def _print_stats(rules: list[_Rule], is_python: bool) -> None:

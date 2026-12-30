@@ -38,6 +38,8 @@
 #                                                                          #
 ############################################################################
 
+from __future__ import annotations
+
 import csv
 import os
 from concurrent.futures import ProcessPoolExecutor

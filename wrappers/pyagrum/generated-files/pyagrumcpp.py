@@ -7,7 +7,10 @@
 """pyagrum module"""
 
 
+from __future__ import annotations as _annotations
+
 import typing
+
 
 
 
@@ -72,19 +75,19 @@ class SwigPyIterator(object):
     def value(self) -> object:
         return _pyagrumcpp.SwigPyIterator_value(self)
 
-    def incr(self, n: int=1) -> "pyagrum.pyagrumcpp.SwigPyIterator":
+    def incr(self, n: int=1) -> pyagrum.pyagrumcpp.SwigPyIterator:
         return _pyagrumcpp.SwigPyIterator_incr(self, n)
 
-    def decr(self, n: int=1) -> "pyagrum.pyagrumcpp.SwigPyIterator":
+    def decr(self, n: int=1) -> pyagrum.pyagrumcpp.SwigPyIterator:
         return _pyagrumcpp.SwigPyIterator_decr(self, n)
 
-    def distance(self, x: "SwigPyIterator") -> int:
+    def distance(self, x: SwigPyIterator) -> int:
         return _pyagrumcpp.SwigPyIterator_distance(self, x)
 
-    def equal(self, x: "SwigPyIterator") -> bool:
+    def equal(self, x: SwigPyIterator) -> bool:
         return _pyagrumcpp.SwigPyIterator_equal(self, x)
 
-    def copy(self) -> "pyagrum.pyagrumcpp.SwigPyIterator":
+    def copy(self) -> pyagrum.pyagrumcpp.SwigPyIterator:
         return _pyagrumcpp.SwigPyIterator_copy(self)
 
     def __next__(self) -> object:
@@ -93,26 +96,26 @@ class SwigPyIterator(object):
     def previous(self) -> object:
         return _pyagrumcpp.SwigPyIterator_previous(self)
 
-    def advance(self, n: int) -> "pyagrum.pyagrumcpp.SwigPyIterator":
+    def advance(self, n: int) -> pyagrum.pyagrumcpp.SwigPyIterator:
         return _pyagrumcpp.SwigPyIterator_advance(self, n)
 
-    def __eq__(self, x: "SwigPyIterator") -> bool:
+    def __eq__(self, x: SwigPyIterator) -> bool:
         return _pyagrumcpp.SwigPyIterator___eq__(self, x)
 
-    def __ne__(self, x: "SwigPyIterator") -> bool:
+    def __ne__(self, x: SwigPyIterator) -> bool:
         return _pyagrumcpp.SwigPyIterator___ne__(self, x)
 
-    def __iadd__(self, n: int) -> "pyagrum.pyagrumcpp.SwigPyIterator":
+    def __iadd__(self, n: int) -> pyagrum.pyagrumcpp.SwigPyIterator:
         return _pyagrumcpp.SwigPyIterator___iadd__(self, n)
 
-    def __isub__(self, n: int) -> "pyagrum.pyagrumcpp.SwigPyIterator":
+    def __isub__(self, n: int) -> pyagrum.pyagrumcpp.SwigPyIterator:
         return _pyagrumcpp.SwigPyIterator___isub__(self, n)
 
-    def __add__(self, n: int) -> "pyagrum.pyagrumcpp.SwigPyIterator":
+    def __add__(self, n: int) -> pyagrum.pyagrumcpp.SwigPyIterator:
         return _pyagrumcpp.SwigPyIterator___add__(self, n)
 
-    def __sub__(self, *args):
-        return _pyagrumcpp.SwigPyIterator___sub__(self, *args)
+    def __sub__(self, n: int) -> pyagrum.pyagrumcpp.SwigPyIterator:
+        return _pyagrumcpp.SwigPyIterator___sub__(self, n)
     def __iter__(self):
         return self
 
@@ -158,7 +161,23 @@ class JunctionTreeGenerator(object):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
-    def junctionTree(self, *args) -> "pyagrum.JunctionTree":
+    @typing.overload
+    def junctionTree(self, g: pyagrum.UndiGraph, partial_order: object=None, /) -> pyagrum.JunctionTree:
+        ...
+
+    @typing.overload
+    def junctionTree(self, dag: pyagrum.DAG, partial_order: object=None, /) -> pyagrum.JunctionTree:
+        ...
+
+    @typing.overload
+    def junctionTree(self, bn: pyagrum.BayesNet, partial_order: object=None, /) -> pyagrum.JunctionTree:
+        ...
+
+    @typing.overload
+    def junctionTree(self, mrf: pyagrum.MarkovRandomField, partial_order: object=None, /) -> pyagrum.JunctionTree:
+        ...
+
+    def junctionTree(self, *args):
         r"""
 
         Computes a junction tree for its parameters. The elimination order is chosen by heuristics that take the domain
@@ -198,7 +217,23 @@ class JunctionTreeGenerator(object):
         """
         return _pyagrumcpp.JunctionTreeGenerator_junctionTree(self, *args)
 
-    def eliminationOrder(self, *args) -> list[int]:
+    @typing.overload
+    def eliminationOrder(self, g: pyagrum.UndiGraph, partial_order: object=None, /) -> list[int]:
+        ...
+
+    @typing.overload
+    def eliminationOrder(self, dag: pyagrum.DAG, partial_order: object=None, /) -> list[int]:
+        ...
+
+    @typing.overload
+    def eliminationOrder(self, bn: pyagrum.BayesNet, partial_order: object=None, /) -> list[int]:
+        ...
+
+    @typing.overload
+    def eliminationOrder(self, mrf: pyagrum.MarkovRandomField, partial_order: object=None, /) -> list[int]:
+        ...
+
+    def eliminationOrder(self, *args):
         r"""
 
         Computes an elimination order for its parameters. The order is chosen by heuristics that take the domain sizes
@@ -238,7 +273,23 @@ class JunctionTreeGenerator(object):
         """
         return _pyagrumcpp.JunctionTreeGenerator_eliminationOrder(self, *args)
 
-    def binaryJoinTree(self, *args) -> "pyagrum.JunctionTree":
+    @typing.overload
+    def binaryJoinTree(self, g: pyagrum.UndiGraph, partial_order: object=None, /) -> pyagrum.JunctionTree:
+        ...
+
+    @typing.overload
+    def binaryJoinTree(self, dag: pyagrum.DAG, partial_order: object=None, /) -> pyagrum.JunctionTree:
+        ...
+
+    @typing.overload
+    def binaryJoinTree(self, bn: pyagrum.BayesNet, partial_order: object=None, /) -> pyagrum.JunctionTree:
+        ...
+
+    @typing.overload
+    def binaryJoinTree(self, mrf: pyagrum.MarkovRandomField, partial_order: object=None, /) -> pyagrum.JunctionTree:
+        ...
+
+    def binaryJoinTree(self, *args):
         r"""
 
         Computes a binary join tree for its parameters: a join tree in which each clique has at most 3 neighbours. The
@@ -294,70 +345,70 @@ class JunctionTreeGenerator(object):
 # Register JunctionTreeGenerator in _pyagrumcpp:
 _pyagrumcpp.JunctionTreeGenerator_swigregister(JunctionTreeGenerator)
 
-def _graphFromGUMString_DiGraph(content: str) -> "pyagrum.DiGraph":
+def _graphFromGUMString_DiGraph(content: str) -> pyagrum.DiGraph:
     return _pyagrumcpp._graphFromGUMString_DiGraph(content)
 
-def _loadGraphGUM_DiGraph(path: str, binary: bool) -> "pyagrum.DiGraph":
+def _loadGraphGUM_DiGraph(path: str, binary: bool) -> pyagrum.DiGraph:
     return _pyagrumcpp._loadGraphGUM_DiGraph(path, binary)
 
-def _graphFromGUMString_DAG(content: str) -> "pyagrum.DAG":
+def _graphFromGUMString_DAG(content: str) -> pyagrum.DAG:
     return _pyagrumcpp._graphFromGUMString_DAG(content)
 
-def _loadGraphGUM_DAG(path: str, binary: bool) -> "pyagrum.DAG":
+def _loadGraphGUM_DAG(path: str, binary: bool) -> pyagrum.DAG:
     return _pyagrumcpp._loadGraphGUM_DAG(path, binary)
 
-def _graphFromGUMString_UndiGraph(content: str) -> "pyagrum.UndiGraph":
+def _graphFromGUMString_UndiGraph(content: str) -> pyagrum.UndiGraph:
     return _pyagrumcpp._graphFromGUMString_UndiGraph(content)
 
-def _loadGraphGUM_UndiGraph(path: str, binary: bool) -> "pyagrum.UndiGraph":
+def _loadGraphGUM_UndiGraph(path: str, binary: bool) -> pyagrum.UndiGraph:
     return _pyagrumcpp._loadGraphGUM_UndiGraph(path, binary)
 
-def _graphFromGUMString_MixedGraph(content: str) -> "pyagrum.MixedGraph":
+def _graphFromGUMString_MixedGraph(content: str) -> pyagrum.MixedGraph:
     return _pyagrumcpp._graphFromGUMString_MixedGraph(content)
 
-def _loadGraphGUM_MixedGraph(path: str, binary: bool) -> "pyagrum.MixedGraph":
+def _loadGraphGUM_MixedGraph(path: str, binary: bool) -> pyagrum.MixedGraph:
     return _pyagrumcpp._loadGraphGUM_MixedGraph(path, binary)
 
-def _graphFromGUMString_PDAG(content: str) -> "pyagrum.PDAG":
+def _graphFromGUMString_PDAG(content: str) -> pyagrum.PDAG:
     return _pyagrumcpp._graphFromGUMString_PDAG(content)
 
-def _loadGraphGUM_PDAG(path: str, binary: bool) -> "pyagrum.PDAG":
+def _loadGraphGUM_PDAG(path: str, binary: bool) -> pyagrum.PDAG:
     return _pyagrumcpp._loadGraphGUM_PDAG(path, binary)
 
-def _graphFromGUMString_ChainGraph(content: str) -> "pyagrum.ChainGraph":
+def _graphFromGUMString_ChainGraph(content: str) -> pyagrum.ChainGraph:
     return _pyagrumcpp._graphFromGUMString_ChainGraph(content)
 
-def _loadGraphGUM_ChainGraph(path: str, binary: bool) -> "pyagrum.ChainGraph":
+def _loadGraphGUM_ChainGraph(path: str, binary: bool) -> pyagrum.ChainGraph:
     return _pyagrumcpp._loadGraphGUM_ChainGraph(path, binary)
 
-def _graphFromGUMString_MarkedGraph(content: str) -> "pyagrum.MarkedGraph":
+def _graphFromGUMString_MarkedGraph(content: str) -> pyagrum.MarkedGraph:
     return _pyagrumcpp._graphFromGUMString_MarkedGraph(content)
 
-def _loadGraphGUM_MarkedGraph(path: str, binary: bool) -> "pyagrum.MarkedGraph":
+def _loadGraphGUM_MarkedGraph(path: str, binary: bool) -> pyagrum.MarkedGraph:
     return _pyagrumcpp._loadGraphGUM_MarkedGraph(path, binary)
 
-def _graphFromGUMString_PAG(content: str) -> "pyagrum.PAG":
+def _graphFromGUMString_PAG(content: str) -> pyagrum.PAG:
     return _pyagrumcpp._graphFromGUMString_PAG(content)
 
-def _loadGraphGUM_PAG(path: str, binary: bool) -> "pyagrum.PAG":
+def _loadGraphGUM_PAG(path: str, binary: bool) -> pyagrum.PAG:
     return _pyagrumcpp._loadGraphGUM_PAG(path, binary)
 
-def _graphFromGUMString_CPDAG(content: str) -> "pyagrum.CPDAG":
+def _graphFromGUMString_CPDAG(content: str) -> pyagrum.CPDAG:
     return _pyagrumcpp._graphFromGUMString_CPDAG(content)
 
-def _loadGraphGUM_CPDAG(path: str, binary: bool) -> "pyagrum.CPDAG":
+def _loadGraphGUM_CPDAG(path: str, binary: bool) -> pyagrum.CPDAG:
     return _pyagrumcpp._loadGraphGUM_CPDAG(path, binary)
 
-def _graphFromGUMString_MPDAG(content: str) -> "pyagrum.MPDAG":
+def _graphFromGUMString_MPDAG(content: str) -> pyagrum.MPDAG:
     return _pyagrumcpp._graphFromGUMString_MPDAG(content)
 
-def _loadGraphGUM_MPDAG(path: str, binary: bool) -> "pyagrum.MPDAG":
+def _loadGraphGUM_MPDAG(path: str, binary: bool) -> pyagrum.MPDAG:
     return _pyagrumcpp._loadGraphGUM_MPDAG(path, binary)
 
-def _graphFromGUMString_MAG(content: str) -> "pyagrum.MAG":
+def _graphFromGUMString_MAG(content: str) -> pyagrum.MAG:
     return _pyagrumcpp._graphFromGUMString_MAG(content)
 
-def _loadGraphGUM_MAG(path: str, binary: bool) -> "pyagrum.MAG":
+def _loadGraphGUM_MAG(path: str, binary: bool) -> pyagrum.MAG:
     return _pyagrumcpp._loadGraphGUM_MAG(path, binary)
 
 def _graphGUMType(content: str) -> str:
@@ -594,6 +645,14 @@ class GumException(Exception):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, aMsg: str=..., aType: str=..., /):
+        ...
+
+    @typing.overload
+    def __init__(self, e: GumException, /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.GumException_swiginit(self, _pyagrumcpp.new_GumException(*args))
     __swig_destroy__ = _pyagrumcpp.delete_GumException
@@ -668,6 +727,14 @@ class FatalError(GumException):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: FatalError, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.FatalError_swiginit(self, _pyagrumcpp.new_FatalError(*args))
     __swig_destroy__ = _pyagrumcpp.delete_FatalError
@@ -677,6 +744,14 @@ _pyagrumcpp.FatalError_swigregister(FatalError)
 class NotImplementedYet(GumException):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, src: NotImplementedYet, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.NotImplementedYet_swiginit(self, _pyagrumcpp.new_NotImplementedYet(*args))
@@ -688,6 +763,14 @@ class IteratorError(GumException):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: IteratorError, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.IteratorError_swiginit(self, _pyagrumcpp.new_IteratorError(*args))
     __swig_destroy__ = _pyagrumcpp.delete_IteratorError
@@ -697,6 +780,14 @@ _pyagrumcpp.IteratorError_swigregister(IteratorError)
 class UndefinedIteratorValue(IteratorError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, src: UndefinedIteratorValue, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.UndefinedIteratorValue_swiginit(self, _pyagrumcpp.new_UndefinedIteratorValue(*args))
@@ -708,6 +799,14 @@ class UndefinedIteratorKey(IteratorError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: UndefinedIteratorKey, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.UndefinedIteratorKey_swiginit(self, _pyagrumcpp.new_UndefinedIteratorKey(*args))
     __swig_destroy__ = _pyagrumcpp.delete_UndefinedIteratorKey
@@ -717,6 +816,14 @@ _pyagrumcpp.UndefinedIteratorKey_swigregister(UndefinedIteratorKey)
 class NullElement(GumException):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, src: NullElement, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.NullElement_swiginit(self, _pyagrumcpp.new_NullElement(*args))
@@ -728,6 +835,14 @@ class UndefinedElement(GumException):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: UndefinedElement, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.UndefinedElement_swiginit(self, _pyagrumcpp.new_UndefinedElement(*args))
     __swig_destroy__ = _pyagrumcpp.delete_UndefinedElement
@@ -737,6 +852,14 @@ _pyagrumcpp.UndefinedElement_swigregister(UndefinedElement)
 class SizeError(GumException):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, src: SizeError, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.SizeError_swiginit(self, _pyagrumcpp.new_SizeError(*args))
@@ -748,6 +871,14 @@ class ArgumentError(GumException):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: ArgumentError, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.ArgumentError_swiginit(self, _pyagrumcpp.new_ArgumentError(*args))
     __swig_destroy__ = _pyagrumcpp.delete_ArgumentError
@@ -757,6 +888,14 @@ _pyagrumcpp.ArgumentError_swigregister(ArgumentError)
 class InvalidArgumentsNumber(ArgumentError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, src: InvalidArgumentsNumber, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.InvalidArgumentsNumber_swiginit(self, _pyagrumcpp.new_InvalidArgumentsNumber(*args))
@@ -768,6 +907,14 @@ class InvalidArgument(ArgumentError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: InvalidArgument, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.InvalidArgument_swiginit(self, _pyagrumcpp.new_InvalidArgument(*args))
     __swig_destroy__ = _pyagrumcpp.delete_InvalidArgument
@@ -777,6 +924,14 @@ _pyagrumcpp.InvalidArgument_swigregister(InvalidArgument)
 class GumIOError(GumException):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, src: GumIOError, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.GumIOError_swiginit(self, _pyagrumcpp.new_GumIOError(*args))
@@ -788,6 +943,14 @@ class FormatNotFound(GumIOError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: FormatNotFound, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.FormatNotFound_swiginit(self, _pyagrumcpp.new_FormatNotFound(*args))
     __swig_destroy__ = _pyagrumcpp.delete_FormatNotFound
@@ -797,6 +960,14 @@ _pyagrumcpp.FormatNotFound_swigregister(FormatNotFound)
 class OperationNotAllowed(GumException):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, src: OperationNotAllowed, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.OperationNotAllowed_swiginit(self, _pyagrumcpp.new_OperationNotAllowed(*args))
@@ -808,6 +979,14 @@ class NotFound(GumException):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: NotFound, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.NotFound_swiginit(self, _pyagrumcpp.new_NotFound(*args))
     __swig_destroy__ = _pyagrumcpp.delete_NotFound
@@ -817,6 +996,14 @@ _pyagrumcpp.NotFound_swigregister(NotFound)
 class OutOfBounds(ArgumentError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, src: OutOfBounds, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.OutOfBounds_swiginit(self, _pyagrumcpp.new_OutOfBounds(*args))
@@ -828,6 +1015,14 @@ class DuplicateElement(ArgumentError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: DuplicateElement, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.DuplicateElement_swiginit(self, _pyagrumcpp.new_DuplicateElement(*args))
     __swig_destroy__ = _pyagrumcpp.delete_DuplicateElement
@@ -837,6 +1032,14 @@ _pyagrumcpp.DuplicateElement_swigregister(DuplicateElement)
 class DuplicateLabel(ArgumentError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, src: DuplicateLabel, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.DuplicateLabel_swiginit(self, _pyagrumcpp.new_DuplicateLabel(*args))
@@ -848,6 +1051,14 @@ class GraphError(GumException):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: GraphError, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.GraphError_swiginit(self, _pyagrumcpp.new_GraphError(*args))
     __swig_destroy__ = _pyagrumcpp.delete_GraphError
@@ -857,6 +1068,14 @@ _pyagrumcpp.GraphError_swigregister(GraphError)
 class HedgeException(GumException):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, src: HedgeException, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.HedgeException_swiginit(self, _pyagrumcpp.new_HedgeException(*args))
@@ -868,6 +1087,14 @@ class NoNeighbour(GraphError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: NoNeighbour, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.NoNeighbour_swiginit(self, _pyagrumcpp.new_NoNeighbour(*args))
     __swig_destroy__ = _pyagrumcpp.delete_NoNeighbour
@@ -877,6 +1104,14 @@ _pyagrumcpp.NoNeighbour_swigregister(NoNeighbour)
 class NoParent(GraphError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, src: NoParent, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.NoParent_swiginit(self, _pyagrumcpp.new_NoParent(*args))
@@ -888,6 +1123,14 @@ class NoChild(GraphError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: NoChild, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.NoChild_swiginit(self, _pyagrumcpp.new_NoChild(*args))
     __swig_destroy__ = _pyagrumcpp.delete_NoChild
@@ -897,6 +1140,14 @@ _pyagrumcpp.NoChild_swigregister(NoChild)
 class InvalidEdge(GraphError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, src: InvalidEdge, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.InvalidEdge_swiginit(self, _pyagrumcpp.new_InvalidEdge(*args))
@@ -908,6 +1159,14 @@ class InvalidArc(GraphError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: InvalidArc, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.InvalidArc_swiginit(self, _pyagrumcpp.new_InvalidArc(*args))
     __swig_destroy__ = _pyagrumcpp.delete_InvalidArc
@@ -917,6 +1176,14 @@ _pyagrumcpp.InvalidArc_swigregister(InvalidArc)
 class InvalidNode(GraphError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, src: InvalidNode, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.InvalidNode_swiginit(self, _pyagrumcpp.new_InvalidNode(*args))
@@ -928,6 +1195,14 @@ class DefaultInLabel(GraphError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: DefaultInLabel, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.DefaultInLabel_swiginit(self, _pyagrumcpp.new_DefaultInLabel(*args))
     __swig_destroy__ = _pyagrumcpp.delete_DefaultInLabel
@@ -937,6 +1212,14 @@ _pyagrumcpp.DefaultInLabel_swigregister(DefaultInLabel)
 class InvalidDirectedCycle(GraphError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, src: InvalidDirectedCycle, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.InvalidDirectedCycle_swiginit(self, _pyagrumcpp.new_InvalidDirectedCycle(*args))
@@ -948,6 +1231,14 @@ class InvalidPartiallyDirectedCycle(GraphError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: InvalidPartiallyDirectedCycle, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.InvalidPartiallyDirectedCycle_swiginit(self, _pyagrumcpp.new_InvalidPartiallyDirectedCycle(*args))
     __swig_destroy__ = _pyagrumcpp.delete_InvalidPartiallyDirectedCycle
@@ -957,6 +1248,14 @@ _pyagrumcpp.InvalidPartiallyDirectedCycle_swigregister(InvalidPartiallyDirectedC
 class CPTError(GumException):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, src: CPTError, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.CPTError_swiginit(self, _pyagrumcpp.new_CPTError(*args))
@@ -968,6 +1267,14 @@ class ScheduleMultiDimError(GumException):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: ScheduleMultiDimError, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.ScheduleMultiDimError_swiginit(self, _pyagrumcpp.new_ScheduleMultiDimError(*args))
     __swig_destroy__ = _pyagrumcpp.delete_ScheduleMultiDimError
@@ -977,6 +1284,14 @@ _pyagrumcpp.ScheduleMultiDimError_swigregister(ScheduleMultiDimError)
 class AbstractScheduleMultiDim(ScheduleMultiDimError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, src: AbstractScheduleMultiDim, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.AbstractScheduleMultiDim_swiginit(self, _pyagrumcpp.new_AbstractScheduleMultiDim(*args))
@@ -988,6 +1303,14 @@ class UnknownScheduleMultiDim(ScheduleMultiDimError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: UnknownScheduleMultiDim, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.UnknownScheduleMultiDim_swiginit(self, _pyagrumcpp.new_UnknownScheduleMultiDim(*args))
     __swig_destroy__ = _pyagrumcpp.delete_UnknownScheduleMultiDim
@@ -997,6 +1320,14 @@ _pyagrumcpp.UnknownScheduleMultiDim_swigregister(UnknownScheduleMultiDim)
 class DuplicateScheduleMultiDim(ScheduleMultiDimError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, src: DuplicateScheduleMultiDim, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.DuplicateScheduleMultiDim_swiginit(self, _pyagrumcpp.new_DuplicateScheduleMultiDim(*args))
@@ -1008,6 +1339,14 @@ class ScheduleOperationError(GumException):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: ScheduleOperationError, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.ScheduleOperationError_swiginit(self, _pyagrumcpp.new_ScheduleOperationError(*args))
     __swig_destroy__ = _pyagrumcpp.delete_ScheduleOperationError
@@ -1017,6 +1356,14 @@ _pyagrumcpp.ScheduleOperationError_swigregister(ScheduleOperationError)
 class UnknownScheduleOperation(ScheduleOperationError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, src: UnknownScheduleOperation, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.UnknownScheduleOperation_swiginit(self, _pyagrumcpp.new_UnknownScheduleOperation(*args))
@@ -1028,6 +1375,14 @@ class UnavailableScheduleOperation(ScheduleOperationError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: UnavailableScheduleOperation, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.UnavailableScheduleOperation_swiginit(self, _pyagrumcpp.new_UnavailableScheduleOperation(*args))
     __swig_destroy__ = _pyagrumcpp.delete_UnavailableScheduleOperation
@@ -1037,6 +1392,14 @@ _pyagrumcpp.UnavailableScheduleOperation_swigregister(UnavailableScheduleOperati
 class UnexecutedScheduleOperation(ScheduleOperationError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, src: UnexecutedScheduleOperation, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.UnexecutedScheduleOperation_swiginit(self, _pyagrumcpp.new_UnexecutedScheduleOperation(*args))
@@ -1048,6 +1411,14 @@ class IncompatibleEvidence(GumException):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: IncompatibleEvidence, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.IncompatibleEvidence_swiginit(self, _pyagrumcpp.new_IncompatibleEvidence(*args))
     __swig_destroy__ = _pyagrumcpp.delete_IncompatibleEvidence
@@ -1057,6 +1428,14 @@ _pyagrumcpp.IncompatibleEvidence_swigregister(IncompatibleEvidence)
 class FactoryError(GumException):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, src: FactoryError, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.FactoryError_swiginit(self, _pyagrumcpp.new_FactoryError(*args))
@@ -1068,6 +1447,14 @@ class FactoryInvalidState(FactoryError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: FactoryInvalidState, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.FactoryInvalidState_swiginit(self, _pyagrumcpp.new_FactoryInvalidState(*args))
     __swig_destroy__ = _pyagrumcpp.delete_FactoryInvalidState
@@ -1077,6 +1464,14 @@ _pyagrumcpp.FactoryInvalidState_swigregister(FactoryInvalidState)
 class GumTypeError(FactoryError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, src: GumTypeError, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.GumTypeError_swiginit(self, _pyagrumcpp.new_GumTypeError(*args))
@@ -1088,6 +1483,14 @@ class WrongClassElement(FactoryError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: WrongClassElement, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.WrongClassElement_swiginit(self, _pyagrumcpp.new_WrongClassElement(*args))
     __swig_destroy__ = _pyagrumcpp.delete_WrongClassElement
@@ -1097,6 +1500,14 @@ _pyagrumcpp.WrongClassElement_swigregister(WrongClassElement)
 class PRMTypeError(FactoryError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, src: PRMTypeError, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.PRMTypeError_swiginit(self, _pyagrumcpp.new_PRMTypeError(*args))
@@ -1108,6 +1519,14 @@ class LearningError(GumException):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: LearningError, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.LearningError_swiginit(self, _pyagrumcpp.new_LearningError(*args))
     __swig_destroy__ = _pyagrumcpp.delete_LearningError
@@ -1117,6 +1536,14 @@ _pyagrumcpp.LearningError_swigregister(LearningError)
 class IncompatibleScorePrior(LearningError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, src: IncompatibleScorePrior, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.IncompatibleScorePrior_swiginit(self, _pyagrumcpp.new_IncompatibleScorePrior(*args))
@@ -1128,6 +1555,14 @@ class PossiblyIncompatibleScorePrior(LearningError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: PossiblyIncompatibleScorePrior, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.PossiblyIncompatibleScorePrior_swiginit(self, _pyagrumcpp.new_PossiblyIncompatibleScorePrior(*args))
     __swig_destroy__ = _pyagrumcpp.delete_PossiblyIncompatibleScorePrior
@@ -1137,6 +1572,14 @@ _pyagrumcpp.PossiblyIncompatibleScorePrior_swigregister(PossiblyIncompatibleScor
 class DatabaseError(LearningError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, src: DatabaseError, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.DatabaseError_swiginit(self, _pyagrumcpp.new_DatabaseError(*args))
@@ -1148,6 +1591,14 @@ class MissingVariableInDatabase(LearningError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: MissingVariableInDatabase, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.MissingVariableInDatabase_swiginit(self, _pyagrumcpp.new_MissingVariableInDatabase(*args))
     __swig_destroy__ = _pyagrumcpp.delete_MissingVariableInDatabase
@@ -1158,6 +1609,14 @@ class MissingValueInDatabase(LearningError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: MissingValueInDatabase, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.MissingValueInDatabase_swiginit(self, _pyagrumcpp.new_MissingValueInDatabase(*args))
     __swig_destroy__ = _pyagrumcpp.delete_MissingValueInDatabase
@@ -1167,6 +1626,14 @@ _pyagrumcpp.MissingValueInDatabase_swigregister(MissingValueInDatabase)
 class UnknownLabelInDatabase(LearningError):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, src: UnknownLabelInDatabase, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMsg: str, aType: str=..., /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.UnknownLabelInDatabase_swiginit(self, _pyagrumcpp.new_UnknownLabelInDatabase(*args))
@@ -1367,11 +1834,15 @@ class _Configuration(object):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
-    def __init__(self, *args):
-        _pyagrumcpp._Configuration_swiginit(self, _pyagrumcpp.new__Configuration(*args))
+    if typing.TYPE_CHECKING:
+        def __init__(self, defaultsText: str, origin: str=..., /):
+            ...
+    else:
+        def __init__(self, *args):
+            _pyagrumcpp._Configuration_swiginit(self, _pyagrumcpp.new__Configuration(*args))
 
     @staticmethod
-    def _instance() -> "pyagrum.pyagrumcpp._Configuration":
+    def _instance() -> pyagrum.pyagrumcpp._Configuration:
         return _pyagrumcpp._Configuration__instance()
 
     @staticmethod
@@ -1740,10 +2211,10 @@ class _Rgb(object):
 # Register _Rgb in _pyagrumcpp:
 _pyagrumcpp._Rgb_swigregister(_Rgb)
 
-def _parseColor(color: str, rgb: "_Rgb") -> bool:
+def _parseColor(color: str, rgb: _Rgb) -> bool:
     return _pyagrumcpp._parseColor(color, rgb)
 
-def _contrastColor(rgb: "_Rgb") -> str:
+def _contrastColor(rgb: _Rgb) -> str:
     return _pyagrumcpp._contrastColor(rgb)
 
 def _configFgColor(section: str, key: str) -> str:
@@ -2115,7 +2586,7 @@ class Variable(object):
     __repr__ = _swig_repr
     __swig_destroy__ = _pyagrumcpp.delete_Variable
 
-    def clone(self) -> "pyagrum.Variable":
+    def clone(self) -> pyagrum.Variable:
         r"""
 
         Copy factory
@@ -2128,7 +2599,7 @@ class Variable(object):
         """
         return _pyagrumcpp.Variable_clone(self)
 
-    def __eq__(self, aRV: "pyagrum.Variable") -> bool:
+    def __eq__(self, aRV: pyagrum.Variable) -> bool:
         return _pyagrumcpp.Variable___eq__(self, aRV)
 
     def setName(self, theValue: str) -> None:
@@ -2211,7 +2682,7 @@ class DiscreteVariable(Variable):
         raise AttributeError("No constructor defined - class is abstract")
     __swig_destroy__ = _pyagrumcpp.delete_DiscreteVariable
 
-    def clone(self) -> "pyagrum.DiscreteVariable":
+    def clone(self) -> pyagrum.DiscreteVariable:
         r"""
 
         Returns
@@ -2772,7 +3243,7 @@ class DiscreteVariable(Variable):
         raise NotImplementedError(f"draw not implemented for {self}")
 
 
-    def asLabelizedVar(self) -> "pyagrum.LabelizedVariable":
+    def asLabelizedVar(self) -> pyagrum.LabelizedVariable:
         r"""
 
         Returns a copy of the variable as a `pyagrum.LabelizedVariable`.
@@ -2793,7 +3264,7 @@ class DiscreteVariable(Variable):
         """
         return _pyagrumcpp.DiscreteVariable_asLabelizedVar(self)
 
-    def asRangeVar(self) -> "pyagrum.RangeVariable":
+    def asRangeVar(self) -> pyagrum.RangeVariable:
         r"""
 
         Returns a copy of the variable as a `pyagrum.RangeVariable`.
@@ -2814,7 +3285,7 @@ class DiscreteVariable(Variable):
         """
         return _pyagrumcpp.DiscreteVariable_asRangeVar(self)
 
-    def asIntegerVar(self) -> "pyagrum.IntegerVariable":
+    def asIntegerVar(self) -> pyagrum.IntegerVariable:
         r"""
 
         Returns a copy of the variable as a `pyagrum.IntegerVariable`.
@@ -2835,7 +3306,7 @@ class DiscreteVariable(Variable):
         """
         return _pyagrumcpp.DiscreteVariable_asIntegerVar(self)
 
-    def asNumericalDiscreteVar(self) -> "pyagrum.NumericalDiscreteVariable":
+    def asNumericalDiscreteVar(self) -> pyagrum.NumericalDiscreteVariable:
         r"""
 
         Returns a copy of the variable as a `pyagrum.NumericalDiscreteVariable`.
@@ -2856,7 +3327,7 @@ class DiscreteVariable(Variable):
         """
         return _pyagrumcpp.DiscreteVariable_asNumericalDiscreteVar(self)
 
-    def asDiscretizedVar(self) -> "pyagrum.DiscretizedVariable":
+    def asDiscretizedVar(self) -> pyagrum.DiscretizedVariable:
         r"""
 
         Returns a copy of the variable as a `pyagrum.DiscretizedVariable`.
@@ -2915,11 +3386,19 @@ class LabelizedVariable(DiscreteVariable):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
+    @typing.overload
+    def __init__(self, aLDRV: LabelizedVariable, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aName: str, aDesc: str, labels: tuple[str, ...], /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.LabelizedVariable_swiginit(self, _pyagrumcpp.new_LabelizedVariable(*args))
     __swig_destroy__ = _pyagrumcpp.delete_LabelizedVariable
 
-    def clone(self) -> "pyagrum.LabelizedVariable":
+    def clone(self) -> pyagrum.LabelizedVariable:
         r"""
 
         Returns
@@ -3252,11 +3731,27 @@ class RangeVariable(DiscreteVariable):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
+    @typing.overload
+    def __init__(self, aDRV: RangeVariable, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aName: str, aDesc: str, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aName: str, aDesc: str, n: int, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aName: str, aDesc: str, minVal: int, maxVal: int, /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.RangeVariable_swiginit(self, _pyagrumcpp.new_RangeVariable(*args))
     __swig_destroy__ = _pyagrumcpp.delete_RangeVariable
 
-    def clone(self) -> "pyagrum.RangeVariable":
+    def clone(self) -> pyagrum.RangeVariable:
         r"""
 
         Returns
@@ -3510,10 +4005,26 @@ class IntegerVariable(DiscreteVariable):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
+    @typing.overload
+    def __init__(self, _from: IntegerVariable, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aName: str, aDesc: str=..., /):
+        ...
+
+    @typing.overload
+    def __init__(self, aName: str, aDesc: str, domain: tuple[int, ...], /):
+        ...
+
+    @typing.overload
+    def __init__(self, aName: str, aDesc: str, first: int, last: int, nb: int, /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.IntegerVariable_swiginit(self, _pyagrumcpp.new_IntegerVariable(*args))
 
-    def clone(self) -> "pyagrum.IntegerVariable":
+    def clone(self) -> pyagrum.IntegerVariable:
         r"""
 
         Returns
@@ -3811,10 +4322,26 @@ class NumericalDiscreteVariable(DiscreteVariable):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
+    @typing.overload
+    def __init__(self, _from: NumericalDiscreteVariable, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aName: str, aDesc: str=..., /):
+        ...
+
+    @typing.overload
+    def __init__(self, aName: str, aDesc: str, domain: tuple[float, ...], /):
+        ...
+
+    @typing.overload
+    def __init__(self, aName: str, aDesc: str, first: float, last: float, nb: int, /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.NumericalDiscreteVariable_swiginit(self, _pyagrumcpp.new_NumericalDiscreteVariable(*args))
 
-    def clone(self) -> "pyagrum.NumericalDiscreteVariable":
+    def clone(self) -> pyagrum.NumericalDiscreteVariable:
         r"""
 
         Returns
@@ -4087,7 +4614,7 @@ class IDiscretizedVariable(DiscreteVariable):
     __repr__ = _swig_repr
     __swig_destroy__ = _pyagrumcpp.delete_IDiscretizedVariable
 
-    def clone(self) -> "pyagrum.DiscretizedVariable":
+    def clone(self) -> pyagrum.DiscretizedVariable:
         r"""
 
         Returns
@@ -4158,6 +4685,14 @@ class Edge(object):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, src: pyagrum.Edge, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aN1: int, aN2: int, /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.Edge_swiginit(self, _pyagrumcpp.new_Edge(*args))
     __swig_destroy__ = _pyagrumcpp.delete_Edge
@@ -4201,7 +4736,7 @@ class Edge(object):
         """
         return _pyagrumcpp.Edge_second(self)
 
-    def __eq__(self, src: "pyagrum.Edge") -> bool:
+    def __eq__(self, src: pyagrum.Edge) -> bool:
         return _pyagrumcpp.Edge___eq__(self, src)
 
 # Register Edge in _pyagrumcpp:
@@ -4224,6 +4759,14 @@ class Arc(object):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, src: pyagrum.Arc, /):
+        ...
+
+    @typing.overload
+    def __init__(self, tail: int, head: int, /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.Arc_swiginit(self, _pyagrumcpp.new_Arc(*args))
@@ -4290,7 +4833,7 @@ class Arc(object):
         """
         return _pyagrumcpp.Arc_second(self)
 
-    def __eq__(self, src: "pyagrum.Arc") -> bool:
+    def __eq__(self, src: pyagrum.Arc) -> bool:
         return _pyagrumcpp.Arc___eq__(self, src)
 
 # Register Arc in _pyagrumcpp:
@@ -4312,12 +4855,20 @@ class UndiGraph(object):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
+    @typing.overload
+    def __init__(self, nodes_size: int=..., nodes_resize_policy: bool=True, edges_size: int=..., edges_resize_policy: bool=True, /):
+        ...
+
+    @typing.overload
+    def __init__(self, g: pyagrum.UndiGraph, /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.UndiGraph_swiginit(self, _pyagrumcpp.new_UndiGraph(*args))
     __swig_destroy__ = _pyagrumcpp.delete_UndiGraph
 
     @staticmethod
-    def completeGraph(n: int) -> "pyagrum.UndiGraph":
+    def completeGraph(n: int) -> pyagrum.UndiGraph:
         r"""
 
         Create a complete undirected graph with n nodes.
@@ -4335,7 +4886,7 @@ class UndiGraph(object):
         """
         return _pyagrumcpp.UndiGraph_completeGraph(n)
 
-    def __eq__(self, g: "pyagrum.UndiGraph") -> bool:
+    def __eq__(self, g: pyagrum.UndiGraph) -> bool:
         return _pyagrumcpp.UndiGraph___eq__(self, g)
 
     def eraseNode(self, id: int) -> None:
@@ -4359,7 +4910,15 @@ class UndiGraph(object):
         """
         return _pyagrumcpp.UndiGraph_clear(self)
 
-    def toDot(self, *args) -> str:
+    @typing.overload
+    def toDot(self) -> str:
+        ...
+
+    @typing.overload
+    def toDot(self, options: DotOptions, /) -> str:
+        ...
+
+    def toDot(self, *args):
         r"""
 
         Parameters
@@ -4392,7 +4951,7 @@ class UndiGraph(object):
         """
         return _pyagrumcpp.UndiGraph_hasUndirectedCycle(self)
 
-    def partialUndiGraph(self, nodes: set[int] | list[int]) -> "pyagrum.UndiGraph":
+    def partialUndiGraph(self, nodes: set[int] | list[int]) -> pyagrum.UndiGraph:
         r"""
 
         Parameters
@@ -4465,7 +5024,19 @@ class UndiGraph(object):
         """
         return _pyagrumcpp.UndiGraph_undirectedPath(self, node1, node2)
 
-    def hasUndirectedPath(self, *args) -> bool:
+    @typing.overload
+    def hasUndirectedPath(self, n1: int, n2: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasUndirectedPath(self, n1: set[int] | list[int], n2: set[int] | list[int], _except: set[int] | list[int], /) -> bool:
+        ...
+
+    @typing.overload
+    def hasUndirectedPath(self, n1: int, n2: int, _except: set[int] | list[int], /) -> bool:
+        ...
+
+    def hasUndirectedPath(self, *args):
         r"""
 
         Check whether two nodes are connected by an undirected path.
@@ -4762,11 +5333,19 @@ class UndiGraph(object):
         """
         return _pyagrumcpp.UndiGraph_neighbours(self, id)
 
-    def _saveGUMstring(self, *args) -> str:
-        return _pyagrumcpp.UndiGraph__saveGUMstring(self, *args)
+    if typing.TYPE_CHECKING:
+        def _saveGUMstring(self, indent: int=..., /) -> str:
+            ...
+    else:
+        def _saveGUMstring(self, *args) -> str:
+            return _pyagrumcpp.UndiGraph__saveGUMstring(self, *args)
 
-    def _saveGUM(self, *args) -> None:
-        return _pyagrumcpp.UndiGraph__saveGUM(self, *args)
+    if typing.TYPE_CHECKING:
+        def _saveGUM(self, name: str, binary: object, indent: int=..., /) -> None:
+            ...
+    else:
+        def _saveGUM(self, *args) -> None:
+            return _pyagrumcpp.UndiGraph__saveGUM(self, *args)
 
     def saveGUM(self, name: str, binary: bool | None = None, indent: int | None = None) -> None:
       """
@@ -4893,7 +5472,15 @@ class UndiGraph(object):
         """
         return _pyagrumcpp.UndiGraph_empty(self)
 
-    def addEdge(self, *args) -> None:
+    @typing.overload
+    def addEdge(self, first: int, second: int) -> None:
+        ...
+
+    @typing.overload
+    def addEdge(self, n1: int, n2: int) -> None:
+        ...
+
+    def addEdge(self, *args):
         r"""
 
         Insert a new edge into the graph.
@@ -5005,12 +5592,20 @@ class DiGraph(object):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
+    @typing.overload
+    def __init__(self, nodes_size: int=..., nodes_resize_policy: bool=True, arcs_size: int=..., arcs_resize_policy: bool=True, /):
+        ...
+
+    @typing.overload
+    def __init__(self, g: DiGraph, /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.DiGraph_swiginit(self, _pyagrumcpp.new_DiGraph(*args))
     __swig_destroy__ = _pyagrumcpp.delete_DiGraph
 
     @staticmethod
-    def completeGraph(n: int) -> "pyagrum.DiGraph":
+    def completeGraph(n: int) -> pyagrum.DiGraph:
         r"""
 
         Create a complete directed graph with n nodes.
@@ -5029,7 +5624,7 @@ class DiGraph(object):
         """
         return _pyagrumcpp.DiGraph_completeGraph(n)
 
-    def __eq__(self, g: "DiGraph") -> bool:
+    def __eq__(self, g: DiGraph) -> bool:
         return _pyagrumcpp.DiGraph___eq__(self, g)
 
     def eraseNode(self, id: int) -> None:
@@ -5053,7 +5648,15 @@ class DiGraph(object):
         """
         return _pyagrumcpp.DiGraph_clear(self)
 
-    def toDot(self, *args) -> str:
+    @typing.overload
+    def toDot(self) -> str:
+        ...
+
+    @typing.overload
+    def toDot(self, options: DotOptions, /) -> str:
+        ...
+
+    def toDot(self, *args):
         r"""
 
         Parameters
@@ -5149,7 +5752,15 @@ class DiGraph(object):
         """
         return _pyagrumcpp.DiGraph_directedUnorientedPath(self, node1, node2)
 
-    def family(self, *args) -> set[int]:
+    @typing.overload
+    def family(self, ids: set[int] | list[int], /) -> set[int]:
+        ...
+
+    @typing.overload
+    def family(self, id: int, /) -> set[int]:
+        ...
+
+    def family(self, *args):
         r"""
 
         Return the family of a node: the node itself plus all its parents.
@@ -5483,7 +6094,15 @@ class DiGraph(object):
         """
         return _pyagrumcpp.DiGraph_children(self, id)
 
-    def descendants(self, *args) -> set[int]:
+    @typing.overload
+    def descendants(self, id: int, /) -> set[int]:
+        ...
+
+    @typing.overload
+    def descendants(self, name: str, /) -> set[int]:
+        ...
+
+    def descendants(self, *args):
         r"""
 
         give the set of nodeid of descendants of a node
@@ -5510,7 +6129,15 @@ class DiGraph(object):
         """
         return _pyagrumcpp.DiGraph_descendants(self, *args)
 
-    def ancestors(self, *args) -> set[int]:
+    @typing.overload
+    def ancestors(self, id: int, /) -> set[int]:
+        ...
+
+    @typing.overload
+    def ancestors(self, name: str, /) -> set[int]:
+        ...
+
+    def ancestors(self, *args):
         r"""
 
         give the set of nodeid of ancestors of a node
@@ -5537,11 +6164,19 @@ class DiGraph(object):
         """
         return _pyagrumcpp.DiGraph_ancestors(self, *args)
 
-    def _saveGUMstring(self, *args) -> str:
-        return _pyagrumcpp.DiGraph__saveGUMstring(self, *args)
+    if typing.TYPE_CHECKING:
+        def _saveGUMstring(self, indent: int=..., /) -> str:
+            ...
+    else:
+        def _saveGUMstring(self, *args) -> str:
+            return _pyagrumcpp.DiGraph__saveGUMstring(self, *args)
 
-    def _saveGUM(self, *args) -> None:
-        return _pyagrumcpp.DiGraph__saveGUM(self, *args)
+    if typing.TYPE_CHECKING:
+        def _saveGUM(self, name: str, binary: object, indent: int=..., /) -> None:
+            ...
+    else:
+        def _saveGUM(self, *args) -> None:
+            return _pyagrumcpp.DiGraph__saveGUM(self, *args)
 
     def saveGUM(self, name: str, binary: bool | None = None, indent: int | None = None) -> None:
       """
@@ -5668,7 +6303,15 @@ class DiGraph(object):
         """
         return _pyagrumcpp.DiGraph_empty(self)
 
-    def addArc(self, *args) -> None:
+    @typing.overload
+    def addArc(self, tail: int, head: int) -> None:
+        ...
+
+    @typing.overload
+    def addArc(self, n1: int, n2: int) -> None:
+        ...
+
+    def addArc(self, *args):
         r"""
 
         Add an arc from tail to head.
@@ -5798,11 +6441,23 @@ class DAG(DiGraph):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
+    @typing.overload
+    def __init__(self, nodes_size: int=..., nodes_resize_policy: bool=True, arcs_size: int=..., arcs_resize_policy: bool=True, /):
+        ...
+
+    @typing.overload
+    def __init__(self, g: pyagrum.DAG, /):
+        ...
+
+    @typing.overload
+    def __init__(self, g: DiGraph, /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.DAG_swiginit(self, _pyagrumcpp.new_DAG(*args))
     __swig_destroy__ = _pyagrumcpp.delete_DAG
 
-    def moralGraph(self) -> "pyagrum.UndiGraph":
+    def moralGraph(self) -> pyagrum.UndiGraph:
         r"""
 
         Returns the moral graph of the DAG, formed by adding edges between all pairs of nodes that have a common child, and then making all edges in the graph undirected.
@@ -5815,7 +6470,7 @@ class DAG(DiGraph):
         """
         return _pyagrumcpp.DAG_moralGraph(self)
 
-    def moralizedAncestralGraph(self, nodes: set[int] | list[int]) -> "pyagrum.UndiGraph":
+    def moralizedAncestralGraph(self, nodes: set[int] | list[int]) -> pyagrum.UndiGraph:
         r"""
 
         Compute the moralized ancestral graph of the nodes from the DAG.
@@ -5838,8 +6493,40 @@ class DAG(DiGraph):
     def __str__(self) -> str:
         return _pyagrumcpp.DAG___str__(self)
 
-    def dSeparation(self, *args) -> bool:
-        r"""
+    if typing.TYPE_CHECKING:
+        def dSeparation(self, X: object, Y: object, Z: object=..., /) -> bool:
+            r"""
+
+            Check if the sets of nodes X and Y are d-separated (by the set of nodes Z if given) in the DAG.
+
+            Parameters
+            ----------
+            X : int | sequence of int
+              a sequence of node ids (int) or a single node id (int)
+            Y : int | sequence of int
+              a sequence of node ids (int) or a single node id (int)
+            Z : int | sequence of int (optional)
+              a sequence of node ids (int) or a single node id (int)
+            Returns
+            -------
+            bool
+              True if X and Y are d-separated (by Z if given), False otherwise.
+
+            Raises
+            ------
+            pyagrum.InvalidArgument
+              if X and Y are not disjoint
+            pyagrum.InvalidNode
+              if a node of X, Y or Z is not a node of the DAG
+
+            See Also
+            --------
+            pyagrum.graph.separation : the separation criterion of each kind of graph
+
+            """
+    else:
+        def dSeparation(self, *args) -> bool:
+            r"""
 
         Check if the sets of nodes X and Y are d-separated (by the set of nodes Z if given) in the DAG.
 
@@ -5868,7 +6555,7 @@ class DAG(DiGraph):
         pyagrum.graph.separation : the separation criterion of each kind of graph
 
         """
-        return _pyagrumcpp.DAG_dSeparation(self, *args)
+            return _pyagrumcpp.DAG_dSeparation(self, *args)
 
     def addNodes(self, n: int) -> set[int]:
         r"""
@@ -5946,7 +6633,15 @@ class DAG(DiGraph):
         """
         return _pyagrumcpp.DAG_children(self, id)
 
-    def descendants(self, *args) -> set[int]:
+    @typing.overload
+    def descendants(self, id: int) -> set[int]:
+        ...
+
+    @typing.overload
+    def descendants(self, name: str) -> set[int]:
+        ...
+
+    def descendants(self, *args):
         r"""
 
         give the set of nodeid of descendants of a node
@@ -5969,7 +6664,15 @@ class DAG(DiGraph):
         """
         return _pyagrumcpp.DAG_descendants(self, *args)
 
-    def ancestors(self, *args) -> set[int]:
+    @typing.overload
+    def ancestors(self, id: int) -> set[int]:
+        ...
+
+    @typing.overload
+    def ancestors(self, name: str) -> set[int]:
+        ...
+
+    def ancestors(self, *args):
         r"""
 
         give the set of nodeid of ancestors of a node
@@ -6012,11 +6715,19 @@ class DAG(DiGraph):
         """
         return _pyagrumcpp.DAG_minimalCondSet(self, target, soids)
 
-    def _saveGUMstring(self, *args) -> str:
-        return _pyagrumcpp.DAG__saveGUMstring(self, *args)
+    if typing.TYPE_CHECKING:
+        def _saveGUMstring(self, indent: int=..., /) -> str:
+            ...
+    else:
+        def _saveGUMstring(self, *args) -> str:
+            return _pyagrumcpp.DAG__saveGUMstring(self, *args)
 
-    def _saveGUM(self, *args) -> None:
-        return _pyagrumcpp.DAG__saveGUM(self, *args)
+    if typing.TYPE_CHECKING:
+        def _saveGUM(self, name: str, binary: object, indent: int=..., /) -> None:
+            ...
+    else:
+        def _saveGUM(self, *args) -> None:
+            return _pyagrumcpp.DAG__saveGUM(self, *args)
 
     def saveGUM(self, name: str, binary: bool | None = None, indent: int | None = None) -> None:
       """
@@ -6072,7 +6783,15 @@ class DAG(DiGraph):
       return self
 
 
-    def addArc(self, *args) -> None:
+    @typing.overload
+    def addArc(self, tail: int, head: int) -> None:
+        ...
+
+    @typing.overload
+    def addArc(self, n1: int, n2: int) -> None:
+        ...
+
+    def addArc(self, *args):
         r"""
 
         Add an arc from tail to head.
@@ -6198,11 +6917,27 @@ class MixedGraph(UndiGraph, DiGraph):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
+    @typing.overload
+    def __init__(self, nodes_size: int=..., nodes_resize_policy: bool=True, arcs_size: int=..., arcs_resize_policy: bool=True, edges_size: int=..., edges_resize_policy: bool=True, /):
+        ...
+
+    @typing.overload
+    def __init__(self, g: MixedGraph, /):
+        ...
+
+    @typing.overload
+    def __init__(self, g: pyagrum.UndiGraph, /):
+        ...
+
+    @typing.overload
+    def __init__(self, g: DiGraph, /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.MixedGraph_swiginit(self, _pyagrumcpp.new_MixedGraph(*args))
     __swig_destroy__ = _pyagrumcpp.delete_MixedGraph
 
-    def __eq__(self, g: "MixedGraph") -> bool:
+    def __eq__(self, g: MixedGraph) -> bool:
         return _pyagrumcpp.MixedGraph___eq__(self, g)
 
     def eraseNode(self, node: int) -> None:
@@ -6246,7 +6981,15 @@ class MixedGraph(UndiGraph, DiGraph):
         """
         return _pyagrumcpp.MixedGraph_hasMixedOrientedPath(self, node1, node2)
 
-    def toDot(self, *args) -> str:
+    @typing.overload
+    def toDot(self) -> str:
+        ...
+
+    @typing.overload
+    def toDot(self, options: DotOptions) -> str:
+        ...
+
+    def toDot(self, *args):
         r"""
 
         Parameters
@@ -6402,7 +7145,15 @@ class MixedGraph(UndiGraph, DiGraph):
         """
         return _pyagrumcpp.MixedGraph_children(self, id)
 
-    def descendants(self, *args) -> set[int]:
+    @typing.overload
+    def descendants(self, id: int) -> set[int]:
+        ...
+
+    @typing.overload
+    def descendants(self, name: str) -> set[int]:
+        ...
+
+    def descendants(self, *args):
         r"""
 
         give the set of nodeid of descendants of a node
@@ -6425,7 +7176,15 @@ class MixedGraph(UndiGraph, DiGraph):
         """
         return _pyagrumcpp.MixedGraph_descendants(self, *args)
 
-    def ancestors(self, *args) -> set[int]:
+    @typing.overload
+    def ancestors(self, id: int) -> set[int]:
+        ...
+
+    @typing.overload
+    def ancestors(self, name: str) -> set[int]:
+        ...
+
+    def ancestors(self, *args):
         r"""
 
         give the set of nodeid of ancestors of a node
@@ -6530,11 +7289,19 @@ class MixedGraph(UndiGraph, DiGraph):
         """
         return _pyagrumcpp.MixedGraph_mixedUnorientedPath(self, node1, node2)
 
-    def _saveGUMstring(self, *args) -> str:
-        return _pyagrumcpp.MixedGraph__saveGUMstring(self, *args)
+    if typing.TYPE_CHECKING:
+        def _saveGUMstring(self, indent: int=..., /) -> str:
+            ...
+    else:
+        def _saveGUMstring(self, *args) -> str:
+            return _pyagrumcpp.MixedGraph__saveGUMstring(self, *args)
 
-    def _saveGUM(self, *args) -> None:
-        return _pyagrumcpp.MixedGraph__saveGUM(self, *args)
+    if typing.TYPE_CHECKING:
+        def _saveGUM(self, name: str, binary: object, indent: int=..., /) -> None:
+            ...
+    else:
+        def _saveGUM(self, *args) -> None:
+            return _pyagrumcpp.MixedGraph__saveGUM(self, *args)
 
     def saveGUM(self, name: str, binary: bool | None = None, indent: int | None = None) -> None:
       """
@@ -6889,6 +7656,26 @@ class PDAG(MixedGraph):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
+    @typing.overload
+    def __init__(self, nodes_size: int=..., nodes_resize_policy: bool=True, arcs_size: int=..., arcs_resize_policy: bool=True, edges_size: int=..., edges_resize_policy: bool=True, /):
+        ...
+
+    @typing.overload
+    def __init__(self, g: PDAG, /):
+        ...
+
+    @typing.overload
+    def __init__(self, g: pyagrum.DAG, /):
+        ...
+
+    @typing.overload
+    def __init__(self, g: MixedGraph, /):
+        ...
+
+    @typing.overload
+    def __init__(self, g: pyagrum.UndiGraph, /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.PDAG_swiginit(self, _pyagrumcpp.new_PDAG(*args))
     __swig_destroy__ = _pyagrumcpp.delete_PDAG
@@ -6899,13 +7686,13 @@ class PDAG(MixedGraph):
     def __str__(self) -> str:
         return _pyagrumcpp.PDAG___str__(self)
 
-    def _moralGraph(self) -> "pyagrum.UndiGraph":
+    def _moralGraph(self) -> pyagrum.UndiGraph:
         return _pyagrumcpp.PDAG__moralGraph(self)
 
     def _hasMixedReallyOrientedPath(self, n1: int, n2: int) -> bool:
         return _pyagrumcpp.PDAG__hasMixedReallyOrientedPath(self, n1, n2)
 
-    def _moralizedAncestralGraph(self, nodes: set[int] | list[int]) -> "pyagrum.UndiGraph":
+    def _moralizedAncestralGraph(self, nodes: set[int] | list[int]) -> pyagrum.UndiGraph:
         return _pyagrumcpp.PDAG__moralizedAncestralGraph(self, nodes)
 
     def _cSeparation(self, X: object, Y: object, Z: object) -> bool:
@@ -7080,7 +7867,15 @@ class PDAG(MixedGraph):
         """
         return _pyagrumcpp.PDAG_children(self, id)
 
-    def descendants(self, *args) -> set[int]:
+    @typing.overload
+    def descendants(self, id: int) -> set[int]:
+        ...
+
+    @typing.overload
+    def descendants(self, name: str) -> set[int]:
+        ...
+
+    def descendants(self, *args):
         r"""
 
         give the set of nodeid of descendants of a node
@@ -7103,7 +7898,15 @@ class PDAG(MixedGraph):
         """
         return _pyagrumcpp.PDAG_descendants(self, *args)
 
-    def ancestors(self, *args) -> set[int]:
+    @typing.overload
+    def ancestors(self, id: int) -> set[int]:
+        ...
+
+    @typing.overload
+    def ancestors(self, name: str) -> set[int]:
+        ...
+
+    def ancestors(self, *args):
         r"""
 
         give the set of nodeid of ancestors of a node
@@ -7208,11 +8011,19 @@ class PDAG(MixedGraph):
         """
         return _pyagrumcpp.PDAG_mixedUnorientedPath(self, node1, node2)
 
-    def _saveGUMstring(self, *args) -> str:
-        return _pyagrumcpp.PDAG__saveGUMstring(self, *args)
+    if typing.TYPE_CHECKING:
+        def _saveGUMstring(self, indent: int=..., /) -> str:
+            ...
+    else:
+        def _saveGUMstring(self, *args) -> str:
+            return _pyagrumcpp.PDAG__saveGUMstring(self, *args)
 
-    def _saveGUM(self, *args) -> None:
-        return _pyagrumcpp.PDAG__saveGUM(self, *args)
+    if typing.TYPE_CHECKING:
+        def _saveGUM(self, name: str, binary: object, indent: int=..., /) -> None:
+            ...
+    else:
+        def _saveGUM(self, *args) -> None:
+            return _pyagrumcpp.PDAG__saveGUM(self, *args)
 
     def saveGUM(self, name: str, binary: bool | None = None, indent: int | None = None) -> None:
       """
@@ -7341,7 +8152,15 @@ class PDAG(MixedGraph):
         """
         return _pyagrumcpp.PDAG_empty(self)
 
-    def addEdge(self, *args) -> None:
+    @typing.overload
+    def addEdge(self, first: int, second: int) -> None:
+        ...
+
+    @typing.overload
+    def addEdge(self, n1: int, n2: int) -> None:
+        ...
+
+    def addEdge(self, *args):
         r"""
 
         Insert a new edge into the graph.
@@ -7440,7 +8259,15 @@ class PDAG(MixedGraph):
         """
         return _pyagrumcpp.PDAG_eraseNeighbours(self, n)
 
-    def addArc(self, *args) -> None:
+    @typing.overload
+    def addArc(self, tail: int, head: int) -> None:
+        ...
+
+    @typing.overload
+    def addArc(self, n1: int, n2: int) -> None:
+        ...
+
+    def addArc(self, *args):
         r"""
 
         Add an arc from tail to head.
@@ -7591,6 +8418,30 @@ class ChainGraph(PDAG):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
+    @typing.overload
+    def __init__(self, nodes_size: int=..., nodes_resize_policy: bool=True, arcs_size: int=..., arcs_resize_policy: bool=True, edges_size: int=..., edges_resize_policy: bool=True, /):
+        ...
+
+    @typing.overload
+    def __init__(self, g: ChainGraph, /):
+        ...
+
+    @typing.overload
+    def __init__(self, g: pyagrum.DAG, /):
+        ...
+
+    @typing.overload
+    def __init__(self, g: PDAG, /):
+        ...
+
+    @typing.overload
+    def __init__(self, g: MixedGraph, /):
+        ...
+
+    @typing.overload
+    def __init__(self, g: pyagrum.UndiGraph, /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.ChainGraph_swiginit(self, _pyagrumcpp.new_ChainGraph(*args))
     __swig_destroy__ = _pyagrumcpp.delete_ChainGraph
@@ -7667,7 +8518,7 @@ class ChainGraph(PDAG):
         """
         return _pyagrumcpp.ChainGraph_hasMixedReallyOrientedPath(self, n1, n2)
 
-    def moralGraph(self) -> "pyagrum.UndiGraph":
+    def moralGraph(self) -> pyagrum.UndiGraph:
         r"""
 
         Returns the moral graph of the chain graph (LWF interpretation): the parents of each chain component
@@ -7681,7 +8532,7 @@ class ChainGraph(PDAG):
         """
         return _pyagrumcpp.ChainGraph_moralGraph(self)
 
-    def moralizedAncestralGraph(self, nodes: set[int] | list[int]) -> "pyagrum.UndiGraph":
+    def moralizedAncestralGraph(self, nodes: set[int] | list[int]) -> pyagrum.UndiGraph:
         r"""
 
         Compute the moral graph (LWF interpretation) of the smallest ancestral set containing the nodes.
@@ -7699,7 +8550,15 @@ class ChainGraph(PDAG):
         """
         return _pyagrumcpp.ChainGraph_moralizedAncestralGraph(self, nodes)
 
-    def toDot(self, *args) -> str:
+    @typing.overload
+    def toDot(self) -> str:
+        ...
+
+    @typing.overload
+    def toDot(self, options: DotOptions) -> str:
+        ...
+
+    def toDot(self, *args):
         r"""
 
         Parameters
@@ -7721,8 +8580,42 @@ class ChainGraph(PDAG):
     def __str__(self) -> str:
         return _pyagrumcpp.ChainGraph___str__(self)
 
-    def cSeparation(self, *args) -> bool:
-        r"""
+    if typing.TYPE_CHECKING:
+        def cSeparation(self, X: object, Y: object, Z: object=..., /) -> bool:
+            r"""
+
+            Check if the sets of nodes X and Y are c-separated (by the set of nodes Z if given) in the chain graph
+            (LWF interpretation).
+
+            Parameters
+            ----------
+            X : int | sequence of int
+              a sequence of node ids (int) or a single node id (int)
+            Y : int | sequence of int
+              a sequence of node ids (int) or a single node id (int)
+            Z : int | sequence of int (optional)
+              a sequence of node ids (int) or a single node id (int)
+
+            Returns
+            -------
+            bool
+              True if X and Y are c-separated (by Z if given), False otherwise.
+
+            Raises
+            ------
+            pyagrum.InvalidArgument
+              if X and Y are not disjoint
+            pyagrum.InvalidNode
+              if a node of X, Y or Z is not a node of the chain graph
+
+            See Also
+            --------
+            pyagrum.graph.separation : the separation criterion of each kind of graph
+
+            """
+    else:
+        def cSeparation(self, *args) -> bool:
+            r"""
 
         Check if the sets of nodes X and Y are c-separated (by the set of nodes Z if given) in the chain graph
         (LWF interpretation).
@@ -7753,13 +8646,21 @@ class ChainGraph(PDAG):
         pyagrum.graph.separation : the separation criterion of each kind of graph
 
         """
-        return _pyagrumcpp.ChainGraph_cSeparation(self, *args)
+            return _pyagrumcpp.ChainGraph_cSeparation(self, *args)
 
-    def _saveGUMstring(self, *args) -> str:
-        return _pyagrumcpp.ChainGraph__saveGUMstring(self, *args)
+    if typing.TYPE_CHECKING:
+        def _saveGUMstring(self, indent: int=..., /) -> str:
+            ...
+    else:
+        def _saveGUMstring(self, *args) -> str:
+            return _pyagrumcpp.ChainGraph__saveGUMstring(self, *args)
 
-    def _saveGUM(self, *args) -> None:
-        return _pyagrumcpp.ChainGraph__saveGUM(self, *args)
+    if typing.TYPE_CHECKING:
+        def _saveGUM(self, name: str, binary: object, indent: int=..., /) -> None:
+            ...
+    else:
+        def _saveGUM(self, *args) -> None:
+            return _pyagrumcpp.ChainGraph__saveGUM(self, *args)
 
     def saveGUM(self, name: str, binary: bool | None = None, indent: int | None = None) -> None:
       """
@@ -7824,7 +8725,7 @@ class _ImmutableGraphChainGraph(object):
         raise AttributeError("No constructor defined")
     __repr__ = _swig_repr
 
-    def graph(self) -> "pyagrum.ChainGraph":
+    def graph(self) -> pyagrum.ChainGraph:
         r"""
 
         Returns
@@ -7998,7 +8899,7 @@ class _ImmutableGraphChainGraph(object):
         """
         return _pyagrumcpp._ImmutableGraphChainGraph_connectedComponents(self)
 
-    def skeleton(self) -> "pyagrum.UndiGraph":
+    def skeleton(self) -> pyagrum.UndiGraph:
         r"""
 
         Returns
@@ -8009,7 +8910,7 @@ class _ImmutableGraphChainGraph(object):
         """
         return _pyagrumcpp._ImmutableGraphChainGraph_skeleton(self)
 
-    def __eq__(self, g: "_ImmutableGraphChainGraph") -> bool:
+    def __eq__(self, g: _ImmutableGraphChainGraph) -> bool:
         return _pyagrumcpp._ImmutableGraphChainGraph___eq__(self, g)
 
     def toString(self) -> str:
@@ -8120,7 +9021,7 @@ class _ImmutableMixedGraphChainGraph(_ImmutableGraphChainGraph):
         """
         return _pyagrumcpp._ImmutableMixedGraphChainGraph_existsArc(self, tail, head)
 
-    def consistentExtension(self) -> "pyagrum.DAG":
+    def consistentExtension(self) -> pyagrum.DAG:
         r"""
 
         Returns
@@ -8136,7 +9037,15 @@ class _ImmutableMixedGraphChainGraph(_ImmutableGraphChainGraph):
         """
         return _pyagrumcpp._ImmutableMixedGraphChainGraph_consistentExtension(self)
 
-    def toDot(self, *args) -> str:
+    @typing.overload
+    def toDot(self) -> str:
+        ...
+
+    @typing.overload
+    def toDot(self, options: DotOptions, /) -> str:
+        ...
+
+    def toDot(self, *args):
         r"""
 
         The chain components (nodes linked by undirected edges) are drawn in clusters (color of the key
@@ -8165,7 +9074,7 @@ class _ImmutableGraphPDAG(object):
         raise AttributeError("No constructor defined")
     __repr__ = _swig_repr
 
-    def graph(self) -> "pyagrum.PDAG":
+    def graph(self) -> pyagrum.PDAG:
         r"""
 
         Returns
@@ -8339,7 +9248,7 @@ class _ImmutableGraphPDAG(object):
         """
         return _pyagrumcpp._ImmutableGraphPDAG_connectedComponents(self)
 
-    def skeleton(self) -> "pyagrum.UndiGraph":
+    def skeleton(self) -> pyagrum.UndiGraph:
         r"""
 
         Returns
@@ -8350,7 +9259,7 @@ class _ImmutableGraphPDAG(object):
         """
         return _pyagrumcpp._ImmutableGraphPDAG_skeleton(self)
 
-    def __eq__(self, g: "_ImmutableGraphPDAG") -> bool:
+    def __eq__(self, g: _ImmutableGraphPDAG) -> bool:
         return _pyagrumcpp._ImmutableGraphPDAG___eq__(self, g)
 
     def toString(self) -> str:
@@ -8461,7 +9370,7 @@ class _ImmutableMixedGraphPDAG(_ImmutableGraphPDAG):
         """
         return _pyagrumcpp._ImmutableMixedGraphPDAG_existsArc(self, tail, head)
 
-    def consistentExtension(self) -> "pyagrum.DAG":
+    def consistentExtension(self) -> pyagrum.DAG:
         r"""
 
         Returns
@@ -8477,7 +9386,15 @@ class _ImmutableMixedGraphPDAG(_ImmutableGraphPDAG):
         """
         return _pyagrumcpp._ImmutableMixedGraphPDAG_consistentExtension(self)
 
-    def toDot(self, *args) -> str:
+    @typing.overload
+    def toDot(self) -> str:
+        ...
+
+    @typing.overload
+    def toDot(self, options: DotOptions, /) -> str:
+        ...
+
+    def toDot(self, *args):
         r"""
 
         The compelled arcs are drawn with the color of the key ``dot.compelledArcColor`` of `pyagrum.config`. No
@@ -8522,7 +9439,7 @@ class CPDAG(_ImmutableMixedGraphChainGraph):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
     @staticmethod
-    def fromDAG(dag: "pyagrum.DAG") -> "pyagrum.CPDAG":
+    def fromDAG(dag: pyagrum.DAG) -> pyagrum.CPDAG:
         r"""
 
         The CPDAG of the Markov equivalence class of a DAG (algorithm Find-Compelled of Chickering 1995).
@@ -8541,7 +9458,7 @@ class CPDAG(_ImmutableMixedGraphChainGraph):
         return _pyagrumcpp.CPDAG_fromDAG(dag)
 
     @staticmethod
-    def fromPDAG(pdag: "PDAG") -> "pyagrum.CPDAG":
+    def fromPDAG(pdag: PDAG) -> pyagrum.CPDAG:
         r"""
 
         Checked conversion of a PDAG into a CPDAG: the PDAG must be the CPDAG of its consistent extensions.
@@ -8567,7 +9484,7 @@ class CPDAG(_ImmutableMixedGraphChainGraph):
         _pyagrumcpp.CPDAG_swiginit(self, _pyagrumcpp.new_CPDAG(*args))
     __swig_destroy__ = _pyagrumcpp.delete_CPDAG
 
-    def contains(self, dag: "pyagrum.DAG") -> bool:
+    def contains(self, dag: pyagrum.DAG) -> bool:
         r"""
 
         Parameters
@@ -8589,8 +9506,38 @@ class CPDAG(_ImmutableMixedGraphChainGraph):
     def __str__(self) -> str:
         return _pyagrumcpp.CPDAG___str__(self)
 
-    def dSeparation(self, *args) -> bool:
-        r"""
+    if typing.TYPE_CHECKING:
+        def dSeparation(self, X: object, Y: object, Z: object=..., /) -> bool:
+            r"""
+
+            Check if the sets of nodes X and Y are d-separated (by the set of nodes Z if given) in every DAG
+            represented by the CPDAG.
+
+            Parameters
+            ----------
+            X : int | sequence of int
+              a sequence of node ids (int) or a single node id (int)
+            Y : int | sequence of int
+              a sequence of node ids (int) or a single node id (int)
+            Z : int | sequence of int (optional)
+              a sequence of node ids (int) or a single node id (int)
+
+            Returns
+            -------
+            bool
+              True if X and Y are d-separated (by Z if given), False otherwise.
+
+            Raises
+            ------
+            pyagrum.InvalidArgument
+              if X and Y are not disjoint
+            pyagrum.InvalidNode
+              if a node of X, Y or Z is not a node of the CPDAG
+
+            """
+    else:
+        def dSeparation(self, *args) -> bool:
+            r"""
 
         Check if the sets of nodes X and Y are d-separated (by the set of nodes Z if given) in every DAG
         represented by the CPDAG.
@@ -8617,7 +9564,7 @@ class CPDAG(_ImmutableMixedGraphChainGraph):
           if a node of X, Y or Z is not a node of the CPDAG
 
         """
-        return _pyagrumcpp.CPDAG_dSeparation(self, *args)
+            return _pyagrumcpp.CPDAG_dSeparation(self, *args)
 
     def __iter__(self):
       """
@@ -8766,11 +9713,19 @@ class CPDAG(_ImmutableMixedGraphChainGraph):
       return len(set(self.connectedComponents().values()))
 
 
-    def _saveGUMstring(self, *args) -> str:
-        return _pyagrumcpp.CPDAG__saveGUMstring(self, *args)
+    if typing.TYPE_CHECKING:
+        def _saveGUMstring(self, indent: int=..., /) -> str:
+            ...
+    else:
+        def _saveGUMstring(self, *args) -> str:
+            return _pyagrumcpp.CPDAG__saveGUMstring(self, *args)
 
-    def _saveGUM(self, *args) -> None:
-        return _pyagrumcpp.CPDAG__saveGUM(self, *args)
+    if typing.TYPE_CHECKING:
+        def _saveGUM(self, name: str, binary: object, indent: int=..., /) -> None:
+            ...
+    else:
+        def _saveGUM(self, *args) -> None:
+            return _pyagrumcpp.CPDAG__saveGUM(self, *args)
 
     def saveGUM(self, name: str, binary: bool | None = None, indent: int | None = None) -> None:
       """
@@ -8847,7 +9802,7 @@ class MPDAG(_ImmutableMixedGraphPDAG):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
     @staticmethod
-    def meekClosure(pdag: "PDAG") -> "pyagrum.MPDAG":
+    def meekClosure(pdag: PDAG) -> pyagrum.MPDAG:
         r"""
 
         The maximal orientation of an extendable PDAG (its closure under the Meek rules).
@@ -8870,7 +9825,7 @@ class MPDAG(_ImmutableMixedGraphPDAG):
         return _pyagrumcpp.MPDAG_meekClosure(pdag)
 
     @staticmethod
-    def fromPDAG(pdag: "PDAG") -> "pyagrum.MPDAG":
+    def fromPDAG(pdag: PDAG) -> pyagrum.MPDAG:
         r"""
 
         Checked conversion of a PDAG into an MPDAG: the PDAG must be extendable and closed under the Meek
@@ -8897,7 +9852,7 @@ class MPDAG(_ImmutableMixedGraphPDAG):
         _pyagrumcpp.MPDAG_swiginit(self, _pyagrumcpp.new_MPDAG(*args))
     __swig_destroy__ = _pyagrumcpp.delete_MPDAG
 
-    def contains(self, dag: "pyagrum.DAG") -> bool:
+    def contains(self, dag: pyagrum.DAG) -> bool:
         r"""
 
         Parameters
@@ -8913,7 +9868,7 @@ class MPDAG(_ImmutableMixedGraphPDAG):
         """
         return _pyagrumcpp.MPDAG_contains(self, dag)
 
-    def cpdag(self) -> "pyagrum.CPDAG":
+    def cpdag(self) -> pyagrum.CPDAG:
         r"""
 
         Returns
@@ -8930,8 +9885,38 @@ class MPDAG(_ImmutableMixedGraphPDAG):
     def __str__(self) -> str:
         return _pyagrumcpp.MPDAG___str__(self)
 
-    def dSeparation(self, *args) -> bool:
-        r"""
+    if typing.TYPE_CHECKING:
+        def dSeparation(self, X: object, Y: object, Z: object=..., /) -> bool:
+            r"""
+
+            Check if the sets of nodes X and Y are d-separated (by the set of nodes Z if given) in every DAG
+            represented by the MPDAG.
+
+            Parameters
+            ----------
+            X : int | sequence of int
+              a sequence of node ids (int) or a single node id (int)
+            Y : int | sequence of int
+              a sequence of node ids (int) or a single node id (int)
+            Z : int | sequence of int (optional)
+              a sequence of node ids (int) or a single node id (int)
+
+            Returns
+            -------
+            bool
+              True if X and Y are d-separated (by Z if given), False otherwise.
+
+            Raises
+            ------
+            pyagrum.InvalidArgument
+              if X and Y are not disjoint
+            pyagrum.InvalidNode
+              if a node of X, Y or Z is not a node of the MPDAG
+
+            """
+    else:
+        def dSeparation(self, *args) -> bool:
+            r"""
 
         Check if the sets of nodes X and Y are d-separated (by the set of nodes Z if given) in every DAG
         represented by the MPDAG.
@@ -8958,7 +9943,7 @@ class MPDAG(_ImmutableMixedGraphPDAG):
           if a node of X, Y or Z is not a node of the MPDAG
 
         """
-        return _pyagrumcpp.MPDAG_dSeparation(self, *args)
+            return _pyagrumcpp.MPDAG_dSeparation(self, *args)
 
     def __iter__(self):
       """
@@ -8974,11 +9959,11 @@ class MPDAG(_ImmutableMixedGraphPDAG):
 
 
     @staticmethod
-    def _fromCPDAGArcs(cpdag: "CPDAG", tails: tuple[int, ...], heads: tuple[int, ...]) -> "pyagrum.MPDAG":
+    def _fromCPDAGArcs(cpdag: CPDAG, tails: tuple[int, ...], heads: tuple[int, ...]) -> pyagrum.MPDAG:
         return _pyagrumcpp.MPDAG__fromCPDAGArcs(cpdag, tails, heads)
 
     @staticmethod
-    def fromCPDAG(cpdag: "CPDAG", arcs) -> "MPDAG":
+    def fromCPDAG(cpdag: CPDAG, arcs) -> MPDAG:
       """
       The MPDAG of a CPDAG with some arcs imposed by background knowledge.
 
@@ -9150,11 +10135,19 @@ class MPDAG(_ImmutableMixedGraphPDAG):
       return len(set(self.connectedComponents().values()))
 
 
-    def _saveGUMstring(self, *args) -> str:
-        return _pyagrumcpp.MPDAG__saveGUMstring(self, *args)
+    if typing.TYPE_CHECKING:
+        def _saveGUMstring(self, indent: int=..., /) -> str:
+            ...
+    else:
+        def _saveGUMstring(self, *args) -> str:
+            return _pyagrumcpp.MPDAG__saveGUMstring(self, *args)
 
-    def _saveGUM(self, *args) -> None:
-        return _pyagrumcpp.MPDAG__saveGUM(self, *args)
+    if typing.TYPE_CHECKING:
+        def _saveGUM(self, name: str, binary: object, indent: int=..., /) -> None:
+            ...
+    else:
+        def _saveGUM(self, *args) -> None:
+            return _pyagrumcpp.MPDAG__saveGUM(self, *args)
 
     def saveGUM(self, name: str, binary: bool | None = None, indent: int | None = None) -> None:
       """
@@ -9243,11 +10236,19 @@ class MarkedGraph(object):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
+    @typing.overload
+    def __init__(self, nodes_size: int=..., nodes_resize_policy: bool=True, edges_size: int=..., edges_resize_policy: bool=True, /):
+        ...
+
+    @typing.overload
+    def __init__(self, g: MarkedGraph, /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.MarkedGraph_swiginit(self, _pyagrumcpp.new_MarkedGraph(*args))
     __swig_destroy__ = _pyagrumcpp.delete_MarkedGraph
 
-    def __eq__(self, g: "MarkedGraph") -> bool:
+    def __eq__(self, g: MarkedGraph) -> bool:
         return _pyagrumcpp.MarkedGraph___eq__(self, g)
 
     def clearEdges(self) -> None:
@@ -9289,7 +10290,7 @@ class MarkedGraph(object):
         """
         return _pyagrumcpp.MarkedGraph_clearNodes(self)
 
-    def markAt(self, src: int, dst: int) -> "pyagrum.EdgeMark":
+    def markAt(self, src: int, dst: int) -> pyagrum.EdgeMark:
         r"""
 
         Return the endpoint mark on the dst side of edge (src, dst).
@@ -9317,7 +10318,7 @@ class MarkedGraph(object):
         return val
 
 
-    def setMarkAt(self, src: int, dst: int, mark: "pyagrum.EdgeMark") -> None:
+    def setMarkAt(self, src: int, dst: int, mark: pyagrum.EdgeMark) -> None:
         r"""
 
         Set the endpoint mark on the dst side of edge (src, dst).
@@ -9334,7 +10335,7 @@ class MarkedGraph(object):
         """
         return _pyagrumcpp.MarkedGraph_setMarkAt(self, src, dst, mark)
 
-    def reorientAllWith(self, mark: "pyagrum.EdgeMark") -> None:
+    def reorientAllWith(self, mark: pyagrum.EdgeMark) -> None:
         r"""
 
         Set all endpoint marks in the graph to the given mark.
@@ -9535,7 +10536,7 @@ class MarkedGraph(object):
         """
         return _pyagrumcpp.MarkedGraph_undirectedNeighbours(self, x)
 
-    def skeleton(self) -> "pyagrum.UndiGraph":
+    def skeleton(self) -> pyagrum.UndiGraph:
         r"""
 
         Returns
@@ -9557,7 +10558,15 @@ class MarkedGraph(object):
         """
         return _pyagrumcpp.MarkedGraph_connectedComponents(self)
 
-    def toDot(self, *args) -> str:
+    @typing.overload
+    def toDot(self) -> str:
+        ...
+
+    @typing.overload
+    def toDot(self, options: DotOptions, /) -> str:
+        ...
+
+    def toDot(self, *args):
         r"""
 
         Return a Graphviz dot representation of the graph.
@@ -9858,11 +10867,19 @@ class MarkedGraph(object):
         """
         return _pyagrumcpp.MarkedGraph_neighbours(self, id)
 
-    def _saveGUMstring(self, *args) -> str:
-        return _pyagrumcpp.MarkedGraph__saveGUMstring(self, *args)
+    if typing.TYPE_CHECKING:
+        def _saveGUMstring(self, indent: int=..., /) -> str:
+            ...
+    else:
+        def _saveGUMstring(self, *args) -> str:
+            return _pyagrumcpp.MarkedGraph__saveGUMstring(self, *args)
 
-    def _saveGUM(self, *args) -> None:
-        return _pyagrumcpp.MarkedGraph__saveGUM(self, *args)
+    if typing.TYPE_CHECKING:
+        def _saveGUM(self, name: str, binary: object, indent: int=..., /) -> None:
+            ...
+    else:
+        def _saveGUM(self, *args) -> None:
+            return _pyagrumcpp.MarkedGraph__saveGUM(self, *args)
 
     def saveGUM(self, name: str, binary: bool | None = None, indent: int | None = None) -> None:
       """
@@ -9993,7 +11010,19 @@ class MarkedGraph(object):
         """
         return _pyagrumcpp.MarkedGraph_empty(self)
 
-    def addEdge(self, *args) -> None:
+    @typing.overload
+    def addEdge(self, x: int, y: int) -> None:
+        ...
+
+    @typing.overload
+    def addEdge(self, n1: int, n2: int) -> None:
+        ...
+
+    @typing.overload
+    def addEdge(self, x: int, y: int, markAtX: pyagrum.EdgeMark, markAtY: pyagrum.EdgeMark) -> None:
+        ...
+
+    def addEdge(self, *args):
         r"""
 
         Add an edge between two nodes with specified endpoint marks.
@@ -10021,7 +11050,15 @@ class MarkedGraph(object):
         """
         return _pyagrumcpp.MarkedGraph_addEdge(self, *args)
 
-    def eraseEdge(self, *args) -> None:
+    @typing.overload
+    def eraseEdge(self, edge: pyagrum.Edge) -> None:
+        ...
+
+    @typing.overload
+    def eraseEdge(self, n1: int, n2: int) -> None:
+        ...
+
+    def eraseEdge(self, *args):
         r"""
 
         Erase the edge (and its marks) if it exists.
@@ -10117,6 +11154,14 @@ class PAG(MarkedGraph):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
+    @typing.overload
+    def __init__(self):
+        ...
+
+    @typing.overload
+    def __init__(self, arg2: PAG, /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.PAG_swiginit(self, _pyagrumcpp.new_PAG(*args))
     __swig_destroy__ = _pyagrumcpp.delete_PAG
@@ -10127,7 +11172,7 @@ class PAG(MarkedGraph):
     def __str__(self) -> str:
         return _pyagrumcpp.PAG___str__(self)
 
-    def _toMixedGraph(self) -> "pyagrum.MixedGraph":
+    def _toMixedGraph(self) -> pyagrum.MixedGraph:
         return _pyagrumcpp.PAG__toMixedGraph(self)
 
     def toMixedGraph(self):
@@ -10149,11 +11194,19 @@ class PAG(MarkedGraph):
       return self._toMixedGraph()
 
 
-    def _saveGUMstring(self, *args) -> str:
-        return _pyagrumcpp.PAG__saveGUMstring(self, *args)
+    if typing.TYPE_CHECKING:
+        def _saveGUMstring(self, indent: int=..., /) -> str:
+            ...
+    else:
+        def _saveGUMstring(self, *args) -> str:
+            return _pyagrumcpp.PAG__saveGUMstring(self, *args)
 
-    def _saveGUM(self, *args) -> None:
-        return _pyagrumcpp.PAG__saveGUM(self, *args)
+    if typing.TYPE_CHECKING:
+        def _saveGUM(self, name: str, binary: object, indent: int=..., /) -> None:
+            ...
+    else:
+        def _saveGUM(self, *args) -> None:
+            return _pyagrumcpp.PAG__saveGUM(self, *args)
 
     def saveGUM(self, name: str, binary: bool | None = None, indent: int | None = None) -> None:
       """
@@ -10218,7 +11271,7 @@ class _ImmutableGraphMarkedGraph(object):
         raise AttributeError("No constructor defined")
     __repr__ = _swig_repr
 
-    def graph(self) -> "pyagrum.MarkedGraph":
+    def graph(self) -> pyagrum.MarkedGraph:
         r"""
 
         Returns
@@ -10392,7 +11445,7 @@ class _ImmutableGraphMarkedGraph(object):
         """
         return _pyagrumcpp._ImmutableGraphMarkedGraph_connectedComponents(self)
 
-    def skeleton(self) -> "pyagrum.UndiGraph":
+    def skeleton(self) -> pyagrum.UndiGraph:
         r"""
 
         Returns
@@ -10403,7 +11456,7 @@ class _ImmutableGraphMarkedGraph(object):
         """
         return _pyagrumcpp._ImmutableGraphMarkedGraph_skeleton(self)
 
-    def __eq__(self, g: "_ImmutableGraphMarkedGraph") -> bool:
+    def __eq__(self, g: _ImmutableGraphMarkedGraph) -> bool:
         return _pyagrumcpp._ImmutableGraphMarkedGraph___eq__(self, g)
 
     def toString(self) -> str:
@@ -10433,9 +11486,40 @@ class MAG(_ImmutableGraphMarkedGraph):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
-    @staticmethod
-    def fromDAG(*args) -> "pyagrum.MAG":
-        r"""
+    if typing.TYPE_CHECKING:
+        @staticmethod
+        def fromDAG(dag: pyagrum.DAG, latents: set[int] | list[int]=..., selection: set[int] | list[int]=..., /) -> pyagrum.MAG:
+            r"""
+
+            The MAG of a DAG over its observed nodes (Richardson and Spirtes 2002, Theorem 4.2).
+
+            Two observed nodes are adjacent iff no set of observed nodes (with the selected ones) d-separates them; the edge is
+            ``a--b`` if each one is an ancestor of the other or of a selected node, ``a->b`` if only a is, ``a<->b`` if none is.
+
+            Parameters
+            ----------
+            dag : pyagrum.DAG
+                the DAG
+            latents : set[int], optional
+                its latent nodes (marginalized), as a set (not a list)
+            selection : set[int], optional
+                its selected nodes (conditioned on), as a set (not a list)
+
+            Returns
+            -------
+            pyagrum.MAG
+                the MAG over the other nodes (same ids and names)
+
+            Raises
+            ------
+            pyagrum.InvalidArgument
+                if a node is both latent and selected, or is not in the DAG
+
+            """
+    else:
+        @staticmethod
+        def fromDAG(*args) -> pyagrum.MAG:
+            r"""
 
         The MAG of a DAG over its observed nodes (Richardson and Spirtes 2002, Theorem 4.2).
 
@@ -10462,10 +11546,10 @@ class MAG(_ImmutableGraphMarkedGraph):
             if a node is both latent and selected, or is not in the DAG
 
         """
-        return _pyagrumcpp.MAG_fromDAG(*args)
+            return _pyagrumcpp.MAG_fromDAG(*args)
 
     @staticmethod
-    def fromPAG(pag: "PAG") -> "pyagrum.MAG":
+    def fromPAG(pag: PAG) -> pyagrum.MAG:
         r"""
 
         A representative MAG of the Markov equivalence class represented by a PAG (Zhang 2008, Artificial Intelligence,
@@ -10490,7 +11574,7 @@ class MAG(_ImmutableGraphMarkedGraph):
         return _pyagrumcpp.MAG_fromPAG(pag)
 
     @staticmethod
-    def fromMarkedGraph(g: "MarkedGraph") -> "pyagrum.MAG":
+    def fromMarkedGraph(g: MarkedGraph) -> pyagrum.MAG:
         r"""
 
         Checked conversion of a marked graph.
@@ -10596,7 +11680,7 @@ class MAG(_ImmutableGraphMarkedGraph):
         """
         return _pyagrumcpp.MAG_spouses(self, node)
 
-    def markAt(self, src: int, dst: int) -> "pyagrum.EdgeMark":
+    def markAt(self, src: int, dst: int) -> pyagrum.EdgeMark:
         r"""
 
         Parameters
@@ -10618,7 +11702,15 @@ class MAG(_ImmutableGraphMarkedGraph):
         return val
 
 
-    def toDot(self, *args) -> str:
+    @typing.overload
+    def toDot(self) -> str:
+        ...
+
+    @typing.overload
+    def toDot(self, options: DotOptions, /) -> str:
+        ...
+
+    def toDot(self, *args):
         r"""
 
         Parameters
@@ -10640,8 +11732,41 @@ class MAG(_ImmutableGraphMarkedGraph):
     def __str__(self) -> str:
         return _pyagrumcpp.MAG___str__(self)
 
-    def mSeparation(self, *args) -> bool:
-        r"""
+    if typing.TYPE_CHECKING:
+        def mSeparation(self, X: object, Y: object, Z: object=..., /) -> bool:
+            r"""
+
+            Test the m-separation (the separation of the MAG: the d-separation of the DAGs it represents).
+
+            Parameters
+            ----------
+            X : int or set[int]
+                a node or a set of nodes
+            Y : int or set[int]
+                a node or a set of nodes
+            Z : int or set[int], optional
+                the conditioning nodes (none by default)
+
+            Returns
+            -------
+            bool
+                True if X and Y are m-separated by Z
+
+            Raises
+            ------
+            pyagrum.InvalidArgument
+                if X and Y are not disjoint
+            pyagrum.InvalidNode
+                if a node of X, Y or Z is not a node of the MAG
+
+            See Also
+            --------
+            pyagrum.graph.separation : the separation criterion of each kind of graph
+
+            """
+    else:
+        def mSeparation(self, *args) -> bool:
+            r"""
 
         Test the m-separation (the separation of the MAG: the d-separation of the DAGs it represents).
 
@@ -10671,7 +11796,7 @@ class MAG(_ImmutableGraphMarkedGraph):
         pyagrum.graph.separation : the separation criterion of each kind of graph
 
         """
-        return _pyagrumcpp.MAG_mSeparation(self, *args)
+            return _pyagrumcpp.MAG_mSeparation(self, *args)
 
     def __iter__(self):
       """
@@ -10820,11 +11945,19 @@ class MAG(_ImmutableGraphMarkedGraph):
       return len(set(self.connectedComponents().values()))
 
 
-    def _saveGUMstring(self, *args) -> str:
-        return _pyagrumcpp.MAG__saveGUMstring(self, *args)
+    if typing.TYPE_CHECKING:
+        def _saveGUMstring(self, indent: int=..., /) -> str:
+            ...
+    else:
+        def _saveGUMstring(self, *args) -> str:
+            return _pyagrumcpp.MAG__saveGUMstring(self, *args)
 
-    def _saveGUM(self, *args) -> None:
-        return _pyagrumcpp.MAG__saveGUM(self, *args)
+    if typing.TYPE_CHECKING:
+        def _saveGUM(self, name: str, binary: object, indent: int=..., /) -> None:
+            ...
+    else:
+        def _saveGUM(self, *args) -> None:
+            return _pyagrumcpp.MAG__saveGUM(self, *args)
 
     def saveGUM(self, name: str, binary: bool | None = None, indent: int | None = None) -> None:
       """
@@ -10961,8 +12094,12 @@ class FastSyntaxCheck(object):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
-    def __init__(self, *args):
-        _pyagrumcpp.FastSyntaxCheck_swiginit(self, _pyagrumcpp.new_FastSyntaxCheck(*args))
+    if typing.TYPE_CHECKING:
+        def __init__(self, description: str, defaultDomain: str=..., /):
+            ...
+    else:
+        def __init__(self, *args):
+            _pyagrumcpp.FastSyntaxCheck_swiginit(self, _pyagrumcpp.new_FastSyntaxCheck(*args))
 
     def description(self) -> str:
         r"""
@@ -10975,7 +12112,7 @@ class FastSyntaxCheck(object):
         """
         return _pyagrumcpp.FastSyntaxCheck_description(self)
 
-    def isValid(self, syntax: "pyagrum.FastSyntax") -> bool:
+    def isValid(self, syntax: pyagrum.FastSyntax) -> bool:
         r"""
 
         Tell whether the description is valid for a syntax.
@@ -10993,7 +12130,7 @@ class FastSyntaxCheck(object):
         """
         return _pyagrumcpp.FastSyntaxCheck_isValid(self, syntax)
 
-    def error(self, syntax: "pyagrum.FastSyntax") -> str:
+    def error(self, syntax: pyagrum.FastSyntax) -> str:
         r"""
 
         Tell why the description is not valid for a syntax.
@@ -11011,7 +12148,7 @@ class FastSyntaxCheck(object):
         """
         return _pyagrumcpp.FastSyntaxCheck_error(self, syntax)
 
-    def validSyntaxes(self) -> list["FastSyntax"]:
+    def validSyntaxes(self) -> list[FastSyntax]:
       """
       The syntaxes for which the description is valid.
 
@@ -11049,8 +12186,38 @@ class FastSyntaxCheck(object):
 # Register FastSyntaxCheck in _pyagrumcpp:
 _pyagrumcpp.FastSyntaxCheck_swigregister(FastSyntaxCheck)
 
-def checkFastSyntax(*args) -> "pyagrum.FastSyntaxCheck":
-    r"""
+if typing.TYPE_CHECKING:
+    def checkFastSyntax(description: str, defaultDomain: str=..., /) -> pyagrum.FastSyntaxCheck:
+        r"""
+
+        Check a fast description for every fast syntax.
+
+        A description may be valid for several syntaxes: ``'A->B'`` is a directed graph, a mixed graph, a marked
+        graph, a Bayesian network and an influence diagram. It is valid for a syntax if the corresponding fast
+        function accepts it, apart from the constraints checked when the object is built (acyclicity, children of a
+        utility node...).
+
+        Parameters
+        ----------
+        description : str
+          the fast description
+        defaultDomain : str
+          the domain of the variables without one, for the graphical models (``'[2]'`` by default)
+
+        Returns
+        -------
+        pyagrum.FastSyntaxCheck
+          the verdict for every syntax
+
+        Raises
+        ------
+        pyagrum.InvalidArgument
+          If defaultDomain does not begin with ``'['`` or ``'{'``.
+
+        """
+else:
+    def checkFastSyntax(*args) -> pyagrum.FastSyntaxCheck:
+        r"""
 
     Check a fast description for every fast syntax.
 
@@ -11077,75 +12244,339 @@ def checkFastSyntax(*args) -> "pyagrum.FastSyntaxCheck":
       If defaultDomain does not begin with ``'['`` or ``'{'``.
 
     """
-    return _pyagrumcpp.checkFastSyntax(*args)
+        return _pyagrumcpp.checkFastSyntax(*args)
 
-def _graph_degeneracyOrdering(*args) -> list[int]:
+@typing.overload
+def _graph_degeneracyOrdering(g: MixedGraph, /) -> list[int]:
+    ...
+
+@typing.overload
+def _graph_degeneracyOrdering(g: CPDAG, /) -> list[int]:
+    ...
+
+@typing.overload
+def _graph_degeneracyOrdering(g: MPDAG, /) -> list[int]:
+    ...
+
+def _graph_degeneracyOrdering(*args):
     return _pyagrumcpp._graph_degeneracyOrdering(*args)
 
-def _graph_isAncestral(*args) -> bool:
+@typing.overload
+def _graph_isAncestral(g: MarkedGraph, /) -> bool:
+    ...
+
+@typing.overload
+def _graph_isAncestral(g: MAG, /) -> bool:
+    ...
+
+def _graph_isAncestral(*args):
     return _pyagrumcpp._graph_isAncestral(*args)
 
-def _graph_isMaximal(*args) -> bool:
+@typing.overload
+def _graph_isMaximal(g: MarkedGraph, /) -> bool:
+    ...
+
+@typing.overload
+def _graph_isMaximal(g: MAG, /) -> bool:
+    ...
+
+def _graph_isMaximal(*args):
     return _pyagrumcpp._graph_isMaximal(*args)
 
-def _graph_cpdag(dag: "pyagrum.DAG") -> "pyagrum.CPDAG":
+def _graph_cpdag(dag: pyagrum.DAG) -> pyagrum.CPDAG:
     return _pyagrumcpp._graph_cpdag(dag)
 
-def _graph_consistentExtension(*args) -> "pyagrum.DAG | None":
+@typing.overload
+def _graph_consistentExtension(pdag: PDAG, /) -> pyagrum.DAG | None:
+    ...
+
+@typing.overload
+def _graph_consistentExtension(cpdag: CPDAG, /) -> pyagrum.DAG | None:
+    ...
+
+@typing.overload
+def _graph_consistentExtension(mpdag: MPDAG, /) -> pyagrum.DAG | None:
+    ...
+
+def _graph_consistentExtension(*args):
     return _pyagrumcpp._graph_consistentExtension(*args)
 
-def _graph_meekClosure(pdag: "PDAG") -> "pyagrum.PDAG | None":
+def _graph_meekClosure(pdag: PDAG) -> pyagrum.PDAG | None:
     return _pyagrumcpp._graph_meekClosure(pdag)
 
-def _graph_orientAsDAG(pdag: "PDAG", domainSizes: dict[int,int]) -> "pyagrum.DAG":
+def _graph_orientAsDAG(pdag: PDAG, domainSizes: dict[int,int]) -> pyagrum.DAG:
     return _pyagrumcpp._graph_orientAsDAG(pdag, domainSizes)
 
-def _graph_separation(*args) -> bool:
+@typing.overload
+def _graph_separation(g: pyagrum.DAG, X: set[int] | list[int], Y: set[int] | list[int], Z: set[int] | list[int], /) -> bool:
+    ...
+
+@typing.overload
+def _graph_separation(g: PDAG, X: set[int] | list[int], Y: set[int] | list[int], Z: set[int] | list[int], /) -> bool:
+    ...
+
+@typing.overload
+def _graph_separation(g: CPDAG, X: set[int] | list[int], Y: set[int] | list[int], Z: set[int] | list[int], /) -> bool:
+    ...
+
+@typing.overload
+def _graph_separation(g: MPDAG, X: set[int] | list[int], Y: set[int] | list[int], Z: set[int] | list[int], /) -> bool:
+    ...
+
+@typing.overload
+def _graph_separation(g: MAG, X: set[int] | list[int], Y: set[int] | list[int], Z: set[int] | list[int], /) -> bool:
+    ...
+
+def _graph_separation(*args):
     return _pyagrumcpp._graph_separation(*args)
 
-def _graph_topologicalOrder(*args) -> list[int]:
+@typing.overload
+def _graph_topologicalOrder(g: DiGraph, /) -> list[int]:
+    ...
+
+@typing.overload
+def _graph_topologicalOrder(g: _ImmutableMixedGraphChainGraph, /) -> list[int]:
+    ...
+
+@typing.overload
+def _graph_topologicalOrder(g: _ImmutableMixedGraphPDAG, /) -> list[int]:
+    ...
+
+def _graph_topologicalOrder(*args):
     return _pyagrumcpp._graph_topologicalOrder(*args)
 
-def _graph_hasDirectedCycle(*args) -> bool:
+@typing.overload
+def _graph_hasDirectedCycle(g: DiGraph, /) -> bool:
+    ...
+
+@typing.overload
+def _graph_hasDirectedCycle(g: _ImmutableMixedGraphChainGraph, /) -> bool:
+    ...
+
+@typing.overload
+def _graph_hasDirectedCycle(g: _ImmutableMixedGraphPDAG, /) -> bool:
+    ...
+
+def _graph_hasDirectedCycle(*args):
     return _pyagrumcpp._graph_hasDirectedCycle(*args)
 
-def _graph_ancestors(*args) -> set[int]:
+@typing.overload
+def _graph_ancestors(g: MarkedGraph, x: set[int] | list[int], /) -> set[int]:
+    ...
+
+@typing.overload
+def _graph_ancestors(g: MAG, x: set[int] | list[int], /) -> set[int]:
+    ...
+
+@typing.overload
+def _graph_ancestors(g: DiGraph, ids: set[int] | list[int], /) -> set[int]:
+    ...
+
+@typing.overload
+def _graph_ancestors(g: _ImmutableMixedGraphChainGraph, ids: set[int] | list[int], /) -> set[int]:
+    ...
+
+@typing.overload
+def _graph_ancestors(g: _ImmutableMixedGraphPDAG, ids: set[int] | list[int], /) -> set[int]:
+    ...
+
+def _graph_ancestors(*args):
     return _pyagrumcpp._graph_ancestors(*args)
 
-def _graph_descendants(*args) -> set[int]:
+@typing.overload
+def _graph_descendants(g: MarkedGraph, x: set[int] | list[int], /) -> set[int]:
+    ...
+
+@typing.overload
+def _graph_descendants(g: MAG, x: set[int] | list[int], /) -> set[int]:
+    ...
+
+@typing.overload
+def _graph_descendants(g: DiGraph, ids: set[int] | list[int], /) -> set[int]:
+    ...
+
+@typing.overload
+def _graph_descendants(g: _ImmutableMixedGraphChainGraph, ids: set[int] | list[int], /) -> set[int]:
+    ...
+
+@typing.overload
+def _graph_descendants(g: _ImmutableMixedGraphPDAG, ids: set[int] | list[int], /) -> set[int]:
+    ...
+
+def _graph_descendants(*args):
     return _pyagrumcpp._graph_descendants(*args)
 
-def _graph_directedPath(*args) -> list[int] | None:
+@typing.overload
+def _graph_directedPath(g: DiGraph, n1: int, n2: int, /) -> list[int] | None:
+    ...
+
+@typing.overload
+def _graph_directedPath(g: _ImmutableMixedGraphChainGraph, n1: int, n2: int, /) -> list[int] | None:
+    ...
+
+@typing.overload
+def _graph_directedPath(g: _ImmutableMixedGraphPDAG, n1: int, n2: int, /) -> list[int] | None:
+    ...
+
+def _graph_directedPath(*args):
     return _pyagrumcpp._graph_directedPath(*args)
 
-def _graph_hasDirectedPath(*args) -> bool:
+@typing.overload
+def _graph_hasDirectedPath(g: DiGraph, _from: int, to: int, /) -> bool:
+    ...
+
+@typing.overload
+def _graph_hasDirectedPath(g: _ImmutableMixedGraphChainGraph, _from: int, to: int, /) -> bool:
+    ...
+
+@typing.overload
+def _graph_hasDirectedPath(g: _ImmutableMixedGraphPDAG, _from: int, to: int, /) -> bool:
+    ...
+
+def _graph_hasDirectedPath(*args):
     return _pyagrumcpp._graph_hasDirectedPath(*args)
 
-def _graph_hasUndirectedCycle(*args) -> bool:
+@typing.overload
+def _graph_hasUndirectedCycle(g: pyagrum.UndiGraph, /) -> bool:
+    ...
+
+@typing.overload
+def _graph_hasUndirectedCycle(g: _ImmutableMixedGraphChainGraph, /) -> bool:
+    ...
+
+@typing.overload
+def _graph_hasUndirectedCycle(g: _ImmutableMixedGraphPDAG, /) -> bool:
+    ...
+
+def _graph_hasUndirectedCycle(*args):
     return _pyagrumcpp._graph_hasUndirectedCycle(*args)
 
-def _graph_isChordal(*args) -> bool:
+@typing.overload
+def _graph_isChordal(g: pyagrum.UndiGraph, /) -> bool:
+    ...
+
+@typing.overload
+def _graph_isChordal(g: _ImmutableMixedGraphChainGraph, /) -> bool:
+    ...
+
+@typing.overload
+def _graph_isChordal(g: _ImmutableMixedGraphPDAG, /) -> bool:
+    ...
+
+def _graph_isChordal(*args):
     return _pyagrumcpp._graph_isChordal(*args)
 
-def _graph_lexBFS(*args) -> list[int]:
+@typing.overload
+def _graph_lexBFS(g: pyagrum.UndiGraph, visitFirst: list[int], /) -> list[int]:
+    ...
+
+@typing.overload
+def _graph_lexBFS(g: _ImmutableMixedGraphChainGraph, visitFirst: list[int], /) -> list[int]:
+    ...
+
+@typing.overload
+def _graph_lexBFS(g: _ImmutableMixedGraphPDAG, visitFirst: list[int], /) -> list[int]:
+    ...
+
+def _graph_lexBFS(*args):
     return _pyagrumcpp._graph_lexBFS(*args)
 
-def _graph_maximumCardinalitySearch(*args) -> list[int]:
+@typing.overload
+def _graph_maximumCardinalitySearch(g: pyagrum.UndiGraph, /) -> list[int]:
+    ...
+
+@typing.overload
+def _graph_maximumCardinalitySearch(g: _ImmutableMixedGraphChainGraph, /) -> list[int]:
+    ...
+
+@typing.overload
+def _graph_maximumCardinalitySearch(g: _ImmutableMixedGraphPDAG, /) -> list[int]:
+    ...
+
+def _graph_maximumCardinalitySearch(*args):
     return _pyagrumcpp._graph_maximumCardinalitySearch(*args)
 
-def _graph_isPerfectEliminationOrdering(*args) -> bool:
+@typing.overload
+def _graph_isPerfectEliminationOrdering(g: pyagrum.UndiGraph, eliminationOrder: list[int], /) -> bool:
+    ...
+
+@typing.overload
+def _graph_isPerfectEliminationOrdering(g: _ImmutableMixedGraphChainGraph, eliminationOrder: list[int], /) -> bool:
+    ...
+
+@typing.overload
+def _graph_isPerfectEliminationOrdering(g: _ImmutableMixedGraphPDAG, eliminationOrder: list[int], /) -> bool:
+    ...
+
+def _graph_isPerfectEliminationOrdering(*args):
     return _pyagrumcpp._graph_isPerfectEliminationOrdering(*args)
 
-def _graph_undirectedPath(*args) -> list[int] | None:
+@typing.overload
+def _graph_undirectedPath(g: pyagrum.UndiGraph, n1: int, n2: int, /) -> list[int] | None:
+    ...
+
+@typing.overload
+def _graph_undirectedPath(g: _ImmutableMixedGraphChainGraph, n1: int, n2: int, /) -> list[int] | None:
+    ...
+
+@typing.overload
+def _graph_undirectedPath(g: _ImmutableMixedGraphPDAG, n1: int, n2: int, /) -> list[int] | None:
+    ...
+
+def _graph_undirectedPath(*args):
     return _pyagrumcpp._graph_undirectedPath(*args)
 
-def _graph_hasPartiallyDirectedCycle(*args) -> bool:
+@typing.overload
+def _graph_hasPartiallyDirectedCycle(g: MixedGraph, /) -> bool:
+    ...
+
+@typing.overload
+def _graph_hasPartiallyDirectedCycle(g: _ImmutableMixedGraphChainGraph, /) -> bool:
+    ...
+
+@typing.overload
+def _graph_hasPartiallyDirectedCycle(g: _ImmutableMixedGraphPDAG, /) -> bool:
+    ...
+
+def _graph_hasPartiallyDirectedCycle(*args):
     return _pyagrumcpp._graph_hasPartiallyDirectedCycle(*args)
 
-def _graph_mixedOrientedPath(*args) -> list[int] | None:
+@typing.overload
+def _graph_mixedOrientedPath(g: MixedGraph, n1: int, n2: int, /) -> list[int] | None:
+    ...
+
+@typing.overload
+def _graph_mixedOrientedPath(g: _ImmutableMixedGraphChainGraph, n1: int, n2: int, /) -> list[int] | None:
+    ...
+
+@typing.overload
+def _graph_mixedOrientedPath(g: _ImmutableMixedGraphPDAG, n1: int, n2: int, /) -> list[int] | None:
+    ...
+
+def _graph_mixedOrientedPath(*args):
     return _pyagrumcpp._graph_mixedOrientedPath(*args)
 
-def _graph_anteriors(*args) -> set[int]:
+@typing.overload
+def _graph_anteriors(g: MarkedGraph, x: set[int] | list[int], /) -> set[int]:
+    ...
+
+@typing.overload
+def _graph_anteriors(g: MAG, x: set[int] | list[int], /) -> set[int]:
+    ...
+
+@typing.overload
+def _graph_anteriors(g: MixedGraph, ids: set[int] | list[int], /) -> set[int]:
+    ...
+
+@typing.overload
+def _graph_anteriors(g: _ImmutableMixedGraphChainGraph, ids: set[int] | list[int], /) -> set[int]:
+    ...
+
+@typing.overload
+def _graph_anteriors(g: _ImmutableMixedGraphPDAG, ids: set[int] | list[int], /) -> set[int]:
+    ...
+
+def _graph_anteriors(*args):
     return _pyagrumcpp._graph_anteriors(*args)
 class CliqueGraph(UndiGraph):
     r"""
@@ -11163,6 +12594,14 @@ class CliqueGraph(UndiGraph):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, nodes_size: int=..., nodes_resize_policy: bool=True, edges_size: int=..., edges_resize_policy: bool=True, /):
+        ...
+
+    @typing.overload
+    def __init__(self, _from: CliqueGraph, /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.CliqueGraph_swiginit(self, _pyagrumcpp.new_CliqueGraph(*args))
@@ -11196,7 +12635,15 @@ class CliqueGraph(UndiGraph):
         """
         return _pyagrumcpp.CliqueGraph_clearEdges(self)
 
-    def addNode(self, *args) -> int:
+    @typing.overload
+    def addNode(self) -> int:
+        ...
+
+    @typing.overload
+    def addNode(self, clique: set[int] | list[int]) -> int:
+        ...
+
+    def addNode(self, *args):
         r"""
 
         Returns
@@ -11356,7 +12803,15 @@ class CliqueGraph(UndiGraph):
         """
         return _pyagrumcpp.CliqueGraph_isJoinTree(self)
 
-    def toDot(self, *args) -> str:
+    @typing.overload
+    def toDot(self) -> str:
+        ...
+
+    @typing.overload
+    def toDot(self, options: DotOptions) -> str:
+        ...
+
+    def toDot(self, *args):
         r"""
 
         Parameters
@@ -11374,13 +12829,29 @@ class CliqueGraph(UndiGraph):
         """
         return _pyagrumcpp.CliqueGraph_toDot(self, *args)
 
-    def __map_str__(self, *args) -> str:
+    @typing.overload
+    def __map_str__(self) -> str:
+        ...
+
+    @typing.overload
+    def __map_str__(self, scaleClique: float, scaleSep: float, lenEdge: float, colorClique: str=..., colorSep: str=..., /) -> str:
+        ...
+
+    def __map_str__(self, *args):
         return _pyagrumcpp.CliqueGraph___map_str__(self, *args)
 
-    def __eq__(self, _from: "CliqueGraph") -> bool:
+    def __eq__(self, _from: CliqueGraph) -> bool:
         return _pyagrumcpp.CliqueGraph___eq__(self, _from)
 
-    def eraseEdge(self, *args) -> None:
+    @typing.overload
+    def eraseEdge(self, edge: pyagrum.Edge) -> None:
+        ...
+
+    @typing.overload
+    def eraseEdge(self, n1: int, n2: int) -> None:
+        ...
+
+    def eraseEdge(self, *args):
         r"""
 
         Erase the edge between n1 and n2.
@@ -11522,7 +12993,7 @@ class MeekRules(object):
         _pyagrumcpp.MeekRules_swiginit(self, _pyagrumcpp.new_MeekRules())
     __swig_destroy__ = _pyagrumcpp.delete_MeekRules
 
-    def propagate(self, mg: "MixedGraph") -> "pyagrum.MixedGraph":
+    def propagate(self, mg: MixedGraph) -> pyagrum.MixedGraph:
         r"""
 
         Apply Meek rules R1–R4 to orient edges in a mixed graph.
@@ -11540,7 +13011,7 @@ class MeekRules(object):
         """
         return _pyagrumcpp.MeekRules_propagate(self, mg)
 
-    def propagateToCPDAG(self, mg: "MixedGraph") -> "pyagrum.PDAG":
+    def propagateToCPDAG(self, mg: MixedGraph) -> pyagrum.PDAG:
         r"""
 
         Propagates the orientations of the graph according to the Meek rules, applied until no rule applies anymore.
@@ -11564,7 +13035,15 @@ class MeekRules(object):
         """
         return _pyagrumcpp.MeekRules_propagateToCPDAG(self, mg)
 
-    def propagateToDAG(self, *args) -> "pyagrum.DAG":
+    @typing.overload
+    def propagateToDAG(self, mg: MixedGraph, /) -> pyagrum.DAG:
+        ...
+
+    @typing.overload
+    def propagateToDAG(self, mg: MixedGraph, domainSizes: dict[int,int], /) -> pyagrum.DAG:
+        ...
+
+    def propagateToDAG(self, *args):
         r"""
 
         Calls ``propagateToCPDAG`` and then orients the remaining edges: into a consistent extension if the propagated graph
@@ -11635,6 +13114,18 @@ class Instantiation(object):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
+    @typing.overload
+    def __init__(self):
+        ...
+
+    @typing.overload
+    def __init__(self, aI: pyagrum.Instantiation, notifyMaster: bool=True, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aMD: MultiDimAdressable, /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.Instantiation_swiginit(self, _pyagrumcpp.new_Instantiation(*args))
 
@@ -11656,7 +13147,7 @@ class Instantiation(object):
         """
         return _pyagrumcpp.Instantiation_nbrDim(self)
 
-    def add(self, v: "pyagrum.DiscreteVariable") -> None:
+    def add(self, v: pyagrum.DiscreteVariable) -> None:
         r"""
 
         Adds a new variable in the Instantiation.
@@ -11681,7 +13172,15 @@ class Instantiation(object):
         return val
 
 
-    def erase(self, *args) -> None:
+    @typing.overload
+    def erase(self, v: pyagrum.DiscreteVariable) -> None:
+        ...
+
+    @typing.overload
+    def erase(self, name: str) -> None:
+        ...
+
+    def erase(self, *args):
         r"""
 
         Parameters
@@ -11716,7 +13215,7 @@ class Instantiation(object):
         """
         return _pyagrumcpp.Instantiation_domainSize(self)
 
-    def pos(self, v: "pyagrum.DiscreteVariable") -> int:
+    def pos(self, v: pyagrum.DiscreteVariable) -> int:
         r"""
 
         Returns
@@ -11737,7 +13236,19 @@ class Instantiation(object):
         """
         return _pyagrumcpp.Instantiation_pos(self, v)
 
-    def val(self, *args) -> int:
+    @typing.overload
+    def val(self, var: pyagrum.DiscreteVariable, /) -> int:
+        ...
+
+    @typing.overload
+    def val(self, i: int, /) -> int:
+        ...
+
+    @typing.overload
+    def val(self, name: str, /) -> int:
+        ...
+
+    def val(self, *args):
         r"""
 
         Parameters
@@ -11760,7 +13271,15 @@ class Instantiation(object):
         """
         return _pyagrumcpp.Instantiation_val(self, *args)
 
-    def variable(self, *args) -> "pyagrum.DiscreteVariable":
+    @typing.overload
+    def variable(self, i: int) -> pyagrum.DiscreteVariable:
+        ...
+
+    @typing.overload
+    def variable(self, name: str) -> pyagrum.DiscreteVariable:
+        ...
+
+    def variable(self, *args):
         r"""
 
         Parameters
@@ -11781,7 +13300,23 @@ class Instantiation(object):
         """
         return _pyagrumcpp.Instantiation_variable(self, *args)
 
-    def chgVal(self, *args) -> "pyagrum.Instantiation":
+    @typing.overload
+    def chgVal(self, v: pyagrum.DiscreteVariable, newval: int, /) -> pyagrum.Instantiation:
+        ...
+
+    @typing.overload
+    def chgVal(self, varPos: int, newval: int, /) -> pyagrum.Instantiation:
+        ...
+
+    @typing.overload
+    def chgVal(self, var: str, newval: int, /) -> pyagrum.Instantiation:
+        ...
+
+    @typing.overload
+    def chgVal(self, var: str, newval: str, /) -> pyagrum.Instantiation:
+        ...
+
+    def chgVal(self, *args):
         r"""
 
         Assign newval to v (or to the variable at position varPos) in the Instantiation.
@@ -11810,7 +13345,7 @@ class Instantiation(object):
         """
         return _pyagrumcpp.Instantiation_chgVal(self, *args)
 
-    def setVals(self, i: "pyagrum.Instantiation") -> "pyagrum.Instantiation":
+    def setVals(self, i: pyagrum.Instantiation) -> pyagrum.Instantiation:
         r"""
 
         Assign the values from i in the Instantiation.
@@ -11828,7 +13363,15 @@ class Instantiation(object):
         """
         return _pyagrumcpp.Instantiation_setVals(self, i)
 
-    def contains(self, *args) -> bool:
+    @typing.overload
+    def contains(self, v: pyagrum.DiscreteVariable) -> bool:
+        ...
+
+    @typing.overload
+    def contains(self, name: str) -> bool:
+        ...
+
+    def contains(self, *args):
         r"""
 
         Indicates whether a given variable belongs to the Instantiation.
@@ -11933,7 +13476,7 @@ class Instantiation(object):
         """
         return _pyagrumcpp.Instantiation_dec(self)
 
-    def incIn(self, i: "pyagrum.Instantiation") -> None:
+    def incIn(self, i: pyagrum.Instantiation) -> None:
         r"""
 
         Operator ++ for the variables in i.
@@ -11946,7 +13489,7 @@ class Instantiation(object):
         """
         return _pyagrumcpp.Instantiation_incIn(self, i)
 
-    def decIn(self, i: "pyagrum.Instantiation") -> None:
+    def decIn(self, i: pyagrum.Instantiation) -> None:
         r"""
 
         Operator -- for the variables in i.
@@ -11959,7 +13502,7 @@ class Instantiation(object):
         """
         return _pyagrumcpp.Instantiation_decIn(self, i)
 
-    def incOut(self, i: "pyagrum.Instantiation") -> None:
+    def incOut(self, i: pyagrum.Instantiation) -> None:
         r"""
 
         Operator ++ for the variables not in i.
@@ -11972,7 +13515,7 @@ class Instantiation(object):
         """
         return _pyagrumcpp.Instantiation_incOut(self, i)
 
-    def decOut(self, i: "pyagrum.Instantiation") -> None:
+    def decOut(self, i: pyagrum.Instantiation) -> None:
         r"""
 
         Operator -- for the variables not in i.
@@ -11985,7 +13528,7 @@ class Instantiation(object):
         """
         return _pyagrumcpp.Instantiation_decOut(self, i)
 
-    def incNotVar(self, v: "pyagrum.DiscreteVariable") -> None:
+    def incNotVar(self, v: pyagrum.DiscreteVariable) -> None:
         r"""
 
         Operator ++ for vars which are not v.
@@ -11998,7 +13541,7 @@ class Instantiation(object):
         """
         return _pyagrumcpp.Instantiation_incNotVar(self, v)
 
-    def decNotVar(self, v: "pyagrum.DiscreteVariable") -> None:
+    def decNotVar(self, v: pyagrum.DiscreteVariable) -> None:
         r"""
 
         Operator -- for vars which are not v.
@@ -12011,7 +13554,7 @@ class Instantiation(object):
         """
         return _pyagrumcpp.Instantiation_decNotVar(self, v)
 
-    def incVar(self, v: "pyagrum.DiscreteVariable") -> None:
+    def incVar(self, v: pyagrum.DiscreteVariable) -> None:
         r"""
 
         Operator ++ for variable v only.
@@ -12029,7 +13572,7 @@ class Instantiation(object):
         """
         return _pyagrumcpp.Instantiation_incVar(self, v)
 
-    def decVar(self, v: "pyagrum.DiscreteVariable") -> None:
+    def decVar(self, v: pyagrum.DiscreteVariable) -> None:
         r"""
 
         Operator -- for variable v only.
@@ -12063,7 +13606,7 @@ class Instantiation(object):
         """
         return _pyagrumcpp.Instantiation_setLast(self)
 
-    def setFirstIn(self, i: "pyagrum.Instantiation") -> None:
+    def setFirstIn(self, i: pyagrum.Instantiation) -> None:
         r"""
 
         Assign the first values in the Instantiation for the variables in i.
@@ -12076,7 +13619,7 @@ class Instantiation(object):
         """
         return _pyagrumcpp.Instantiation_setFirstIn(self, i)
 
-    def setLastIn(self, i: "pyagrum.Instantiation") -> None:
+    def setLastIn(self, i: pyagrum.Instantiation) -> None:
         r"""
 
         Assign the last values in the Instantiation for the variables in i.
@@ -12089,7 +13632,7 @@ class Instantiation(object):
         """
         return _pyagrumcpp.Instantiation_setLastIn(self, i)
 
-    def setFirstOut(self, i: "pyagrum.Instantiation") -> None:
+    def setFirstOut(self, i: pyagrum.Instantiation) -> None:
         r"""
 
         Assign the first values in the Instantiation for the variables not in i.
@@ -12102,7 +13645,7 @@ class Instantiation(object):
         """
         return _pyagrumcpp.Instantiation_setFirstOut(self, i)
 
-    def setLastOut(self, i: "pyagrum.Instantiation") -> None:
+    def setLastOut(self, i: pyagrum.Instantiation) -> None:
         r"""
 
         Assign the last values in the Instantiation for the variables not in i.
@@ -12115,7 +13658,7 @@ class Instantiation(object):
         """
         return _pyagrumcpp.Instantiation_setLastOut(self, i)
 
-    def setFirstNotVar(self, v: "pyagrum.DiscreteVariable") -> None:
+    def setFirstNotVar(self, v: pyagrum.DiscreteVariable) -> None:
         r"""
 
         Assign the first values to variables different of v.
@@ -12128,7 +13671,7 @@ class Instantiation(object):
         """
         return _pyagrumcpp.Instantiation_setFirstNotVar(self, v)
 
-    def setLastNotVar(self, v: "pyagrum.DiscreteVariable") -> None:
+    def setLastNotVar(self, v: pyagrum.DiscreteVariable) -> None:
         r"""
 
         Assign the last values to variables different of v.
@@ -12141,7 +13684,7 @@ class Instantiation(object):
         """
         return _pyagrumcpp.Instantiation_setLastNotVar(self, v)
 
-    def setFirstVar(self, v: "pyagrum.DiscreteVariable") -> None:
+    def setFirstVar(self, v: pyagrum.DiscreteVariable) -> None:
         r"""
 
         Assign the first value in the Instantiation for var v.
@@ -12154,7 +13697,7 @@ class Instantiation(object):
         """
         return _pyagrumcpp.Instantiation_setFirstVar(self, v)
 
-    def setLastVar(self, v: "pyagrum.DiscreteVariable") -> None:
+    def setLastVar(self, v: pyagrum.DiscreteVariable) -> None:
         r"""
 
         Assign the last value in the Instantiation for var v.
@@ -12181,13 +13724,13 @@ class Instantiation(object):
         """
         return _pyagrumcpp.Instantiation_isSlave(self)
 
-    def __eq__(self, other: "pyagrum.Instantiation") -> bool:
+    def __eq__(self, other: pyagrum.Instantiation) -> bool:
         return _pyagrumcpp.Instantiation___eq__(self, other)
 
-    def __iadd__(self, depl: int) -> "pyagrum.Instantiation":
+    def __iadd__(self, depl: int) -> pyagrum.Instantiation:
         return _pyagrumcpp.Instantiation___iadd__(self, depl)
 
-    def __isub__(self, depl: int) -> "pyagrum.Instantiation":
+    def __isub__(self, depl: int) -> pyagrum.Instantiation:
         return _pyagrumcpp.Instantiation___isub__(self, depl)
 
     def hamming(self) -> int:
@@ -12207,7 +13750,15 @@ class Instantiation(object):
     def __str__(self) -> str:
         return _pyagrumcpp.Instantiation___str__(self)
 
-    def reorder(self, *args) -> None:
+    @typing.overload
+    def reorder(self, i: pyagrum.Instantiation, /) -> None:
+        ...
+
+    @typing.overload
+    def reorder(self, v: object, /) -> None:
+        ...
+
+    def reorder(self, *args):
         r"""
 
         Reorder the variables of this instantiation in the order given by v.
@@ -12468,7 +14019,7 @@ class GraphicalModel(object):
         """
         return _pyagrumcpp.GraphicalModel_updateMetaData(self)
 
-    def _variableNodeMap(self) -> "pyagrum.VariableNodeMap":
+    def _variableNodeMap(self) -> pyagrum.VariableNodeMap:
         return _pyagrumcpp.GraphicalModel__variableNodeMap(self)
 
     def size(self) -> int:
@@ -12487,7 +14038,15 @@ class GraphicalModel(object):
         """
         return _pyagrumcpp.GraphicalModel_empty(self)
 
-    def exists(self, *args) -> bool:
+    @typing.overload
+    def exists(self, node: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def exists(self, name: str, /) -> bool:
+        ...
+
+    def exists(self, *args):
         r"""
 
         Check if a node with this name or id exists
@@ -12505,7 +14064,15 @@ class GraphicalModel(object):
         """
         return _pyagrumcpp.GraphicalModel_exists(self, *args)
 
-    def names(self, *args) -> tuple[str, ...]:
+    @typing.overload
+    def names(self, ids: list[int], /) -> tuple[str, ...]:
+        ...
+
+    @typing.overload
+    def names(self, ids: set[int] | list[int], /) -> tuple[str, ...]:
+        ...
+
+    def names(self, *args):
         r"""
 
         Set of names of variables in the model
@@ -12554,7 +14121,19 @@ class GraphicalModel(object):
         """
         return _pyagrumcpp.GraphicalModel_nodeset(self, names)
 
-    def variables(self, *args) -> "pyagrum.VariableSet":
+    @typing.overload
+    def variables(self) -> pyagrum.VariableSet:
+        ...
+
+    @typing.overload
+    def variables(self, ids: set[int] | list[int], /) -> pyagrum.VariableSet:
+        ...
+
+    @typing.overload
+    def variables(self, l: tuple[str, ...], /) -> pyagrum.VariableSet:
+        ...
+
+    def variables(self, *args):
         r"""
 
         Return the variables of the model: all of them, or those corresponding to a list of names or to a set of
@@ -12581,7 +14160,7 @@ class GraphicalModel(object):
     def nodes(self) -> set[int]:
         return _pyagrumcpp.GraphicalModel_nodes(self)
 
-    def completeInstantiation(self) -> "pyagrum.Instantiation":
+    def completeInstantiation(self) -> pyagrum.Instantiation:
         r"""
 
         Give an instantiation over all the variables of the model
@@ -12594,10 +14173,10 @@ class GraphicalModel(object):
         """
         return _pyagrumcpp.GraphicalModel_completeInstantiation(self)
 
-    def variable(self, id: int) -> "pyagrum.DiscreteVariable":
+    def variable(self, id: int) -> pyagrum.DiscreteVariable:
         return _pyagrumcpp.GraphicalModel_variable(self, id)
 
-    def nodeId(self, var: "pyagrum.DiscreteVariable") -> int:
+    def nodeId(self, var: pyagrum.DiscreteVariable) -> int:
         r"""
 
         Return the node id of a variable.
@@ -12643,7 +14222,7 @@ class GraphicalModel(object):
         """
         return _pyagrumcpp.GraphicalModel_idFromName(self, name)
 
-    def variableFromName(self, name: str) -> "pyagrum.DiscreteVariable":
+    def variableFromName(self, name: str) -> pyagrum.DiscreteVariable:
         r"""
 
         Return the variable with the given name.
@@ -12679,7 +14258,15 @@ class GraphicalModel(object):
         """
         return _pyagrumcpp.GraphicalModel_log10DomainSize(self)
 
-    def isIndependent(self, *args) -> bool:
+    @typing.overload
+    def isIndependent(self, X: set[int] | list[int], Y: set[int] | list[int], Z: set[int] | list[int], /) -> bool:
+        ...
+
+    @typing.overload
+    def isIndependent(self, X: int, Y: int, Z: set[int] | list[int], /) -> bool:
+        ...
+
+    def isIndependent(self, *args):
         r"""
 
         check if nodes X and nodes Y are independent given nodes Z
@@ -12729,7 +14316,15 @@ class GraphicalModel(object):
         """
         return _pyagrumcpp.GraphicalModel_spaceCplxToString(dSize, dim, usedMem)
 
-    def family(self, *args) -> set[int]:
+    @typing.overload
+    def family(self, id: int, /) -> set[int]:
+        ...
+
+    @typing.overload
+    def family(self, name: str, /) -> set[int]:
+        ...
+
+    def family(self, *args):
         return _pyagrumcpp.GraphicalModel_family(self, *args)
 
 # Register GraphicalModel in _pyagrumcpp:
@@ -12747,13 +14342,13 @@ class DiscreteGraphicalModel(GraphicalModel):
     __repr__ = _swig_repr
     __swig_destroy__ = _pyagrumcpp.delete_DiscreteGraphicalModel
 
-    def _variableNodeMap(self) -> "pyagrum.VariableNodeMap":
+    def _variableNodeMap(self) -> pyagrum.VariableNodeMap:
         return _pyagrumcpp.DiscreteGraphicalModel__variableNodeMap(self)
 
-    def variable(self, id: int) -> "pyagrum.DiscreteVariable":
+    def variable(self, id: int) -> pyagrum.DiscreteVariable:
         return _pyagrumcpp.DiscreteGraphicalModel_variable(self, id)
 
-    def nodeId(self, var: "pyagrum.DiscreteVariable") -> int:
+    def nodeId(self, var: pyagrum.DiscreteVariable) -> int:
         r"""
 
         Return the node id of a variable.
@@ -12799,7 +14394,7 @@ class DiscreteGraphicalModel(GraphicalModel):
         """
         return _pyagrumcpp.DiscreteGraphicalModel_idFromName(self, name)
 
-    def variableFromName(self, name: str) -> "pyagrum.DiscreteVariable":
+    def variableFromName(self, name: str) -> pyagrum.DiscreteVariable:
         r"""
 
         Return the variable with the given name.
@@ -12835,10 +14430,18 @@ class DAGmodel(DiscreteGraphicalModel):
     __repr__ = _swig_repr
     __swig_destroy__ = _pyagrumcpp.delete_DAGmodel
 
+    @typing.overload
+    def __init__(self):
+        ...
+
+    @typing.overload
+    def __init__(self, source: pyagrum.DAGmodel, /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.DAGmodel_swiginit(self, _pyagrumcpp.new_DAGmodel(*args))
 
-    def dag(self) -> "pyagrum.DAG":
+    def dag(self) -> pyagrum.DAG:
         r"""
 
         Returns
@@ -12889,7 +14492,15 @@ class DAGmodel(DiscreteGraphicalModel):
         """
         return _pyagrumcpp.DAGmodel_nodes(self)
 
-    def exists(self, *args) -> bool:
+    @typing.overload
+    def exists(self, node: int) -> bool:
+        ...
+
+    @typing.overload
+    def exists(self, name: str) -> bool:
+        ...
+
+    def exists(self, *args):
         r"""
 
         Check if a node with this name or id exists
@@ -12918,7 +14529,15 @@ class DAGmodel(DiscreteGraphicalModel):
         """
         return _pyagrumcpp.DAGmodel_arcs(self)
 
-    def existsArc(self, *args) -> bool:
+    @typing.overload
+    def existsArc(self, tail: int, head: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def existsArc(self, nametail: str, namehead: str, /) -> bool:
+        ...
+
+    def existsArc(self, *args):
         r"""
 
         Check if an arc exists
@@ -12939,6 +14558,22 @@ class DAGmodel(DiscreteGraphicalModel):
         """
         return _pyagrumcpp.DAGmodel_existsArc(self, *args)
 
+    @typing.overload
+    def parents(self, ids: set[int] | list[int], /) -> set[int]:
+        ...
+
+    @typing.overload
+    def parents(self, id: int, /) -> set[int]:
+        ...
+
+    @typing.overload
+    def parents(self, name: str, /) -> set[int]:
+        ...
+
+    @typing.overload
+    def parents(self, names: tuple[str, ...], /) -> set[int]:
+        ...
+
     def parents(self, *args):
         r"""
 
@@ -12957,7 +14592,15 @@ class DAGmodel(DiscreteGraphicalModel):
         """
         return _pyagrumcpp.DAGmodel_parents(self, *args)
 
-    def family(self, *args) -> set[int]:
+    @typing.overload
+    def family(self, id: int) -> set[int]:
+        ...
+
+    @typing.overload
+    def family(self, name: str) -> set[int]:
+        ...
+
+    def family(self, *args):
         r"""
 
         give the set of parents of a node and the node
@@ -12974,6 +14617,22 @@ class DAGmodel(DiscreteGraphicalModel):
 
         """
         return _pyagrumcpp.DAGmodel_family(self, *args)
+
+    @typing.overload
+    def children(self, ids: set[int] | list[int], /) -> set[int]:
+        ...
+
+    @typing.overload
+    def children(self, id: int, /) -> set[int]:
+        ...
+
+    @typing.overload
+    def children(self, name: str, /) -> set[int]:
+        ...
+
+    @typing.overload
+    def children(self, names: tuple[str, ...], /) -> set[int]:
+        ...
 
     def children(self, *args):
         r"""
@@ -12993,7 +14652,15 @@ class DAGmodel(DiscreteGraphicalModel):
         """
         return _pyagrumcpp.DAGmodel_children(self, *args)
 
-    def descendants(self, *args) -> set[int]:
+    @typing.overload
+    def descendants(self, id: int, /) -> set[int]:
+        ...
+
+    @typing.overload
+    def descendants(self, name: str, /) -> set[int]:
+        ...
+
+    def descendants(self, *args):
         r"""
 
         give the set of nodeid of descendants of a node
@@ -13011,7 +14678,15 @@ class DAGmodel(DiscreteGraphicalModel):
         """
         return _pyagrumcpp.DAGmodel_descendants(self, *args)
 
-    def ancestors(self, *args) -> set[int]:
+    @typing.overload
+    def ancestors(self, id: int, /) -> set[int]:
+        ...
+
+    @typing.overload
+    def ancestors(self, name: str, /) -> set[int]:
+        ...
+
+    def ancestors(self, *args):
         r"""
 
         give the set of nodeid of ancestors of a node
@@ -13029,7 +14704,15 @@ class DAGmodel(DiscreteGraphicalModel):
         """
         return _pyagrumcpp.DAGmodel_ancestors(self, *args)
 
-    def moralizedAncestralGraph(self, *args) -> "pyagrum.UndiGraph":
+    @typing.overload
+    def moralizedAncestralGraph(self, nodes: set[int] | list[int], /) -> pyagrum.UndiGraph:
+        ...
+
+    @typing.overload
+    def moralizedAncestralGraph(self, nodenames: tuple[str, ...], /) -> pyagrum.UndiGraph:
+        ...
+
+    def moralizedAncestralGraph(self, *args):
         r"""
 
         build a UndiGraph by moralizing the Ancestral Graph of a list of nodes
@@ -13051,7 +14734,23 @@ class DAGmodel(DiscreteGraphicalModel):
         """
         return _pyagrumcpp.DAGmodel_moralizedAncestralGraph(self, *args)
 
-    def isIndependent(self, *args) -> bool:
+    @typing.overload
+    def isIndependent(self, X: set[int] | list[int], Y: set[int] | list[int], Z: set[int] | list[int]) -> bool:
+        ...
+
+    @typing.overload
+    def isIndependent(self, X: int, Y: int, Z: set[int] | list[int]) -> bool:
+        ...
+
+    @typing.overload
+    def isIndependent(self, Xname: str, Yname: str, Znames: tuple[str, ...]) -> bool:
+        ...
+
+    @typing.overload
+    def isIndependent(self, Xnames: tuple[str, ...], Ynames: tuple[str, ...], Znames: tuple[str, ...]) -> bool:
+        ...
+
+    def isIndependent(self, *args):
         r"""
 
         check if nodes X and nodes Y are independent given nodes Z
@@ -13078,7 +14777,7 @@ class DAGmodel(DiscreteGraphicalModel):
         """
         return _pyagrumcpp.DAGmodel_isIndependent(self, *args)
 
-    def moralGraph(self) -> "pyagrum.UndiGraph":
+    def moralGraph(self) -> pyagrum.UndiGraph:
         r"""
 
         Returns the moral graph of the BayesNet, formed by adding edges between all pairs of nodes that have a common child, and then making all edges in the graph undirected.
@@ -13128,7 +14827,7 @@ class DAGmodel(DiscreteGraphicalModel):
         """
         return _pyagrumcpp.DAGmodel_connectedComponents(self)
 
-    def hasSameStructure(self, other: "pyagrum.DAGmodel") -> bool:
+    def hasSameStructure(self, other: pyagrum.DAGmodel) -> bool:
         r"""
 
         Parameters
@@ -13144,7 +14843,23 @@ class DAGmodel(DiscreteGraphicalModel):
         """
         return _pyagrumcpp.DAGmodel_hasSameStructure(self, other)
 
-    def minimalCondSet(self, *args) -> set[int]:
+    @typing.overload
+    def minimalCondSet(self, targets: set[int] | list[int], soids: set[int] | list[int], /) -> set[int]:
+        ...
+
+    @typing.overload
+    def minimalCondSet(self, target: int, soids: set[int] | list[int], /) -> set[int]:
+        ...
+
+    @typing.overload
+    def minimalCondSet(self, target: str, soids: tuple[str, ...], /) -> set[int]:
+        ...
+
+    @typing.overload
+    def minimalCondSet(self, targets: tuple[str, ...], soids: tuple[str, ...], /) -> set[int]:
+        ...
+
+    def minimalCondSet(self, *args):
         r"""
 
         Return a minimal conditioning set of a target node (or set of nodes) given a set of source nodes in the DAG model.
@@ -13173,10 +14888,18 @@ class UGmodel(DiscreteGraphicalModel):
     __repr__ = _swig_repr
     __swig_destroy__ = _pyagrumcpp.delete_UGmodel
 
+    @typing.overload
+    def __init__(self):
+        ...
+
+    @typing.overload
+    def __init__(self, source: pyagrum.UGmodel, /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.UGmodel_swiginit(self, _pyagrumcpp.new_UGmodel(*args))
 
-    def graph(self) -> "pyagrum.UndiGraph":
+    def graph(self) -> pyagrum.UndiGraph:
         r"""
 
         Return the underlying undirected graph.
@@ -13218,7 +14941,15 @@ class UGmodel(DiscreteGraphicalModel):
     def nodes(self) -> set[int]:
         return _pyagrumcpp.UGmodel_nodes(self)
 
-    def exists(self, *args) -> bool:
+    @typing.overload
+    def exists(self, node: int) -> bool:
+        ...
+
+    @typing.overload
+    def exists(self, name: str) -> bool:
+        ...
+
+    def exists(self, *args):
         r"""
 
         Check if a node with this name or id exists
@@ -13247,7 +14978,15 @@ class UGmodel(DiscreteGraphicalModel):
         """
         return _pyagrumcpp.UGmodel_edges(self)
 
-    def existsEdge(self, *args) -> bool:
+    @typing.overload
+    def existsEdge(self, node1: int, node2: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def existsEdge(self, name1: str, name2: str, /) -> bool:
+        ...
+
+    def existsEdge(self, *args):
         r"""
 
         Check whether an edge exists between two nodes.
@@ -13267,7 +15006,15 @@ class UGmodel(DiscreteGraphicalModel):
         """
         return _pyagrumcpp.UGmodel_existsEdge(self, *args)
 
-    def neighbours(self, *args) -> set[int]:
+    @typing.overload
+    def neighbours(self, id: int, /) -> set[int]:
+        ...
+
+    @typing.overload
+    def neighbours(self, name: str, /) -> set[int]:
+        ...
+
+    def neighbours(self, *args):
         r"""
 
         Return the set of neighbours of a node.
@@ -13285,7 +15032,23 @@ class UGmodel(DiscreteGraphicalModel):
         """
         return _pyagrumcpp.UGmodel_neighbours(self, *args)
 
-    def isIndependent(self, *args) -> bool:
+    @typing.overload
+    def isIndependent(self, X: set[int] | list[int], Y: set[int] | list[int], Z: set[int] | list[int]) -> bool:
+        ...
+
+    @typing.overload
+    def isIndependent(self, X: int, Y: int, Z: set[int] | list[int]) -> bool:
+        ...
+
+    @typing.overload
+    def isIndependent(self, Xname: str, Yname: str, Znames: tuple[str, ...]) -> bool:
+        ...
+
+    @typing.overload
+    def isIndependent(self, Xnames: tuple[str, ...], Ynames: tuple[str, ...], Znames: tuple[str, ...]) -> bool:
+        ...
+
+    def isIndependent(self, *args):
         r"""
 
         check if nodes X and nodes Y are independent given nodes Z
@@ -13312,7 +15075,7 @@ class UGmodel(DiscreteGraphicalModel):
         """
         return _pyagrumcpp.UGmodel_isIndependent(self, *args)
 
-    def hasSameStructure(self, other: "pyagrum.UGmodel") -> bool:
+    def hasSameStructure(self, other: pyagrum.UGmodel) -> bool:
         r"""
 
         Check whether this model has the same undirected structure as another UGmodel.
@@ -13346,7 +15109,15 @@ class UGmodel(DiscreteGraphicalModel):
         """
         return _pyagrumcpp.UGmodel_connectedComponents(self)
 
-    def family(self, *args) -> set[int]:
+    @typing.overload
+    def family(self, id: int) -> set[int]:
+        ...
+
+    @typing.overload
+    def family(self, name: str) -> set[int]:
+        ...
+
+    def family(self, *args):
         r"""
 
         Return the family of a node: the node and its parents. In an undirected model, a node has no parents: the family
@@ -13385,6 +15156,18 @@ class ApproximationScheme(object):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self):
+        ...
+
+    @typing.overload
+    def __init__(self, _from: ApproximationScheme, /):
+        ...
+
+    @typing.overload
+    def __init__(self, verbosity: bool, /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.ApproximationScheme_swiginit(self, _pyagrumcpp.new_ApproximationScheme(*args))
@@ -13774,7 +15557,15 @@ class ApproximationScheme(object):
 # Register ApproximationScheme in _pyagrumcpp:
 _pyagrumcpp.ApproximationScheme_swigregister(ApproximationScheme)
 
-def fastVariable(*args) -> "pyagrum.DiscreteVariable":
+@typing.overload
+def fastVariable(var_description: str, default_domain: str=..., /) -> pyagrum.DiscreteVariable:
+    ...
+
+@typing.overload
+def fastVariable(var_description: str, default_domain_size: int, /) -> pyagrum.DiscreteVariable:
+    ...
+
+def fastVariable(*args):
     r"""
 
     Create a variable from its *fast* syntax description (e.g. ``a{yes|no}``, ``a[3,7]``).
@@ -13802,13 +15593,13 @@ def fastVariable(*args) -> "pyagrum.DiscreteVariable":
     """
     return _pyagrumcpp.fastVariable(*args)
 
-def _variableToGumJson(var: "pyagrum.DiscreteVariable") -> str:
+def _variableToGumJson(var: pyagrum.DiscreteVariable) -> str:
     return _pyagrumcpp._variableToGumJson(var)
 
-def _variableFromGumJson(text: str) -> "pyagrum.DiscreteVariable":
+def _variableFromGumJson(text: str) -> pyagrum.DiscreteVariable:
     return _pyagrumcpp._variableFromGumJson(text)
 
-def fastDiGraph(desc: str) -> "pyagrum.DiGraph":
+def fastDiGraph(desc: str) -> pyagrum.DiGraph:
     r"""
 
     Build a graph from a dot-like syntax : ``'A->B->C;B->E'``.
@@ -13853,7 +15644,7 @@ def fastDiGraph(desc: str) -> "pyagrum.DiGraph":
     """
     return _pyagrumcpp.fastDiGraph(desc)
 
-def fastUndiGraph(desc: str) -> "pyagrum.UndiGraph":
+def fastUndiGraph(desc: str) -> pyagrum.UndiGraph:
     r"""
 
     Build a graph from a dot-like syntax : ``'A->B->C;B->E'``.
@@ -13898,7 +15689,7 @@ def fastUndiGraph(desc: str) -> "pyagrum.UndiGraph":
     """
     return _pyagrumcpp.fastUndiGraph(desc)
 
-def fastMixedGraph(desc: str) -> "pyagrum.MixedGraph":
+def fastMixedGraph(desc: str) -> pyagrum.MixedGraph:
     r"""
 
     Build a graph from a dot-like syntax : ``'A->B->C;B->E'``.
@@ -13943,7 +15734,7 @@ def fastMixedGraph(desc: str) -> "pyagrum.MixedGraph":
     """
     return _pyagrumcpp.fastMixedGraph(desc)
 
-def fastDAG(desc: str) -> "pyagrum.DAG":
+def fastDAG(desc: str) -> pyagrum.DAG:
     r"""
 
     Build a graph from a dot-like syntax : ``'A->B->C;B->E'``.
@@ -13988,7 +15779,7 @@ def fastDAG(desc: str) -> "pyagrum.DAG":
     """
     return _pyagrumcpp.fastDAG(desc)
 
-def fastPDAG(desc: str) -> "pyagrum.PDAG":
+def fastPDAG(desc: str) -> pyagrum.PDAG:
     r"""
 
     Build a graph from a dot-like syntax : ``'A->B->C;B->E'``.
@@ -14033,7 +15824,7 @@ def fastPDAG(desc: str) -> "pyagrum.PDAG":
     """
     return _pyagrumcpp.fastPDAG(desc)
 
-def fastChainGraph(desc: str) -> "pyagrum.ChainGraph":
+def fastChainGraph(desc: str) -> pyagrum.ChainGraph:
     r"""
 
     Build a graph from a dot-like syntax : ``'A->B->C;B->E'``.
@@ -14078,7 +15869,7 @@ def fastChainGraph(desc: str) -> "pyagrum.ChainGraph":
     """
     return _pyagrumcpp.fastChainGraph(desc)
 
-def fastMarkedGraph(desc: str) -> "pyagrum.MarkedGraph":
+def fastMarkedGraph(desc: str) -> pyagrum.MarkedGraph:
     r"""
 
     Create a marked graph (`pyagrum.MarkedGraph`, or `pyagrum.PAG` for ``fastPAG``) from a dot-like
@@ -14111,7 +15902,7 @@ def fastMarkedGraph(desc: str) -> "pyagrum.MarkedGraph":
     """
     return _pyagrumcpp.fastMarkedGraph(desc)
 
-def fastPAG(desc: str) -> "pyagrum.PAG":
+def fastPAG(desc: str) -> pyagrum.PAG:
     r"""
 
     Create a marked graph (`pyagrum.MarkedGraph`, or `pyagrum.PAG` for ``fastPAG``) from a dot-like
@@ -14194,11 +15985,23 @@ class DiscretizedVariable(IDiscretizedVariable):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
+    @typing.overload
+    def __init__(self, aDRV: pyagrum.DiscretizedVariable, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aName: str, aDesc: str, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aName: str, aDesc: str, ticks: tuple[float, ...], is_empirical: bool=False, /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.DiscretizedVariable_swiginit(self, _pyagrumcpp.new_DiscretizedVariable(*args))
     __swig_destroy__ = _pyagrumcpp.delete_DiscretizedVariable
 
-    def clone(self) -> "pyagrum.DiscretizedVariable":
+    def clone(self) -> pyagrum.DiscretizedVariable:
         r"""
 
         Returns
@@ -14327,7 +16130,15 @@ class DiscretizedVariable(IDiscretizedVariable):
         """
         return _pyagrumcpp.DiscretizedVariable_draw(self, indice)
 
-    def index(self, *args) -> int:
+    @typing.overload
+    def index(self, tick: float) -> int:
+        ...
+
+    @typing.overload
+    def index(self, label: str) -> int:
+        ...
+
+    def index(self, *args):
         r"""
 
         Parameters
@@ -14464,22 +16275,30 @@ class MultiDimContainer(object):
     __repr__ = _swig_repr
     __swig_destroy__ = _pyagrumcpp.delete_MultiDimContainer
 
-    def set(self, i: "pyagrum.Instantiation", value: float) -> None:
+    def set(self, i: pyagrum.Instantiation, value: float) -> None:
         return _pyagrumcpp.MultiDimContainer_set(self, i, value)
 
-    def get(self, i: "pyagrum.Instantiation") -> float:
+    def get(self, i: pyagrum.Instantiation) -> float:
         return _pyagrumcpp.MultiDimContainer_get(self, i)
 
     def fill(self, d: float) -> None:
         return _pyagrumcpp.MultiDimContainer_fill(self, d)
 
-    def populate(self, *args) -> None:
-        return _pyagrumcpp.MultiDimContainer_populate(self, *args)
+    def populate(self, v: tuple[float, ...]) -> None:
+        return _pyagrumcpp.MultiDimContainer_populate(self, v)
 
-    def copyFrom(self, *args) -> None:
+    @typing.overload
+    def copyFrom(self, src: pyagrum.Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def copyFrom(self, src: pyagrum.Tensor, p_i: pyagrum.Instantiation, /) -> None:
+        ...
+
+    def copyFrom(self, *args):
         return _pyagrumcpp.MultiDimContainer_copyFrom(self, *args)
 
-    def extractFrom(self, src: "pyagrum.Tensor", mask: "pyagrum.Instantiation") -> None:
+    def extractFrom(self, src: pyagrum.Tensor, mask: pyagrum.Instantiation) -> None:
         return _pyagrumcpp.MultiDimContainer_extractFrom(self, src, mask)
 
     def content(self, *args):
@@ -14488,13 +16307,21 @@ class MultiDimContainer(object):
     def getMasterRef(self, *args):
         return _pyagrumcpp.MultiDimContainer_getMasterRef(self, *args)
 
-    def copy(self, src: "pyagrum.Tensor") -> None:
+    def copy(self, src: pyagrum.Tensor) -> None:
         return _pyagrumcpp.MultiDimContainer_copy(self, src)
 
-    def toString(self, *args) -> str:
+    @typing.overload
+    def toString(self) -> str:
+        ...
+
+    @typing.overload
+    def toString(self, i: pyagrum.Instantiation) -> str:
+        ...
+
+    def toString(self, *args):
         return _pyagrumcpp.MultiDimContainer_toString(self, *args)
 
-    def __eq__(self, p: "pyagrum.Tensor") -> bool:
+    def __eq__(self, p: pyagrum.Tensor) -> bool:
         return _pyagrumcpp.MultiDimContainer___eq__(self, p)
 
     def apply(self, f: object) -> None:
@@ -14506,7 +16333,15 @@ class MultiDimContainer(object):
     def beginMultipleChanges(self) -> None:
         return _pyagrumcpp.MultiDimContainer_beginMultipleChanges(self)
 
-    def endMultipleChanges(self, *args) -> None:
+    @typing.overload
+    def endMultipleChanges(self) -> None:
+        ...
+
+    @typing.overload
+    def endMultipleChanges(self, v: float, /) -> None:
+        ...
+
+    def endMultipleChanges(self, *args):
         return _pyagrumcpp.MultiDimContainer_endMultipleChanges(self, *args)
 
 # Register MultiDimContainer in _pyagrumcpp:
@@ -14531,8 +16366,18 @@ class Tensor(object):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
+    @typing.overload
     @staticmethod
-    def deterministicTensor(*args) -> "pyagrum.Tensor":
+    def deterministicTensor(var: pyagrum.DiscreteVariable, value: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    @staticmethod
+    def deterministicTensor(var: pyagrum.DiscreteVariable, label: str, /) -> pyagrum.Tensor:
+        ...
+
+    @staticmethod
+    def deterministicTensor(*args):
         r"""
 
         This static method generates a Tensor representing a deterministic function of a :class:`pyagrum.DiscreteVariable`) such as a hard evidence.
@@ -14553,7 +16398,7 @@ class Tensor(object):
         return _pyagrumcpp.Tensor_deterministicTensor(*args)
 
     @staticmethod
-    def uniformTensor(var: "pyagrum.DiscreteVariable") -> "pyagrum.Tensor":
+    def uniformTensor(var: pyagrum.DiscreteVariable) -> pyagrum.Tensor:
         r"""
 
         Create a uniform tensor over a single discrete variable (all values equal to 1/domainSize).
@@ -14570,6 +16415,22 @@ class Tensor(object):
 
         """
         return _pyagrumcpp.Tensor_uniformTensor(var)
+
+    @typing.overload
+    def __init__(self):
+        ...
+
+    @typing.overload
+    def __init__(self, aContent: pyagrum.Tensor, /):
+        ...
+
+    @typing.overload
+    def __init__(self, src: Tensor, /):
+        ...
+
+    @typing.overload
+    def __init__(self, aContent: pyagrum.Tensor, src: pyagrum.Tensor, /):
+        ...
 
     def __init__(self, *args):
 
@@ -14590,7 +16451,7 @@ class Tensor(object):
 
     __swig_destroy__ = _pyagrumcpp.delete_Tensor
 
-    def random(self) -> "pyagrum.Tensor":
+    def random(self) -> pyagrum.Tensor:
         r"""
 
         Fill the tensor with random values uniformly drawn from [0,1].
@@ -14603,7 +16464,7 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_random(self)
 
-    def randomDistribution(self) -> "pyagrum.Tensor":
+    def randomDistribution(self) -> pyagrum.Tensor:
         r"""
 
         Fill the tensor as a random probability distribution (values are non-negative and sum to 1).
@@ -14616,8 +16477,34 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_randomDistribution(self)
 
-    def randomCPT(self, *args) -> "pyagrum.Tensor":
-        r"""
+    if typing.TYPE_CHECKING:
+        def randomCPT(self, varId: int=..., /) -> pyagrum.Tensor:
+            r"""
+
+            Fill the tensor as a random conditional probability table.
+
+            For each configuration of the other variables, the distribution of the conditioned variable is drawn
+            uniformly on the probability simplex, i.e. from a Dirichlet distribution of parameter 1.
+
+            Parameters
+            ----------
+            varId : int
+                the position of the conditioned variable in the tensor (default: 0, the first variable)
+
+            Returns
+            -------
+            Tensor
+                self (in-place modification)
+
+            Raises
+            ------
+            pyagrum.OutOfBounds
+                if varId is not a position of a variable of the tensor
+
+            """
+    else:
+        def randomCPT(self, *args) -> pyagrum.Tensor:
+            r"""
 
         Fill the tensor as a random conditional probability table.
 
@@ -14640,9 +16527,9 @@ class Tensor(object):
             if varId is not a position of a variable of the tensor
 
         """
-        return _pyagrumcpp.Tensor_randomCPT(self, *args)
+            return _pyagrumcpp.Tensor_randomCPT(self, *args)
 
-    def noising(self, alpha: float) -> "pyagrum.Tensor":
+    def noising(self, alpha: float) -> pyagrum.Tensor:
         r"""
 
         Add noise to a CPT by mixing it with a random CPT: ``(1 - alpha) * self + alpha * randomCPT()``.
@@ -14660,7 +16547,7 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_noising(self, alpha)
 
-    def isNonZeroMap(self) -> "pyagrum.Tensor":
+    def isNonZeroMap(self) -> pyagrum.Tensor:
         r"""
 
         Returns
@@ -14830,7 +16717,7 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_stdDev(self)
 
-    def reorganize(self, *args) -> "pyagrum.Tensor":
+    def reorganize(self, vars: tuple[str, ...]) -> pyagrum.Tensor:
         r"""
 
         Create a new Tensor with another order.
@@ -14846,9 +16733,9 @@ class Tensor(object):
           a reference to the modified tensor
 
         """
-        return _pyagrumcpp.Tensor_reorganize(self, *args)
+        return _pyagrumcpp.Tensor_reorganize(self, vars)
 
-    def putFirst(self, varname: str) -> "pyagrum.Tensor":
+    def putFirst(self, varname: str) -> pyagrum.Tensor:
         r"""
 
         Parameters
@@ -14869,7 +16756,23 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_putFirst(self, varname)
 
-    def fillWith(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def fillWith(self, src: Tensor, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def fillWith(self, val: float, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def fillWith(self, data: tuple[float, ...], /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def fillWith(self, src: Tensor, mapSrc: tuple[str, ...], /) -> pyagrum.Tensor:
+        ...
+
+    def fillWith(self, *args):
         r"""
 
         Automatically fills the tensor with v.
@@ -14928,7 +16831,7 @@ class Tensor(object):
         return _pyagrumcpp.Tensor_fillWith(self, *args)
 
 
-    def abs(self) -> "pyagrum.Tensor":
+    def abs(self) -> pyagrum.Tensor:
         r"""
 
         Apply abs on every element of the container
@@ -14941,7 +16844,7 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_abs(self)
 
-    def sq(self) -> "pyagrum.Tensor":
+    def sq(self) -> pyagrum.Tensor:
         r"""
 
         Square all the values in the Tensor
@@ -14949,7 +16852,7 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_sq(self)
 
-    def log2(self) -> "pyagrum.Tensor":
+    def log2(self) -> pyagrum.Tensor:
         r"""
 
         log2 all the values in the Tensor
@@ -14961,7 +16864,7 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_log2(self)
 
-    def sgn(self) -> "pyagrum.Tensor":
+    def sgn(self) -> pyagrum.Tensor:
         r"""
 
         Apply the sign function element-wise in place: -1 if value < 0, 0 if value == 0, 1 if value > 0.
@@ -14974,7 +16877,7 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_sgn(self)
 
-    def new_abs(self) -> "pyagrum.Tensor":
+    def new_abs(self) -> pyagrum.Tensor:
         r"""
 
         Return a new tensor with the absolute value applied to each element.
@@ -14987,7 +16890,7 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_new_abs(self)
 
-    def new_sq(self) -> "pyagrum.Tensor":
+    def new_sq(self) -> pyagrum.Tensor:
         r"""
 
         Return a new tensor with each element squared.
@@ -15000,7 +16903,7 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_new_sq(self)
 
-    def new_log2(self) -> "pyagrum.Tensor":
+    def new_log2(self) -> pyagrum.Tensor:
         r"""
 
         Return a new tensor with the base-2 logarithm applied to each element.
@@ -15013,7 +16916,7 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_new_log2(self)
 
-    def new_sgn(self) -> "pyagrum.Tensor":
+    def new_sgn(self) -> pyagrum.Tensor:
         r"""
 
         Return a new tensor with the sign function applied element-wise: -1 if value < 0, 0 if value == 0, 1 if value > 0.
@@ -15026,7 +16929,7 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_new_sgn(self)
 
-    def normalize(self) -> "pyagrum.Tensor":
+    def normalize(self) -> pyagrum.Tensor:
         r"""
 
         Normalize the Tensor (do nothing if sum is 0)
@@ -15039,7 +16942,7 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_normalize(self)
 
-    def KL(self, p: "Tensor") -> float:
+    def KL(self, p: Tensor) -> float:
         r"""
 
         Check the compatibility and compute the Kullback-Leibler divergence between the tensor and ``p``.
@@ -15064,8 +16967,26 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_KL(self, p)
 
-    def normalizeAsCPT(self, *args) -> "pyagrum.Tensor":
-        r"""
+    if typing.TYPE_CHECKING:
+        def normalizeAsCPT(self, varId: int=..., /) -> pyagrum.Tensor:
+            r"""
+
+            Normalize the Tensor as a CPT
+
+            Returns
+            -------
+            pyagrum.Tensor
+              a reference to the normalized Tensor
+
+            Raises
+            ------
+            pyagrum.FatalError
+              If some distribution sums to 0
+
+            """
+    else:
+        def normalizeAsCPT(self, *args) -> pyagrum.Tensor:
+            r"""
 
         Normalize the Tensor as a CPT
 
@@ -15080,9 +17001,9 @@ class Tensor(object):
           If some distribution sums to 0
 
         """
-        return _pyagrumcpp.Tensor_normalizeAsCPT(self, *args)
+            return _pyagrumcpp.Tensor_normalizeAsCPT(self, *args)
 
-    def scale(self, v: float) -> "pyagrum.Tensor":
+    def scale(self, v: float) -> pyagrum.Tensor:
         r"""
 
         Create a new tensor multiplied by v.
@@ -15099,7 +17020,7 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_scale(self, v)
 
-    def translate(self, v: float) -> "pyagrum.Tensor":
+    def translate(self, v: float) -> pyagrum.Tensor:
         r"""
 
         Create a new tensor added with v.
@@ -15116,7 +17037,7 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_translate(self, v)
 
-    def inverse(self) -> "pyagrum.Tensor":
+    def inverse(self) -> pyagrum.Tensor:
         r"""
 
         Invert each value of the tensor in place (replace x by 1/x for each element).
@@ -15155,13 +17076,37 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_memoryFootprint(self)
 
-    def __add__(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def __add__(self, p2: Tensor, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def __add__(self, v: float, /) -> pyagrum.Tensor:
+        ...
+
+    def __add__(self, *args):
         return _pyagrumcpp.Tensor___add__(self, *args)
 
-    def __sub__(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def __sub__(self, p2: Tensor, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def __sub__(self, v: float, /) -> pyagrum.Tensor:
+        ...
+
+    def __sub__(self, *args):
         return _pyagrumcpp.Tensor___sub__(self, *args)
 
-    def __mul__(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def __mul__(self, p2: Tensor, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def __mul__(self, v: float, /) -> pyagrum.Tensor:
+        ...
+
+    def __mul__(self, *args):
         return _pyagrumcpp.Tensor___mul__(self, *args)
 
     def __truediv__(self, *args):
@@ -15169,13 +17114,37 @@ class Tensor(object):
 
 
 
-    def __iadd__(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def __iadd__(self, r: Tensor, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def __iadd__(self, v: float, /) -> pyagrum.Tensor:
+        ...
+
+    def __iadd__(self, *args):
         return _pyagrumcpp.Tensor___iadd__(self, *args)
 
-    def __imul__(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def __imul__(self, r: Tensor, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def __imul__(self, v: float, /) -> pyagrum.Tensor:
+        ...
+
+    def __imul__(self, *args):
         return _pyagrumcpp.Tensor___imul__(self, *args)
 
-    def __isub__(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def __isub__(self, r: Tensor, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def __isub__(self, v: float, /) -> pyagrum.Tensor:
+        ...
+
+    def __isub__(self, *args):
         return _pyagrumcpp.Tensor___isub__(self, *args)
 
     def __itruediv__(self, *args):
@@ -15199,17 +17168,17 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_isEvidence(self)
 
-    def __or__(self, p2: "Tensor") -> "pyagrum.Tensor":
+    def __or__(self, p2: Tensor) -> pyagrum.Tensor:
         return _pyagrumcpp.Tensor___or__(self, p2)
 
-    def __and__(self, p2: "Tensor") -> "pyagrum.Tensor":
+    def __and__(self, p2: Tensor) -> pyagrum.Tensor:
         return _pyagrumcpp.Tensor___and__(self, p2)
 
-    def __invert__(self) -> "pyagrum.Tensor":
+    def __invert__(self) -> pyagrum.Tensor:
         return _pyagrumcpp.Tensor___invert__(self)
 
     @staticmethod
-    def evEq(v: "pyagrum.DiscreteVariable", val: float) -> "pyagrum.Tensor":
+    def evEq(v: pyagrum.DiscreteVariable, val: float) -> pyagrum.Tensor:
         r"""
 
         This static method generates a Tensor representing an observation where a quasi-continuous variable
@@ -15235,7 +17204,7 @@ class Tensor(object):
         return _pyagrumcpp.Tensor_evEq(v, val)
 
     @staticmethod
-    def evIn(v: "pyagrum.DiscreteVariable", val1: float, val2: float) -> "pyagrum.Tensor":
+    def evIn(v: pyagrum.DiscreteVariable, val1: float, val2: float) -> pyagrum.Tensor:
         r"""
 
         This static method generates a Tensor representing an observation where a quasi-continuous variable
@@ -15264,7 +17233,7 @@ class Tensor(object):
         return _pyagrumcpp.Tensor_evIn(v, val1, val2)
 
     @staticmethod
-    def evGt(v: "pyagrum.DiscreteVariable", val: float) -> "pyagrum.Tensor":
+    def evGt(v: pyagrum.DiscreteVariable, val: float) -> pyagrum.Tensor:
         r"""
 
         This static method generates a Tensor representing an observation where a quasi-continuous variable
@@ -15290,7 +17259,7 @@ class Tensor(object):
         return _pyagrumcpp.Tensor_evGt(v, val)
 
     @staticmethod
-    def evLt(v: "pyagrum.DiscreteVariable", val: float) -> "pyagrum.Tensor":
+    def evLt(v: pyagrum.DiscreteVariable, val: float) -> pyagrum.Tensor:
         r"""
 
         This static method generates a Tensor representing an observation where a quasi-continuous variable
@@ -15321,7 +17290,7 @@ class Tensor(object):
     def __str__(self) -> str:
         return _pyagrumcpp.Tensor___str__(self)
 
-    def expectedValue(self, *args):
+    def expectedValue(self, pyfunc: object) -> float:
         r"""
 
         Calculate the mathematical expected value of a (joint) random variable using the given function as an argument.
@@ -15341,9 +17310,17 @@ class Tensor(object):
             The mathematical expected value of the random variable calculated using the given function as an argument.
 
         """
-        return _pyagrumcpp.Tensor_expectedValue(self, *args)
+        return _pyagrumcpp.Tensor_expectedValue(self, pyfunc)
 
-    def extract(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def extract(self, inst: pyagrum.Instantiation, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def extract(self, arg: object, /) -> pyagrum.Tensor:
+        ...
+
+    def extract(self, *args):
         r"""
 
         create a new Tensor extracted from self given a partial instantiation.
@@ -15369,7 +17346,15 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_extract(self, *args)
 
-    def sumOut(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def sumOut(self, del_vars: pyagrum.VariableSet, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def sumOut(self, varnames: object, /) -> pyagrum.Tensor:
+        ...
+
+    def sumOut(self, *args):
         r"""
 
         Projection using sum as operation.
@@ -15392,7 +17377,15 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_sumOut(self, *args)
 
-    def prodOut(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def prodOut(self, del_vars: pyagrum.VariableSet, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def prodOut(self, varnames: object, /) -> pyagrum.Tensor:
+        ...
+
+    def prodOut(self, *args):
         r"""
 
         Projection using multiplication as operation.
@@ -15415,7 +17408,15 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_prodOut(self, *args)
 
-    def maxOut(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def maxOut(self, del_vars: pyagrum.VariableSet, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def maxOut(self, varnames: object, /) -> pyagrum.Tensor:
+        ...
+
+    def maxOut(self, *args):
         r"""
 
         Projection using ``max`` as operation.
@@ -15438,7 +17439,15 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_maxOut(self, *args)
 
-    def minOut(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def minOut(self, del_vars: pyagrum.VariableSet, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def minOut(self, varnames: object, /) -> pyagrum.Tensor:
+        ...
+
+    def minOut(self, *args):
         r"""
 
         Projection using ``min`` as operation.
@@ -15460,7 +17469,15 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_minOut(self, *args)
 
-    def sumIn(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def sumIn(self, kept_vars: pyagrum.VariableSet, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def sumIn(self, varnames: object, /) -> pyagrum.Tensor:
+        ...
+
+    def sumIn(self, *args):
         r"""
 
         Projection using sum as operation.
@@ -15478,7 +17495,15 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_sumIn(self, *args)
 
-    def prodIn(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def prodIn(self, kept_vars: pyagrum.VariableSet, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def prodIn(self, varnames: object, /) -> pyagrum.Tensor:
+        ...
+
+    def prodIn(self, *args):
         r"""
 
         Projection using multiplication as operation.
@@ -15496,7 +17521,15 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_prodIn(self, *args)
 
-    def maxIn(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def maxIn(self, kept_vars: pyagrum.VariableSet, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def maxIn(self, varnames: object, /) -> pyagrum.Tensor:
+        ...
+
+    def maxIn(self, *args):
         r"""
 
         Projection using ``max`` as operation.
@@ -15514,7 +17547,15 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_maxIn(self, *args)
 
-    def minIn(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def minIn(self, kept_vars: pyagrum.VariableSet, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def minIn(self, varnames: object, /) -> pyagrum.Tensor:
+        ...
+
+    def minIn(self, *args):
         r"""
 
         Projection using ``min`` as operation.
@@ -15532,7 +17573,7 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_minIn(self, *args)
 
-    def argmin(self) -> tuple[list["pyagrum.Instantiation"], float]:
+    def argmin(self) -> tuple[list[pyagrum.Instantiation], float]:
         r"""
 
         Returns
@@ -15543,7 +17584,7 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_argmin(self)
 
-    def argmax(self) -> tuple[list["pyagrum.Instantiation"], float]:
+    def argmax(self) -> tuple[list[pyagrum.Instantiation], float]:
         r"""
 
         Returns
@@ -15554,16 +17595,24 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_argmax(self)
 
-    def __eq__(self, *args) -> bool:
+    @typing.overload
+    def __eq__(self, b: Tensor) -> bool:
+        ...
+
+    @typing.overload
+    def __eq__(self, r: Tensor) -> bool:
+        ...
+
+    def __eq__(self, *args):
         return _pyagrumcpp.Tensor___eq__(self, *args)
 
-    def __ne__(self, b: "Tensor") -> bool:
+    def __ne__(self, b: Tensor) -> bool:
         return _pyagrumcpp.Tensor___ne__(self, b)
 
-    def _as_nparray_raw(self, self_pyobj: object) -> "numpy.ndarray":
+    def _as_nparray_raw(self, self_pyobj: object) -> numpy.ndarray:
         return _pyagrumcpp.Tensor__as_nparray_raw(self, self_pyobj)
 
-    def _toarray_raw(self) -> "numpy.ndarray":
+    def _toarray_raw(self) -> numpy.ndarray:
         return _pyagrumcpp.Tensor__toarray_raw(self)
 
     def _fillWithNpArray(self, arr: object) -> None:
@@ -16041,7 +18090,7 @@ class Tensor(object):
         return tuple([self.variable(i).domainSize() for i in range(self.nbrDim())])
 
 
-    def get(self, i: "pyagrum.Instantiation") -> float:
+    def get(self, i: pyagrum.Instantiation) -> float:
         r"""
 
         Parameters
@@ -16057,7 +18106,7 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_get(self, i)
 
-    def set(self, i: "pyagrum.Instantiation", value: float) -> None:
+    def set(self, i: pyagrum.Instantiation, value: float) -> None:
         r"""
 
         Change the value pointed by i
@@ -16083,7 +18132,7 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_empty(self)
 
-    def pos(self, v: "pyagrum.DiscreteVariable") -> int:
+    def pos(self, v: pyagrum.DiscreteVariable) -> int:
         r"""
 
         Parameters
@@ -16104,7 +18153,7 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_pos(self, v)
 
-    def contains(self, v: "pyagrum.DiscreteVariable") -> bool:
+    def contains(self, v: pyagrum.DiscreteVariable) -> bool:
         r"""
 
         Check whether a variable is in the tensor.
@@ -16122,7 +18171,15 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_contains(self, v)
 
-    def variable(self, *args) -> "pyagrum.DiscreteVariable":
+    @typing.overload
+    def variable(self, i: int) -> pyagrum.DiscreteVariable:
+        ...
+
+    @typing.overload
+    def variable(self, name: str) -> pyagrum.DiscreteVariable:
+        ...
+
+    def variable(self, *args):
         r"""
 
         Parameters
@@ -16142,7 +18199,7 @@ class Tensor(object):
         """
         return _pyagrumcpp.Tensor_variable(self, *args)
 
-    def remove(self, var: "pyagrum.DiscreteVariable") -> None:
+    def remove(self, var: pyagrum.DiscreteVariable) -> None:
         r"""
 
         Parameters
@@ -16168,7 +18225,7 @@ class Tensor(object):
         return val
 
 
-    def add(self, v: "pyagrum.DiscreteVariable") -> None:
+    def add(self, v: pyagrum.DiscreteVariable) -> None:
         r"""
 
         Add a discrete variable to the tensor.
@@ -16229,6 +18286,18 @@ _pyagrumcpp.Tensor_swigregister(Tensor)
 class PairMPE(object):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self):
+        ...
+
+    @typing.overload
+    def __init__(self, other: PairMPE, /):
+        ...
+
+    @typing.overload
+    def __init__(self, first: pyagrum.Instantiation, second: float, /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.PairMPE_swiginit(self, _pyagrumcpp.new_PairMPE(*args))
@@ -16449,7 +18518,7 @@ class PythonBNListener(object):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
-    def __init__(self, model: "pyagrum.DAGmodel", vnm: "pyagrum.VariableNodeMap"):
+    def __init__(self, model: pyagrum.DAGmodel, vnm: pyagrum.VariableNodeMap):
         r"""
 
         Listener for the modifications of the structure of a directed graphical model (Bayesian network, influence
@@ -16636,7 +18705,7 @@ class PythonMRFListener(object):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
-    def __init__(self, model: "pyagrum.UGmodel", vnm: "pyagrum.VariableNodeMap"):
+    def __init__(self, model: pyagrum.UGmodel, vnm: pyagrum.VariableNodeMap):
         r"""
 
         Listener for the modifications of the structure of an undirected graphical model (Markov random field): the
@@ -16924,7 +18993,7 @@ class PythonApproximationListener(object):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
-    def __init__(self, algo: "IApproximationSchemeConfiguration"):
+    def __init__(self, algo: IApproximationSchemeConfiguration):
         r"""
 
         Listener of the progress of an approximation algorithm (approximate inference, credal inference, EM in
@@ -17050,7 +19119,7 @@ class PythonDatabaseGeneratorListener(object):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
-    def __init__(self, notif: "BNDatabaseGenerator"):
+    def __init__(self, notif: BNDatabaseGenerator):
         r"""
 
         Listener of the progress of the generation of a database by a `pyagrum.BNDatabaseGenerator`.
@@ -17149,7 +19218,7 @@ class BNGenerator(object):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
-    def generate(self, n_nodes: int=10, n_arcs: int=15, n_modmax: int=4) -> "pyagrum.BayesNet":
+    def generate(self, n_nodes: int=10, n_arcs: int=15, n_modmax: int=4) -> pyagrum.BayesNet:
         r"""
 
         Generate a new Bayesian network.
@@ -17197,10 +19266,10 @@ class BNGenerator(object):
 # Register BNGenerator in _pyagrumcpp:
 _pyagrumcpp.BNGenerator_swigregister(BNGenerator)
 
-def _graphFromGUMString_EssentialGraph(content: str) -> "pyagrum.EssentialGraph":
+def _graphFromGUMString_EssentialGraph(content: str) -> pyagrum.EssentialGraph:
     return _pyagrumcpp._graphFromGUMString_EssentialGraph(content)
 
-def _loadGraphGUM_EssentialGraph(path: str, binary: bool) -> "pyagrum.EssentialGraph":
+def _loadGraphGUM_EssentialGraph(path: str, binary: bool) -> pyagrum.EssentialGraph:
     return _pyagrumcpp._loadGraphGUM_EssentialGraph(path, binary)
 class InformationTheory(object):
     r"""
@@ -17225,6 +19294,14 @@ class InformationTheory(object):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, engine: LazyPropagation, Xnames: object, Ynames: object, Znames: object=None, /):
+        ...
+
+    @typing.overload
+    def __init__(self, engine: pyagrum.ShaferShenoyMRFInference, Xnames: object, Ynames: object, Znames: object=None, /):
+        ...
 
     def __init__(self, *args):
         r"""
@@ -17404,9 +19481,41 @@ class EssentialGraph(CPDAG):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
+    @typing.overload
+    def __init__(self):
+        ...
+
+    @typing.overload
+    def __init__(self, m: pyagrum.DAGmodel, /):
+        ...
+
+    @typing.overload
+    def __init__(self, pdag: PDAG, /):
+        ...
+
+    @typing.overload
+    def __init__(self, g: EssentialGraph, /):
+        ...
+
+    @typing.overload
+    def __init__(self, cpdag: CPDAG, /):
+        ...
+
+    @typing.overload
+    def __init__(self, m: pyagrum.DAGmodel, pdag: PDAG, /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.EssentialGraph_swiginit(self, _pyagrumcpp.new_EssentialGraph(*args))
     __swig_destroy__ = _pyagrumcpp.delete_EssentialGraph
+
+    @typing.overload
+    def parents(self, ids: set[int] | list[int]) -> set[int]:
+        ...
+
+    @typing.overload
+    def parents(self, node: int) -> set[int]:
+        ...
 
     def parents(self, *args):
         r"""
@@ -17424,6 +19533,14 @@ class EssentialGraph(CPDAG):
         """
         return _pyagrumcpp.EssentialGraph_parents(self, *args)
 
+    @typing.overload
+    def children(self, ids: set[int] | list[int]) -> set[int]:
+        ...
+
+    @typing.overload
+    def children(self, node: int) -> set[int]:
+        ...
+
     def children(self, *args):
         r"""
 
@@ -17440,7 +19557,15 @@ class EssentialGraph(CPDAG):
         """
         return _pyagrumcpp.EssentialGraph_children(self, *args)
 
-    def descendants(self, *args) -> set[int]:
+    @typing.overload
+    def descendants(self, id: int, /) -> set[int]:
+        ...
+
+    @typing.overload
+    def descendants(self, name: str, /) -> set[int]:
+        ...
+
+    def descendants(self, *args):
         r"""
 
         give the set of nodeid of descendants of a node
@@ -17463,7 +19588,15 @@ class EssentialGraph(CPDAG):
         """
         return _pyagrumcpp.EssentialGraph_descendants(self, *args)
 
-    def ancestors(self, *args) -> set[int]:
+    @typing.overload
+    def ancestors(self, id: int, /) -> set[int]:
+        ...
+
+    @typing.overload
+    def ancestors(self, name: str, /) -> set[int]:
+        ...
+
+    def ancestors(self, *args):
         r"""
 
         give the set of nodeid of ancestors of a node
@@ -17497,7 +19630,7 @@ class EssentialGraph(CPDAG):
         """
         return _pyagrumcpp.EssentialGraph_sizeNodes(self)
 
-    def pdag(self) -> "pyagrum.PDAG":
+    def pdag(self) -> pyagrum.PDAG:
         r"""
 
         Returns
@@ -17508,7 +19641,7 @@ class EssentialGraph(CPDAG):
         """
         return _pyagrumcpp.EssentialGraph_pdag(self)
 
-    def cpdag(self) -> "pyagrum.CPDAG":
+    def cpdag(self) -> pyagrum.CPDAG:
         r"""
 
         Returns
@@ -17519,7 +19652,15 @@ class EssentialGraph(CPDAG):
         """
         return _pyagrumcpp.EssentialGraph_cpdag(self)
 
-    def toDot(self, *args) -> str:
+    @typing.overload
+    def toDot(self) -> str:
+        ...
+
+    @typing.overload
+    def toDot(self, options: DotOptions) -> str:
+        ...
+
+    def toDot(self, *args):
         r"""
 
         Drawn as a `pyagrum.CPDAG` (chain components in clusters, compelled arcs with the color of the key
@@ -17544,11 +19685,19 @@ class EssentialGraph(CPDAG):
     def __str__(self) -> str:
         return _pyagrumcpp.EssentialGraph___str__(self)
 
-    def _saveGUMstring(self, *args) -> str:
-        return _pyagrumcpp.EssentialGraph__saveGUMstring(self, *args)
+    if typing.TYPE_CHECKING:
+        def _saveGUMstring(self, indent: int=..., /) -> str:
+            ...
+    else:
+        def _saveGUMstring(self, *args) -> str:
+            return _pyagrumcpp.EssentialGraph__saveGUMstring(self, *args)
 
-    def _saveGUM(self, *args) -> None:
-        return _pyagrumcpp.EssentialGraph__saveGUM(self, *args)
+    if typing.TYPE_CHECKING:
+        def _saveGUM(self, name: str, binary: object, indent: int=..., /) -> None:
+            ...
+    else:
+        def _saveGUM(self, *args) -> None:
+            return _pyagrumcpp.EssentialGraph__saveGUM(self, *args)
 
     def saveGUM(self, name: str, binary: bool | None = None, indent: int | None = None) -> None:
       """
@@ -17606,12 +19755,6 @@ class EssentialGraph(CPDAG):
 
 # Register EssentialGraph in _pyagrumcpp:
 _pyagrumcpp.EssentialGraph_swigregister(EssentialGraph)
-
-def graphToGUMString(*args) -> str:
-    return _pyagrumcpp.graphToGUMString(*args)
-
-def saveGraphGUM(*args) -> None:
-    return _pyagrumcpp.saveGraphGUM(*args)
 class MarkovBlanket(object):
     r"""
 
@@ -17645,11 +19788,19 @@ class MarkovBlanket(object):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, m: pyagrum.DAGmodel, n: int, level: int=1, /):
+        ...
+
+    @typing.overload
+    def __init__(self, m: pyagrum.DAGmodel, name: str, level: int=1, /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.MarkovBlanket_swiginit(self, _pyagrumcpp.new_MarkovBlanket(*args))
     __swig_destroy__ = _pyagrumcpp.delete_MarkovBlanket
 
-    def dag(self) -> "pyagrum.DAG":
+    def dag(self) -> pyagrum.DAG:
         r"""
 
         Returns
@@ -17660,7 +19811,15 @@ class MarkovBlanket(object):
         """
         return _pyagrumcpp.MarkovBlanket_dag(self)
 
-    def toDot(self, *args) -> str:
+    @typing.overload
+    def toDot(self) -> str:
+        ...
+
+    @typing.overload
+    def toDot(self, options: DotOptions, /) -> str:
+        ...
+
+    def toDot(self, *args):
         r"""
 
         Parameters
@@ -17709,7 +19868,7 @@ class MarkovBlanket(object):
         """
         return _pyagrumcpp.MarkovBlanket_size(self)
 
-    def hasSameStructure(self, other: "pyagrum.DAGmodel") -> bool:
+    def hasSameStructure(self, other: pyagrum.DAGmodel) -> bool:
         r"""
 
         Parameters
@@ -17781,7 +19940,15 @@ class MarkovBlanket(object):
         """
         return _pyagrumcpp.MarkovBlanket_arcs(self)
 
-    def descendants(self, *args) -> set[int]:
+    @typing.overload
+    def descendants(self, id: int, /) -> set[int]:
+        ...
+
+    @typing.overload
+    def descendants(self, name: str, /) -> set[int]:
+        ...
+
+    def descendants(self, *args):
         r"""
 
         give the set of nodeid of descendants of a node
@@ -17804,7 +19971,15 @@ class MarkovBlanket(object):
         """
         return _pyagrumcpp.MarkovBlanket_descendants(self, *args)
 
-    def ancestors(self, *args) -> set[int]:
+    @typing.overload
+    def ancestors(self, id: int, /) -> set[int]:
+        ...
+
+    @typing.overload
+    def ancestors(self, name: str, /) -> set[int]:
+        ...
+
+    def ancestors(self, *args):
         r"""
 
         give the set of nodeid of ancestors of a node
@@ -17827,7 +20002,15 @@ class MarkovBlanket(object):
         """
         return _pyagrumcpp.MarkovBlanket_ancestors(self, *args)
 
-    def parents(self, *args) -> set[int]:
+    @typing.overload
+    def parents(self, id: int, /) -> set[int]:
+        ...
+
+    @typing.overload
+    def parents(self, name: str, /) -> set[int]:
+        ...
+
+    def parents(self, *args):
         r"""
 
         Parameters
@@ -17848,7 +20031,15 @@ class MarkovBlanket(object):
         """
         return _pyagrumcpp.MarkovBlanket_parents(self, *args)
 
-    def children(self, *args) -> set[int]:
+    @typing.overload
+    def children(self, id: int, /) -> set[int]:
+        ...
+
+    @typing.overload
+    def children(self, name: str, /) -> set[int]:
+        ...
+
+    def children(self, *args):
         r"""
 
         Parameters
@@ -18172,7 +20363,23 @@ class StructuralMetrics(object):
         """
         return _pyagrumcpp.StructuralMetrics_shd(self)
 
-    def compare(self, *args) -> None:
+    @typing.overload
+    def compare(self, ref: PDAG, test: PDAG, /) -> None:
+        ...
+
+    @typing.overload
+    def compare(self, ref: pyagrum.UndiGraph, test: pyagrum.UndiGraph, /) -> None:
+        ...
+
+    @typing.overload
+    def compare(self, ref: DiGraph, test: DiGraph, /) -> None:
+        ...
+
+    @typing.overload
+    def compare(self, ref: pyagrum.BayesNet, test: pyagrum.BayesNet, /) -> None:
+        ...
+
+    def compare(self, *args):
         r"""
 
         Compare two graphs of the same type and equal size, populating the internal
@@ -18212,7 +20419,15 @@ class StructuralMetrics(object):
         """
         return _pyagrumcpp.StructuralMetrics_compare(self, *args)
 
-    def sid(self, *args) -> float:
+    @typing.overload
+    def sid(self, ref: pyagrum.DAG, test: pyagrum.DAG, /) -> float:
+        ...
+
+    @typing.overload
+    def sid(self, ref: pyagrum.BayesNet, test: pyagrum.BayesNet, /) -> float:
+        ...
+
+    def sid(self, *args):
         r"""
 
         Compute the Structural Intervention Distance (SID) between two DAGs.
@@ -18272,7 +20487,7 @@ class IBayesNet(DAGmodel):
         raise AttributeError("No constructor defined - class is abstract")
     __swig_destroy__ = _pyagrumcpp.delete_IBayesNet
 
-    def cpt(self, varId: int) -> "pyagrum.Tensor":
+    def cpt(self, varId: int) -> pyagrum.Tensor:
         r"""
 
         Returns the CPT of a variable.
@@ -18297,7 +20512,7 @@ class IBayesNet(DAGmodel):
         """
         return _pyagrumcpp.IBayesNet_cpt(self, varId)
 
-    def jointProbability(self, i: "pyagrum.Instantiation") -> float:
+    def jointProbability(self, i: pyagrum.Instantiation) -> float:
         r"""
 
         Parameters
@@ -18317,7 +20532,7 @@ class IBayesNet(DAGmodel):
         """
         return _pyagrumcpp.IBayesNet_jointProbability(self, i)
 
-    def log2JointProbability(self, i: "pyagrum.Instantiation") -> float:
+    def log2JointProbability(self, i: pyagrum.Instantiation) -> float:
         r"""
 
         Parameters
@@ -18355,7 +20570,7 @@ class IBayesNet(DAGmodel):
         """
         return _pyagrumcpp.IBayesNet_check(self)
 
-    def __eq__(self, _from: "IBayesNet") -> bool:
+    def __eq__(self, _from: IBayesNet) -> bool:
         return _pyagrumcpp.IBayesNet___eq__(self, _from)
 
     def dim(self) -> int:
@@ -18426,7 +20641,15 @@ class IBayesNet(DAGmodel):
         """
         return _pyagrumcpp.IBayesNet_maxNonOneParam(self)
 
-    def toDot(self, *args) -> str:
+    @typing.overload
+    def toDot(self) -> str:
+        ...
+
+    @typing.overload
+    def toDot(self, options: DotOptions, /) -> str:
+        ...
+
+    def toDot(self, *args):
         r"""
 
         Parameters
@@ -18442,7 +20665,7 @@ class IBayesNet(DAGmodel):
         """
         return _pyagrumcpp.IBayesNet_toDot(self, *args)
 
-    def evEq(self, name: str, value: float) -> "pyagrum.Tensor":
+    def evEq(self, name: str, value: float) -> pyagrum.Tensor:
         r"""
 
         This method is used to set an observation on a quasi-continuous variables (`pyagrum.DiscretizedVariable` with a large number of ticks) that the variable is equal to a given value.
@@ -18466,7 +20689,7 @@ class IBayesNet(DAGmodel):
         """
         return _pyagrumcpp.IBayesNet_evEq(self, name, value)
 
-    def evIn(self, name: str, val1: float, val2: float) -> "pyagrum.Tensor":
+    def evIn(self, name: str, val1: float, val2: float) -> pyagrum.Tensor:
         r"""
 
         This method is used to set an observation on a quasi-continuous variables (`pyagrum.DiscretizedVariable` with a large number of ticks) that the variable is in a given range.
@@ -18493,7 +20716,7 @@ class IBayesNet(DAGmodel):
         """
         return _pyagrumcpp.IBayesNet_evIn(self, name, val1, val2)
 
-    def evLt(self, name: str, value: float) -> "pyagrum.Tensor":
+    def evLt(self, name: str, value: float) -> pyagrum.Tensor:
         r"""
 
         This method is used to set an observation on a quasi-continuous variables (`pyagrum.DiscretizedVariable` with a large number of ticks) that the variable is less than a given value.
@@ -18517,7 +20740,7 @@ class IBayesNet(DAGmodel):
         """
         return _pyagrumcpp.IBayesNet_evLt(self, name, value)
 
-    def evGt(self, name: str, value: float) -> "pyagrum.Tensor":
+    def evGt(self, name: str, value: float) -> pyagrum.Tensor:
         r"""
 
         This method is used to set an observation on a quasi-continuous variables (`pyagrum.DiscretizedVariable` with a large number of ticks) that the variable is greater than a given value.
@@ -18744,7 +20967,15 @@ class IBayesNet(DAGmodel):
         """
         return _pyagrumcpp.IBayesNet_minimalCondSet(self, targets, list)
 
-    def isIndependent(self, *args) -> bool:
+    @typing.overload
+    def isIndependent(self, X: object, Y: object) -> bool:
+        ...
+
+    @typing.overload
+    def isIndependent(self, X: object, Y: object, Z: object) -> bool:
+        ...
+
+    def isIndependent(self, *args):
         r"""
 
         check if nodes X and nodes Y are independent given nodes Z
@@ -18771,7 +21002,7 @@ class IBayesNet(DAGmodel):
         """
         return _pyagrumcpp.IBayesNet_isIndependent(self, *args)
 
-    def moralizedAncestralGraph(self, nodes: object) -> "pyagrum.UndiGraph":
+    def moralizedAncestralGraph(self, nodes: object) -> pyagrum.UndiGraph:
         r"""
 
         build a UndiGraph by moralizing the Ancestral Graph of a list of nodes
@@ -18818,8 +21049,18 @@ class BayesNet(IBayesNet):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
+    @typing.overload
     @staticmethod
-    def fastPrototype(*args) -> "pyagrum.BayesNet":
+    def fastPrototype(dotlike: str, domainSize: str=..., /) -> pyagrum.BayesNet:
+        ...
+
+    @typing.overload
+    @staticmethod
+    def fastPrototype(dotlike: str, domainSize: int, /) -> pyagrum.BayesNet:
+        ...
+
+    @staticmethod
+    def fastPrototype(*args):
         r"""
 
         Create a Bayesian network with a dot-like syntax which specifies:
@@ -18861,10 +21102,30 @@ class BayesNet(IBayesNet):
         return _pyagrumcpp.BayesNet__toFast(self)
     __swig_destroy__ = _pyagrumcpp.delete_BayesNet
 
+    @typing.overload
+    def __init__(self):
+        ...
+
+    @typing.overload
+    def __init__(self, source: pyagrum.BayesNet, /):
+        ...
+
+    @typing.overload
+    def __init__(self, name: str, /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.BayesNet_swiginit(self, _pyagrumcpp.new_BayesNet(*args))
 
-    def cpt(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def cpt(self, varId: int) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def cpt(self, name: str) -> pyagrum.Tensor:
+        ...
+
+    def cpt(self, *args):
         r"""
 
         Returns the CPT of a variable.
@@ -18887,7 +21148,19 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_cpt(self, *args)
 
-    def add(self, *args) -> int:
+    @typing.overload
+    def add(self, var: pyagrum.DiscreteVariable, /) -> int:
+        ...
+
+    @typing.overload
+    def add(self, fast_description: str, default_nbrmod: int=2, /) -> int:
+        ...
+
+    @typing.overload
+    def add(self, var: pyagrum.DiscreteVariable, id: int, /) -> int:
+        ...
+
+    def add(self, *args):
         r"""
 
         Add a variable to the `pyagrum.BayesNet`.
@@ -18926,7 +21199,19 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_clear(self)
 
-    def erase(self, *args) -> None:
+    @typing.overload
+    def erase(self, var: pyagrum.DiscreteVariable, /) -> None:
+        ...
+
+    @typing.overload
+    def erase(self, varId: int, /) -> None:
+        ...
+
+    @typing.overload
+    def erase(self, name: str, /) -> None:
+        ...
+
+    def erase(self, *args):
         r"""
 
         Remove a variable from the `pyagrum.BayesNet`.
@@ -18943,7 +21228,15 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_erase(self, *args)
 
-    def changeVariableName(self, *args) -> None:
+    @typing.overload
+    def changeVariableName(self, id: int, new_name: str, /) -> None:
+        ...
+
+    @typing.overload
+    def changeVariableName(self, name: str, new_name: str, /) -> None:
+        ...
+
+    def changeVariableName(self, *args):
         r"""
 
         Changes a variable's name in the `pyagrum.BayesNet`.
@@ -18967,7 +21260,15 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_changeVariableName(self, *args)
 
-    def changeVariableLabel(self, *args) -> None:
+    @typing.overload
+    def changeVariableLabel(self, id: int, old_label: str, new_label: str, /) -> None:
+        ...
+
+    @typing.overload
+    def changeVariableLabel(self, name: str, old_label: str, new_label: str, /) -> None:
+        ...
+
+    def changeVariableLabel(self, *args):
         r"""
 
         change the label of the variable associated to nodeId to the new value.
@@ -18989,7 +21290,15 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_changeVariableLabel(self, *args)
 
-    def addArc(self, *args) -> None:
+    @typing.overload
+    def addArc(self, tail: int, head: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addArc(self, tail: str, head: str, /) -> None:
+        ...
+
+    def addArc(self, *args):
         r"""
 
         Add an arc in the BN, and update arc.head's CPT.
@@ -19011,7 +21320,19 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_addArc(self, *args)
 
-    def eraseArc(self, *args) -> None:
+    @typing.overload
+    def eraseArc(self, arc: pyagrum.Arc, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseArc(self, tail: int, head: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseArc(self, tail: str, head: str, /) -> None:
+        ...
+
+    def eraseArc(self, *args):
         r"""
 
         Removes an arc in the BN, and update head's CTP.
@@ -19049,7 +21370,19 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_endTopologyTransformation(self)
 
-    def reverseArc(self, *args) -> None:
+    @typing.overload
+    def reverseArc(self, arc: pyagrum.Arc, /) -> None:
+        ...
+
+    @typing.overload
+    def reverseArc(self, tail: int, head: int, /) -> None:
+        ...
+
+    @typing.overload
+    def reverseArc(self, tail: str, head: str, /) -> None:
+        ...
+
+    def reverseArc(self, *args):
         r"""
 
         Reverses an arc while preserving the same joint distribution.
@@ -19075,7 +21408,15 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_reverseArc(self, *args)
 
-    def addNoisyOR(self, *args) -> int:
+    @typing.overload
+    def addNoisyOR(self, var: pyagrum.DiscreteVariable, external_weight: float, /) -> int:
+        ...
+
+    @typing.overload
+    def addNoisyOR(self, var: pyagrum.DiscreteVariable, external_weight: float, id: int, /) -> int:
+        ...
+
+    def addNoisyOR(self, *args):
         r"""
 
         Add a variable, it's associate node and a noisyOR implementation.
@@ -19106,7 +21447,15 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_addNoisyOR(self, *args)
 
-    def addNoisyORNet(self, *args) -> int:
+    @typing.overload
+    def addNoisyORNet(self, var: pyagrum.DiscreteVariable, external_weight: float, /) -> int:
+        ...
+
+    @typing.overload
+    def addNoisyORNet(self, var: pyagrum.DiscreteVariable, external_weight: float, id: int, /) -> int:
+        ...
+
+    def addNoisyORNet(self, *args):
         r"""
 
         Add a variable, its associate node and a noisyOR implementation.
@@ -19132,7 +21481,15 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_addNoisyORNet(self, *args)
 
-    def addNoisyORCompound(self, *args) -> int:
+    @typing.overload
+    def addNoisyORCompound(self, var: pyagrum.DiscreteVariable, external_weight: float, /) -> int:
+        ...
+
+    @typing.overload
+    def addNoisyORCompound(self, var: pyagrum.DiscreteVariable, external_weight: float, id: int, /) -> int:
+        ...
+
+    def addNoisyORCompound(self, *args):
         r"""
 
         Add a variable, it's associate node and a noisyOR implementation.
@@ -19163,7 +21520,15 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_addNoisyORCompound(self, *args)
 
-    def addNoisyAND(self, *args) -> int:
+    @typing.overload
+    def addNoisyAND(self, var: pyagrum.DiscreteVariable, external_weight: float, /) -> int:
+        ...
+
+    @typing.overload
+    def addNoisyAND(self, var: pyagrum.DiscreteVariable, external_weight: float, id: int, /) -> int:
+        ...
+
+    def addNoisyAND(self, *args):
         r"""
 
         Add a variable, its associate node and a noisyAND implementation.
@@ -19194,7 +21559,15 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_addNoisyAND(self, *args)
 
-    def addLogit(self, *args) -> int:
+    @typing.overload
+    def addLogit(self, var: pyagrum.DiscreteVariable, external_weight: float, /) -> int:
+        ...
+
+    @typing.overload
+    def addLogit(self, var: pyagrum.DiscreteVariable, external_weight: float, id: int, /) -> int:
+        ...
+
+    def addLogit(self, *args):
         r"""
 
         Add a variable, its associate node and a Logit implementation.
@@ -19222,7 +21595,7 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_addLogit(self, *args)
 
-    def addOR(self, var: "pyagrum.DiscreteVariable") -> int:
+    def addOR(self, var: pyagrum.DiscreteVariable) -> int:
         r"""
 
         Add a variable, it's associate node and an OR implementation.
@@ -19251,7 +21624,7 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_addOR(self, var)
 
-    def addAND(self, var: "pyagrum.DiscreteVariable") -> int:
+    def addAND(self, var: pyagrum.DiscreteVariable) -> int:
         r"""
 
         Add a variable, it's associate node and an AND implementation.
@@ -19276,7 +21649,7 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_addAND(self, var)
 
-    def addAMPLITUDE(self, var: "pyagrum.DiscreteVariable") -> int:
+    def addAMPLITUDE(self, var: pyagrum.DiscreteVariable) -> int:
         r"""
 
         Add a deterministic variable whose value is the amplitude (maximum minus minimum) of the values of its
@@ -19308,7 +21681,7 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_addAMPLITUDE(self, var)
 
-    def addCOUNT(self, var: "pyagrum.DiscreteVariable", value: int=1) -> int:
+    def addCOUNT(self, var: pyagrum.DiscreteVariable, value: int=1) -> int:
         r"""
 
         Others aggregators
@@ -19326,7 +21699,7 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_addCOUNT(self, var, value)
 
-    def addEXISTS(self, var: "pyagrum.DiscreteVariable", value: int=1) -> int:
+    def addEXISTS(self, var: pyagrum.DiscreteVariable, value: int=1) -> int:
         r"""
 
         Others aggregators
@@ -19344,7 +21717,7 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_addEXISTS(self, var, value)
 
-    def addFORALL(self, var: "pyagrum.DiscreteVariable", value: int=1) -> int:
+    def addFORALL(self, var: pyagrum.DiscreteVariable, value: int=1) -> int:
         r"""
 
         Others aggregators
@@ -19362,7 +21735,7 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_addFORALL(self, var, value)
 
-    def addMAX(self, var: "pyagrum.DiscreteVariable") -> int:
+    def addMAX(self, var: pyagrum.DiscreteVariable) -> int:
         r"""
 
         Add a deterministic variable whose value is the maximum of the values of its parents.
@@ -19394,7 +21767,7 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_addMAX(self, var)
 
-    def addMEDIAN(self, var: "pyagrum.DiscreteVariable") -> int:
+    def addMEDIAN(self, var: pyagrum.DiscreteVariable) -> int:
         r"""
 
         Add a deterministic variable whose value is the median of the values of its parents.
@@ -19429,7 +21802,7 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_addMEDIAN(self, var)
 
-    def addMIN(self, var: "pyagrum.DiscreteVariable") -> int:
+    def addMIN(self, var: pyagrum.DiscreteVariable) -> int:
         r"""
 
         Add a deterministic variable whose value is the minimum of the values of its parents.
@@ -19461,7 +21834,7 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_addMIN(self, var)
 
-    def addSUM(self, var: "pyagrum.DiscreteVariable") -> int:
+    def addSUM(self, var: pyagrum.DiscreteVariable) -> int:
         r"""
 
         Add a deterministic variable whose value is the sum of the values of its parents.
@@ -19492,7 +21865,15 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_addSUM(self, var)
 
-    def addWeightedArc(self, *args) -> None:
+    @typing.overload
+    def addWeightedArc(self, tail: int, head: int, causalWeight: float, /) -> None:
+        ...
+
+    @typing.overload
+    def addWeightedArc(self, tail: str, head: str, causalWeight: float, /) -> None:
+        ...
+
+    def addWeightedArc(self, *args):
         r"""
 
         Add an arc in the BN, and update arc.head's CPT.
@@ -19528,7 +21909,15 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_generateCPTs(self)
 
-    def generateCPT(self, *args) -> None:
+    @typing.overload
+    def generateCPT(self, node: int, /) -> None:
+        ...
+
+    @typing.overload
+    def generateCPT(self, name: str, /) -> None:
+        ...
+
+    def generateCPT(self, *args):
         r"""
 
         Randomly generate CPT for a given node in a given structure.
@@ -19544,7 +21933,7 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_generateCPT(self, *args)
 
-    def dag(self) -> "pyagrum.DAG":
+    def dag(self) -> pyagrum.DAG:
         r"""
 
         Returns
@@ -19609,10 +21998,18 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_idFromName(self, name)
 
-    def _variableNodeMap(self) -> "pyagrum.VariableNodeMap":
+    def _variableNodeMap(self) -> pyagrum.VariableNodeMap:
         return _pyagrumcpp.BayesNet__variableNodeMap(self)
 
-    def variable(self, *args) -> "pyagrum.DiscreteVariable":
+    @typing.overload
+    def variable(self, id: int) -> pyagrum.DiscreteVariable:
+        ...
+
+    @typing.overload
+    def variable(self, name: str) -> pyagrum.DiscreteVariable:
+        ...
+
+    def variable(self, *args):
         r"""
 
         Parameters
@@ -19635,7 +22032,7 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_variable(self, *args)
 
-    def nodeId(self, var: "pyagrum.DiscreteVariable") -> int:
+    def nodeId(self, var: pyagrum.DiscreteVariable) -> int:
         r"""
 
         Return the node id of a variable.
@@ -19658,7 +22055,7 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_nodeId(self, var)
 
-    def variableFromName(self, name: str) -> "pyagrum.DiscreteVariable":
+    def variableFromName(self, name: str) -> pyagrum.DiscreteVariable:
         r"""
 
         Return the variable with the given name.
@@ -19871,7 +22268,15 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_minimalCondSet(self, targets, list)
 
-    def isIndependent(self, *args) -> bool:
+    @typing.overload
+    def isIndependent(self, X: object, Y: object) -> bool:
+        ...
+
+    @typing.overload
+    def isIndependent(self, X: object, Y: object, Z: object) -> bool:
+        ...
+
+    def isIndependent(self, *args):
         r"""
 
         check if nodes X and nodes Y are independent given nodes Z
@@ -19898,7 +22303,7 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_isIndependent(self, *args)
 
-    def moralizedAncestralGraph(self, nodes: object) -> "pyagrum.UndiGraph":
+    def moralizedAncestralGraph(self, nodes: object) -> pyagrum.UndiGraph:
         r"""
 
         build a UndiGraph by moralizing the Ancestral Graph of a list of nodes
@@ -20023,8 +22428,31 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_loadGUM(self, name, l, binary)
 
-    def _saveGUM(self, *args) -> None:
-        r"""
+    if typing.TYPE_CHECKING:
+        def _saveGUM(self, name: str, binary: object=None, indent: int=..., /) -> None:
+            r"""
+
+            Save the BayesNet in a jgum (JSON) or bgum (binary/msgpack) file.
+
+            Metadata properties (``software``, ``creation``, ``lastModification``) are updated automatically.
+
+            Parameters
+            ----------
+            name : str
+                the file's path
+            binary : bool
+                if True, write as bgum (msgpack); otherwise write as jgum (JSON) (default: False)
+            indent : int
+                indentation level for JSON output; -1 for compact, 2 for pretty-printed (default: ``pyagrum.config['core','jgumIndent']``)
+
+            See Also
+            --------
+            :ref:`jgum-bgum-format` : complete format reference
+
+            """
+    else:
+        def _saveGUM(self, *args) -> None:
+            r"""
 
         Save the BayesNet in a jgum (JSON) or bgum (binary/msgpack) file.
 
@@ -20044,10 +22472,34 @@ class BayesNet(IBayesNet):
         :ref:`jgum-bgum-format` : complete format reference
 
         """
-        return _pyagrumcpp.BayesNet__saveGUM(self, *args)
+            return _pyagrumcpp.BayesNet__saveGUM(self, *args)
 
-    def _saveGUMstring(self, *args) -> str:
-        r"""
+    if typing.TYPE_CHECKING:
+        def _saveGUMstring(self, indent: int=..., /) -> str:
+            r"""
+
+            Serialize the BayesNet to a jgum JSON string.
+
+            Metadata properties (``software``, ``creation``, ``lastModification``) are updated automatically.
+
+            Parameters
+            ----------
+            indent : int
+                indentation level; -1 for compact, 2 for pretty-printed (default: ``pyagrum.config['core','jgumIndent']``)
+
+            Returns
+            -------
+            str
+                a JSON string representing the BayesNet in jgum format
+
+            See Also
+            --------
+            :ref:`jgum-bgum-format` : complete format reference
+
+            """
+    else:
+        def _saveGUMstring(self, *args) -> str:
+            r"""
 
         Serialize the BayesNet to a jgum JSON string.
 
@@ -20068,7 +22520,7 @@ class BayesNet(IBayesNet):
         :ref:`jgum-bgum-format` : complete format reference
 
         """
-        return _pyagrumcpp.BayesNet__saveGUMstring(self, *args)
+            return _pyagrumcpp.BayesNet__saveGUMstring(self, *args)
 
     def loadGUMstring(self, content: str) -> None:
         r"""
@@ -20114,8 +22566,24 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_loadBIF(self, name, l)
 
-    def saveBIF(self, *args) -> None:
-        r"""
+    if typing.TYPE_CHECKING:
+        def saveBIF(self, name: str, allowModificationWhenSaving: bool=..., /) -> None:
+            r"""
+
+            Save the BayesNet in a BIF file.
+
+            Parameters
+            ----------
+            name : str
+                the file's name
+            allowModificationWhenSaving: bool
+                    by default, ``pyagrum.config['core','allowModificationWhenSaving']`` (False unless configured).
+                    if true, syntax errors are corrected when saving the file. If false, they throw a FatalError.
+
+            """
+    else:
+        def saveBIF(self, *args) -> None:
+            r"""
 
         Save the BayesNet in a BIF file.
 
@@ -20128,7 +22596,7 @@ class BayesNet(IBayesNet):
                 if true, syntax errors are corrected when saving the file. If false, they throw a FatalError.
 
         """
-        return _pyagrumcpp.BayesNet_saveBIF(self, *args)
+            return _pyagrumcpp.BayesNet_saveBIF(self, *args)
 
     def loadDSL(self, name: str, l: object=None) -> str:
         r"""
@@ -20174,8 +22642,24 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_loadXDSL(self, name, l)
 
-    def saveDSL(self, *args) -> None:
-        r"""
+    if typing.TYPE_CHECKING:
+        def saveDSL(self, name: str, allowModificationWhenSaving: bool=..., /) -> None:
+            r"""
+
+            Save the BayesNet in a DSL file.
+
+            Parameters
+            ----------
+            name : str
+                the file's name
+            allowModificationWhenSaving: bool
+                    by default, ``pyagrum.config['core','allowModificationWhenSaving']`` (False unless configured).
+                    if true, syntax errors are corrected when saving the file. If false, they throw a FatalError.
+
+            """
+    else:
+        def saveDSL(self, *args) -> None:
+            r"""
 
         Save the BayesNet in a DSL file.
 
@@ -20188,10 +22672,26 @@ class BayesNet(IBayesNet):
                 if true, syntax errors are corrected when saving the file. If false, they throw a FatalError.
 
         """
-        return _pyagrumcpp.BayesNet_saveDSL(self, *args)
+            return _pyagrumcpp.BayesNet_saveDSL(self, *args)
 
-    def saveXDSL(self, *args) -> None:
-        r"""
+    if typing.TYPE_CHECKING:
+        def saveXDSL(self, name: str, allowModificationWhenSaving: bool=..., /) -> None:
+            r"""
+
+            Save the BayesNet in a XDSL file.
+
+            Parameters
+            ----------
+            name : str
+                the file's name
+            allowModificationWhenSaving: bool
+                    (not used).
+                    if true, syntax errors are corrected when saving the file. If false, they throw a FatalError.
+
+            """
+    else:
+        def saveXDSL(self, *args) -> None:
+            r"""
 
         Save the BayesNet in a XDSL file.
 
@@ -20204,7 +22704,7 @@ class BayesNet(IBayesNet):
                 if true, syntax errors are corrected when saving the file. If false, they throw a FatalError.
 
         """
-        return _pyagrumcpp.BayesNet_saveXDSL(self, *args)
+            return _pyagrumcpp.BayesNet_saveXDSL(self, *args)
 
     def loadNET(self, name: str, l: object=None) -> str:
         r"""
@@ -20228,8 +22728,24 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_loadNET(self, name, l)
 
-    def saveNET(self, *args) -> None:
-        r"""
+    if typing.TYPE_CHECKING:
+        def saveNET(self, name: str, allowModificationWhenSaving: bool=..., /) -> None:
+            r"""
+
+            Save the BayesNet in a NET file.
+
+            Parameters
+            ----------
+            name : str
+                the file's name
+            allowModificationWhenSaving: bool
+                    by default, ``pyagrum.config['core','allowModificationWhenSaving']`` (False unless configured).
+                    if true, syntax errors are corrected when saving the file. If false, they throw a FatalError.
+
+            """
+    else:
+        def saveNET(self, *args) -> None:
+            r"""
 
         Save the BayesNet in a NET file.
 
@@ -20242,7 +22758,7 @@ class BayesNet(IBayesNet):
                 if true, syntax errors are corrected when saving the file. If false, they throw a FatalError.
 
         """
-        return _pyagrumcpp.BayesNet_saveNET(self, *args)
+            return _pyagrumcpp.BayesNet_saveNET(self, *args)
 
     def loadBIFXML(self, name: str, l: object=None) -> str:
         r"""
@@ -20266,8 +22782,24 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_loadBIFXML(self, name, l)
 
-    def saveBIFXML(self, *args) -> None:
-        r"""
+    if typing.TYPE_CHECKING:
+        def saveBIFXML(self, name: str, allowModificationWhenSaving: bool=..., /) -> None:
+            r"""
+
+            Save the BayesNet in a BIFXML file.
+
+            Parameters
+            ----------
+            name : str
+                the file's name
+            allowModificationWhenSaving: bool
+                    by default, ``pyagrum.config['core','allowModificationWhenSaving']`` (False unless configured).
+                    if true, syntax errors are corrected when saving the file. If false, they throw a FatalError.
+
+            """
+    else:
+        def saveBIFXML(self, *args) -> None:
+            r"""
 
         Save the BayesNet in a BIFXML file.
 
@@ -20280,7 +22812,7 @@ class BayesNet(IBayesNet):
                 if true, syntax errors are corrected when saving the file. If false, they throw a FatalError.
 
         """
-        return _pyagrumcpp.BayesNet_saveBIFXML(self, *args)
+            return _pyagrumcpp.BayesNet_saveBIFXML(self, *args)
 
     def loadUAI(self, name: str, l: object=None) -> str:
         r"""
@@ -20304,8 +22836,24 @@ class BayesNet(IBayesNet):
         """
         return _pyagrumcpp.BayesNet_loadUAI(self, name, l)
 
-    def saveUAI(self, *args) -> None:
-        r"""
+    if typing.TYPE_CHECKING:
+        def saveUAI(self, name: str, allowModificationWhenSaving: bool=..., /) -> None:
+            r"""
+
+            Save the BayesNet in an UAI file.
+
+            Parameters
+            ----------
+            name : str
+                the file's name
+            allowModificationWhenSaving: bool
+                    by default, ``pyagrum.config['core','allowModificationWhenSaving']`` (False unless configured).
+                    if true, syntax errors are corrected when saving the file. If false, they throw a FatalError.
+
+            """
+    else:
+        def saveUAI(self, *args) -> None:
+            r"""
 
         Save the BayesNet in an UAI file.
 
@@ -20318,12 +22866,20 @@ class BayesNet(IBayesNet):
                 if true, syntax errors are corrected when saving the file. If false, they throw a FatalError.
 
         """
-        return _pyagrumcpp.BayesNet_saveUAI(self, *args)
+            return _pyagrumcpp.BayesNet_saveUAI(self, *args)
 
-    def _contextualize(self, *args) -> "pyagrum.BayesNet":
+    @typing.overload
+    def _contextualize(self, observations: pyagrum.Instantiation, interventions: pyagrum.Instantiation, /) -> pyagrum.BayesNet:
+        ...
+
+    @typing.overload
+    def _contextualize(self, observations: object, interventions: object, /) -> pyagrum.BayesNet:
+        ...
+
+    def _contextualize(self, *args):
         return _pyagrumcpp.BayesNet__contextualize(self, *args)
 
-    def contextualize(self, observations: dict | None = None, interventions: dict | None = None) -> "pyagrum.BayesNet":
+    def contextualize(self, observations: dict | None = None, interventions: dict | None = None) -> pyagrum.BayesNet:
       """
       Return a new Bayesian network conditioned on observations and interventions.
 
@@ -20459,7 +23015,7 @@ class BayesNetFragment(IBayesNet, ):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
-    def __init__(self, bn: "IBayesNet"):
+    def __init__(self, bn: IBayesNet):
         _pyagrumcpp.BayesNetFragment_swiginit(self, _pyagrumcpp.new_BayesNetFragment(bn))
     __swig_destroy__ = _pyagrumcpp.delete_BayesNetFragment
 
@@ -20527,7 +23083,15 @@ class BayesNetFragment(IBayesNet, ):
         """
         return _pyagrumcpp.BayesNetFragment_whenArcDeleted(self, src, _from, to)
 
-    def cpt(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def cpt(self, varId: int) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def cpt(self, name: str) -> pyagrum.Tensor:
+        ...
+
+    def cpt(self, *args):
         r"""
 
         Returns the CPT of a variable.
@@ -20552,10 +23116,18 @@ class BayesNetFragment(IBayesNet, ):
         """
         return _pyagrumcpp.BayesNetFragment_cpt(self, *args)
 
-    def _variableNodeMap(self) -> "pyagrum.VariableNodeMap":
+    def _variableNodeMap(self) -> pyagrum.VariableNodeMap:
         return _pyagrumcpp.BayesNetFragment__variableNodeMap(self)
 
-    def variable(self, *args) -> "pyagrum.DiscreteVariable":
+    @typing.overload
+    def variable(self, id: int) -> pyagrum.DiscreteVariable:
+        ...
+
+    @typing.overload
+    def variable(self, name: str) -> pyagrum.DiscreteVariable:
+        ...
+
+    def variable(self, *args):
         r"""
 
         Parameters
@@ -20578,7 +23150,7 @@ class BayesNetFragment(IBayesNet, ):
         """
         return _pyagrumcpp.BayesNetFragment_variable(self, *args)
 
-    def nodeId(self, var: "pyagrum.DiscreteVariable") -> int:
+    def nodeId(self, var: pyagrum.DiscreteVariable) -> int:
         r"""
 
         Parameters
@@ -20626,7 +23198,7 @@ class BayesNetFragment(IBayesNet, ):
         """
         return _pyagrumcpp.BayesNetFragment_idFromName(self, name)
 
-    def variableFromName(self, name: str) -> "pyagrum.DiscreteVariable":
+    def variableFromName(self, name: str) -> pyagrum.DiscreteVariable:
         r"""
 
         Parameters
@@ -20647,7 +23219,15 @@ class BayesNetFragment(IBayesNet, ):
         """
         return _pyagrumcpp.BayesNetFragment_variableFromName(self, name)
 
-    def toDot(self, *args) -> str:
+    @typing.overload
+    def toDot(self) -> str:
+        ...
+
+    @typing.overload
+    def toDot(self, options: DotOptions) -> str:
+        ...
+
+    def toDot(self, *args):
         r"""
 
         Parameters
@@ -20663,7 +23243,15 @@ class BayesNetFragment(IBayesNet, ):
         """
         return _pyagrumcpp.BayesNetFragment_toDot(self, *args)
 
-    def isInstalledNode(self, *args) -> bool:
+    @typing.overload
+    def isInstalledNode(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def isInstalledNode(self, name: str, /) -> bool:
+        ...
+
+    def isInstalledNode(self, *args):
         r"""
 
         Check if a node is in the fragment
@@ -20686,7 +23274,15 @@ class BayesNetFragment(IBayesNet, ):
         """
         return _pyagrumcpp.BayesNetFragment_isInstalledNode(self, *args)
 
-    def installNode(self, *args) -> None:
+    @typing.overload
+    def installNode(self, id: int, /) -> None:
+        ...
+
+    @typing.overload
+    def installNode(self, name: str, /) -> None:
+        ...
+
+    def installNode(self, *args):
         r"""
 
         Add a node to the fragment. The arcs that can be added between installed nodes are created.
@@ -20706,7 +23302,15 @@ class BayesNetFragment(IBayesNet, ):
         """
         return _pyagrumcpp.BayesNetFragment_installNode(self, *args)
 
-    def installAscendants(self, *args) -> None:
+    @typing.overload
+    def installAscendants(self, id: int, /) -> None:
+        ...
+
+    @typing.overload
+    def installAscendants(self, name: str, /) -> None:
+        ...
+
+    def installAscendants(self, *args):
         r"""
 
         Add the variable and all its ascendants in the fragment. No inconsistant node are created.
@@ -20724,7 +23328,15 @@ class BayesNetFragment(IBayesNet, ):
         """
         return _pyagrumcpp.BayesNetFragment_installAscendants(self, *args)
 
-    def uninstallNode(self, *args) -> None:
+    @typing.overload
+    def uninstallNode(self, id: int, /) -> None:
+        ...
+
+    @typing.overload
+    def uninstallNode(self, name: str, /) -> None:
+        ...
+
+    def uninstallNode(self, *args):
         r"""
 
         Remove a node from the fragment. The fragment can become inconsistant.
@@ -20742,7 +23354,15 @@ class BayesNetFragment(IBayesNet, ):
         """
         return _pyagrumcpp.BayesNetFragment_uninstallNode(self, *args)
 
-    def installMarginal(self, *args) -> None:
+    @typing.overload
+    def installMarginal(self, id: int, pot: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def installMarginal(self, name: str, pot: Tensor, /) -> None:
+        ...
+
+    def installMarginal(self, *args):
         r"""
 
         Install a local marginal for a node. Doing so, it removes the parents of the node in the fragment.
@@ -20762,7 +23382,15 @@ class BayesNetFragment(IBayesNet, ):
         """
         return _pyagrumcpp.BayesNetFragment_installMarginal(self, *args)
 
-    def installCPT(self, *args) -> None:
+    @typing.overload
+    def installCPT(self, id: int, pot: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def installCPT(self, name: str, pot: Tensor, /) -> None:
+        ...
+
+    def installCPT(self, *args):
         r"""
 
         Install a local CPT for a node. Doing so, it changes the parents of the node in the fragment.
@@ -20782,7 +23410,15 @@ class BayesNetFragment(IBayesNet, ):
         """
         return _pyagrumcpp.BayesNetFragment_installCPT(self, *args)
 
-    def uninstallCPT(self, *args) -> None:
+    @typing.overload
+    def uninstallCPT(self, id: int, /) -> None:
+        ...
+
+    @typing.overload
+    def uninstallCPT(self, name: str, /) -> None:
+        ...
+
+    def uninstallCPT(self, *args):
         r"""
 
         Remove a local CPT. The fragment can become inconsistant.
@@ -20800,7 +23436,19 @@ class BayesNetFragment(IBayesNet, ):
         """
         return _pyagrumcpp.BayesNetFragment_uninstallCPT(self, *args)
 
-    def checkConsistency(self, *args) -> bool:
+    @typing.overload
+    def checkConsistency(self) -> bool:
+        ...
+
+    @typing.overload
+    def checkConsistency(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def checkConsistency(self, name: str, /) -> bool:
+        ...
+
+    def checkConsistency(self, *args):
         r"""
 
         If a variable is added to the fragment but not its parents, there is no CPT consistant for this variable. This function checks the consistency for a variable of for all.
@@ -20823,7 +23471,7 @@ class BayesNetFragment(IBayesNet, ):
         """
         return _pyagrumcpp.BayesNetFragment_checkConsistency(self, *args)
 
-    def toBN(self) -> "pyagrum.BayesNet":
+    def toBN(self) -> pyagrum.BayesNet:
         r"""
 
         Create a BayesNet from a fragment.
@@ -20836,7 +23484,7 @@ class BayesNetFragment(IBayesNet, ):
         """
         return _pyagrumcpp.BayesNetFragment_toBN(self)
 
-    def dag(self) -> "pyagrum.DAG":
+    def dag(self) -> pyagrum.DAG:
         r"""
 
         Returns
@@ -21044,7 +23692,15 @@ class BayesNetFragment(IBayesNet, ):
         """
         return _pyagrumcpp.BayesNetFragment_minimalCondSet(self, targets, list)
 
-    def isIndependent(self, *args) -> bool:
+    @typing.overload
+    def isIndependent(self, X: object, Y: object) -> bool:
+        ...
+
+    @typing.overload
+    def isIndependent(self, X: object, Y: object, Z: object) -> bool:
+        ...
+
+    def isIndependent(self, *args):
         r"""
 
         check if nodes X and nodes Y are independent given nodes Z
@@ -21071,7 +23727,7 @@ class BayesNetFragment(IBayesNet, ):
         """
         return _pyagrumcpp.BayesNetFragment_isIndependent(self, *args)
 
-    def moralizedAncestralGraph(self, nodes: object) -> "pyagrum.UndiGraph":
+    def moralizedAncestralGraph(self, nodes: object) -> pyagrum.UndiGraph:
         r"""
 
         build a UndiGraph by moralizing the Ancestral Graph of a list of nodes
@@ -21139,17 +23795,33 @@ class _BNMutilation(object):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
-    def __init__(self, bn: "pyagrum.BayesNet"):
+    def __init__(self, bn: pyagrum.BayesNet):
         _pyagrumcpp._BNMutilation_swiginit(self, _pyagrumcpp.new__BNMutilation(bn))
     __swig_destroy__ = _pyagrumcpp.delete__BNMutilation
 
-    def addIntervention(self, *args) -> None:
+    @typing.overload
+    def addIntervention(self, node: int, value: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def addIntervention(self, name: str, value: tuple[float, ...], /) -> None:
+        ...
+
+    def addIntervention(self, *args):
         return _pyagrumcpp._BNMutilation_addIntervention(self, *args)
 
-    def addObservation(self, *args) -> None:
+    @typing.overload
+    def addObservation(self, node: int, value: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def addObservation(self, name: str, value: tuple[float, ...], /) -> None:
+        ...
+
+    def addObservation(self, *args):
         return _pyagrumcpp._BNMutilation_addObservation(self, *args)
 
-    def mutilatedBN(self) -> "pyagrum.BayesNet":
+    def mutilatedBN(self) -> pyagrum.BayesNet:
         return _pyagrumcpp._BNMutilation_mutilatedBN(self)
 
     def evidenceNodes(self) -> set[int]:
@@ -21172,36 +23844,40 @@ class LazyPropagation(object):
     """
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
-    __repr__ = _swig_repr
 
-    def __init__(self, *args):
+    if typing.TYPE_CHECKING:
+        def __init__(self, BN: IBayesNet, barren_type: int=..., use_binary_join_tree: bool=True, /):
+            ...
+    else:
+        def __init__(self, *args):
 
-        if len(args) > 1:
-          import warnings
+            if len(args) > 1:
+              import warnings
 
-          old_call = (len(args) > 3#one argument more than the new signature
-                      or (len(args) == 3 and not isinstance(args[2], bool))#a type, not a bool, in 3rd
-                      or args[1] not in (0, 1))#a finder type that is not a barren nodes type
-          if old_call:
-            warnings.warn("the relevant tensors finder type (second argument) is deprecated after 3.4.0: "
-                          "the d-separation analysis is always Bayes-Ball, the type is ignored",
-                          DeprecationWarning, stacklevel=2)
-            args = (args[0],) + args[2:]
-          elif len(args) == 2:
-            warnings.warn("the second argument is read as the barren nodes type (the relevant tensors "
-                          "finder type is deprecated after 3.4.0): use setFindBarrenNodesType to avoid "
-                          "this warning", DeprecationWarning, stacklevel=2)
+              old_call = (len(args) > 3#one argument more than the new signature
+                          or (len(args) == 3 and not isinstance(args[2], bool))#a type, not a bool, in 3rd
+                          or args[1] not in (0, 1))#a finder type that is not a barren nodes type
+              if old_call:
+                warnings.warn("the relevant tensors finder type (second argument) is deprecated after 3.4.0: "
+                              "the d-separation analysis is always Bayes-Ball, the type is ignored",
+                              DeprecationWarning, stacklevel=2)
+                args = (args[0],) + args[2:]
+              elif len(args) == 2:
+                warnings.warn("the second argument is read as the barren nodes type (the relevant tensors "
+                              "finder type is deprecated after 3.4.0): use setFindBarrenNodesType to avoid "
+                              "this warning", DeprecationWarning, stacklevel=2)
 
 
-        _pyagrumcpp.LazyPropagation_swiginit(self, _pyagrumcpp.new_LazyPropagation(*args))
+            _pyagrumcpp.LazyPropagation_swiginit(self, _pyagrumcpp.new_LazyPropagation(*args))
 
-        self._model=args[0]
+            self._model=args[0]
 
 
 
     __swig_destroy__ = _pyagrumcpp.delete_LazyPropagation
 
     def setTriangulation(self, new_triangulation: "pyagrum.Triangulation") -> None:
+    def setTriangulation(self, new_triangulation: pyagrum.Triangulation) -> None:
         r"""
 
         Replace the triangulation algorithm used to build the junction tree.
@@ -21237,7 +23913,7 @@ class LazyPropagation(object):
         """
         return _pyagrumcpp.LazyPropagation_setFindBarrenNodesType(self, type)
 
-    def joinTree(self) -> "pyagrum.CliqueGraph":
+    def joinTree(self) -> pyagrum.CliqueGraph:
         r"""
 
         Returns
@@ -21248,7 +23924,7 @@ class LazyPropagation(object):
         """
         return _pyagrumcpp.LazyPropagation_joinTree(self)
 
-    def junctionTree(self) -> "pyagrum.JunctionTree":
+    def junctionTree(self) -> pyagrum.JunctionTree:
         r"""
 
         Returns
@@ -21297,7 +23973,7 @@ class LazyPropagation(object):
         """
         return _pyagrumcpp.LazyPropagation_evidenceLog2Probability(self)
 
-    def mpe(self) -> "pyagrum.Instantiation":
+    def mpe(self) -> pyagrum.Instantiation:
         r"""
 
         Find the Most Probable Explanation (MPE) given the evidence (if any) added into LazyPropagation
@@ -21310,7 +23986,7 @@ class LazyPropagation(object):
         """
         return _pyagrumcpp.LazyPropagation_mpe(self)
 
-    def mpeLog2Posterior(self) -> tuple["pyagrum.Instantiation",float]:
+    def mpeLog2Posterior(self) -> tuple[pyagrum.Instantiation,float]:
         r"""
 
         Find the Most Probable Explanation (MPE) given the evidence (if any) added into LazyPropagation as well as the log2 of its posterior probability
@@ -21459,7 +24135,7 @@ class LazyPropagation(object):
         """
         return _pyagrumcpp.LazyPropagation_targets(self)
 
-    def evidenceImpact(self, target: object, evs: object) -> "pyagrum.Tensor":
+    def evidenceImpact(self, target: object, evs: object) -> pyagrum.Tensor:
         r"""
 
         Create a `pyagrum.Tensor` for P(target|evs) (for all instanciation of target and evs)
@@ -21503,7 +24179,7 @@ class LazyPropagation(object):
         """
         return _pyagrumcpp.LazyPropagation_jointMutualInformation(self, targets)
 
-    def jointPosterior(self, targets: object) -> "pyagrum.Tensor":
+    def jointPosterior(self, targets: object) -> pyagrum.Tensor:
         r"""
 
         Compute the joint posterior of a set of nodes.
@@ -21640,7 +24316,35 @@ class LazyPropagation(object):
         """
         return _pyagrumcpp.LazyPropagation_makeInference(self)
 
-    def addEvidence(self, *args) -> None:
+    @typing.overload
+    def addEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def addEvidence(self, *args):
         r"""
 
         Adds a new evidence on a node (might be soft or hard).
@@ -21678,7 +24382,35 @@ class LazyPropagation(object):
         """
         return _pyagrumcpp.LazyPropagation_addEvidence(self, *args)
 
-    def chgEvidence(self, *args) -> None:
+    @typing.overload
+    def chgEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def chgEvidence(self, *args):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
@@ -21714,7 +24446,19 @@ class LazyPropagation(object):
         """
         return _pyagrumcpp.LazyPropagation_chgEvidence(self, *args)
 
-    def hasEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasEvidence(self) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasEvidence(self, *args):
         r"""
 
         Indicates whether a node has received evidence or, without argument, whether at least one node has.
@@ -21759,7 +24503,15 @@ class LazyPropagation(object):
         """
         return _pyagrumcpp.LazyPropagation_invalidateTensors(self)
 
-    def eraseEvidence(self, *args) -> None:
+    @typing.overload
+    def eraseEvidence(self, id: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseEvidence(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseEvidence(self, *args):
         r"""
 
         Remove the evidence, if any, corresponding to the node Id or name.
@@ -21779,7 +24531,15 @@ class LazyPropagation(object):
         """
         return _pyagrumcpp.LazyPropagation_eraseEvidence(self, *args)
 
-    def hasHardEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasHardEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasHardEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasHardEvidence(self, *args):
         r"""
 
         Parameters
@@ -21802,7 +24562,15 @@ class LazyPropagation(object):
         """
         return _pyagrumcpp.LazyPropagation_hasHardEvidence(self, *args)
 
-    def hasSoftEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasSoftEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasSoftEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasSoftEvidence(self, *args):
         r"""
 
         Parameters
@@ -21876,7 +24644,15 @@ class LazyPropagation(object):
         """
         return _pyagrumcpp.LazyPropagation_addAllTargets(self)
 
-    def addTarget(self, *args) -> None:
+    @typing.overload
+    def addTarget(self, target: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addTarget(self, nodeName: str, /) -> None:
+        ...
+
+    def addTarget(self, *args):
         r"""
 
         Add a marginal target to the list of targets.
@@ -21896,7 +24672,15 @@ class LazyPropagation(object):
         """
         return _pyagrumcpp.LazyPropagation_addTarget(self, *args)
 
-    def eraseTarget(self, *args) -> None:
+    @typing.overload
+    def eraseTarget(self, target: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseTarget(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseTarget(self, *args):
         r"""
 
         Remove, if existing, the marginal target.
@@ -21918,7 +24702,15 @@ class LazyPropagation(object):
         """
         return _pyagrumcpp.LazyPropagation_eraseTarget(self, *args)
 
-    def isTarget(self, *args) -> bool:
+    @typing.overload
+    def isTarget(self, variable: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def isTarget(self, nodeName: str, /) -> bool:
+        ...
+
+    def isTarget(self, *args):
         r"""
 
         Parameters
@@ -21954,7 +24746,15 @@ class LazyPropagation(object):
         """
         return _pyagrumcpp.LazyPropagation_nbrTargets(self)
 
-    def H(self, *args) -> float:
+    @typing.overload
+    def H(self, X: int, /) -> float:
+        ...
+
+    @typing.overload
+    def H(self, nodeName: str, /) -> float:
+        ...
+
+    def H(self, *args):
         r"""
 
         Parameters
@@ -21972,7 +24772,7 @@ class LazyPropagation(object):
         """
         return _pyagrumcpp.LazyPropagation_H(self, *args)
 
-    def BN(self) -> "pyagrum.IBayesNet":
+    def BN(self) -> pyagrum.IBayesNet:
         r"""
 
         Returns
@@ -21988,7 +24788,19 @@ class LazyPropagation(object):
         """
         return _pyagrumcpp.LazyPropagation_BN(self)
 
-    def posterior(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def posterior(self, var: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posterior(self, nodeName: str, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posterior(self, nodeName: str, /) -> pyagrum.Tensor:
+        ...
+
+    def posterior(self, *args):
         r"""
 
         Computes and returns the posterior of a node.
@@ -22040,7 +24852,15 @@ class LazyPropagation(object):
         """
         return _pyagrumcpp.LazyPropagation_nbrJointTargets(self)
 
-    def evidenceJointImpact(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def evidenceJointImpact(self, targets: tuple[str, ...], evs: tuple[str, ...], /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def evidenceJointImpact(self, targets: object, evs: object, /) -> pyagrum.Tensor:
+        ...
+
+    def evidenceJointImpact(self, *args):
         r"""
 
         Create a `pyagrum.Tensor` for P(joint targets|evs) (for all instanciation of targets and evs)
@@ -22151,36 +24971,40 @@ class ShaferShenoyInference(object):
     """
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
-    __repr__ = _swig_repr
 
-    def __init__(self, *args):
+    if typing.TYPE_CHECKING:
+        def __init__(self, BN: IBayesNet, barren_type: int=..., use_binary_join_tree: bool=True, /):
+            ...
+    else:
+        def __init__(self, *args):
 
-        if len(args) > 1:
-          import warnings
+            if len(args) > 1:
+              import warnings
 
-          old_call = (len(args) > 3#one argument more than the new signature
-                      or (len(args) == 3 and not isinstance(args[2], bool))#a type, not a bool, in 3rd
-                      or args[1] not in (0, 1))#a finder type that is not a barren nodes type
-          if old_call:
-            warnings.warn("the relevant tensors finder type (second argument) is deprecated after 3.4.0: "
-                          "the d-separation analysis is always Bayes-Ball, the type is ignored",
-                          DeprecationWarning, stacklevel=2)
-            args = (args[0],) + args[2:]
-          elif len(args) == 2:
-            warnings.warn("the second argument is read as the barren nodes type (the relevant tensors "
-                          "finder type is deprecated after 3.4.0): use setFindBarrenNodesType to avoid "
-                          "this warning", DeprecationWarning, stacklevel=2)
+              old_call = (len(args) > 3#one argument more than the new signature
+                          or (len(args) == 3 and not isinstance(args[2], bool))#a type, not a bool, in 3rd
+                          or args[1] not in (0, 1))#a finder type that is not a barren nodes type
+              if old_call:
+                warnings.warn("the relevant tensors finder type (second argument) is deprecated after 3.4.0: "
+                              "the d-separation analysis is always Bayes-Ball, the type is ignored",
+                              DeprecationWarning, stacklevel=2)
+                args = (args[0],) + args[2:]
+              elif len(args) == 2:
+                warnings.warn("the second argument is read as the barren nodes type (the relevant tensors "
+                              "finder type is deprecated after 3.4.0): use setFindBarrenNodesType to avoid "
+                              "this warning", DeprecationWarning, stacklevel=2)
 
 
-        _pyagrumcpp.ShaferShenoyInference_swiginit(self, _pyagrumcpp.new_ShaferShenoyInference(*args))
+            _pyagrumcpp.ShaferShenoyInference_swiginit(self, _pyagrumcpp.new_ShaferShenoyInference(*args))
 
-        self._model=args[0]
+            self._model=args[0]
 
 
 
     __swig_destroy__ = _pyagrumcpp.delete_ShaferShenoyInference
 
     def setTriangulation(self, new_triangulation: "pyagrum.Triangulation") -> None:
+    def setTriangulation(self, new_triangulation: pyagrum.Triangulation) -> None:
         r"""
 
         Replace the triangulation algorithm used to build the junction tree.
@@ -22216,7 +25040,7 @@ class ShaferShenoyInference(object):
         """
         return _pyagrumcpp.ShaferShenoyInference_setFindBarrenNodesType(self, type)
 
-    def joinTree(self) -> "pyagrum.CliqueGraph":
+    def joinTree(self) -> pyagrum.CliqueGraph:
         r"""
 
         Returns
@@ -22227,7 +25051,7 @@ class ShaferShenoyInference(object):
         """
         return _pyagrumcpp.ShaferShenoyInference_joinTree(self)
 
-    def junctionTree(self) -> "pyagrum.JunctionTree":
+    def junctionTree(self) -> pyagrum.JunctionTree:
         r"""
 
         Returns
@@ -22412,7 +25236,7 @@ class ShaferShenoyInference(object):
         """
         return _pyagrumcpp.ShaferShenoyInference_targets(self)
 
-    def evidenceImpact(self, target: object, evs: object) -> "pyagrum.Tensor":
+    def evidenceImpact(self, target: object, evs: object) -> pyagrum.Tensor:
         r"""
 
         Create a `pyagrum.Tensor` for P(target|evs) (for all instanciation of target and evs)
@@ -22456,7 +25280,7 @@ class ShaferShenoyInference(object):
         """
         return _pyagrumcpp.ShaferShenoyInference_jointMutualInformation(self, targets)
 
-    def jointPosterior(self, targets: object) -> "pyagrum.Tensor":
+    def jointPosterior(self, targets: object) -> pyagrum.Tensor:
         r"""
 
         Compute the joint posterior of a set of nodes.
@@ -22593,7 +25417,35 @@ class ShaferShenoyInference(object):
         """
         return _pyagrumcpp.ShaferShenoyInference_makeInference(self)
 
-    def addEvidence(self, *args) -> None:
+    @typing.overload
+    def addEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def addEvidence(self, *args):
         r"""
 
         Adds a new evidence on a node (might be soft or hard).
@@ -22631,7 +25483,35 @@ class ShaferShenoyInference(object):
         """
         return _pyagrumcpp.ShaferShenoyInference_addEvidence(self, *args)
 
-    def chgEvidence(self, *args) -> None:
+    @typing.overload
+    def chgEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def chgEvidence(self, *args):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
@@ -22667,7 +25547,19 @@ class ShaferShenoyInference(object):
         """
         return _pyagrumcpp.ShaferShenoyInference_chgEvidence(self, *args)
 
-    def hasEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasEvidence(self) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasEvidence(self, *args):
         r"""
 
         Indicates whether a node has received evidence or, without argument, whether at least one node has.
@@ -22712,7 +25604,15 @@ class ShaferShenoyInference(object):
         """
         return _pyagrumcpp.ShaferShenoyInference_invalidateTensors(self)
 
-    def eraseEvidence(self, *args) -> None:
+    @typing.overload
+    def eraseEvidence(self, id: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseEvidence(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseEvidence(self, *args):
         r"""
 
         Remove the evidence, if any, corresponding to the node Id or name.
@@ -22732,7 +25632,15 @@ class ShaferShenoyInference(object):
         """
         return _pyagrumcpp.ShaferShenoyInference_eraseEvidence(self, *args)
 
-    def hasHardEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasHardEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasHardEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasHardEvidence(self, *args):
         r"""
 
         Parameters
@@ -22755,7 +25663,15 @@ class ShaferShenoyInference(object):
         """
         return _pyagrumcpp.ShaferShenoyInference_hasHardEvidence(self, *args)
 
-    def hasSoftEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasSoftEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasSoftEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasSoftEvidence(self, *args):
         r"""
 
         Parameters
@@ -22829,7 +25745,15 @@ class ShaferShenoyInference(object):
         """
         return _pyagrumcpp.ShaferShenoyInference_addAllTargets(self)
 
-    def addTarget(self, *args) -> None:
+    @typing.overload
+    def addTarget(self, target: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addTarget(self, nodeName: str, /) -> None:
+        ...
+
+    def addTarget(self, *args):
         r"""
 
         Add a marginal target to the list of targets.
@@ -22849,7 +25773,15 @@ class ShaferShenoyInference(object):
         """
         return _pyagrumcpp.ShaferShenoyInference_addTarget(self, *args)
 
-    def eraseTarget(self, *args) -> None:
+    @typing.overload
+    def eraseTarget(self, target: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseTarget(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseTarget(self, *args):
         r"""
 
         Remove, if existing, the marginal target.
@@ -22871,7 +25803,15 @@ class ShaferShenoyInference(object):
         """
         return _pyagrumcpp.ShaferShenoyInference_eraseTarget(self, *args)
 
-    def isTarget(self, *args) -> bool:
+    @typing.overload
+    def isTarget(self, variable: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def isTarget(self, nodeName: str, /) -> bool:
+        ...
+
+    def isTarget(self, *args):
         r"""
 
         Parameters
@@ -22907,7 +25847,15 @@ class ShaferShenoyInference(object):
         """
         return _pyagrumcpp.ShaferShenoyInference_nbrTargets(self)
 
-    def H(self, *args) -> float:
+    @typing.overload
+    def H(self, X: int, /) -> float:
+        ...
+
+    @typing.overload
+    def H(self, nodeName: str, /) -> float:
+        ...
+
+    def H(self, *args):
         r"""
 
         Parameters
@@ -22925,7 +25873,7 @@ class ShaferShenoyInference(object):
         """
         return _pyagrumcpp.ShaferShenoyInference_H(self, *args)
 
-    def BN(self) -> "pyagrum.IBayesNet":
+    def BN(self) -> pyagrum.IBayesNet:
         r"""
 
         Returns
@@ -22941,7 +25889,19 @@ class ShaferShenoyInference(object):
         """
         return _pyagrumcpp.ShaferShenoyInference_BN(self)
 
-    def posterior(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def posterior(self, var: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posterior(self, nodeName: str, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posterior(self, nodeName: str, /) -> pyagrum.Tensor:
+        ...
+
+    def posterior(self, *args):
         r"""
 
         Computes and returns the posterior of a node.
@@ -22993,7 +25953,15 @@ class ShaferShenoyInference(object):
         """
         return _pyagrumcpp.ShaferShenoyInference_nbrJointTargets(self)
 
-    def evidenceJointImpact(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def evidenceJointImpact(self, targets: tuple[str, ...], evs: tuple[str, ...], /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def evidenceJointImpact(self, targets: object, evs: object, /) -> pyagrum.Tensor:
+        ...
+
+    def evidenceJointImpact(self, *args):
         r"""
 
         Create a `pyagrum.Tensor` for P(joint targets|evs) (for all instanciation of targets and evs)
@@ -23108,36 +26076,40 @@ class VariableElimination(object):
     """
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
-    __repr__ = _swig_repr
 
-    def __init__(self, *args):
+    if typing.TYPE_CHECKING:
+        def __init__(self, BN: IBayesNet, barren_type: int=..., /):
+            ...
+    else:
+        def __init__(self, *args):
 
-        if len(args) > 1:
-          import warnings
+            if len(args) > 1:
+              import warnings
 
-          old_call = (len(args) > 2#one argument more than the new signature
-                      or (len(args) == 3 and not isinstance(args[2], bool))#a type, not a bool, in 3rd
-                      or args[1] not in (0, 1))#a finder type that is not a barren nodes type
-          if old_call:
-            warnings.warn("the relevant tensors finder type (second argument) is deprecated after 3.4.0: "
-                          "the d-separation analysis is always Bayes-Ball, the type is ignored",
-                          DeprecationWarning, stacklevel=2)
-            args = (args[0],) + args[2:]
-          elif len(args) == 2:
-            warnings.warn("the second argument is read as the barren nodes type (the relevant tensors "
-                          "finder type is deprecated after 3.4.0): use setFindBarrenNodesType to avoid "
-                          "this warning", DeprecationWarning, stacklevel=2)
+              old_call = (len(args) > 2#one argument more than the new signature
+                          or (len(args) == 3 and not isinstance(args[2], bool))#a type, not a bool, in 3rd
+                          or args[1] not in (0, 1))#a finder type that is not a barren nodes type
+              if old_call:
+                warnings.warn("the relevant tensors finder type (second argument) is deprecated after 3.4.0: "
+                              "the d-separation analysis is always Bayes-Ball, the type is ignored",
+                              DeprecationWarning, stacklevel=2)
+                args = (args[0],) + args[2:]
+              elif len(args) == 2:
+                warnings.warn("the second argument is read as the barren nodes type (the relevant tensors "
+                              "finder type is deprecated after 3.4.0): use setFindBarrenNodesType to avoid "
+                              "this warning", DeprecationWarning, stacklevel=2)
 
 
-        _pyagrumcpp.VariableElimination_swiginit(self, _pyagrumcpp.new_VariableElimination(*args))
+            _pyagrumcpp.VariableElimination_swiginit(self, _pyagrumcpp.new_VariableElimination(*args))
 
-        self._model=args[0]
+            self._model=args[0]
 
 
 
     __swig_destroy__ = _pyagrumcpp.delete_VariableElimination
 
     def setTriangulation(self, new_triangulation: "pyagrum.Triangulation") -> None:
+    def setTriangulation(self, new_triangulation: pyagrum.Triangulation) -> None:
         r"""
 
         Replace the triangulation algorithm used to build the junction tree.
@@ -23173,7 +26145,15 @@ class VariableElimination(object):
         """
         return _pyagrumcpp.VariableElimination_setFindBarrenNodesType(self, type)
 
-    def junctionTree(self, *args) -> "pyagrum.JunctionTree":
+    @typing.overload
+    def junctionTree(self, id: int, /) -> pyagrum.JunctionTree:
+        ...
+
+    @typing.overload
+    def junctionTree(self, nodeName: str, /) -> pyagrum.JunctionTree:
+        ...
+
+    def junctionTree(self, *args):
         r"""
 
         Give the junction tree used to compute the posterior of a node.
@@ -23336,7 +26316,7 @@ class VariableElimination(object):
         """
         return _pyagrumcpp.VariableElimination_targets(self)
 
-    def evidenceImpact(self, target: object, evs: object) -> "pyagrum.Tensor":
+    def evidenceImpact(self, target: object, evs: object) -> pyagrum.Tensor:
         r"""
 
         Create a `pyagrum.Tensor` for P(target|evs) (for all instanciation of target and evs)
@@ -23380,7 +26360,7 @@ class VariableElimination(object):
         """
         return _pyagrumcpp.VariableElimination_jointMutualInformation(self, targets)
 
-    def jointPosterior(self, targets: object) -> "pyagrum.Tensor":
+    def jointPosterior(self, targets: object) -> pyagrum.Tensor:
         r"""
 
         Compute the joint posterior of a set of nodes.
@@ -23517,7 +26497,35 @@ class VariableElimination(object):
         """
         return _pyagrumcpp.VariableElimination_makeInference(self)
 
-    def addEvidence(self, *args) -> None:
+    @typing.overload
+    def addEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def addEvidence(self, *args):
         r"""
 
         Adds a new evidence on a node (might be soft or hard).
@@ -23555,7 +26563,35 @@ class VariableElimination(object):
         """
         return _pyagrumcpp.VariableElimination_addEvidence(self, *args)
 
-    def chgEvidence(self, *args) -> None:
+    @typing.overload
+    def chgEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def chgEvidence(self, *args):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
@@ -23591,7 +26627,19 @@ class VariableElimination(object):
         """
         return _pyagrumcpp.VariableElimination_chgEvidence(self, *args)
 
-    def hasEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasEvidence(self) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasEvidence(self, *args):
         r"""
 
         Indicates whether a node has received evidence or, without argument, whether at least one node has.
@@ -23636,7 +26684,15 @@ class VariableElimination(object):
         """
         return _pyagrumcpp.VariableElimination_invalidateTensors(self)
 
-    def eraseEvidence(self, *args) -> None:
+    @typing.overload
+    def eraseEvidence(self, id: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseEvidence(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseEvidence(self, *args):
         r"""
 
         Remove the evidence, if any, corresponding to the node Id or name.
@@ -23656,7 +26712,15 @@ class VariableElimination(object):
         """
         return _pyagrumcpp.VariableElimination_eraseEvidence(self, *args)
 
-    def hasHardEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasHardEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasHardEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasHardEvidence(self, *args):
         r"""
 
         Parameters
@@ -23679,7 +26743,15 @@ class VariableElimination(object):
         """
         return _pyagrumcpp.VariableElimination_hasHardEvidence(self, *args)
 
-    def hasSoftEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasSoftEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasSoftEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasSoftEvidence(self, *args):
         r"""
 
         Parameters
@@ -23753,7 +26825,15 @@ class VariableElimination(object):
         """
         return _pyagrumcpp.VariableElimination_addAllTargets(self)
 
-    def addTarget(self, *args) -> None:
+    @typing.overload
+    def addTarget(self, target: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addTarget(self, nodeName: str, /) -> None:
+        ...
+
+    def addTarget(self, *args):
         r"""
 
         Add a marginal target to the list of targets.
@@ -23773,7 +26853,15 @@ class VariableElimination(object):
         """
         return _pyagrumcpp.VariableElimination_addTarget(self, *args)
 
-    def eraseTarget(self, *args) -> None:
+    @typing.overload
+    def eraseTarget(self, target: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseTarget(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseTarget(self, *args):
         r"""
 
         Remove, if existing, the marginal target.
@@ -23795,7 +26883,15 @@ class VariableElimination(object):
         """
         return _pyagrumcpp.VariableElimination_eraseTarget(self, *args)
 
-    def isTarget(self, *args) -> bool:
+    @typing.overload
+    def isTarget(self, variable: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def isTarget(self, nodeName: str, /) -> bool:
+        ...
+
+    def isTarget(self, *args):
         r"""
 
         Parameters
@@ -23831,7 +26927,15 @@ class VariableElimination(object):
         """
         return _pyagrumcpp.VariableElimination_nbrTargets(self)
 
-    def H(self, *args) -> float:
+    @typing.overload
+    def H(self, X: int, /) -> float:
+        ...
+
+    @typing.overload
+    def H(self, nodeName: str, /) -> float:
+        ...
+
+    def H(self, *args):
         r"""
 
         Parameters
@@ -23849,7 +26953,7 @@ class VariableElimination(object):
         """
         return _pyagrumcpp.VariableElimination_H(self, *args)
 
-    def BN(self) -> "pyagrum.IBayesNet":
+    def BN(self) -> pyagrum.IBayesNet:
         r"""
 
         Returns
@@ -23865,7 +26969,19 @@ class VariableElimination(object):
         """
         return _pyagrumcpp.VariableElimination_BN(self)
 
-    def posterior(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def posterior(self, var: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posterior(self, nodeName: str, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posterior(self, nodeName: str, /) -> pyagrum.Tensor:
+        ...
+
+    def posterior(self, *args):
         r"""
 
         Computes and returns the posterior of a node.
@@ -23917,7 +27033,15 @@ class VariableElimination(object):
         """
         return _pyagrumcpp.VariableElimination_nbrJointTargets(self)
 
-    def evidenceJointImpact(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def evidenceJointImpact(self, targets: tuple[str, ...], evs: tuple[str, ...], /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def evidenceJointImpact(self, targets: object, evs: object, /) -> pyagrum.Tensor:
+        ...
+
+    def evidenceJointImpact(self, *args):
         r"""
 
         Create a `pyagrum.Tensor` for P(joint targets|evs) (for all instanciation of targets and evs)
@@ -24045,9 +27169,8 @@ class GibbsSampling(object):
     """
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
-    __repr__ = _swig_repr
 
-    def __init__(self, bn: "IBayesNet"):
+    def __init__(self, bn: IBayesNet):
         _pyagrumcpp.GibbsSampling_swiginit(self, _pyagrumcpp.new_GibbsSampling(bn))
 
         self._model=bn#BN
@@ -24055,6 +27178,7 @@ class GibbsSampling(object):
 
 
     __swig_destroy__ = _pyagrumcpp.delete_GibbsSampling
+
 
     def setBurnIn(self, b: int) -> None:
         r"""
@@ -24216,7 +27340,7 @@ class GibbsSampling(object):
         """
         return _pyagrumcpp.GibbsSampling_targets(self)
 
-    def evidenceImpact(self, target: object, evs: object) -> "pyagrum.Tensor":
+    def evidenceImpact(self, target: object, evs: object) -> pyagrum.Tensor:
         r"""
 
         Create a `pyagrum.Tensor` for P(target|evs) (for all instanciation of target and evs)
@@ -24568,7 +27692,15 @@ class GibbsSampling(object):
         """
         return _pyagrumcpp.GibbsSampling_makeInference(self)
 
-    def posterior(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def posterior(self, var: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posterior(self, nodeName: str, /) -> pyagrum.Tensor:
+        ...
+
+    def posterior(self, *args):
         r"""
 
         Computes and returns the posterior of a node.
@@ -24593,7 +27725,35 @@ class GibbsSampling(object):
         """
         return _pyagrumcpp.GibbsSampling_posterior(self, *args)
 
-    def addEvidence(self, *args) -> None:
+    @typing.overload
+    def addEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def addEvidence(self, *args):
         r"""
 
         Adds a new evidence on a node (might be soft or hard).
@@ -24631,7 +27791,35 @@ class GibbsSampling(object):
         """
         return _pyagrumcpp.GibbsSampling_addEvidence(self, *args)
 
-    def chgEvidence(self, *args) -> None:
+    @typing.overload
+    def chgEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def chgEvidence(self, *args):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
@@ -24667,7 +27855,19 @@ class GibbsSampling(object):
         """
         return _pyagrumcpp.GibbsSampling_chgEvidence(self, *args)
 
-    def hasEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasEvidence(self) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasEvidence(self, *args):
         r"""
 
         Indicates whether a node has received evidence or, without argument, whether at least one node has.
@@ -24712,7 +27912,15 @@ class GibbsSampling(object):
         """
         return _pyagrumcpp.GibbsSampling_invalidateTensors(self)
 
-    def eraseEvidence(self, *args) -> None:
+    @typing.overload
+    def eraseEvidence(self, id: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseEvidence(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseEvidence(self, *args):
         r"""
 
         Remove the evidence, if any, corresponding to the node Id or name.
@@ -24732,7 +27940,15 @@ class GibbsSampling(object):
         """
         return _pyagrumcpp.GibbsSampling_eraseEvidence(self, *args)
 
-    def hasHardEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasHardEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasHardEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasHardEvidence(self, *args):
         r"""
 
         Parameters
@@ -24755,7 +27971,15 @@ class GibbsSampling(object):
         """
         return _pyagrumcpp.GibbsSampling_hasHardEvidence(self, *args)
 
-    def hasSoftEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasSoftEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasSoftEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasSoftEvidence(self, *args):
         r"""
 
         Parameters
@@ -24829,7 +28053,15 @@ class GibbsSampling(object):
         """
         return _pyagrumcpp.GibbsSampling_addAllTargets(self)
 
-    def addTarget(self, *args) -> None:
+    @typing.overload
+    def addTarget(self, target: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addTarget(self, nodeName: str, /) -> None:
+        ...
+
+    def addTarget(self, *args):
         r"""
 
         Add a marginal target to the list of targets.
@@ -24849,7 +28081,15 @@ class GibbsSampling(object):
         """
         return _pyagrumcpp.GibbsSampling_addTarget(self, *args)
 
-    def eraseTarget(self, *args) -> None:
+    @typing.overload
+    def eraseTarget(self, target: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseTarget(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseTarget(self, *args):
         r"""
 
         Remove, if existing, the marginal target.
@@ -24871,7 +28111,15 @@ class GibbsSampling(object):
         """
         return _pyagrumcpp.GibbsSampling_eraseTarget(self, *args)
 
-    def isTarget(self, *args) -> bool:
+    @typing.overload
+    def isTarget(self, variable: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def isTarget(self, nodeName: str, /) -> bool:
+        ...
+
+    def isTarget(self, *args):
         r"""
 
         Parameters
@@ -24907,7 +28155,15 @@ class GibbsSampling(object):
         """
         return _pyagrumcpp.GibbsSampling_nbrTargets(self)
 
-    def H(self, *args) -> float:
+    @typing.overload
+    def H(self, X: int, /) -> float:
+        ...
+
+    @typing.overload
+    def H(self, nodeName: str, /) -> float:
+        ...
+
+    def H(self, *args):
         r"""
 
         Parameters
@@ -24925,7 +28181,7 @@ class GibbsSampling(object):
         """
         return _pyagrumcpp.GibbsSampling_H(self, *args)
 
-    def BN(self) -> "pyagrum.IBayesNet":
+    def BN(self) -> pyagrum.IBayesNet:
         r"""
 
         Returns
@@ -24941,7 +28197,15 @@ class GibbsSampling(object):
         """
         return _pyagrumcpp.GibbsSampling_BN(self)
 
-    def currentPosterior(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def currentPosterior(self, id: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def currentPosterior(self, name: str, /) -> pyagrum.Tensor:
+        ...
+
+    def currentPosterior(self, *args):
         r"""
 
         Returns the current estimation of the posterior of a node (for instance during the inference, in a listener). It is
@@ -25040,9 +28304,8 @@ class ImportanceSampling(object):
     """
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
-    __repr__ = _swig_repr
 
-    def __init__(self, bn: "IBayesNet"):
+    def __init__(self, bn: IBayesNet):
         _pyagrumcpp.ImportanceSampling_swiginit(self, _pyagrumcpp.new_ImportanceSampling(bn))
 
         self._model=bn#BN
@@ -25187,7 +28450,7 @@ class ImportanceSampling(object):
         """
         return _pyagrumcpp.ImportanceSampling_targets(self)
 
-    def evidenceImpact(self, target: object, evs: object) -> "pyagrum.Tensor":
+    def evidenceImpact(self, target: object, evs: object) -> pyagrum.Tensor:
         r"""
 
         Create a `pyagrum.Tensor` for P(target|evs) (for all instanciation of target and evs)
@@ -25539,7 +28802,15 @@ class ImportanceSampling(object):
         """
         return _pyagrumcpp.ImportanceSampling_makeInference(self)
 
-    def posterior(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def posterior(self, var: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posterior(self, nodeName: str, /) -> pyagrum.Tensor:
+        ...
+
+    def posterior(self, *args):
         r"""
 
         Computes and returns the posterior of a node.
@@ -25564,7 +28835,35 @@ class ImportanceSampling(object):
         """
         return _pyagrumcpp.ImportanceSampling_posterior(self, *args)
 
-    def addEvidence(self, *args) -> None:
+    @typing.overload
+    def addEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def addEvidence(self, *args):
         r"""
 
         Adds a new evidence on a node (might be soft or hard).
@@ -25602,7 +28901,35 @@ class ImportanceSampling(object):
         """
         return _pyagrumcpp.ImportanceSampling_addEvidence(self, *args)
 
-    def chgEvidence(self, *args) -> None:
+    @typing.overload
+    def chgEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def chgEvidence(self, *args):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
@@ -25638,7 +28965,19 @@ class ImportanceSampling(object):
         """
         return _pyagrumcpp.ImportanceSampling_chgEvidence(self, *args)
 
-    def hasEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasEvidence(self) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasEvidence(self, *args):
         r"""
 
         Indicates whether a node has received evidence or, without argument, whether at least one node has.
@@ -25683,7 +29022,15 @@ class ImportanceSampling(object):
         """
         return _pyagrumcpp.ImportanceSampling_invalidateTensors(self)
 
-    def eraseEvidence(self, *args) -> None:
+    @typing.overload
+    def eraseEvidence(self, id: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseEvidence(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseEvidence(self, *args):
         r"""
 
         Remove the evidence, if any, corresponding to the node Id or name.
@@ -25703,7 +29050,15 @@ class ImportanceSampling(object):
         """
         return _pyagrumcpp.ImportanceSampling_eraseEvidence(self, *args)
 
-    def hasHardEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasHardEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasHardEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasHardEvidence(self, *args):
         r"""
 
         Parameters
@@ -25726,7 +29081,15 @@ class ImportanceSampling(object):
         """
         return _pyagrumcpp.ImportanceSampling_hasHardEvidence(self, *args)
 
-    def hasSoftEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasSoftEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasSoftEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasSoftEvidence(self, *args):
         r"""
 
         Parameters
@@ -25800,7 +29163,15 @@ class ImportanceSampling(object):
         """
         return _pyagrumcpp.ImportanceSampling_addAllTargets(self)
 
-    def addTarget(self, *args) -> None:
+    @typing.overload
+    def addTarget(self, target: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addTarget(self, nodeName: str, /) -> None:
+        ...
+
+    def addTarget(self, *args):
         r"""
 
         Add a marginal target to the list of targets.
@@ -25820,7 +29191,15 @@ class ImportanceSampling(object):
         """
         return _pyagrumcpp.ImportanceSampling_addTarget(self, *args)
 
-    def eraseTarget(self, *args) -> None:
+    @typing.overload
+    def eraseTarget(self, target: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseTarget(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseTarget(self, *args):
         r"""
 
         Remove, if existing, the marginal target.
@@ -25842,7 +29221,15 @@ class ImportanceSampling(object):
         """
         return _pyagrumcpp.ImportanceSampling_eraseTarget(self, *args)
 
-    def isTarget(self, *args) -> bool:
+    @typing.overload
+    def isTarget(self, variable: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def isTarget(self, nodeName: str, /) -> bool:
+        ...
+
+    def isTarget(self, *args):
         r"""
 
         Parameters
@@ -25878,7 +29265,15 @@ class ImportanceSampling(object):
         """
         return _pyagrumcpp.ImportanceSampling_nbrTargets(self)
 
-    def H(self, *args) -> float:
+    @typing.overload
+    def H(self, X: int, /) -> float:
+        ...
+
+    @typing.overload
+    def H(self, nodeName: str, /) -> float:
+        ...
+
+    def H(self, *args):
         r"""
 
         Parameters
@@ -25896,7 +29291,7 @@ class ImportanceSampling(object):
         """
         return _pyagrumcpp.ImportanceSampling_H(self, *args)
 
-    def BN(self) -> "pyagrum.IBayesNet":
+    def BN(self) -> pyagrum.IBayesNet:
         r"""
 
         Returns
@@ -25912,7 +29307,15 @@ class ImportanceSampling(object):
         """
         return _pyagrumcpp.ImportanceSampling_BN(self)
 
-    def currentPosterior(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def currentPosterior(self, id: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def currentPosterior(self, name: str, /) -> pyagrum.Tensor:
+        ...
+
+    def currentPosterior(self, *args):
         r"""
 
         Returns the current estimation of the posterior of a node (for instance during the inference, in a listener). It is
@@ -25967,9 +29370,8 @@ class WeightedSampling(object):
     """
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
-    __repr__ = _swig_repr
 
-    def __init__(self, bn: "IBayesNet"):
+    def __init__(self, bn: IBayesNet):
         _pyagrumcpp.WeightedSampling_swiginit(self, _pyagrumcpp.new_WeightedSampling(bn))
 
         self._model=bn#BN
@@ -26114,7 +29516,7 @@ class WeightedSampling(object):
         """
         return _pyagrumcpp.WeightedSampling_targets(self)
 
-    def evidenceImpact(self, target: object, evs: object) -> "pyagrum.Tensor":
+    def evidenceImpact(self, target: object, evs: object) -> pyagrum.Tensor:
         r"""
 
         Create a `pyagrum.Tensor` for P(target|evs) (for all instanciation of target and evs)
@@ -26466,7 +29868,15 @@ class WeightedSampling(object):
         """
         return _pyagrumcpp.WeightedSampling_makeInference(self)
 
-    def posterior(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def posterior(self, var: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posterior(self, nodeName: str, /) -> pyagrum.Tensor:
+        ...
+
+    def posterior(self, *args):
         r"""
 
         Computes and returns the posterior of a node.
@@ -26491,7 +29901,35 @@ class WeightedSampling(object):
         """
         return _pyagrumcpp.WeightedSampling_posterior(self, *args)
 
-    def addEvidence(self, *args) -> None:
+    @typing.overload
+    def addEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def addEvidence(self, *args):
         r"""
 
         Adds a new evidence on a node (might be soft or hard).
@@ -26529,7 +29967,35 @@ class WeightedSampling(object):
         """
         return _pyagrumcpp.WeightedSampling_addEvidence(self, *args)
 
-    def chgEvidence(self, *args) -> None:
+    @typing.overload
+    def chgEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def chgEvidence(self, *args):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
@@ -26565,7 +30031,19 @@ class WeightedSampling(object):
         """
         return _pyagrumcpp.WeightedSampling_chgEvidence(self, *args)
 
-    def hasEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasEvidence(self) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasEvidence(self, *args):
         r"""
 
         Indicates whether a node has received evidence or, without argument, whether at least one node has.
@@ -26610,7 +30088,15 @@ class WeightedSampling(object):
         """
         return _pyagrumcpp.WeightedSampling_invalidateTensors(self)
 
-    def eraseEvidence(self, *args) -> None:
+    @typing.overload
+    def eraseEvidence(self, id: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseEvidence(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseEvidence(self, *args):
         r"""
 
         Remove the evidence, if any, corresponding to the node Id or name.
@@ -26630,7 +30116,15 @@ class WeightedSampling(object):
         """
         return _pyagrumcpp.WeightedSampling_eraseEvidence(self, *args)
 
-    def hasHardEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasHardEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasHardEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasHardEvidence(self, *args):
         r"""
 
         Parameters
@@ -26653,7 +30147,15 @@ class WeightedSampling(object):
         """
         return _pyagrumcpp.WeightedSampling_hasHardEvidence(self, *args)
 
-    def hasSoftEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasSoftEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasSoftEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasSoftEvidence(self, *args):
         r"""
 
         Parameters
@@ -26727,7 +30229,15 @@ class WeightedSampling(object):
         """
         return _pyagrumcpp.WeightedSampling_addAllTargets(self)
 
-    def addTarget(self, *args) -> None:
+    @typing.overload
+    def addTarget(self, target: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addTarget(self, nodeName: str, /) -> None:
+        ...
+
+    def addTarget(self, *args):
         r"""
 
         Add a marginal target to the list of targets.
@@ -26747,7 +30257,15 @@ class WeightedSampling(object):
         """
         return _pyagrumcpp.WeightedSampling_addTarget(self, *args)
 
-    def eraseTarget(self, *args) -> None:
+    @typing.overload
+    def eraseTarget(self, target: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseTarget(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseTarget(self, *args):
         r"""
 
         Remove, if existing, the marginal target.
@@ -26769,7 +30287,15 @@ class WeightedSampling(object):
         """
         return _pyagrumcpp.WeightedSampling_eraseTarget(self, *args)
 
-    def isTarget(self, *args) -> bool:
+    @typing.overload
+    def isTarget(self, variable: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def isTarget(self, nodeName: str, /) -> bool:
+        ...
+
+    def isTarget(self, *args):
         r"""
 
         Parameters
@@ -26805,7 +30331,15 @@ class WeightedSampling(object):
         """
         return _pyagrumcpp.WeightedSampling_nbrTargets(self)
 
-    def H(self, *args) -> float:
+    @typing.overload
+    def H(self, X: int, /) -> float:
+        ...
+
+    @typing.overload
+    def H(self, nodeName: str, /) -> float:
+        ...
+
+    def H(self, *args):
         r"""
 
         Parameters
@@ -26823,7 +30357,7 @@ class WeightedSampling(object):
         """
         return _pyagrumcpp.WeightedSampling_H(self, *args)
 
-    def BN(self) -> "pyagrum.IBayesNet":
+    def BN(self) -> pyagrum.IBayesNet:
         r"""
 
         Returns
@@ -26839,7 +30373,15 @@ class WeightedSampling(object):
         """
         return _pyagrumcpp.WeightedSampling_BN(self)
 
-    def currentPosterior(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def currentPosterior(self, id: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def currentPosterior(self, name: str, /) -> pyagrum.Tensor:
+        ...
+
+    def currentPosterior(self, *args):
         r"""
 
         Returns the current estimation of the posterior of a node (for instance during the inference, in a listener). It is
@@ -26894,9 +30436,8 @@ class MonteCarloSampling(object):
     """
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
-    __repr__ = _swig_repr
 
-    def __init__(self, bn: "IBayesNet"):
+    def __init__(self, bn: IBayesNet):
         _pyagrumcpp.MonteCarloSampling_swiginit(self, _pyagrumcpp.new_MonteCarloSampling(bn))
 
         self._model=bn#BN
@@ -27041,7 +30582,7 @@ class MonteCarloSampling(object):
         """
         return _pyagrumcpp.MonteCarloSampling_targets(self)
 
-    def evidenceImpact(self, target: object, evs: object) -> "pyagrum.Tensor":
+    def evidenceImpact(self, target: object, evs: object) -> pyagrum.Tensor:
         r"""
 
         Create a `pyagrum.Tensor` for P(target|evs) (for all instanciation of target and evs)
@@ -27393,7 +30934,15 @@ class MonteCarloSampling(object):
         """
         return _pyagrumcpp.MonteCarloSampling_makeInference(self)
 
-    def posterior(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def posterior(self, var: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posterior(self, nodeName: str, /) -> pyagrum.Tensor:
+        ...
+
+    def posterior(self, *args):
         r"""
 
         Computes and returns the posterior of a node.
@@ -27418,7 +30967,35 @@ class MonteCarloSampling(object):
         """
         return _pyagrumcpp.MonteCarloSampling_posterior(self, *args)
 
-    def addEvidence(self, *args) -> None:
+    @typing.overload
+    def addEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def addEvidence(self, *args):
         r"""
 
         Adds a new evidence on a node (might be soft or hard).
@@ -27456,7 +31033,35 @@ class MonteCarloSampling(object):
         """
         return _pyagrumcpp.MonteCarloSampling_addEvidence(self, *args)
 
-    def chgEvidence(self, *args) -> None:
+    @typing.overload
+    def chgEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def chgEvidence(self, *args):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
@@ -27492,7 +31097,19 @@ class MonteCarloSampling(object):
         """
         return _pyagrumcpp.MonteCarloSampling_chgEvidence(self, *args)
 
-    def hasEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasEvidence(self) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasEvidence(self, *args):
         r"""
 
         Indicates whether a node has received evidence or, without argument, whether at least one node has.
@@ -27537,7 +31154,15 @@ class MonteCarloSampling(object):
         """
         return _pyagrumcpp.MonteCarloSampling_invalidateTensors(self)
 
-    def eraseEvidence(self, *args) -> None:
+    @typing.overload
+    def eraseEvidence(self, id: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseEvidence(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseEvidence(self, *args):
         r"""
 
         Remove the evidence, if any, corresponding to the node Id or name.
@@ -27557,7 +31182,15 @@ class MonteCarloSampling(object):
         """
         return _pyagrumcpp.MonteCarloSampling_eraseEvidence(self, *args)
 
-    def hasHardEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasHardEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasHardEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasHardEvidence(self, *args):
         r"""
 
         Parameters
@@ -27580,7 +31213,15 @@ class MonteCarloSampling(object):
         """
         return _pyagrumcpp.MonteCarloSampling_hasHardEvidence(self, *args)
 
-    def hasSoftEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasSoftEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasSoftEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasSoftEvidence(self, *args):
         r"""
 
         Parameters
@@ -27654,7 +31295,15 @@ class MonteCarloSampling(object):
         """
         return _pyagrumcpp.MonteCarloSampling_addAllTargets(self)
 
-    def addTarget(self, *args) -> None:
+    @typing.overload
+    def addTarget(self, target: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addTarget(self, nodeName: str, /) -> None:
+        ...
+
+    def addTarget(self, *args):
         r"""
 
         Add a marginal target to the list of targets.
@@ -27674,7 +31323,15 @@ class MonteCarloSampling(object):
         """
         return _pyagrumcpp.MonteCarloSampling_addTarget(self, *args)
 
-    def eraseTarget(self, *args) -> None:
+    @typing.overload
+    def eraseTarget(self, target: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseTarget(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseTarget(self, *args):
         r"""
 
         Remove, if existing, the marginal target.
@@ -27696,7 +31353,15 @@ class MonteCarloSampling(object):
         """
         return _pyagrumcpp.MonteCarloSampling_eraseTarget(self, *args)
 
-    def isTarget(self, *args) -> bool:
+    @typing.overload
+    def isTarget(self, variable: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def isTarget(self, nodeName: str, /) -> bool:
+        ...
+
+    def isTarget(self, *args):
         r"""
 
         Parameters
@@ -27732,7 +31397,15 @@ class MonteCarloSampling(object):
         """
         return _pyagrumcpp.MonteCarloSampling_nbrTargets(self)
 
-    def H(self, *args) -> float:
+    @typing.overload
+    def H(self, X: int, /) -> float:
+        ...
+
+    @typing.overload
+    def H(self, nodeName: str, /) -> float:
+        ...
+
+    def H(self, *args):
         r"""
 
         Parameters
@@ -27750,7 +31423,7 @@ class MonteCarloSampling(object):
         """
         return _pyagrumcpp.MonteCarloSampling_H(self, *args)
 
-    def BN(self) -> "pyagrum.IBayesNet":
+    def BN(self) -> pyagrum.IBayesNet:
         r"""
 
         Returns
@@ -27766,7 +31439,15 @@ class MonteCarloSampling(object):
         """
         return _pyagrumcpp.MonteCarloSampling_BN(self)
 
-    def currentPosterior(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def currentPosterior(self, id: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def currentPosterior(self, name: str, /) -> pyagrum.Tensor:
+        ...
+
+    def currentPosterior(self, *args):
         r"""
 
         Returns the current estimation of the posterior of a node (for instance during the inference, in a listener). It is
@@ -27808,9 +31489,8 @@ class LoopyImportanceSampling(ImportanceSampling):
     """
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
-    __repr__ = _swig_repr
 
-    def __init__(self, bn: "IBayesNet"):
+    def __init__(self, bn: IBayesNet):
         _pyagrumcpp.LoopyImportanceSampling_swiginit(self, _pyagrumcpp.new_LoopyImportanceSampling(bn))
 
         self._model=bn#BN
@@ -27818,6 +31498,7 @@ class LoopyImportanceSampling(ImportanceSampling):
 
 
     __swig_destroy__ = _pyagrumcpp.delete_LoopyImportanceSampling
+
 
     def setVirtualLBPSize(self, vlbpsize: float) -> None:
         r"""
@@ -27985,7 +31666,7 @@ class LoopyImportanceSampling(ImportanceSampling):
         """
         return _pyagrumcpp.LoopyImportanceSampling_targets(self)
 
-    def evidenceImpact(self, target: object, evs: object) -> "pyagrum.Tensor":
+    def evidenceImpact(self, target: object, evs: object) -> pyagrum.Tensor:
         r"""
 
         Create a `pyagrum.Tensor` for P(target|evs) (for all instanciation of target and evs)
@@ -28351,7 +32032,15 @@ class LoopyImportanceSampling(ImportanceSampling):
         """
         return _pyagrumcpp.LoopyImportanceSampling_makeInference(self)
 
-    def posterior(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def posterior(self, var: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posterior(self, nodeName: str, /) -> pyagrum.Tensor:
+        ...
+
+    def posterior(self, *args):
         r"""
 
         Computes and returns the posterior of a node.
@@ -28376,7 +32065,35 @@ class LoopyImportanceSampling(ImportanceSampling):
         """
         return _pyagrumcpp.LoopyImportanceSampling_posterior(self, *args)
 
-    def addEvidence(self, *args) -> None:
+    @typing.overload
+    def addEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def addEvidence(self, *args):
         r"""
 
         Adds a new evidence on a node (might be soft or hard).
@@ -28414,7 +32131,35 @@ class LoopyImportanceSampling(ImportanceSampling):
         """
         return _pyagrumcpp.LoopyImportanceSampling_addEvidence(self, *args)
 
-    def chgEvidence(self, *args) -> None:
+    @typing.overload
+    def chgEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def chgEvidence(self, *args):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
@@ -28450,7 +32195,19 @@ class LoopyImportanceSampling(ImportanceSampling):
         """
         return _pyagrumcpp.LoopyImportanceSampling_chgEvidence(self, *args)
 
-    def hasEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasEvidence(self) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasEvidence(self, *args):
         r"""
 
         Indicates whether a node has received evidence or, without argument, whether at least one node has.
@@ -28495,7 +32252,15 @@ class LoopyImportanceSampling(ImportanceSampling):
         """
         return _pyagrumcpp.LoopyImportanceSampling_invalidateTensors(self)
 
-    def eraseEvidence(self, *args) -> None:
+    @typing.overload
+    def eraseEvidence(self, id: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseEvidence(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseEvidence(self, *args):
         r"""
 
         Remove the evidence, if any, corresponding to the node Id or name.
@@ -28515,7 +32280,15 @@ class LoopyImportanceSampling(ImportanceSampling):
         """
         return _pyagrumcpp.LoopyImportanceSampling_eraseEvidence(self, *args)
 
-    def hasHardEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasHardEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasHardEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasHardEvidence(self, *args):
         r"""
 
         Parameters
@@ -28538,7 +32311,15 @@ class LoopyImportanceSampling(ImportanceSampling):
         """
         return _pyagrumcpp.LoopyImportanceSampling_hasHardEvidence(self, *args)
 
-    def hasSoftEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasSoftEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasSoftEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasSoftEvidence(self, *args):
         r"""
 
         Parameters
@@ -28612,7 +32393,15 @@ class LoopyImportanceSampling(ImportanceSampling):
         """
         return _pyagrumcpp.LoopyImportanceSampling_addAllTargets(self)
 
-    def addTarget(self, *args) -> None:
+    @typing.overload
+    def addTarget(self, target: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addTarget(self, nodeName: str, /) -> None:
+        ...
+
+    def addTarget(self, *args):
         r"""
 
         Add a marginal target to the list of targets.
@@ -28632,7 +32421,15 @@ class LoopyImportanceSampling(ImportanceSampling):
         """
         return _pyagrumcpp.LoopyImportanceSampling_addTarget(self, *args)
 
-    def eraseTarget(self, *args) -> None:
+    @typing.overload
+    def eraseTarget(self, target: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseTarget(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseTarget(self, *args):
         r"""
 
         Remove, if existing, the marginal target.
@@ -28654,7 +32451,15 @@ class LoopyImportanceSampling(ImportanceSampling):
         """
         return _pyagrumcpp.LoopyImportanceSampling_eraseTarget(self, *args)
 
-    def isTarget(self, *args) -> bool:
+    @typing.overload
+    def isTarget(self, variable: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def isTarget(self, nodeName: str, /) -> bool:
+        ...
+
+    def isTarget(self, *args):
         r"""
 
         Parameters
@@ -28690,7 +32495,15 @@ class LoopyImportanceSampling(ImportanceSampling):
         """
         return _pyagrumcpp.LoopyImportanceSampling_nbrTargets(self)
 
-    def H(self, *args) -> float:
+    @typing.overload
+    def H(self, X: int, /) -> float:
+        ...
+
+    @typing.overload
+    def H(self, nodeName: str, /) -> float:
+        ...
+
+    def H(self, *args):
         r"""
 
         Parameters
@@ -28708,7 +32521,7 @@ class LoopyImportanceSampling(ImportanceSampling):
         """
         return _pyagrumcpp.LoopyImportanceSampling_H(self, *args)
 
-    def BN(self) -> "pyagrum.IBayesNet":
+    def BN(self) -> pyagrum.IBayesNet:
         r"""
 
         Returns
@@ -28724,7 +32537,15 @@ class LoopyImportanceSampling(ImportanceSampling):
         """
         return _pyagrumcpp.LoopyImportanceSampling_BN(self)
 
-    def currentPosterior(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def currentPosterior(self, id: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def currentPosterior(self, name: str, /) -> pyagrum.Tensor:
+        ...
+
+    def currentPosterior(self, *args):
         r"""
 
         Returns the current estimation of the posterior of a node (for instance during the inference, in a listener). It is
@@ -28766,9 +32587,8 @@ class LoopyWeightedSampling(WeightedSampling):
     """
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
-    __repr__ = _swig_repr
 
-    def __init__(self, bn: "IBayesNet"):
+    def __init__(self, bn: IBayesNet):
         _pyagrumcpp.LoopyWeightedSampling_swiginit(self, _pyagrumcpp.new_LoopyWeightedSampling(bn))
 
         self._model=bn#BN
@@ -28776,6 +32596,7 @@ class LoopyWeightedSampling(WeightedSampling):
 
 
     __swig_destroy__ = _pyagrumcpp.delete_LoopyWeightedSampling
+
 
     def setVirtualLBPSize(self, vlbpsize: float) -> None:
         r"""
@@ -28943,7 +32764,7 @@ class LoopyWeightedSampling(WeightedSampling):
         """
         return _pyagrumcpp.LoopyWeightedSampling_targets(self)
 
-    def evidenceImpact(self, target: object, evs: object) -> "pyagrum.Tensor":
+    def evidenceImpact(self, target: object, evs: object) -> pyagrum.Tensor:
         r"""
 
         Create a `pyagrum.Tensor` for P(target|evs) (for all instanciation of target and evs)
@@ -29309,7 +33130,15 @@ class LoopyWeightedSampling(WeightedSampling):
         """
         return _pyagrumcpp.LoopyWeightedSampling_makeInference(self)
 
-    def posterior(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def posterior(self, var: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posterior(self, nodeName: str, /) -> pyagrum.Tensor:
+        ...
+
+    def posterior(self, *args):
         r"""
 
         Computes and returns the posterior of a node.
@@ -29334,7 +33163,35 @@ class LoopyWeightedSampling(WeightedSampling):
         """
         return _pyagrumcpp.LoopyWeightedSampling_posterior(self, *args)
 
-    def addEvidence(self, *args) -> None:
+    @typing.overload
+    def addEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def addEvidence(self, *args):
         r"""
 
         Adds a new evidence on a node (might be soft or hard).
@@ -29372,7 +33229,35 @@ class LoopyWeightedSampling(WeightedSampling):
         """
         return _pyagrumcpp.LoopyWeightedSampling_addEvidence(self, *args)
 
-    def chgEvidence(self, *args) -> None:
+    @typing.overload
+    def chgEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def chgEvidence(self, *args):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
@@ -29408,7 +33293,19 @@ class LoopyWeightedSampling(WeightedSampling):
         """
         return _pyagrumcpp.LoopyWeightedSampling_chgEvidence(self, *args)
 
-    def hasEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasEvidence(self) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasEvidence(self, *args):
         r"""
 
         Indicates whether a node has received evidence or, without argument, whether at least one node has.
@@ -29453,7 +33350,15 @@ class LoopyWeightedSampling(WeightedSampling):
         """
         return _pyagrumcpp.LoopyWeightedSampling_invalidateTensors(self)
 
-    def eraseEvidence(self, *args) -> None:
+    @typing.overload
+    def eraseEvidence(self, id: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseEvidence(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseEvidence(self, *args):
         r"""
 
         Remove the evidence, if any, corresponding to the node Id or name.
@@ -29473,7 +33378,15 @@ class LoopyWeightedSampling(WeightedSampling):
         """
         return _pyagrumcpp.LoopyWeightedSampling_eraseEvidence(self, *args)
 
-    def hasHardEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasHardEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasHardEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasHardEvidence(self, *args):
         r"""
 
         Parameters
@@ -29496,7 +33409,15 @@ class LoopyWeightedSampling(WeightedSampling):
         """
         return _pyagrumcpp.LoopyWeightedSampling_hasHardEvidence(self, *args)
 
-    def hasSoftEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasSoftEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasSoftEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasSoftEvidence(self, *args):
         r"""
 
         Parameters
@@ -29570,7 +33491,15 @@ class LoopyWeightedSampling(WeightedSampling):
         """
         return _pyagrumcpp.LoopyWeightedSampling_addAllTargets(self)
 
-    def addTarget(self, *args) -> None:
+    @typing.overload
+    def addTarget(self, target: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addTarget(self, nodeName: str, /) -> None:
+        ...
+
+    def addTarget(self, *args):
         r"""
 
         Add a marginal target to the list of targets.
@@ -29590,7 +33519,15 @@ class LoopyWeightedSampling(WeightedSampling):
         """
         return _pyagrumcpp.LoopyWeightedSampling_addTarget(self, *args)
 
-    def eraseTarget(self, *args) -> None:
+    @typing.overload
+    def eraseTarget(self, target: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseTarget(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseTarget(self, *args):
         r"""
 
         Remove, if existing, the marginal target.
@@ -29612,7 +33549,15 @@ class LoopyWeightedSampling(WeightedSampling):
         """
         return _pyagrumcpp.LoopyWeightedSampling_eraseTarget(self, *args)
 
-    def isTarget(self, *args) -> bool:
+    @typing.overload
+    def isTarget(self, variable: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def isTarget(self, nodeName: str, /) -> bool:
+        ...
+
+    def isTarget(self, *args):
         r"""
 
         Parameters
@@ -29648,7 +33593,15 @@ class LoopyWeightedSampling(WeightedSampling):
         """
         return _pyagrumcpp.LoopyWeightedSampling_nbrTargets(self)
 
-    def H(self, *args) -> float:
+    @typing.overload
+    def H(self, X: int, /) -> float:
+        ...
+
+    @typing.overload
+    def H(self, nodeName: str, /) -> float:
+        ...
+
+    def H(self, *args):
         r"""
 
         Parameters
@@ -29666,7 +33619,7 @@ class LoopyWeightedSampling(WeightedSampling):
         """
         return _pyagrumcpp.LoopyWeightedSampling_H(self, *args)
 
-    def BN(self) -> "pyagrum.IBayesNet":
+    def BN(self) -> pyagrum.IBayesNet:
         r"""
 
         Returns
@@ -29682,7 +33635,15 @@ class LoopyWeightedSampling(WeightedSampling):
         """
         return _pyagrumcpp.LoopyWeightedSampling_BN(self)
 
-    def currentPosterior(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def currentPosterior(self, id: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def currentPosterior(self, name: str, /) -> pyagrum.Tensor:
+        ...
+
+    def currentPosterior(self, *args):
         r"""
 
         Returns the current estimation of the posterior of a node (for instance during the inference, in a listener). It is
@@ -29724,9 +33685,8 @@ class LoopyGibbsSampling(GibbsSampling):
     """
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
-    __repr__ = _swig_repr
 
-    def __init__(self, bn: "IBayesNet"):
+    def __init__(self, bn: IBayesNet):
         _pyagrumcpp.LoopyGibbsSampling_swiginit(self, _pyagrumcpp.new_LoopyGibbsSampling(bn))
 
         self._model=bn#BN
@@ -29734,6 +33694,7 @@ class LoopyGibbsSampling(GibbsSampling):
 
 
     __swig_destroy__ = _pyagrumcpp.delete_LoopyGibbsSampling
+
 
     def setVirtualLBPSize(self, vlbpsize: float) -> None:
         r"""
@@ -29901,7 +33862,7 @@ class LoopyGibbsSampling(GibbsSampling):
         """
         return _pyagrumcpp.LoopyGibbsSampling_targets(self)
 
-    def evidenceImpact(self, target: object, evs: object) -> "pyagrum.Tensor":
+    def evidenceImpact(self, target: object, evs: object) -> pyagrum.Tensor:
         r"""
 
         Create a `pyagrum.Tensor` for P(target|evs) (for all instanciation of target and evs)
@@ -30267,7 +34228,15 @@ class LoopyGibbsSampling(GibbsSampling):
         """
         return _pyagrumcpp.LoopyGibbsSampling_makeInference(self)
 
-    def posterior(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def posterior(self, var: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posterior(self, nodeName: str, /) -> pyagrum.Tensor:
+        ...
+
+    def posterior(self, *args):
         r"""
 
         Computes and returns the posterior of a node.
@@ -30292,7 +34261,35 @@ class LoopyGibbsSampling(GibbsSampling):
         """
         return _pyagrumcpp.LoopyGibbsSampling_posterior(self, *args)
 
-    def addEvidence(self, *args) -> None:
+    @typing.overload
+    def addEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def addEvidence(self, *args):
         r"""
 
         Adds a new evidence on a node (might be soft or hard).
@@ -30330,7 +34327,35 @@ class LoopyGibbsSampling(GibbsSampling):
         """
         return _pyagrumcpp.LoopyGibbsSampling_addEvidence(self, *args)
 
-    def chgEvidence(self, *args) -> None:
+    @typing.overload
+    def chgEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def chgEvidence(self, *args):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
@@ -30366,7 +34391,19 @@ class LoopyGibbsSampling(GibbsSampling):
         """
         return _pyagrumcpp.LoopyGibbsSampling_chgEvidence(self, *args)
 
-    def hasEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasEvidence(self) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasEvidence(self, *args):
         r"""
 
         Indicates whether a node has received evidence or, without argument, whether at least one node has.
@@ -30411,7 +34448,15 @@ class LoopyGibbsSampling(GibbsSampling):
         """
         return _pyagrumcpp.LoopyGibbsSampling_invalidateTensors(self)
 
-    def eraseEvidence(self, *args) -> None:
+    @typing.overload
+    def eraseEvidence(self, id: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseEvidence(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseEvidence(self, *args):
         r"""
 
         Remove the evidence, if any, corresponding to the node Id or name.
@@ -30431,7 +34476,15 @@ class LoopyGibbsSampling(GibbsSampling):
         """
         return _pyagrumcpp.LoopyGibbsSampling_eraseEvidence(self, *args)
 
-    def hasHardEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasHardEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasHardEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasHardEvidence(self, *args):
         r"""
 
         Parameters
@@ -30454,7 +34507,15 @@ class LoopyGibbsSampling(GibbsSampling):
         """
         return _pyagrumcpp.LoopyGibbsSampling_hasHardEvidence(self, *args)
 
-    def hasSoftEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasSoftEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasSoftEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasSoftEvidence(self, *args):
         r"""
 
         Parameters
@@ -30528,7 +34589,15 @@ class LoopyGibbsSampling(GibbsSampling):
         """
         return _pyagrumcpp.LoopyGibbsSampling_addAllTargets(self)
 
-    def addTarget(self, *args) -> None:
+    @typing.overload
+    def addTarget(self, target: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addTarget(self, nodeName: str, /) -> None:
+        ...
+
+    def addTarget(self, *args):
         r"""
 
         Add a marginal target to the list of targets.
@@ -30548,7 +34617,15 @@ class LoopyGibbsSampling(GibbsSampling):
         """
         return _pyagrumcpp.LoopyGibbsSampling_addTarget(self, *args)
 
-    def eraseTarget(self, *args) -> None:
+    @typing.overload
+    def eraseTarget(self, target: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseTarget(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseTarget(self, *args):
         r"""
 
         Remove, if existing, the marginal target.
@@ -30570,7 +34647,15 @@ class LoopyGibbsSampling(GibbsSampling):
         """
         return _pyagrumcpp.LoopyGibbsSampling_eraseTarget(self, *args)
 
-    def isTarget(self, *args) -> bool:
+    @typing.overload
+    def isTarget(self, variable: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def isTarget(self, nodeName: str, /) -> bool:
+        ...
+
+    def isTarget(self, *args):
         r"""
 
         Parameters
@@ -30606,7 +34691,15 @@ class LoopyGibbsSampling(GibbsSampling):
         """
         return _pyagrumcpp.LoopyGibbsSampling_nbrTargets(self)
 
-    def H(self, *args) -> float:
+    @typing.overload
+    def H(self, X: int, /) -> float:
+        ...
+
+    @typing.overload
+    def H(self, nodeName: str, /) -> float:
+        ...
+
+    def H(self, *args):
         r"""
 
         Parameters
@@ -30624,7 +34717,7 @@ class LoopyGibbsSampling(GibbsSampling):
         """
         return _pyagrumcpp.LoopyGibbsSampling_H(self, *args)
 
-    def BN(self) -> "pyagrum.IBayesNet":
+    def BN(self) -> pyagrum.IBayesNet:
         r"""
 
         Returns
@@ -30640,7 +34733,15 @@ class LoopyGibbsSampling(GibbsSampling):
         """
         return _pyagrumcpp.LoopyGibbsSampling_BN(self)
 
-    def currentPosterior(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def currentPosterior(self, id: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def currentPosterior(self, name: str, /) -> pyagrum.Tensor:
+        ...
+
+    def currentPosterior(self, *args):
         r"""
 
         Returns the current estimation of the posterior of a node (for instance during the inference, in a listener). It is
@@ -30750,9 +34851,8 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
     """
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
-    __repr__ = _swig_repr
 
-    def __init__(self, bn: "IBayesNet"):
+    def __init__(self, bn: IBayesNet):
         _pyagrumcpp.LoopyMonteCarloSampling_swiginit(self, _pyagrumcpp.new_LoopyMonteCarloSampling(bn))
 
         self._model=bn#BN
@@ -30760,6 +34860,7 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
 
 
     __swig_destroy__ = _pyagrumcpp.delete_LoopyMonteCarloSampling
+
 
     def setVirtualLBPSize(self, vlbpsize: float) -> None:
         r"""
@@ -30927,7 +35028,7 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         """
         return _pyagrumcpp.LoopyMonteCarloSampling_targets(self)
 
-    def evidenceImpact(self, target: object, evs: object) -> "pyagrum.Tensor":
+    def evidenceImpact(self, target: object, evs: object) -> pyagrum.Tensor:
         r"""
 
         Create a `pyagrum.Tensor` for P(target|evs) (for all instanciation of target and evs)
@@ -31293,7 +35394,15 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         """
         return _pyagrumcpp.LoopyMonteCarloSampling_makeInference(self)
 
-    def posterior(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def posterior(self, var: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posterior(self, nodeName: str, /) -> pyagrum.Tensor:
+        ...
+
+    def posterior(self, *args):
         r"""
 
         Computes and returns the posterior of a node.
@@ -31318,7 +35427,35 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         """
         return _pyagrumcpp.LoopyMonteCarloSampling_posterior(self, *args)
 
-    def addEvidence(self, *args) -> None:
+    @typing.overload
+    def addEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def addEvidence(self, *args):
         r"""
 
         Adds a new evidence on a node (might be soft or hard).
@@ -31356,7 +35493,35 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         """
         return _pyagrumcpp.LoopyMonteCarloSampling_addEvidence(self, *args)
 
-    def chgEvidence(self, *args) -> None:
+    @typing.overload
+    def chgEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def chgEvidence(self, *args):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
@@ -31392,7 +35557,19 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         """
         return _pyagrumcpp.LoopyMonteCarloSampling_chgEvidence(self, *args)
 
-    def hasEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasEvidence(self) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasEvidence(self, *args):
         r"""
 
         Indicates whether a node has received evidence or, without argument, whether at least one node has.
@@ -31437,7 +35614,15 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         """
         return _pyagrumcpp.LoopyMonteCarloSampling_invalidateTensors(self)
 
-    def eraseEvidence(self, *args) -> None:
+    @typing.overload
+    def eraseEvidence(self, id: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseEvidence(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseEvidence(self, *args):
         r"""
 
         Remove the evidence, if any, corresponding to the node Id or name.
@@ -31457,7 +35642,15 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         """
         return _pyagrumcpp.LoopyMonteCarloSampling_eraseEvidence(self, *args)
 
-    def hasHardEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasHardEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasHardEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasHardEvidence(self, *args):
         r"""
 
         Parameters
@@ -31480,7 +35673,15 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         """
         return _pyagrumcpp.LoopyMonteCarloSampling_hasHardEvidence(self, *args)
 
-    def hasSoftEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasSoftEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasSoftEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasSoftEvidence(self, *args):
         r"""
 
         Parameters
@@ -31554,7 +35755,15 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         """
         return _pyagrumcpp.LoopyMonteCarloSampling_addAllTargets(self)
 
-    def addTarget(self, *args) -> None:
+    @typing.overload
+    def addTarget(self, target: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addTarget(self, nodeName: str, /) -> None:
+        ...
+
+    def addTarget(self, *args):
         r"""
 
         Add a marginal target to the list of targets.
@@ -31574,7 +35783,15 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         """
         return _pyagrumcpp.LoopyMonteCarloSampling_addTarget(self, *args)
 
-    def eraseTarget(self, *args) -> None:
+    @typing.overload
+    def eraseTarget(self, target: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseTarget(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseTarget(self, *args):
         r"""
 
         Remove, if existing, the marginal target.
@@ -31596,7 +35813,15 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         """
         return _pyagrumcpp.LoopyMonteCarloSampling_eraseTarget(self, *args)
 
-    def isTarget(self, *args) -> bool:
+    @typing.overload
+    def isTarget(self, variable: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def isTarget(self, nodeName: str, /) -> bool:
+        ...
+
+    def isTarget(self, *args):
         r"""
 
         Parameters
@@ -31632,7 +35857,15 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         """
         return _pyagrumcpp.LoopyMonteCarloSampling_nbrTargets(self)
 
-    def H(self, *args) -> float:
+    @typing.overload
+    def H(self, X: int, /) -> float:
+        ...
+
+    @typing.overload
+    def H(self, nodeName: str, /) -> float:
+        ...
+
+    def H(self, *args):
         r"""
 
         Parameters
@@ -31650,7 +35883,7 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         """
         return _pyagrumcpp.LoopyMonteCarloSampling_H(self, *args)
 
-    def BN(self) -> "pyagrum.IBayesNet":
+    def BN(self) -> pyagrum.IBayesNet:
         r"""
 
         Returns
@@ -31666,7 +35899,15 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         """
         return _pyagrumcpp.LoopyMonteCarloSampling_BN(self)
 
-    def currentPosterior(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def currentPosterior(self, id: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def currentPosterior(self, name: str, /) -> pyagrum.Tensor:
+        ...
+
+    def currentPosterior(self, *args):
         r"""
 
         Returns the current estimation of the posterior of a node (for instance during the inference, in a listener). It is
@@ -31708,9 +35949,8 @@ class LoopyBeliefPropagation(object):
     """
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
-    __repr__ = _swig_repr
 
-    def __init__(self, bn: "IBayesNet"):
+    def __init__(self, bn: IBayesNet):
         _pyagrumcpp.LoopyBeliefPropagation_swiginit(self, _pyagrumcpp.new_LoopyBeliefPropagation(bn))
 
         self._model=bn#BN
@@ -31855,7 +36095,7 @@ class LoopyBeliefPropagation(object):
         """
         return _pyagrumcpp.LoopyBeliefPropagation_targets(self)
 
-    def evidenceImpact(self, target: object, evs: object) -> "pyagrum.Tensor":
+    def evidenceImpact(self, target: object, evs: object) -> pyagrum.Tensor:
         r"""
 
         Create a `pyagrum.Tensor` for P(target|evs) (for all instanciation of target and evs)
@@ -32207,7 +36447,15 @@ class LoopyBeliefPropagation(object):
         """
         return _pyagrumcpp.LoopyBeliefPropagation_makeInference(self)
 
-    def posterior(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def posterior(self, var: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posterior(self, nodeName: str, /) -> pyagrum.Tensor:
+        ...
+
+    def posterior(self, *args):
         r"""
 
         Computes and returns the posterior of a node.
@@ -32232,7 +36480,35 @@ class LoopyBeliefPropagation(object):
         """
         return _pyagrumcpp.LoopyBeliefPropagation_posterior(self, *args)
 
-    def addEvidence(self, *args) -> None:
+    @typing.overload
+    def addEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def addEvidence(self, *args):
         r"""
 
         Adds a new evidence on a node (might be soft or hard).
@@ -32270,7 +36546,35 @@ class LoopyBeliefPropagation(object):
         """
         return _pyagrumcpp.LoopyBeliefPropagation_addEvidence(self, *args)
 
-    def chgEvidence(self, *args) -> None:
+    @typing.overload
+    def chgEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def chgEvidence(self, *args):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
@@ -32306,7 +36610,19 @@ class LoopyBeliefPropagation(object):
         """
         return _pyagrumcpp.LoopyBeliefPropagation_chgEvidence(self, *args)
 
-    def hasEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasEvidence(self) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasEvidence(self, *args):
         r"""
 
         Indicates whether a node has received evidence or, without argument, whether at least one node has.
@@ -32351,7 +36667,15 @@ class LoopyBeliefPropagation(object):
         """
         return _pyagrumcpp.LoopyBeliefPropagation_invalidateTensors(self)
 
-    def eraseEvidence(self, *args) -> None:
+    @typing.overload
+    def eraseEvidence(self, id: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseEvidence(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseEvidence(self, *args):
         r"""
 
         Remove the evidence, if any, corresponding to the node Id or name.
@@ -32371,7 +36695,15 @@ class LoopyBeliefPropagation(object):
         """
         return _pyagrumcpp.LoopyBeliefPropagation_eraseEvidence(self, *args)
 
-    def hasHardEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasHardEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasHardEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasHardEvidence(self, *args):
         r"""
 
         Parameters
@@ -32394,7 +36726,15 @@ class LoopyBeliefPropagation(object):
         """
         return _pyagrumcpp.LoopyBeliefPropagation_hasHardEvidence(self, *args)
 
-    def hasSoftEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasSoftEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasSoftEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasSoftEvidence(self, *args):
         r"""
 
         Parameters
@@ -32468,7 +36808,15 @@ class LoopyBeliefPropagation(object):
         """
         return _pyagrumcpp.LoopyBeliefPropagation_addAllTargets(self)
 
-    def addTarget(self, *args) -> None:
+    @typing.overload
+    def addTarget(self, target: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addTarget(self, nodeName: str, /) -> None:
+        ...
+
+    def addTarget(self, *args):
         r"""
 
         Add a marginal target to the list of targets.
@@ -32488,7 +36836,15 @@ class LoopyBeliefPropagation(object):
         """
         return _pyagrumcpp.LoopyBeliefPropagation_addTarget(self, *args)
 
-    def eraseTarget(self, *args) -> None:
+    @typing.overload
+    def eraseTarget(self, target: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseTarget(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseTarget(self, *args):
         r"""
 
         Remove, if existing, the marginal target.
@@ -32510,7 +36866,15 @@ class LoopyBeliefPropagation(object):
         """
         return _pyagrumcpp.LoopyBeliefPropagation_eraseTarget(self, *args)
 
-    def isTarget(self, *args) -> bool:
+    @typing.overload
+    def isTarget(self, variable: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def isTarget(self, nodeName: str, /) -> bool:
+        ...
+
+    def isTarget(self, *args):
         r"""
 
         Parameters
@@ -32546,7 +36910,15 @@ class LoopyBeliefPropagation(object):
         """
         return _pyagrumcpp.LoopyBeliefPropagation_nbrTargets(self)
 
-    def H(self, *args) -> float:
+    @typing.overload
+    def H(self, X: int, /) -> float:
+        ...
+
+    @typing.overload
+    def H(self, nodeName: str, /) -> float:
+        ...
+
+    def H(self, *args):
         r"""
 
         Parameters
@@ -32564,7 +36936,7 @@ class LoopyBeliefPropagation(object):
         """
         return _pyagrumcpp.LoopyBeliefPropagation_H(self, *args)
 
-    def BN(self) -> "pyagrum.IBayesNet":
+    def BN(self) -> pyagrum.IBayesNet:
         r"""
 
         Returns
@@ -32608,6 +36980,18 @@ class ExactBNdistance(object):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, _from: ExactBNdistance, /):
+        ...
+
+    @typing.overload
+    def __init__(self, kl: pyagrum.ExactBNdistance | pyagrum.GibbsBNdistance | pyagrum.MCBNDistance, /):
+        ...
+
+    @typing.overload
+    def __init__(self, P: IBayesNet, Q: IBayesNet, /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.ExactBNdistance_swiginit(self, _pyagrumcpp.new_ExactBNdistance(*args))
@@ -32682,6 +37066,14 @@ class GibbsBNdistance(_ApproximateBNdistance):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
+
+    @typing.overload
+    def __init__(self, kl: pyagrum.ExactBNdistance | pyagrum.GibbsBNdistance | pyagrum.MCBNDistance, /):
+        ...
+
+    @typing.overload
+    def __init__(self, P: IBayesNet, Q: IBayesNet, /):
+        ...
 
     def __init__(self, *args):
         _pyagrumcpp.GibbsBNdistance_swiginit(self, _pyagrumcpp.new_GibbsBNdistance(*args))
@@ -33133,6 +37525,14 @@ class MCBNDistance(_ApproximateBNdistance):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, kl: pyagrum.ExactBNdistance | pyagrum.GibbsBNdistance | pyagrum.MCBNDistance, /):
+        ...
+
+    @typing.overload
+    def __init__(self, P: IBayesNet, Q: IBayesNet, /):
+        ...
+
     def __init__(self, *args):
         _pyagrumcpp.MCBNDistance_swiginit(self, _pyagrumcpp.new_MCBNDistance(*args))
 
@@ -33500,7 +37900,7 @@ class BNDatabaseGenerator(object):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
-    def __init__(self, bn: "pyagrum.BayesNet"):
+    def __init__(self, bn: pyagrum.BayesNet):
         _pyagrumcpp.BNDatabaseGenerator_swiginit(self, _pyagrumcpp.new_BNDatabaseGenerator(bn))
 
         self._model=bn
@@ -33533,8 +37933,32 @@ class BNDatabaseGenerator(object):
         """
         return _pyagrumcpp.BNDatabaseGenerator_setDiscretizedLabelModeInterval(self)
 
-    def toCSV(self, *args) -> None:
-        r"""
+    if typing.TYPE_CHECKING:
+        def toCSV(self, csvFileURL: str, useLabels: bool=True, append: bool=False, csvSeparator: str=..., checkOnAppend: bool=False, /) -> None:
+            r"""
+
+            generates csv representing the generated database.
+
+            Parameters
+            ----------
+            csvFilename: str
+              the name of the csv file
+            useLabels: bool
+              whether label or id in the csv file (default true)
+            append: bool
+              append in the file or rewrite the file (default false)
+            csvSeparator: str
+              separator in the csv file (default ',')
+
+            Raises
+            ------
+            pyagrum.InvalidArgument
+              If ``csvSeparator`` is empty or contains an end of line.
+
+            """
+    else:
+        def toCSV(self, *args) -> None:
+            r"""
 
         generates csv representing the generated database.
 
@@ -33555,7 +37979,7 @@ class BNDatabaseGenerator(object):
           If ``csvSeparator`` is empty or contains an end of line.
 
         """
-        return _pyagrumcpp.BNDatabaseGenerator_toCSV(self, *args)
+            return _pyagrumcpp.BNDatabaseGenerator_toCSV(self, *args)
 
     def samplesNbRows(self) -> int:
         r"""
@@ -33613,21 +38037,28 @@ class BNDatabaseGenerator(object):
         """
         return _pyagrumcpp.BNDatabaseGenerator_samplesLabelAt(self, row, col)
 
-    def setVarOrder(self, *args) -> None:
-        r"""
+    if typing.TYPE_CHECKING:
+        def setVarOrderFromCSV(self, csvFileURL: str, csvSeparator: str=..., /) -> None:
+            r"""
 
-        Set a specific order with a list of names
+            Set the same order than in a csv file
 
-        Parameters
-        ----------
-        vars : list of str
-          order specified by the list of variable names.
+            Parameters
+            ----------
+            filename:str
+              the name of the CSV file
+            csvSeparator: str
+              separator in the csv file (default ',')
 
-        """
-        return _pyagrumcpp.BNDatabaseGenerator_setVarOrder(self, *args)
+            Raises
+            ------
+            pyagrum.InvalidArgument
+              If ``csvSeparator`` is empty.
 
-    def setVarOrderFromCSV(self, *args) -> None:
-        r"""
+            """
+    else:
+        def setVarOrderFromCSV(self, *args) -> None:
+            r"""
 
         Set the same order than in a csv file
 
@@ -33644,7 +38075,7 @@ class BNDatabaseGenerator(object):
           If ``csvSeparator`` is empty.
 
         """
-        return _pyagrumcpp.BNDatabaseGenerator_setVarOrderFromCSV(self, *args)
+            return _pyagrumcpp.BNDatabaseGenerator_setVarOrderFromCSV(self, *args)
 
     def setTopologicalVarOrder(self) -> None:
         r"""
@@ -33701,7 +38132,7 @@ class BNDatabaseGenerator(object):
         """
         return _pyagrumcpp.BNDatabaseGenerator_log2likelihood(self)
 
-    def bn(self) -> "pyagrum.BayesNet":
+    def bn(self) -> pyagrum.BayesNet:
         r"""
 
         Get the Bayesian network used to generate the samples
@@ -33728,7 +38159,42 @@ class BNDatabaseGenerator(object):
         """
         return _pyagrumcpp.BNDatabaseGenerator_varOrder(self)
 
-    def drawSamples(self, *args) -> float:
+    def setVarOrder(self, varOrder: object) -> None:
+        r"""
+
+        Set a specific order of the variables, given by their names or their ids.
+
+        Parameters
+        ----------
+        varOrder : list[str | int]
+          all the variables (names or node ids), in the new order. The result of `pyagrum.BNDatabaseGenerator.varOrder` is
+          accepted.
+
+        Raises
+        ------
+        TypeError
+          If ``varOrder`` is not an iterable of names and ids.
+        pyagrum.NotFound
+          If a name is not the name of a variable.
+        pyagrum.FatalError
+          If a variable is missing or repeated, or if an id is not the id of a variable.
+
+        """
+        return _pyagrumcpp.BNDatabaseGenerator_setVarOrder(self, varOrder)
+
+    @typing.overload
+    def drawSamples(self, nbSamples: int, /) -> float:
+        ...
+
+    @typing.overload
+    def drawSamples(self, nbSamples: int, evs: pyagrum.Instantiation, timeout: int=300, /) -> float:
+        ...
+
+    @typing.overload
+    def drawSamples(self, nbSamples: int, arg: object, /) -> float:
+        ...
+
+    def drawSamples(self, *args):
         r"""
 
         Generate and stock a database generated by sampling the Bayesian network.
@@ -33833,6 +38299,30 @@ class BNLearner(object):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
+    @typing.overload
+    def __init__(self, source: _IDBInitializer, missingSymbols: tuple[str, ...]=..., induceTypes: bool=True, /):
+        ...
+
+    @typing.overload
+    def __init__(self, db: DatabaseTable, /):
+        ...
+
+    @typing.overload
+    def __init__(self, arg2: BNLearner, /):
+        ...
+
+    @typing.overload
+    def __init__(self, filename: str, missingSymbols: tuple[str, ...]=..., induceTypes: bool=True, /):
+        ...
+
+    @typing.overload
+    def __init__(self, source: _IDBInitializer, src: pyagrum.BayesNet, missing_symbols: tuple[str, ...]=..., /):
+        ...
+
+    @typing.overload
+    def __init__(self, filename: str, src: pyagrum.BayesNet, missing_symbols: tuple[str, ...]=..., /):
+        ...
+
     def __init__(self, *args):
 
         if type(args[0]) is not str and not isinstance(args[0], _IDBInitializer):
@@ -33850,7 +38340,7 @@ class BNLearner(object):
         _pyagrumcpp.BNLearner_swiginit(self, _pyagrumcpp.new_BNLearner(*args))
     __swig_destroy__ = _pyagrumcpp.delete_BNLearner
 
-    def learnBN(self) -> "pyagrum.BayesNet":
+    def learnBN(self) -> pyagrum.BayesNet:
         r"""
 
         Learns a BayesNet (both parameters and structure) from the BNLearner's database
@@ -33880,7 +38370,19 @@ class BNLearner(object):
         return val
 
 
-    def learnParameters(self, *args) -> "pyagrum.BayesNet":
+    @typing.overload
+    def learnParameters(self, take_into_account_score: bool=True, /) -> pyagrum.BayesNet:
+        ...
+
+    @typing.overload
+    def learnParameters(self, bn: pyagrum.BayesNet, takeIntoAccountScore: bool=True, /) -> pyagrum.BayesNet:
+        ...
+
+    @typing.overload
+    def learnParameters(self, dag: pyagrum.DAG, takeIntoAccountScore: bool=True, /) -> pyagrum.BayesNet:
+        ...
+
+    def learnParameters(self, *args):
         r"""
 
         Creates a Bayes net whose structure corresponds to that passed in argument or to
@@ -33969,7 +38471,7 @@ class BNLearner(object):
         return val
 
 
-    def copyState(self, learner: "BNLearner") -> None:
+    def copyState(self, learner: BNLearner) -> None:
         r"""
 
         Copy the state of the given `pyagrum.BNLearner` (as argument).
@@ -33988,7 +38490,7 @@ class BNLearner(object):
         return val
 
 
-    def setInitialDAG(self, dag: "pyagrum.DAG") -> "pyagrum.BNLearner":
+    def setInitialDAG(self, dag: pyagrum.DAG) -> pyagrum.BNLearner:
         r"""
 
         Sets the initial structure (DAG) used by the structure learning algorithm.
@@ -34001,16 +38503,40 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_setInitialDAG(self, dag)
 
-    def _useEM(self, *args) -> "pyagrum.BNLearner":
+    @typing.overload
+    def _useEM(self, epsilon: float, /) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def _useEM(self, epsilon: float, noise: float, /) -> pyagrum.BNLearner:
+        ...
+
+    def _useEM(self, *args):
         return _pyagrumcpp.BNLearner__useEM(self, *args)
 
-    def _useEMWithRateCriterion(self, *args) -> "pyagrum.BNLearner":
+    @typing.overload
+    def _useEMWithRateCriterion(self, epsilon: float, /) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def _useEMWithRateCriterion(self, epsilon: float, noise: float, /) -> pyagrum.BNLearner:
+        ...
+
+    def _useEMWithRateCriterion(self, *args):
         return _pyagrumcpp.BNLearner__useEMWithRateCriterion(self, *args)
 
-    def _useEMWithDiffCriterion(self, *args) -> "pyagrum.BNLearner":
+    @typing.overload
+    def _useEMWithDiffCriterion(self, epsilon: float, /) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def _useEMWithDiffCriterion(self, epsilon: float, noise: float, /) -> pyagrum.BNLearner:
+        ...
+
+    def _useEMWithDiffCriterion(self, *args):
         return _pyagrumcpp.BNLearner__useEMWithDiffCriterion(self, *args)
 
-    def forbidEM(self) -> "pyagrum.BNLearner":
+    def forbidEM(self) -> pyagrum.BNLearner:
         r"""
 
         Forbids the use of EM for parameter learning.
@@ -34023,7 +38549,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_forbidEM(self)
 
-    def EMsetEpsilon(self, eps: float) -> "pyagrum.BNLearner":
+    def EMsetEpsilon(self, eps: float) -> pyagrum.BNLearner:
         r"""
 
         Enforces that the minimal difference between two consecutive log-likelihoods
@@ -34048,7 +38574,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_EMsetEpsilon(self, eps)
 
-    def EMdisableEpsilon(self) -> "pyagrum.BNLearner":
+    def EMdisableEpsilon(self) -> pyagrum.BNLearner:
         r"""
 
         Disables the minimal difference between two consecutive log-likelihoods as a
@@ -34062,7 +38588,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_EMdisableEpsilon(self)
 
-    def EMenableEpsilon(self) -> "pyagrum.BNLearner":
+    def EMenableEpsilon(self) -> pyagrum.BNLearner:
         r"""
 
         Enforces that the minimal difference between two consecutive log-likelihoods is
@@ -34076,7 +38602,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_EMenableEpsilon(self)
 
-    def EMsetMinEpsilonRate(self, rate: float) -> "pyagrum.BNLearner":
+    def EMsetMinEpsilonRate(self, rate: float) -> pyagrum.BNLearner:
         r"""
 
         Enforces that the minimal log-likelihood's evolution rate is considered by the EM
@@ -34100,7 +38626,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_EMsetMinEpsilonRate(self, rate)
 
-    def EMdisableMinEpsilonRate(self) -> "pyagrum.BNLearner":
+    def EMdisableMinEpsilonRate(self) -> pyagrum.BNLearner:
         r"""
 
         Disables the minimal log-likelihood's evolution rate as an EM parameter learning
@@ -34114,7 +38640,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_EMdisableMinEpsilonRate(self)
 
-    def EMenableMinEpsilonRate(self) -> "pyagrum.BNLearner":
+    def EMenableMinEpsilonRate(self) -> pyagrum.BNLearner:
         r"""
 
         Enables the minimal log-likelihood's evolution rate as an EM parameter learning
@@ -34128,7 +38654,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_EMenableMinEpsilonRate(self)
 
-    def EMsetMaxIter(self, max: int) -> "pyagrum.BNLearner":
+    def EMsetMaxIter(self, max: int) -> pyagrum.BNLearner:
         r"""
 
         Enforces a limit on the number of expectation/maximization steps performed by EM.
@@ -34151,7 +38677,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_EMsetMaxIter(self, max)
 
-    def EMdisableMaxIter(self) -> "pyagrum.BNLearner":
+    def EMdisableMaxIter(self) -> pyagrum.BNLearner:
         r"""
 
         Do not limit EM to perform a maximal number of iterations.
@@ -34164,7 +38690,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_EMdisableMaxIter(self)
 
-    def EMenableMaxIter(self) -> "pyagrum.BNLearner":
+    def EMenableMaxIter(self) -> pyagrum.BNLearner:
         r"""
 
         Enables a limit on the number of iterations performed by EM. This number is
@@ -34179,7 +38705,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_EMenableMaxIter(self)
 
-    def EMsetMaxTime(self, timeout: float) -> "pyagrum.BNLearner":
+    def EMsetMaxTime(self, timeout: float) -> pyagrum.BNLearner:
         r"""
 
         Adds a constraint on the time that EM is allowed to run for learning
@@ -34203,7 +38729,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_EMsetMaxTime(self, timeout)
 
-    def EMdisableMaxTime(self) -> "pyagrum.BNLearner":
+    def EMdisableMaxTime(self) -> pyagrum.BNLearner:
         r"""
 
         Allow EM to learn parameters for an infinite amount of time.
@@ -34216,7 +38742,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_EMdisableMaxTime(self)
 
-    def EMenableMaxTime(self) -> "pyagrum.BNLearner":
+    def EMenableMaxTime(self) -> pyagrum.BNLearner:
         r"""
 
         Forbid EM to run more than a given amount of time.
@@ -34229,7 +38755,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_EMenableMaxTime(self)
 
-    def EMsetPeriodSize(self, p: int) -> "pyagrum.BNLearner":
+    def EMsetPeriodSize(self, p: int) -> pyagrum.BNLearner:
         r"""
 
         Set the period size for the EM stopping criterion check.
@@ -34260,7 +38786,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_EMPeriodSize(self)
 
-    def EMsetVerbosity(self, v: bool) -> "pyagrum.BNLearner":
+    def EMsetVerbosity(self, v: bool) -> pyagrum.BNLearner:
         r"""
 
         Sets or unsets the verbosity of the EM parameter learning algorithm.
@@ -34281,7 +38807,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_EMsetVerbosity(self, v)
 
-    def useScoreAIC(self) -> "pyagrum.BNLearner":
+    def useScoreAIC(self) -> pyagrum.BNLearner:
         r"""
 
         Indicate that we wish to use an AIC score.
@@ -34289,7 +38815,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_useScoreAIC(self)
 
-    def useScoreBD(self) -> "pyagrum.BNLearner":
+    def useScoreBD(self) -> pyagrum.BNLearner:
         r"""
 
         Indicate that we wish to use a BD score.
@@ -34297,7 +38823,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_useScoreBD(self)
 
-    def useScoreBDeu(self) -> "pyagrum.BNLearner":
+    def useScoreBDeu(self) -> pyagrum.BNLearner:
         r"""
 
         Indicate that we wish to use a BDeu score.
@@ -34305,7 +38831,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_useScoreBDeu(self)
 
-    def useScoreBIC(self) -> "pyagrum.BNLearner":
+    def useScoreBIC(self) -> pyagrum.BNLearner:
         r"""
 
         Indicate that we wish to use a BIC score.
@@ -34313,7 +38839,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_useScoreBIC(self)
 
-    def useScorefNML(self) -> "pyagrum.BNLearner":
+    def useScorefNML(self) -> pyagrum.BNLearner:
         r"""
 
         Indicate that we wish to use a fNML (factorized normalized maximum likelihood) score.
@@ -34324,7 +38850,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_useScorefNML(self)
 
-    def useScoreK2(self) -> "pyagrum.BNLearner":
+    def useScoreK2(self) -> pyagrum.BNLearner:
         r"""
 
         Indicate that we wish to use a K2 score.
@@ -34332,7 +38858,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_useScoreK2(self)
 
-    def useScoreLog2Likelihood(self) -> "pyagrum.BNLearner":
+    def useScoreLog2Likelihood(self) -> pyagrum.BNLearner:
         r"""
 
         Indicate that we wish to use a Log2Likelihood score.
@@ -34340,7 +38866,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_useScoreLog2Likelihood(self)
 
-    def useNoPrior(self) -> "pyagrum.BNLearner":
+    def useNoPrior(self) -> pyagrum.BNLearner:
         r"""
 
         Use no prior.
@@ -34348,16 +38874,48 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_useNoPrior(self)
 
-    def _useBDeuPrior(self, *args) -> "pyagrum.BNLearner":
+    @typing.overload
+    def _useBDeuPrior(self) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def _useBDeuPrior(self, weight: float, /) -> pyagrum.BNLearner:
+        ...
+
+    def _useBDeuPrior(self, *args):
         return _pyagrumcpp.BNLearner__useBDeuPrior(self, *args)
 
-    def _useSmoothingPrior(self, *args) -> "pyagrum.BNLearner":
+    @typing.overload
+    def _useSmoothingPrior(self) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def _useSmoothingPrior(self, weight: float, /) -> pyagrum.BNLearner:
+        ...
+
+    def _useSmoothingPrior(self, *args):
         return _pyagrumcpp.BNLearner__useSmoothingPrior(self, *args)
 
-    def _useDirichletPrior(self, *args) -> "pyagrum.BNLearner":
+    @typing.overload
+    def _useDirichletPrior(self, bn: pyagrum.BayesNet, /) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def _useDirichletPrior(self, filename: str, /) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def _useDirichletPrior(self, bn: pyagrum.BayesNet, weight: float, /) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def _useDirichletPrior(self, filename: str, weight: float, /) -> pyagrum.BNLearner:
+        ...
+
+    def _useDirichletPrior(self, *args):
         return _pyagrumcpp.BNLearner__useDirichletPrior(self, *args)
 
-    def useGreedyHillClimbing(self) -> "pyagrum.BNLearner":
+    def useGreedyHillClimbing(self) -> pyagrum.BNLearner:
         r"""
 
         Indicate that we wish to use a greedy hill climbing algorithm. This algorithm
@@ -34367,7 +38925,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_useGreedyHillClimbing(self)
 
-    def useExtendedGreedyHillClimbing(self) -> "pyagrum.BNLearner":
+    def useExtendedGreedyHillClimbing(self) -> pyagrum.BNLearner:
         r"""
 
         Indicate that we wish to use a greedy hill climbing algorithm, controlling the
@@ -34381,7 +38939,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_useExtendedGreedyHillClimbing(self)
 
-    def useGreedyThickThinning(self) -> "pyagrum.BNLearner":
+    def useGreedyThickThinning(self) -> pyagrum.BNLearner:
         r"""
 
         Indicate that we wish to use the greedy thick-thinning algorithm.
@@ -34394,7 +38952,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_useGreedyThickThinning(self)
 
-    def setGreedyThickThinningReversals(self, allow: bool) -> "pyagrum.BNLearner":
+    def setGreedyThickThinningReversals(self, allow: bool) -> pyagrum.BNLearner:
         r"""
 
         Enable or disable arc reversals during the thin phase of greedy thick-thinning.
@@ -34421,10 +38979,22 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_greedyThickThinningReversals(self)
 
-    def _useLocalSearchWithTabuList(self, *args) -> "pyagrum.BNLearner":
+    @typing.overload
+    def _useLocalSearchWithTabuList(self) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def _useLocalSearchWithTabuList(self, tabu_size: int, /) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def _useLocalSearchWithTabuList(self, tabu_size: int, nb_decrease: int, /) -> pyagrum.BNLearner:
+        ...
+
+    def _useLocalSearchWithTabuList(self, *args):
         return _pyagrumcpp.BNLearner__useLocalSearchWithTabuList(self, *args)
 
-    def useMIIC(self) -> "pyagrum.BNLearner":
+    def useMIIC(self) -> pyagrum.BNLearner:
         r"""
 
         Indicate that we wish to use MIIC.
@@ -34432,7 +39002,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_useMIIC(self)
 
-    def usePC(self) -> "pyagrum.BNLearner":
+    def usePC(self) -> pyagrum.BNLearner:
         r"""
 
         Indicate that we wish to use the PC (Peter-Clark) algorithm.
@@ -34454,7 +39024,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_usePC(self)
 
-    def useFCI(self) -> "pyagrum.BNLearner":
+    def useFCI(self) -> pyagrum.BNLearner:
         r"""
 
         Indicate that we wish to use the FCI (Fast Causal Inference) algorithm.
@@ -34474,7 +39044,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_useFCI(self)
 
-    def useFCIChi2Test(self) -> "pyagrum.BNLearner":
+    def useFCIChi2Test(self) -> pyagrum.BNLearner:
         r"""
 
         Select the chi-squared (χ²) independence test for the FCI algorithm.
@@ -34494,7 +39064,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_useFCIChi2Test(self)
 
-    def useFCIG2Test(self) -> "pyagrum.BNLearner":
+    def useFCIG2Test(self) -> pyagrum.BNLearner:
         r"""
 
         Select the G² (log-likelihood ratio) independence test for the FCI algorithm.
@@ -34512,7 +39082,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_useFCIG2Test(self)
 
-    def setFCIAlpha(self, alpha: float) -> "pyagrum.BNLearner":
+    def setFCIAlpha(self, alpha: float) -> pyagrum.BNLearner:
         r"""
 
         Set the significance threshold (alpha) for independence tests used by FCI.
@@ -34538,7 +39108,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_setFCIAlpha(self, alpha)
 
-    def setFCIMaxPathLength(self, max_len: int) -> "pyagrum.BNLearner":
+    def setFCIMaxPathLength(self, max_len: int) -> pyagrum.BNLearner:
         r"""
 
         Set the maximum conditioning set size for independence tests used by FCI.
@@ -34561,7 +39131,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_setFCIMaxPathLength(self, max_len)
 
-    def setFCIExhaustiveSepSet(self, exhaustive: bool) -> "pyagrum.BNLearner":
+    def setFCIExhaustiveSepSet(self, exhaustive: bool) -> pyagrum.BNLearner:
         r"""
 
         Enable or disable exhaustive separating-set mode for the FCI skeleton phase.
@@ -34608,7 +39178,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_fciExhaustiveSepSet(self)
 
-    def setFCIErrorOnInvalidPAG(self, error: bool) -> "pyagrum.BNLearner":
+    def setFCIErrorOnInvalidPAG(self, error: bool) -> pyagrum.BNLearner:
         r"""
 
         Choose what FCI does when the learned PAG is not valid.
@@ -34655,7 +39225,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_fciErrorOnInvalidPAG(self)
 
-    def useChi2Test(self) -> "pyagrum.BNLearner":
+    def useChi2Test(self) -> pyagrum.BNLearner:
         r"""
 
         Select the chi-squared (χ²) independence test for the PC algorithm.
@@ -34678,7 +39248,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_useChi2Test(self)
 
-    def useG2Test(self) -> "pyagrum.BNLearner":
+    def useG2Test(self) -> pyagrum.BNLearner:
         r"""
 
         Select the G² (log-likelihood ratio) independence test for the PC algorithm.
@@ -34700,7 +39270,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_useG2Test(self)
 
-    def setPCAlpha(self, alpha: float) -> "pyagrum.BNLearner":
+    def setPCAlpha(self, alpha: float) -> pyagrum.BNLearner:
         r"""
 
         Set the significance threshold (α) used by the PC algorithm to decide
@@ -34731,7 +39301,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_setPCAlpha(self, alpha)
 
-    def setPCStable(self, stable: bool) -> "pyagrum.BNLearner":
+    def setPCStable(self, stable: bool) -> pyagrum.BNLearner:
         r"""
 
         Set whether to use the stable variant of the PC algorithm.
@@ -34763,7 +39333,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_setPCStable(self, stable)
 
-    def setPCMaxCondSetSize(self, max_k: int) -> "pyagrum.BNLearner":
+    def setPCMaxCondSetSize(self, max_k: int) -> pyagrum.BNLearner:
         r"""
 
         Set the maximum size of conditioning sets considered by the PC algorithm.
@@ -34792,7 +39362,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_setPCMaxCondSetSize(self, max_k)
 
-    def setPCUnshieldedColliderSorted(self, sorted: bool) -> "pyagrum.BNLearner":
+    def setPCUnshieldedColliderSorted(self, sorted: bool) -> pyagrum.BNLearner:
         r"""
 
         Set the ordering strategy used when orienting unshielded colliders in the PC algorithm.
@@ -34821,7 +39391,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_setPCUnshieldedColliderSorted(self, sorted)
 
-    def useNMLCorrection(self) -> "pyagrum.BNLearner":
+    def useNMLCorrection(self) -> pyagrum.BNLearner:
         r"""
 
         Indicate that we wish to use the NML correction for MIIC
@@ -34829,7 +39399,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_useNMLCorrection(self)
 
-    def useMDLCorrection(self) -> "pyagrum.BNLearner":
+    def useMDLCorrection(self) -> pyagrum.BNLearner:
         r"""
 
         Indicate that we wish to use the MDL correction for MIIC
@@ -34837,7 +39407,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_useMDLCorrection(self)
 
-    def useNoCorrection(self) -> "pyagrum.BNLearner":
+    def useNoCorrection(self) -> pyagrum.BNLearner:
         r"""
 
         Indicate that we wish to use the NoCorr correction for MIIC
@@ -34845,7 +39415,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_useNoCorrection(self)
 
-    def setMaxIndegree(self, max_indegree: int) -> "pyagrum.BNLearner":
+    def setMaxIndegree(self, max_indegree: int) -> pyagrum.BNLearner:
         r"""
 
         Set the maximum number of parents of a node of the learned structure.
@@ -34864,7 +39434,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_setMaxIndegree(self, max_indegree)
 
-    def setErrorOnExceededMaxIndegree(self, error: bool) -> "pyagrum.BNLearner":
+    def setErrorOnExceededMaxIndegree(self, error: bool) -> pyagrum.BNLearner:
         r"""
 
         Choose what the constraint-based algorithms (PC, FCI, MIIC) do when the learned DAG exceeds the maximum indegree.
@@ -34887,7 +39457,19 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_setErrorOnExceededMaxIndegree(self, error)
 
-    def addForbiddenArc(self, *args) -> "pyagrum.BNLearner":
+    @typing.overload
+    def addForbiddenArc(self, arc: pyagrum.Arc) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def addForbiddenArc(self, tail: int, head: int) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def addForbiddenArc(self, tail: str, head: str) -> pyagrum.BNLearner:
+        ...
+
+    def addForbiddenArc(self, *args):
         r"""
 
         Forbid the arc passed in argument to be added during structure learning
@@ -34909,7 +39491,19 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_addForbiddenArc(self, *args)
 
-    def eraseForbiddenArc(self, *args) -> "pyagrum.BNLearner":
+    @typing.overload
+    def eraseForbiddenArc(self, arc: pyagrum.Arc) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def eraseForbiddenArc(self, tail: int, head: int) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def eraseForbiddenArc(self, tail: str, head: str) -> pyagrum.BNLearner:
+        ...
+
+    def eraseForbiddenArc(self, *args):
         r"""
 
         Allow the arc to be added if necessary.
@@ -34926,7 +39520,19 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_eraseForbiddenArc(self, *args)
 
-    def addMandatoryArc(self, *args) -> "pyagrum.BNLearner":
+    @typing.overload
+    def addMandatoryArc(self, arc: pyagrum.Arc) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def addMandatoryArc(self, tail: int, head: int) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def addMandatoryArc(self, tail: str, head: str) -> pyagrum.BNLearner:
+        ...
+
+    def addMandatoryArc(self, *args):
         r"""
 
         Allow an arc to be added if necessary during structure learning
@@ -34953,7 +39559,19 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_addMandatoryArc(self, *args)
 
-    def eraseMandatoryArc(self, *args) -> "pyagrum.BNLearner":
+    @typing.overload
+    def eraseMandatoryArc(self, arc: pyagrum.Arc) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def eraseMandatoryArc(self, tail: int, head: int) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def eraseMandatoryArc(self, tail: str, head: str) -> pyagrum.BNLearner:
+        ...
+
+    def eraseMandatoryArc(self, *args):
         r"""
 
         Parameters
@@ -34968,7 +39586,19 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_eraseMandatoryArc(self, *args)
 
-    def addPossibleEdge(self, *args) -> "pyagrum.BNLearner":
+    @typing.overload
+    def addPossibleEdge(self, edge: pyagrum.Edge) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def addPossibleEdge(self, tail: int, head: int) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def addPossibleEdge(self, tail: str, head: str) -> pyagrum.BNLearner:
+        ...
+
+    def addPossibleEdge(self, *args):
         r"""
 
         assign a new possible edge
@@ -34990,7 +39620,19 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_addPossibleEdge(self, *args)
 
-    def erasePossibleEdge(self, *args) -> "pyagrum.BNLearner":
+    @typing.overload
+    def erasePossibleEdge(self, edge: pyagrum.Edge) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def erasePossibleEdge(self, tail: int, head: int) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def erasePossibleEdge(self, tail: str, head: str) -> pyagrum.BNLearner:
+        ...
+
+    def erasePossibleEdge(self, *args):
         r"""
 
         Allow the 2 arcs to be added if necessary.
@@ -35007,7 +39649,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_erasePossibleEdge(self, *args)
 
-    def setPossibleSkeleton(self, skeleton: "pyagrum.UndiGraph") -> "pyagrum.BNLearner":
+    def setPossibleSkeleton(self, skeleton: pyagrum.UndiGraph) -> pyagrum.BNLearner:
         r"""
 
         Add a constraint by fixing the set of possible edges as a `pyagrum.UndiGraph`.
@@ -35020,7 +39662,15 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_setPossibleSkeleton(self, skeleton)
 
-    def addNoParentNode(self, *args) -> "pyagrum.BNLearner":
+    @typing.overload
+    def addNoParentNode(self, node: int) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def addNoParentNode(self, name: str) -> pyagrum.BNLearner:
+        ...
+
+    def addNoParentNode(self, *args):
         r"""
 
         Add the constraint that this node cannot have any parent.
@@ -35033,7 +39683,15 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_addNoParentNode(self, *args)
 
-    def eraseNoParentNode(self, *args) -> "pyagrum.BNLearner":
+    @typing.overload
+    def eraseNoParentNode(self, node: int) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def eraseNoParentNode(self, name: str) -> pyagrum.BNLearner:
+        ...
+
+    def eraseNoParentNode(self, *args):
         r"""
 
         Remove the constraint that this node cannot have any parent.
@@ -35046,7 +39704,15 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_eraseNoParentNode(self, *args)
 
-    def addNoChildrenNode(self, *args) -> "pyagrum.BNLearner":
+    @typing.overload
+    def addNoChildrenNode(self, node: int) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def addNoChildrenNode(self, name: str) -> pyagrum.BNLearner:
+        ...
+
+    def addNoChildrenNode(self, *args):
         r"""
 
         Add to structure learning algorithms the constraint that this node cannot have any children.
@@ -35059,7 +39725,15 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_addNoChildrenNode(self, *args)
 
-    def eraseNoChildrenNode(self, *args) -> "pyagrum.BNLearner":
+    @typing.overload
+    def eraseNoChildrenNode(self, node: int) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def eraseNoChildrenNode(self, name: str) -> pyagrum.BNLearner:
+        ...
+
+    def eraseNoChildrenNode(self, *args):
         r"""
 
         Remove in structure learning algorithms the constraint that this node cannot have any children.
@@ -35072,7 +39746,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_eraseNoChildrenNode(self, *args)
 
-    def allowArcAdditions(self, allow: bool) -> "pyagrum.BNLearner":
+    def allowArcAdditions(self, allow: bool) -> pyagrum.BNLearner:
         r"""
 
         Sets whether ExtendedGreedyHillClimbing and LocalSearchWithTabuList are
@@ -35091,7 +39765,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_allowArcAdditions(self, allow)
 
-    def allowArcDeletions(self, allow: bool) -> "pyagrum.BNLearner":
+    def allowArcDeletions(self, allow: bool) -> pyagrum.BNLearner:
         r"""
 
         Sets whether ExtendedGreedyHillClimbing and LocalSearchWithTabuList are
@@ -35110,7 +39784,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_allowArcDeletions(self, allow)
 
-    def allowArcReversals(self, allow: bool) -> "pyagrum.BNLearner":
+    def allowArcReversals(self, allow: bool) -> pyagrum.BNLearner:
         r"""
 
         Sets whether ExtendedGreedyHillClimbing and LocalSearchWithTabuList are
@@ -35129,7 +39803,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_allowArcReversals(self, allow)
 
-    def allowArcTriangleDeletions(self, allow: bool) -> "pyagrum.BNLearner":
+    def allowArcTriangleDeletions(self, allow: bool) -> pyagrum.BNLearner:
         r"""
 
         Sets whether ExtendedGreedyHillClimbing and LocalSearchWithTabuList are
@@ -35200,7 +39874,15 @@ class BNLearner(object):
     def _EM_warning(self) -> bool:
         return _pyagrumcpp.BNLearner__EM_warning(self)
 
-    def setSliceOrder(self, *args) -> "pyagrum.BNLearner":
+    @typing.overload
+    def setSliceOrder(self, slice_order: dict[int,int]) -> pyagrum.BNLearner:
+        ...
+
+    @typing.overload
+    def setSliceOrder(self, l: object) -> pyagrum.BNLearner:
+        ...
+
+    def setSliceOrder(self, *args):
         r"""
 
         Set a partial order on the nodes.
@@ -35213,7 +39895,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_setSliceOrder(self, *args)
 
-    def setTotalOrder(self, l: object) -> "pyagrum.BNLearner":
+    def setTotalOrder(self, l: object) -> pyagrum.BNLearner:
         r"""
 
         Sets a total order on a set of nodes (not necessarily all the nodes). In the
@@ -35229,7 +39911,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_setTotalOrder(self, l)
 
-    def useK2(self, l: object) -> "pyagrum.BNLearner":
+    def useK2(self, l: object) -> pyagrum.BNLearner:
         r"""
 
         Indicate to use the K2 algorithm (which needs a total ordering of the variables).
@@ -35356,7 +40038,7 @@ class BNLearner(object):
         bn.cpt(bn.idFromName(n)).fillWith(tmp.cpt(n))
       return self
 
-    def useEM(self, epsilon: float, noise: float | None = None) -> "pyagrum.BNLearner":
+    def useEM(self, epsilon: float, noise: float | None = None) -> pyagrum.BNLearner:
       """
       Sets whether we use EM for parameter learning or not, depending on the value of epsilon.
 
@@ -35397,7 +40079,7 @@ class BNLearner(object):
         self._useEM(epsilon, noise)
       return self
 
-    def useEMWithRateCriterion(self, epsilon: float, noise: float | None = None) -> "pyagrum.BNLearner":
+    def useEMWithRateCriterion(self, epsilon: float, noise: float | None = None) -> pyagrum.BNLearner:
       """
       Enforces that EM with the log-likelihood min evolution rate stopping criterion will be
       used for parameter learning when the dataset contains missing values.
@@ -35430,7 +40112,7 @@ class BNLearner(object):
         self._useEMWithRateCriterion(epsilon, noise)
       return self
 
-    def useEMWithDiffCriterion(self, epsilon: float, noise: float | None = None) -> "pyagrum.BNLearner":
+    def useEMWithDiffCriterion(self, epsilon: float, noise: float | None = None) -> pyagrum.BNLearner:
       """
       Enforces that EM with the log-likelihood min difference criterion will be used for
       parameter learning whenever the dataset contains missing values.
@@ -35463,7 +40145,7 @@ class BNLearner(object):
         self._useEMWithDiffCriterion(epsilon, noise)
       return self
 
-    def useBDeuPrior(self, weight: float | None = None) -> "pyagrum.BNLearner":
+    def useBDeuPrior(self, weight: float | None = None) -> pyagrum.BNLearner:
       """
       The BDeu prior adds weight to all the cells of the counting tables.
       In other words, it adds weight rows in the database with equally probable
@@ -35490,7 +40172,7 @@ class BNLearner(object):
         self._useBDeuPrior(weight)
       return self
 
-    def useSmoothingPrior(self, weight: float | None = None) -> "pyagrum.BNLearner":
+    def useSmoothingPrior(self, weight: float | None = None) -> pyagrum.BNLearner:
       """
       Use the prior smoothing.
 
@@ -35516,7 +40198,7 @@ class BNLearner(object):
         self._useSmoothingPrior(weight)
       return self
 
-    def useDirichletPrior(self, source, weight: float | None = None) -> "pyagrum.BNLearner":
+    def useDirichletPrior(self, source, weight: float | None = None) -> pyagrum.BNLearner:
       """
       Use the Dirichlet prior.
 
@@ -35550,7 +40232,7 @@ class BNLearner(object):
         self._useDirichletPrior(source, weight)
       return self
 
-    def useLocalSearchWithTabuList(self, tabu_size: int | None = None, nb_decrease: int | None = None) -> "pyagrum.BNLearner":
+    def useLocalSearchWithTabuList(self, tabu_size: int | None = None, nb_decrease: int | None = None) -> pyagrum.BNLearner:
       """
       Indicate that we wish to use a local search with tabu list
 
@@ -36047,7 +40729,7 @@ class BNLearner(object):
     def _asIApproximationSchemeConfiguration(self) -> object:
         return _pyagrumcpp.BNLearner__asIApproximationSchemeConfiguration(self)
 
-    def learnDAG(self) -> "pyagrum.DAG":
+    def learnDAG(self) -> pyagrum.DAG:
         r"""
 
         learn a structure from a file
@@ -36069,7 +40751,7 @@ class BNLearner(object):
         return val
 
 
-    def learnPDAG(self) -> "pyagrum.PDAG":
+    def learnPDAG(self) -> pyagrum.PDAG:
         r"""
 
         learn a partially directed acyclic graph (PDAG) from the BNLearner's database
@@ -36094,7 +40776,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_learnPDAG(self)
 
-    def learnEssentialGraph(self) -> "pyagrum.EssentialGraph":
+    def learnEssentialGraph(self) -> pyagrum.EssentialGraph:
         r"""
 
         learn the essential graph of the Markov equivalence class of the data
@@ -36119,7 +40801,7 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_learnEssentialGraph(self)
 
-    def learnPAG(self) -> "pyagrum.PAG":
+    def learnPAG(self) -> pyagrum.PAG:
         r"""
 
         Learn a Partial Ancestral Graph (PAG) from the BNLearner's database using FCI.
@@ -36303,7 +40985,23 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_hasMissingValues(self)
 
-    def score(self, *args) -> float:
+    @typing.overload
+    def score(self, vars: int) -> float:
+        ...
+
+    @typing.overload
+    def score(self, vars: str) -> float:
+        ...
+
+    @typing.overload
+    def score(self, vars: int, knowing: list[int]=...) -> float:
+        ...
+
+    @typing.overload
+    def score(self, vars: str, knowing: tuple[str, ...]=...) -> float:
+        ...
+
+    def score(self, *args):
         r"""
 
         Returns the value of the score currently in use by the BNLearner of a variable given a set of other variables
@@ -36329,7 +41027,15 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_score(self, *args)
 
-    def rawPseudoCount(self, *args) -> tuple[float, ...]:
+    @typing.overload
+    def rawPseudoCount(self, vars: list[int]) -> tuple[float, ...]:
+        ...
+
+    @typing.overload
+    def rawPseudoCount(self, vars: tuple[str, ...]) -> tuple[float, ...]:
+        ...
+
+    def rawPseudoCount(self, *args):
         r"""
 
         computes the pseudoCount (taking priors into account) of the list of variables as a list of floats.
@@ -36381,7 +41087,15 @@ class BNLearner(object):
         """
         return _pyagrumcpp.BNLearner_nbCols(self)
 
-    def domainSize(self, *args) -> int:
+    @typing.overload
+    def domainSize(self, var: int) -> int:
+        ...
+
+    @typing.overload
+    def domainSize(self, var: str) -> int:
+        ...
+
+    def domainSize(self, *args):
         r"""
 
         Return the domain size of the variable with the given name.
@@ -36820,7 +41534,7 @@ def generateSample(
   show_progress: bool = False,
   with_labels: bool = True,
   random_order: bool = True,
-) -> "tuple[pandas.DataFrame, float]": ...
+) -> tuple[pandas.DataFrame, float]: ...
 @typing.overload
 def generateSample(
   bn: BayesNet,
@@ -36847,7 +41561,7 @@ def generateSample(
   show_progress: bool = False,
   with_labels: bool = True,
   random_order: bool = True,
-) -> "float | tuple[pandas.DataFrame, float]":
+) -> float | tuple[pandas.DataFrame, float]:
   """
   generate a CSV file of samples from a bn.
 
@@ -37048,7 +41762,7 @@ def mutilateBN(
 
 def getPosterior(
 # quoted: MarkovRandomField lives in a lazily imported submodule
-  model: "BayesNet | pyagrum.MarkovRandomField",
+  model: BayesNet | pyagrum.MarkovRandomField,
   *,
   target: str | int,
   evs: dict[typing.Any, typing.Any] | None = None,

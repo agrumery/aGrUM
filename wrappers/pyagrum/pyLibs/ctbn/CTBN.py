@@ -38,6 +38,8 @@
 #                                                                          #
 ############################################################################
 
+from __future__ import annotations
+
 import json
 
 import pyagrum
@@ -473,7 +475,7 @@ class CTBN:
     chaine += "}"
     return chaine
 
-  def equals(self, ctbn: "CTBN") -> bool:
+  def equals(self, ctbn: CTBN) -> bool:
     """
     Tests the topologic equality with another CTBN.
 
@@ -516,7 +518,7 @@ class CTBN:
 
     return True
 
-  def _compareCIM(self, ctbn: "CTBN") -> float:
+  def _compareCIM(self, ctbn: CTBN) -> float:
     """
     Compute the relative equality of the CIMs with another CTBN's CIMs.
 

@@ -48,7 +48,7 @@
 
 %extend gum::FastSyntaxCheck {
 %pythoncode %{
-  def validSyntaxes(self) -> list["FastSyntax"]:
+  def validSyntaxes(self) -> list[FastSyntax]:
     """
     The syntaxes for which the description is valid.
 

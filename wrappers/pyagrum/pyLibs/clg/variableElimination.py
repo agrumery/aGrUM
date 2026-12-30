@@ -42,6 +42,8 @@
 This module implements the inference algorithms for CLG.
 """
 
+from __future__ import annotations
+
 import math
 
 import numpy as np

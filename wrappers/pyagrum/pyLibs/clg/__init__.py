@@ -40,6 +40,8 @@
 
 """ """
 
+from __future__ import annotations
+
 __author__ = "Pierre-Henri Wuillemin, Zhe Huang"
 __copyright__ = "(c) 2022-2023 PARIS"
 

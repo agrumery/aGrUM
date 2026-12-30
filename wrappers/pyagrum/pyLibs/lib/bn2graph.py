@@ -43,6 +43,8 @@ The purpose of this module is to provide tools for mapping Bayesian Network (and
 be displayed/saved as image.
 """
 
+from __future__ import annotations
+
 import time
 
 import matplotlib.colors

@@ -42,6 +42,8 @@
 class GaussianVariable: Continuous Gaussian Variable
 """
 
+from __future__ import annotations
+
 
 class GaussianVariable:
   """

@@ -43,6 +43,8 @@ Using Rademacher Average to guarantee FWER (Family Wise Error Rate) in the indep
 (see "Bounding the Family-Wise Error Rate in Local Causal Discover using Rademacher Averages", Dario Simionato, Fabio Vandin, 2022)
 """
 
+from __future__ import annotations
+
 import itertools
 import warnings
 from collections.abc import Generator

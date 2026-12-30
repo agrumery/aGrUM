@@ -48,6 +48,7 @@ pyAgrum includes :
   * examples as `notebooks <https://pyagrum.readthedocs.io/en/latest/notebooks/01-Tutorial.html>`_,
   * a `website <http://agrum.org>`_.
 """
+from __future__ import annotations
 
 # Explicit export list. Keeps "from .. import *" -- used by the split
 # submodules (pyagrum/mrf/__init__.py etc., see wrappers/pyagrum/CMakeLists.txt)

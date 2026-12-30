@@ -438,7 +438,7 @@ static gum::BayesNet< double > pyagrumBNContextualize(const gum::BayesNet< doubl
 
   // contextualize: both arguments may also be Instantiations, the missing one is of the same type
   %pythoncode {
-def contextualize(self, observations: dict | None = None, interventions: dict | None = None) -> "pyagrum.BayesNet":
+def contextualize(self, observations: dict | None = None, interventions: dict | None = None) -> pyagrum.BayesNet:
   """
   Return a new Bayesian network conditioned on observations and interventions.
 

@@ -38,6 +38,8 @@
 #                                                                          #
 ############################################################################
 
+from __future__ import annotations
+
 import numpy
 
 import pyagrum
@@ -91,7 +93,7 @@ class CIM:
   def __setitem__(self, i, v):
     self._pot[i] = v
 
-  def __mul__(self: "CIM", cimY: "CIM") -> "CIM":
+  def __mul__(self: CIM, cimY: CIM) -> CIM:
     return self.amalgamate(cimY)
 
   def __repr__(self):
@@ -100,7 +102,7 @@ class CIM:
   def __str__(self):
     return str(self._pot)
 
-  def add(self, v: pyagrum.DiscreteVariable) -> "CIM":
+  def add(self, v: pyagrum.DiscreteVariable) -> CIM:
     """
     Add a new variable to the CIM.
 
@@ -119,7 +121,7 @@ class CIM:
     self._recordVars()
     return self
 
-  def remove(self, v: pyagrum.DiscreteVariable) -> "CIM":
+  def remove(self, v: pyagrum.DiscreteVariable) -> CIM:
     """
     Removes a variable from the CIM. Only for parent variables.
 
@@ -159,7 +161,7 @@ class CIM:
     """
     return self._pot.nbrDim()
 
-  def extract(self, ctxt: dict[str, str] | None) -> "CIM":
+  def extract(self, ctxt: dict[str, str] | None) -> CIM:
     """
     Creates a new CIM extracted from the current CIM using the instantiation ``ctxt``.
 
@@ -432,7 +434,7 @@ class CIM:
         iJ.inc()
       iI.inc()
 
-  def amalgamate(self: "CIM", cimY: "CIM") -> "CIM":
+  def amalgamate(self: CIM, cimY: CIM) -> CIM:
     """
     Amalgamation of 2 CIMs, i.e combine 2 CIMs into one. When manipulating CIMs ``*`` can be used instead.
 

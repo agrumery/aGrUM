@@ -42,6 +42,8 @@
 tools for BN qualitative analysis and explainability
 """
 
+from __future__ import annotations
+
 import warnings
 
 # deprecated relay: re-exported names

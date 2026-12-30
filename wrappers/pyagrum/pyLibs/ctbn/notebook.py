@@ -42,6 +42,8 @@
 This file defines some helpers for handling CTBNs in notebooks
 """
 
+from __future__ import annotations
+
 import time
 
 import IPython

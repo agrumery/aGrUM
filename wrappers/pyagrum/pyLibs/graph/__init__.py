@@ -80,6 +80,8 @@ Examples
   # True
 """
 
+from __future__ import annotations
+
 __author__ = "Pierre-Henri Wuillemin"
 __copyright__ = "(c) 2026 PARIS"
 
@@ -614,7 +616,7 @@ def isMaximal(g) -> bool:
 # ======================================================================================================
 # orientation
 # ======================================================================================================
-def cpdag(dag) -> "pyagrum.CPDAG":
+def cpdag(dag) -> pyagrum.CPDAG:
   """
   The CPDAG (completed PDAG, or essential graph) of the Markov equivalence class of a DAG.
 
@@ -639,7 +641,7 @@ def cpdag(dag) -> "pyagrum.CPDAG":
   return _cpp._graph_cpdag(dag)
 
 
-def consistentExtension(g) -> "pyagrum.DAG | None":
+def consistentExtension(g) -> pyagrum.DAG | None:
   """
   A consistent extension of a partially directed graph: a DAG with the same skeleton, the same arcs
   and the same v-structures.
@@ -663,7 +665,7 @@ def consistentExtension(g) -> "pyagrum.DAG | None":
   return _cpp._graph_consistentExtension(g)
 
 
-def meekClosure(pdag) -> "pyagrum.PDAG | None":
+def meekClosure(pdag) -> pyagrum.PDAG | None:
   """
   The closure of a PDAG under the orientation rules of Meek, if the PDAG has a consistent extension.
 
@@ -689,7 +691,7 @@ def meekClosure(pdag) -> "pyagrum.PDAG | None":
   return _cpp._graph_meekClosure(pdag)
 
 
-def orientAsDAG(pdag, domainSizes: Mapping[int | str, int]) -> "pyagrum.DAG":
+def orientAsDAG(pdag, domainSizes: Mapping[int | str, int]) -> pyagrum.DAG:
   """
   A DAG orienting all the edges of a PDAG, preferring the extensions with the smallest parameter count.
 

@@ -48,6 +48,7 @@
 %ignore *::setPossibleEdges(const EdgeSet&);
 %ignore *::setTotalOrder(const std::vector< std::string >&);
 %ignore *::setTotalOrder(const Sequence< NodeId >&);
+%ignore *::setSliceOrder(const std::vector< std::vector< std::string > >&);
 %ignore *::setMandatoryArcs;
 %ignore gum::learning::BNLearner::state() const;
 %ignore gum::learning::BNLearner::EM();
@@ -301,7 +302,7 @@ def fitParameters(self, bn, take_into_account_score=True):
     bn.cpt(bn.idFromName(n)).fillWith(tmp.cpt(n))
   return self
 
-def useEM(self, epsilon: float, noise: float | None = None) -> "pyagrum.BNLearner":
+def useEM(self, epsilon: float, noise: float | None = None) -> pyagrum.BNLearner:
   """
   Sets whether we use EM for parameter learning or not, depending on the value of epsilon.
 
@@ -342,7 +343,7 @@ def useEM(self, epsilon: float, noise: float | None = None) -> "pyagrum.BNLearne
     self._useEM(epsilon, noise)
   return self
 
-def useEMWithRateCriterion(self, epsilon: float, noise: float | None = None) -> "pyagrum.BNLearner":
+def useEMWithRateCriterion(self, epsilon: float, noise: float | None = None) -> pyagrum.BNLearner:
   """
   Enforces that EM with the log-likelihood min evolution rate stopping criterion will be
   used for parameter learning when the dataset contains missing values.
@@ -375,7 +376,7 @@ def useEMWithRateCriterion(self, epsilon: float, noise: float | None = None) -> 
     self._useEMWithRateCriterion(epsilon, noise)
   return self
 
-def useEMWithDiffCriterion(self, epsilon: float, noise: float | None = None) -> "pyagrum.BNLearner":
+def useEMWithDiffCriterion(self, epsilon: float, noise: float | None = None) -> pyagrum.BNLearner:
   """
   Enforces that EM with the log-likelihood min difference criterion will be used for
   parameter learning whenever the dataset contains missing values.
@@ -408,7 +409,7 @@ def useEMWithDiffCriterion(self, epsilon: float, noise: float | None = None) -> 
     self._useEMWithDiffCriterion(epsilon, noise)
   return self
 
-def useBDeuPrior(self, weight: float | None = None) -> "pyagrum.BNLearner":
+def useBDeuPrior(self, weight: float | None = None) -> pyagrum.BNLearner:
   """
   The BDeu prior adds weight to all the cells of the counting tables.
   In other words, it adds weight rows in the database with equally probable
@@ -435,7 +436,7 @@ def useBDeuPrior(self, weight: float | None = None) -> "pyagrum.BNLearner":
     self._useBDeuPrior(weight)
   return self
 
-def useSmoothingPrior(self, weight: float | None = None) -> "pyagrum.BNLearner":
+def useSmoothingPrior(self, weight: float | None = None) -> pyagrum.BNLearner:
   """
   Use the prior smoothing.
 
@@ -461,7 +462,7 @@ def useSmoothingPrior(self, weight: float | None = None) -> "pyagrum.BNLearner":
     self._useSmoothingPrior(weight)
   return self
 
-def useDirichletPrior(self, source, weight: float | None = None) -> "pyagrum.BNLearner":
+def useDirichletPrior(self, source, weight: float | None = None) -> pyagrum.BNLearner:
   """
   Use the Dirichlet prior.
 
@@ -495,7 +496,7 @@ def useDirichletPrior(self, source, weight: float | None = None) -> "pyagrum.BNL
     self._useDirichletPrior(source, weight)
   return self
 
-def useLocalSearchWithTabuList(self, tabu_size: int | None = None, nb_decrease: int | None = None) -> "pyagrum.BNLearner":
+def useLocalSearchWithTabuList(self, tabu_size: int | None = None, nb_decrease: int | None = None) -> pyagrum.BNLearner:
   """
   Indicate that we wish to use a local search with tabu list
 

@@ -42,6 +42,8 @@
 This file contains constants and defines types.
 """
 
+from __future__ import annotations
+
 INFINITY: float = 10e9
 REJECT = True
 FAIL_TO_REJECT = False

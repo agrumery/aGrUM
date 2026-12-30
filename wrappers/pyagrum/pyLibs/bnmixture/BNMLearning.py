@@ -38,6 +38,8 @@
 #                                                                          #
 ############################################################################
 
+from __future__ import annotations
+
 import pyagrum
 import pyagrum.bnmixture as BNM
 

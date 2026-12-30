@@ -7,6 +7,8 @@
 """pyagrum.prm module"""
 
 
+from __future__ import annotations as _annotations
+
 import typing
 
 
@@ -87,8 +89,34 @@ class PRMexplorer(object):
         _prmcpp.PRMexplorer_swiginit(self, _prmcpp.new_PRMexplorer())
     __swig_destroy__ = _prmcpp.delete_PRMexplorer
 
-    def load(self, *args) -> None:
-        r"""
+    if typing.TYPE_CHECKING:
+        def load(self, filename: str, classpath: str=..., verbose: bool=False, /) -> None:
+            r"""
+
+            Load a PRM into the explorer.
+
+            A new call replaces the PRM previously loaded (the CPFs already given by `pyagrum.PRMexplorer.cpf` stay valid).
+
+            Parameters
+            ----------
+            filename : str
+                the name of the o3prm file
+            classpath : str
+                the classpath of the PRM
+            verbose : bool
+                if True, prints the warnings of the reader
+
+            Raises
+            ------
+            pyagrum.GumIOError
+                If file not found
+            pyagrum.FatalError
+                If file is not valid
+
+            """
+    else:
+        def load(self, *args) -> None:
+            r"""
 
         Load a PRM into the explorer.
 
@@ -111,7 +139,7 @@ class PRMexplorer(object):
             If file is not valid
 
         """
-        return _prmcpp.PRMexplorer_load(self, *args)
+            return _prmcpp.PRMexplorer_load(self, *args)
 
     def isType(self, name: str) -> bool:
         r"""
@@ -392,7 +420,7 @@ class PRMexplorer(object):
         """
         return _prmcpp.PRMexplorer_getDirectSubClass(self, class_name)
 
-    def cpf(self, class_name: str, attribute: str) -> "pyagrum.Tensor":
+    def cpf(self, class_name: str, attribute: str) -> pyagrum.Tensor:
         r"""
 
         Parameters
@@ -637,10 +665,18 @@ class PRMexplorer(object):
 # Register PRMexplorer in _prmcpp:
 _prmcpp.PRMexplorer_swigregister(PRMexplorer)
 
-def _o3prm_loadBN(bn: "pyagrum.BayesNet", name: str, system: str, classpath: str, l: object) -> str:
+def _o3prm_loadBN(bn: pyagrum.BayesNet, name: str, system: str, classpath: str, l: object) -> str:
     return _prmcpp._o3prm_loadBN(bn, name, system, classpath, l)
 
-def _o3prm_saveBN(*args) -> None:
+@typing.overload
+def _o3prm_saveBN(bn: pyagrum.BayesNet, name: str, /) -> None:
+    ...
+
+@typing.overload
+def _o3prm_saveBN(bn: pyagrum.BayesNet, name: str, allowModificationWhenSaving: bool, /) -> None:
+    ...
+
+def _o3prm_saveBN(*args):
     return _prmcpp._o3prm_saveBN(*args)
 
 def _bn_loadO3PRM(self, name, system="", classpath="", listeners=None):

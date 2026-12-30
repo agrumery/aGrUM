@@ -7,7 +7,10 @@
 """pyagrum.markov_random_field module"""
 
 
+from __future__ import annotations as _annotations
+
 import typing
+
 
 
 
@@ -69,13 +72,21 @@ class IMarkovRandomField(pyagrum.pyagrumcpp.UGmodel):
         raise AttributeError("No constructor defined - class is abstract")
     __swig_destroy__ = _mrfcpp.delete_IMarkovRandomField
 
-    def smallestFactorFromNode(self, *args) -> set[int]:
+    @typing.overload
+    def smallestFactorFromNode(self, node: int, /) -> set[int]:
+        ...
+
+    @typing.overload
+    def smallestFactorFromNode(self, name: str, /) -> set[int]:
+        ...
+
+    def smallestFactorFromNode(self, *args):
         return _mrfcpp.IMarkovRandomField_smallestFactorFromNode(self, *args)
 
     def factors(self) -> list[set[int]]:
         return _mrfcpp.IMarkovRandomField_factors(self)
 
-    def __eq__(self, _from: "IMarkovRandomField") -> bool:
+    def __eq__(self, _from: IMarkovRandomField) -> bool:
         return _mrfcpp.IMarkovRandomField___eq__(self, _from)
 
     def dim(self) -> int:
@@ -157,7 +168,15 @@ class IMarkovRandomField(pyagrum.pyagrumcpp.UGmodel):
         """
         return _mrfcpp.IMarkovRandomField_maxNonOneParam(self)
 
-    def toDot(self, *args) -> str:
+    @typing.overload
+    def toDot(self) -> str:
+        ...
+
+    @typing.overload
+    def toDot(self, options: DotOptions, /) -> str:
+        ...
+
+    def toDot(self, *args):
         r"""
 
         Return a Graphviz dot representation of the Markov random field.
@@ -175,7 +194,15 @@ class IMarkovRandomField(pyagrum.pyagrumcpp.UGmodel):
         """
         return _mrfcpp.IMarkovRandomField_toDot(self, *args)
 
-    def toDotAsFactorGraph(self, *args) -> str:
+    @typing.overload
+    def toDotAsFactorGraph(self) -> str:
+        ...
+
+    @typing.overload
+    def toDotAsFactorGraph(self, options: DotOptions, /) -> str:
+        ...
+
+    def toDotAsFactorGraph(self, *args):
         r"""
 
         Return a Graphviz dot representation of the Markov random field as a factor graph.
@@ -353,10 +380,30 @@ class IMarkovRandomField(pyagrum.pyagrumcpp.UGmodel):
       return len(set(self.connectedComponents().values()))
 
 
-    def minimalCondSet(self, *args) -> set[int]:
+    @typing.overload
+    def minimalCondSet(self, targets: set[int] | list[int], soids: set[int] | list[int], /) -> set[int]:
+        ...
+
+    @typing.overload
+    def minimalCondSet(self, target: int, soids: set[int] | list[int], /) -> set[int]:
+        ...
+
+    @typing.overload
+    def minimalCondSet(self, targets: object, list: object, /) -> set[int]:
+        ...
+
+    def minimalCondSet(self, *args):
         return _mrfcpp.IMarkovRandomField_minimalCondSet(self, *args)
 
-    def isIndependent(self, *args) -> bool:
+    @typing.overload
+    def isIndependent(self, X: object, Y: object) -> bool:
+        ...
+
+    @typing.overload
+    def isIndependent(self, X: object, Y: object, Z: object) -> bool:
+        ...
+
+    def isIndependent(self, *args):
         r"""
 
         check if nodes X and nodes Y are independent given nodes Z
@@ -383,7 +430,15 @@ class IMarkovRandomField(pyagrum.pyagrumcpp.UGmodel):
         """
         return _mrfcpp.IMarkovRandomField_isIndependent(self, *args)
 
-    def factor(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def factor(self, varIds: set[int] | list[int], /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def factor(self, nodeseq: object, /) -> pyagrum.Tensor:
+        ...
+
+    def factor(self, *args):
         return _mrfcpp.IMarkovRandomField_factor(self, *args)
 
     def __repr__(self) -> str:
@@ -411,8 +466,18 @@ class MarkovRandomField(IMarkovRandomField):
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
 
+    @typing.overload
     @staticmethod
-    def fastPrototype(*args) -> "pyagrum.MarkovRandomField":
+    def fastPrototype(dotlike: str, domain: str=..., /) -> pyagrum.MarkovRandomField:
+        ...
+
+    @typing.overload
+    @staticmethod
+    def fastPrototype(dotlike: str, domainSize: int, /) -> pyagrum.MarkovRandomField:
+        ...
+
+    @staticmethod
+    def fastPrototype(*args):
         r"""
 
         Create a Markov random field with a modified dot-like syntax which specifies:
@@ -443,7 +508,7 @@ class MarkovRandomField(IMarkovRandomField):
         return _mrfcpp.MarkovRandomField__toFast(self)
 
     @staticmethod
-    def fromBN(bn: "pyagrum.BayesNet") -> "pyagrum.MarkovRandomField":
+    def fromBN(bn: pyagrum.BayesNet) -> pyagrum.MarkovRandomField:
         r"""
 
         Create a Markov random field from a Bayesian network.
@@ -461,6 +526,18 @@ class MarkovRandomField(IMarkovRandomField):
         """
         return _mrfcpp.MarkovRandomField_fromBN(bn)
     __swig_destroy__ = _mrfcpp.delete_MarkovRandomField
+
+    @typing.overload
+    def __init__(self):
+        ...
+
+    @typing.overload
+    def __init__(self, source: MarkovRandomField, /):
+        ...
+
+    @typing.overload
+    def __init__(self, name: str, /):
+        ...
 
     def __init__(self, *args):
         _mrfcpp.MarkovRandomField_swiginit(self, _mrfcpp.new_MarkovRandomField(*args))
@@ -501,7 +578,19 @@ class MarkovRandomField(IMarkovRandomField):
         """
         return _mrfcpp.MarkovRandomField_factors(self)
 
-    def add(self, *args) -> int:
+    @typing.overload
+    def add(self, var: pyagrum.DiscreteVariable, /) -> int:
+        ...
+
+    @typing.overload
+    def add(self, fast_description: str, default_nbrmod: int=2, /) -> int:
+        ...
+
+    @typing.overload
+    def add(self, var: pyagrum.DiscreteVariable, id: int, /) -> int:
+        ...
+
+    def add(self, *args):
         r"""
 
         Add a variable to the `pyagrum.MarkovRandomField`.
@@ -542,7 +631,19 @@ class MarkovRandomField(IMarkovRandomField):
         """
         return _mrfcpp.MarkovRandomField_clear(self)
 
-    def erase(self, *args) -> None:
+    @typing.overload
+    def erase(self, var: pyagrum.DiscreteVariable, /) -> None:
+        ...
+
+    @typing.overload
+    def erase(self, varId: int, /) -> None:
+        ...
+
+    @typing.overload
+    def erase(self, name: str, /) -> None:
+        ...
+
+    def erase(self, *args):
         r"""
 
         Remove a variable from the `pyagrum.MarkovRandomField`.
@@ -559,7 +660,15 @@ class MarkovRandomField(IMarkovRandomField):
         """
         return _mrfcpp.MarkovRandomField_erase(self, *args)
 
-    def changeVariableName(self, *args) -> None:
+    @typing.overload
+    def changeVariableName(self, id: int, new_name: str, /) -> None:
+        ...
+
+    @typing.overload
+    def changeVariableName(self, name: str, new_name: str, /) -> None:
+        ...
+
+    def changeVariableName(self, *args):
         r"""
 
         Changes a variable's name in the `pyagrum.MarkovRandomField`.
@@ -583,7 +692,15 @@ class MarkovRandomField(IMarkovRandomField):
         """
         return _mrfcpp.MarkovRandomField_changeVariableName(self, *args)
 
-    def changeVariableLabel(self, *args) -> None:
+    @typing.overload
+    def changeVariableLabel(self, id: int, old_label: str, new_label: str, /) -> None:
+        ...
+
+    @typing.overload
+    def changeVariableLabel(self, name: str, old_label: str, new_label: str, /) -> None:
+        ...
+
+    def changeVariableLabel(self, *args):
         r"""
 
         change the label of the variable associated to nodeId to the new value.
@@ -645,7 +762,7 @@ class MarkovRandomField(IMarkovRandomField):
         """
         return _mrfcpp.MarkovRandomField_endTopologyTransformation(self)
 
-    def graph(self) -> "pyagrum.UndiGraph":
+    def graph(self) -> pyagrum.UndiGraph:
         r"""
 
         Return the underlying undirected graph.
@@ -707,10 +824,18 @@ class MarkovRandomField(IMarkovRandomField):
         """
         return _mrfcpp.MarkovRandomField_idFromName(self, name)
 
-    def _variableNodeMap(self) -> "pyagrum.VariableNodeMap":
+    def _variableNodeMap(self) -> pyagrum.VariableNodeMap:
         return _mrfcpp.MarkovRandomField__variableNodeMap(self)
 
-    def variable(self, *args) -> "pyagrum.DiscreteVariable":
+    @typing.overload
+    def variable(self, id: int) -> pyagrum.DiscreteVariable:
+        ...
+
+    @typing.overload
+    def variable(self, name: str) -> pyagrum.DiscreteVariable:
+        ...
+
+    def variable(self, *args):
         r"""
 
         Return the variable associated with a given node id.
@@ -733,7 +858,7 @@ class MarkovRandomField(IMarkovRandomField):
         """
         return _mrfcpp.MarkovRandomField_variable(self, *args)
 
-    def nodeId(self, var: "pyagrum.DiscreteVariable") -> int:
+    def nodeId(self, var: pyagrum.DiscreteVariable) -> int:
         r"""
 
         Return the node id of a variable.
@@ -756,7 +881,7 @@ class MarkovRandomField(IMarkovRandomField):
         """
         return _mrfcpp.MarkovRandomField_nodeId(self, var)
 
-    def variableFromName(self, name: str) -> "pyagrum.DiscreteVariable":
+    def variableFromName(self, name: str) -> pyagrum.DiscreteVariable:
         r"""
 
         Return the variable with the given name.
@@ -969,7 +1094,15 @@ class MarkovRandomField(IMarkovRandomField):
         """
         return _mrfcpp.MarkovRandomField_minimalCondSet(self, targets, list)
 
-    def isIndependent(self, *args) -> bool:
+    @typing.overload
+    def isIndependent(self, X: object, Y: object) -> bool:
+        ...
+
+    @typing.overload
+    def isIndependent(self, X: object, Y: object, Z: object) -> bool:
+        ...
+
+    def isIndependent(self, *args):
         r"""
 
         check if nodes X and nodes Y are independent given nodes Z
@@ -996,7 +1129,19 @@ class MarkovRandomField(IMarkovRandomField):
         """
         return _mrfcpp.MarkovRandomField_isIndependent(self, *args)
 
-    def factor(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def factor(self, varIds: set[int] | list[int]) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def factor(self, varnames: tuple[str, ...]) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def factor(self, nodeseq: object) -> pyagrum.Tensor:
+        ...
+
+    def factor(self, *args):
         r"""
 
         Returns the factor of a set of variables (if existing).
@@ -1048,8 +1193,31 @@ class MarkovRandomField(IMarkovRandomField):
         """
         return _mrfcpp.MarkovRandomField_loadGUM(self, name, binary)
 
-    def _saveGUM(self, *args) -> None:
-        r"""
+    if typing.TYPE_CHECKING:
+        def _saveGUM(self, name: str, binary: object=None, indent: int=..., /) -> None:
+            r"""
+
+            Save the MarkovRandomField in a jgum (JSON) or bgum (binary/msgpack) file.
+
+            Metadata properties (``software``, ``creation``, ``lastModification``) are updated automatically.
+
+            Parameters
+            ----------
+            name : str
+                the file's path
+            binary : bool
+                if True, write as bgum (msgpack); otherwise write as jgum (JSON) (default: False)
+            indent : int
+                indentation level for JSON output; -1 for compact, 2 for pretty-printed (default: ``pyagrum.config['core','jgumIndent']``)
+
+            See Also
+            --------
+            :ref:`jgum-bgum-format` : complete format reference
+
+            """
+    else:
+        def _saveGUM(self, *args) -> None:
+            r"""
 
         Save the MarkovRandomField in a jgum (JSON) or bgum (binary/msgpack) file.
 
@@ -1069,10 +1237,34 @@ class MarkovRandomField(IMarkovRandomField):
         :ref:`jgum-bgum-format` : complete format reference
 
         """
-        return _mrfcpp.MarkovRandomField__saveGUM(self, *args)
+            return _mrfcpp.MarkovRandomField__saveGUM(self, *args)
 
-    def _saveGUMstring(self, *args) -> str:
-        r"""
+    if typing.TYPE_CHECKING:
+        def _saveGUMstring(self, indent: int=..., /) -> str:
+            r"""
+
+            Serialize the MarkovRandomField to a jgum JSON string.
+
+            Metadata properties (``software``, ``creation``, ``lastModification``) are updated automatically.
+
+            Parameters
+            ----------
+            indent : int
+                indentation level; -1 for compact, 2 for pretty-printed (default: ``pyagrum.config['core','jgumIndent']``)
+
+            Returns
+            -------
+            str
+                a JSON string representing the MarkovRandomField in jgum format
+
+            See Also
+            --------
+            :ref:`jgum-bgum-format` : complete format reference
+
+            """
+    else:
+        def _saveGUMstring(self, *args) -> str:
+            r"""
 
         Serialize the MarkovRandomField to a jgum JSON string.
 
@@ -1093,7 +1285,7 @@ class MarkovRandomField(IMarkovRandomField):
         :ref:`jgum-bgum-format` : complete format reference
 
         """
-        return _mrfcpp.MarkovRandomField__saveGUMstring(self, *args)
+            return _mrfcpp.MarkovRandomField__saveGUMstring(self, *args)
 
     def loadGUMstring(self, content: str) -> None:
         r"""
@@ -1117,8 +1309,30 @@ class MarkovRandomField(IMarkovRandomField):
         """
         return _mrfcpp.MarkovRandomField_loadGUMstring(self, content)
 
-    def loadUAI(self, *args) -> str:
-        r"""
+    if typing.TYPE_CHECKING:
+        def loadUAI(self, name: str, l: object=..., /) -> str:
+            r"""
+
+            Load an UAI file.
+
+            Parameters
+            ----------
+            name : str
+                the name's file
+            l : list[Callable[[int], Any]]
+                functions called during the loading with its progress (a percentage)
+
+            Raises
+            ------
+            pyagrum.GumIOError
+                If file not found
+            pyagrum.FatalError
+                If file is not valid
+
+            """
+    else:
+        def loadUAI(self, *args) -> str:
+            r"""
 
         Load an UAI file.
 
@@ -1137,7 +1351,7 @@ class MarkovRandomField(IMarkovRandomField):
             If file is not valid
 
         """
-        return _mrfcpp.MarkovRandomField_loadUAI(self, *args)
+            return _mrfcpp.MarkovRandomField_loadUAI(self, *args)
 
     def saveUAI(self, name: str) -> None:
         r"""
@@ -1237,7 +1451,23 @@ class MarkovRandomField(IMarkovRandomField):
     def __str__(self) -> str:
         return _mrfcpp.MarkovRandomField___str__(self)
 
-    def addFactor(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def addFactor(self, vars: set[int] | list[int], /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def addFactor(self, factor: Tensor, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def addFactor(self, varnames: tuple[str, ...], /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def addFactor(self, seq: object, /) -> pyagrum.Tensor:
+        ...
+
+    def addFactor(self, *args):
         r"""
 
         Add a factor from a list or a set of id or str. If the argument is a set, the order is the order of the IDs of the variables
@@ -1250,7 +1480,19 @@ class MarkovRandomField(IMarkovRandomField):
         """
         return _mrfcpp.MarkovRandomField_addFactor(self, *args)
 
-    def eraseFactor(self, *args) -> None:
+    @typing.overload
+    def eraseFactor(self, vars: set[int] | list[int], /) -> None:
+        ...
+
+    @typing.overload
+    def eraseFactor(self, varnames: tuple[str, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def eraseFactor(self, seq: object, /) -> None:
+        ...
+
+    def eraseFactor(self, *args):
         r"""
 
         Remove the factor that covers a given set of variables.
@@ -1336,9 +1578,8 @@ class ShaferShenoyMRFInference(object):
     """
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
-    __repr__ = _swig_repr
 
-    def __init__(self, MN: "IMarkovRandomField", use_binary_join_tree: bool=True):
+    def __init__(self, MN: IMarkovRandomField, use_binary_join_tree: bool=True):
         _mrfcpp.ShaferShenoyMRFInference_swiginit(self, _mrfcpp.new_ShaferShenoyMRFInference(MN, use_binary_join_tree))
 
         self._model=MN#first arg of the constructor
@@ -1348,6 +1589,7 @@ class ShaferShenoyMRFInference(object):
     __swig_destroy__ = _mrfcpp.delete_ShaferShenoyMRFInference
 
     def setTriangulation(self, new_triangulation: "pyagrum.Triangulation") -> None:
+    def setTriangulation(self, new_triangulation: pyagrum.Triangulation) -> None:
         r"""
 
         Replace the triangulation algorithm used to build the junction tree.
@@ -1360,7 +1602,7 @@ class ShaferShenoyMRFInference(object):
         """
         return _mrfcpp.ShaferShenoyMRFInference_setTriangulation(self, new_triangulation)
 
-    def joinTree(self) -> "pyagrum.CliqueGraph":
+    def joinTree(self) -> pyagrum.CliqueGraph:
         r"""
 
         Returns
@@ -1371,7 +1613,7 @@ class ShaferShenoyMRFInference(object):
         """
         return _mrfcpp.ShaferShenoyMRFInference_joinTree(self)
 
-    def junctionTree(self) -> "pyagrum.JunctionTree":
+    def junctionTree(self) -> pyagrum.JunctionTree:
         r"""
 
         Returns
@@ -1547,7 +1789,7 @@ class ShaferShenoyMRFInference(object):
         """
         return _mrfcpp.ShaferShenoyMRFInference_targets(self)
 
-    def evidenceImpact(self, target: object, evs: object) -> "pyagrum.Tensor":
+    def evidenceImpact(self, target: object, evs: object) -> pyagrum.Tensor:
         r"""
 
         Create a `pyagrum.Tensor` for P(target|evs) (for all instanciation of target and evs)
@@ -1589,7 +1831,7 @@ class ShaferShenoyMRFInference(object):
         """
         return _mrfcpp.ShaferShenoyMRFInference_jointMutualInformation(self, targets)
 
-    def jointPosterior(self, targets: object) -> "pyagrum.Tensor":
+    def jointPosterior(self, targets: object) -> pyagrum.Tensor:
         r"""
 
         Compute the joint posterior of a set of nodes.
@@ -1778,7 +2020,35 @@ class ShaferShenoyMRFInference(object):
         """
         return _mrfcpp.ShaferShenoyMRFInference_makeInference(self)
 
-    def addEvidence(self, *args) -> None:
+    @typing.overload
+    def addEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def addEvidence(self, *args):
         r"""
 
         Adds a new evidence on a node (might be soft or hard).
@@ -1816,7 +2086,35 @@ class ShaferShenoyMRFInference(object):
         """
         return _mrfcpp.ShaferShenoyMRFInference_addEvidence(self, *args)
 
-    def chgEvidence(self, *args) -> None:
+    @typing.overload
+    def chgEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def chgEvidence(self, *args):
         r"""
 
         Change the value of an already existing evidence on a node (might be soft or hard).
@@ -1852,7 +2150,19 @@ class ShaferShenoyMRFInference(object):
         """
         return _mrfcpp.ShaferShenoyMRFInference_chgEvidence(self, *args)
 
-    def hasEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasEvidence(self) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasEvidence(self, *args):
         r"""
 
         Indicates whether a node has received evidence or, without argument, whether at least one node has.
@@ -1897,7 +2207,15 @@ class ShaferShenoyMRFInference(object):
         """
         return _mrfcpp.ShaferShenoyMRFInference_invalidateTensors(self)
 
-    def eraseEvidence(self, *args) -> None:
+    @typing.overload
+    def eraseEvidence(self, id: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseEvidence(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseEvidence(self, *args):
         r"""
 
         Remove the evidence, if any, corresponding to the node Id or name.
@@ -1917,7 +2235,15 @@ class ShaferShenoyMRFInference(object):
         """
         return _mrfcpp.ShaferShenoyMRFInference_eraseEvidence(self, *args)
 
-    def hasHardEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasHardEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasHardEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasHardEvidence(self, *args):
         r"""
 
         Parameters
@@ -1940,7 +2266,15 @@ class ShaferShenoyMRFInference(object):
         """
         return _mrfcpp.ShaferShenoyMRFInference_hasHardEvidence(self, *args)
 
-    def hasSoftEvidence(self, *args) -> bool:
+    @typing.overload
+    def hasSoftEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasSoftEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasSoftEvidence(self, *args):
         r"""
 
         Parameters
@@ -2014,7 +2348,15 @@ class ShaferShenoyMRFInference(object):
         """
         return _mrfcpp.ShaferShenoyMRFInference_addAllTargets(self)
 
-    def addTarget(self, *args) -> None:
+    @typing.overload
+    def addTarget(self, target: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addTarget(self, nodeName: str, /) -> None:
+        ...
+
+    def addTarget(self, *args):
         r"""
 
         Add a marginal target to the list of targets.
@@ -2034,7 +2376,15 @@ class ShaferShenoyMRFInference(object):
         """
         return _mrfcpp.ShaferShenoyMRFInference_addTarget(self, *args)
 
-    def eraseTarget(self, *args) -> None:
+    @typing.overload
+    def eraseTarget(self, target: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseTarget(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseTarget(self, *args):
         r"""
 
         Remove, if existing, the marginal target.
@@ -2056,7 +2406,15 @@ class ShaferShenoyMRFInference(object):
         """
         return _mrfcpp.ShaferShenoyMRFInference_eraseTarget(self, *args)
 
-    def isTarget(self, *args) -> bool:
+    @typing.overload
+    def isTarget(self, variable: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def isTarget(self, nodeName: str, /) -> bool:
+        ...
+
+    def isTarget(self, *args):
         r"""
 
         Parameters
@@ -2092,7 +2450,15 @@ class ShaferShenoyMRFInference(object):
         """
         return _mrfcpp.ShaferShenoyMRFInference_nbrTargets(self)
 
-    def H(self, *args) -> float:
+    @typing.overload
+    def H(self, X: int, /) -> float:
+        ...
+
+    @typing.overload
+    def H(self, nodeName: str, /) -> float:
+        ...
+
+    def H(self, *args):
         r"""
 
         Parameters
@@ -2110,7 +2476,7 @@ class ShaferShenoyMRFInference(object):
         """
         return _mrfcpp.ShaferShenoyMRFInference_H(self, *args)
 
-    def MRF(self) -> "pyagrum.IMarkovRandomField":
+    def MRF(self) -> pyagrum.IMarkovRandomField:
         r"""
 
         Return the Markov random field associated with this inference engine.
@@ -2123,7 +2489,19 @@ class ShaferShenoyMRFInference(object):
         """
         return _mrfcpp.ShaferShenoyMRFInference_MRF(self)
 
-    def posterior(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def posterior(self, var: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posterior(self, nodeName: str, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posterior(self, nodeName: str, /) -> pyagrum.Tensor:
+        ...
+
+    def posterior(self, *args):
         r"""
 
         Computes and returns the posterior of a node.
@@ -2175,7 +2553,15 @@ class ShaferShenoyMRFInference(object):
         """
         return _mrfcpp.ShaferShenoyMRFInference_nbrJointTargets(self)
 
-    def evidenceJointImpact(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def evidenceJointImpact(self, targets: tuple[str, ...], evs: tuple[str, ...], /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def evidenceJointImpact(self, targets: object, evs: object, /) -> pyagrum.Tensor:
+        ...
+
+    def evidenceJointImpact(self, *args):
         r"""
 
         Create a `pyagrum.Tensor` for P(joint targets|evs) (for all instanciation of targets and evs)

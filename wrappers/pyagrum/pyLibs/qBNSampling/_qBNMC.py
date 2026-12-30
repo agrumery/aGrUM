@@ -39,6 +39,8 @@
 ############################################################################
 
 
+from __future__ import annotations
+
 import numpy as np
 from qiskit import QuantumCircuit, QuantumRegister, transpile
 from qiskit.circuit.library import RYGate, XGate

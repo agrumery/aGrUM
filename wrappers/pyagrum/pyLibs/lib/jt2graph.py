@@ -43,6 +43,8 @@ Helper functions for Junction Tree / CliqueGraph → dot representations.
 Used internally by notebook.py.
 """
 
+from __future__ import annotations
+
 import pydot as dot
 
 import pyagrum

@@ -42,6 +42,8 @@
 Deprecated module: use `pyagrum.lib.dotstyle` instead.
 """
 
+from __future__ import annotations
+
 import warnings
 
 # deprecated relay: re-exports everything from pyagrum.lib.dotstyle

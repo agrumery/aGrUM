@@ -42,6 +42,8 @@
 The purpose of this module is to provide tools for computing different scores from a BN.
 """
 
+from __future__ import annotations
+
 import csv
 import math
 

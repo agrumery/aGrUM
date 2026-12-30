@@ -42,6 +42,8 @@
 This module provides classes for explaining predictions and other computations made by the bayesian networks.
 """
 
+from __future__ import annotations
+
 __author__ = "Pierre-Henri Wuillemin"
 __copyright__ = "(c) 2019-2025 PARIS"
 

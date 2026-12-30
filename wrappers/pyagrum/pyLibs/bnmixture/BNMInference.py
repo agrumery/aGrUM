@@ -38,6 +38,8 @@
 #                                                                          #
 ############################################################################
 
+from __future__ import annotations
+
 import math
 
 from numpy import argsort, array, clip, concatenate, cumsum, diff

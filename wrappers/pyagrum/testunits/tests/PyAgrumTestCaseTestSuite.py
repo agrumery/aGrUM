@@ -74,9 +74,13 @@ class PyAgrumTestCaseTestCase(pyAgrumTestCase):
       exec(_ELSEWHERE)
 
   def testDeprecationElsewhereUnderAnotherCategoryFails(self):
-    with self.assertRaises(AssertionError), self.assertWarnsRegex(UserWarning, "user"):
-      warnings.warn("user", UserWarning)
-      exec(_ELSEWHERE)
+    # recent versions of Python emit again, on exit of assertWarnsRegex, the warnings it does not expect: they are
+    # recorded here. No "ignore" filter: Python 3.11 would apply it inside assertWarnsRegex too
+    with warnings.catch_warnings(record=True):
+      warnings.simplefilter("always")
+      with self.assertRaises(AssertionError), self.assertWarnsRegex(UserWarning, "user"):
+        warnings.warn("user", UserWarning)
+        exec(_ELSEWHERE)
 
   def testDeprecationOfAThirdPartyPackageIsNotChecked(self):
     # its DeprecationWarnings depend on its version (numpy, pandas, sklearn...)

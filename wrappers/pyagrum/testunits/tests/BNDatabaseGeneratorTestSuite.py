@@ -86,6 +86,34 @@ class BNDatabaseGeneratorTestCase(pyAgrumTestCase):
     with self.assertRaises(gum.NotFound):
       dbgen.setVarOrder(["A", "O", "R", "S", "T", "X"])
 
+  def testSetVarOrderByIds(self):
+    bn = gum.fastBN("A->B->C;A->D")
+    dbgen = gum.BNDatabaseGenerator(bn)
+
+    dbgen.setVarOrder(["D", "B", "A", "C"])
+    order = dbgen.varOrder()
+    self.assertEqual(order, tuple(bn.idFromName(n) for n in "DBAC"))
+
+    dbgen.setTopologicalVarOrder()
+    dbgen.setVarOrder(order)  # what varOrder returns is accepted
+    self.assertEqual(dbgen.varOrder(), order)
+    self.assertEqual(dbgen.varOrderNames(), ("D", "B", "A", "C"))
+
+    dbgen.setVarOrder([bn.idFromName("C"), "A", bn.idFromName("D"), "B"])  # ids and names
+    self.assertEqual(dbgen.varOrderNames(), ("C", "A", "D", "B"))
+    dbgen.setVarOrder(n for n in "ABCD")  # any iterable
+    self.assertEqual(dbgen.varOrderNames(), ("A", "B", "C", "D"))
+
+    for wrong in ([0, 1, 2], [0, 1, 2, 2], [0, 1, 2, 4], [0, 1, 2, -1]):
+      with self.assertRaises(gum.FatalError):
+        dbgen.setVarOrder(wrong)
+    with self.assertRaises(gum.NotFound):
+      dbgen.setVarOrder([0, 1, 2, "X"])
+    for wrong in ("ABCD", 3, None, [0, 1, 2, 1.5]):
+      with self.assertRaises(TypeError):
+        dbgen.setVarOrder(wrong)
+    self.assertEqual(dbgen.varOrderNames(), ("A", "B", "C", "D"))  # unchanged by a refused order
+
   def testCSVWithOneVariable(self):
     # the header of a csv file with one column has no separator: it used to give no variable
     dbgen = gum.BNDatabaseGenerator(gum.fastBN("A"))

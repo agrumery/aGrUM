@@ -1251,13 +1251,24 @@ _PH_SKIP_DIRS = frozenset(
 )
 
 
-def _check_py_annotations(details: bool) -> int:
-  """Check that the string annotations of wrappers/pyagrum/generated-files/*.py are Python expressions.
+def _strings_in_annotation(annotation: ast.AST | None):
+  """Yield the strings of an annotation, nested ones included (``list["Tensor"]``), but the values of a Literal."""
+  if annotation is None:
+    return
+  if isinstance(annotation, ast.Constant) and isinstance(annotation.value, str):
+    yield annotation
+  elif not (isinstance(annotation, ast.Subscript) and ast.unparse(annotation.value).split(".")[-1] == "Literal"):
+    for child in ast.iter_child_nodes(annotation):
+      yield from _strings_in_annotation(child)
 
-  typing.get_type_hints (used by sphinx-autodoc-typehints) compiles each string annotation as a
-  forward reference: a C++ spelling left by SWIG and not translated by cmake/passForPyType.py
-  ("gum::Foo &", "std::function< ... >") breaks the documentation build (before Python 3.14, even
-  for an annotation that is never resolved). The fix is a new rule in passForPyType.py.
+
+def _check_py_annotations(details: bool) -> int:
+  """Check the annotations of wrappers/pyagrum/generated-files/*.py: postponed, never quoted.
+
+  Each proxy starts with ``from __future__ import annotations``: before Python 3.14, an annotation is
+  otherwise evaluated at import, and a lazy name (``pyagrum.CredalNet``) makes a circular import.
+  cmake/passForPyType.py unquotes the string annotations; one left is a C++ spelling not translated
+  ("gum::Foo &"), which breaks typing.get_type_hints (sphinx-autodoc-typehints): add a rule there.
   """
   gen_dir = os.path.join("wrappers", "pyagrum", "generated-files")
   files = []
@@ -1272,22 +1283,24 @@ def _check_py_annotations(details: bool) -> int:
     path = os.path.join(gen_dir, filename)
     with open(path, encoding="utf-8") as f:
       tree = ast.parse(f.read(), path)
+    if not any(
+      isinstance(n, ast.ImportFrom) and n.module == "__future__" and any(a.name == "annotations" for a in n.names)
+      for n in tree.body
+    ):
+      nbrError += 1
+      notif(f"  err [[{path}]] no 'from __future__ import annotations' (%pythonbegin of the module .i)")
     for node in ast.walk(tree):
       if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
         continue
       args = node.args
       params = args.posonlyargs + args.args + args.kwonlyargs + [args.vararg, args.kwarg]
-      for annotation in [a.annotation for a in params if a is not None] + [node.returns]:
-        if not (isinstance(annotation, ast.Constant) and isinstance(annotation.value, str)):
-          continue
-        try:
-          compile(annotation.value, "<annotation>", "eval")
-        except SyntaxError:
-          nbrError += 1
-          if details:
-            notif(f"  err [[{path}:{annotation.lineno}]] {node.name}: {annotation.value!r}")
-          else:
-            notif(f"  err [[{path}:{annotation.lineno}]]")
+      annotations = [a.annotation for a in params if a is not None] + [node.returns]
+      for annotation in (s for a in annotations for s in _strings_in_annotation(a)):
+        nbrError += 1
+        if details:
+          notif(f"  err [[{path}:{annotation.lineno}]] {node.name}: quoted annotation {annotation.value!r}")
+        else:
+          notif(f"  err [[{path}:{annotation.lineno}]]")
 
   return nbrError
 

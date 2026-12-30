@@ -44,6 +44,8 @@ Tools for exporting graphical models and inference as other formats.
 For each function ``pyagrum.lib.export.to...(model,filename)``, it is assumed that the filename is complete (including the correct suffix).
 """
 
+from __future__ import annotations
+
 import sys
 
 

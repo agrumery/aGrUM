@@ -38,6 +38,8 @@
 #                                                                          #
 ############################################################################
 
+from __future__ import annotations
+
 __author__ = "Thierry Rioual, Pierre-Henri Wuillemin"
 __copyright__ = "(c) 2019-2024 PARIS"
 

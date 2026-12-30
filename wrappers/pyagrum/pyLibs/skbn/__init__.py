@@ -40,6 +40,8 @@
 
 """ """
 
+from __future__ import annotations
+
 __author__ = "Pierre-Henri Wuillemin, Nikola Matevski, Louise Mouillé"
 __copyright__ = "(c) 2020-2024 PARIS"
 

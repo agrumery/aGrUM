@@ -133,11 +133,15 @@
 
 
 // LatentDescriptorVector and LatentDescriptorIds are C++-internal types with no
-// Python representation. Ignoring them causes SWIG to suppress all overloads
-// that use them (including the LatentDescriptorVector constructors of CausalModel),
-// keeping the Python error messages free of internal C++ type names.
+// Python representation: the constructors of CausalModel using them are ignored too (Python gives
+// the latent variables as a list, see causal_after_templates.i). One %ignore for each default
+// argument: CausalModel(dag) is kept.
 %ignore gum::LatentDescriptorIds;
 %ignore gum::LatentDescriptorVector;
+%ignore gum::CausalModel<double>::CausalModel(const BayesNet<double>&, const LatentDescriptorVector&, bool);
+%ignore gum::CausalModel<double>::CausalModel(const BayesNet<double>&, const LatentDescriptorVector&);
+%ignore gum::CausalModel<double>::CausalModel(const DAG&, const LatentDescriptorVector&, bool);
+%ignore gum::CausalModel<double>::CausalModel(const DAG&, const LatentDescriptorVector&);
 
 
 %pythoncode %{

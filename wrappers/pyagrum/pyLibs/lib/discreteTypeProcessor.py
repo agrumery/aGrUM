@@ -46,6 +46,8 @@ The discretization is done using the following methods: 'quantile', 'uniform', '
 Some methods need specialized treatment of arguments for classification (y separated from X).
 """
 
+from __future__ import annotations
+
 import math
 import warnings
 from typing import Any
@@ -310,7 +312,6 @@ class DiscreteTypeProcessor:
     if clearDiscretizationParameters:
       self.discretizationParametersDictionary = {}
 
-  @pyagrum.deprecated_arg(newA="parameters", oldA="paramDiscretizationMethod", version="2.0.0")
   def setDiscretizationParameters(self, variableName: str | None, method: str, parameters: Any = None) -> None:
     """
     Sets the discretization parameters for a variable. If variableName is None, sets the default parameters.

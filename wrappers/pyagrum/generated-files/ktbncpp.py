@@ -7,6 +7,8 @@
 """pyagrum.ktbn module"""
 
 
+from __future__ import annotations as _annotations
+
 import typing
 
 
@@ -84,10 +86,18 @@ class KTBNModality(object):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, modality: str, /):
+        ...
+
+    @typing.overload
+    def __init__(self, modality: str, /):
+        ...
+
     def __init__(self, *args):
         _ktbncpp.KTBNModality_swiginit(self, _ktbncpp.new_KTBNModality(*args))
 
-    def toIndex(self, var: "pyagrum.DiscreteVariable") -> int:
+    def toIndex(self, var: pyagrum.DiscreteVariable) -> int:
         r"""
 
         The index of the label of this modality in a variable.
@@ -163,6 +173,14 @@ class KTBN(object):
     """
     __swig_destroy__ = _ktbncpp.delete_KTBN
 
+    @typing.overload
+    def __init__(self, k: int=2, /):
+        ...
+
+    @typing.overload
+    def __init__(self, source: KTBN, /):
+        ...
+
     def __init__(self, *args):
         _ktbncpp.KTBN_swiginit(self, _ktbncpp.new_KTBN(*args))
 
@@ -218,7 +236,15 @@ class KTBN(object):
         """
         return _ktbncpp.KTBN_clear(self)
 
-    def add(self, *args) -> None:
+    @typing.overload
+    def add(self, var: pyagrum.DiscreteVariable, temporal: bool=True, /) -> None:
+        ...
+
+    @typing.overload
+    def add(self, fast_description: str, temporal: bool=True, default_nbrmod: int=2, /) -> None:
+        ...
+
+    def add(self, *args):
         r"""
 
         Add a variable to the k-TBN.
@@ -246,7 +272,15 @@ class KTBN(object):
         """
         return _ktbncpp.KTBN_add(self, *args)
 
-    def addTemporal(self, *args) -> None:
+    @typing.overload
+    def addTemporal(self, var: pyagrum.DiscreteVariable, /) -> None:
+        ...
+
+    @typing.overload
+    def addTemporal(self, fast_description: str, default_nbrmod: int=2, /) -> None:
+        ...
+
+    def addTemporal(self, *args):
         r"""
 
         Shortcut for ``add(var, True)``: adds a temporal process.
@@ -259,7 +293,15 @@ class KTBN(object):
         """
         return _ktbncpp.KTBN_addTemporal(self, *args)
 
-    def addAtemporal(self, *args) -> None:
+    @typing.overload
+    def addAtemporal(self, var: pyagrum.DiscreteVariable, /) -> None:
+        ...
+
+    @typing.overload
+    def addAtemporal(self, fast_description: str, default_nbrmod: int=2, /) -> None:
+        ...
+
+    def addAtemporal(self, *args):
         r"""
 
         Shortcut for ``add(var, False)``: adds an atemporal (static) variable.
@@ -389,7 +431,15 @@ class KTBN(object):
         """
         return _ktbncpp.KTBN_nodes(self)
 
-    def parents(self, *args) -> tuple[tuple[str, int], ...]:
+    @typing.overload
+    def parents(self, node_name: str, /) -> tuple[tuple[str, int], ...]:
+        ...
+
+    @typing.overload
+    def parents(self, base: str, slice: int, /) -> tuple[tuple[str, int], ...]:
+        ...
+
+    def parents(self, *args):
         r"""
 
         Returns the parents of a node, as (base, slice) pairs.
@@ -411,7 +461,15 @@ class KTBN(object):
         """
         return _ktbncpp.KTBN_parents(self, *args)
 
-    def children(self, *args) -> tuple[tuple[str, int], ...]:
+    @typing.overload
+    def children(self, node_name: str, /) -> tuple[tuple[str, int], ...]:
+        ...
+
+    @typing.overload
+    def children(self, base: str, slice: int, /) -> tuple[tuple[str, int], ...]:
+        ...
+
+    def children(self, *args):
         r"""
 
         Returns the children of a node, as (base, slice) pairs.
@@ -433,7 +491,15 @@ class KTBN(object):
         """
         return _ktbncpp.KTBN_children(self, *args)
 
-    def variable(self, *args) -> "pyagrum.DiscreteVariable":
+    @typing.overload
+    def variable(self, node_name: str, /) -> pyagrum.DiscreteVariable:
+        ...
+
+    @typing.overload
+    def variable(self, base: str, slice: int, /) -> pyagrum.DiscreteVariable:
+        ...
+
+    def variable(self, *args):
         r"""
 
         Returns the variable of a (process, slice) couple.
@@ -464,7 +530,7 @@ class KTBN(object):
         """
         return _ktbncpp.KTBN_variable(self, *args)
 
-    def timeSlice(self, var: "pyagrum.DiscreteVariable") -> int:
+    def timeSlice(self, var: pyagrum.DiscreteVariable) -> int:
         r"""
 
         Parameters
@@ -485,7 +551,7 @@ class KTBN(object):
         """
         return _ktbncpp.KTBN_timeSlice(self, var)
 
-    def baseName(self, var: "pyagrum.DiscreteVariable") -> str:
+    def baseName(self, var: pyagrum.DiscreteVariable) -> str:
         r"""
 
         Parameters
@@ -506,7 +572,15 @@ class KTBN(object):
         """
         return _ktbncpp.KTBN_baseName(self, var)
 
-    def addArc(self, *args) -> None:
+    @typing.overload
+    def addArc(self, tail: str, head: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addArc(self, tailBase: str, tailSlice: int, headBase: str, headSlice: int, /) -> None:
+        ...
+
+    def addArc(self, *args):
         r"""
 
         Add an arc between two (process, slice) endpoints.
@@ -537,7 +611,15 @@ class KTBN(object):
         """
         return _ktbncpp.KTBN_addArc(self, *args)
 
-    def eraseArc(self, *args) -> None:
+    @typing.overload
+    def eraseArc(self, tail: str, head: str, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseArc(self, tailBase: str, tailSlice: int, headBase: str, headSlice: int, /) -> None:
+        ...
+
+    def eraseArc(self, *args):
         r"""
 
         Remove an arc between two (process, slice) endpoints.
@@ -559,7 +641,15 @@ class KTBN(object):
         """
         return _ktbncpp.KTBN_eraseArc(self, *args)
 
-    def existsArc(self, *args) -> bool:
+    @typing.overload
+    def existsArc(self, tail: str, head: str, /) -> bool:
+        ...
+
+    @typing.overload
+    def existsArc(self, tailBase: str, tailSlice: int, headBase: str, headSlice: int, /) -> bool:
+        ...
+
+    def existsArc(self, *args):
         r"""
 
         Parameters
@@ -590,7 +680,15 @@ class KTBN(object):
         """
         return _ktbncpp.KTBN_arcs(self)
 
-    def cpt(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def cpt(self, node_name: str, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def cpt(self, base: str, slice: int, /) -> pyagrum.Tensor:
+        ...
+
+    def cpt(self, *args):
         r"""
 
         Returns the conditional probability table of a (process, slice) couple. The
@@ -623,7 +721,15 @@ class KTBN(object):
         """
         return _ktbncpp.KTBN_generateCPTs(self)
 
-    def generateCPT(self, *args) -> None:
+    @typing.overload
+    def generateCPT(self, node_name: str, /) -> None:
+        ...
+
+    @typing.overload
+    def generateCPT(self, base: str, slice: int, /) -> None:
+        ...
+
+    def generateCPT(self, *args):
         r"""
 
         Randomly generate the CPT of a single node.
@@ -640,7 +746,7 @@ class KTBN(object):
         """
         return _ktbncpp.KTBN_generateCPT(self, *args)
 
-    def toBN(self) -> "pyagrum.BayesNet":
+    def toBN(self) -> pyagrum.BayesNet:
         r"""
 
         Returns
@@ -652,7 +758,7 @@ class KTBN(object):
         """
         return _ktbncpp.KTBN_toBN(self)
 
-    def unroll(self, nbTimeSlices: int) -> "pyagrum.BayesNet":
+    def unroll(self, nbTimeSlices: int) -> pyagrum.BayesNet:
         r"""
 
         Unroll the k-TBN into a standard Bayesian network with exactly nbTimeSlices time
@@ -694,7 +800,7 @@ class KTBN(object):
         return _ktbncpp.KTBN_save(self, filename)
 
     @staticmethod
-    def load(filename: str) -> "pyagrum.KTBN":
+    def load(filename: str) -> pyagrum.KTBN:
         r"""
 
         Load a k-TBN from a file produced by :func:`save`, selected by the file
@@ -718,9 +824,64 @@ class KTBN(object):
         """
         return _ktbncpp.KTBN_load(filename)
 
-    @staticmethod
-    def fromBN(*args) -> "pyagrum.KTBN":
-        r"""
+    if typing.TYPE_CHECKING:
+        @staticmethod
+        def fromBN(bn: pyagrum.BayesNet, atemporalNodes: set[str]=..., warnings: tuple[str, ...]=None, /) -> pyagrum.KTBN:
+            r"""
+
+            Build a k-TBN from an existing :class:`pyagrum.BayesNet`, reading its node names
+            under one of two mutually exclusive conventions -- picked automatically, never
+            mixed within one network:
+
+            - **Bracket convention**: used as soon as *any* node name already carries the
+              engine's own ``base[t]`` bracket notation (e.g. produced by
+              :func:`pyagrum.KTBN.toBN`). In that case the *whole* network is read that
+              way: every temporal node name must be ``base[t]`` with a plain decimal
+              slice (no leading zeros), any other name is atemporal.
+            - **Bracket-free convention**: used when *no* node name carries a bracket at
+              all. A name ending in a run of digits denotes a temporal variable at the
+              timeslice given by that integer -- the base is everything before the
+              digits, so ``'X0'`` and ``'X12'`` both belong to process ``'X'``, at slices
+              0 and 12 respectively. Any other name (no trailing digit) is atemporal.
+
+            In both conventions, the order k is inferred as one plus the largest slice
+            index found. A group of same-base nodes that does not cover every slice
+            ``0..k-1`` is not an error: each of its nodes is reclassified as an atemporal
+            variable (original name kept), with a warning -- pass the name explicitly in
+            ``atemporalNodes`` to silence it. When no temporal process survives, k falls
+            back to 1.
+
+            Parameters
+            ----------
+            bn : pyagrum.BayesNet
+                the source Bayesian network (copied)
+            atemporalNodes : set[str]
+                node names -- exactly as they appear in bn -- to classify atemporal
+                outright. Only needed to lift an ambiguity: a name the active convention
+                already reads as atemporal changes nothing by being listed, while listing
+                a temporal-shaped name says 'I meant this atemporally' where the
+                reclassification above would only guess (and warn) (default: empty)
+
+            Returns
+            -------
+            pyagrum.ktbn.KTBN
+                the reconstructed k-TBN
+
+            Raises
+            ------
+            pyagrum.NotFound
+                if a name in atemporalNodes is not a node of bn
+            pyagrum.OperationNotAllowed
+                if the temporal structure of bn is inconsistent: two variables mapping to
+                the same (process, slice), a base name used both as an atemporal
+                variable and as a temporal process, an arc from a temporal node into an
+                atemporal one, or an arc from the future to the past
+
+            """
+    else:
+        @staticmethod
+        def fromBN(*args) -> pyagrum.KTBN:
+            r"""
 
         Build a k-TBN from an existing :class:`pyagrum.BayesNet`, reading its node names
         under one of two mutually exclusive conventions -- picked automatically, never
@@ -771,7 +932,7 @@ class KTBN(object):
             atemporal one, or an arc from the future to the past
 
         """
-        return _ktbncpp.KTBN_fromBN(*args)
+            return _ktbncpp.KTBN_fromBN(*args)
 
     def toString(self) -> str:
         r"""
@@ -795,7 +956,15 @@ class KTBN(object):
         """
         return _ktbncpp.KTBN_toDot(self)
 
-    def toUnrolledDot(self, *args) -> str:
+    @typing.overload
+    def toUnrolledDot(self, T: int, highlightReplicated: bool=False, /) -> str:
+        ...
+
+    @typing.overload
+    def toUnrolledDot(self, T: int, highlightReplicated: bool, options: DotOptions, /) -> str:
+        ...
+
+    def toUnrolledDot(self, *args):
         r"""
 
         Returns a Graphviz dot string of the k-TBN unrolled over T time slices, without
@@ -860,7 +1029,15 @@ class KTBN(object):
         """
         return _ktbncpp.KTBN_summaryGraph(self)
 
-    def fillCPT(self, *args) -> None:
+    @typing.overload
+    def fillCPT(self, node_name: str, parents: object, distribution: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def fillCPT(self, base: str, slice: int, parents: object, distribution: tuple[float, ...], /) -> None:
+        ...
+
+    def fillCPT(self, *args):
         r"""
 
         Fill one conditional distribution P(node | parent configuration), addressing the
@@ -950,11 +1127,15 @@ class KTBNGenerator(object):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
-    def __init__(self, *args):
-        _ktbncpp.KTBNGenerator_swiginit(self, _ktbncpp.new_KTBNGenerator(*args))
+    if typing.TYPE_CHECKING:
+        def __init__(self, k: int, nbTemporal: int, nbAtemporal: int=..., maxArcs: int=..., maxModality: int=2, /):
+            ...
+    else:
+        def __init__(self, *args):
+            _ktbncpp.KTBNGenerator_swiginit(self, _ktbncpp.new_KTBNGenerator(*args))
     __swig_destroy__ = _ktbncpp.delete_KTBNGenerator
 
-    def generateKTBN(self, out: "KTBN") -> None:
+    def generateKTBN(self, out: KTBN) -> None:
         r"""
 
         Fill out with a freshly drawn model (its previous content is discarded). Seed
@@ -968,7 +1149,7 @@ class KTBNGenerator(object):
         """
         return _ktbncpp.KTBNGenerator_generateKTBN(self, out)
 
-    def generate(self) -> "pyagrum.KTBN":
+    def generate(self) -> pyagrum.KTBN:
         r"""
 
         Returns
@@ -979,7 +1160,7 @@ class KTBNGenerator(object):
         """
         return _ktbncpp.KTBNGenerator_generate(self)
 
-    def setDensity(self, density: float) -> "pyagrum.KTBNGenerator":
+    def setDensity(self, density: float) -> pyagrum.KTBNGenerator:
         r"""
 
         Set the fraction of the legal arc set to draw, in [0,1]. Ignored when a non-zero
@@ -1003,7 +1184,7 @@ class KTBNGenerator(object):
         """
         return _ktbncpp.KTBNGenerator_setDensity(self, density)
 
-    def setDomainRange(self, minModality: int, maxModality: int) -> "pyagrum.KTBNGenerator":
+    def setDomainRange(self, minModality: int, maxModality: int) -> pyagrum.KTBNGenerator:
         r"""
 
         Set the range domain sizes are drawn uniformly from.
@@ -1028,7 +1209,7 @@ class KTBNGenerator(object):
         """
         return _ktbncpp.KTBNGenerator_setDomainRange(self, minModality, maxModality)
 
-    def setMaxParents(self, maxParents: int) -> "pyagrum.KTBNGenerator":
+    def setMaxParents(self, maxParents: int) -> pyagrum.KTBNGenerator:
         r"""
 
         Cap the number of parents of any node, which bounds CPT size. 0 (the default)
@@ -1048,7 +1229,7 @@ class KTBNGenerator(object):
         """
         return _ktbncpp.KTBNGenerator_setMaxParents(self, maxParents)
 
-    def setGuaranteeOrder(self, on: bool) -> "pyagrum.KTBNGenerator":
+    def setGuaranteeOrder(self, on: bool) -> pyagrum.KTBNGenerator:
         r"""
 
         Force one arc of lag k-1 into the kernel slice, so the generated model's
@@ -1070,7 +1251,7 @@ class KTBNGenerator(object):
         """
         return _ktbncpp.KTBNGenerator_setGuaranteeOrder(self, on)
 
-    def setGenerateCPTs(self, on: bool) -> "pyagrum.KTBNGenerator":
+    def setGenerateCPTs(self, on: bool) -> pyagrum.KTBNGenerator:
         r"""
 
         Whether to fill the CPTs with random values (default True). When False, only
@@ -1089,7 +1270,7 @@ class KTBNGenerator(object):
         """
         return _ktbncpp.KTBNGenerator_setGenerateCPTs(self, on)
 
-    def setNamePrefixes(self, temporal: str, atemporal: str) -> "pyagrum.KTBNGenerator":
+    def setNamePrefixes(self, temporal: str, atemporal: str) -> pyagrum.KTBNGenerator:
         r"""
 
         Set the name prefixes used for generated variables: temporal processes are
@@ -1171,14 +1352,22 @@ class KTBNInference(object):
     """
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
-    __repr__ = _swig_repr
     ATEMPORAL = _ktbncpp.KTBNInference_ATEMPORAL
 
-    def __init__(self, ktbn: "KTBN"):
+    def __init__(self, ktbn: KTBN):
         _ktbncpp.KTBNInference_swiginit(self, _ktbncpp.new_KTBNInference(ktbn))
     __swig_destroy__ = _ktbncpp.delete_KTBNInference
 
     def eraseIntervention(self, *args) -> None:
+    @typing.overload
+    def eraseIntervention(self, node_name: str, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseIntervention(self, base: str, slice: int, /) -> None:
+        ...
+
+    def eraseIntervention(self, *args):
         r"""
 
         Remove a recorded intervention (silent no-op if absent).
@@ -1203,7 +1392,15 @@ class KTBNInference(object):
         """
         return _ktbncpp.KTBNInference_clearInterventions(self)
 
-    def hasIntervention(self, *args) -> bool:
+    @typing.overload
+    def hasIntervention(self, node_name: str, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasIntervention(self, base: str, slice: int, /) -> bool:
+        ...
+
+    def hasIntervention(self, *args):
         r"""
 
         Parameters
@@ -1224,6 +1421,15 @@ class KTBNInference(object):
         return _ktbncpp.KTBNInference_hasIntervention(self, *args)
 
     def eraseObservation(self, *args) -> None:
+    @typing.overload
+    def eraseObservation(self, node_name: str, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseObservation(self, base: str, slice: int, /) -> None:
+        ...
+
+    def eraseObservation(self, *args):
         r"""
 
         Remove a recorded observation (silent no-op if absent).
@@ -1248,7 +1454,19 @@ class KTBNInference(object):
         """
         return _ktbncpp.KTBNInference_clearObservation(self)
 
-    def hasObservation(self, *args) -> bool:
+    @typing.overload
+    def hasObservation(self) -> bool:
+        ...
+
+    @typing.overload
+    def hasObservation(self, node_name: str, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasObservation(self, base: str, slice: int, /) -> bool:
+        ...
+
+    def hasObservation(self, *args):
         r"""
 
         With no argument, tells whether any observation at all is recorded (when False,
@@ -1271,6 +1489,7 @@ class KTBNInference(object):
 
         """
         return _ktbncpp.KTBNInference_hasObservation(self, *args)
+
 
     def addTarget(self, base: str) -> None:
         r"""
@@ -1367,7 +1586,15 @@ class KTBNInference(object):
         """
         return _ktbncpp.KTBNInference_makeInference(self, nbTimeSlices)
 
-    def posterior(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def posterior(self, node_name: str, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posterior(self, base: str, slice: int, /) -> pyagrum.Tensor:
+        ...
+
+    def posterior(self, *args):
         r"""
 
         Return P(base[slice] | obs, do(...)). Lazily (re)runs :func:`makeInference` with
@@ -1436,7 +1663,7 @@ class KTBNInference(object):
         """
         return _ktbncpp.KTBNInference_observationProbability(self)
 
-    def ktbn(self) -> "pyagrum.KTBN":
+    def ktbn(self) -> pyagrum.KTBN:
         r"""
 
         Returns
@@ -1458,7 +1685,7 @@ class KTBNInference(object):
         """
         return _ktbncpp.KTBNInference_toString(self)
 
-    def windowJunctionTree(self) -> "pyagrum.JunctionTree":
+    def windowJunctionTree(self) -> pyagrum.JunctionTree:
         r"""
 
         Introspection only: the junction tree of the repeating window, compiled from the
@@ -1489,7 +1716,27 @@ class KTBNInference(object):
         """
         return _ktbncpp.KTBNInference_interfaceSize(self)
 
-    def addIntervention(self, *args) -> None:
+    @typing.overload
+    def addIntervention(self, interventions: object, /) -> None:
+        ...
+
+    @typing.overload
+    def addIntervention(self, node_name: str, value: KTBNModality, /) -> None:
+        ...
+
+    @typing.overload
+    def addIntervention(self, node_name: str, value: object, /) -> None:
+        ...
+
+    @typing.overload
+    def addIntervention(self, base: str, slice: int, value: KTBNModality, /) -> None:
+        ...
+
+    @typing.overload
+    def addIntervention(self, base: str, slice: int, value: object, /) -> None:
+        ...
+
+    def addIntervention(self, *args):
         r"""
 
         Record a hard intervention do(base[slice] = value). Recorded only; applied at
@@ -1524,7 +1771,31 @@ class KTBNInference(object):
         """
         return _ktbncpp.KTBNInference_addIntervention(self, *args)
 
-    def addObservation(self, *args) -> None:
+    @typing.overload
+    def addObservation(self, node_name: str, value: KTBNModality, /) -> None:
+        ...
+
+    @typing.overload
+    def addObservation(self, node_name: str, likelihood: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def addObservation(self, node_name: str, value: object, /) -> None:
+        ...
+
+    @typing.overload
+    def addObservation(self, base: str, slice: int, value: KTBNModality, /) -> None:
+        ...
+
+    @typing.overload
+    def addObservation(self, base: str, slice: int, likelihood: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def addObservation(self, base: str, slice: int, value: object, /) -> None:
+        ...
+
+    def addObservation(self, *args):
         r"""
 
         Record an observation on base[slice]: a **hard** observation base[slice]=value
@@ -1563,7 +1834,7 @@ class KTBNInference(object):
         """
         return _ktbncpp.KTBNInference_addObservation(self, *args)
 
-    def addObservations(self, *args) -> None:
+    def addObservations(self, observations: object) -> None:
         r"""
 
         Record several hard observations at once (batch form of `pyagrum.ktbn.KTBNInference.addObservation`).
@@ -1586,10 +1857,11 @@ class KTBNInference(object):
             if a slice is negative
 
         """
-        return _ktbncpp.KTBNInference_addObservations(self, *args)
+        return _ktbncpp.KTBNInference_addObservations(self, observations)
 
-    def _posteriorsAsList(self, base: str) -> list["pyagrum.Tensor"]:
+    def _posteriorsAsList(self, base: str) -> list[pyagrum.Tensor]:
         return _ktbncpp.KTBNInference__posteriorsAsList(self, base)
+
 
     def posteriors(self, base: str) -> list:
         """
@@ -1606,6 +1878,7 @@ class KTBNInference(object):
           one Tensor per slice (a single-element list for an atemporal base)
         """
         return self._posteriorsAsList(base)
+
 
     def logObservationProbability(self) -> float:
         """
@@ -1662,7 +1935,7 @@ class KTBNDatabaseGenerator(object):
     VarOrderMode_TOPOLOGICAL = _ktbncpp.KTBNDatabaseGenerator_VarOrderMode_TOPOLOGICAL
     VarOrderMode_ANTI_TOPOLOGICAL = _ktbncpp.KTBNDatabaseGenerator_VarOrderMode_ANTI_TOPOLOGICAL
 
-    def __init__(self, kdbn: "KTBN"):
+    def __init__(self, kdbn: KTBN):
         _ktbncpp.KTBNDatabaseGenerator_swiginit(self, _ktbncpp.new_KTBNDatabaseGenerator(kdbn))
     __swig_destroy__ = _ktbncpp.delete_KTBNDatabaseGenerator
 
@@ -1702,7 +1975,19 @@ class KTBNDatabaseGenerator(object):
         """
         return _ktbncpp.KTBNDatabaseGenerator_nbVars(self)
 
-    def drawSamples(self, *args) -> tuple[float, ...]:
+    @typing.overload
+    def drawSamples(self, nbTimeSlices: tuple[int, ...], dirPath: str, csvBaseName: str, mode: int=..., useLabels: bool=True, csvSeparator: str=..., /) -> tuple[float, ...]:
+        ...
+
+    @typing.overload
+    def drawSamples(self, nbTimeSlices: object, dirPath: str, csvBaseName: str, mode: int=..., useLabels: bool=True, csvSeparator: str=..., /) -> tuple[float, ...]:
+        ...
+
+    @typing.overload
+    def drawSamples(self, nbSamples: int, nbTimeSlices: int, dirPath: str, csvBaseName: str, mode: int=..., useLabels: bool=True, csvSeparator: str=..., /) -> tuple[float, ...]:
+        ...
+
+    def drawSamples(self, *args):
         r"""
 
         Generate trajectories, writing one CSV file per trajectory into dirPath. File
@@ -1809,11 +2094,23 @@ class KTBNLearner(object):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, dirPath: str, csvBaseName: str, nbSamples: int, k: int, missingSymbols: tuple[str, ...]=..., induceTypes: bool=True, ignoreMissingSymbols: bool=False, /):
+        ...
+
+    @typing.overload
+    def __init__(self, dirPath: str, csvBaseName: str, nbSamples: int, k: int, bn: pyagrum.BayesNet, atemporalVars: set[str]=..., missingSymbols: tuple[str, ...]=..., ignoreMissingSymbols: bool=False, /):
+        ...
+
+    @typing.overload
+    def __init__(self, dirPath: str, csvBaseName: str, nbSamples: int, k: int, atemporalVars: set[str], missingSymbols: tuple[str, ...]=..., induceTypes: bool=True, ignoreMissingSymbols: bool=False, /):
+        ...
+
     def __init__(self, *args):
         _ktbncpp.KTBNLearner_swiginit(self, _ktbncpp.new_KTBNLearner(*args))
     __swig_destroy__ = _ktbncpp.delete_KTBNLearner
 
-    def learnKTBN(self) -> "pyagrum.KTBN":
+    def learnKTBN(self) -> pyagrum.KTBN:
         r"""
 
         Learn the k-TBN's structure and CPTs.
@@ -1826,7 +2123,7 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_learnKTBN(self)
 
-    def learnParameters(self, structure: "KTBN", takeIntoAccountScore: bool=True) -> "pyagrum.KTBN":
+    def learnParameters(self, structure: KTBN, takeIntoAccountScore: bool=True) -> pyagrum.KTBN:
         r"""
 
         Learn only the CPTs, using the arc structure of an already-known k-TBN.
@@ -1848,7 +2145,7 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_learnParameters(self, structure, takeIntoAccountScore)
 
-    def useScoreAIC(self) -> "pyagrum.KTBNLearner":
+    def useScoreAIC(self) -> pyagrum.KTBNLearner:
         r"""
 
         Use the AIC score for structure learning.
@@ -1861,7 +2158,7 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_useScoreAIC(self)
 
-    def useScoreBD(self) -> "pyagrum.KTBNLearner":
+    def useScoreBD(self) -> pyagrum.KTBNLearner:
         r"""
 
         Use the BD score for structure learning.
@@ -1874,7 +2171,7 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_useScoreBD(self)
 
-    def useScoreBDeu(self) -> "pyagrum.KTBNLearner":
+    def useScoreBDeu(self) -> pyagrum.KTBNLearner:
         r"""
 
         Use the BDeu score for structure learning.
@@ -1887,7 +2184,7 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_useScoreBDeu(self)
 
-    def useScoreBIC(self) -> "pyagrum.KTBNLearner":
+    def useScoreBIC(self) -> pyagrum.KTBNLearner:
         r"""
 
         Use the BIC score for structure learning.
@@ -1900,7 +2197,7 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_useScoreBIC(self)
 
-    def useScoreLog2Likelihood(self) -> "pyagrum.KTBNLearner":
+    def useScoreLog2Likelihood(self) -> pyagrum.KTBNLearner:
         r"""
 
         Use the raw log2-likelihood score for structure learning.
@@ -1913,7 +2210,7 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_useScoreLog2Likelihood(self)
 
-    def useScorefNML(self) -> "pyagrum.KTBNLearner":
+    def useScorefNML(self) -> pyagrum.KTBNLearner:
         r"""
 
         Use the fNML score for structure learning.
@@ -1938,7 +2235,7 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_checkScorePriorCompatibility(self)
 
-    def useGreedyHillClimbing(self) -> "pyagrum.KTBNLearner":
+    def useGreedyHillClimbing(self) -> pyagrum.KTBNLearner:
         r"""
 
         Use greedy hill-climbing for structure search.
@@ -1951,7 +2248,7 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_useGreedyHillClimbing(self)
 
-    def useExtendedGreedyHillClimbing(self) -> "pyagrum.KTBNLearner":
+    def useExtendedGreedyHillClimbing(self) -> pyagrum.KTBNLearner:
         r"""
 
         Use greedy hill-climbing extended with arc-reversal moves.
@@ -1964,10 +2261,22 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_useExtendedGreedyHillClimbing(self)
 
-    def _useLocalSearchWithTabuList(self, *args) -> "pyagrum.KTBNLearner":
+    @typing.overload
+    def _useLocalSearchWithTabuList(self) -> pyagrum.KTBNLearner:
+        ...
+
+    @typing.overload
+    def _useLocalSearchWithTabuList(self, tabu_size: int, /) -> pyagrum.KTBNLearner:
+        ...
+
+    @typing.overload
+    def _useLocalSearchWithTabuList(self, tabu_size: int, nb_decrease: int, /) -> pyagrum.KTBNLearner:
+        ...
+
+    def _useLocalSearchWithTabuList(self, *args):
         return _ktbncpp.KTBNLearner__useLocalSearchWithTabuList(self, *args)
 
-    def useMIIC(self) -> "pyagrum.KTBNLearner":
+    def useMIIC(self) -> pyagrum.KTBNLearner:
         r"""
 
         Use the constraint-based MIIC algorithm for structure search.
@@ -1980,7 +2289,7 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_useMIIC(self)
 
-    def useGreedyThickThinning(self) -> "pyagrum.KTBNLearner":
+    def useGreedyThickThinning(self) -> pyagrum.KTBNLearner:
         r"""
 
         Use greedy thick-thinning for structure search.
@@ -1993,7 +2302,7 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_useGreedyThickThinning(self)
 
-    def usePC(self) -> "pyagrum.KTBNLearner":
+    def usePC(self) -> pyagrum.KTBNLearner:
         r"""
 
         Use the constraint-based PC algorithm for structure search.
@@ -2008,7 +2317,7 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_usePC(self)
 
-    def useFCI(self) -> "pyagrum.KTBNLearner":
+    def useFCI(self) -> pyagrum.KTBNLearner:
         r"""
 
         Use the constraint-based FCI algorithm for structure search.
@@ -2023,7 +2332,7 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_useFCI(self)
 
-    def useNMLCorrection(self) -> "pyagrum.KTBNLearner":
+    def useNMLCorrection(self) -> pyagrum.KTBNLearner:
         r"""
 
         Use the NML correction for MIIC's independence tests.
@@ -2036,7 +2345,7 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_useNMLCorrection(self)
 
-    def useMDLCorrection(self) -> "pyagrum.KTBNLearner":
+    def useMDLCorrection(self) -> pyagrum.KTBNLearner:
         r"""
 
         Use the MDL correction for MIIC's independence tests.
@@ -2049,7 +2358,7 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_useMDLCorrection(self)
 
-    def useNoCorrection(self) -> "pyagrum.KTBNLearner":
+    def useNoCorrection(self) -> pyagrum.KTBNLearner:
         r"""
 
         Disable correction for MIIC's independence tests.
@@ -2075,10 +2384,26 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_latentVariables(self)
 
-    def _useSmoothingPrior(self, *args) -> "pyagrum.KTBNLearner":
+    @typing.overload
+    def _useSmoothingPrior(self) -> pyagrum.KTBNLearner:
+        ...
+
+    @typing.overload
+    def _useSmoothingPrior(self, weight: float, /) -> pyagrum.KTBNLearner:
+        ...
+
+    def _useSmoothingPrior(self, *args):
         return _ktbncpp.KTBNLearner__useSmoothingPrior(self, *args)
 
-    def addForbiddenArc(self, *args) -> "pyagrum.KTBNLearner":
+    @typing.overload
+    def addForbiddenArc(self, tailNode: str, headNode: str, /) -> pyagrum.KTBNLearner:
+        ...
+
+    @typing.overload
+    def addForbiddenArc(self, tailBase: str, tailSlice: int, headBase: str, headSlice: int, /) -> pyagrum.KTBNLearner:
+        ...
+
+    def addForbiddenArc(self, *args):
         r"""
 
         Forbid an arc from ever appearing in the learned structure.
@@ -2101,7 +2426,15 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_addForbiddenArc(self, *args)
 
-    def eraseForbiddenArc(self, *args) -> "pyagrum.KTBNLearner":
+    @typing.overload
+    def eraseForbiddenArc(self, tailNode: str, headNode: str, /) -> pyagrum.KTBNLearner:
+        ...
+
+    @typing.overload
+    def eraseForbiddenArc(self, tailBase: str, tailSlice: int, headBase: str, headSlice: int, /) -> pyagrum.KTBNLearner:
+        ...
+
+    def eraseForbiddenArc(self, *args):
         r"""
 
         Undo a previous :func:`addForbiddenArc`, same arguments.
@@ -2114,7 +2447,15 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_eraseForbiddenArc(self, *args)
 
-    def addMandatoryArc(self, *args) -> "pyagrum.KTBNLearner":
+    @typing.overload
+    def addMandatoryArc(self, tailNode: str, headNode: str, /) -> pyagrum.KTBNLearner:
+        ...
+
+    @typing.overload
+    def addMandatoryArc(self, tailBase: str, tailSlice: int, headBase: str, headSlice: int, /) -> pyagrum.KTBNLearner:
+        ...
+
+    def addMandatoryArc(self, *args):
         r"""
 
         Force an arc to be part of the learned structure.
@@ -2137,7 +2478,15 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_addMandatoryArc(self, *args)
 
-    def eraseMandatoryArc(self, *args) -> "pyagrum.KTBNLearner":
+    @typing.overload
+    def eraseMandatoryArc(self, tailNode: str, headNode: str, /) -> pyagrum.KTBNLearner:
+        ...
+
+    @typing.overload
+    def eraseMandatoryArc(self, tailBase: str, tailSlice: int, headBase: str, headSlice: int, /) -> pyagrum.KTBNLearner:
+        ...
+
+    def eraseMandatoryArc(self, *args):
         r"""
 
         Undo a previous :func:`addMandatoryArc`, same arguments.
@@ -2150,7 +2499,7 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_eraseMandatoryArc(self, *args)
 
-    def addForbiddenIntraSliceArc(self, tailBase: str, headBase: str) -> "pyagrum.KTBNLearner":
+    def addForbiddenIntraSliceArc(self, tailBase: str, headBase: str) -> pyagrum.KTBNLearner:
         r"""
 
         Forbid tailBase -> headBase at every intra-slice position (i.e. for every slice
@@ -2174,7 +2523,7 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_addForbiddenIntraSliceArc(self, tailBase, headBase)
 
-    def eraseForbiddenIntraSliceArc(self, tailBase: str, headBase: str) -> "pyagrum.KTBNLearner":
+    def eraseForbiddenIntraSliceArc(self, tailBase: str, headBase: str) -> pyagrum.KTBNLearner:
         r"""
 
         Undo a previous :func:`addForbiddenIntraSliceArc`, same arguments.
@@ -2187,7 +2536,7 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_eraseForbiddenIntraSliceArc(self, tailBase, headBase)
 
-    def addForbiddenArcAllSlices(self, tailBase: str, headBase: str) -> "pyagrum.KTBNLearner":
+    def addForbiddenArcAllSlices(self, tailBase: str, headBase: str) -> pyagrum.KTBNLearner:
         r"""
 
         Forbid tailBase -> headBase at every causally-possible slice pair (every lag):
@@ -2206,7 +2555,7 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_addForbiddenArcAllSlices(self, tailBase, headBase)
 
-    def eraseForbiddenArcAllSlices(self, tailBase: str, headBase: str) -> "pyagrum.KTBNLearner":
+    def eraseForbiddenArcAllSlices(self, tailBase: str, headBase: str) -> pyagrum.KTBNLearner:
         r"""
 
         Undo a previous :func:`addForbiddenArcAllSlices`, same arguments.
@@ -2219,7 +2568,15 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_eraseForbiddenArcAllSlices(self, tailBase, headBase)
 
-    def addNoParentNode(self, *args) -> "pyagrum.KTBNLearner":
+    @typing.overload
+    def addNoParentNode(self, name: str, /) -> pyagrum.KTBNLearner:
+        ...
+
+    @typing.overload
+    def addNoParentNode(self, base: str, slice: int, /) -> pyagrum.KTBNLearner:
+        ...
+
+    def addNoParentNode(self, *args):
         r"""
 
         Declare a node as a root (forbid it from having any parent).
@@ -2241,7 +2598,15 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_addNoParentNode(self, *args)
 
-    def eraseNoParentNode(self, *args) -> "pyagrum.KTBNLearner":
+    @typing.overload
+    def eraseNoParentNode(self, name: str, /) -> pyagrum.KTBNLearner:
+        ...
+
+    @typing.overload
+    def eraseNoParentNode(self, base: str, slice: int, /) -> pyagrum.KTBNLearner:
+        ...
+
+    def eraseNoParentNode(self, *args):
         r"""
 
         Undo a previous :func:`addNoParentNode`, same arguments.
@@ -2254,7 +2619,15 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_eraseNoParentNode(self, *args)
 
-    def addNoChildrenNode(self, *args) -> "pyagrum.KTBNLearner":
+    @typing.overload
+    def addNoChildrenNode(self, name: str, /) -> pyagrum.KTBNLearner:
+        ...
+
+    @typing.overload
+    def addNoChildrenNode(self, base: str, slice: int, /) -> pyagrum.KTBNLearner:
+        ...
+
+    def addNoChildrenNode(self, *args):
         r"""
 
         Declare a node as a leaf (forbid it from having any child).
@@ -2276,7 +2649,15 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_addNoChildrenNode(self, *args)
 
-    def eraseNoChildrenNode(self, *args) -> "pyagrum.KTBNLearner":
+    @typing.overload
+    def eraseNoChildrenNode(self, name: str, /) -> pyagrum.KTBNLearner:
+        ...
+
+    @typing.overload
+    def eraseNoChildrenNode(self, base: str, slice: int, /) -> pyagrum.KTBNLearner:
+        ...
+
+    def eraseNoChildrenNode(self, *args):
         r"""
 
         Undo a previous :func:`addNoChildrenNode`, same arguments.
@@ -2289,7 +2670,15 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_eraseNoChildrenNode(self, *args)
 
-    def addPossibleEdge(self, *args) -> "pyagrum.KTBNLearner":
+    @typing.overload
+    def addPossibleEdge(self, tail: str, head: str, /) -> pyagrum.KTBNLearner:
+        ...
+
+    @typing.overload
+    def addPossibleEdge(self, tailBase: str, tailSlice: int, headBase: str, headSlice: int, /) -> pyagrum.KTBNLearner:
+        ...
+
+    def addPossibleEdge(self, *args):
         r"""
 
         Add a candidate edge for MIIC: once at least one edge has been listed, only
@@ -2313,7 +2702,15 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_addPossibleEdge(self, *args)
 
-    def erasePossibleEdge(self, *args) -> "pyagrum.KTBNLearner":
+    @typing.overload
+    def erasePossibleEdge(self, tail: str, head: str, /) -> pyagrum.KTBNLearner:
+        ...
+
+    @typing.overload
+    def erasePossibleEdge(self, tailBase: str, tailSlice: int, headBase: str, headSlice: int, /) -> pyagrum.KTBNLearner:
+        ...
+
+    def erasePossibleEdge(self, *args):
         r"""
 
         Undo a previous :func:`addPossibleEdge`, same arguments.
@@ -2326,7 +2723,7 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_erasePossibleEdge(self, *args)
 
-    def allowArcAdditions(self, allow: bool=True) -> "pyagrum.KTBNLearner":
+    def allowArcAdditions(self, allow: bool=True) -> pyagrum.KTBNLearner:
         r"""
 
         Allow or forbid arc additions during structure search.
@@ -2349,7 +2746,7 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_allowArcAdditions(self, allow)
 
-    def allowArcDeletions(self, allow: bool=True) -> "pyagrum.KTBNLearner":
+    def allowArcDeletions(self, allow: bool=True) -> pyagrum.KTBNLearner:
         r"""
 
         Allow or forbid arc deletions during structure search.
@@ -2372,7 +2769,7 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_allowArcDeletions(self, allow)
 
-    def allowArcReversals(self, allow: bool=True) -> "pyagrum.KTBNLearner":
+    def allowArcReversals(self, allow: bool=True) -> pyagrum.KTBNLearner:
         r"""
 
         Allow or forbid arc reversals during structure search.
@@ -2395,7 +2792,7 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_allowArcReversals(self, allow)
 
-    def setMaxIndegree(self, max_indegree: int) -> "pyagrum.KTBNLearner":
+    def setMaxIndegree(self, max_indegree: int) -> pyagrum.KTBNLearner:
         r"""
 
         Cap the number of parents of any single node.
@@ -2492,7 +2889,7 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_state(self)
 
-    def copyState(self, learner: "KTBNLearner") -> None:
+    def copyState(self, learner: KTBNLearner) -> None:
         r"""
 
         Copy all score/algorithm/prior/constraint settings from another KTBNLearner
@@ -2600,7 +2997,7 @@ class KTBNLearner(object):
         """
         return _ktbncpp.KTBNLearner_domainSize(self, base)
 
-    def useSmoothingPrior(self, weight: float | None = None) -> "pyagrum.ktbn.KTBNLearner":
+    def useSmoothingPrior(self, weight: float | None = None) -> pyagrum.ktbn.KTBNLearner:
       """
       Use a Laplace/BDeu-style smoothing prior.
 
@@ -2625,7 +3022,7 @@ class KTBNLearner(object):
         self._useSmoothingPrior(weight)
       return self
 
-    def useLocalSearchWithTabuList(self, tabu_size: int | None = None, nb_decrease: int | None = None) -> "pyagrum.ktbn.KTBNLearner":
+    def useLocalSearchWithTabuList(self, tabu_size: int | None = None, nb_decrease: int | None = None) -> pyagrum.ktbn.KTBNLearner:
       """
       Use local search with a tabu list.
 
@@ -2698,11 +3095,23 @@ class KTBNAdaptiveLearner(object):
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
     __repr__ = _swig_repr
 
+    @typing.overload
+    def __init__(self, dirPath: str, csvBaseName: str, nbSamples: int, kMax: int, missingSymbols: tuple[str, ...]=..., induceTypes: bool=True, /):
+        ...
+
+    @typing.overload
+    def __init__(self, dirPath: str, csvBaseName: str, nbSamples: int, kMax: int, bn: pyagrum.BayesNet, atemporalVars: set[str]=..., missingSymbols: tuple[str, ...]=..., /):
+        ...
+
+    @typing.overload
+    def __init__(self, dirPath: str, csvBaseName: str, nbSamples: int, kMax: int, atemporalVars: set[str], missingSymbols: tuple[str, ...]=..., induceTypes: bool=True, /):
+        ...
+
     def __init__(self, *args):
         _ktbncpp.KTBNAdaptiveLearner_swiginit(self, _ktbncpp.new_KTBNAdaptiveLearner(*args))
     __swig_destroy__ = _ktbncpp.delete_KTBNAdaptiveLearner
 
-    def learnKTBN(self) -> "pyagrum.KTBN":
+    def learnKTBN(self) -> pyagrum.KTBN:
         r"""
 
         Learn the best k in [kMin, kMax] together with the structure and the CPTs: one
@@ -2773,7 +3182,7 @@ class KTBNAdaptiveLearner(object):
     OrderScoreType_AIC = _ktbncpp.KTBNAdaptiveLearner_OrderScoreType_AIC
     OrderScoreType_fNML = _ktbncpp.KTBNAdaptiveLearner_OrderScoreType_fNML
 
-    def useOrderScoreBIC(self) -> "pyagrum.KTBNAdaptiveLearner":
+    def useOrderScoreBIC(self) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Select the best k by BIC (the default): the candidate maximising
@@ -2787,7 +3196,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_useOrderScoreBIC(self)
 
-    def useOrderScoreAIC(self) -> "pyagrum.KTBNAdaptiveLearner":
+    def useOrderScoreAIC(self) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Select the best k by AIC: a lighter, sample-size-independent complexity
@@ -2801,7 +3210,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_useOrderScoreAIC(self)
 
-    def useOrderScorefNML(self) -> "pyagrum.KTBNAdaptiveLearner":
+    def useOrderScorefNML(self) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Select the best k by fNML (factorized Normalized Maximum Likelihood): a
@@ -2815,7 +3224,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_useOrderScorefNML(self)
 
-    def ignoreMissingSymbols(self, ignore: bool=True) -> "pyagrum.KTBNAdaptiveLearner":
+    def ignoreMissingSymbols(self, ignore: bool=True) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Learn and score on the fully observed data only, dropping every row and
@@ -2902,7 +3311,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_state(self)
 
-    def useScoreAIC(self) -> "pyagrum.KTBNAdaptiveLearner":
+    def useScoreAIC(self) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Use the AIC score for structure learning.
@@ -2915,7 +3324,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_useScoreAIC(self)
 
-    def useScoreBD(self) -> "pyagrum.KTBNAdaptiveLearner":
+    def useScoreBD(self) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Use the BD score for structure learning.
@@ -2928,7 +3337,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_useScoreBD(self)
 
-    def useScoreBDeu(self) -> "pyagrum.KTBNAdaptiveLearner":
+    def useScoreBDeu(self) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Use the BDeu score for structure learning.
@@ -2941,7 +3350,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_useScoreBDeu(self)
 
-    def useScoreBIC(self) -> "pyagrum.KTBNAdaptiveLearner":
+    def useScoreBIC(self) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Use the BIC score for structure learning.
@@ -2954,7 +3363,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_useScoreBIC(self)
 
-    def useScoreLog2Likelihood(self) -> "pyagrum.KTBNAdaptiveLearner":
+    def useScoreLog2Likelihood(self) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Use the raw log2-likelihood score for structure learning.
@@ -2967,7 +3376,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_useScoreLog2Likelihood(self)
 
-    def useScorefNML(self) -> "pyagrum.KTBNAdaptiveLearner":
+    def useScorefNML(self) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Use the fNML score for structure learning.
@@ -2980,7 +3389,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_useScorefNML(self)
 
-    def useGreedyHillClimbing(self) -> "pyagrum.KTBNAdaptiveLearner":
+    def useGreedyHillClimbing(self) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Use greedy hill-climbing for structure search.
@@ -2993,7 +3402,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_useGreedyHillClimbing(self)
 
-    def useExtendedGreedyHillClimbing(self) -> "pyagrum.KTBNAdaptiveLearner":
+    def useExtendedGreedyHillClimbing(self) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Use greedy hill-climbing extended with arc-reversal moves.
@@ -3006,10 +3415,22 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_useExtendedGreedyHillClimbing(self)
 
-    def _useLocalSearchWithTabuList(self, *args) -> "pyagrum.KTBNAdaptiveLearner":
+    @typing.overload
+    def _useLocalSearchWithTabuList(self) -> pyagrum.KTBNAdaptiveLearner:
+        ...
+
+    @typing.overload
+    def _useLocalSearchWithTabuList(self, tabu_size: int, /) -> pyagrum.KTBNAdaptiveLearner:
+        ...
+
+    @typing.overload
+    def _useLocalSearchWithTabuList(self, tabu_size: int, nb_decrease: int, /) -> pyagrum.KTBNAdaptiveLearner:
+        ...
+
+    def _useLocalSearchWithTabuList(self, *args):
         return _ktbncpp.KTBNAdaptiveLearner__useLocalSearchWithTabuList(self, *args)
 
-    def useMIIC(self) -> "pyagrum.KTBNAdaptiveLearner":
+    def useMIIC(self) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Use the constraint-based MIIC algorithm for structure search.
@@ -3022,7 +3443,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_useMIIC(self)
 
-    def useGreedyThickThinning(self) -> "pyagrum.KTBNAdaptiveLearner":
+    def useGreedyThickThinning(self) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Use greedy thick-thinning for structure search.
@@ -3035,7 +3456,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_useGreedyThickThinning(self)
 
-    def usePC(self) -> "pyagrum.KTBNAdaptiveLearner":
+    def usePC(self) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Use the constraint-based PC algorithm for structure search.
@@ -3050,7 +3471,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_usePC(self)
 
-    def useFCI(self) -> "pyagrum.KTBNAdaptiveLearner":
+    def useFCI(self) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Use the constraint-based FCI algorithm for structure search.
@@ -3065,7 +3486,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_useFCI(self)
 
-    def useNMLCorrection(self) -> "pyagrum.KTBNAdaptiveLearner":
+    def useNMLCorrection(self) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Use the NML correction for MIIC's independence tests.
@@ -3078,7 +3499,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_useNMLCorrection(self)
 
-    def useMDLCorrection(self) -> "pyagrum.KTBNAdaptiveLearner":
+    def useMDLCorrection(self) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Use the MDL correction for MIIC's independence tests.
@@ -3091,7 +3512,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_useMDLCorrection(self)
 
-    def useNoCorrection(self) -> "pyagrum.KTBNAdaptiveLearner":
+    def useNoCorrection(self) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Disable correction for MIIC's independence tests.
@@ -3104,10 +3525,26 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_useNoCorrection(self)
 
-    def _useSmoothingPrior(self, *args) -> "pyagrum.KTBNAdaptiveLearner":
+    @typing.overload
+    def _useSmoothingPrior(self) -> pyagrum.KTBNAdaptiveLearner:
+        ...
+
+    @typing.overload
+    def _useSmoothingPrior(self, weight: float, /) -> pyagrum.KTBNAdaptiveLearner:
+        ...
+
+    def _useSmoothingPrior(self, *args):
         return _ktbncpp.KTBNAdaptiveLearner__useSmoothingPrior(self, *args)
 
-    def addForbiddenArc(self, *args) -> "pyagrum.KTBNAdaptiveLearner":
+    @typing.overload
+    def addForbiddenArc(self, tailNode: str, headNode: str, /) -> pyagrum.KTBNAdaptiveLearner:
+        ...
+
+    @typing.overload
+    def addForbiddenArc(self, tailBase: str, tailSlice: int, headBase: str, headSlice: int, /) -> pyagrum.KTBNAdaptiveLearner:
+        ...
+
+    def addForbiddenArc(self, *args):
         r"""
 
         Forbid an arc from ever appearing in the learned structure.
@@ -3130,7 +3567,15 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_addForbiddenArc(self, *args)
 
-    def eraseForbiddenArc(self, *args) -> "pyagrum.KTBNAdaptiveLearner":
+    @typing.overload
+    def eraseForbiddenArc(self, tailNode: str, headNode: str, /) -> pyagrum.KTBNAdaptiveLearner:
+        ...
+
+    @typing.overload
+    def eraseForbiddenArc(self, tailBase: str, tailSlice: int, headBase: str, headSlice: int, /) -> pyagrum.KTBNAdaptiveLearner:
+        ...
+
+    def eraseForbiddenArc(self, *args):
         r"""
 
         Undo a previous :func:`addForbiddenArc`, same arguments.
@@ -3143,7 +3588,15 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_eraseForbiddenArc(self, *args)
 
-    def addMandatoryArc(self, *args) -> "pyagrum.KTBNAdaptiveLearner":
+    @typing.overload
+    def addMandatoryArc(self, tailNode: str, headNode: str, /) -> pyagrum.KTBNAdaptiveLearner:
+        ...
+
+    @typing.overload
+    def addMandatoryArc(self, tailBase: str, tailSlice: int, headBase: str, headSlice: int, /) -> pyagrum.KTBNAdaptiveLearner:
+        ...
+
+    def addMandatoryArc(self, *args):
         r"""
 
         Force an arc to be part of the learned structure.
@@ -3166,7 +3619,15 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_addMandatoryArc(self, *args)
 
-    def eraseMandatoryArc(self, *args) -> "pyagrum.KTBNAdaptiveLearner":
+    @typing.overload
+    def eraseMandatoryArc(self, tailNode: str, headNode: str, /) -> pyagrum.KTBNAdaptiveLearner:
+        ...
+
+    @typing.overload
+    def eraseMandatoryArc(self, tailBase: str, tailSlice: int, headBase: str, headSlice: int, /) -> pyagrum.KTBNAdaptiveLearner:
+        ...
+
+    def eraseMandatoryArc(self, *args):
         r"""
 
         Undo a previous :func:`addMandatoryArc`, same arguments.
@@ -3179,7 +3640,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_eraseMandatoryArc(self, *args)
 
-    def addForbiddenKernelArc(self, tailBase: str, lag: int, headBase: str) -> "pyagrum.KTBNAdaptiveLearner":
+    def addForbiddenKernelArc(self, tailBase: str, lag: int, headBase: str) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Forbid an arc from tailBase, lag slices before the kernel, to headBase in the
@@ -3206,7 +3667,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_addForbiddenKernelArc(self, tailBase, lag, headBase)
 
-    def eraseForbiddenKernelArc(self, tailBase: str, lag: int, headBase: str) -> "pyagrum.KTBNAdaptiveLearner":
+    def eraseForbiddenKernelArc(self, tailBase: str, lag: int, headBase: str) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Undo a previous :func:`addForbiddenKernelArc`, same arguments.
@@ -3219,7 +3680,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_eraseForbiddenKernelArc(self, tailBase, lag, headBase)
 
-    def addMandatoryKernelArc(self, tailBase: str, lag: int, headBase: str) -> "pyagrum.KTBNAdaptiveLearner":
+    def addMandatoryKernelArc(self, tailBase: str, lag: int, headBase: str) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Force an arc from tailBase, lag slices before the kernel, to headBase in the
@@ -3242,7 +3703,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_addMandatoryKernelArc(self, tailBase, lag, headBase)
 
-    def eraseMandatoryKernelArc(self, tailBase: str, lag: int, headBase: str) -> "pyagrum.KTBNAdaptiveLearner":
+    def eraseMandatoryKernelArc(self, tailBase: str, lag: int, headBase: str) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Undo a previous :func:`addMandatoryKernelArc`, same arguments.
@@ -3255,7 +3716,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_eraseMandatoryKernelArc(self, tailBase, lag, headBase)
 
-    def addForbiddenIntraSliceArc(self, tailBase: str, headBase: str) -> "pyagrum.KTBNAdaptiveLearner":
+    def addForbiddenIntraSliceArc(self, tailBase: str, headBase: str) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Forbid tailBase -> headBase at every intra-slice position (i.e. for every slice
@@ -3279,7 +3740,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_addForbiddenIntraSliceArc(self, tailBase, headBase)
 
-    def eraseForbiddenIntraSliceArc(self, tailBase: str, headBase: str) -> "pyagrum.KTBNAdaptiveLearner":
+    def eraseForbiddenIntraSliceArc(self, tailBase: str, headBase: str) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Undo a previous :func:`addForbiddenIntraSliceArc`, same arguments.
@@ -3292,7 +3753,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_eraseForbiddenIntraSliceArc(self, tailBase, headBase)
 
-    def addForbiddenArcAllSlices(self, tailBase: str, headBase: str) -> "pyagrum.KTBNAdaptiveLearner":
+    def addForbiddenArcAllSlices(self, tailBase: str, headBase: str) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Forbid tailBase -> headBase at every causally-possible slice pair (every lag):
@@ -3311,7 +3772,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_addForbiddenArcAllSlices(self, tailBase, headBase)
 
-    def eraseForbiddenArcAllSlices(self, tailBase: str, headBase: str) -> "pyagrum.KTBNAdaptiveLearner":
+    def eraseForbiddenArcAllSlices(self, tailBase: str, headBase: str) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Undo a previous :func:`addForbiddenArcAllSlices`, same arguments.
@@ -3324,7 +3785,15 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_eraseForbiddenArcAllSlices(self, tailBase, headBase)
 
-    def addNoParentNode(self, *args) -> "pyagrum.KTBNAdaptiveLearner":
+    @typing.overload
+    def addNoParentNode(self, name: str, /) -> pyagrum.KTBNAdaptiveLearner:
+        ...
+
+    @typing.overload
+    def addNoParentNode(self, base: str, slice: int, /) -> pyagrum.KTBNAdaptiveLearner:
+        ...
+
+    def addNoParentNode(self, *args):
         r"""
 
         Declare a node as a root (forbid it from having any parent).
@@ -3346,7 +3815,15 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_addNoParentNode(self, *args)
 
-    def eraseNoParentNode(self, *args) -> "pyagrum.KTBNAdaptiveLearner":
+    @typing.overload
+    def eraseNoParentNode(self, name: str, /) -> pyagrum.KTBNAdaptiveLearner:
+        ...
+
+    @typing.overload
+    def eraseNoParentNode(self, base: str, slice: int, /) -> pyagrum.KTBNAdaptiveLearner:
+        ...
+
+    def eraseNoParentNode(self, *args):
         r"""
 
         Undo a previous :func:`addNoParentNode`, same arguments.
@@ -3359,7 +3836,15 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_eraseNoParentNode(self, *args)
 
-    def addNoChildrenNode(self, *args) -> "pyagrum.KTBNAdaptiveLearner":
+    @typing.overload
+    def addNoChildrenNode(self, name: str, /) -> pyagrum.KTBNAdaptiveLearner:
+        ...
+
+    @typing.overload
+    def addNoChildrenNode(self, base: str, slice: int, /) -> pyagrum.KTBNAdaptiveLearner:
+        ...
+
+    def addNoChildrenNode(self, *args):
         r"""
 
         Declare a node as a leaf (forbid it from having any child).
@@ -3381,7 +3866,15 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_addNoChildrenNode(self, *args)
 
-    def eraseNoChildrenNode(self, *args) -> "pyagrum.KTBNAdaptiveLearner":
+    @typing.overload
+    def eraseNoChildrenNode(self, name: str, /) -> pyagrum.KTBNAdaptiveLearner:
+        ...
+
+    @typing.overload
+    def eraseNoChildrenNode(self, base: str, slice: int, /) -> pyagrum.KTBNAdaptiveLearner:
+        ...
+
+    def eraseNoChildrenNode(self, *args):
         r"""
 
         Undo a previous :func:`addNoChildrenNode`, same arguments.
@@ -3394,7 +3887,15 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_eraseNoChildrenNode(self, *args)
 
-    def addPossibleEdge(self, *args) -> "pyagrum.KTBNAdaptiveLearner":
+    @typing.overload
+    def addPossibleEdge(self, tail: str, head: str, /) -> pyagrum.KTBNAdaptiveLearner:
+        ...
+
+    @typing.overload
+    def addPossibleEdge(self, tailBase: str, tailSlice: int, headBase: str, headSlice: int, /) -> pyagrum.KTBNAdaptiveLearner:
+        ...
+
+    def addPossibleEdge(self, *args):
         r"""
 
         Add a candidate edge for MIIC: once at least one edge has been listed, only
@@ -3418,7 +3919,15 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_addPossibleEdge(self, *args)
 
-    def erasePossibleEdge(self, *args) -> "pyagrum.KTBNAdaptiveLearner":
+    @typing.overload
+    def erasePossibleEdge(self, tail: str, head: str, /) -> pyagrum.KTBNAdaptiveLearner:
+        ...
+
+    @typing.overload
+    def erasePossibleEdge(self, tailBase: str, tailSlice: int, headBase: str, headSlice: int, /) -> pyagrum.KTBNAdaptiveLearner:
+        ...
+
+    def erasePossibleEdge(self, *args):
         r"""
 
         Undo a previous :func:`addPossibleEdge`, same arguments.
@@ -3431,7 +3940,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_erasePossibleEdge(self, *args)
 
-    def allowArcAdditions(self, allow: bool=True) -> "pyagrum.KTBNAdaptiveLearner":
+    def allowArcAdditions(self, allow: bool=True) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Allow or forbid arc additions during structure search.
@@ -3454,7 +3963,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_allowArcAdditions(self, allow)
 
-    def allowArcDeletions(self, allow: bool=True) -> "pyagrum.KTBNAdaptiveLearner":
+    def allowArcDeletions(self, allow: bool=True) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Allow or forbid arc deletions during structure search.
@@ -3477,7 +3986,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_allowArcDeletions(self, allow)
 
-    def allowArcReversals(self, allow: bool=True) -> "pyagrum.KTBNAdaptiveLearner":
+    def allowArcReversals(self, allow: bool=True) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Allow or forbid arc reversals during structure search.
@@ -3500,7 +4009,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_allowArcReversals(self, allow)
 
-    def setMaxIndegree(self, max_indegree: int) -> "pyagrum.KTBNAdaptiveLearner":
+    def setMaxIndegree(self, max_indegree: int) -> pyagrum.KTBNAdaptiveLearner:
         r"""
 
         Cap the number of parents of any single node.
@@ -3518,7 +4027,7 @@ class KTBNAdaptiveLearner(object):
         """
         return _ktbncpp.KTBNAdaptiveLearner_setMaxIndegree(self, max_indegree)
 
-    def useSmoothingPrior(self, weight: float | None = None) -> "pyagrum.ktbn.KTBNAdaptiveLearner":
+    def useSmoothingPrior(self, weight: float | None = None) -> pyagrum.ktbn.KTBNAdaptiveLearner:
       """
       Use a Laplace/BDeu-style smoothing prior.
 
@@ -3543,7 +4052,7 @@ class KTBNAdaptiveLearner(object):
         self._useSmoothingPrior(weight)
       return self
 
-    def useLocalSearchWithTabuList(self, tabu_size: int | None = None, nb_decrease: int | None = None) -> "pyagrum.ktbn.KTBNAdaptiveLearner":
+    def useLocalSearchWithTabuList(self, tabu_size: int | None = None, nb_decrease: int | None = None) -> pyagrum.ktbn.KTBNAdaptiveLearner:
       """
       Use local search with a tabu list.
 

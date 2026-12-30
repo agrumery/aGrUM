@@ -42,6 +42,8 @@
 The purpose of this module is to provide tools for building ROC and PR from Bayesian Network.
 """
 
+from __future__ import annotations
+
 import os
 import warnings
 from typing import Any

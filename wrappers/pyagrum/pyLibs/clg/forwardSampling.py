@@ -42,6 +42,8 @@
 This module implements the forward sampling algorithm for CLG
 """
 
+from __future__ import annotations
+
 import warnings
 from typing import Any
 
@@ -58,7 +60,7 @@ class ForwardSampling:
     self._model = model
     self._id2samples: dict[int, Any] = {}
 
-  def makeSample(self, N: int, seed: int | None = None) -> "ForwardSampling":
+  def makeSample(self, N: int, seed: int | None = None) -> ForwardSampling:
     """
     Make N samples using forward sampling.
 

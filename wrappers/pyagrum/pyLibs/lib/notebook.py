@@ -42,6 +42,8 @@
 tools for BN in jupyter notebook
 """
 
+from __future__ import annotations
+
 import base64
 import io
 import time
@@ -94,7 +96,7 @@ class FlowLayout:
   def __init__(self) -> None:
     self.clear()
 
-  def clear(self) -> "FlowLayout":
+  def clear(self) -> FlowLayout:
     """
     clear the flow
     """
@@ -118,7 +120,7 @@ class FlowLayout:
       return ""
     return f"<br><center><small><em>{caption}</em></small></center>"
 
-  def add_html(self, html: str, caption: str | None = None) -> "FlowLayout":
+  def add_html(self, html: str, caption: str | None = None) -> FlowLayout:
     """
     add an html element in the row
     """
@@ -127,14 +129,14 @@ class FlowLayout:
     self.sHtml += f'<div class="floating-box">{html}{self._getCaption(cap)}</div>'
     return self
 
-  def add_separator(self, size: int = 3) -> "FlowLayout":
+  def add_separator(self, size: int = 3) -> FlowLayout:
     """
     add a (poor) separation between elements in a row
     """
     self.add_html("&nbsp;" * size)
     return self
 
-  def add_plot(self, oAxes: "mpl.axes.Axes", caption: str | None = None) -> "FlowLayout":
+  def add_plot(self, oAxes: mpl.axes.Axes, caption: str | None = None) -> FlowLayout:
     """
     Add a PNG representation of a Matplotlib Axes object
     """
@@ -153,14 +155,14 @@ class FlowLayout:
     plt.close()
     return self
 
-  def new_line(self) -> "FlowLayout":
+  def new_line(self) -> FlowLayout:
     """
     add a breakline (a new row)
     """
     self.sHtml += "<br/>"
     return self
 
-  def html(self) -> "IPython.display.HTML":
+  def html(self) -> IPython.display.HTML:
     """
     Returns its content as HTML object
     """
@@ -173,7 +175,7 @@ class FlowLayout:
     IPython.display.display(self.html())
     self.clear()
 
-  def add(self, obj, caption: str | None = None) -> "FlowLayout":
+  def add(self, obj, caption: str | None = None) -> FlowLayout:
     """
     add an element in the row by trying to treat it as plot or html if possible.
     """
@@ -188,7 +190,7 @@ class FlowLayout:
 
     return self
 
-  def row(self, *args, captions: list[str] | None = None) -> "FlowLayout":
+  def row(self, *args, captions: list[str] | None = None) -> FlowLayout:
     """
     Create a row with flow with the same syntax as `pyagrum.lib.notebook.sideBySide`.
     """
@@ -543,7 +545,7 @@ def showProba(p: pyagrum.Tensor, scale: float | None = None) -> None:
   IPython.display.display(IPython.display.HTML(getProba(p, scale)))
 
 
-def _getMatplotFig(fig: "mpl.figure.Figure") -> str:
+def _getMatplotFig(fig: mpl.figure.Figure) -> str:
   bio = io.BytesIO()
   fig.savefig(bio, format="png", bbox_inches="tight")
 
@@ -1142,7 +1144,7 @@ def _reprTensor(
   withColors: bool | None = None,
   varnames: list[str] | None = None,
   asString: bool = False,
-) -> "str | IPython.display.HTML":
+) -> str | IPython.display.HTML:
   """
   return a representation of a `pyagrum.Tensor` as a HTML table.
   The first dimension is special (horizontal) due to the representation of conditional probability table
@@ -1524,7 +1526,7 @@ def getInferenceEngine(ie, inferenceCaption: str) -> str:
 
 
 def getJT(
-  jt: pyagrum.CliqueGraph, size: float | str | None = None, model: "pyagrum.GraphicalModel | None" = None
+  jt: pyagrum.CliqueGraph, size: float | str | None = None, model: pyagrum.GraphicalModel | None = None
 ) -> dot.Dot:
   """
   returns the pydot.Dot representation of a junction tree
@@ -1616,7 +1618,7 @@ def show(model, **kwargs) -> None:
     )
 
 
-def inspectBN(bn: pyagrum.BayesNet) -> "FlowLayout":
+def inspectBN(bn: pyagrum.BayesNet) -> FlowLayout:
   """
   inspect a BN (graph and CPTs) in a notebook (using flow)
   Parameters
@@ -1670,7 +1672,7 @@ def getCausalImpact(
   doing: str | set[str],
   knowing: set[str] | None = None,
   values: dict[str, int] | None = None,
-) -> "IPython.display.HTML":
+) -> IPython.display.HTML:
   """
   return a HTML representing of the three values defining a causal impact : formula, value, explanation
 

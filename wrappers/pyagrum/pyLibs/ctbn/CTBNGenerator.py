@@ -38,6 +38,8 @@
 #                                                                          #
 ############################################################################
 
+from __future__ import annotations
+
 import pyagrum
 from pyagrum.ctbn.CIM import CIM
 from pyagrum.ctbn.CTBN import CTBN

@@ -58,6 +58,15 @@
 };
 %ignore gum::learning::BNDatabaseGenerator< double >::varOrder const;
 
+// the variables may be given by ids or names (an iterable, but not a string), as in BNLearner.setTotalOrder
+%ignore gum::learning::BNDatabaseGenerator< double >::setVarOrder(const std::vector< Idx >&);
+%ignore gum::learning::BNDatabaseGenerator< double >::setVarOrder(const std::vector< std::string >&);
+%extend gum::learning::BNDatabaseGenerator< double > {
+  void setVarOrder(PyObject* varOrder) {
+    self->setVarOrder(_learnerNodeIds_(varOrder, self->bn()));
+  }
+};
+
 %extend gum::learning::BNDatabaseGenerator< double > {
 double drawSamples(Size nbSamples,PyObject *arg) {
     if (PyDict_Check(arg)) {

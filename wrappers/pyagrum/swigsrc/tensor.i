@@ -119,6 +119,12 @@ if len(args)>1:
 %rename ("$ignore", fullname=1) gum::Tensor<double>::reorganize(const Set<const DiscreteVariable*>& vars) const;
 %rename ("$ignore", fullname=1) gum::Tensor<double>::putFirst(const DiscreteVariable* var) const;
 
+// overloads with no Python equivalent of their argument
+%ignore gum::Tensor<double>::Tensor(const std::vector< const DiscreteVariable* >&);
+%ignore gum::Tensor<double>::reorganize(const std::vector< const DiscreteVariable* >&) const;
+%ignore gum::Tensor<double>::expectedValue(std::function< double(const gum::Instantiation&) >) const;
+%ignore gum::MultiDimContainer<double>::populate(std::initializer_list< double >) const;
+
 %rename ("$ignore", fullname=1) gum::Tensor<double>::argmin() const;
 %rename ("$ignore", fullname=1) gum::Tensor<double>::argmax() const;
 

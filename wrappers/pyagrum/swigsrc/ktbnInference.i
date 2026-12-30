@@ -51,6 +51,10 @@
 // method -- does not actually suppress the native wrapper.
 %ignore gum::KTBNInference<double>::posteriors;
 
+// the batch forms take a dict in Python (ktbnInference_after_templates.i)
+%ignore gum::KTBNInference<double>::addIntervention(const std::vector< std::pair< NodeKey, KTBNModality > >&);
+%ignore gum::KTBNInference<double>::addObservations(const std::vector< std::pair< NodeKey, KTBNModality > >&);
+
 // logObservationProbability is deprecated after 3.3.2 (calling it from the generated C++ would emit a deprecation
 // warning): rewritten in Python in ktbnInference_after_templates.i
 %ignore gum::KTBNInference<double>::logObservationProbability;

@@ -38,6 +38,8 @@
 #                                                                          #
 ############################################################################
 
+from __future__ import annotations
+
 __version__ = '@PYAGRUM_VERSION@'
 __license__ = __doc__
 __project_url__ = 'https://agrum.org'

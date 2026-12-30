@@ -39,6 +39,9 @@
 ############################################################################
 
 
+from __future__ import annotations
+
+
 class ConditionalComputation:
   @staticmethod
   def _weight(evidces: dict[int, int], count: int) -> float:

@@ -42,6 +42,8 @@
 collection of utilities for `pyagrum.lib`
 """
 
+from __future__ import annotations
+
 import csv
 from collections import namedtuple
 

@@ -89,7 +89,7 @@
 %define KTBN_LEARNER_DEFAULTS(classname, PYCLASSNAME)
 %extend classname {
 %pythoncode {
-def useSmoothingPrior(self, weight: float | None = None) -> "pyagrum.ktbn.PYCLASSNAME":
+def useSmoothingPrior(self, weight: float | None = None) -> pyagrum.ktbn.PYCLASSNAME:
   """
   Use a Laplace/BDeu-style smoothing prior.
 
@@ -114,7 +114,7 @@ def useSmoothingPrior(self, weight: float | None = None) -> "pyagrum.ktbn.PYCLAS
     self._useSmoothingPrior(weight)
   return self
 
-def useLocalSearchWithTabuList(self, tabu_size: int | None = None, nb_decrease: int | None = None) -> "pyagrum.ktbn.PYCLASSNAME":
+def useLocalSearchWithTabuList(self, tabu_size: int | None = None, nb_decrease: int | None = None) -> pyagrum.ktbn.PYCLASSNAME:
   """
   Use local search with a tabu list.
 

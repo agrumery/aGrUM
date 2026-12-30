@@ -162,6 +162,8 @@ def go():
           os.add_dll_directory(dirpath)
           dll_dirs.append(dirpath)
 
+  os.environ["MPLBACKEND"] = "Agg"  # no window opened by the tests (plt.show would wait until it is closed)
+
   import pyagrum as gum
 
   total_errs = 0
@@ -186,6 +188,7 @@ def go():
     notif("*******************")
     from utils.testsOnNotebooks import runNotebooks
 
+    os.environ.pop("MPLBACKEND", None)  # inherited by the kernels, which choose their own backend (inline)
     try:
       # the kernels of the notebooks import the same pyAgrum as the tests
       total_errs += runNotebooks(

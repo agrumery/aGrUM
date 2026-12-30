@@ -42,6 +42,8 @@
 tools for exporting model and inference as image
 """
 
+from __future__ import annotations
+
 import os
 import re
 import tempfile

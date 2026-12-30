@@ -38,6 +38,8 @@
 #                                                                          #
 ############################################################################
 
+from __future__ import annotations
+
 import json
 import math
 import os
@@ -66,7 +68,7 @@ class IMixture:
     return ret
 
   @property
-  def refBN(self) -> "pyagrum.BayesNet | None":
+  def refBN(self) -> pyagrum.BayesNet | None:
     """Read-only access to the reference BN."""
     return self._refBN
 
@@ -439,7 +441,7 @@ class BootstrapMixture(IMixture):
     self._refName = name
 
 
-def saveBNM(bnm: "IMixture", fname: str, fmt: str = "jgum") -> None:
+def saveBNM(bnm: IMixture, fname: str, fmt: str = "jgum") -> None:
   """
   Save a BNMixture or BootstrapMixture to a file.
 
@@ -477,7 +479,7 @@ def saveBNM(bnm: "IMixture", fname: str, fmt: str = "jgum") -> None:
         zf.write(f"{temp_dir}/{f}", arcname=f)
 
 
-def loadBNM(fname: str) -> "IMixture":
+def loadBNM(fname: str) -> IMixture:
   """
   Load a BNMixture or BootstrapMixture from a file saved with :func:`saveBNM`.
 
@@ -515,7 +517,7 @@ def loadBNM(fname: str) -> "IMixture":
     weights = manifest["weights"]
     name_map = manifest.get("name_map")  # {safe_stem: original_name}, absent in old archives
 
-    def resolve(stem: str) -> "str | None":
+    def resolve(stem: str) -> str | None:
       name = name_map.get(stem) if name_map else stem
       return name if name in weights else None
 
@@ -548,7 +550,7 @@ def loadBNM(fname: str) -> "IMixture":
       return bnm
 
 
-def loadRetroCompatibleBNM(fname: str) -> "IMixture":
+def loadRetroCompatibleBNM(fname: str) -> IMixture:
   """
   Load a BNMixture or BootstrapMixture from an archive saved by older versions of
   pyAgrum (before the ``manifest.json`` format was introduced).
