@@ -72,6 +72,10 @@ namespace gum::credal {
   }
 
   template < GUM_Numeric GUM_SCALAR, GUM_EvidenceLog2Inference BNInferenceEngine >
+  std::string CNMonteCarloSampling< GUM_SCALAR, BNInferenceEngine >::engineName() const {
+    return "CNMonteCarloSampling";
+  }
+
   CNMonteCarloSampling< GUM_SCALAR, BNInferenceEngine >::~CNMonteCarloSampling() {
     GUM_DESTRUCTOR(CNMonteCarloSampling)
   }

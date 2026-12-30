@@ -62,6 +62,11 @@ namespace gum {
 
   ///  destructor
   template < GUM_Numeric GUM_SCALAR >
+  std::string ImportanceSampling< GUM_SCALAR >::engineName() const {
+    return "ImportanceSampling";
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
   ImportanceSampling< GUM_SCALAR >::~ImportanceSampling() {
     GUM_DESTRUCTOR(ImportanceSampling);
   }

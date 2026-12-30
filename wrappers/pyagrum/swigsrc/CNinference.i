@@ -80,6 +80,7 @@
 def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[pyagrum.Tensor]) -> None:
   """
   Erase all the evidences and apply addEvidence(key,value) for every pairs in evidces.
+  If an element of ``evs`` raises an exception, the former evidence is already erased and the elements before it are kept.
 
   Parameters
   ----------
@@ -94,8 +95,12 @@ def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[pyagrum.Tenso
      If the size of a value is different from the domain side of the node
   pyagrum.InvalidArgument
      If one value has a negative or non-finite value, or is a vector of 0s
+  pyagrum.NotFound
+     If one name is not the name of a node
   pyagrum.UndefinedElement
      If one node does not belong to the Bayesian network
+     If one id is not the id of a node
+
   """
   if isinstance(evidces, dict):
     self.eraseAllEvidence()
@@ -108,6 +113,8 @@ def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[pyagrum.Tenso
       self.addEvidence(p)
     return
   raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+  If an element of ``evs`` raises an exception, the elements before it are already applied.
+
 %}
 }
 %enddef

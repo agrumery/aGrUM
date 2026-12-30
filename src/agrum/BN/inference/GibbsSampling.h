@@ -81,6 +81,9 @@ namespace gum {
      */
     ~GibbsSampling() override;
 
+    /// returns "GibbsSampling", the name of this inference algorithm
+    std::string engineName() const override;
+
     /**
      * @brief Sets the number of steps of the chain done before the sampling.
      * @param b The number of steps. No stopping criterion (epsilon, rate, iterations, time) is

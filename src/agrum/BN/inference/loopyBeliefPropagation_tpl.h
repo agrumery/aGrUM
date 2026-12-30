@@ -49,7 +49,6 @@
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 
 #  include <algorithm>
-#  include <sstream>
 #  include <string>
 
 // to ease parsing for IDE
@@ -72,6 +71,11 @@ namespace gum {
   }
 
   /// destructor
+  template < GUM_Numeric GUM_SCALAR >
+  std::string LoopyBeliefPropagation< GUM_SCALAR >::engineName() const {
+    return "LoopyBeliefPropagation";
+  }
+
   template < GUM_Numeric GUM_SCALAR >
   LoopyBeliefPropagation< GUM_SCALAR >::~LoopyBeliefPropagation() {
     GUM_DESTRUCTOR(LoopyBeliefPropagation)

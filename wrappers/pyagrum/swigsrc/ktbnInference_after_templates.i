@@ -109,6 +109,23 @@
     });
   }
 
+  // same naming as _posteriorsAsList: the public names are defined below
+  PyAgrumDict* _observationsAsDict() const {
+    return PyAgrumHelper::PyDictFrom(
+        self->observations(),
+        [](const auto& obs) { return PyAgrumHelper::PyStr(obs.first); },
+        [](const auto& obs) { return PyAgrumHelper::PyListFrom(obs.second, PyFloat_FromDouble); });
+  }
+  PyAgrumDict* _interventionsAsDict() const {
+    return PyAgrumHelper::PyDictFrom(
+        self->interventions(),
+        [](const auto& act) { return PyAgrumHelper::PyStr(act.first); },
+        [](const auto& act) { return PyLong_FromSize_t(act.second); });
+  }
+  PyAgrumSetOfStr* _targetsAsSet() const {
+    return PyAgrumHelper::PySetFrom(self->targets(), PyAgrumHelper::PyStr);
+  }
+
   // logObservationProbability (deprecated after 3.3.2) is %ignore'd pre-template in ktbnInference.i: it is
   // rewritten below on top of log2ObservationProbability, emitting the DeprecationWarning.
   %pythoncode {
@@ -127,6 +144,42 @@ def posteriors(self, base: str) -> list:
       one Tensor per slice (a single-element list for an atemporal base)
     """
     return self._posteriorsAsList(base)
+
+def observations(self) -> dict[str, list[float]]:
+    """
+    The recorded observations.
+
+    Returns
+    -------
+    dict[str, list[float]]
+      for each observed node (``"X[2]"``, or ``"C"`` for an atemporal variable), the likelihood of each of its
+      values: 1 for the observed value and 0 for the others if the observation is certain. It is a copy: changing it
+      does not change the observations.
+    """
+    return self._observationsAsDict()
+
+def interventions(self) -> dict[str, int]:
+    """
+    The recorded interventions.
+
+    Returns
+    -------
+    dict[str, int]
+      for each node with an intervention (``"X[2]"``, or ``"C"`` for an atemporal variable), the index of its forced
+      value. It is a copy: changing it does not change the interventions.
+    """
+    return self._interventionsAsDict()
+
+def targets(self) -> set[str]:
+    """
+    The targets of the next inference.
+
+    Returns
+    -------
+    set[str]
+      the base names of the targets: all the variables of the model if no target was added
+    """
+    return self._targetsAsSet()
 
 def logObservationProbability(self) -> float:
     """

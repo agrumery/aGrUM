@@ -147,6 +147,9 @@ namespace gum {
       explicit CNMonteCarloSampling(const CredalNet< GUM_SCALAR >& credalNet);
       /** Destructor. */
       ~CNMonteCarloSampling() override;
+
+      /// returns "CNMonteCarloSampling", the name of this inference algorithm
+      std::string engineName() const override;
       /// @}
 
       /// @name Public algorithm methods

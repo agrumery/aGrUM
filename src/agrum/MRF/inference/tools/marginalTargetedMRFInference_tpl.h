@@ -334,6 +334,11 @@ namespace gum {
   }
 
   template < GUM_Numeric GUM_SCALAR >
+  std::string MarginalTargetedMRFInference< GUM_SCALAR >::targetsToString_() const {
+    return std::format(", targets: {}", nbrTargets());
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
   std::function< void() > MarginalTargetedMRFInference< GUM_SCALAR >::targetsRestorer_() {
     return [this, targetedMode = _targeted_mode_, targets = _targets_]() {
       // only the marginal targets (eraseAllTargets may also erase other kinds of targets)

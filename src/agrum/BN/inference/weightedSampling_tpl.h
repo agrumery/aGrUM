@@ -63,6 +63,11 @@ namespace gum {
 
   /// Destructor
   template < GUM_Numeric GUM_SCALAR >
+  std::string WeightedSampling< GUM_SCALAR >::engineName() const {
+    return "WeightedSampling";
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
   WeightedSampling< GUM_SCALAR >::~WeightedSampling() {
     GUM_DESTRUCTOR(WeightedSampling)
   }

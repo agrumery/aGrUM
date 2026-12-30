@@ -1380,4 +1380,18 @@ namespace gum_tests {
       check("*D1->X->$U<-*D2;D1->Y->D2;*D3->$V", "Y");   // not soluble: single policy updating
     }
   }
+
+  // the summary of the engine: its name, the size of its model, its evidence, its state
+  GUM_TEST(Summary) {
+    auto diag = gum::InfluenceDiagram< double >::fastPrototype("X->*D->$U<-X");
+
+    gum::ShaferShenoyLIMIDInference< double > ie(&diag);
+    CHECK_EQ(ie.engineName(), "ShaferShenoyLIMIDInference");
+    CHECK_EQ(ie.toString(),
+             "ShaferShenoyLIMIDInference{nodes: 3, evidence: 0, state: outdated structure}");
+
+    ie.addEvidence("X", 0);
+    ie.makeInference();
+    CHECK_EQ(ie.toString(), "ShaferShenoyLIMIDInference{nodes: 3, evidence: 1, state: done}");
+  }
 }   // namespace gum_tests

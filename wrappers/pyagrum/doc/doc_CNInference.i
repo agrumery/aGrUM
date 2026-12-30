@@ -182,6 +182,28 @@ id_or_name : int | str
     the node id or name
 val_or_label : int | str
     the value index or label for the evidence
+%feature("docstring") gum::credal::classname::engineName
+"
+Returns
+-------
+str
+    the name of the inference algorithm (the name of its class, e.g. ``CNMonteCarloSampling``)
+"
+
+%feature("docstring") gum::credal::classname::posteriorsToString
+"
+The lower and upper posterior probabilities of every state of every variable, one line per state:
+``P(X=x|e) = [min, max]``.
+
+Returns
+-------
+str
+    the bounds of the posterior probabilities
+
+Raises
+------
+pyagrum.OperationNotAllowed
+    If the results are not up to date (see ``makeInference``).
 "
 %enddef
 

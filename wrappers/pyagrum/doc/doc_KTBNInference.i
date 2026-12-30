@@ -288,6 +288,31 @@ bool
     base is a target
 "
 
+%feature("docstring") gum::KTBNInference::nbrObservations
+"
+Returns
+-------
+int
+    The number of recorded observations, certain or given by a likelihood
+"
+
+%feature("docstring") gum::KTBNInference::nbrInterventions
+"
+Returns
+-------
+int
+    The number of recorded interventions
+"
+
+%feature("docstring") gum::KTBNInference::nbrTargets
+"
+Returns
+-------
+int
+    The number of targets of the next inference: all the variables of the
+    model if no target was added
+"
+
 %feature("docstring") gum::KTBNInference::makeInference
 "
 Run the interface algorithm over nbTimeSlices slices (0..nbTimeSlices-1) and
@@ -400,6 +425,14 @@ Returns
 -------
 pyagrum.ktbn.KTBN
     the k-TBN this engine reasons about
+"
+
+%feature("docstring") gum::KTBNInference::engineName
+"
+Returns
+-------
+str
+    the name of the inference algorithm: ``KTBNInference``
 "
 
 %feature("docstring") gum::KTBNInference::toString

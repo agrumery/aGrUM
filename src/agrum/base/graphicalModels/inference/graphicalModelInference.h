@@ -53,7 +53,9 @@
 #include <algorithm>
 #include <cmath>
 #include <exception>
+#include <format>
 #include <functional>
+#include <string>
 #include <vector>
 
 #include <agrum/agrum.h>
@@ -216,6 +218,18 @@ namespace gum {
 
     /// returns the state of the inference engine
     virtual StateOfInference state() const noexcept final;
+
+    /// returns the name of the inference algorithm (e.g. "LazyPropagation")
+    virtual std::string engineName() const = 0;
+
+    /**
+     * @brief Returns a one-line summary of the inference engine.
+     *
+     * Its name, the number of nodes of its model, the number of evidence, its targets (if any) and
+     * its state, e.g. `LazyPropagation{nodes: 3, evidence: 1, targets: 3, joint targets: 0, state:
+     * done}`.
+     */
+    virtual std::string toString() const;
     /// @}
 
 
@@ -448,6 +462,9 @@ namespace gum {
 
 
     protected:
+    /// the fields of toString() describing the targets (e.g. ", targets: 3"); empty in this class
+    virtual std::string targetsToString_() const;
+
     /// the part of the state of the inference engine restored by a StateGuard_
     enum class RestoredState_ : char { TargetsAndEvidence, TargetsOnly };
 

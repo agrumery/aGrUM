@@ -70,6 +70,11 @@ namespace gum {
   }
 
   template < GUM_Numeric GUM_SCALAR, template < typename > class APPROX >
+  std::string LoopySamplingInference< GUM_SCALAR, APPROX >::engineName() const {
+    return "Loopy" + APPROX< GUM_SCALAR >::engineName();
+  }
+
+  template < GUM_Numeric GUM_SCALAR, template < typename > class APPROX >
   LoopySamplingInference< GUM_SCALAR, APPROX >::~LoopySamplingInference() {
     GUM_DESTRUCTOR(LoopySamplingInference);
   }

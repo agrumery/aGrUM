@@ -49,46 +49,36 @@ import functools
 
 def deprecated_arg(newA: str, oldA: str, version: str):
   """
-  Annotation of a function when changing the name of an argument of the function
+  Decorator of a function whose argument ``oldA`` is renamed ``newA``: the keyword argument ``oldA`` is still accepted,
+  with a `DeprecationWarning` (ignored if ``newA`` is given too).
 
   Example
-  ------
-  @gum.deprecated_arg("x","old_x","1.8")
-  def f(x:int):
-    return 2*X
+  -------
+  @deprecated_arg(newA="x", oldA="old_x", version="3.5.1")
+  def f(x: int):
+    return 2 * x
 
   Parameters
   ----------
-  newA:str
+  newA : str
     the new name of the argument
-  oldA:str
+  oldA : str
     the old name of the argument
-  version:str
-    the version of pyAgrum
+  version : str
+    the last tag without the deprecation (``deprecated after <version>``)
   """
 
   def deco(f):
     @functools.wraps(f)
     def wrapper(*args, **kwargs):
       if oldA in kwargs:
+        old = kwargs.pop(oldA)
         if newA in kwargs:
-          warnings.warn(
-            f"""
-** pyAgrum : argument '{oldA}' is deprecated since '{version}', '{newA}' is used instead.
-""",
-            DeprecationWarning,
-            stacklevel=2,
-          )
-          kwargs.pop(oldA)
+          msg = f"argument '{oldA}' of {f.__name__} is deprecated after {version} and ignored, '{newA}' is used"
         else:
-          warnings.warn(
-            f"""
-** pyAgrum : argument '{oldA}' is deprecated since '{version}', please use '{newA}' is instead.
-""",
-            DeprecationWarning,
-            stacklevel=2,
-          )
-          kwargs[newA] = kwargs.pop(oldA)
+          msg = f"argument '{oldA}' of {f.__name__} is deprecated after {version}, use '{newA}' instead"
+          kwargs[newA] = old
+        warnings.warn(msg, DeprecationWarning, stacklevel=2)
       return f(*args, **kwargs)
 
     return wrapper

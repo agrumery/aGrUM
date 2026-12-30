@@ -155,6 +155,7 @@
 
 %rename gum::Exception GumException;
 %ignore gum::GraphicalModel::spaceCplxToStream(std::stringstream& s, double dSize, int dim, Size usedMem);
+%ignore gum::GraphicalModel::domainSizeToString;
 
 /* WRAPPED HEADERS (pyAgrum API) */
 %import <agrum/config.h>

@@ -157,6 +157,9 @@ namespace gum {
       explicit CNLoopyPropagation(const CredalNet< GUM_SCALAR >& credalNet);
       /** Destructor. */
       ~CNLoopyPropagation() override;
+
+      /// returns "CNLoopyPropagation", the name of this inference algorithm
+      std::string engineName() const override;
       /// @}
 
       protected:

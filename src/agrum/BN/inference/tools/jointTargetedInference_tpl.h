@@ -358,6 +358,13 @@ namespace gum {
   }
 
   template < GUM_Numeric GUM_SCALAR >
+  std::string JointTargetedInference< GUM_SCALAR >::targetsToString_() const {
+    return std::format("{}, joint targets: {}",
+                       MarginalTargetedInference< GUM_SCALAR >::targetsToString_(),
+                       nbrJointTargets());
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
   std::function< void() > JointTargetedInference< GUM_SCALAR >::targetsRestorer_() {
     return [this,
             marginal = MarginalTargetedInference< GUM_SCALAR >::targetsRestorer_(),

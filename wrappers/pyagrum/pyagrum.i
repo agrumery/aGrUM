@@ -49,6 +49,8 @@
 from __future__ import annotations as _annotations
 
 import typing
+
+from pyagrum.deprecated import deprecated_arg as _deprecated_arg
 %}
 
 /////////////////////////////////

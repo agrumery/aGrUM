@@ -86,6 +86,11 @@ namespace gum {
                                                          FindBarrenNodesType barren_type) :
       VariableElimination(BN, barren_type) {}
 
+  template < GUM_Numeric GUM_SCALAR >
+  std::string VariableElimination< GUM_SCALAR >::engineName() const {
+    return "VariableElimination";
+  }
+
   // destructor
   template < GUM_Numeric GUM_SCALAR >
   VariableElimination< GUM_SCALAR >::~VariableElimination() {

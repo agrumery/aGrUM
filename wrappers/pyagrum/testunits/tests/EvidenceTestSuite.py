@@ -136,6 +136,56 @@ class TestEvidence(pyAgrumTestCase):
         ie.eraseAllEvidence()
         self.assertFalse(ie.hasEvidence())
 
+  def testEvidenceGivenByAListOfTensors(self):
+    bn = gum.fastBN("A->B->C->D")
+    mrf = gum.fastMRF("A--B--C--D")
+    diag = gum.fastID("A->B->C->D->*E->$U<-A")
+    engines = [
+      (bn, lambda: gum.LazyPropagation(bn)),
+      (bn, lambda: gum.VariableElimination(bn)),
+      (bn, lambda: gum.LoopyBeliefPropagation(bn)),
+      (mrf, lambda: gum.ShaferShenoyMRFInference(mrf)),
+      (diag, lambda: gum.ShaferShenoyLIMIDInference(diag)),
+    ]
+    for model, engine in engines:
+
+      def likelihood(name, values):
+        return gum.Tensor().add(model.variable(model.idFromName(name))).fillWith(values)
+
+      with self.subTest(engine=type(engine()).__name__):
+        byTensors, byDict = engine(), engine()
+        byTensors.setEvidence([likelihood("A", [0.2, 0.8]), likelihood("B", [0.5, 0.1])])
+        byDict.setEvidence({"A": [0.2, 0.8], "B": [0.5, 0.1]})
+        self._sameInference(model, byTensors, byDict, 2)
+
+        # A is changed, B is kept, C is added
+        byTensors.updateEvidence([likelihood("A", [0.9, 0.3]), likelihood("C", [0.4, 0.7])])
+        byDict.updateEvidence({"A": [0.9, 0.3], "C": [0.4, 0.7]})
+        self._sameInference(model, byTensors, byDict, 3)
+
+        # the previous evidence is erased
+        byTensors.setEvidence([likelihood("D", [0.3, 0.6])])
+        byDict.setEvidence({"D": [0.3, 0.6]})
+        self._sameInference(model, byTensors, byDict, 1)
+
+        for method in (byTensors.setEvidence, byTensors.updateEvidence):
+          with self.assertRaises(TypeError):
+            method(("A", 0))
+
+    # hard evidence in an approximate inference
+    ie = gum.GibbsSampling(bn)
+    ie.updateEvidence([gum.Tensor().add(bn.variable("A")).fillWith([0, 1])])
+    self.assertEqual(ie.hardEvidenceNodes(), {bn.idFromName("A")})
+
+  def _sameInference(self, model, ie1, ie2, nbrEvidence):
+    self.assertEqual(ie1.nbrEvidence(), nbrEvidence)
+    self.assertEqual(ie2.nbrEvidence(), nbrEvidence)
+    ie1.makeInference()
+    ie2.makeInference()
+    for name in "ABCD":
+      node = model.idFromName(name)
+      self.assertListsAlmostEqual(ie1.posterior(node).tolist(), ie2.posterior(node).tolist(), places=10)
+
 
 ts = unittest.TestSuite()
 addTests(ts, TestEvidence)

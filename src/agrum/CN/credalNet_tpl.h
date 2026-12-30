@@ -1266,6 +1266,29 @@ namespace gum {
 
     template < GUM_Numeric GUM_SCALAR >
     std::string CredalNet< GUM_SCALAR >::toString() const {
+      _ensureVertices_();
+      const BayesNet< GUM_SCALAR >* bn_ptr  = &_src_bn_;
+      const auto*                   cpt_ptr = &_credalNet_src_cpt_;
+
+      Size vertices  = 0;
+      Size maxPerRow = 0;
+      for (const auto& [node, rows]: *cpt_ptr)
+        for (const auto& row: rows) {
+          vertices += row.size();
+          maxPerRow = std::max(maxPerRow, Size(row.size()));
+        }
+
+      return std::format("CredalNet{{nodes: {}, arcs: {}, {}, vertices: {} (max {} per row)}}",
+                         bn_ptr->size(),
+                         bn_ptr->sizeArcs(),
+                         GraphicalModel::domainSizeToString(bn_ptr->log10DomainSize()),
+                         vertices,
+                         maxPerRow);
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    std::string CredalNet< GUM_SCALAR >::verticesToString() const {
+      _ensureVertices_();
       std::stringstream             output;
       const BayesNet< GUM_SCALAR >* bn_ptr = (_current_bn_ != nullptr) ? _current_bn_ : &_src_bn_;
       const NodeProperty< std::vector< std::vector< std::vector< GUM_SCALAR > > > >* cpt_ptr

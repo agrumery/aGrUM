@@ -45,6 +45,7 @@
 #include <cmath>
 #include <limits>
 #include <map>
+#include <set>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -903,5 +904,54 @@ namespace gum_tests {
     gum::Instantiation ia(p1), ib(ref);
     for (ia.setFirst(), ib.setFirst(); !ia.end(); ++ia, ++ib)
       CHECK(std::fabs(p1[ia] - ref[ib]) < 1e-12);
+  }
+
+  // the summary of the engine (its name, the order of the k-TBN, the size of the interface, the
+  // numbers of observations, interventions and targets, its state) and the accessors it counts
+  GUM_TEST(Summary) {
+    gum::KTBN< double > m(2);
+    m.addTemporal("X", 2);
+    m.addTemporal("Y", 2);
+    m.addArc("X", 0, "X", 1);
+    m.addArc("X", 1, "Y", 1);
+    m.addAtemporal("C", 2);
+    m.addArc("C", gum::KTBN< double >::ATEMPORAL, "Y", 1);
+    m.generateCPTs();
+
+    using Names         = std::set< std::string >;
+    using Observations  = std::map< std::string, std::vector< double > >;
+    using Interventions = std::map< std::string, gum::Idx >;
+
+    gum::KTBNInference< double > ie(&m);
+    CHECK_EQ(ie.engineName(), "KTBNInference");
+    CHECK(ie.observations().empty());
+    CHECK(ie.interventions().empty());
+    CHECK_EQ(ie.targets(), Names{"C", "X", "Y"});   // all of them by default
+    const std::string head = "KTBNInference{k: 2, interface: " + std::to_string(ie.interfaceSize());
+    CHECK_EQ(ie.toString(),
+             head + ", observations: 0, interventions: 0, targets: 3, state: not computed}");
+
+    ie.addObservation("X", 0, 1);
+    ie.addObservation("X", 3, std::vector< double >{0.2, 0.6});
+    ie.addIntervention("Y", 1, 1);
+    ie.addIntervention("C", 0);
+    ie.addTarget("Y");
+    CHECK_EQ(ie.observations(), Observations{{"X[0]", {0.0, 1.0}}, {"X[3]", {0.2, 0.6}}});
+    CHECK_EQ(ie.interventions(), Interventions{{"C", 0}, {"Y[1]", 1}});
+    CHECK_EQ(ie.targets(), Names{"Y"});
+    CHECK_EQ(ie.nbrObservations(), gum::Size(2));
+    CHECK_EQ(ie.nbrInterventions(), gum::Size(2));
+    CHECK_EQ(ie.nbrTargets(), gum::Size(1));
+    ie.makeInference(5);
+    CHECK_EQ(ie.toString(), head + ", observations: 2, interventions: 2, targets: 1, state: done}");
+
+    ie.eraseObservation("X", 3);
+    ie.clearInterventions();
+    ie.clearTargets();
+    CHECK_EQ(ie.observations(), Observations{{"X[0]", {0.0, 1.0}}});
+    CHECK_EQ(ie.nbrInterventions(), gum::Size(0));
+    CHECK_EQ(ie.nbrTargets(), gum::Size(3));
+    CHECK_EQ(ie.toString(),
+             head + ", observations: 1, interventions: 0, targets: 3, state: not computed}");
   }
 }   // namespace gum_tests

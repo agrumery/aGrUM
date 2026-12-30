@@ -152,31 +152,15 @@ dict[int, list[list[list[float]]]]
     probabilities per vertex)
 "
 
-%feature("docstring") gum::credal::CredalNet::credalNet_srcCpt
+%feature("docstring") gum::credal::CredalNet::verticesToString
 "
-The credal sets of the nodes, as given when the credal net was built or set.
+The vertices of the credal sets of every configuration of the parents of every variable, one configuration per
+line (``str`` of a credal network is only a summary).
 
 Returns
 -------
-dict[int, list[list[list[float]]]]
-    for each node id, for each instantiation of its parents (by index), the vertices of its credal set (one list of
-    probabilities per vertex)
-"
-
-%feature("docstring") gum::credal::CredalNet::currentNodeType
-"
-Parameters
-----------
-id : int
-    the id of the node
-
-Returns
--------
-int
-    the type of the node, one of ``CredalNet.NodeType_Precise`` (a single distribution for each configuration of
-    the parents), ``CredalNet.NodeType_Vacuous`` (the credal sets contain every distribution),
-    ``CredalNet.NodeType_Credal`` (any other credal set) and ``CredalNet.NodeType_Indic`` (indicator node added by
-    the binarization), in the binarized network if any, in the original network otherwise.
+str
+    the vertices of the credal sets of the credal network
 "
 
 %feature("docstring") gum::credal::CredalNet::toDot

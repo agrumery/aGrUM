@@ -235,6 +235,25 @@ class CLGInferenceTestCase(pyAgrumTestCase):
     graph = clgnb.CLGInference2dot(model)
     self.assertEqual([n.get_name().strip('"') for n in graph.get_nodes()], ["X"])
 
+  def testEvsArgument(self):
+    # updateEvidence takes evs; the former keyword evidence is deprecated after 3.5.1
+    clg = CLG()
+    clg.add(GaussianVariable("X", 0, 1))
+    clg.add(GaussianVariable("Y", 0, 1))
+    ie = CLGVariableElimination(clg)
+    ie.updateEvidence(evs={"X": 0.5})
+    self.assertTrue(ie.hasEvidence("X"))
+    ie.eraseEvidence("X")
+    with self.assertWarns(DeprecationWarning):
+      ie.updateEvidence(evidence={"X": 0.5})
+    self.assertTrue(ie.hasEvidence("X"))
+    # both given: evidence is ignored
+    ie.eraseAllEvidence()
+    with self.assertWarns(DeprecationWarning):
+      ie.updateEvidence(evs={"X": 0.25}, evidence={"Y": 1.0})
+    self.assertTrue(ie.hasEvidence("X"))
+    self.assertFalse(ie.hasEvidence("Y"))
+
 
 ts = unittest.TestSuite()
 addTests(ts, CLGInferenceTestCase)

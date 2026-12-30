@@ -51,9 +51,9 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <format>
 #include <limits>
 #include <numbers>
-#include <sstream>
 
 #include <agrum/base/graphicalModels/inference/evidenceValues.h>
 #include <agrum/KTBN/inference/KTBNInference.h>
@@ -228,6 +228,16 @@ namespace gum {
     return hasIntervention(b, s);
   }
 
+  template < GUM_Numeric GUM_SCALAR >
+  const std::map< std::string, Idx >& KTBNInference< GUM_SCALAR >::interventions() const {
+    return _interventions_;
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
+  Size KTBNInference< GUM_SCALAR >::nbrInterventions() const {
+    return _interventions_.size();
+  }
+
   // ===========================================================================
   // Observations
   // ===========================================================================
@@ -331,6 +341,17 @@ namespace gum {
     return !_observations_.empty();
   }
 
+  template < GUM_Numeric GUM_SCALAR >
+  const std::map< std::string, std::vector< GUM_SCALAR > >&
+      KTBNInference< GUM_SCALAR >::observations() const {
+    return _observations_;
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
+  Size KTBNInference< GUM_SCALAR >::nbrObservations() const {
+    return _observations_.size();
+  }
+
   // ===========================================================================
   // Targets
   // ===========================================================================
@@ -357,6 +378,22 @@ namespace gum {
     _targets_.clear();
     _targeted_mode_ = false;
     _done_          = false;
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
+  std::set< std::string > KTBNInference< GUM_SCALAR >::targets() const {
+    if (_targeted_mode_) return _targets_;
+    return {_baseNames_.begin(), _baseNames_.end()};
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
+  Size KTBNInference< GUM_SCALAR >::nbrTargets() const {
+    return _targeted_mode_ ? _targets_.size() : _baseNames_.size();
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
+  std::string KTBNInference< GUM_SCALAR >::engineName() const {
+    return "KTBNInference";
   }
 
   template < GUM_Numeric GUM_SCALAR >
@@ -1232,34 +1269,15 @@ namespace gum {
 
   template < GUM_Numeric GUM_SCALAR >
   std::string KTBNInference< GUM_SCALAR >::toString() const {
-    std::stringstream s;
-    s << "KTBNInference (k=" << _k_ << ", interface=" << interfaceSize() << ")\n";
-    s << "  interventions: {";
-    bool first = true;
-    for (const auto& [name, val]: _interventions_) {
-      s << (first ? "" : ", ") << "do(" << name << "=" << val << ")";
-      first = false;
-    }
-    s << "}\n  observations: {";
-    first = true;
-    for (const auto& [name, like]: _observations_) {
-      (void)like;
-      s << (first ? "" : ", ") << name;
-      first = false;
-    }
-    s << "}\n  targets: ";
-    if (!_targeted_mode_) s << "<all bases>";
-    else {
-      s << "{";
-      first = true;
-      for (const auto& name: _targets_) {
-        s << (first ? "" : ", ") << name;
-        first = false;
-      }
-      s << "}";
-    }
-    s << "\n  state: " << (_done_ ? "computed" : "not computed yet") << "\n";
-    return s.str();
+    return std::format(
+        "{}{{k: {}, interface: {}, observations: {}, interventions: {}, targets: {}, state: {}}}",
+        engineName(),
+        _k_,
+        interfaceSize(),
+        nbrObservations(),
+        nbrInterventions(),
+        nbrTargets(),
+        _done_ ? "done" : "not computed");
   }
 
 }   // namespace gum

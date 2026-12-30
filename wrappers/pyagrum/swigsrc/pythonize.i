@@ -104,6 +104,37 @@ ADD_REPR_STR_API(gum,MarkovRandomField<double>);
 
 ADD_REPR_STR_API(gum::learning,BNLearner<double>);
 
+// inference engines: __repr__ and __str__ from their summary (toString), named by engineName
+%define ADD_INFERENCE_REPR_STR_API(classname...)
+%extend classname {
+  std::string __repr__() const {
+   std::stringstream s;
+   s<<"(pyagrum."<<self->engineName()<<"@"<<std::hex<<self<<") "<<self->toString();
+   return s.str();
+  }
+  std::string __str__() const { return self->toString(); }
+}
+%enddef
+
+ADD_INFERENCE_REPR_STR_API(gum::LazyPropagation<double>);
+ADD_INFERENCE_REPR_STR_API(gum::ShaferShenoyInference<double>);
+ADD_INFERENCE_REPR_STR_API(gum::VariableElimination<double>);
+ADD_INFERENCE_REPR_STR_API(gum::GibbsSampling<double>);
+ADD_INFERENCE_REPR_STR_API(gum::ImportanceSampling<double>);
+ADD_INFERENCE_REPR_STR_API(gum::WeightedSampling<double>);
+ADD_INFERENCE_REPR_STR_API(gum::MonteCarloSampling<double>);
+ADD_INFERENCE_REPR_STR_API(gum::LoopyBeliefPropagation<double>);
+ADD_INFERENCE_REPR_STR_API(gum::LoopySamplingInference<double,gum::GibbsSampling>);
+ADD_INFERENCE_REPR_STR_API(gum::LoopySamplingInference<double,gum::ImportanceSampling>);
+ADD_INFERENCE_REPR_STR_API(gum::LoopySamplingInference<double,gum::WeightedSampling>);
+ADD_INFERENCE_REPR_STR_API(gum::LoopySamplingInference<double,gum::MonteCarloSampling>);
+ADD_INFERENCE_REPR_STR_API(gum::ShaferShenoyLIMIDInference<double>);
+ADD_INFERENCE_REPR_STR_API(gum::ShaferShenoyMRFInference<double>);
+ADD_INFERENCE_REPR_STR_API(gum::KTBNInference<double>);
+ADD_INFERENCE_REPR_STR_API(gum::credal::CNMonteCarloSampling<double>);
+ADD_INFERENCE_REPR_STR_API(gum::credal::CNLoopyPropagation<double>);
+ADD_INFERENCE_REPR_STR_API(gum::credal::CNGL2U<double>);
+
 
 %ignore *::diffSet;
 %ignore gum::Instantiation::setValsFrom;

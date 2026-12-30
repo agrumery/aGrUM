@@ -770,13 +770,12 @@ namespace gum_tests {
       f << content;
     }
 
-    // true if the line "P(<var>=<mod>|e) = [ min, max ]" of toString() is marked as a query
-    bool isQueried(const std::string& report, const std::string& var, int mod) {
-      const std::string  head = "P(" + var + "=" + std::to_string(mod) + "|e)";
-      std::istringstream lines(report);
-      for (std::string line; std::getline(lines, line);)
-        if (line.starts_with(head)) return line.ends_with(" QUERY");
-      return false;
+    // true if the state mod of the variable var is queried
+    bool isQueried(const gum::credal::CNLoopyPropagation< double >& lp,
+                   const std::string&                               var,
+                   gum::Idx                                         mod) {
+      const auto states = lp.queries().tryGet(lp.credalNet().srcBN().idFromName(var));
+      return states && (*states)[mod];
     }
   }   // namespace
 
@@ -804,14 +803,15 @@ namespace gum_tests {
     writeFile(file, "[QUERY]\nA 1\n   \nZ 0\nB\nC\t0\n[EVIDENCE]\nD 1\n");
 
     GUM_CHECK_ASSERT_THROWS_NOTHING(lp.insertQueryFile(file));
-    const auto report = lp.toString();
-    CHECK_FALSE(isQueried(report, "A", 0));
-    CHECK(isQueried(report, "A", 1));
-    CHECK(isQueried(report, "B", 0));
-    CHECK(isQueried(report, "B", 1));
-    CHECK(isQueried(report, "C", 0));
-    CHECK_FALSE(isQueried(report, "C", 1));
-    CHECK_FALSE(isQueried(report, "D", 1));
+    CHECK_FALSE(isQueried(lp, "A", 0));
+    CHECK(isQueried(lp, "A", 1));
+    CHECK(isQueried(lp, "B", 0));
+    CHECK(isQueried(lp, "B", 1));
+    CHECK(isQueried(lp, "C", 0));
+    CHECK_FALSE(isQueried(lp, "C", 1));
+    CHECK_FALSE(isQueried(lp, "D", 1));
+    CHECK_EQ(lp.toString(),
+             "CNLoopyPropagation{nodes: 9, evidence: 0, queries: 3, results: out of date}");
     clearCNet();
   }
 
@@ -834,10 +834,9 @@ namespace gum_tests {
     writeFile(file, "[QUERY] \r\nA 1\r\n[EVIDENCE]\t\r\nD 1\r\n");
 
     GUM_CHECK_ASSERT_THROWS_NOTHING(lp.insertQueryFile(file));
-    const auto report = lp.toString();
-    CHECK_FALSE(isQueried(report, "A", 0));
-    CHECK(isQueried(report, "A", 1));
-    CHECK_FALSE(isQueried(report, "D", 1));
+    CHECK_FALSE(isQueried(lp, "A", 0));
+    CHECK(isQueried(lp, "A", 1));
+    CHECK_FALSE(isQueried(lp, "D", 1));
     clearCNet();
   }
 
@@ -872,9 +871,8 @@ namespace gum_tests {
       if (std::string(mod) == "2")
         CHECK_THROWS_AS(lp.insertQueryFile(file), const gum::OutOfBounds&);
       else CHECK_THROWS_AS(lp.insertQueryFile(file), const gum::InvalidArgument&);
-      const auto report = lp.toString();
-      CHECK(isQueried(report, "A", 1));
-      CHECK_FALSE(isQueried(report, "B", 0));
+      CHECK(isQueried(lp, "A", 1));
+      CHECK_FALSE(isQueried(lp, "B", 0));
     }
     clearCNet();
   }

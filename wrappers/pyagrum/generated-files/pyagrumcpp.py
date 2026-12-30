@@ -11,6 +11,7 @@ from __future__ import annotations as _annotations
 
 import typing
 
+from pyagrum.deprecated import deprecated_arg as _deprecated_arg
 
 
 
@@ -23876,7 +23877,17 @@ class LazyPropagation(object):
 
     __swig_destroy__ = _pyagrumcpp.delete_LazyPropagation
 
-    def setTriangulation(self, new_triangulation: "pyagrum.Triangulation") -> None:
+    def engineName(self) -> str:
+        r"""
+
+        Returns
+        -------
+        str
+          the name of the inference algorithm (the name of its class, e.g. ``LazyPropagation``)
+
+        """
+        return _pyagrumcpp.LazyPropagation_engineName(self)
+
     def setTriangulation(self, new_triangulation: pyagrum.Triangulation) -> None:
         r"""
 
@@ -23999,13 +24010,22 @@ class LazyPropagation(object):
         """
         return _pyagrumcpp.LazyPropagation_mpeLog2Posterior(self)
 
-    def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+    def __repr__(self) -> str:
+        return _pyagrumcpp.LazyPropagation___repr__(self)
+
+    def __str__(self) -> str:
+        return _pyagrumcpp.LazyPropagation___str__(self)
+
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def setEvidence(self, evs: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
         """
-        Erase all the evidences and apply addEvidence(key,value) for every pairs in evidces.
+        Erase all the evidences and apply addEvidence(key,value) for every pairs in evs.
+
+        If an element of ``evs`` raises an exception, the former evidence is already erased and the elements before it are kept.
 
         Parameters
         ----------
-        evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+        evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
           a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
         Raises
@@ -24019,30 +24039,39 @@ class LazyPropagation(object):
         pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
+        pyagrum.NotFound
+            If one name is not the name of a node
         pyagrum.UndefinedElement
-            If one node does not belong to the Bayesian network
+            If one id is not the id of a node
+
+        Warnings
+        --------
+        The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
         """
-        if isinstance(evidces, dict):
+        if isinstance(evs, dict):
           self.eraseAllEvidence()
-          for k,v in evidces.items():
+          for k,v in evs.items():
             self.addEvidence(k,v)
           return
-        elif isinstance(evidces, list):#should be a list of Tensor
+        elif isinstance(evs, list):#should be a list of Tensor
           self.eraseAllEvidence()
-          for p in evidces:
+          for p in evs:
             self.addEvidence(p)
           return
-        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
 
 
 
-    def updateEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def updateEvidence(self, evs: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
         """
-        Apply chgEvidence(key,value) for every pairs in evidces (or addEvidence).
+        Apply chgEvidence(key,value) for every pairs in evs (or addEvidence).
+
+        If an element of ``evs`` raises an exception, the elements before it are already applied.
 
         Parameters
         ----------
-        evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+        evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
           a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
         Raises
@@ -24056,26 +24085,32 @@ class LazyPropagation(object):
           pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
+          pyagrum.NotFound
+            If one name is not the name of a node
           pyagrum.UndefinedElement
-            If one node does not belong to the Bayesian network
+            If one id is not the id of a node
+
+        Warnings
+        --------
+        The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
         """
-        if isinstance(evidces, dict):
-          for k,v in evidces.items():
+        if isinstance(evs, dict):
+          for k,v in evs.items():
               if self.hasEvidence(k):
                   self.chgEvidence(k,v)
               else:
                   self.addEvidence(k,v)
           return
-        elif isinstance(evidces, list):#should be a list of Tensor
-          for p in evidces:
-              k=p.variable(0)
+        elif isinstance(evs, list):#should be a list of Tensor
+          for p in evs:
+              k=p.variable(0).name()
               if self.hasEvidence(k):
                   self.chgEvidence(p)
               else:
                   self.addEvidence(p)
           return
 
-        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
 
 
 
@@ -25003,7 +25038,17 @@ class ShaferShenoyInference(object):
 
     __swig_destroy__ = _pyagrumcpp.delete_ShaferShenoyInference
 
-    def setTriangulation(self, new_triangulation: "pyagrum.Triangulation") -> None:
+    def engineName(self) -> str:
+        r"""
+
+        Returns
+        -------
+        str
+          the name of the inference algorithm (the name of its class, e.g. ``LazyPropagation``)
+
+        """
+        return _pyagrumcpp.ShaferShenoyInference_engineName(self)
+
     def setTriangulation(self, new_triangulation: pyagrum.Triangulation) -> None:
         r"""
 
@@ -25100,13 +25145,22 @@ class ShaferShenoyInference(object):
         """
         return _pyagrumcpp.ShaferShenoyInference_evidenceLog2Probability(self)
 
-    def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+    def __repr__(self) -> str:
+        return _pyagrumcpp.ShaferShenoyInference___repr__(self)
+
+    def __str__(self) -> str:
+        return _pyagrumcpp.ShaferShenoyInference___str__(self)
+
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def setEvidence(self, evs: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
         """
-        Erase all the evidences and apply addEvidence(key,value) for every pairs in evidces.
+        Erase all the evidences and apply addEvidence(key,value) for every pairs in evs.
+
+        If an element of ``evs`` raises an exception, the former evidence is already erased and the elements before it are kept.
 
         Parameters
         ----------
-        evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+        evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
           a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
         Raises
@@ -25120,30 +25174,39 @@ class ShaferShenoyInference(object):
         pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
+        pyagrum.NotFound
+            If one name is not the name of a node
         pyagrum.UndefinedElement
-            If one node does not belong to the Bayesian network
+            If one id is not the id of a node
+
+        Warnings
+        --------
+        The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
         """
-        if isinstance(evidces, dict):
+        if isinstance(evs, dict):
           self.eraseAllEvidence()
-          for k,v in evidces.items():
+          for k,v in evs.items():
             self.addEvidence(k,v)
           return
-        elif isinstance(evidces, list):#should be a list of Tensor
+        elif isinstance(evs, list):#should be a list of Tensor
           self.eraseAllEvidence()
-          for p in evidces:
+          for p in evs:
             self.addEvidence(p)
           return
-        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
 
 
 
-    def updateEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def updateEvidence(self, evs: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
         """
-        Apply chgEvidence(key,value) for every pairs in evidces (or addEvidence).
+        Apply chgEvidence(key,value) for every pairs in evs (or addEvidence).
+
+        If an element of ``evs`` raises an exception, the elements before it are already applied.
 
         Parameters
         ----------
-        evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+        evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
           a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
         Raises
@@ -25157,26 +25220,32 @@ class ShaferShenoyInference(object):
           pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
+          pyagrum.NotFound
+            If one name is not the name of a node
           pyagrum.UndefinedElement
-            If one node does not belong to the Bayesian network
+            If one id is not the id of a node
+
+        Warnings
+        --------
+        The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
         """
-        if isinstance(evidces, dict):
-          for k,v in evidces.items():
+        if isinstance(evs, dict):
+          for k,v in evs.items():
               if self.hasEvidence(k):
                   self.chgEvidence(k,v)
               else:
                   self.addEvidence(k,v)
           return
-        elif isinstance(evidces, list):#should be a list of Tensor
-          for p in evidces:
-              k=p.variable(0)
+        elif isinstance(evs, list):#should be a list of Tensor
+          for p in evs:
+              k=p.variable(0).name()
               if self.hasEvidence(k):
                   self.chgEvidence(p)
               else:
                   self.addEvidence(p)
           return
 
-        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
 
 
 
@@ -26108,7 +26177,17 @@ class VariableElimination(object):
 
     __swig_destroy__ = _pyagrumcpp.delete_VariableElimination
 
-    def setTriangulation(self, new_triangulation: "pyagrum.Triangulation") -> None:
+    def engineName(self) -> str:
+        r"""
+
+        Returns
+        -------
+        str
+          the name of the inference algorithm (the name of its class, e.g. ``LazyPropagation``)
+
+        """
+        return _pyagrumcpp.VariableElimination_engineName(self)
+
     def setTriangulation(self, new_triangulation: pyagrum.Triangulation) -> None:
         r"""
 
@@ -26180,13 +26259,22 @@ class VariableElimination(object):
         """
         return _pyagrumcpp.VariableElimination_junctionTree(self, *args)
 
-    def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+    def __repr__(self) -> str:
+        return _pyagrumcpp.VariableElimination___repr__(self)
+
+    def __str__(self) -> str:
+        return _pyagrumcpp.VariableElimination___str__(self)
+
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def setEvidence(self, evs: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
         """
-        Erase all the evidences and apply addEvidence(key,value) for every pairs in evidces.
+        Erase all the evidences and apply addEvidence(key,value) for every pairs in evs.
+
+        If an element of ``evs`` raises an exception, the former evidence is already erased and the elements before it are kept.
 
         Parameters
         ----------
-        evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+        evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
           a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
         Raises
@@ -26200,30 +26288,39 @@ class VariableElimination(object):
         pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
+        pyagrum.NotFound
+            If one name is not the name of a node
         pyagrum.UndefinedElement
-            If one node does not belong to the Bayesian network
+            If one id is not the id of a node
+
+        Warnings
+        --------
+        The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
         """
-        if isinstance(evidces, dict):
+        if isinstance(evs, dict):
           self.eraseAllEvidence()
-          for k,v in evidces.items():
+          for k,v in evs.items():
             self.addEvidence(k,v)
           return
-        elif isinstance(evidces, list):#should be a list of Tensor
+        elif isinstance(evs, list):#should be a list of Tensor
           self.eraseAllEvidence()
-          for p in evidces:
+          for p in evs:
             self.addEvidence(p)
           return
-        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
 
 
 
-    def updateEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def updateEvidence(self, evs: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
         """
-        Apply chgEvidence(key,value) for every pairs in evidces (or addEvidence).
+        Apply chgEvidence(key,value) for every pairs in evs (or addEvidence).
+
+        If an element of ``evs`` raises an exception, the elements before it are already applied.
 
         Parameters
         ----------
-        evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+        evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
           a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
         Raises
@@ -26237,26 +26334,32 @@ class VariableElimination(object):
           pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
+          pyagrum.NotFound
+            If one name is not the name of a node
           pyagrum.UndefinedElement
-            If one node does not belong to the Bayesian network
+            If one id is not the id of a node
+
+        Warnings
+        --------
+        The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
         """
-        if isinstance(evidces, dict):
-          for k,v in evidces.items():
+        if isinstance(evs, dict):
+          for k,v in evs.items():
               if self.hasEvidence(k):
                   self.chgEvidence(k,v)
               else:
                   self.addEvidence(k,v)
           return
-        elif isinstance(evidces, list):#should be a list of Tensor
-          for p in evidces:
-              k=p.variable(0)
+        elif isinstance(evs, list):#should be a list of Tensor
+          for p in evs:
+              k=p.variable(0).name()
               if self.hasEvidence(k):
                   self.chgEvidence(p)
               else:
                   self.addEvidence(p)
           return
 
-        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
 
 
 
@@ -27179,6 +27282,16 @@ class GibbsSampling(object):
 
     __swig_destroy__ = _pyagrumcpp.delete_GibbsSampling
 
+    def engineName(self) -> str:
+        r"""
+
+        Returns
+        -------
+        str
+          the name of the inference algorithm (the name of its class, e.g. ``LazyPropagation``)
+
+        """
+        return _pyagrumcpp.GibbsSampling_engineName(self)
 
     def setBurnIn(self, b: int) -> None:
         r"""
@@ -27204,13 +27317,22 @@ class GibbsSampling(object):
         """
         return _pyagrumcpp.GibbsSampling_burnIn(self)
 
-    def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+    def __repr__(self) -> str:
+        return _pyagrumcpp.GibbsSampling___repr__(self)
+
+    def __str__(self) -> str:
+        return _pyagrumcpp.GibbsSampling___str__(self)
+
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def setEvidence(self, evs: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
         """
-        Erase all the evidences and apply addEvidence(key,value) for every pairs in evidces.
+        Erase all the evidences and apply addEvidence(key,value) for every pairs in evs.
+
+        If an element of ``evs`` raises an exception, the former evidence is already erased and the elements before it are kept.
 
         Parameters
         ----------
-        evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+        evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
           a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
         Raises
@@ -27224,30 +27346,39 @@ class GibbsSampling(object):
         pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
+        pyagrum.NotFound
+            If one name is not the name of a node
         pyagrum.UndefinedElement
-            If one node does not belong to the Bayesian network
+            If one id is not the id of a node
+
+        Warnings
+        --------
+        The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
         """
-        if isinstance(evidces, dict):
+        if isinstance(evs, dict):
           self.eraseAllEvidence()
-          for k,v in evidces.items():
+          for k,v in evs.items():
             self.addEvidence(k,v)
           return
-        elif isinstance(evidces, list):#should be a list of Tensor
+        elif isinstance(evs, list):#should be a list of Tensor
           self.eraseAllEvidence()
-          for p in evidces:
+          for p in evs:
             self.addEvidence(p)
           return
-        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
 
 
 
-    def updateEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def updateEvidence(self, evs: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
         """
-        Apply chgEvidence(key,value) for every pairs in evidces (or addEvidence).
+        Apply chgEvidence(key,value) for every pairs in evs (or addEvidence).
+
+        If an element of ``evs`` raises an exception, the elements before it are already applied.
 
         Parameters
         ----------
-        evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+        evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
           a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
         Raises
@@ -27261,26 +27392,32 @@ class GibbsSampling(object):
           pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
+          pyagrum.NotFound
+            If one name is not the name of a node
           pyagrum.UndefinedElement
-            If one node does not belong to the Bayesian network
+            If one id is not the id of a node
+
+        Warnings
+        --------
+        The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
         """
-        if isinstance(evidces, dict):
-          for k,v in evidces.items():
+        if isinstance(evs, dict):
+          for k,v in evs.items():
               if self.hasEvidence(k):
                   self.chgEvidence(k,v)
               else:
                   self.addEvidence(k,v)
           return
-        elif isinstance(evidces, list):#should be a list of Tensor
-          for p in evidces:
-              k=p.variable(0)
+        elif isinstance(evs, list):#should be a list of Tensor
+          for p in evs:
+              k=p.variable(0).name()
               if self.hasEvidence(k):
                   self.chgEvidence(p)
               else:
                   self.addEvidence(p)
           return
 
-        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
 
 
 
@@ -28314,13 +28451,33 @@ class ImportanceSampling(object):
 
     __swig_destroy__ = _pyagrumcpp.delete_ImportanceSampling
 
-    def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+    def engineName(self) -> str:
+        r"""
+
+        Returns
+        -------
+        str
+          the name of the inference algorithm (the name of its class, e.g. ``LazyPropagation``)
+
         """
-        Erase all the evidences and apply addEvidence(key,value) for every pairs in evidces.
+        return _pyagrumcpp.ImportanceSampling_engineName(self)
+
+    def __repr__(self) -> str:
+        return _pyagrumcpp.ImportanceSampling___repr__(self)
+
+    def __str__(self) -> str:
+        return _pyagrumcpp.ImportanceSampling___str__(self)
+
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def setEvidence(self, evs: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+        """
+        Erase all the evidences and apply addEvidence(key,value) for every pairs in evs.
+
+        If an element of ``evs`` raises an exception, the former evidence is already erased and the elements before it are kept.
 
         Parameters
         ----------
-        evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+        evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
           a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
         Raises
@@ -28334,30 +28491,39 @@ class ImportanceSampling(object):
         pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
+        pyagrum.NotFound
+            If one name is not the name of a node
         pyagrum.UndefinedElement
-            If one node does not belong to the Bayesian network
+            If one id is not the id of a node
+
+        Warnings
+        --------
+        The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
         """
-        if isinstance(evidces, dict):
+        if isinstance(evs, dict):
           self.eraseAllEvidence()
-          for k,v in evidces.items():
+          for k,v in evs.items():
             self.addEvidence(k,v)
           return
-        elif isinstance(evidces, list):#should be a list of Tensor
+        elif isinstance(evs, list):#should be a list of Tensor
           self.eraseAllEvidence()
-          for p in evidces:
+          for p in evs:
             self.addEvidence(p)
           return
-        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
 
 
 
-    def updateEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def updateEvidence(self, evs: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
         """
-        Apply chgEvidence(key,value) for every pairs in evidces (or addEvidence).
+        Apply chgEvidence(key,value) for every pairs in evs (or addEvidence).
+
+        If an element of ``evs`` raises an exception, the elements before it are already applied.
 
         Parameters
         ----------
-        evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+        evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
           a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
         Raises
@@ -28371,26 +28537,32 @@ class ImportanceSampling(object):
           pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
+          pyagrum.NotFound
+            If one name is not the name of a node
           pyagrum.UndefinedElement
-            If one node does not belong to the Bayesian network
+            If one id is not the id of a node
+
+        Warnings
+        --------
+        The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
         """
-        if isinstance(evidces, dict):
-          for k,v in evidces.items():
+        if isinstance(evs, dict):
+          for k,v in evs.items():
               if self.hasEvidence(k):
                   self.chgEvidence(k,v)
               else:
                   self.addEvidence(k,v)
           return
-        elif isinstance(evidces, list):#should be a list of Tensor
-          for p in evidces:
-              k=p.variable(0)
+        elif isinstance(evs, list):#should be a list of Tensor
+          for p in evs:
+              k=p.variable(0).name()
               if self.hasEvidence(k):
                   self.chgEvidence(p)
               else:
                   self.addEvidence(p)
           return
 
-        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
 
 
 
@@ -29380,13 +29552,33 @@ class WeightedSampling(object):
 
     __swig_destroy__ = _pyagrumcpp.delete_WeightedSampling
 
-    def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+    def engineName(self) -> str:
+        r"""
+
+        Returns
+        -------
+        str
+          the name of the inference algorithm (the name of its class, e.g. ``LazyPropagation``)
+
         """
-        Erase all the evidences and apply addEvidence(key,value) for every pairs in evidces.
+        return _pyagrumcpp.WeightedSampling_engineName(self)
+
+    def __repr__(self) -> str:
+        return _pyagrumcpp.WeightedSampling___repr__(self)
+
+    def __str__(self) -> str:
+        return _pyagrumcpp.WeightedSampling___str__(self)
+
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def setEvidence(self, evs: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+        """
+        Erase all the evidences and apply addEvidence(key,value) for every pairs in evs.
+
+        If an element of ``evs`` raises an exception, the former evidence is already erased and the elements before it are kept.
 
         Parameters
         ----------
-        evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+        evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
           a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
         Raises
@@ -29400,30 +29592,39 @@ class WeightedSampling(object):
         pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
+        pyagrum.NotFound
+            If one name is not the name of a node
         pyagrum.UndefinedElement
-            If one node does not belong to the Bayesian network
+            If one id is not the id of a node
+
+        Warnings
+        --------
+        The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
         """
-        if isinstance(evidces, dict):
+        if isinstance(evs, dict):
           self.eraseAllEvidence()
-          for k,v in evidces.items():
+          for k,v in evs.items():
             self.addEvidence(k,v)
           return
-        elif isinstance(evidces, list):#should be a list of Tensor
+        elif isinstance(evs, list):#should be a list of Tensor
           self.eraseAllEvidence()
-          for p in evidces:
+          for p in evs:
             self.addEvidence(p)
           return
-        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
 
 
 
-    def updateEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def updateEvidence(self, evs: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
         """
-        Apply chgEvidence(key,value) for every pairs in evidces (or addEvidence).
+        Apply chgEvidence(key,value) for every pairs in evs (or addEvidence).
+
+        If an element of ``evs`` raises an exception, the elements before it are already applied.
 
         Parameters
         ----------
-        evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+        evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
           a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
         Raises
@@ -29437,26 +29638,32 @@ class WeightedSampling(object):
           pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
+          pyagrum.NotFound
+            If one name is not the name of a node
           pyagrum.UndefinedElement
-            If one node does not belong to the Bayesian network
+            If one id is not the id of a node
+
+        Warnings
+        --------
+        The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
         """
-        if isinstance(evidces, dict):
-          for k,v in evidces.items():
+        if isinstance(evs, dict):
+          for k,v in evs.items():
               if self.hasEvidence(k):
                   self.chgEvidence(k,v)
               else:
                   self.addEvidence(k,v)
           return
-        elif isinstance(evidces, list):#should be a list of Tensor
-          for p in evidces:
-              k=p.variable(0)
+        elif isinstance(evs, list):#should be a list of Tensor
+          for p in evs:
+              k=p.variable(0).name()
               if self.hasEvidence(k):
                   self.chgEvidence(p)
               else:
                   self.addEvidence(p)
           return
 
-        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
 
 
 
@@ -30446,13 +30653,33 @@ class MonteCarloSampling(object):
 
     __swig_destroy__ = _pyagrumcpp.delete_MonteCarloSampling
 
-    def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+    def engineName(self) -> str:
+        r"""
+
+        Returns
+        -------
+        str
+          the name of the inference algorithm (the name of its class, e.g. ``LazyPropagation``)
+
         """
-        Erase all the evidences and apply addEvidence(key,value) for every pairs in evidces.
+        return _pyagrumcpp.MonteCarloSampling_engineName(self)
+
+    def __repr__(self) -> str:
+        return _pyagrumcpp.MonteCarloSampling___repr__(self)
+
+    def __str__(self) -> str:
+        return _pyagrumcpp.MonteCarloSampling___str__(self)
+
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def setEvidence(self, evs: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+        """
+        Erase all the evidences and apply addEvidence(key,value) for every pairs in evs.
+
+        If an element of ``evs`` raises an exception, the former evidence is already erased and the elements before it are kept.
 
         Parameters
         ----------
-        evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+        evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
           a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
         Raises
@@ -30466,30 +30693,39 @@ class MonteCarloSampling(object):
         pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
+        pyagrum.NotFound
+            If one name is not the name of a node
         pyagrum.UndefinedElement
-            If one node does not belong to the Bayesian network
+            If one id is not the id of a node
+
+        Warnings
+        --------
+        The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
         """
-        if isinstance(evidces, dict):
+        if isinstance(evs, dict):
           self.eraseAllEvidence()
-          for k,v in evidces.items():
+          for k,v in evs.items():
             self.addEvidence(k,v)
           return
-        elif isinstance(evidces, list):#should be a list of Tensor
+        elif isinstance(evs, list):#should be a list of Tensor
           self.eraseAllEvidence()
-          for p in evidces:
+          for p in evs:
             self.addEvidence(p)
           return
-        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
 
 
 
-    def updateEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def updateEvidence(self, evs: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
         """
-        Apply chgEvidence(key,value) for every pairs in evidces (or addEvidence).
+        Apply chgEvidence(key,value) for every pairs in evs (or addEvidence).
+
+        If an element of ``evs`` raises an exception, the elements before it are already applied.
 
         Parameters
         ----------
-        evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+        evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
           a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
         Raises
@@ -30503,26 +30739,32 @@ class MonteCarloSampling(object):
           pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
+          pyagrum.NotFound
+            If one name is not the name of a node
           pyagrum.UndefinedElement
-            If one node does not belong to the Bayesian network
+            If one id is not the id of a node
+
+        Warnings
+        --------
+        The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
         """
-        if isinstance(evidces, dict):
-          for k,v in evidces.items():
+        if isinstance(evs, dict):
+          for k,v in evs.items():
               if self.hasEvidence(k):
                   self.chgEvidence(k,v)
               else:
                   self.addEvidence(k,v)
           return
-        elif isinstance(evidces, list):#should be a list of Tensor
-          for p in evidces:
-              k=p.variable(0)
+        elif isinstance(evs, list):#should be a list of Tensor
+          for p in evs:
+              k=p.variable(0).name()
               if self.hasEvidence(k):
                   self.chgEvidence(p)
               else:
                   self.addEvidence(p)
           return
 
-        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
 
 
 
@@ -31499,6 +31741,16 @@ class LoopyImportanceSampling(ImportanceSampling):
 
     __swig_destroy__ = _pyagrumcpp.delete_LoopyImportanceSampling
 
+    def engineName(self) -> str:
+        r"""
+
+        Returns
+        -------
+        str
+          the name of the inference algorithm (the name of its class, e.g. ``LazyPropagation``)
+
+        """
+        return _pyagrumcpp.LoopyImportanceSampling_engineName(self)
 
     def setVirtualLBPSize(self, vlbpsize: float) -> None:
         r"""
@@ -31530,13 +31782,22 @@ class LoopyImportanceSampling(ImportanceSampling):
         """
         return _pyagrumcpp.LoopyImportanceSampling_virtualLBPSize(self)
 
-    def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+    def __repr__(self) -> str:
+        return _pyagrumcpp.LoopyImportanceSampling___repr__(self)
+
+    def __str__(self) -> str:
+        return _pyagrumcpp.LoopyImportanceSampling___str__(self)
+
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def setEvidence(self, evs: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
         """
-        Erase all the evidences and apply addEvidence(key,value) for every pairs in evidces.
+        Erase all the evidences and apply addEvidence(key,value) for every pairs in evs.
+
+        If an element of ``evs`` raises an exception, the former evidence is already erased and the elements before it are kept.
 
         Parameters
         ----------
-        evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+        evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
           a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
         Raises
@@ -31550,30 +31811,39 @@ class LoopyImportanceSampling(ImportanceSampling):
         pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
+        pyagrum.NotFound
+            If one name is not the name of a node
         pyagrum.UndefinedElement
-            If one node does not belong to the Bayesian network
+            If one id is not the id of a node
+
+        Warnings
+        --------
+        The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
         """
-        if isinstance(evidces, dict):
+        if isinstance(evs, dict):
           self.eraseAllEvidence()
-          for k,v in evidces.items():
+          for k,v in evs.items():
             self.addEvidence(k,v)
           return
-        elif isinstance(evidces, list):#should be a list of Tensor
+        elif isinstance(evs, list):#should be a list of Tensor
           self.eraseAllEvidence()
-          for p in evidces:
+          for p in evs:
             self.addEvidence(p)
           return
-        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
 
 
 
-    def updateEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def updateEvidence(self, evs: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
         """
-        Apply chgEvidence(key,value) for every pairs in evidces (or addEvidence).
+        Apply chgEvidence(key,value) for every pairs in evs (or addEvidence).
+
+        If an element of ``evs`` raises an exception, the elements before it are already applied.
 
         Parameters
         ----------
-        evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+        evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
           a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
         Raises
@@ -31587,26 +31857,32 @@ class LoopyImportanceSampling(ImportanceSampling):
           pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
+          pyagrum.NotFound
+            If one name is not the name of a node
           pyagrum.UndefinedElement
-            If one node does not belong to the Bayesian network
+            If one id is not the id of a node
+
+        Warnings
+        --------
+        The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
         """
-        if isinstance(evidces, dict):
-          for k,v in evidces.items():
+        if isinstance(evs, dict):
+          for k,v in evs.items():
               if self.hasEvidence(k):
                   self.chgEvidence(k,v)
               else:
                   self.addEvidence(k,v)
           return
-        elif isinstance(evidces, list):#should be a list of Tensor
-          for p in evidces:
-              k=p.variable(0)
+        elif isinstance(evs, list):#should be a list of Tensor
+          for p in evs:
+              k=p.variable(0).name()
               if self.hasEvidence(k):
                   self.chgEvidence(p)
               else:
                   self.addEvidence(p)
           return
 
-        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
 
 
 
@@ -32597,6 +32873,16 @@ class LoopyWeightedSampling(WeightedSampling):
 
     __swig_destroy__ = _pyagrumcpp.delete_LoopyWeightedSampling
 
+    def engineName(self) -> str:
+        r"""
+
+        Returns
+        -------
+        str
+          the name of the inference algorithm (the name of its class, e.g. ``LazyPropagation``)
+
+        """
+        return _pyagrumcpp.LoopyWeightedSampling_engineName(self)
 
     def setVirtualLBPSize(self, vlbpsize: float) -> None:
         r"""
@@ -32628,13 +32914,22 @@ class LoopyWeightedSampling(WeightedSampling):
         """
         return _pyagrumcpp.LoopyWeightedSampling_virtualLBPSize(self)
 
-    def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+    def __repr__(self) -> str:
+        return _pyagrumcpp.LoopyWeightedSampling___repr__(self)
+
+    def __str__(self) -> str:
+        return _pyagrumcpp.LoopyWeightedSampling___str__(self)
+
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def setEvidence(self, evs: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
         """
-        Erase all the evidences and apply addEvidence(key,value) for every pairs in evidces.
+        Erase all the evidences and apply addEvidence(key,value) for every pairs in evs.
+
+        If an element of ``evs`` raises an exception, the former evidence is already erased and the elements before it are kept.
 
         Parameters
         ----------
-        evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+        evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
           a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
         Raises
@@ -32648,30 +32943,39 @@ class LoopyWeightedSampling(WeightedSampling):
         pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
+        pyagrum.NotFound
+            If one name is not the name of a node
         pyagrum.UndefinedElement
-            If one node does not belong to the Bayesian network
+            If one id is not the id of a node
+
+        Warnings
+        --------
+        The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
         """
-        if isinstance(evidces, dict):
+        if isinstance(evs, dict):
           self.eraseAllEvidence()
-          for k,v in evidces.items():
+          for k,v in evs.items():
             self.addEvidence(k,v)
           return
-        elif isinstance(evidces, list):#should be a list of Tensor
+        elif isinstance(evs, list):#should be a list of Tensor
           self.eraseAllEvidence()
-          for p in evidces:
+          for p in evs:
             self.addEvidence(p)
           return
-        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
 
 
 
-    def updateEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def updateEvidence(self, evs: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
         """
-        Apply chgEvidence(key,value) for every pairs in evidces (or addEvidence).
+        Apply chgEvidence(key,value) for every pairs in evs (or addEvidence).
+
+        If an element of ``evs`` raises an exception, the elements before it are already applied.
 
         Parameters
         ----------
-        evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+        evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
           a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
         Raises
@@ -32685,26 +32989,32 @@ class LoopyWeightedSampling(WeightedSampling):
           pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
+          pyagrum.NotFound
+            If one name is not the name of a node
           pyagrum.UndefinedElement
-            If one node does not belong to the Bayesian network
+            If one id is not the id of a node
+
+        Warnings
+        --------
+        The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
         """
-        if isinstance(evidces, dict):
-          for k,v in evidces.items():
+        if isinstance(evs, dict):
+          for k,v in evs.items():
               if self.hasEvidence(k):
                   self.chgEvidence(k,v)
               else:
                   self.addEvidence(k,v)
           return
-        elif isinstance(evidces, list):#should be a list of Tensor
-          for p in evidces:
-              k=p.variable(0)
+        elif isinstance(evs, list):#should be a list of Tensor
+          for p in evs:
+              k=p.variable(0).name()
               if self.hasEvidence(k):
                   self.chgEvidence(p)
               else:
                   self.addEvidence(p)
           return
 
-        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
 
 
 
@@ -33695,6 +34005,16 @@ class LoopyGibbsSampling(GibbsSampling):
 
     __swig_destroy__ = _pyagrumcpp.delete_LoopyGibbsSampling
 
+    def engineName(self) -> str:
+        r"""
+
+        Returns
+        -------
+        str
+          the name of the inference algorithm (the name of its class, e.g. ``LazyPropagation``)
+
+        """
+        return _pyagrumcpp.LoopyGibbsSampling_engineName(self)
 
     def setVirtualLBPSize(self, vlbpsize: float) -> None:
         r"""
@@ -33726,13 +34046,22 @@ class LoopyGibbsSampling(GibbsSampling):
         """
         return _pyagrumcpp.LoopyGibbsSampling_virtualLBPSize(self)
 
-    def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+    def __repr__(self) -> str:
+        return _pyagrumcpp.LoopyGibbsSampling___repr__(self)
+
+    def __str__(self) -> str:
+        return _pyagrumcpp.LoopyGibbsSampling___str__(self)
+
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def setEvidence(self, evs: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
         """
-        Erase all the evidences and apply addEvidence(key,value) for every pairs in evidces.
+        Erase all the evidences and apply addEvidence(key,value) for every pairs in evs.
+
+        If an element of ``evs`` raises an exception, the former evidence is already erased and the elements before it are kept.
 
         Parameters
         ----------
-        evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+        evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
           a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
         Raises
@@ -33746,30 +34075,39 @@ class LoopyGibbsSampling(GibbsSampling):
         pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
+        pyagrum.NotFound
+            If one name is not the name of a node
         pyagrum.UndefinedElement
-            If one node does not belong to the Bayesian network
+            If one id is not the id of a node
+
+        Warnings
+        --------
+        The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
         """
-        if isinstance(evidces, dict):
+        if isinstance(evs, dict):
           self.eraseAllEvidence()
-          for k,v in evidces.items():
+          for k,v in evs.items():
             self.addEvidence(k,v)
           return
-        elif isinstance(evidces, list):#should be a list of Tensor
+        elif isinstance(evs, list):#should be a list of Tensor
           self.eraseAllEvidence()
-          for p in evidces:
+          for p in evs:
             self.addEvidence(p)
           return
-        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
 
 
 
-    def updateEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def updateEvidence(self, evs: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
         """
-        Apply chgEvidence(key,value) for every pairs in evidces (or addEvidence).
+        Apply chgEvidence(key,value) for every pairs in evs (or addEvidence).
+
+        If an element of ``evs`` raises an exception, the elements before it are already applied.
 
         Parameters
         ----------
-        evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+        evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
           a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
         Raises
@@ -33783,26 +34121,32 @@ class LoopyGibbsSampling(GibbsSampling):
           pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
+          pyagrum.NotFound
+            If one name is not the name of a node
           pyagrum.UndefinedElement
-            If one node does not belong to the Bayesian network
+            If one id is not the id of a node
+
+        Warnings
+        --------
+        The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
         """
-        if isinstance(evidces, dict):
-          for k,v in evidces.items():
+        if isinstance(evs, dict):
+          for k,v in evs.items():
               if self.hasEvidence(k):
                   self.chgEvidence(k,v)
               else:
                   self.addEvidence(k,v)
           return
-        elif isinstance(evidces, list):#should be a list of Tensor
-          for p in evidces:
-              k=p.variable(0)
+        elif isinstance(evs, list):#should be a list of Tensor
+          for p in evs:
+              k=p.variable(0).name()
               if self.hasEvidence(k):
                   self.chgEvidence(p)
               else:
                   self.addEvidence(p)
           return
 
-        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
 
 
 
@@ -34861,6 +35205,16 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
 
     __swig_destroy__ = _pyagrumcpp.delete_LoopyMonteCarloSampling
 
+    def engineName(self) -> str:
+        r"""
+
+        Returns
+        -------
+        str
+          the name of the inference algorithm (the name of its class, e.g. ``LazyPropagation``)
+
+        """
+        return _pyagrumcpp.LoopyMonteCarloSampling_engineName(self)
 
     def setVirtualLBPSize(self, vlbpsize: float) -> None:
         r"""
@@ -34892,13 +35246,22 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         """
         return _pyagrumcpp.LoopyMonteCarloSampling_virtualLBPSize(self)
 
-    def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+    def __repr__(self) -> str:
+        return _pyagrumcpp.LoopyMonteCarloSampling___repr__(self)
+
+    def __str__(self) -> str:
+        return _pyagrumcpp.LoopyMonteCarloSampling___str__(self)
+
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def setEvidence(self, evs: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
         """
-        Erase all the evidences and apply addEvidence(key,value) for every pairs in evidces.
+        Erase all the evidences and apply addEvidence(key,value) for every pairs in evs.
+
+        If an element of ``evs`` raises an exception, the former evidence is already erased and the elements before it are kept.
 
         Parameters
         ----------
-        evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+        evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
           a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
         Raises
@@ -34912,30 +35275,39 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
         pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
+        pyagrum.NotFound
+            If one name is not the name of a node
         pyagrum.UndefinedElement
-            If one node does not belong to the Bayesian network
+            If one id is not the id of a node
+
+        Warnings
+        --------
+        The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
         """
-        if isinstance(evidces, dict):
+        if isinstance(evs, dict):
           self.eraseAllEvidence()
-          for k,v in evidces.items():
+          for k,v in evs.items():
             self.addEvidence(k,v)
           return
-        elif isinstance(evidces, list):#should be a list of Tensor
+        elif isinstance(evs, list):#should be a list of Tensor
           self.eraseAllEvidence()
-          for p in evidces:
+          for p in evs:
             self.addEvidence(p)
           return
-        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
 
 
 
-    def updateEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def updateEvidence(self, evs: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
         """
-        Apply chgEvidence(key,value) for every pairs in evidces (or addEvidence).
+        Apply chgEvidence(key,value) for every pairs in evs (or addEvidence).
+
+        If an element of ``evs`` raises an exception, the elements before it are already applied.
 
         Parameters
         ----------
-        evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+        evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
           a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
         Raises
@@ -34949,26 +35321,32 @@ class LoopyMonteCarloSampling(MonteCarloSampling):
           pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
+          pyagrum.NotFound
+            If one name is not the name of a node
           pyagrum.UndefinedElement
-            If one node does not belong to the Bayesian network
+            If one id is not the id of a node
+
+        Warnings
+        --------
+        The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
         """
-        if isinstance(evidces, dict):
-          for k,v in evidces.items():
+        if isinstance(evs, dict):
+          for k,v in evs.items():
               if self.hasEvidence(k):
                   self.chgEvidence(k,v)
               else:
                   self.addEvidence(k,v)
           return
-        elif isinstance(evidces, list):#should be a list of Tensor
-          for p in evidces:
-              k=p.variable(0)
+        elif isinstance(evs, list):#should be a list of Tensor
+          for p in evs:
+              k=p.variable(0).name()
               if self.hasEvidence(k):
                   self.chgEvidence(p)
               else:
                   self.addEvidence(p)
           return
 
-        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
 
 
 
@@ -35959,13 +36337,33 @@ class LoopyBeliefPropagation(object):
 
     __swig_destroy__ = _pyagrumcpp.delete_LoopyBeliefPropagation
 
-    def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+    def engineName(self) -> str:
+        r"""
+
+        Returns
+        -------
+        str
+          the name of the inference algorithm (the name of its class, e.g. ``LazyPropagation``)
+
         """
-        Erase all the evidences and apply addEvidence(key,value) for every pairs in evidces.
+        return _pyagrumcpp.LoopyBeliefPropagation_engineName(self)
+
+    def __repr__(self) -> str:
+        return _pyagrumcpp.LoopyBeliefPropagation___repr__(self)
+
+    def __str__(self) -> str:
+        return _pyagrumcpp.LoopyBeliefPropagation___str__(self)
+
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def setEvidence(self, evs: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+        """
+        Erase all the evidences and apply addEvidence(key,value) for every pairs in evs.
+
+        If an element of ``evs`` raises an exception, the former evidence is already erased and the elements before it are kept.
 
         Parameters
         ----------
-        evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+        evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
           a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
         Raises
@@ -35979,30 +36377,39 @@ class LoopyBeliefPropagation(object):
         pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
+        pyagrum.NotFound
+            If one name is not the name of a node
         pyagrum.UndefinedElement
-            If one node does not belong to the Bayesian network
+            If one id is not the id of a node
+
+        Warnings
+        --------
+        The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
         """
-        if isinstance(evidces, dict):
+        if isinstance(evs, dict):
           self.eraseAllEvidence()
-          for k,v in evidces.items():
+          for k,v in evs.items():
             self.addEvidence(k,v)
           return
-        elif isinstance(evidces, list):#should be a list of Tensor
+        elif isinstance(evs, list):#should be a list of Tensor
           self.eraseAllEvidence()
-          for p in evidces:
+          for p in evs:
             self.addEvidence(p)
           return
-        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
 
 
 
-    def updateEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def updateEvidence(self, evs: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
         """
-        Apply chgEvidence(key,value) for every pairs in evidces (or addEvidence).
+        Apply chgEvidence(key,value) for every pairs in evs (or addEvidence).
+
+        If an element of ``evs`` raises an exception, the elements before it are already applied.
 
         Parameters
         ----------
-        evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+        evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
           a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
         Raises
@@ -36016,26 +36423,32 @@ class LoopyBeliefPropagation(object):
           pyagrum.FatalError
             If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
             their loopy versions)
+          pyagrum.NotFound
+            If one name is not the name of a node
           pyagrum.UndefinedElement
-            If one node does not belong to the Bayesian network
+            If one id is not the id of a node
+
+        Warnings
+        --------
+        The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
         """
-        if isinstance(evidces, dict):
-          for k,v in evidces.items():
+        if isinstance(evs, dict):
+          for k,v in evs.items():
               if self.hasEvidence(k):
                   self.chgEvidence(k,v)
               else:
                   self.addEvidence(k,v)
           return
-        elif isinstance(evidces, list):#should be a list of Tensor
-          for p in evidces:
-              k=p.variable(0)
+        elif isinstance(evs, list):#should be a list of Tensor
+          for p in evs:
+              k=p.variable(0).name()
               if self.hasEvidence(k):
                   self.chgEvidence(p)
               else:
                   self.addEvidence(p)
           return
 
-        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+        raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
 
 
 

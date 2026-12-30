@@ -50,6 +50,7 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <format>
 #include <fstream>
 #include <iostream>
 #include <set>
@@ -433,11 +434,19 @@ namespace gum {
       // PH void averageVertices ( GUM_SCALAR &result ) const;
 
       /**
-       * @return Returns the string representation of this CredalNet, i.e. it's
-       * CPTs
-       * (which also represent arcs).
+       * @brief Returns a one-line summary of this CredalNet (the current one if any, the source one
+       * otherwise).
+       *
+       * Its numbers of nodes and arcs, its domain size and its number of vertices (all the rows of
+       * all the credal CPTs, and the largest number for a row), e.g.
+       * `CredalNet{nodes: 3, arcs: 2, domainSize: 8, vertices: 14 (max 4 per row)}`.
        */
       std::string toString() const;
+      /**
+       * @return Returns the vertices of the credal sets of every row of every CPT of this CredalNet
+       * (the current one if any, the source one otherwise), one row per line.
+       */
+      std::string verticesToString() const;
 
       /**
        * @return Returns a dot representation of the graph of this CredalNet (the current one if

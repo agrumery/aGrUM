@@ -49,6 +49,7 @@ import math
 import numpy as np
 
 from pyagrum import JunctionTreeGenerator
+from pyagrum.deprecated import deprecated_arg
 
 from .canonicalForm import CanonicalForm
 from .CLG import CLG
@@ -61,16 +62,21 @@ class CLGVariableElimination:
     self._evidence: dict[str, float] = {}
     self._cf_dict = clg._build_canonical_forms()
 
-  def updateEvidence(self, evidence: dict[str, float]) -> None:
+  @deprecated_arg(newA="evs", oldA="evidence", version="3.5.1")
+  def updateEvidence(self, evs: dict[str, float]) -> None:
     """
     Update evidences.
 
     Parameters
     ----------
-    evidence : dict
+    evs : dict
       A dictionary of evidence.
+
+    Warnings
+    --------
+    The keyword argument ``evidence`` is deprecated after 3.5.1, use ``evs`` instead.
     """
-    self._evidence.update(evidence)
+    self._evidence.update(evs)
 
   def hasEvidence(self, variable: str | None = None) -> bool:
     """

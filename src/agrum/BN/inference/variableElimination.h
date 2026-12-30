@@ -116,6 +116,9 @@ namespace gum {
     /// destructor
     ~VariableElimination() override;
 
+    /// returns "VariableElimination", the name of this inference algorithm
+    std::string engineName() const override;
+
     /// @}
 
 

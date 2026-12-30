@@ -8,8 +8,4 @@ ie = ktbn.KTBNInference(model)
 ie.addObservation("X", 2, 1)
 ie.makeInference(3)
 print(ie.toString())
-# KTBNInference (k=2, interface=1)
-#   interventions: {}
-#   observations: {X[2]}
-#   targets: <all bases>
-#   state: computed
+# KTBNInference{k: 2, interface: 1, observations: 1, interventions: 0, targets: 1, state: done}

@@ -90,6 +90,11 @@ namespace gum {
                                                  bool                use_binary_join_tree) :
       LazyPropagation(BN, barren_type, use_binary_join_tree) {}
 
+  template < GUM_Numeric GUM_SCALAR >
+  std::string LazyPropagation< GUM_SCALAR >::engineName() const {
+    return "LazyPropagation";
+  }
+
   // destructor
   template < GUM_Numeric GUM_SCALAR >
   LazyPropagation< GUM_SCALAR >::~LazyPropagation() {

@@ -288,6 +288,9 @@ namespace gum {
       /// @{
       /** To be redefined by each credal net algorithm. Starts the inference. */
       virtual void makeInference() = 0;
+
+      /// returns the name of the inference algorithm (e.g. "CNMonteCarloSampling")
+      virtual std::string engineName() const = 0;
       /// @}
 
       /// @name Getters and setters
@@ -476,6 +479,12 @@ namespace gum {
        */
       void insertQuery(const NodeProperty< std::vector< bool > >& query);
 
+      /**
+       * @brief Returns the queried states: for each queried node, whether each of its states is
+       * queried (given by insertQuery or insertQueryFile).
+       */
+      const NodeProperty< std::vector< bool > >& queries() const;
+
       /// @}
 
       /// @name Post-inference methods
@@ -598,9 +607,20 @@ namespace gum {
                                     // of its own algorithm, the user can call it
 
       /**
-       * Print all nodes marginals to standart output.
+       * @brief Returns a one-line summary of the inference engine.
+       *
+       * Its name, the number of nodes of the credal net, the numbers of nodes with an evidence and
+       * of queried nodes, and whether the results are up to date, e.g. `CNMonteCarloSampling{nodes:
+       * 3, evidence: 1, queries: 2, results: up to date}`.
        */
       std::string toString() const;
+      /**
+       * @brief Returns the lower and upper posterior probabilities of every state of every node.
+       *
+       * One line per state, `P(X=x|e) = [min, max]`, followed by `QUERY` for a queried state.
+       * @throw OperationNotAllowed if the results are not up to date (see makeInference)
+       */
+      std::string posteriorsToString() const;
 
       /**
        * Get approximation scheme state.

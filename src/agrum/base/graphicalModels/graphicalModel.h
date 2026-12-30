@@ -240,6 +240,9 @@ namespace gum {
      */
     static std::string spaceCplxToString(double dSize, int dim, Size usedMem);
 
+    /// returns "domainSize: n" ("domainSize: 10^x" beyond 10^6) from the log10 of the domain size
+    static std::string domainSizeToString(double dSize);
+
     /// returns the family of a noe (parents or neighbours) of a node and the node
     /**
      * @param id the node which is the head of an arc with the returned nodes

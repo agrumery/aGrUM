@@ -57,6 +57,14 @@ Otherwise, the policies of the decisions are improved one at a time until none c
 is then a local maximum, which may not be optimal, and its expected utility is computed exactly.
 "
 
+%feature("docstring") gum::ShaferShenoyLIMIDInference::engineName
+"
+Returns
+-------
+str
+  the name of the inference algorithm: ``ShaferShenoyLIMIDInference``
+"
+
 %feature("docstring") gum::ShaferShenoyLIMIDInference::eraseAllEvidence
 "
 Removes all the evidence entered into the diagram.

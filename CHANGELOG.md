@@ -14,6 +14,13 @@
           the smallest float.
         - **Exact inference**: `evidenceLog2Probability()` of `LazyPropagation`, `ShaferShenoyInference` and
           `ShaferShenoyMRFInference` gives log2 P(e), finite even below the smallest float.
+        - **Inference**: `str` and `repr` of every inference engine (BN, MRF, ID, KTBN, credal networks) give a summary
+          (name, number of nodes, of evidence, of targets, state) instead of the SWIG proxy; `engineName()` of every
+          engine.
+        - **k-TBN**: `KTBNInference.observations`, `interventions` (dict: node, value) and `targets` (set of names),
+          with their numbers (`nbrObservations`, `nbrInterventions`, `nbrTargets`).
+        - **Credal networks**: `posteriorsToString` of `CNMonteCarloSampling` and `CNLoopyPropagation` (the bounds of
+          every state); `verticesToString` of `CredalNet`.
 
     - Behaviour changes
 
@@ -35,6 +42,14 @@
           the configuration key `learning.discretizationThreshold` (25, unchanged); a proportion of distinct values is
           given by the new argument `discretizationRatio` (a `discretizationThreshold` less than 1 is deprecated).
           These two attributes are checked when they are set, and setting one of them removes the other.
+        - **Credal networks**: `str` of a `CredalNet` is a one-line summary (numbers of nodes, arcs, vertices); all its
+          vertices are given by `verticesToString`.
+        - **Inference**: the parameter of `setEvidence` and `updateEvidence` is `evs` for every engine (BN, MRF, ID,
+          credal networks, `qBNRejection`, `CLGVariableElimination`), as in `showInference`; the keyword arguments
+          `evidces` and `evidence` (`qBNRejection`, `CLGVariableElimination`) are deprecated after 3.5.1.
+        - **Deprecations and removals**: the keyword argument `paramDiscretizationMethod` of
+          `DiscreteTypeProcessor.setDiscretizationParameters` (deprecated in 2.0.0) is removed, use `parameters`; the
+          message of a deprecated argument says `deprecated after <version>`.
 
     - Bug fixes
 
@@ -44,6 +59,9 @@
           `-0`: codes) keeps its labels; the constructor raised `OperationNotAllowed`.
         - **Classifiers**: no more `IncompatibleEvidence` in the predictions of `BNClassifier` when the target has so many
           children (hundreds) that the likelihood of a row is below the smallest float.
+        - **Evidence**: `updateEvidence` with a list of `Tensor` always raised a `TypeError` for the inferences on Bayesian
+          networks; `setEvidence` and `updateEvidence` of the inferences on Markov random fields and influence diagrams
+          accept a list of `Tensor`, as documented by their signature.
         - **Exact inference**: no more `IncompatibleEvidence` for a possible evidence of very small probability
           (posteriors, `mpe`, `mpeLog2Posterior`, `CNMonteCarloSampling`, `BNMixtureInference.posterior`).
         - **Markov random fields**: `ShaferShenoyMRFInference`, P(e) or posteriors read a freed tensor after a change of
@@ -115,6 +133,11 @@
           `DatabaseTable::insertColumns`: data already in memory, as columns encoded by a dictionary.
         - **Learning**: a `DBColumn` may hold numbers instead of labels; `DBTranslator::translateNumber`, without
           any text for a discretized variable.
+        - **Inference**: `engineName()` and a one-line `toString()` (name, nodes, evidence, targets, state) of every
+          engine (`GraphicalModelInference`, `credal::InferenceEngine`, `KTBNInference`).
+        - **k-TBN**: `KTBNInference::observations`, `interventions`, `targets` and their numbers (`nbrObservations`,
+          `nbrInterventions`, `nbrTargets`).
+        - **Credal networks**: `InferenceEngine::queries()` and `posteriorsToString()`; `CredalNet::verticesToString()`.
 
     - Behaviour changes
 
@@ -128,6 +151,9 @@
         - **Learning**: `DatabaseTable::betterTranslators` is deprecated, use `inducedTranslators`.
         - **Learning**: `DBCell::bestType` and `DBCell::bestDBCell` are deprecated after 3.5.1, use
           `inducedTypeFromString` and `inducedCellFromString`.
+        - **Credal networks**: `CredalNet::toString()` and `InferenceEngine::toString()` are one-line summaries; their
+          former content is given by `verticesToString()` and `posteriorsToString()` (names of the states instead of
+          their indices, `OperationNotAllowed` when the results are out of date).
 
     - Bug fixes
 

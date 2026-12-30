@@ -127,6 +127,9 @@ namespace gum {
     /// destructor
     ~LazyPropagation() override;
 
+    /// returns "LazyPropagation", the name of this inference algorithm
+    std::string engineName() const override;
+
     /// @}
 
 

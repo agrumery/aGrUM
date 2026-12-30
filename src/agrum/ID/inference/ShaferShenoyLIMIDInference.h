@@ -120,6 +120,9 @@ namespace gum {
      */
     virtual ~ShaferShenoyLIMIDInference();
 
+    /// returns "ShaferShenoyLIMIDInference", the name of this inference algorithm
+    std::string engineName() const override;
+
     const JunctionTree* junctionTree() const;
 
     void clear() override;

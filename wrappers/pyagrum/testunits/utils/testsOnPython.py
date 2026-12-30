@@ -135,6 +135,7 @@ def runTests(test_module: str, test_suite: str, log) -> int:
       ("ICIModelsForBNTestSuite", ()),
       ("ImageTestSuite", ()),
       ("ImportTestSuite", ()),
+      ("InferenceSummaryTestSuite", ()),
       ("InfluenceDiagramTestSuite", ()),
       ("InformationTheoryTestSuite", ()),
       ("InstantiationTestSuite", ()),

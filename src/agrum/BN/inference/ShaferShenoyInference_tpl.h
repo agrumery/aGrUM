@@ -87,6 +87,11 @@ namespace gum {
                                                              bool use_binary_join_tree) :
       ShaferShenoyInference(BN, barren_type, use_binary_join_tree) {}
 
+  template < GUM_Numeric GUM_SCALAR >
+  std::string ShaferShenoyInference< GUM_SCALAR >::engineName() const {
+    return "ShaferShenoyInference";
+  }
+
   // destructor
   template < GUM_Numeric GUM_SCALAR >
   ShaferShenoyInference< GUM_SCALAR >::~ShaferShenoyInference() {

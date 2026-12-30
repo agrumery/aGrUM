@@ -81,6 +81,9 @@ namespace gum {
      */
     ~MonteCarloSampling() override;
 
+    /// returns "MonteCarloSampling", the name of this inference algorithm
+    std::string engineName() const override;
+
     protected:
     /// draws a defined number of samples without updating the estimators
     Instantiation burnIn_() override;

@@ -85,6 +85,9 @@ namespace gum {
      */
     ~LoopySamplingInference() override;
 
+    /// returns "Loopy" followed by the name of the sampler (e.g. "LoopyGibbsSampling")
+    std::string engineName() const override;
+
     /// sets the size of the virtual sample given by the loopy belief propagation; the result of a
     /// previous inference is outdated
     /// @throw OutOfBounds if vlbpsize is not finite and > 0 (NaN and infinities included)

@@ -170,6 +170,9 @@ namespace gum {
 
     /// @}
 
+    /// returns "KTBNInference", the name of this inference algorithm
+    std::string engineName() const;
+
     /// @brief A node designated either by its engine name (@c "X[2]", @c "C")
     /// or by its (base, slice) identity.
     using NodeKey = std::variant< std::string, std::pair< std::string, int > >;
@@ -232,6 +235,12 @@ namespace gum {
     bool hasIntervention(std::string_view base, int slice) const;
     /// @brief Same, using an engine name (@c "X[2]", @c "C", …).
     bool hasIntervention(std::string_view node_name) const;
+
+    /// @return The recorded interventions: engine name (@c "X[2]", @c "C", …) -> index of the
+    /// forced value.
+    const std::map< std::string, Idx >& interventions() const;
+    /// @return The number of recorded interventions.
+    Size nbrInterventions() const;
 
     /// @}
     // ===========================================================================
@@ -300,6 +309,12 @@ namespace gum {
     /// memory.
     bool hasObservation() const;
 
+    /// @return The recorded observations: engine name (@c "X[2]", @c "C", …) -> likelihood of each
+    /// value (one-hot for a hard observation).
+    const std::map< std::string, std::vector< GUM_SCALAR > >& observations() const;
+    /// @return The number of recorded observations, hard and soft.
+    Size nbrObservations() const;
+
     /// @}
     // ===========================================================================
     /// @name Targets
@@ -331,6 +346,12 @@ namespace gum {
     /// @c false, every base is a target. Mirrors
     /// gum::MarginalTargetedInference::isInTargetMode().
     bool isInTargetMode() const;
+
+    /// @return The base names of the targets of the next inference: every base when no target has
+    /// been declared.
+    std::set< std::string > targets() const;
+    /// @return The number of targets of the next inference, i.e. the size of targets().
+    Size nbrTargets() const;
 
     /// @}
     // ===========================================================================
@@ -414,7 +435,8 @@ namespace gum {
     /// @return The k-DBN reasoned about.
     const KTBN< GUM_SCALAR >& ktbn() const;
 
-    /// @return A human-readable summary of the engine's state.
+    /// @return A one-line summary: order, interface, numbers of observations, interventions and
+    /// targets, state (@c "done" or @c "not computed").
     std::string toString() const;
 
     /// @brief The junction tree of the repeating window -- the one compiled from

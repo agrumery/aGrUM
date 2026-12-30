@@ -63,6 +63,11 @@ namespace gum {
 
   /// Destructor
   template < GUM_Numeric GUM_SCALAR >
+  std::string MonteCarloSampling< GUM_SCALAR >::engineName() const {
+    return "MonteCarloSampling";
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
   MonteCarloSampling< GUM_SCALAR >::~MonteCarloSampling() {
     GUM_DESTRUCTOR(MonteCarloSampling);
   }

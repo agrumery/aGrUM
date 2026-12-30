@@ -1444,6 +1444,9 @@ namespace gum::credal {
   template < GUM_Numeric GUM_SCALAR >
   void CNLoopyPropagation< GUM_SCALAR >::onApproximationSchemeChanged_() {
     _clearMessages_();   // the next inference starts again from the initial messages
+  template < GUM_Numeric GUM_SCALAR >
+  std::string CNLoopyPropagation< GUM_SCALAR >::engineName() const {
+    return "CNLoopyPropagation";
   }
 
   template < GUM_Numeric GUM_SCALAR >

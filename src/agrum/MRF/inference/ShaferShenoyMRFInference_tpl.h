@@ -91,6 +91,11 @@ namespace gum {
     GUM_CONSTRUCTOR(ShaferShenoyMRFInference);
   }
 
+  template < GUM_Numeric GUM_SCALAR >
+  std::string ShaferShenoyMRFInference< GUM_SCALAR >::engineName() const {
+    return "ShaferShenoyMRFInference";
+  }
+
   // destructor
   template < GUM_Numeric GUM_SCALAR >
   ShaferShenoyMRFInference< GUM_SCALAR >::~ShaferShenoyMRFInference() {

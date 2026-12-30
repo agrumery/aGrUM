@@ -557,6 +557,14 @@ int
   the number of soft evidence entered into the Bayesian network
 "
 
+%feature("docstring") gum::classname::engineName
+"
+Returns
+-------
+str
+  the name of the inference algorithm (the name of its class, e.g. ``LazyPropagation``)
+"
+
 %feature("docstring") gum::classname::nbrTargets
 "
 Returns

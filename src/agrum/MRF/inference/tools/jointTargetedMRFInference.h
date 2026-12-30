@@ -245,6 +245,9 @@ namespace gum {
     /// returns a function restoring the current marginal and joint targets
     std::function< void() > targetsRestorer_() override;
 
+    /// the numbers of marginal and joint targets, as fields of toString()
+    std::string targetsToString_() const override;
+
     /// check if the vars form a possible computable joint (can be redefined by
     /// subclass)
     virtual bool    isExactJointComputable_(const NodeSet& vars);

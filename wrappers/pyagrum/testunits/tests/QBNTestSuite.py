@@ -372,6 +372,18 @@ class QBNRejectionTestCase(pyAgrumTestCase):
     for g, r in zip(post, ie.posterior("B").tolist()):
       self.assertAlmostEqual(g, r, delta=0.2)
 
+  def test_setEvidenceEvsArgument(self):
+    # setEvidence takes evs; the former keyword evidence is deprecated after 3.5.1
+    qr = qBNRejection(qBNMC(self._xorBN()))
+    qr.setEvidence(evs={"C": 1})
+    self.assertEqual(qr.evidence, {"C": 1})
+    with self.assertWarns(DeprecationWarning):
+      qr.setEvidence(evidence={"C": 0})
+    self.assertEqual(qr.evidence, {"C": 0})
+    with self.assertWarns(DeprecationWarning):
+      qr.setEvidence(evs={"C": 1}, evidence={"C": 0})
+    self.assertEqual(qr.evidence, {"C": 1})
+
   def test_useFragmentBNInvalidatesGates(self):
     # issue #197: after useFragmentBN, the gates must be rebuilt for the new circuit layout
     bn = gum.fastBN("Y<-X0->X1->X2")

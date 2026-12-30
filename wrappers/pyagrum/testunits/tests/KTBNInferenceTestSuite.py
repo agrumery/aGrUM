@@ -411,6 +411,44 @@ class KTBNInferenceTestCase(pyAgrumTestCase):
     self.assertLess(p[2], 1e-12)
     self.assertLess(abs(p[0] + p[1] - 1.0), 1e-9)
 
+  def testListsOfObservationsInterventionsAndTargets(self):
+    m = gum.KTBN(2)
+    m.addTemporal("X", 2)
+    m.addTemporal("Y", 2)
+    m.addAtemporal("C", 2)
+    m.addArc("X", 0, "X", 1)
+    m.addArc("X", 1, "Y", 1)
+    m.generateCPTs()
+    ie = gum.KTBNInference(m)
+    self.assertEqual(ie.observations(), {})
+    self.assertEqual(ie.interventions(), {})
+    self.assertEqual(ie.targets(), {"C", "X", "Y"})  # all of them by default
+    self.assertEqual(ie.nbrTargets(), 3)
+
+    ie.addObservation("X", 0, 1)
+    ie.addObservation("X[3]", [0.2, 0.6])
+    ie.addIntervention({("Y", 1): 1, "C": 0})
+    ie.addTarget("Y")
+    self.assertEqual(ie.observations(), {"X[0]": [0, 1], "X[3]": [0.2, 0.6]})
+    self.assertEqual(ie.interventions(), {"C": 0, "Y[1]": 1})
+    self.assertEqual(ie.targets(), {"Y"})
+    self.assertEqual((ie.nbrObservations(), ie.nbrInterventions(), ie.nbrTargets()), (2, 2, 1))
+
+    # copies: changing them does not change the engine; the interventions can be given again
+    ie.observations().clear()
+    ie.targets().clear()
+    self.assertEqual((ie.nbrObservations(), ie.nbrTargets()), (2, 1))
+    other = gum.KTBNInference(m)
+    other.addIntervention(ie.interventions())
+    self.assertEqual(other.interventions(), ie.interventions())
+
+    ie.eraseObservation("X", 3)
+    ie.clearInterventions()
+    ie.clearTargets()
+    self.assertEqual(ie.observations(), {"X[0]": [0, 1]})
+    self.assertEqual(ie.interventions(), {})
+    self.assertEqual(ie.targets(), {"C", "X", "Y"})
+
   def testObservationApiContract(self):
     m = gum.KTBN(2)
     m.addTemporal("X", 2)

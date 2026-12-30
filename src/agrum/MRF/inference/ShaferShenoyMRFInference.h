@@ -114,6 +114,9 @@ namespace gum {
     /// destructor
     ~ShaferShenoyMRFInference() override;
 
+    /// returns "ShaferShenoyMRFInference", the name of this inference algorithm
+    std::string engineName() const override;
+
     /// @}
 
 

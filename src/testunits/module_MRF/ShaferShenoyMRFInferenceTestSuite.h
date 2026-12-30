@@ -1116,4 +1116,23 @@ namespace gum_tests {
     CHECK_THROWS_AS(ie.evidenceProbability(), gum::IncompatibleEvidence);
     CHECK_THROWS_AS(ie.evidenceLog2Probability(), gum::IncompatibleEvidence);
   }
+
+  // the summary of the engine: its name, the size of its model, its evidence, its targets, its
+  // state
+  GUM_TEST(Summary) {
+    auto mn = gum::MarkovRandomField< double >::fastPrototype("A--B;B--C");
+
+    gum::ShaferShenoyMRFInference< double > ie(&mn);
+    CHECK_EQ(ie.engineName(), "ShaferShenoyMRFInference");
+    CHECK_EQ(ie.toString(),
+             "ShaferShenoyMRFInference{nodes: 3, evidence: 0, targets: 3, joint targets: 0, "
+             "state: outdated structure}");
+
+    ie.addTarget("A");
+    ie.addEvidence("C", 0);
+    ie.makeInference();
+    CHECK_EQ(ie.toString(),
+             "ShaferShenoyMRFInference{nodes: 3, evidence: 1, targets: 1, joint targets: 0, "
+             "state: done}");
+  }
 }   // namespace gum_tests

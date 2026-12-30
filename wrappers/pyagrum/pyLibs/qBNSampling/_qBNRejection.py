@@ -47,6 +47,7 @@ from qiskit.circuit.library import XGate, ZGate
 
 from pyagrum import BayesNetFragment
 from pyagrum import Tensor as Tensor
+from pyagrum.deprecated import deprecated_arg
 
 from ._qBNMC import qBNMC
 
@@ -315,15 +316,20 @@ class qBNRejection:
     self.inference_res = {self.qbn.bn.variable(k).name(): v for k, v in res.items()}
     return self.inference_res
 
-  def setEvidence(self, evidence: dict[str | int, int]) -> None:
+  @deprecated_arg(newA="evs", oldA="evidence", version="3.5.1")
+  def setEvidence(self, evs: dict[str | int, int]) -> None:
     """Set the evidence for subsequent inference calls.
 
     Parameters
     ----------
-    evidence : dict[int | str, int]
+    evs : dict[int | str, int]
         Variable name → observed state index.
+
+    Warnings
+    --------
+    The keyword argument ``evidence`` is deprecated after 3.5.1, use ``evs`` instead.
     """
-    self.evidence = evidence
+    self.evidence = evs
     self._invalidate()
 
   def _invalidate(self) -> None:

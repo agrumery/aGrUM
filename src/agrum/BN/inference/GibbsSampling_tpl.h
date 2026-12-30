@@ -70,6 +70,11 @@ namespace gum {
 
   /// destructor
   template < GUM_Numeric GUM_SCALAR >
+  std::string GibbsSampling< GUM_SCALAR >::engineName() const {
+    return "GibbsSampling";
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
   GibbsSampling< GUM_SCALAR >::~GibbsSampling() {
     GUM_DESTRUCTOR(GibbsSampling);
   }

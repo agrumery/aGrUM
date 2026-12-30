@@ -115,6 +115,28 @@ namespace gum {
     return _state_;
   }
 
+  template < GUM_Numeric GUM_SCALAR >
+  std::string GraphicalModelInference< GUM_SCALAR >::toString() const {
+    std::string state;
+    switch (_state_) {
+      case StateOfInference::OutdatedStructure : state = "outdated structure"; break;
+      case StateOfInference::OutdatedTensors : state = "outdated tensors"; break;
+      case StateOfInference::ReadyForInference : state = "ready"; break;
+      case StateOfInference::Done : state = "done"; break;
+    }
+    return std::format("{}{{nodes: {}, evidence: {}{}, state: {}}}",
+                       engineName(),
+                       hasNoModel_() ? 0 : _model_->size(),
+                       nbrEvidence(),
+                       targetsToString_(),
+                       state);
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
+  std::string GraphicalModelInference< GUM_SCALAR >::targetsToString_() const {
+    return "";
+  }
+
   // set the state of the inference
   template < GUM_Numeric GUM_SCALAR >
   void GraphicalModelInference< GUM_SCALAR >::setState_(const StateOfInference state) {

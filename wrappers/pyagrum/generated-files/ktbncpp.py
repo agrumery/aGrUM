@@ -1358,7 +1358,17 @@ class KTBNInference(object):
         _ktbncpp.KTBNInference_swiginit(self, _ktbncpp.new_KTBNInference(ktbn))
     __swig_destroy__ = _ktbncpp.delete_KTBNInference
 
-    def eraseIntervention(self, *args) -> None:
+    def engineName(self) -> str:
+        r"""
+
+        Returns
+        -------
+        str
+            the name of the inference algorithm: ``KTBNInference``
+
+        """
+        return _ktbncpp.KTBNInference_engineName(self)
+
     @typing.overload
     def eraseIntervention(self, node_name: str, /) -> None:
         ...
@@ -1420,7 +1430,17 @@ class KTBNInference(object):
         """
         return _ktbncpp.KTBNInference_hasIntervention(self, *args)
 
-    def eraseObservation(self, *args) -> None:
+    def nbrInterventions(self) -> int:
+        r"""
+
+        Returns
+        -------
+        int
+            The number of recorded interventions
+
+        """
+        return _ktbncpp.KTBNInference_nbrInterventions(self)
+
     @typing.overload
     def eraseObservation(self, node_name: str, /) -> None:
         ...
@@ -1490,6 +1510,16 @@ class KTBNInference(object):
         """
         return _ktbncpp.KTBNInference_hasObservation(self, *args)
 
+    def nbrObservations(self) -> int:
+        r"""
+
+        Returns
+        -------
+        int
+            The number of recorded observations, certain or given by a likelihood
+
+        """
+        return _ktbncpp.KTBNInference_nbrObservations(self)
 
     def addTarget(self, base: str) -> None:
         r"""
@@ -1561,6 +1591,18 @@ class KTBNInference(object):
 
         """
         return _ktbncpp.KTBNInference_isInTargetMode(self)
+
+    def nbrTargets(self) -> int:
+        r"""
+
+        Returns
+        -------
+        int
+            The number of targets of the next inference: all the variables of the
+            model if no target was added
+
+        """
+        return _ktbncpp.KTBNInference_nbrTargets(self)
 
     def makeInference(self, nbTimeSlices: int) -> None:
         r"""
@@ -1716,6 +1758,12 @@ class KTBNInference(object):
         """
         return _ktbncpp.KTBNInference_interfaceSize(self)
 
+    def __repr__(self) -> str:
+        return _ktbncpp.KTBNInference___repr__(self)
+
+    def __str__(self) -> str:
+        return _ktbncpp.KTBNInference___str__(self)
+
     @typing.overload
     def addIntervention(self, interventions: object, /) -> None:
         ...
@@ -1862,6 +1910,14 @@ class KTBNInference(object):
     def _posteriorsAsList(self, base: str) -> list[pyagrum.Tensor]:
         return _ktbncpp.KTBNInference__posteriorsAsList(self, base)
 
+    def _observationsAsDict(self) -> dict[str, object]:
+        return _ktbncpp.KTBNInference__observationsAsDict(self)
+
+    def _interventionsAsDict(self) -> dict[str, object]:
+        return _ktbncpp.KTBNInference__interventionsAsDict(self)
+
+    def _targetsAsSet(self) -> set[str]:
+        return _ktbncpp.KTBNInference__targetsAsSet(self)
 
     def posteriors(self, base: str) -> list:
         """
@@ -1879,6 +1935,41 @@ class KTBNInference(object):
         """
         return self._posteriorsAsList(base)
 
+    def observations(self) -> dict[str, list[float]]:
+        """
+        The recorded observations.
+
+        Returns
+        -------
+        dict[str, list[float]]
+          for each observed node (``"X[2]"``, or ``"C"`` for an atemporal variable), the likelihood of each of its
+          values: 1 for the observed value and 0 for the others if the observation is certain. It is a copy: changing it
+          does not change the observations.
+        """
+        return self._observationsAsDict()
+
+    def interventions(self) -> dict[str, int]:
+        """
+        The recorded interventions.
+
+        Returns
+        -------
+        dict[str, int]
+          for each node with an intervention (``"X[2]"``, or ``"C"`` for an atemporal variable), the index of its forced
+          value. It is a copy: changing it does not change the interventions.
+        """
+        return self._interventionsAsDict()
+
+    def targets(self) -> set[str]:
+        """
+        The targets of the next inference.
+
+        Returns
+        -------
+        set[str]
+          the base names of the targets: all the variables of the model if no target was added
+        """
+        return self._targetsAsSet()
 
     def logObservationProbability(self) -> float:
         """

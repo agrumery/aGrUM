@@ -55,6 +55,11 @@
 %ignore gum::KTBNInference<double>::addIntervention(const std::vector< std::pair< NodeKey, KTBNModality > >&);
 %ignore gum::KTBNInference<double>::addObservations(const std::vector< std::pair< NodeKey, KTBNModality > >&);
 
+// dict and set in Python (ktbnInference_after_templates.i)
+%ignore gum::KTBNInference<double>::observations;
+%ignore gum::KTBNInference<double>::interventions;
+%ignore gum::KTBNInference<double>::targets;
+
 // logObservationProbability is deprecated after 3.3.2 (calling it from the generated C++ would emit a deprecation
 // warning): rewritten in Python in ktbnInference_after_templates.i
 %ignore gum::KTBNInference<double>::logObservationProbability;

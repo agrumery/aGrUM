@@ -726,4 +726,37 @@ namespace gum_tests {
     CHECK(mcs.nbrIterations() > 0);
     clearCNet();
   }
+
+  // the summary of the engine (name, nodes, evidence, queries, whether the results are up to date)
+  // and the bounds of every state, readable only when the results are up to date
+  GUM_TEST(Summary) {
+    auto bn = gum::BayesNet< double >::fastPrototype("A->B");
+    bn.cpt("A").fillWith({0.25, 0.75});
+    bn.cpt("B").fillWith({0.5, 0.5, 0.5, 0.5});
+    gum::credal::CredalNet< double > cnet(bn, bn);
+
+    gum::credal::CNMonteCarloSampling< double > mcs(cnet);
+    CHECK_EQ(mcs.engineName(), "CNMonteCarloSampling");
+    CHECK_EQ(mcs.toString(),
+             "CNMonteCarloSampling{nodes: 2, evidence: 0, queries: 0, results: out of date}");
+    CHECK_THROWS_AS(mcs.posteriorsToString(), const gum::OperationNotAllowed&);
+
+    gum::NodeProperty< std::vector< bool > > query;
+    query.insert(bn.idFromName("B"), {false, true});
+    mcs.insertQuery(query);
+    mcs.makeInference();
+    CHECK_EQ(mcs.toString(),
+             "CNMonteCarloSampling{nodes: 2, evidence: 0, queries: 1, results: up to date}");
+    CHECK_EQ(mcs.posteriorsToString(),
+             "P(A=0|e) = [0.25, 0.25]\n"
+             "P(A=1|e) = [0.75, 0.75]\n"
+             "P(B=0|e) = [0.5, 0.5]\n"
+             "P(B=1|e) = [0.5, 0.5] QUERY\n");
+
+    mcs.addEvidence("A", 0);
+    CHECK_EQ(mcs.toString(),
+             "CNMonteCarloSampling{nodes: 2, evidence: 1, queries: 1, results: out of date}");
+    CHECK_THROWS_AS(mcs.posteriorsToString(), const gum::OperationNotAllowed&);
+  }
+
 }   // namespace gum_tests

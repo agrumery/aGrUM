@@ -258,6 +258,9 @@ namespace gum {
     /// returns a function restoring the current marginal targets
     std::function< void() > targetsRestorer_() override;
 
+    /// the number of marginal targets, as a field of toString()
+    std::string targetsToString_() const override;
+
     private:
     /// whether the actual targets are default
     bool _targeted_mode_;

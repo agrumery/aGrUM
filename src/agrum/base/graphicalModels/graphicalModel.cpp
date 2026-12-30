@@ -108,10 +108,7 @@ namespace gum {
   }
 
   std::string GraphicalModel::spaceCplxToString(double dSize, int dim, Size usedMem) {
-    std::string result;
-    if (dSize > 6) result = std::format("domainSize: 10^{:.6g}", dSize);
-    else result = std::format("domainSize: {}", (long long)std::round(std::pow(10.0, dSize)));
-
+    std::string result = domainSizeToString(dSize);
     result += std::format(", dim: {}, mem: ", dim);
 
     if (const Size go = usedMem / (1024 * 1024 * 1024); go > 0) result += std::format("{}Go ", go);
@@ -120,5 +117,10 @@ namespace gum {
     if (const Size ko = (usedMem / 1024) % 1024; ko > 0) result += std::format("{}Ko ", ko);
     result += std::format("{}o", usedMem % 1024);
     return result;
+  }
+
+  std::string GraphicalModel::domainSizeToString(double dSize) {
+    if (dSize > 6) return std::format("domainSize: 10^{:.6g}", dSize);
+    return std::format("domainSize: {}", (long long)std::round(std::pow(10.0, dSize)));
   }
 }   // namespace gum

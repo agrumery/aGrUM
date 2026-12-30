@@ -52,13 +52,16 @@
 
 %define IMPROVE_INFERENCE_API(classname...)
 %feature("shadow") gum::classname::setEvidence %{
-def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+@_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+def setEvidence(self, evs: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
     """
-    Erase all the evidences and apply addEvidence(key,value) for every pairs in evidces.
+    Erase all the evidences and apply addEvidence(key,value) for every pairs in evs.
+
+    If an element of ``evs`` raises an exception, the former evidence is already erased and the elements before it are kept.
 
     Parameters
     ----------
-    evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+    evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
       a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
     Raises
@@ -72,30 +75,39 @@ def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> N
     pyagrum.FatalError
         If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
         their loopy versions)
+    pyagrum.NotFound
+        If one name is not the name of a node
     pyagrum.UndefinedElement
-        If one node does not belong to the Bayesian network
+        If one id is not the id of a node
+
+    Warnings
+    --------
+    The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
     """
-    if isinstance(evidces, dict):
+    if isinstance(evs, dict):
       self.eraseAllEvidence()
-      for k,v in evidces.items():
+      for k,v in evs.items():
         self.addEvidence(k,v)
       return
-    elif isinstance(evidces, list): # should be a list of Tensor
+    elif isinstance(evs, list): # should be a list of Tensor
       self.eraseAllEvidence()
-      for p in evidces:
+      for p in evs:
         self.addEvidence(p)
       return
-    raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+    raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
 %}
 
 %feature("shadow") gum::classname::updateEvidence %{
-def updateEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
+@_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+def updateEvidence(self, evs: dict[typing.Any, typing.Any] | list[Tensor]) -> None:
     """
-    Apply chgEvidence(key,value) for every pairs in evidces (or addEvidence).
+    Apply chgEvidence(key,value) for every pairs in evs (or addEvidence).
+
+    If an element of ``evs`` raises an exception, the elements before it are already applied.
 
     Parameters
     ----------
-    evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+    evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
       a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
     Raises
@@ -109,26 +121,32 @@ def updateEvidence(self, evidces: dict[typing.Any, typing.Any] | list[Tensor]) -
       pyagrum.FatalError
         If one value is soft and the inference is a sampling one (Gibbs, Monte Carlo, Weighted, Importance and
         their loopy versions)
+      pyagrum.NotFound
+        If one name is not the name of a node
       pyagrum.UndefinedElement
-        If one node does not belong to the Bayesian network
+        If one id is not the id of a node
+
+    Warnings
+    --------
+    The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
     """
-    if isinstance(evidces, dict):
-      for k,v in evidces.items():
+    if isinstance(evs, dict):
+      for k,v in evs.items():
           if self.hasEvidence(k):
               self.chgEvidence(k,v)
           else:
               self.addEvidence(k,v)
       return
-    elif isinstance(evidces, list): # should be a list of Tensor
-      for p in evidces:
-          k=p.variable(0)
+    elif isinstance(evs, list): # should be a list of Tensor
+      for p in evs:
+          k=p.variable(0).name()
           if self.hasEvidence(k):
               self.chgEvidence(p)
           else:
               self.addEvidence(p)
       return
 
-    raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+    raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
 %}
 
 %ignore gum::classname::evidenceImpact(NodeId target, const NodeSet& evs);

@@ -279,6 +279,9 @@ namespace gum {
     /// returns a function restoring the current marginal and joint targets
     std::function< void() > targetsRestorer_() override;
 
+    /// the numbers of marginal and joint targets, as fields of toString()
+    std::string targetsToString_() const override;
+
     /// fired after a new Bayes net has been assigned to the engine
     void onModelChanged_(const GraphicalModel* bn) override;
 

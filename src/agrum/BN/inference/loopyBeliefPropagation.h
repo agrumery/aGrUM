@@ -72,6 +72,9 @@ namespace gum {
      */
     ~LoopyBeliefPropagation() override;
 
+    /// returns "LoopyBeliefPropagation", the name of this inference algorithm
+    std::string engineName() const override;
+
     protected:
     void onStateChanged_() override;
 

@@ -515,30 +515,43 @@ namespace gum {
 
     template < GUM_Numeric GUM_SCALAR >
     std::string InferenceEngine< GUM_SCALAR >::toString() const {
-      std::stringstream output;
-      output << std::endl;
+      return std::format("{}{{nodes: {}, evidence: {}, queries: {}, results: {}}}",
+                         engineName(),
+                         credalNet_->size(),
+                         evidence_.size(),
+                         query_.size(),
+                         resultsUpToDate_ ? "up to date" : "out of date");
+    }
 
-      // use cbegin() when available
-      for (const auto& elt: marginalMin_) {
-        Size esize = Size(elt.second.size());
+    template < GUM_Numeric GUM_SCALAR >
+    const NodeProperty< std::vector< bool > >& InferenceEngine< GUM_SCALAR >::queries() const {
+      return query_;
+    }
 
-        for (Size mod = 0; mod < esize; mod++) {
-          output << "P(" << credalNet_->current_bn().variable(elt.first).name() << "=" << mod
-                 << "|e) = [ ";
-          output << marginalMin_[elt.first][mod] << ", " << marginalMax_[elt.first][mod] << " ]";
+    template < GUM_Numeric GUM_SCALAR >
+    std::string InferenceEngine< GUM_SCALAR >::posteriorsToString() const {
+      checkResultsUpToDate_();
+      std::string output;
 
           if (!query_.empty()) {
             if (auto p_query = query_.tryGet(elt.first); p_query && (*p_query)[mod])
               output << " QUERY";
           }
 
-          output << std::endl;
+        for (Idx mod = 0; mod < var.domainSize(); ++mod) {
+          output += std::format("P({}={}|e) = [{}, {}]",
+                                var.name(),
+                                var.label(mod),
+                                lower[mod],
+                                upper[mod]);
+          if (p_query && (*p_query)[mod]) output += " QUERY";
+          output += '\n';
         }
 
         output << std::endl;
       }
 
-      return output.str();
+      return output;
     }
 
     template < GUM_Numeric GUM_SCALAR >

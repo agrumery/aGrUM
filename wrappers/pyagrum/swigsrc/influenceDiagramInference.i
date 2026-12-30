@@ -47,14 +47,17 @@
 
 %define IMPROVE_LIMID_INFERENCE_API(classname)
 %feature("shadow") gum::classname<double>::setEvidence %{
-def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[pyagrum.Tensor]) -> None:
+@_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+def setEvidence(self, evs: dict[typing.Any, typing.Any] | list[pyagrum.Tensor]) -> None:
     """
-    Erase all the evidences and apply addEvidence(key,value) for every pairs in evidces.
+    Erase all the evidences and apply addEvidence(key,value) for every pairs in evs.
+
+    If an element of ``evs`` raises an exception, the former evidence is already erased and the elements before it are kept.
 
     Parameters
     ----------
-    evidces : dict
-      a dict of evidences
+    evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+      a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood), or a list of likelihoods, each a `pyagrum.Tensor` with one variable.
 
     Raises
     ------
@@ -64,25 +67,38 @@ def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[pyagrum.Tenso
         If the size of a value is different from the domain side of the node
       pyagrum.InvalidArgument
         If one value has a negative or non-finite value, or is a vector of 0s
+      pyagrum.NotFound
+        If one name is not the name of a node
       pyagrum.UndefinedElement
-        If one node does not belong to the influence diagram
+        If one id is not the id of a node
+
+    Warnings
+    --------
+    The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
     """
-    if not isinstance(evidces, dict):
-        raise TypeError("setEvidence parameter must be a dict, not %s"%(type(evidces)))
+    if not isinstance(evs, (dict, list)):
+        raise TypeError("setEvidence parameter must be a dict or a list, not %s"%(type(evs)))
     self.eraseAllEvidence()
-    for k,v in evidces.items():
-        self.addEvidence(k,v)
+    if isinstance(evs, dict):
+        for k,v in evs.items():
+            self.addEvidence(k,v)
+    else: # should be a list of Tensor
+        for p in evs:
+            self.addEvidence(p)
 %}
 
 %feature("shadow") gum::classname<double>::updateEvidence %{
-def updateEvidence(self, evidces: dict[typing.Any, typing.Any] | list[pyagrum.Tensor]) -> None:
+@_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+def updateEvidence(self, evs: dict[typing.Any, typing.Any] | list[pyagrum.Tensor]) -> None:
     """
-    Apply chgEvidence(key,value) for every pairs in evidces (or addEvidence).
+    Apply chgEvidence(key,value) for every pairs in evs (or addEvidence).
+
+    If an element of ``evs`` raises an exception, the elements before it are already applied.
 
     Parameters
     ----------
-    evidces : dict
-      a dict of evidences
+    evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+      a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood), or a list of likelihoods, each a `pyagrum.Tensor` with one variable.
 
     Raises
     ------
@@ -92,17 +108,30 @@ def updateEvidence(self, evidces: dict[typing.Any, typing.Any] | list[pyagrum.Te
         If the size of a value is different from the domain side of the node
       pyagrum.InvalidArgument
         If one value has a negative or non-finite value, or is a vector of 0s
+      pyagrum.NotFound
+        If one name is not the name of a node
       pyagrum.UndefinedElement
-        If one node does not belong to the Bayesian network
-    """
-    if not isinstance(evidces, dict):
-        raise TypeError("setEvidence parameter must be a dict, not %s"%(type(evidces)))
+        If one id is not the id of a node
 
-    for k,v in evidces.items():
-        if self.hasEvidence(k):
-            self.chgEvidence(k,v)
-        else:
-            self.addEvidence(k,v)
+    Warnings
+    --------
+    The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
+    """
+    if not isinstance(evs, (dict, list)):
+        raise TypeError("updateEvidence parameter must be a dict or a list, not %s"%(type(evs)))
+
+    if isinstance(evs, dict):
+        for k,v in evs.items():
+            if self.hasEvidence(k):
+                self.chgEvidence(k,v)
+            else:
+                self.addEvidence(k,v)
+    else: # should be a list of Tensor
+        for p in evs:
+            if self.hasEvidence(p.variable(0).name()):
+                self.chgEvidence(p)
+            else:
+                self.addEvidence(p)
 %}
 
 // a single method taking a list of names and/or ids (in the order of the decisions)

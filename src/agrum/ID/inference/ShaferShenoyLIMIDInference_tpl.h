@@ -71,6 +71,11 @@ namespace gum {
   }
 
   template < GUM_Numeric GUM_SCALAR >
+  std::string ShaferShenoyLIMIDInference< GUM_SCALAR >::engineName() const {
+    return "ShaferShenoyLIMIDInference";
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
   ShaferShenoyLIMIDInference< GUM_SCALAR >::~ShaferShenoyLIMIDInference() {
     GUM_DESTRUCTOR(ShaferShenoyLIMIDInference);
   }

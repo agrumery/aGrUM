@@ -433,4 +433,22 @@ namespace gum_tests {
     CHECK_NOTHROW(gum::credal::CredalNet< double >(good, GET_RESSOURCES_PATH("cn/2Umax.bif")));
   }
 
+  // toString is a summary (numbers of nodes, arcs, vertices); verticesToString gives the vertices
+  GUM_TEST(Summary) {
+    auto bmin = gum::BayesNet< double >::fastPrototype("A->B");
+    bmin.cpt("A").fillWith({0.2, 0.6});
+    bmin.cpt("B").fillWith({0.5, 0.5, 0.1, 0.9});
+    auto bmax = gum::BayesNet< double >(bmin);
+    bmax.cpt("A").fillWith({0.4, 0.8});
+
+    // A in [0.2, 0.4] x [0.6, 0.8]: 2 vertices; each row of B: a single vertex
+    gum::credal::CredalNet< double > cnet(bmin, bmax);
+    CHECK_EQ(cnet.toString(),
+             "CredalNet{nodes: 2, arcs: 1, domainSize: 4, vertices: 4 (max 2 per row)}");
+
+    const auto vertices = cnet.verticesToString();
+    CHECK_NE(vertices.find("A:"), std::string::npos);
+    CHECK_NE(vertices.find("<A:1> : [[0.1 , 0.9]]"), std::string::npos);
+  }
+
 }   // end of namespace gum_tests
