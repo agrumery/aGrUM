@@ -1161,50 +1161,6 @@ namespace gum {
       return eps;
     }
 
-    /*
-      // old openMP code:
-      GUM_SCALAR eps = 0;
-      #pragma omp parallel
-      {
-        GUM_SCALAR tEps = 0;
-        GUM_SCALAR delta;
-
-        /// int tId = getThreadNumber();
-        int nsize = int(marginalMin_.size());
-
-        #pragma omp for
-
-        for (int i = 0; i < nsize; i++) {
-          auto dSize = marginalMin_[i].size();
-
-          for (Size j = 0; j < dSize; j++) {
-            // on min
-            delta = marginalMin_[i][j] - oldMarginalMin_[i][j];
-            delta = (delta < 0) ? (-delta) : delta;
-            tEps  = (tEps < delta) ? delta : tEps;
-
-            // on max
-            delta = marginalMax_[i][j] - oldMarginalMax_[i][j];
-            delta = (delta < 0) ? (-delta) : delta;
-            tEps  = (tEps < delta) ? delta : tEps;
-
-            oldMarginalMin_[i][j] = marginalMin_[i][j];
-            oldMarginalMax_[i][j] = marginalMax_[i][j];
-          }
-        }   // end of : all variables
-
-        #pragma omp critical(epsilon_max)
-        {
-        #pragma omp flush(eps)
-          eps = (eps < tEps) ? tEps : eps;
-        }
-      }
-
-      return eps;
-    }
-    */
-
-
     template < GUM_Numeric GUM_SCALAR >
     void InferenceEngine< GUM_SCALAR >::dispatchMarginalsToThreads_() {
       // we compute the number of elements in the 2 loops (over i,j in marginalMin_[i][j])

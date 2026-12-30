@@ -343,35 +343,6 @@ namespace gum {
                             : this->threadRanges_);
     }
 
-    /*
-      // old openMP code :
-      #pragma omp parallel
-      {
-        int  threadId = threadsOMP::getThreadNumber();
-        long nsize    = long(workingSet_[threadId]->size());
-
-        #pragma omp for
-        for (long i = 0; i < nsize; i++) {
-          Size dSize = Size(l_marginalMin_[threadId][i].size());
-
-          for (Size j = 0; j < dSize; j++) {
-            Size tsize = Size(l_marginalMin_.size());
-
-            // go through all threads
-            for (Size tId = 0; tId < tsize; tId++) {
-              if (l_marginalMin_[tId][i][j] < this->marginalMin_[i][j])
-                this->marginalMin_[i][j] = l_marginalMin_[tId][i][j];
-
-              if (l_marginalMax_[tId][i][j] > this->marginalMax_[i][j])
-                this->marginalMax_[i][j] = l_marginalMax_[tId][i][j];
-            }   // end of : all threads
-          }     // end of : all modalities
-        }       // end of : all variables
-      }         // end of : parallel region
-    }
-    */
-
-
     template < GUM_Numeric GUM_SCALAR, class BNInferenceEngine >
     const GUM_SCALAR MultipleInferenceEngine< GUM_SCALAR, BNInferenceEngine >::computeEpsilon_() {
       // compute the number of threads (avoid nested threads)
@@ -434,77 +405,6 @@ namespace gum {
       return eps;
     }
 
-    /*
-     // old openMP code :
-      GUM_SCALAR eps = 0;
-      #pragma omp parallel
-      {
-        GUM_SCALAR tEps = 0;
-        GUM_SCALAR delta;
-
-        int  tId   = threadsOMP::getThreadNumber();
-        long nsize = long(workingSet_[tId]->size());
-
-        #pragma omp for
-        for (long i = 0; i < nsize; i++) {
-          Size dSize = Size(l_marginalMin_[tId][i].size());
-          std::cout << omp_get_num_threads() << std::endl;
-
-          for (Size j = 0; j < dSize; j++) {
-            // on min
-            delta = this->marginalMin_[i][j] - this->oldMarginalMin_[i][j];
-            delta = (delta < 0) ? (-delta) : delta;
-            tEps  = (tEps < delta) ? delta : tEps;
-
-            // on max
-            delta = this->marginalMax_[i][j] - this->oldMarginalMax_[i][j];
-            delta = (delta < 0) ? (-delta) : delta;
-            tEps  = (tEps < delta) ? delta : tEps;
-
-            this->oldMarginalMin_[i][j] = this->marginalMin_[i][j];
-            this->oldMarginalMax_[i][j] = this->marginalMax_[i][j];
-          }
-        }   // end of : all variables
-
-        #pragma omp critical(epsilon_max)
-        {
-        #pragma omp flush(eps)
-          eps = (eps < tEps) ? tEps : eps;
-        }
-
-      }   // end of : parallel region
-      return eps;
-    }
-    */
-
-    template < GUM_Numeric GUM_SCALAR, class BNInferenceEngine >
-    void MultipleInferenceEngine< GUM_SCALAR, BNInferenceEngine >::updateOldMarginals_() {
-#pragma omp parallel
-      {
-        int  threadId = threadsOMP::getThreadNumber();
-        long nsize    = long(workingSet_[threadId]->size());
-
-#pragma omp for
-
-        for (long i = 0; i < nsize; i++) {
-          Size dSize = Size(l_marginalMin_[threadId][i].size());
-
-          for (Size j = 0; j < dSize; j++) {
-            Size tsize = Size(l_marginalMin_.size());
-
-            // go through all threads
-            for (Size tId = 0; tId < tsize; tId++) {
-              if (l_marginalMin_[tId][i][j] < this->oldMarginalMin_[i][j])
-                this->oldMarginalMin_[i][j] = l_marginalMin_[tId][i][j];
-
-              if (l_marginalMax_[tId][i][j] > this->oldMarginalMax_[i][j])
-                this->oldMarginalMax_[i][j] = l_marginalMax_[tId][i][j];
-            }   // end of : all threads
-          }   // end of : all modalities
-        }   // end of : all variables
-      }   // end of : parallel region
-    }
-
     template < GUM_Numeric GUM_SCALAR, class BNInferenceEngine >
     void MultipleInferenceEngine< GUM_SCALAR, BNInferenceEngine >::verticesFusion_() {
       // don't create threads if there are no vertices saved
@@ -545,38 +445,6 @@ namespace gum {
       ThreadExecutor::execute(real_nb_threads, threadedExec, Idx(0), ranges);
     }
 
-    /*
-      // old openMP code :
-      #pragma omp parallel
-      {
-        int  threadId = threadsOMP::getThreadNumber();
-        Size nsize    = Size(workingSet_[threadId]->size());
-
-        #pragma omp for
-        for (long i = 0; i < long(nsize); i++) {
-          Size tsize = Size(l_marginalMin_.size());
-
-          // go through all threads
-          for (long tId = 0; tId < long(tsize); tId++) {
-            auto& nodeThreadCredalSet = l_marginalSets_[tId][i];
-
-            // for each vertex, if we are at any opt marginal, add it to the set
-            for (const auto& vtx: nodeThreadCredalSet) {
-              // we run redundancy elimination at each step
-              // because there could be 100000 threads and the set will be so
-              // huge
-              // ...
-              // BUT not if vertices are of dimension 2 ! opt check and equality
-              // should be enough
-              _infE_::updateCredalSets_(i, vtx, (vtx.size() > 2) ? true : false);
-            }   // end of : nodeThreadCredalSet
-          }     // end of : all threads
-        }       // end of : all variables
-      }         // end of : parallel region
-    }
-    */
-
-
     template < GUM_Numeric GUM_SCALAR, class BNInferenceEngine >
     void MultipleInferenceEngine< GUM_SCALAR, BNInferenceEngine >::expFusion_() {
       // don't create threads if there are no expectations to compute
@@ -615,76 +483,6 @@ namespace gum {
       const auto ranges = gum::dispatchRangeToThreads(0, nsize, (unsigned int)(real_nb_threads));
       ThreadExecutor::execute(real_nb_threads, threadedExec, Idx(0), ranges);
     }
-
-    /*
-      // old openMP code :
-      // don't create threads if there are no modalities to compute expectations
-      if (this->modal_.empty()) return;
-
-      // we can compute expectations from vertices of the final credal set
-      if (_infE_::storeVertices_) {
-      #pragma omp parallel
-        {
-          int threadId = threadsOMP::getThreadNumber();
-
-          if (!this->l_modal_[threadId].empty()) {
-            Size nsize = Size(workingSet_[threadId]->size());
-
-            #pragma omp for
-            for (long i = 0; i < long(nsize); i++) {   // i needs to be signed (due to omp with
-                                                       // visual c++ 15)
-              std::string var_name = workingSet_[threadId]->variable(i).name();
-              auto        delim    = var_name.find_first_of("_");
-              var_name             = var_name.substr(0, delim);
-
-              if (!l_modal_[threadId].exists(var_name)) continue;
-
-              for (const auto& vertex: _infE_::marginalSets_[i]) {
-                GUM_SCALAR exp   = 0;
-                Size       vsize = Size(vertex.size());
-
-                for (Size mod = 0; mod < vsize; mod++)
-                  exp += vertex[mod] * l_modal_[threadId][var_name][mod];
-
-                if (exp > _infE_::expectationMax_[i]) _infE_::expectationMax_[i] = exp;
-
-                if (exp < _infE_::expectationMin_[i]) _infE_::expectationMin_[i] = exp;
-              }
-            }   // end of : each variable parallel for
-          }     // end of : if this thread has modals
-        }       // end of parallel region
-        return;
-      }
-
-      #pragma omp parallel
-      {
-        int threadId = threadsOMP::getThreadNumber();
-
-        if (!this->l_modal_[threadId].empty()) {
-          Size nsize = Size(workingSet_[threadId]->size());
-          #pragma omp for
-          for (long i = 0; i < long(nsize);
-               i++) {   // long instead of Idx due to omp for visual C++15
-            std::string var_name = workingSet_[threadId]->variable(i).name();
-            auto        delim    = var_name.find_first_of("_");
-            var_name             = var_name.substr(0, delim);
-
-            if (!l_modal_[threadId].exists(var_name)) continue;
-
-            Size tsize = Size(l_expectationMax_.size());
-
-            for (Idx tId = 0; tId < tsize; tId++) {
-              if (l_expectationMax_[tId][i] > this->expectationMax_[i])
-                this->expectationMax_[i] = l_expectationMax_[tId][i];
-
-              if (l_expectationMin_[tId][i] < this->expectationMin_[i])
-                this->expectationMin_[i] = l_expectationMin_[tId][i];
-            }   // end of : each thread
-          }     // end of : each variable
-        }       // end of : if modals not empty
-      }         // end of : parallel region
-    }
-    */
 
     template < GUM_Numeric GUM_SCALAR, class BNInferenceEngine >
     void MultipleInferenceEngine< GUM_SCALAR, BNInferenceEngine >::optFusion_() {

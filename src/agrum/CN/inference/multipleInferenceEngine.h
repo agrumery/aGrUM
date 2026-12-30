@@ -203,15 +203,6 @@ namespace gum {
        */
       inline const GUM_SCALAR computeEpsilon_() override;
 
-      /**
-       * Update old marginals (from current marginals). Call this once to
-       * initialize
-       * old marginals (after burn-in for example) and then use computeEpsilon_
-       * which
-       * does the same job but compute epsilon too.
-       */
-      void updateOldMarginals_();
-
       /// @}
 
       /// @name Proptected post-inference methods
