@@ -11,4 +11,4 @@ ie = gum.CNGL2U(cn)
 ie.makeInference()
 lo, hi = ie.posteriorBounds("B")
 [round(p, 4) for p in lo.tolist()], [round(p, 4) for p in hi.tolist()]
-# ([0.1, 0.38], [0.62, 0.9])
+# ([0.34, 0.38], [0.62, 0.66])

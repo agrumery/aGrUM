@@ -10,6 +10,6 @@ cn = gum.CredalNet(bnmin, bnmax)
 ie = gum.CNGL2U(cn)
 ie.makeInference()
 [round(p, 4) for p in ie.posteriorMin("B").tolist()]
-# [0.1, 0.38]
+# [0.34, 0.38]
 [round(p, 4) for p in ie.posteriorMax("B").tolist()]
-# [0.62, 0.9]
+# [0.62, 0.66]

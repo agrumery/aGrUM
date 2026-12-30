@@ -71,6 +71,9 @@ namespace gum {
      * child of all its bits, is 1 if and only if the bits encode k. A binary variable is kept as
      * one bit, of the same name.
      *
+     * Given lower bits impossible with a vertex, this vertex does not count in the bounds of the
+     * bit; given lower bits impossible with all of them, the bit is uniform.
+     *
      * This binarization is used by CNGL2U, on a network whose credal sets are not enlarged by it.
      */
     template < GUM_Numeric GUM_SCALAR >

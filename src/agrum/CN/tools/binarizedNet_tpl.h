@@ -209,17 +209,18 @@ namespace gum {
               if (i > 0) {
                 GUM_SCALAR den = distri[0] + distri[1];
 
-                if (den == 0) {
-                  distri[0] = 0;
-                  distri[1] = 0;
-                } else {
-                  distri[0] /= den;
-                  distri[1] /= den;
-                }
+                // the lower bits are impossible with this vertex: it says nothing on this bit
+                if (den == 0) continue;
+
+                distri[0] /= den;
+                distri[1] /= den;
               }
 
               pvar_cpt.push_back(distri);
             }   // end of old distris
+
+            // lower bits impossible with every vertex: a row never reached, without information
+            if (pvar_cpt.empty()) pvar_cpt.push_back({GUM_SCALAR(0.5), GUM_SCALAR(0.5)});
 
             // get min/max approx, 2 vertices
             std::vector< std::vector< GUM_SCALAR > > vertices(2, std::vector< GUM_SCALAR >(2, 1));

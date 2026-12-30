@@ -316,6 +316,44 @@ namespace gum_tests {
     }
   }
 
+  // a vertex for which the lower bits of a control node are impossible is ignored. The bounds are
+  // then exact on chains and forks of binary variables, if the vertices of each row are sorted: the
+  // first bit of a control node is the rank of the vertex, the same one in all the rows at the
+  // optimum (if it changed with the row, the loopy propagation would lose this dependence)
+  GUM_TEST(ExactOnBinaryChains) {
+    const auto bn = gum::BayesNet< double >::fastPrototype("S->R");
+    CN         cn(bn, bn);
+    cn.setAllVertices("S", {{{0.8, 0.2}, {0.6, 0.4}}});
+    cn.setAllVertices("R", {{{0.9, 0.1}, {0.8, 0.2}}, {{0.5, 0.5}, {0.4, 0.6}}});
+    GL2U ie(cn);
+    ie.makeInference();
+    CHECK_EQ(valuesOf(ie.posteriorMin("R"))[1], doctest::Approx(0.18));   // 0.8 * 0.1 + 0.2 * 0.5
+    CHECK_EQ(valuesOf(ie.posteriorMax("R"))[1], doctest::Approx(0.36));   // 0.6 * 0.2 + 0.4 * 0.6
+
+    for (const std::string structure: {"A->B", "A->B->C", "A->B;A->C"}) {
+      CAPTURE(structure);
+      auto net = randomNet(structure, 2);
+      for (const auto node: net.nodes()) {
+        auto rows = net.srcCredalSets()[node];
+        for (auto& row: rows)
+          std::ranges::sort(row);
+        net.setAllVertices(node, rows);
+      }
+      GL2U engine(net);
+      engine.makeInference();
+      for (const auto node: net.nodes()) {
+        const auto& name = net.variable(node).name();
+        const auto  lo   = valuesOf(engine.posteriorMin(name)),
+                    hi   = valuesOf(engine.posteriorMax(name));
+        for (gum::Idx k = 0; k < 2; ++k) {
+          const auto [low, high] = boundsOf(net, {{name, k}});
+          CHECK_EQ(lo[k], doctest::Approx(low));
+          CHECK_EQ(hi[k], doctest::Approx(high));
+        }
+      }
+    }
+  }
+
   // the engine works on its own networks: the same bounds as a loopy propagation on binarizedCN()
   // for the binary variables, and the credal net given to the inference is not changed
   GUM_TEST(NonBinaryCredalNetIsBinarizedByTheEngine) {

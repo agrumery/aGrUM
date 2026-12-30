@@ -13,4 +13,4 @@ ie.makeInference()
 tuple(round(e, 4) for e in ie.dynamicExpectationMax("X"))  # the upper expectation of X at each time step
 # (0.6, 0.54)
 tuple(round(e, 4) for e in ie.dynamicExpectationMin("X"))  # the lower expectation of X at each time step
-# (0.4, 0.1)
+# (0.4, 0.26)
