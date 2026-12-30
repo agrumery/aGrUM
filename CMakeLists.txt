@@ -67,7 +67,6 @@ set(CMAKE_INSTALL_PREFIX ${BACKUP_CMAKE_INSTALL_PREFIX})
 # pip has no shared-prefix/find_package mechanism across wheels to exploit.
 option(BUILD_SHARED_LIBS "build shared|static libs" ON)
 option(BUILD_PYTHON "build python bindings" OFF)
-option(USE_OPENMP "use openmp" ON)
 
 set(AGRUM_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src)
 set(AGRUM_BINARY_DIR ${CMAKE_CURRENT_BINARY_DIR})
@@ -76,12 +75,21 @@ list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/cmake)
 
 set(LIBAGRUM "agrum")
 include(CompilOptions.agrum)
-if (USE_OPENMP)
-    include(openMP)
+if (DEFINED USE_OPENMP)
+    message(DEPRECATION "USE_OPENMP is deprecated after 3.5.1 and ignored, use GUM_THREADS=omp|stl instead")
+    unset(USE_OPENMP CACHE)
 endif ()
 
 enable_testing()
 
+# pyAgrum always uses the STL threads: OpenMP may deadlock after a fork() (multiprocessing in Python).
+# To be set before include(threads): the definitions and links below reach every target.
+if (BUILD_PYTHON)
+    if (GUM_THREADS MATCHES "omp")
+        message(STATUS "pyAgrum: GUM_THREADS=omp ignored, STL threads used")
+    endif ()
+    set(GUM_THREADS "stl" CACHE STRING "threads flavor std/omp" FORCE)
+endif ()
 include(threads)
 
 # Toolchain-wide compile requirements, set via directory scope (add_compile_definitions /

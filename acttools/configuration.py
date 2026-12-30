@@ -462,7 +462,7 @@ def configure_cli_options(current: dict[str, str | bool]) -> None:
   cfg.parser.add_argument(
     "-tt",
     "--threads",
-    help="defines the preferred kind of threads used by aGrUM: {omp|stl}.",
+    help="defines the preferred kind of threads used by aGrUM: {omp|stl} (pyAgrum always uses stl).",
     choices=["omp", "stl"],
     dest="threads",
     default="omp",

@@ -88,6 +88,8 @@ corrected.
           `DiscreteTypeProcessor.audit` ignored a proportion of distinct values.
         - **Crashes**: `Instantiation.add` and `addVarsFromModel` of a temporary object, `BayesNetFragment` after the
           deletion of its Bayes net, `KTBNLearner` with real numbers.
+        - **Threads**: always the standard threads (the Linux wheel used OpenMP: `import pyagrum` failed without
+          `libgomp`, a parallel computation in a child process created by `fork()` could block).
         - Smaller fixes: `NotFound` names the variable or the name; `maxIn`/`maxOut` with negative values;
           `Instantiation.fromdict` with numpy integers; listeners no longer called by the destruction of a model.
 
@@ -150,6 +152,8 @@ corrected.
           `1e+16` is; `1.0` accepted for 1 by the integer variables; a continuous variable raises `TypeError`.
         - **PRM**: classes with several parameters: same name from one run to the next, instances with parameters that
           differ only after the 6th digit no longer merged.
+        - **Threads**: OpenMP only with `GUM_THREADS=omp` (it was also linked with `stl`); the CMake option
+          `USE_OPENMP` is deprecated after 3.5.1 and ignored.
         - Smaller fixes: `gum::replace` and `Rational::continuedFracFirst` (NaN) could loop forever; `maxIn`/`maxOut`
           with negative values; the destruction of a graph no longer fires `onArcDeleted` nor `onEdgeDeleted`.
 

@@ -90,9 +90,7 @@ set(AGRUM_FILE_VERSION "${CMAKE_CURRENT_SOURCE_DIR}/../../VERSION.txt")
 include(${AGRUM_FILE_VERSION})
 include("${AGRUM_SOURCE_DIR}/cmake/Config.agrum.cmake")
 
-# pyAgrum forces STL threads to avoid OpenMP + fork() deadlocks when Python uses multiprocessing
-set(GUM_THREADS "stl" CACHE STRING "threads flavor" FORCE)
-message(STATUS "pyAgrum: forcing STL threads (OpenMP disabled to prevent fork/OpenMP deadlocks)")
+# GUM_THREADS is always stl here (see the root CMakeLists.txt)
 include("${AGRUM_SOURCE_DIR}/cmake/threads.cmake")
 
 configure_file("${AGRUM_SOURCE_DIR}/cmake/config.h.in" "${CMAKE_CURRENT_BINARY_DIR}/agrum/config.h")
