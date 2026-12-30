@@ -51,6 +51,7 @@
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 
 #  include <regex>
+#  include <sstream>
 
 #  include <agrum/base/core/configuration/configuration.h>
 

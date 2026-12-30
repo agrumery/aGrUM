@@ -49,7 +49,6 @@
  */
 #include <cmath>
 #include <limits>
-#include <sstream>
 #include <utility>
 
 #include <agrum/agrum.h>

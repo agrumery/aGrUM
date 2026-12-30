@@ -52,7 +52,6 @@
 #include <fstream>
 #include <iostream>
 #include <set>
-#include <sstream>
 #include <vector>
 
 #include <agrum/agrum.h>

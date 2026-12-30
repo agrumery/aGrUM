@@ -49,7 +49,6 @@
 #define GUM_INTERFACE_GRAPH_H
 
 #include <list>
-#include <sstream>
 #include <string>
 
 #include <agrum/PRM/PRM.h>

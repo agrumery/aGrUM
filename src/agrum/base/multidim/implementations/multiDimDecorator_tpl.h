@@ -49,6 +49,7 @@
  */
 
 #include <mutex>
+#include <sstream>
 
 // include the operators that will be used by the decorators
 #include <agrum/base/multidim/implementations/multiDimDecorator.h>

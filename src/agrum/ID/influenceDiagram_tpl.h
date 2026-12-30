@@ -51,6 +51,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <format>
 #include <functional>
 #include <iostream>
 #include <memory>
@@ -300,21 +301,20 @@ namespace gum {
 
   template < GUM_Numeric GUM_SCALAR >
   std::string InfluenceDiagram< GUM_SCALAR >::toString() const {
-    std::stringstream output;
-
-    output << "Influence Diagram{" << std::endl;
-    output << std::format("  chance: {},\n", chanceNodeSize());
-    output << std::format("  utility: {},\n", utilityNodeSize());
-    output << std::format("  decision: {},\n", decisionNodeSize());
-    output << std::format("  arcs: {},\n", dag().sizeArcs());
-
-    if (double dSize = log10DomainSize(); dSize > 6)
-      output << std::format("  domainSize: 10^{}", dSize);
-    else output << std::format("  domainSize: {}", std::round(std::pow(10.0, dSize)));
-
-    output << std::endl << "}";
-
-    return output.str();
+    const double dSize = log10DomainSize();
+    return std::format("Influence Diagram{{\n"
+                       "  chance: {},\n"
+                       "  utility: {},\n"
+                       "  decision: {},\n"
+                       "  arcs: {},\n"
+                       "  domainSize: {}\n"
+                       "}}",
+                       chanceNodeSize(),
+                       utilityNodeSize(),
+                       decisionNodeSize(),
+                       dag().sizeArcs(),
+                       dSize > 6 ? std::format("10^{}", dSize)
+                                 : std::format("{}", std::round(std::pow(10.0, dSize))));
   }
 
   // ===========================================================================

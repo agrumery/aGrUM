@@ -51,7 +51,6 @@
 #define GUM_MULTIDIM_BUCKET_H
 
 #include <climits>
-#include <sstream>
 
 #include <agrum/base/core/bijection.h>
 #include <agrum/base/multidim/implementations/multiDimArray.h>

@@ -50,7 +50,6 @@
  */
 
 #include <iostream>
-#include <sstream>
 #include <string>
 
 #include <agrum/base/core/hashTable.h>

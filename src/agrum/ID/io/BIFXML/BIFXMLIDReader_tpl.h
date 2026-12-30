@@ -46,7 +46,6 @@
 
 #  include <fstream>
 #  include <iostream>
-#  include <sstream>
 
 #  include <agrum/ID/io/BIFXML/BIFXMLIDReader.h>
 

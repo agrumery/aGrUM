@@ -51,7 +51,6 @@
 #define GUM_LEARNING_BN_LEARNER_H
 
 #include <algorithm>
-#include <sstream>
 #include <vector>
 
 #include <agrum/agrum.h>

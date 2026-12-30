@@ -50,6 +50,8 @@
  */
 
 // To simply IDE parsing
+#include <sstream>
+
 #include <agrum/base/core/bijection.h>
 
 namespace gum {

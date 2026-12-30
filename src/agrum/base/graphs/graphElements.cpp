@@ -44,8 +44,9 @@
  *
  * @author Christophe GONZALES(_at_AMU) and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
+#include <format>
 #include <iostream>
-#include <sstream>
+#include <string>
 
 #include <agrum/agrum.h>
 
@@ -57,6 +58,18 @@
 
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 
+std::format_context::iterator std::formatter< gum::Edge >::format(const gum::Edge&     edge,
+                                                                  std::format_context& ctx) const {
+  return std::formatter< std::string >::format(std::format("{}--{}", edge.first(), edge.second()),
+                                               ctx);
+}
+
+std::format_context::iterator std::formatter< gum::Arc >::format(const gum::Arc&      arc,
+                                                                 std::format_context& ctx) const {
+  return std::formatter< std::string >::format(std::format("{}->{}", arc.first(), arc.second()),
+                                               ctx);
+}
+
 namespace gum {
 
   ////////////////////////////////////////////////////////////////
@@ -64,12 +77,12 @@ namespace gum {
 
   /// A \c << operator for edges
   std::ostream& operator<<(std::ostream& stream, const Edge& edge) {
-    return (stream << edge.first() << "--" << edge.second());
+    return stream << std::format("{}", edge);
   }
 
   /// A \c << operator for arcs
   std::ostream& operator<<(std::ostream& stream, const Arc& arc) {
-    return (stream << arc.first() << "->" << arc.second());
+    return stream << std::format("{}", arc);
   }
 
 } /* namespace gum */

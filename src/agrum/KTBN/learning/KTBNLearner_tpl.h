@@ -49,8 +49,8 @@
  */
 
 #include <filesystem>
+#include <format>
 #include <fstream>
-#include <sstream>
 
 #include <agrum/base/core/configuration/configuration.h>
 #include <agrum/base/database/CSVParser.h>
@@ -797,24 +797,26 @@ namespace gum::learning {
   std::string KTBNLearner< GUM_SCALAR >::toString() const {
     // Emit a k-TBN-specific header, then delegate score/algo/prior/constraint
     // details to each internal learner's toString().
-    std::stringstream s;
-    s << "k                 : " << k() << '\n';
-    s << "Variables         : " << nbCols() << " (" << _prior_ktbn_.nbTemporalVars()
-      << " temporal, " << _prior_ktbn_.nbAtemporalVars() << " atemporal)" << '\n';
-    s << "Transition rows   : " << _transitionLearner_->nbRows() << '\n';
-    s << "Initial rows      : " << _initialLearner_->nbRows() << '\n';
-    s << '\n';
-    s << "=== Transition learner (arcs into slice " << (k() - 1) << ") ===" << '\n';
-    s << _transitionLearner_->toString();
-    s << '\n';
-    s << "=== Initial learner (slices 0.." << (k() - 2) << ") ===" << '\n';
-    s << _initialLearner_->toString();
-    if (_atemporalLearner_) {
-      s << '\n';
-      s << "=== Atemporal learner (atemporal->atemporal arcs) ===" << '\n';
-      s << _atemporalLearner_->toString();
-    }
-    return s.str();
+    std::string s = std::format("k                 : {}\n"
+                                "Variables         : {} ({} temporal, {} atemporal)\n"
+                                "Transition rows   : {}\n"
+                                "Initial rows      : {}\n\n",
+                                k(),
+                                nbCols(),
+                                _prior_ktbn_.nbTemporalVars(),
+                                _prior_ktbn_.nbAtemporalVars(),
+                                _transitionLearner_->nbRows(),
+                                _initialLearner_->nbRows());
+    s += std::format("=== Transition learner (arcs into slice {}) ===\n{}\n",
+                     k() - 1,
+                     _transitionLearner_->toString());
+    s += std::format("=== Initial learner (slices 0..{}) ===\n{}",
+                     k() - 2,
+                     _initialLearner_->toString());
+    if (_atemporalLearner_)
+      s += std::format("\n=== Atemporal learner (atemporal->atemporal arcs) ===\n{}",
+                       _atemporalLearner_->toString());
+    return s;
   }
 
   template < GUM_Numeric GUM_SCALAR >

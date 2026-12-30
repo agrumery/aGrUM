@@ -48,6 +48,8 @@
  * @author Lionel TORTI and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
 
+#include <sstream>
+
 #include <agrum/PRM/gspan/edgeGrowth.h>
 
 namespace gum {

@@ -48,6 +48,8 @@
  * @author Lionel TORTI and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
 
+#include <format>
+
 #include <agrum/PRM/instanceBayesNet.h>   // to ease IDE parser
 
 namespace gum {
@@ -159,27 +161,26 @@ namespace gum {
 
     template < GUM_Numeric GUM_SCALAR >
     std::string InstanceBayesNet< GUM_SCALAR >::toDot() const {
-      std::string       tab = "  ";
-      std::stringstream output;
-      output << std::format("digraph \"{}\" {{\n", _inst_->name());
+      const std::string tab    = "  ";
+      std::string       output = std::format("digraph \"{}\" {{\n", _inst_->name());
 
       for (const auto node: this->nodes()) {
         if (this->children(node).size() > 0) {
           const NodeSet& children = this->children(node);
 
           for (const auto chi: children) {
-            output << std::format("{}\"{}\" -> \"{}\";\n",
+            output += std::format("{}\"{}\" -> \"{}\";\n",
                                   tab,
                                   variable(node).name(),
                                   variable(chi).name());
           }
         } else if (this->parents(node).size() == 0) {
-          output << std::format("{}\"{}\";\n", tab, variable(node).name());
+          output += std::format("{}\"{}\";\n", tab, variable(node).name());
         }
       }
 
-      output << "}\n";
-      return output.str();
+      output += "}\n";
+      return output;
     }
 
   } /* namespace prm */

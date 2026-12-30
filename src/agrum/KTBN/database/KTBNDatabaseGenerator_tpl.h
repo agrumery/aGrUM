@@ -52,11 +52,11 @@
 #include <cctype>
 #include <cmath>
 #include <filesystem>
+#include <format>
 #include <fstream>
 #include <numeric>
 #include <optional>
 #include <queue>
-#include <sstream>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -319,9 +319,8 @@ namespace gum::learning {
     }
 
     if (hasListener) {
-      std::stringstream ss;
-      ss << nbSamples << " trajectories generated in " << timer->step() << " s.";
-      GUM_EMIT1(onStop, ss.str());
+      GUM_EMIT1(onStop,
+                std::format("{} trajectories generated in {:g} s.", nbSamples, timer->step()));
     }
 
     return log2Ls;

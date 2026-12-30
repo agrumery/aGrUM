@@ -47,6 +47,8 @@
  * @author Pierre-Henri WUILLEMIN(_at_LIP6) & Christophe GONZALES(_at_AMU)
  *<info_at_agrum_dot_org>
  */
+#include <sstream>
+
 #include <agrum/base/multidim/ICIModels/multiDimNoisyORCompound.h>
 
 namespace gum {

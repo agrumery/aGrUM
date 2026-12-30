@@ -49,6 +49,7 @@
  */
 
 #include <cmath>
+#include <format>
 #include <limits>
 
 #include <agrum/base/core/configuration/configuration.h>
@@ -194,11 +195,10 @@ namespace gum {
 
   template < GUM_Numeric GUM_SCALAR >
   std::string IBayesNet< GUM_SCALAR >::toString() const {
-    std::stringstream s;
-    s << std::format("BN{{nodes: {}, arcs: {}, ", size(), dag().sizeArcs());
-    s << spaceCplxToString(log10DomainSize(), (int)dim(), memoryFootprint());
-    s << "}";
-    return s.str();
+    return std::format("BN{{nodes: {}, arcs: {}, {}}}",
+                       size(),
+                       dag().sizeArcs(),
+                       spaceCplxToString(log10DomainSize(), (int)dim(), memoryFootprint()));
   }
 
   template < GUM_Numeric GUM_SCALAR >
@@ -331,9 +331,8 @@ namespace gum {
     // CHECKING domain
     for (const auto i: nodes())
       if (variable(i).domainSize() < 2) {
-        std::stringstream s;
-        s << "Variable " << variable(i).name() << ": not consistent (domainSize=1).";
-        comments.push_back(s.str());
+        comments.push_back(
+            std::format("Variable {}: not consistent (domainSize=1).", variable(i).name()));
       }
 
     // CHECKING parameters are probabilities
@@ -341,44 +340,40 @@ namespace gum {
     for (const auto i: nodes()) {
       const auto [amin, minval] = cpt(i).argmin();
       if (minval < (GUM_SCALAR)0.0) {
-        std::stringstream s;
-        s << "Variable " << variable(i).name() << " : P(" << *(amin.begin()) << ") < 0.0";
-        comments.push_back(s.str());
+        comments.push_back(
+            std::format("Variable {} : P({}) < 0.0", variable(i).name(), amin.begin()->toString()));
       }
     }
     // <1
     for (const auto i: nodes()) {
       const auto [amax, maxval] = cpt(i).argmax();
       if (maxval > (GUM_SCALAR)1.0) {
-        std::stringstream s;
-        s << "Variable " << variable(i).name() << " : P(" << *(amax.begin()) << ") > 1.0";
-        comments.push_back(s.str());
+        comments.push_back(
+            std::format("Variable {} : P({}) > 1.0", variable(i).name(), amax.begin()->toString()));
       }
     }
 
     // CHECKING distributions sum to 1
+    const auto badSum = [&](NodeId i, const Instantiation& ins, std::string_view cmp, bool close) {
+      return std::format(
+          "Variable {} : {}the CPT sum to {} than 1{}.",
+          variable(i).name(),
+          parents(i).empty() ? "" : std::format("with (at least) parents {}, ", ins.toString()),
+          cmp,
+          close ? " (normalization problem ?)" : "");
+    };
     for (const auto i: nodes()) {
       const auto p              = cpt(i).sumOut({&variable(i)});
       const auto [amin, minval] = p.argmin();
       if (minval < (GUM_SCALAR)(1.0 - epsilon)) {
-        std::stringstream s;
-        s << "Variable " << variable(i).name() << " : ";
-        if (!parents(i).empty()) s << "with (at least) parents " << *(amin.begin()) << ", ";
-        s << "the CPT sum to less than 1";
-        if (minval > (GUM_SCALAR)(1.0 - error_epsilon)) s << " (normalization problem ?)";
-        s << ".";
-        comments.push_back(s.str());
+        const bool close = minval > (GUM_SCALAR)(1.0 - error_epsilon);
+        comments.push_back(badSum(i, *(amin.begin()), "less", close));
         continue;
       }
       const auto [amax, maxval] = p.argmax();
       if (maxval > (GUM_SCALAR)(1.0 + epsilon)) {
-        std::stringstream s;
-        s << "Variable " << variable(i).name() << " : ";
-        if (!parents(i).empty()) s << "with (at least) parents " << *(amax.begin()) << ", ";
-        s << "the CPT sum to more than 1";
-        if (maxval < (GUM_SCALAR)(1.0 + error_epsilon)) s << " (normalization problem ?)";
-        s << ".";
-        comments.push_back(s.str());
+        const bool close = maxval < (GUM_SCALAR)(1.0 + error_epsilon);
+        comments.push_back(badSum(i, *(amax.begin()), "more", close));
       }
     }
 

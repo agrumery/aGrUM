@@ -48,7 +48,6 @@
  * @author Christophe GONZALES(_at_AMU) and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
 #include <iostream>
-#include <sstream>
 #include <string>
 
 // to help IDE parser

@@ -46,6 +46,8 @@
  * @author Pierre-Henri WUILLEMIN(_at_LIP6) & Christophe GONZALES(_at_AMU)
  */
 
+#include <sstream>
+
 #include <agrum/base/core/exceptions.h>
 #include <agrum/base/multidim/ICIModels/multiDimLogit.h>
 #include <agrum/base/multidim/implementations/multiDimImplementation.h>

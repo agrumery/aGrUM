@@ -48,6 +48,8 @@
  * @author Lionel TORTI and Pierre-Henri WUILLEMIN(_at_LIP6)
  *
  */
+#include <format>
+
 #include <agrum/PRM/inference/groundedInference.h>
 
 namespace gum {
@@ -88,14 +90,14 @@ namespace gum {
     template < GUM_Numeric GUM_SCALAR >
     void GroundedInference< GUM_SCALAR >::evidenceRemoved_(
         const typename PRMInference< GUM_SCALAR >::Chain& chain) {
-      std::stringstream var_name;
-      var_name << chain.first->name() << "." << chain.second->safeName();
-      const DiscreteVariable& var = _inf_->BN().variableFromName(var_name.str());
+      const std::string var_name
+          = std::format("{}.{}", chain.first->name(), chain.second->safeName());
+      const DiscreteVariable& var = _inf_->BN().variableFromName(var_name);
 
       for (auto iter = _obs_.beginSafe(); iter != _obs_.endSafe();
            ++iter) {   // safe iterator needed here
         if ((**iter).contains(var)) {
-          _inf_->eraseEvidence(var_name.str());
+          _inf_->eraseEvidence(var_name);
           const Tensor< GUM_SCALAR >* e = *iter;
           _obs_.erase(iter);
           delete e;
@@ -148,8 +150,6 @@ namespace gum {
         Tensor< GUM_SCALAR >&                             m) {
       if (_inf_ == 0) { GUM_ERROR(OperationNotAllowed, "no inference engine defined") }
 
-      std::stringstream sBuff;
-
       if (!_obs_.empty()) {
         for (auto e: _obs_) {
           try {
@@ -158,8 +158,8 @@ namespace gum {
         }
       }
 
-      sBuff << chain.first->name() << "." << chain.second->safeName();
-      m = _inf_->posterior(_inf_->BN().idFromName(sBuff.str()));
+      m = _inf_->posterior(_inf_->BN().idFromName(
+          std::format("{}.{}", chain.first->name(), chain.second->safeName())));
     }
 
     template < GUM_Numeric GUM_SCALAR >

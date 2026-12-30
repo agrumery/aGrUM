@@ -49,6 +49,8 @@
  * @author Pierre-Henri WUILLEMIN(_at_LIP6) and Jean-Christophe MAGNAN and Christophe
  * GONZALES(_at_AMU)
  */
+#include <sstream>
+
 #include <agrum/base/multidim/implementations/multiDimFunctionGraph.h>
 
 namespace gum {

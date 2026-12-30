@@ -55,7 +55,6 @@
 #include <array>
 #include <cstdint>
 #include <memory>
-#include <sstream>
 
 #include <agrum/agrum.h>
 

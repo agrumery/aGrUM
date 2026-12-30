@@ -50,6 +50,8 @@
  */
 
 // to ease IDE parser
+#include <sstream>
+
 #include <agrum/base/core/sequence.h>
 
 namespace gum {

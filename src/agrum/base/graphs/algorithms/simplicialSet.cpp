@@ -45,7 +45,6 @@
  * @author Christophe GONZALES(_at_AMU) and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
 #include <limits>
-#include <sstream>
 
 #include <agrum/base/graphs/algorithms/simplicialSet.h>
 #include <agrum/base/graphs/graphElements.h>

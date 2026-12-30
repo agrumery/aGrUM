@@ -46,7 +46,6 @@
 
 #pragma once
 #include <optional>
-#include <sstream>
 
 #include <agrum/base/core/dot/dotElements.h>
 #include <agrum/base/graphs/algorithms/generic/reachability.h>

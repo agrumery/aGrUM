@@ -47,7 +47,6 @@
 #ifndef GUM_LEARNING_DB_TRANSLATOR_4_NUMERICAL_DISCRETE_VARIABLE_H
 #define GUM_LEARNING_DB_TRANSLATOR_4_NUMERICAL_DISCRETE_VARIABLE_H
 
-#include <sstream>
 #include <utility>
 #include <vector>
 

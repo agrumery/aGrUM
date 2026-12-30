@@ -49,6 +49,8 @@
  */
 
 // to ease parser in IDEs
+#include <sstream>
+
 #include <agrum/base/multidim/aggregators/multiDimAggregator.h>
 
 namespace gum {

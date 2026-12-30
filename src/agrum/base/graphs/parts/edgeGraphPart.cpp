@@ -45,6 +45,8 @@
  * @author Pierre-Henri WUILLEMIN(_at_LIP6) & Christophe GONZALES(_at_AMU)
  *
  */
+#include <format>
+
 #include <agrum/base/graphs/parts/edgeGraphPart.h>
 
 #ifdef GUM_NO_INLINE
@@ -148,20 +150,10 @@ namespace gum {
   }
 
   std::string EdgeGraphPart::toString() const {
-    std::stringstream s;
-    bool              first = true;
-    s << "{";
-
-    for (const auto& edge: _edges_) {
-      if (first) first = false;
-      else s << ",";
-
-      s << edge;
-    }
-
-    s << "}";
-
-    return s.str();
+    std::string s = "{";
+    for (const auto& edge: _edges_)
+      s += std::format("{}{}", s.size() > 1 ? "," : "", edge);
+    return s + "}";
   }
 
   std::ostream& operator<<(std::ostream& stream, const EdgeGraphPart& set) {

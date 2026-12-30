@@ -47,6 +47,7 @@
  * @author Lionel TORTI and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
 #include <format>
+#include <sstream>
 
 #include <agrum/BN/io/DSL/DSLWriter.h>   // to ease IDE parser
 #ifndef DOXYGEN_SHOULD_SKIP_THIS

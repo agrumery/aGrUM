@@ -53,7 +53,6 @@
 #include <cstddef>
 #include <functional>
 #include <initializer_list>
-#include <sstream>
 #include <string>
 #include <type_traits>
 #include <utility>

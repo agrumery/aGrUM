@@ -47,6 +47,8 @@
  *
  * @author Lionel TORTI and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
+#include <format>
+
 #include <agrum/base/core/inline.h>
 #include <agrum/PRM/classBayesNet.h>   // to ease IDE parser
 
@@ -166,25 +168,24 @@ namespace gum {
 
     template < GUM_Numeric GUM_SCALAR >
     std::string ClassBayesNet< GUM_SCALAR >::toDot() const {
-      std::string       tab = "  ";
-      std::stringstream output;
-      output << std::format("digraph \"{}\" {{\n", _class_->name());
+      const std::string tab    = "  ";
+      std::string       output = std::format("digraph \"{}\" {{\n", _class_->name());
 
       for (const auto node: this->nodes()) {
         if (this->children(node).size() > 0)
           for (const auto chi: this->children(node)) {
-            output << std::format("{}\"{}\" -> \"{}\";\n",
+            output += std::format("{}\"{}\" -> \"{}\";\n",
                                   tab,
                                   variable(node).name(),
                                   variable(chi).name());
           }
         else if (this->parents(node).size() == 0) {
-          output << std::format("{}\"{}\";\n", tab, variable(node).name());
+          output += std::format("{}\"{}\";\n", tab, variable(node).name());
         }
       }
 
-      output << "}\n";
-      return output.str();
+      output += "}\n";
+      return output;
     }
 
   } /* namespace prm */

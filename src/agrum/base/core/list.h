@@ -52,7 +52,6 @@
 #include <cstddef>
 #include <initializer_list>
 #include <iostream>
-#include <sstream>
 #include <vector>
 
 #include <agrum/agrum.h>

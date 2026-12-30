@@ -48,7 +48,6 @@
  * @author Pierre-Henri WUILLEMIN(_at_LIP6) & Christophe GONZALES(_at_AMU)
  */
 
-#include <sstream>
 // to ease parser in IDEs
 #include <agrum/base/multidim/aggregators/or.h>
 

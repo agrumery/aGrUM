@@ -94,7 +94,6 @@ GONZALES(_at_AMU)
 #define GUM_BIF_XML_ID_READER_H
 
 #include <list>
-#include <sstream>
 #include <string>
 #include <string_view>
 

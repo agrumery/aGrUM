@@ -47,7 +47,6 @@
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 #  include <algorithm>
 #  include <limits>
-#  include <sstream>
 
 #  include <agrum/base/variables/discretizedVariable.h>
 

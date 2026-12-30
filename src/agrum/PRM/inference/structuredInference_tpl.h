@@ -48,6 +48,8 @@
  * @author Lionel TORTI and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
 
+#include <format>
+
 #include <agrum/PRM/inference/structuredInference.h>
 
 namespace gum {
@@ -199,25 +201,25 @@ namespace gum {
 
     template < GUM_Numeric GUM_SCALAR >
     std::string StructuredInference< GUM_SCALAR >::info() const {
-      std::stringstream s;
-      s << std::format("Triangulation time: {}\n", triang_time);
-      s << std::format("Pattern mining time: {}\n", mining_time);
-      s << std::format("Pattern elimination time: {}\n", pattern_time);
-      s << std::format("Inner node elimination time: {}\n", inner_time);
-      s << std::format("Observed node elimination time: {}\n", obs_time);
-      s << std::format("Full inference time: {}\n", full_time);
-      s << std::format("#patterns: {}\n", _gspan_->patterns().size());
+      std::string s;
+      s += std::format("Triangulation time: {}\n", triang_time);
+      s += std::format("Pattern mining time: {}\n", mining_time);
+      s += std::format("Pattern elimination time: {}\n", pattern_time);
+      s += std::format("Inner node elimination time: {}\n", inner_time);
+      s += std::format("Observed node elimination time: {}\n", obs_time);
+      s += std::format("Full inference time: {}\n", full_time);
+      s += std::format("#patterns: {}\n", _gspan_->patterns().size());
       Size count = 0;
       using Iter = std::vector< gspan::Pattern* >::const_iterator;
 
       for (Iter p = _gspan_->patterns().begin(); p != _gspan_->patterns().end(); ++p) {
         if (_gspan_->matches(**p).size()) {
-          s << std::format("Pattern n°{} match count: {}\n", count++, _gspan_->matches(**p).size());
-          s << std::format("Pattern n°{} instance count: {}\n", count++, (**p).size());
+          s += std::format("Pattern n°{} match count: {}\n", count++, _gspan_->matches(**p).size());
+          s += std::format("Pattern n°{} instance count: {}\n", count++, (**p).size());
         }
       }
 
-      return s.str();
+      return s;
     }
 
     template < GUM_Numeric GUM_SCALAR >

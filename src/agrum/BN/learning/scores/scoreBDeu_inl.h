@@ -50,7 +50,6 @@
 #include <agrum/BN/learning/scores/scoreBDeu.h>   // to ease IDE parser
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 
-#  include <sstream>
 
 #  include <agrum/BN/learning/scores/scoreBDeu.h>
 

@@ -49,6 +49,7 @@
  */
 
 #include <algorithm>
+#include <format>
 #include <limits>
 
 #include <agrum/base/core/configuration/configuration.h>
@@ -162,15 +163,12 @@ namespace gum {
     for (auto factor: factors())
       param += factor.second->content()->realSize();
 
-    std::stringstream s;
-    s << std::format("MRF{{nodes: {}, edges: {}, ", size(), graph().sizeEdges());
-
-    if (dSize > 6) s << std::format("domainSize: 10^{}", dSize);
-    else s << std::format("domainSize: {}", std::round(std::pow(10.0, dSize)));
-
-    s << std::format(", dim: {}}}", param);
-
-    return s.str();
+    return std::format("MRF{{nodes: {}, edges: {}, domainSize: {}, dim: {}}}",
+                       size(),
+                       graph().sizeEdges(),
+                       dSize > 6 ? std::format("10^{}", dSize)
+                                 : std::format("{}", std::round(std::pow(10.0, dSize))),
+                       param);
   }
 
   template < GUM_Numeric GUM_SCALAR >

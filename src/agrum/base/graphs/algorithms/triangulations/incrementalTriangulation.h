@@ -49,7 +49,6 @@
 #define GUM_INCREMENTAL_TRIANGULATION_H
 
 #include <iostream>
-#include <sstream>
 #include <vector>
 
 #include <agrum/base/graphs/algorithms/triangulations/unconstrainedTriangulation.h>

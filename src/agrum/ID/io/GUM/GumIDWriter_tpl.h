@@ -41,6 +41,8 @@
 
 #pragma once
 
+#include <sstream>
+
 #include <agrum/ID/io/GUM/GumIDWriter.h>   // to ease IDE parser
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 

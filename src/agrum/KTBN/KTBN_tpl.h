@@ -1241,23 +1241,21 @@ namespace gum {
       edges.emplace(tailBase, headBase, lag);
     }
 
-    std::stringstream dot;
-    dot << "digraph KTBN {\n";
-    dot << "  rankdir=LR;\n";
-    dot << "  node [color=\"#000000\", fillcolor=white, style=filled];\n\n";
+    std::string dot = "digraph KTBN {\n"
+                      "  rankdir=LR;\n"
+                      "  node [color=\"#000000\", fillcolor=white, style=filled];\n\n";
 
     for (const auto& base: baseNames)
-      dot << "  \"" << _escapeDot_(base) << "\";\n";
-    dot << "\n";
+      dot += std::format("  \"{}\";\n", _escapeDot_(base));
+    dot += "\n";
 
-    for (const auto& [tailBase, headBase, lag]: edges) {
-      dot << "  \"" << _escapeDot_(tailBase) << "\" -> \"" << _escapeDot_(headBase) << "\"";
-      if (lag != ATEMPORAL) dot << " [label=\"" << lag << "\"]";
-      dot << ";\n";
-    }
+    for (const auto& [tailBase, headBase, lag]: edges)
+      dot += std::format("  \"{}\" -> \"{}\"{};\n",
+                         _escapeDot_(tailBase),
+                         _escapeDot_(headBase),
+                         lag == ATEMPORAL ? "" : std::format(" [label=\"{}\"]", lag));
 
-    dot << "}\n";
-    return dot.str();
+    return dot + "}\n";
   }
 
   template < GUM_Numeric GUM_SCALAR >

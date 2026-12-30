@@ -50,7 +50,6 @@
 #include <agrum/BN/learning/scores/scoreLog2Likelihood.h>   // to ease IDE parser
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 
-#  include <sstream>
 
 #  include <agrum/BN/learning/scores/scoreLog2Likelihood.h>
 

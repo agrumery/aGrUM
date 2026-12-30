@@ -49,6 +49,8 @@
  * @author Lionel TORTI
  */
 
+#include <sstream>
+
 #include <agrum/base/multidim/implementations/multiDimBucket.h>
 
 namespace gum {

@@ -48,7 +48,6 @@
 #define GUM_LEARNING_ID_SET_H
 
 #include <iostream>
-#include <sstream>
 #include <string>
 #include <type_traits>
 #include <utility>

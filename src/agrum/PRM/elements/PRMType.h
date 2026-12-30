@@ -49,7 +49,6 @@
 #ifndef GUM_RANDOM_VARIABLE_TYPE_H
 #define GUM_RANDOM_VARIABLE_TYPE_H
 
-#include <sstream>
 #include <vector>
 
 #include <agrum/agrum.h>

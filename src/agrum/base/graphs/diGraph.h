@@ -49,7 +49,6 @@
 
 #include <iostream>
 #include <optional>
-#include <sstream>
 #include <utility>
 
 #include <agrum/agrum.h>

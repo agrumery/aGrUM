@@ -45,6 +45,8 @@
  * @author Pierre-Henri WUILLEMIN(_at_LIP6) & Christophe GONZALES(_at_AMU)
  *
  */
+#include <format>
+
 #include <agrum/base/graphs/parts/arcGraphPart.h>
 
 #ifdef GUM_NO_INLINE
@@ -176,23 +178,10 @@ namespace gum {
   }
 
   std::string ArcGraphPart::toString() const {
-    std::stringstream s;
-    bool              first = true;
-    s << "{";
-
-    for (const auto& arc: _arcs_) {
-      if (first) {
-        first = false;
-      } else {
-        s << ",";
-      }
-
-      s << arc;
-    }
-
-    s << "}";
-
-    return s.str();
+    std::string s = "{";
+    for (const auto& arc: _arcs_)
+      s += std::format("{}{}", s.size() > 1 ? "," : "", arc);
+    return s + "}";
   }
 
   std::ostream& operator<<(std::ostream& stream, const ArcGraphPart& set) {

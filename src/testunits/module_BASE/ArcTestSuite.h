@@ -41,6 +41,9 @@
 #pragma once
 
 
+#include <format>
+#include <sstream>
+
 #include <agrum/base/graphs/graphElements.h>
 
 #include <testunits/gumtest/AgrumTestSuite.h>
@@ -135,5 +138,17 @@ namespace gum_tests {
         CHECK_EQ(hash[arc], (x + y));
       }
     }
+  }
+
+  // std::format and operator<< give the same text; the options of a string are taken into account
+  GUM_TEST(Format) {
+    const gum::Arc arc(2, 1);
+
+    CHECK_EQ(std::format("{}", arc), "2->1");
+    CHECK_EQ(std::format("[{:>6}] [{:*<6}]", arc, arc), "[  2->1] [2->1**]");
+
+    std::ostringstream stream;
+    stream << arc;
+    CHECK_EQ(stream.str(), "2->1");
   }
 }   // namespace gum_tests

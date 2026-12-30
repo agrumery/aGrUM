@@ -42,6 +42,7 @@
 
 
 #include <format>
+#include <sstream>
 
 #include <agrum/MRF/io/UAI/UAIMRFWriter.h>   // to ease IDE parser
 #ifndef DOXYGEN_SHOULD_SKIP_THIS

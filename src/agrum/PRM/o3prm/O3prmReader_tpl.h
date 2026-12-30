@@ -50,6 +50,7 @@
  */
 #include <cstring>
 #include <filesystem>
+#include <sstream>
 #include <system_error>
 
 #include <agrum/PRM/o3prm/O3prmReader.h>

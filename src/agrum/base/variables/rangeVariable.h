@@ -50,7 +50,6 @@
 #define GUM_RANGE_VARIABLE_H
 
 #include <ostream>
-#include <sstream>
 #include <string>
 
 #include <agrum/agrum.h>

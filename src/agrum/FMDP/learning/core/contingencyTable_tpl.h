@@ -48,6 +48,8 @@
  * @author Jean-Christophe MAGNAN
  */
 // =========================================================================
+#include <sstream>
+
 #include <agrum/FMDP/learning/core/contingencyTable.h>
 
 // =========================================================================

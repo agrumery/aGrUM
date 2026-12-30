@@ -94,7 +94,6 @@ GONZALES(_at_AMU)
 #include <istream>
 #include <iterator>
 #include <list>
-#include <sstream>
 #include <string>
 
 #include <agrum/agrum.h>

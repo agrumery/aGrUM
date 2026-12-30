@@ -48,7 +48,6 @@
 #define GUM_LABELIZED_DISCRETE_VARIABLE_H
 
 #include <iostream>
-#include <sstream>
 #include <string>
 
 #include <agrum/agrum.h>

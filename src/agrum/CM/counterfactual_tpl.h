@@ -40,6 +40,7 @@
 #pragma once
 
 #include <memory>
+#include <sstream>
 #include <utility>
 
 #include <agrum/base/core/bijection.h>

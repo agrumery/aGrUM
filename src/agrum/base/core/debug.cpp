@@ -58,6 +58,7 @@
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 
 #  include <map>
+#  include <sstream>
 
 namespace gum {
 

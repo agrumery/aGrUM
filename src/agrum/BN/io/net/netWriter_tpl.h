@@ -45,6 +45,7 @@
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 
 #  include <fstream>
+#  include <sstream>
 
 // to ease parsing in IDE
 #  include <agrum/BN/io/net/netWriter.h>

@@ -52,7 +52,6 @@
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 
 #  include <iostream>
-#  include <sstream>
 
 #  include <agrum/base/core/math/gammaLog2.h>
 #  include <agrum/base/core/math/variableLog2ParamComplexity.h>

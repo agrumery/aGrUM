@@ -44,7 +44,7 @@
  *
  * @author Pierre-Henri WUILLEMIN(_at_LIP6) & Christophe GONZALES(_at_AMU)
  */
-#include <sstream>
+#include <format>
 #include <utility>
 
 #include <agrum/base/core/dot/dotElements.h>
@@ -256,18 +256,20 @@ namespace gum {
   }   // namespace
 
   std::string MarkedGraph::toString() const {
-    std::ostringstream s;
-    s << NodeGraphPart::toString() << " , {";
-    bool first = true;
+    std::string s     = NodeGraphPart::toString() + " , {";
+    bool        first = true;
     for (const auto& edge: edges()) {
-      if (!first) s << ", ";
-      first        = false;
       const auto x = edge.first();
       const auto y = edge.second();
-      s << x << ' ' << leftMark(markAt(y, x)) << '-' << rightMark(markAt(x, y)) << ' ' << y;
+      s += std::format("{}{} {}-{} {}",
+                       first ? "" : ", ",
+                       x,
+                       leftMark(markAt(y, x)),
+                       rightMark(markAt(x, y)),
+                       y);
+      first = false;
     }
-    s << '}';
-    return s.str();
+    return s + "}";
   }
 
   std::string MarkedGraph::toDot() const { return toDot(dot::DotOptions()); }

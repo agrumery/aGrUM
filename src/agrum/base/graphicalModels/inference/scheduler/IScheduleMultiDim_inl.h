@@ -50,7 +50,6 @@
 #include <agrum/base/graphicalModels/inference/scheduler/IScheduleMultiDim.h>   // to ease IDE parser
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 
-#  include <sstream>
 #  include <string>
 
 #  include <agrum/agrum.h>

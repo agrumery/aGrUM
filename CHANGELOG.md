@@ -123,6 +123,7 @@
     - New features
 
         - **Variables**: `DiscretizedVariable::indexes`, the indices of a set of numbers.
+        - **Graphs**: `Arc` and `Edge` accepted by `std::format`, with the options of a string (`{:>8}`).
         - **Exact inference**: messages of the 3 exact BN inferences scaled by powers of 2 (exponents kept), exponents
           of the scaled messages of `ShaferShenoyMRFInference` kept.
         - **Exact inference**: `evidenceLog2Probability()`, declared in `EvidenceInference` and `EvidenceMRFInference`

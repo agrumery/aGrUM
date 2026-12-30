@@ -49,7 +49,6 @@
 #ifndef GUM_CLASS_ELEMENT_H
 #define GUM_CLASS_ELEMENT_H
 
-#include <sstream>
 
 #include <agrum/agrum.h>
 

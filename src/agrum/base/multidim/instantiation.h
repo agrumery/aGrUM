@@ -49,7 +49,6 @@
 #define GUM_INSTANTIATION_H
 
 #include <ostream>
-#include <sstream>
 
 #include <agrum/agrum.h>
 

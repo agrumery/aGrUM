@@ -40,6 +40,8 @@
 
 #pragma once
 
+#include <sstream>
+
 #include <agrum/base/core/exceptions.h>
 #include <agrum/base/core/inline.h>
 #include <agrum/base/core/types.h>

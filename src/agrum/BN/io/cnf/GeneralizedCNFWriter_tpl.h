@@ -41,6 +41,8 @@
 #pragma once
 
 
+#include <sstream>
+
 #include <agrum/BN/io/cnf/GeneralizedCNFWriter.h>   // to ease IDE parser
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 

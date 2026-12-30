@@ -50,7 +50,6 @@
 #ifndef GUM_LEARNING_RECORD_COUNTER_H
 #define GUM_LEARNING_RECORD_COUNTER_H
 
-#include <sstream>
 #include <string>
 #include <utility>
 #include <vector>

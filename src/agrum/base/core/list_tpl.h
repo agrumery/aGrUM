@@ -49,6 +49,8 @@
  */
 
 // to ease parser
+#include <sstream>
+
 #include <agrum/base/core/list.h>
 
 namespace gum {

@@ -46,7 +46,6 @@
  * @author Lionel TORTI and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
 
-#include <sstream>
 #include <string>
 
 #include <agrum/agrum.h>

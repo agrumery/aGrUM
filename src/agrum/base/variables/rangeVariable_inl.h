@@ -48,7 +48,6 @@
  * @author Pierre-Henri WUILLEMIN(_at_LIP6) & Christophe GONZALES(_at_AMU)
  */
 #include <cmath>
-#include <sstream>
 
 // to ease IDE parsing
 #include <agrum/base/variables/rangeVariable.h>

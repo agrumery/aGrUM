@@ -49,6 +49,8 @@
  */
 
 // to help IDE parser
+#include <sstream>
+
 #include <agrum/base/core/multiPriorityQueue.h>
 
 namespace gum {

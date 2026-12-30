@@ -48,7 +48,6 @@
 
 #ifndef GUM_PRM_GENERATOR_H
 #define GUM_PRM_GENERATOR_H
-#include <sstream>
 #include <string>
 
 #include <agrum/PRM/generator/nameGenerator.h>

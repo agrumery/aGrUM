@@ -50,7 +50,6 @@
 #include <format>
 #include <iostream>
 #include <map>
-#include <sstream>
 #include <string_view>
 
 #include <agrum/base/core/math/formula.h>
@@ -1011,18 +1010,18 @@ namespace gum {
         if ((*elt).type() != (*t)) {
           if (PRMClassElement< GUM_SCALAR >::isSlotChain(*elt)) {
             PRMSlotChain< GUM_SCALAR >* sc = static_cast< PRMSlotChain< GUM_SCALAR >* >(elt);
-            std::stringstream           name;
+            std::string                 name;
 
             for (Size idx = 0; idx < sc->chain().size() - 1; ++idx) {
-              name << sc->chain().atPos(idx)->name() << ".";
+              name += sc->chain().atPos(idx)->name() + ".";
             }
 
-            name << ".(" << t->name() << ")" << sc->lastElt().name();
+            name += std::format(".({}){}", t->name(), sc->lastElt().name());
 
-            if (c->exists(name.str())) {
-              toAdd.push_back(std::make_pair(elt, &(c->get(name.str()))));
+            if (c->exists(name)) {
+              toAdd.push_back(std::make_pair(elt, &(c->get(name))));
             } else {
-              toAdd.push_back(std::make_pair(elt, _buildSlotChain_(c, name.str())));
+              toAdd.push_back(std::make_pair(elt, _buildSlotChain_(c, name)));
             }
           } else {
             toAdd.push_back(
@@ -1637,15 +1636,14 @@ namespace gum {
           sorted_params.emplace(param, value);
         }
 
-        std::stringstream sBuff;
-        sBuff << c->name() << "<";
+        std::string sub_c = c->name() + "<";
 
         for (const auto& [param, value]: sorted_params) {
           sBuff << param << "=" << value << ",";
         }
 
-        // Removing last , and adding closing >
-        std::string sub_c = sBuff.str().substr(0, sBuff.str().size() - 1) + ">";
+        // Replacing last , by closing >
+        sub_c.back() = '>';
 
         // Adding class in current package
         try {

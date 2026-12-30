@@ -103,7 +103,9 @@
 #ifndef GUM_GRAPH_ELEMENTS_H
 #define GUM_GRAPH_ELEMENTS_H
 
+#include <format>
 #include <iostream>
+#include <string>
 
 #include <agrum/agrum.h>
 
@@ -419,6 +421,22 @@ namespace gum {
   GUM_SHARED_PUBLIC std::ostream& operator<<(std::ostream& stream, const Arc& arc);
 
 } /* namespace gum */
+
+#ifndef SWIG
+/// std::format of an edge, "1--2" as operator<<, with the options of a string ("{:>8}")
+template <>
+struct std::formatter< gum::Edge >: std::formatter< std::string > {
+  GUM_SHARED_PUBLIC std::format_context::iterator format(const gum::Edge&     edge,
+                                                         std::format_context& ctx) const;
+};
+
+/// std::format of an arc, "1->2" as operator<<, with the options of a string ("{:>8}")
+template <>
+struct std::formatter< gum::Arc >: std::formatter< std::string > {
+  GUM_SHARED_PUBLIC std::format_context::iterator format(const gum::Arc&      arc,
+                                                         std::format_context& ctx) const;
+};
+#endif   // SWIG
 
 #if !defined(GUM_NO_EXTERN_TEMPLATE_CLASS) && !defined(SWIG)
 GUM_IGNORE_ATTRIBUTES_BEGIN

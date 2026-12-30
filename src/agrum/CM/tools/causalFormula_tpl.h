@@ -46,6 +46,7 @@
 
 
 #include <algorithm>
+#include <format>
 #include <vector>
 
 #include <agrum/CM/tools/causalFormula.h>
@@ -196,34 +197,22 @@ namespace gum {
     const auto doingNames   = namesSorted(_doing);
     const auto knowingNames = namesSorted(_knowing);
 
-    std::stringstream ss;
-    ss << "P\\left(";
+    const auto join = [](const std::vector< std::string >& names) {
+      std::string res;
+      for (const auto& name: names)
+        res += (res.empty() ? "" : ",") + name;
+      return res;
+    };
 
-    for (size_t i = 0; i < onNames.size(); ++i) {
-      ss << onNames[i];
-      if (i + 1 < onNames.size()) ss << ",";
-    }
-
+    std::string res = "P\\left(" + join(onNames);
     if (!doingNames.empty() || !knowingNames.empty()) {
-      ss << " \\mid ";
-
-      if (!doingNames.empty()) {
-        ss << doOperatorPrefix << doingNames.front();
-        for (size_t i = 1; i < doingNames.size(); ++i)
-          ss << "," << doingNames[i];
-        ss << doOperatorSuffix;
-      }
-
-      if (!knowingNames.empty()) {
-        if (!doingNames.empty()) ss << ",";
-        ss << knowingNames.front();
-        for (size_t i = 1; i < knowingNames.size(); ++i)
-          ss << "," << knowingNames[i];
-      }
+      res += " \\mid ";
+      if (!doingNames.empty())
+        res += std::format("{}{}{}", doOperatorPrefix, join(doingNames), doOperatorSuffix);
+      if (!doingNames.empty() && !knowingNames.empty()) res += ",";
+      res += join(knowingNames);
     }
-
-    ss << "\\right)";
-    return ss.str();
+    return res + "\\right)";
   }
 
   template < GUM_Numeric GUM_SCALAR >

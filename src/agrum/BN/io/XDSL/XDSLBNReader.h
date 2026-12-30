@@ -92,7 +92,6 @@ GONZALES(_at_AMU)
 #define GUM_XDSL_BN_READER_H
 
 #include <list>
-#include <sstream>
 #include <string>
 #include <string_view>
 
