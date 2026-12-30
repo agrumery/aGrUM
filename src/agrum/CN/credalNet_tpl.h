@@ -133,9 +133,8 @@ namespace gum {
     std::vector< std::vector< std::vector< GUM_SCALAR > > >&
         CredalNet< GUM_SCALAR >::_verticesOf_(const NodeId& id) const {
       const auto entry_size = _nbrRows_(id);
-      auto&      rows       = _credalNet_src_cpt_.getWithDefault(
-          id,
-          std::vector< std::vector< std::vector< GUM_SCALAR > > >(entry_size));
+      if (!_credalNet_src_cpt_.exists(id)) _credalNet_src_cpt_.insert(id, {});
+      auto& rows = _credalNet_src_cpt_[id];
       // the parents may have changed since the vertices were set
       if (rows.size() != entry_size) rows.assign(entry_size, {});
       return rows;
@@ -145,8 +144,8 @@ namespace gum {
     std::vector< typename CredalNet< GUM_SCALAR >::_RowSpecification_ >&
         CredalNet< GUM_SCALAR >::_specificationsOf_(const NodeId& id) {
       const auto entry_size = _nbrRows_(id);
-      auto&      rows
-          = _specifications_.getWithDefault(id, std::vector< _RowSpecification_ >(entry_size));
+      if (!_specifications_.exists(id)) _specifications_.insert(id, {});
+      auto& rows = _specifications_[id];
       // the parents may have changed since the specifications were set
       if (rows.size() != entry_size) rows.assign(entry_size, {});
       return rows;
@@ -303,10 +302,10 @@ namespace gum {
       Instantiation max(tensor_max);
 
       // the node is the first variable of its CPT: the row entry starts at entry * var_dSize
-      for (Idx pos = 0; pos < entry * var_dSize; ++pos) {
-        ++min;
-        ++max;
-      }
+      // (the CPTs of a copied or created BayesNet are always MultiDimArray)
+      using Array = MultiDimArray< GUM_SCALAR >;
+      dynamic_cast< const Array& >(*tensor_min->content()).fromOffset(min, entry * var_dSize);
+      dynamic_cast< const Array& >(*tensor_max->content()).fromOffset(max, entry * var_dSize);
 
       for (Size i = 0; i < var_dSize; i++) {
         tensor_min->set(min, lower[i]);

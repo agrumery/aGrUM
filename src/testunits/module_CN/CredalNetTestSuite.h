@@ -1183,6 +1183,45 @@ namespace gum_tests {
     CHECK_NOTHROW(gum::credal::CredalNet< double >{file("cn_struct_min.jgum")});
   }
 
+  // each row of a CPT is written at its place, whatever the sizes of the parents
+  GUM_TEST(RowsOfACPTWithSeveralParents) {
+    const auto bn
+        = gum::BayesNet< double >::fastPrototype("P[2]->X[3];Q[3]->X;R[4]->X", gum::Size(2));
+    const auto& cpt  = bn.cpt("X");
+    const auto  rows = cpt.domainSize() / 3;
+    CHECK_EQ(rows, gum::Size(24));
+
+    // the row r has the vertices (p, 0.5 - p, 0.5) and (p, 0.5, 0.5 - p), with p = (r + 1) / 100
+    const auto vertices = [](gum::Idx r) {
+      const double p = double(r + 1) / 100;
+      return std::vector< std::vector< double > >{{p, 0.5 - p, 0.5}, {p, 0.5, 0.5 - p}};
+    };
+    std::vector< std::vector< std::vector< double > > > all;
+    for (gum::Idx r = 0; r < rows; ++r)
+      all.push_back(vertices(r));
+
+    gum::credal::CredalNet< double > atOnce(bn, bn), oneByOne(bn, bn), intervals(bn, bn);
+    atOnce.setAllVertices(bn.idFromName("X"), all);
+    for (gum::Idx r = rows; r-- > 0;) {   // from the last row to the first one
+      const double p = double(r + 1) / 100;
+      oneByOne.setVertices("X", r, vertices(r));
+      intervals.setInterval("X", r, {p, 0.5 - p, 0.5 - p}, {p, 0.5, 0.5});
+    }
+
+    for (const auto* cn: {&atOnce, &oneByOne, &intervals}) {
+      gum::Instantiation lower(cn->minBN().cpt("X")), upper(cn->maxBN().cpt("X"));
+      for (; !lower.end(); ++lower, ++upper) {
+        // the parents of X in the order of its CPT, the first one varying fastest
+        const auto   r = lower.val(1)
+                       + lower.variable(1).domainSize()
+                             * (lower.val(2) + lower.variable(2).domainSize() * lower.val(3));
+        const double p = double(r + 1) / 100;
+        CHECK_EQ(cn->minBN().cpt("X").get(lower), lower.val(0) == 0 ? p : 0.5 - p);
+        CHECK_EQ(cn->maxBN().cpt("X").get(upper), upper.val(0) == 0 ? p : 0.5);
+      }
+    }
+  }
+
   // the nodes given by their names or by their ids
   GUM_TEST(NodesByName) {
     gum::credal::CredalNet< double > byName, byId;
@@ -1259,6 +1298,35 @@ namespace gum_tests {
     CHECK_EQ(cptValues(cn.minBN(), "X"), lower);
     CHECK_EQ(cptValues(cn.maxBN(), "X"), upper);
     CHECK_EQ(cn.srcCredalSets()[x], vertices);
+  }
+
+  // the CPTs of the nodes given by an aggregator or a noisy-OR in a file can be changed
+  GUM_TEST(FileWithAnAggregator) {
+    gum::BayesNet< double > bn;
+    bn.add("A", 2);
+    bn.add("B", 2);
+    bn.addAND(gum::RangeVariable("C", "", 0, 1));
+    bn.addNoisyOR(gum::RangeVariable("D", "", 0, 1), 0.1);
+    bn.addArc("A", "C");
+    bn.addArc("B", "C");
+    bn.addWeightedArc("A", "D", 0.4);
+    bn.addWeightedArc("B", "D", 0.6);
+    bn.cpt("A").fillWith({0.3, 0.7});
+    bn.cpt("B").fillWith({0.6, 0.4});
+    const std::string file = GET_RESSOURCES_PATH("outputs/cn_aggregator.jgum");
+    gum::GumBNWriter< double >().write(file, bn);
+
+    using CN = gum::credal::CredalNet< double >;
+    for (CN cn: {CN(file), CN(file, file), CN(bn)}) {
+      for (const std::string name: {"C", "D"}) {
+        CHECK_EQ(cptValues(cn.minBN(), name), cptValues(bn, name));
+        CHECK_EQ(cptValues(cn.maxBN(), name), cptValues(bn, name));
+        cn.setVertices(name, 1, {{0.5, 0.5}, {0.25, 0.75}});
+        const auto lower = cptValues(cn.minBN(), name);
+        CHECK_EQ(lower[2], 0.25);
+        CHECK_EQ(lower[3], 0.5);
+      }
+    }
   }
 
   // setVertices for a node given by its name

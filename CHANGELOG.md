@@ -109,6 +109,8 @@
         - **Credal networks**: `CredalNet(bn_min, bn_max)` and `CredalNet(file_min, file_max)` match the variables by
           name: with another order of the nodes or of the parents, the upper bounds of a variable were used for another
           one; networks with different variables, labels or parents raise `InvalidArgument` (late or no error before).
+        - **Credal networks**: `CredalNet(file)`, the credal sets of a node given in the file by an aggregator or a
+          noisy-OR could not be changed (`OperationNotAllowed`).
         - **Exact inference**: no more `IncompatibleEvidence` for a possible evidence of very small probability
           (posteriors, `mpe`, `mpeLog2Posterior`, `CNMonteCarloSampling`, `BNMixtureInference.posterior`).
         - **Markov random fields**: `ShaferShenoyMRFInference`, P(e) or posteriors read a freed tensor after a change of
@@ -154,6 +156,10 @@
 
     - Optimizations
 
+        - **Credal networks**: the time to give the credal sets of a node row by row (`setAllVertices`, `setVertices`,
+          `setInterval`, `setLinearConstraints`, reading of a GUM file) is linear in the number of rows, no longer
+          quadratic: with 19683 rows, `setAllVertices` in 18 ms instead of 4.8 s, `loadGUMstring` in 46 ms instead of
+          5.9 s.
         - **Exact inference**: `evidenceProbability` and `evidenceLog2Probability` of `LazyPropagation`,
           `ShaferShenoyInference` and `ShaferShenoyMRFInference` compute only the messages toward the roots: P(e) alone
           25 to 43 % faster; P(e) then all the posteriors: unchanged (BN), 15 to 23 % faster (MRF).
@@ -252,6 +258,8 @@
         - **Credal networks**: `CredalNet(bn_min, bn_max)` and `CredalNet(file_min, file_max)` match the variables by
           name: with another order of the nodes or of the parents, the upper bounds of a variable were used for another
           one; networks with different variables, labels or parents raise `InvalidArgument` (late or no error before).
+        - **Credal networks**: `CredalNet(file)`, the credal sets of a node given in the file by an aggregator or a
+          noisy-OR could not be changed (`OperationNotAllowed`).
         - **Exact inference**: no more `IncompatibleEvidence` when P(e) underflows (posteriors, MPE, CN sampling).
         - **Markov random fields**: `ShaferShenoyMRFInference`, P(e) or posteriors read a freed tensor after a change of
           evidence when a clique held only a soft evidence (unchanged, or erased since).
@@ -306,6 +314,10 @@
 
     - Optimizations
 
+        - **Credal networks**: the time to give the credal sets of a node row by row (`setAllVertices`, `setVertices`,
+          `setInterval`, `setLinearConstraints`, reading of a GUM file) is linear in the number of rows, no longer
+          quadratic: with 19683 rows, `setAllVertices` in 18 ms instead of 4.8 s, `loadGUMstring` in 46 ms instead of
+          5.9 s.
         - **Markov random fields**: `ShaferShenoyMRFInference::evidenceProbability` 12 to 39 % faster (messages
           toward a root per component, exponents kept, instead of the calibrated junction tree).
         - **Exact inference**: `evidenceProbability` and `evidenceLog2Probability` of `LazyPropagation`,
