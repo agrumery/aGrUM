@@ -87,7 +87,6 @@ namespace gum {
       using _credalSets_ = std::vector< _credalSet_ >;
       using _clusters_   = std::vector< std::vector< _cluster_ > >;
 
-      using _modals_ = std::vector< HashTable< std::string, std::vector< GUM_SCALAR > > >;
 
       /**
        * @brief Ask for redundancy elimination of a node credal set of a calling
@@ -125,8 +124,6 @@ namespace gum {
       _expes_ l_expectationMin_;
       /** Threads upper expectations, one per thread. */
       _expes_ l_expectationMax_;
-      /** Threads modalities. */
-      _modals_ l_modal_;
       /** Threads vertices. */
       _credalSets_ l_marginalSets_;
       /** Threads evidence. */

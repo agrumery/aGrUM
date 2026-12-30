@@ -7,7 +7,11 @@
 """pyagrum.credal_net module"""
 
 
+from __future__ import annotations as _annotations
+
 import typing
+
+from pyagrum.deprecated import deprecated_arg as _deprecated_arg
 
 
 
@@ -62,6 +66,123 @@ class _SwigNonDynamicMeta(type):
 import weakref
 
 import pyagrum.pyagrumcpp
+
+def _cnEntry(cn, node, entry):
+  """The row of a credal set of node: an int, or an instantiation of its CPT (built from a dict {parent: value})."""
+  if not isinstance(entry, dict):
+    return entry.__index__() if hasattr(entry, "__index__") else entry  # an integer of numpy is not an int
+  bn = cn.srcBN()
+  id = bn.idFromName(node) if isinstance(node, str) else node
+  for name in entry:
+    bn.idFromName(name)  # NotFound if no variable has this name
+  parents = sorted(bn.variable(p).name() for p in bn.parents(id))
+  if sorted(entry) != parents:
+    raise pyagrum.InvalidArgument(
+      f"the credal sets of '{bn.variable(id).name()}' are given by the values of its parents {parents}, "
+      f"not {sorted(entry)}"
+    )
+  return cn.cptInstantiation(id).fromdict(entry)
+
+def _cnEntryArgs(cn, args):
+  """args (node, entry, ...) with the entry converted by _cnEntry."""
+  if len(args) > 1:
+    return (args[0], _cnEntry(cn, args[0], args[1]), *args[2:])
+  return args
+
+def _linearConstraintsFromText(labels, constraints):
+  """The rows (A, b, Aeq, beq) of linear constraints written with P(label), for a variable with these labels."""
+  import ast
+
+  n = len(labels)
+
+  def notLinear(text):
+    return pyagrum.ArgumentError(f"'{text}' is not a linear constraint on the probabilities P(label)")
+
+  def isNumber(node):
+    return isinstance(node, ast.Constant) and type(node.value) in (int, float)
+
+  def isSigned(node):
+    return isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub))
+
+  def index(node, text):
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+      label = node.value
+    else:
+# the label as it is written (-1, 0.10, True...), before the value read by Python
+      label = ast.get_source_segment(text.strip(), node)
+      if label not in labels:
+        if isinstance(node, ast.Name):
+          label = node.id
+        elif isNumber(node):
+          label = str(node.value)
+        elif isSigned(node) and isNumber(node.operand):
+          label = str(-node.operand.value if isinstance(node.op, ast.USub) else node.operand.value)
+        else:
+          raise pyagrum.ArgumentError(f"'{text}': P(...) expects the label of a value")
+    if label not in labels:
+      raise pyagrum.NotFound(f"'{text}': '{label}' is not a label of the variable ({', '.join(labels)})")
+    return labels.index(label)
+
+  def linear(node, text):
+# a linear expression as (coefficients of the probabilities, constant)
+    if isNumber(node):
+      try:
+        return [0.0] * n, float(node.value)
+      except OverflowError:
+        raise pyagrum.ArgumentError(f"'{text}': a number is too large") from None
+    if isSigned(node):
+      coefs, cst = linear(node.operand, text)
+      sign = -1.0 if isinstance(node.op, ast.USub) else 1.0
+      return [sign * c for c in coefs], sign * cst
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "P":
+      if len(node.args) != 1 or node.keywords:
+        raise pyagrum.ArgumentError(f"'{text}': P(...) expects one label")
+      coefs = [0.0] * n
+      coefs[index(node.args[0], text)] = 1.0
+      return coefs, 0.0
+    if isinstance(node, ast.BinOp):
+      lc, lk = linear(node.left, text)
+      rc, rk = linear(node.right, text)
+      if isinstance(node.op, (ast.Add, ast.Sub)):
+        s = 1.0 if isinstance(node.op, ast.Add) else -1.0
+        return [x + s * y for x, y in zip(lc, rc)], lk + s * rk
+      if isinstance(node.op, ast.Mult) and not any(lc):
+        return [lk * y for y in rc], lk * rk
+      if isinstance(node.op, ast.Mult) and not any(rc):
+        return [rk * x for x in lc], rk * lk
+      if isinstance(node.op, ast.Div) and not any(rc) and rk != 0:
+        return [x / rk for x in lc], lk / rk
+    raise notLinear(text)
+
+  A, b, Aeq, beq = [], [], [], []
+  for text in constraints:
+    try:
+      tree = ast.parse(text.strip(), mode="eval").body
+      if not isinstance(tree, ast.Compare):
+        raise pyagrum.ArgumentError(f"'{text}' is not a constraint: use <=, >= or ==")
+      sides = [linear(side, text) for side in [tree.left, *tree.comparators]]
+    except (SyntaxError, ValueError):  # ValueError: a null character, for some versions of Python
+      raise notLinear(text) from None
+    except (RecursionError, MemoryError):
+      raise pyagrum.ArgumentError(f"'{text[:40]}...': the constraint is too long or too nested") from None
+# a chained comparison (0.1 <= P(a) <= 0.5) gives one row per comparison
+    for (lc, lk), op, (rc, rk) in zip(sides, tree.ops, sides[1:]):
+      diff = [x - y for x, y in zip(lc, rc)]
+      if isinstance(op, ast.LtE):
+        A.append(diff)
+        b.append(rk - lk)
+      elif isinstance(op, ast.GtE):
+        A.append([-d for d in diff])
+        b.append(lk - rk)
+      elif isinstance(op, ast.Eq):
+        Aeq.append(diff)
+        beq.append(rk - lk)
+      else:
+        raise pyagrum.ArgumentError(f"'{text}': only <=, >= and == are allowed")
+# x + 0.0 turns the -0.0 given by the negations into 0.0
+  A, Aeq = ([[x + 0.0 for x in row] for row in rows] for rows in (A, Aeq))
+  return A, [x + 0.0 for x in b], Aeq, [x + 0.0 for x in beq]
+
 class CredalNet(object):
     r"""
 
@@ -69,6 +190,9 @@ class CredalNet(object):
 
     CredalNet() -> CredalNet
         default constructor
+
+    CredalNet(cn) -> CredalNet
+        copy constructor (a credal network built around a Bayes net: `pyagrum.credalNetFromBN`)
 
     CredalNet(src_min_num,src_max_den) -> CredalNet
 
@@ -79,10 +203,21 @@ class CredalNet(object):
     src_max_den : str or pyagrum.BayesNet
                 The (optional) path to a BayesNet or the BN itself which contains upper probabilities.
 
+    Notes
+    -----
+    A file is read according to its extension (case ignored): ``.bif``, ``.jgum`` (GUM text format) or ``.bgum``
+    (GUM binary format).
+
+    The two networks must have the same variables (same names, same labels in the same order) with the same parents. They are
+    matched by the names of the variables: the order of the nodes and of the parents does not matter.
+
     Raises
     ------
+    pyagrum.InvalidArgument
+      If the extension of a file is not bif, jgum or bgum, or if the two networks do not have the same variables, labels
+      and parents.
     pyagrum.FatalError
-      If a file has errors (syntax...): the message gives the errors of the BIF reader.
+      If a file has errors (syntax...): the message gives the errors of its reader.
 
     """
 
@@ -90,7 +225,80 @@ class CredalNet(object):
     NodeType_Precise = _cncpp.CredalNet_NodeType_Precise
     NodeType_Credal = _cncpp.CredalNet_NodeType_Credal
     NodeType_Vacuous = _cncpp.CredalNet_NodeType_Vacuous
-    NodeType_Indic = _cncpp.CredalNet_NodeType_Indic
+    CredalSetSpecification_Vertices = _cncpp.CredalNet_CredalSetSpecification_Vertices
+    CredalSetSpecification_Intervals = _cncpp.CredalNet_CredalSetSpecification_Intervals
+    CredalSetSpecification_LinearConstraints = _cncpp.CredalNet_CredalSetSpecification_LinearConstraints
+
+    @staticmethod
+    def fromBNWithMargin(bn: pyagrum.BayesNet, delta: float) -> pyagrum.CredalNet:
+        r"""
+
+        Create a credal network around a Bayes net: each probability p of its CPTs becomes the interval
+        [max(0, p - delta), min(1, p + delta)]. The credal sets are computed. See also `pyagrum.credalNetFromBN`.
+
+        Parameters
+        ----------
+        bn : pyagrum.BayesNet
+            the Bayes net
+        delta : float
+            the margin, in [0, 1]
+
+        Returns
+        -------
+        pyagrum.CredalNet
+            the credal network
+
+        Raises
+        ------
+        pyagrum.InvalidArgument
+            If delta is not in [0, 1].
+
+        """
+        return _cncpp.CredalNet_fromBNWithMargin(bn, delta)
+
+    @staticmethod
+    def fromBNWithContamination(bn: pyagrum.BayesNet, epsilon: float) -> pyagrum.CredalNet:
+        r"""
+
+        Create the epsilon-contamination of a Bayes net: each distribution P of its CPTs becomes the set of the
+        (1 - epsilon) P + epsilon Q for any distribution Q, i.e. each probability p becomes the interval
+        [(1 - epsilon) p, (1 - epsilon) p + epsilon]. The credal sets are computed. See also `pyagrum.credalNetFromBN`.
+
+        Parameters
+        ----------
+        bn : pyagrum.BayesNet
+            the Bayes net
+        epsilon : float
+            the contamination, in [0, 1]
+
+        Returns
+        -------
+        pyagrum.CredalNet
+            the credal network
+
+        Raises
+        ------
+        pyagrum.InvalidArgument
+            If epsilon is not in [0, 1].
+
+        """
+        return _cncpp.CredalNet_fromBNWithContamination(bn, epsilon)
+
+    @typing.overload
+    def __init__(self):
+        ...
+
+    @typing.overload
+    def __init__(self, src_min_num: pyagrum.BayesNet, src_max_den: pyagrum.BayesNet=..., /):
+        ...
+
+    @typing.overload
+    def __init__(self, _from: CredalNet, /):
+        ...
+
+    @typing.overload
+    def __init__(self, src_min_num: str, src_max_den: str=..., /):
+        ...
 
     def __init__(self, *args):
         _cncpp.CredalNet_swiginit(self, _cncpp.new_CredalNet(*args))
@@ -111,79 +319,184 @@ class CredalNet(object):
         int
             the id of the new node
 
+        Raises
+        ------
+        pyagrum.DuplicateLabel
+            If a variable of the network already has this name.
+        pyagrum.InvalidArgument
+            If the name is empty.
+        pyagrum.OperationNotAllowed
+            If the variable has less than 2 values.
+
         """
         return _cncpp.CredalNet_addVariable(self, name, card)
 
-    def addArc(self, tail: int, head: int) -> None:
+    @typing.overload
+    def addArc(self, tail: int, head: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addArc(self, tail: str, head: str, /) -> None:
+        ...
+
+    def addArc(self, *args):
         r"""
 
         Adds an arc between two nodes
 
         Parameters
         ----------
-        tail :
-            the id of the tail node
-        head : int
-            the id of the head node
+        tail : int | str
+            the id or the name of the tail node
+        head : int | str
+            the id or the name of the head node (both given by an id, or both by a name)
 
         Raises
         ------
-        pyagrum.InvalidDirectedCircle
+        pyagrum.InvalidDirectedCycle
             If any (directed) cycle is created by this arc
         pyagrum.InvalidNode
             If head or tail does not belong to the graph nodes
+        pyagrum.NotFound
+            If no variable has this name.
         pyagrum.DuplicateElement
             If one of the arc already exists
 
         """
-        return _cncpp.CredalNet_addArc(self, tail, head)
+        return _cncpp.CredalNet_addArc(self, *args)
 
-    def setCPTs(self, id: int, cpt: list[list[list[float]]]) -> None:
+    @typing.overload
+    def setAllVertices(self, id: int, cpt: list[list[list[float]]], /) -> None:
+        ...
+
+    @typing.overload
+    def setAllVertices(self, name: str, cpt: list[list[list[float]]], /) -> None:
+        ...
+
+    def setAllVertices(self, *args):
         r"""
 
         Set the vertices of the credal sets (all of the conditionals) of a given node.
 
+        The vertices already set for this node are replaced.
+
         Parameters
         ----------
-        id : int
-            the id of the node
+        id : int | str
+            the id or the name of the node
         cpt : list[list[list[float]]]
             for each instantiation of the parents (by index), the vertices of its credal set (one list of probabilities per
             vertex)
 
+        Raises
+        ------
+        pyagrum.NotFound
+            If no variable has this name.
+        pyagrum.CPTError
+            If a vertex is not a probability distribution (a value outside [0, 1], or a sum different from 1).
+        pyagrum.SizeError
+            If there is not one credal set per instantiation of the parents, with at least one vertex, and one probability per
+            value of the node in each vertex.
+
         Warnings
         --------
-        Does not change the BayesNet(s) associated to this credal net.
+        `pyagrum.CredalNet.minBN` and `pyagrum.CredalNet.maxBN` get the envelope of the vertices (the minimum and the
+        maximum of each probability), which contains more distributions than the credal set.
 
         """
-        return _cncpp.CredalNet_setCPTs(self, id, cpt)
+        return _cncpp.CredalNet_setAllVertices(self, *args)
 
-    def setCPT(self, *args) -> None:
+    @typing.overload
+    def setVertices(self, id: int, ins: pyagrum.Instantiation, cpt: list[list[float]], /) -> None:
+        ...
+
+    @typing.overload
+    def setVertices(self, id: int, entry: int, cpt: list[list[float]], /) -> None:
+        ...
+
+    @typing.overload
+    def setVertices(self, name: str, ins: pyagrum.Instantiation, cpt: list[list[float]], /) -> None:
+        ...
+
+    @typing.overload
+    def setVertices(self, name: str, entry: int, cpt: list[list[float]], /) -> None:
+        ...
+
+    def setVertices(self, *args):
         r"""
 
         Set the vertices of one credal set of a given node.
 
-        The credal set is selected either by its index or by an instantiation of the parents.
+        The credal set is selected by its index, by an instantiation or by the values of the parents.
+        The vertices already set for this credal set are replaced.
 
         Parameters
         ----------
-        id : int
-            the id of the node
-        entry : int
-            the index of the instantiation of the parents (from 0 to K - 1, the node itself excluded)
-        ins : pyagrum.Instantiation
-            an instantiation (only the parents matter to find the credal set)
+        id : int | str
+            the id or the name of the node
+        entry : int | pyagrum.Instantiation | dict[str, int | str]
+            the index of the instantiation of the parents (from 0 to K - 1, the node itself excluded), an instantiation
+            of the node and its parents (the value of the node is ignored), or the values of the parents
+            (``{name: label or index}``, every parent given)
         cpt : list[list[float]]
             the vertices of the credal set: one list of probabilities (one per value of the node) per vertex
 
+        Raises
+        ------
+        pyagrum.NotFound
+            If no variable has this name (the node, or a key of ``entry``).
+        pyagrum.InvalidArgument
+            If ``entry`` is a dict which does not give exactly the parents.
+        pyagrum.CPTError
+            If a vertex is not a probability distribution (a value outside [0, 1], or a sum different from 1).
+        pyagrum.OutOfBounds
+            If ``entry`` is an index which is not between 0 and K - 1.
+        pyagrum.OperationNotAllowed
+            If ``entry`` is an instantiation whose variables are not exactly the node and its parents.
+        pyagrum.SizeError
+            If there is no vertex, or not one probability per value of the node in a vertex.
+
         Warnings
         --------
-        Does not change the BayesNet(s) associated to this credal net.
+        `pyagrum.CredalNet.minBN` and `pyagrum.CredalNet.maxBN` get the envelope of the vertices (the minimum and the
+        maximum of each probability), which contains more distributions than the credal set.
 
         """
-        return _cncpp.CredalNet_setCPT(self, *args)
 
-    def fillConstraints(self, *args) -> None:
+        args = _cnEntryArgs(self, args)
+
+
+        return _cncpp.CredalNet_setVertices(self, *args)
+
+
+    @typing.overload
+    def _setLinearConstraints(self, id: int, ins: pyagrum.Instantiation, A: list[list[float]], b: tuple[float, ...], Aeq: list[list[float]]=..., beq: tuple[float, ...]=..., /) -> None:
+        ...
+
+    @typing.overload
+    def _setLinearConstraints(self, id: int, entry: int, A: list[list[float]], b: tuple[float, ...], Aeq: list[list[float]]=..., beq: tuple[float, ...]=..., /) -> None:
+        ...
+
+    @typing.overload
+    def _setLinearConstraints(self, name: str, ins: pyagrum.Instantiation, A: list[list[float]], b: tuple[float, ...], Aeq: list[list[float]]=..., beq: tuple[float, ...]=..., /) -> None:
+        ...
+
+    @typing.overload
+    def _setLinearConstraints(self, name: str, entry: int, A: list[list[float]], b: tuple[float, ...], Aeq: list[list[float]]=..., beq: tuple[float, ...]=..., /) -> None:
+        ...
+
+    def _setLinearConstraints(self, *args):
+        return _cncpp.CredalNet__setLinearConstraints(self, *args)
+
+    @typing.overload
+    def setAllIntervals(self, id: int, lower: tuple[float, ...], upper: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def setAllIntervals(self, name: str, lower: tuple[float, ...], upper: tuple[float, ...], /) -> None:
+        ...
+
+    def setAllIntervals(self, *args):
         r"""
 
         Set the interval constraints of the credal sets of a given node (all instantiations)
@@ -197,108 +510,194 @@ class CredalNet(object):
         upper : list[float]
             The upper value for each probability in correct order
 
-        Warnings
-        --------
-        You need to call intervalToCredal when done filling all constraints.
+        Raises
+        ------
+        pyagrum.CPTError
+            If a lower bound is greater than its upper bound.
+        pyagrum.InvalidArgument
+            If the intervals of a credal set contain no probability distribution, or if a bound is NaN.
+        pyagrum.NotFound
+            If no variable has this name.
+        pyagrum.SizeError
+            If there is not one lower and one upper bound per value of the CPT.
+
+        Notes
+        -----
+        A bound outside [0, 1] is brought back into [0, 1]: the credal set is the same.
 
         Warnings
         --------
         DOES change the BayesNet (s) associated to this credal net !
 
         """
-        return _cncpp.CredalNet_fillConstraints(self, *args)
+        return _cncpp.CredalNet_setAllIntervals(self, *args)
 
-    def fillConstraint(self, *args) -> None:
+    @typing.overload
+    def setInterval(self, id: int, ins: pyagrum.Instantiation, lower: tuple[float, ...], upper: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def setInterval(self, id: int, entry: int, lower: tuple[float, ...], upper: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def setInterval(self, name: str, ins: pyagrum.Instantiation, lower: tuple[float, ...], upper: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def setInterval(self, name: str, entry: int, lower: tuple[float, ...], upper: tuple[float, ...], /) -> None:
+        ...
+
+    def setInterval(self, *args):
         r"""
 
-        Set the interval constraints of a credal set of a given node (from an instantiation index)
+        Set the interval constraints of a credal set of a given node
 
         Parameters
         ----------
         id : int | str
             The id or the name of the node
-        entry : int
-            The index of the instantiation excluding the given node (only the parents are used to compute the index of the credal set)
-        ins : pyagrum.Instantiation
-            The Instantiation
+        entry : int | pyagrum.Instantiation | dict[str, int | str]
+            the index of the instantiation of the parents (from 0 to K - 1, the node itself excluded), an instantiation
+            of the node and its parents (the value of the node is ignored), or the values of the parents
+            (``{name: label or index}``, every parent given)
         lower : list[float]
             The lower value for each probability in correct order
         upper : list[float]
             The upper value for each probability in correct order
 
-        Warnings
-        --------
-        You need to call intervalToCredal when done filling all constraints.
+        Raises
+        ------
+        pyagrum.CPTError
+            If a lower bound is greater than its upper bound.
+        pyagrum.InvalidArgument
+            If the intervals of a credal set contain no probability distribution, if a bound is NaN, or if ``entry`` is a
+            dict which does not give exactly the parents.
+        pyagrum.NotFound
+            If no variable has this name (the node, or a key of ``entry``).
+        pyagrum.OutOfBounds
+            If ``entry`` is an index which is not between 0 and K - 1.
+        pyagrum.OperationNotAllowed
+            If ``entry`` is an instantiation whose variables are not exactly the node and its parents.
+        pyagrum.SizeError
+            If there is not one lower and one upper bound per value of the node.
+
+        Notes
+        -----
+        A bound outside [0, 1] is brought back into [0, 1]: the credal set is the same.
 
         Warnings
         --------
         DOES change the BayesNet (s) associated to this credal net !
 
         """
-        return _cncpp.CredalNet_fillConstraint(self, *args)
 
-    def instantiation(self, id: int) -> "pyagrum.Instantiation":
+        args = _cnEntryArgs(self, args)
+
+
+        return _cncpp.CredalNet_setInterval(self, *args)
+
+
+    @typing.overload
+    def cptInstantiation(self, id: int, /) -> pyagrum.Instantiation:
+        ...
+
+    @typing.overload
+    def cptInstantiation(self, name: str, /) -> pyagrum.Instantiation:
+        ...
+
+    def cptInstantiation(self, *args):
         r"""
 
-        Get an Instantiation from a node id, useful to fill the constraints of the network.
+        Get an Instantiation of the CPT of a node, useful to fill the constraints of the network.
 
         bnet accessors / shortcuts.
 
         Parameters
         ----------
-        id : int
-            the id of the node we want an instantiation from
+        id : int | str
+            the id or the name of the node we want an instantiation from
 
         Returns
         -------
         pyagrum.Instantiation
             the instantiation
 
-        """
-        return _cncpp.CredalNet_instantiation(self, id)
+        Raises
+        ------
+        pyagrum.NotFound
+            If no variable has this name.
 
-    def domainSize(self, id: int) -> int:
+        """
+        return _cncpp.CredalNet_cptInstantiation(self, *args)
+
+    @typing.overload
+    def domainSize(self, id: int, /) -> int:
+        ...
+
+    @typing.overload
+    def domainSize(self, name: str, /) -> int:
+        ...
+
+    def domainSize(self, *args):
         r"""
 
         Parameters
         ----------
-        id : int
-            The id of the node
+        id : int | str
+            The id or the name of the node
 
         Returns
         -------
         int
             The cardinality of the node
 
-        """
-        return _cncpp.CredalNet_domainSize(self, id)
+        Raises
+        ------
+        pyagrum.NotFound
+            If no variable has this name.
 
-    def bnToCredal(self, *args) -> None:
+        """
+        return _cncpp.CredalNet_domainSize(self, *args)
+
+    @typing.overload
+    def contaminate(self, beta: float, oneNet: bool, /) -> None:
+        ...
+
+    @typing.overload
+    def contaminate(self, beta: float, oneNet: bool, keepZeroes: bool, /) -> None:
+        ...
+
+    def contaminate(self, *args):
         r"""
 
         Perturbates the BayesNet provided as input for this CredalNet by generating intervals instead of point probabilities and then computes each vertex of each credal set.
 
+        For each configuration of the parents, observed N times, each probability p becomes the interval [(1 - eps) p, (1 - eps) p + eps]
+        with eps = beta ** ln(N + 1): the more cases, the less imprecision. ``beta`` is not the imprecision itself.
+
+        N must be a number of cases. Without counts (the same Bayesian network of probabilities given twice, or alone), N is read in
+        the probabilities and eps has no meaning: use `pyagrum.credalNetFromBN` and its argument ``contamination`` instead.
+
         Parameters
         ----------
         beta : float
-            The beta used to perturbate the network
+            The beta used to perturbate the network, in [0, 1]
         oneNet : bool
-            used as a flag. Set to True if one BayesNet if provided with counts, to False if two BayesNet are provided; one with probabilities (the lower net) and one with denominators over the first modalities (the upper net)
+            True if the CredalNet was built from one Bayesian network of counts, False if it was built from two Bayesian networks: the
+            probabilities, then the numbers of cases (N is read at the first value of the variable, for each configuration of the parents)
         keepZeroes : bool
             used as a flag as whether or not - respectively True or False - we keep zeroes as zeroes. Default is False, i.e. zeroes are not kept
 
-        """
-        return _cncpp.CredalNet_bnToCredal(self, *args)
-
-    def intervalToCredal(self) -> None:
-        r"""
-
-        Computes the vertices of each credal set according to their interval definition (uses lrs).
-
-        Use this method when using two BayesNet, one with lower probabilities and one with upper probabilities.
+        Raises
+        ------
+        pyagrum.InvalidArgument
+            If beta is not in [0, 1].
+        pyagrum.CPTError
+            If a row of the Bayesian network does not sum to one (``oneNet`` False). Nothing is changed when an error is raised.
 
         """
-        return _cncpp.CredalNet_intervalToCredal(self)
+        return _cncpp.CredalNet_contaminate(self, *args)
 
     def lagrangeNormalization(self) -> None:
         r"""
@@ -309,7 +708,7 @@ class CredalNet(object):
         count is 0, 1 is added to all the counts of the configuration (the other configurations are unchanged). This call is
         irreversible and modifies the counts stored by the original network.
 
-        Does not compute the parameters but keeps the smoothed counts only. Call ``idmLearning`` to compute the probabilities
+        Does not compute the parameters but keeps the smoothed counts only. Call ``learnImpreciseDirichletModel`` to compute the probabilities
         (with any parameter value).
 
         Raises
@@ -320,8 +719,31 @@ class CredalNet(object):
         """
         return _cncpp.CredalNet_lagrangeNormalization(self)
 
-    def idmLearning(self, *args) -> None:
-        r"""
+    if typing.TYPE_CHECKING:
+        def learnImpreciseDirichletModel(self, s: int=..., keepZeroes: bool=False, /) -> None:
+            r"""
+
+            Learns parameters from a BayesNet storing counts of events.
+
+            Use this method when using a single BayesNet storing counts of events. IDM model if s > 0, standard point probability if s = 0 (default value if none precised).
+
+            Parameters
+            ----------
+            s : int
+                the IDM parameter.
+            keepZeroes : bool
+                used as a flag as whether or not - respectively True or False - we keep zeroes as zeroes. Default is False, i.e. zeroes are not kept.
+
+            Raises
+            ------
+            pyagrum.InvalidArgument
+                If a row has no count (with s = 0, or keepZeroes): its probabilities are not defined. Nothing is changed when an
+                error is raised.
+
+            """
+    else:
+        def learnImpreciseDirichletModel(self, *args) -> None:
+            r"""
 
         Learns parameters from a BayesNet storing counts of events.
 
@@ -334,41 +756,38 @@ class CredalNet(object):
         keepZeroes : bool
             used as a flag as whether or not - respectively True or False - we keep zeroes as zeroes. Default is False, i.e. zeroes are not kept.
 
-        """
-        return _cncpp.CredalNet_idmLearning(self, *args)
+        Raises
+        ------
+        pyagrum.InvalidArgument
+            If a row has no count (with s = 0, or keepZeroes): its probabilities are not defined. Nothing is changed when an
+            error is raised.
 
-    def approximatedBinarization(self) -> None:
+        """
+            return _cncpp.CredalNet_learnImpreciseDirichletModel(self, *args)
+
+    def verticesToString(self) -> str:
         r"""
 
-        Approximate binarization.
+        The vertices of the credal sets of every configuration of the parents of every variable, one configuration per
+        line (``str`` of a credal network is only a summary).
 
-        Each bit has a lower and upper probability which is the lowest - resp. highest - over all vertices of the credal set. Enlarge the original credal sets and may induce huge imprecision.
-
-        Warnings
-        --------
-        Enlarge the original credal sets and therefore induce huge imprecision by propagation. Not recommended, use `pyagrum.CNMonteCarloSampling` instead.
-
-        """
-        return _cncpp.CredalNet_approximatedBinarization(self)
-
-    def saveBNsMinMax(self, min_path: str, max_path: str) -> None:
-        r"""
-
-        If this CredalNet was built over a perturbed BayesNet, one can save the intervals as two BayesNet.
-
-        to call after bnToCredal(GUM_SCALAR beta) save a BN with lower probabilities and a BN with upper ones
-
-        Parameters
-        ----------
-        min_path : str
-            the path to save the BayesNet which contains the lower probabilities of each node X.
-        max_path : str
-            the path to save the BayesNet which contains the upper probabilities of each node X.
+        Returns
+        -------
+        str
+            the vertices of the credal sets of the credal network
 
         """
-        return _cncpp.CredalNet_saveBNsMinMax(self, min_path, max_path)
+        return _cncpp.CredalNet_verticesToString(self)
 
-    def toDot(self, *args) -> str:
+    @typing.overload
+    def toDot(self) -> str:
+        ...
+
+    @typing.overload
+    def toDot(self, options: DotOptions, /) -> str:
+        ...
+
+    def toDot(self, *args):
         r"""
 
         Parameters
@@ -385,58 +804,173 @@ class CredalNet(object):
         """
         return _cncpp.CredalNet_toDot(self, *args)
 
-    def computeBinaryCPTMinMax(self) -> None:
-        r"""
-
-        Used with binary networks to speed-up L2U inference.
-
-        Store the lower and upper probabilities of each node X over the 'True' modality.
-
-        """
-        return _cncpp.CredalNet_computeBinaryCPTMinMax(self)
-
-    def src_bn(self) -> "pyagrum.BayesNet":
+    def srcBN(self) -> pyagrum.BayesNet:
         r"""
 
         Returns
         -------
         pyagrum.BayesNet
-            Returns a constant reference to the original BayesNet (used as a DAG, it's CPTs does not matter).
+            the original Bayesian network (its variables are those of the credal network), used for its graph only: its CPTs
+            do not matter.
 
         """
-        return _cncpp.CredalNet_src_bn(self)
+        return _cncpp.CredalNet_srcBN(self)
 
-    def current_bn(self) -> "pyagrum.BayesNet":
+    def minBN(self) -> pyagrum.BayesNet:
         r"""
+
+        The lower probabilities of the credal sets, as a Bayesian network whose CPTs are not normalized: it can be saved by
+        the functions which save a Bayesian network (`pyagrum.saveBN`...).
+
+        A credal set given by intervals (`pyagrum.CredalNet.setInterval`, `pyagrum.CredalNet.setAllIntervals` or the
+        constructors) gives its lower bounds. A credal set given by its vertices (`pyagrum.CredalNet.setVertices`,
+        `pyagrum.CredalNet.setAllVertices`, `pyagrum.CredalNet.setLinearConstraints`) gives the minimum of each probability over its
+        vertices: the lower bound of its envelope, which contains more distributions than the credal set itself.
 
         Returns
         -------
         pyagrum.BayesNet
-            the current Bayesian network (the binarized one if any, the original one otherwise), used for its graph only:
-            its CPTs do not matter.
+            the Bayesian network of the lower probabilities
 
         """
-        return _cncpp.CredalNet_current_bn(self)
+        return _cncpp.CredalNet_minBN(self)
 
-    def credalNet_currentCpt(self) -> dict[int, list[list[list[float]]]]:
+    def maxBN(self) -> pyagrum.BayesNet:
         r"""
 
-        The credal sets of the nodes, up to date (after ``bnToCredal`` or ``intervalToCredal``...).
+        The upper probabilities of the credal sets, as a Bayesian network whose CPTs are not normalized: it can be saved by
+        the functions which save a Bayesian network (`pyagrum.saveBN`...).
+
+        Same as `pyagrum.CredalNet.minBN` with the upper bounds (the maximum of each probability over the vertices for a
+        credal set given by its vertices).
 
         Returns
         -------
-        dict[int, list[list[list[float]]]]
-            for each node id, for each instantiation of its parents (by index), the vertices of its credal set (one list of
-            probabilities per vertex)
+        pyagrum.BayesNet
+            the Bayesian network of the upper probabilities
 
         """
-        return _cncpp.CredalNet_credalNet_currentCpt(self)
+        return _cncpp.CredalNet_maxBN(self)
 
-    def credalNet_srcCpt(self) -> dict[int, list[list[list[float]]]]:
+    def size(self) -> int:
+        r"""
+
+        Returns
+        -------
+        int
+            the number of variables of the credal network (those of ``srcBN()``).
+
+        """
+        return _cncpp.CredalNet_size(self)
+
+    def nodes(self) -> set[int]:
+        r"""
+
+        Returns
+        -------
+        set[int]
+            the node ids of the variables of the credal network (those of ``srcBN()``).
+
+        """
+        return _cncpp.CredalNet_nodes(self)
+
+    def names(self) -> set[str]:
+        r"""
+
+        Returns
+        -------
+        set[str]
+            the names of the variables of the credal network (those of ``srcBN()``).
+
+        """
+        return _cncpp.CredalNet_names(self)
+
+    @typing.overload
+    def variable(self, id: int, /) -> pyagrum.DiscreteVariable:
+        ...
+
+    @typing.overload
+    def variable(self, name: str, /) -> pyagrum.DiscreteVariable:
+        ...
+
+    def variable(self, *args):
+        r"""
+
+        Parameters
+        ----------
+        id : int
+            the node id of the variable.
+        name : str
+            the name of the variable.
+
+        Returns
+        -------
+        pyagrum.DiscreteVariable
+            the variable of the credal network (of ``srcBN()``).
+
+        Raises
+        ------
+        pyagrum.NotFound
+            If the variable does not belong to the credal network.
+
+        """
+        return _cncpp.CredalNet_variable(self, *args)
+
+    def idFromName(self, name: str) -> int:
+        r"""
+
+        Parameters
+        ----------
+        name : str
+            the name of a variable.
+
+        Returns
+        -------
+        int
+            the node id of the variable (in ``srcBN()``).
+
+        Raises
+        ------
+        pyagrum.NotFound
+            If no variable of the credal network has this name.
+
+        """
+        return _cncpp.CredalNet_idFromName(self, name)
+
+    @typing.overload
+    def exists(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def exists(self, name: str, /) -> bool:
+        ...
+
+    def exists(self, *args):
+        r"""
+
+        Parameters
+        ----------
+        id : int
+            a node id.
+        name : str
+            a name of variable.
+
+        Returns
+        -------
+        bool
+            True if the credal network (``srcBN()``) has this node or a variable with this name.
+
+        """
+        return _cncpp.CredalNet_exists(self, *args)
+
+    def srcCredalSets(self) -> dict[int, list[list[list[float]]]]:
         r"""
 
         The credal sets of the nodes, as given when the credal net was built or set.
 
+        The list of vertices of a credal set is empty if its intervals contain no distribution, for instance if it was never
+        given: `pyagrum.CredalNet.checkCredalSets` raises an exception in this case.
+
         Returns
         -------
         dict[int, list[list[list[float]]]]
@@ -444,46 +978,157 @@ class CredalNet(object):
             probabilities per vertex)
 
         """
-        return _cncpp.CredalNet_credalNet_srcCpt(self)
+        return _cncpp.CredalNet_srcCredalSets(self)
 
-    def currentNodeType(self, id: int) -> int:
+    @typing.overload
+    def credalSetSpecification(self, id: int, ins: pyagrum.Instantiation, /) -> int:
+        ...
+
+    @typing.overload
+    def credalSetSpecification(self, id: int, entry: int, /) -> int:
+        ...
+
+    @typing.overload
+    def credalSetSpecification(self, name: str, ins: pyagrum.Instantiation, /) -> int:
+        ...
+
+    @typing.overload
+    def credalSetSpecification(self, name: str, entry: int, /) -> int:
+        ...
+
+    def credalSetSpecification(self, *args):
         r"""
+
+        How a credal set of a node was given; its vertices are deduced from it.
 
         Parameters
         ----------
-        id : int
-            the id of the node
+        node : int | str
+            the id or the name of the node
+        entry : int | pyagrum.Instantiation | dict[str, int | str]
+            the index of the instantiation of the parents (from 0 to K - 1, the node itself excluded), an instantiation
+            of the node and its parents (the value of the node is ignored), or the values of the parents
+            (``{name: label or index}``, every parent given)
 
         Returns
         -------
         int
-            the type of the node, one of ``CredalNet.NodeType_Precise`` (a single distribution for each configuration of
-            the parents), ``CredalNet.NodeType_Vacuous`` (the credal sets contain every distribution),
-            ``CredalNet.NodeType_Credal`` (any other credal set) and ``CredalNet.NodeType_Indic`` (indicator node added by
-            the binarization), in the binarized network if any, in the original network otherwise.
+            one of ``CredalNet.CredalSetSpecification_Vertices`` (`pyagrum.CredalNet.setVertices`,
+            `pyagrum.CredalNet.setAllVertices`), ``CredalNet.CredalSetSpecification_Intervals`` (the constructors,
+            `pyagrum.CredalNet.setInterval`, `pyagrum.CredalNet.setAllIntervals`, `pyagrum.CredalNet.contaminate`,
+            `pyagrum.CredalNet.learnImpreciseDirichletModel`) and ``CredalNet.CredalSetSpecification_LinearConstraints``
+            (`pyagrum.CredalNet.setLinearConstraints`)
+
+        Raises
+        ------
+        pyagrum.NotFound
+            If no variable has this name (the node, or a key of ``entry``).
+        pyagrum.InvalidArgument
+            If ``entry`` is a dict which does not give exactly the parents.
+        pyagrum.OutOfBounds
+            If ``entry`` is an index which is not between 0 and K - 1.
+        pyagrum.OperationNotAllowed
+            If ``entry`` is an instantiation whose variables are not exactly the node and its parents.
 
         """
-        return _cncpp.CredalNet_currentNodeType(self, id)
 
-    def nodeType(self, id: int) -> int:
+        args = _cnEntryArgs(self, args)
+
+
+        return _cncpp.CredalNet_credalSetSpecification(self, *args)
+
+
+    @typing.overload
+    def linearConstraintsToString(self, id: int, ins: pyagrum.Instantiation, /) -> tuple[str, ...]:
+        ...
+
+    @typing.overload
+    def linearConstraintsToString(self, id: int, entry: int, /) -> tuple[str, ...]:
+        ...
+
+    @typing.overload
+    def linearConstraintsToString(self, name: str, ins: pyagrum.Instantiation, /) -> tuple[str, ...]:
+        ...
+
+    @typing.overload
+    def linearConstraintsToString(self, name: str, entry: int, /) -> tuple[str, ...]:
+        ...
+
+    def linearConstraintsToString(self, *args):
+        r"""
+
+        The linear constraints of a credal set, written with the labels of the variable.
+
+        The text of each constraint is accepted by `pyagrum.CredalNet.setLinearConstraints`: the terms with a negative
+        coefficient go to the other side, two constraints bounding the same expression are chained
+        (``0.1 <= P(low) <= 0.5``), a label which is not a Python name is quoted (``P("very high")``).
+
+        Parameters
+        ----------
+        node : int | str
+            the id or the name of the node
+        entry : int | pyagrum.Instantiation | dict[str, int | str]
+            the index of the instantiation of the parents (from 0 to K - 1, the node itself excluded), an instantiation
+            of the node and its parents (the value of the node is ignored), or the values of the parents
+            (``{name: label or index}``, every parent given)
+
+        Returns
+        -------
+        tuple[str, ...]
+            one string per constraint
+
+        Raises
+        ------
+        pyagrum.NotFound
+            If no variable has this name (the node, or a key of ``entry``).
+        pyagrum.InvalidArgument
+            If ``entry`` is a dict which does not give exactly the parents.
+        pyagrum.OutOfBounds
+            If ``entry`` is an index which is not between 0 and K - 1.
+        pyagrum.OperationNotAllowed
+            If this credal set is not given by linear constraints, or if ``entry`` is an instantiation whose variables are not
+            exactly the node and its parents.
+
+        """
+
+        args = _cnEntryArgs(self, args)
+
+
+        return _cncpp.CredalNet_linearConstraintsToString(self, *args)
+
+
+    @typing.overload
+    def nodeType(self, id: int, /) -> int:
+        ...
+
+    @typing.overload
+    def nodeType(self, name: str, /) -> int:
+        ...
+
+    def nodeType(self, *args):
         r"""
 
         Parameters
         ----------
-        id : int
-            the id of the node
+        id : int | str
+            the id or the name of the node
 
         Returns
         -------
         int
-            the type of the node in the original network, one of ``CredalNet.NodeType_Precise`` (a single distribution for
+            the type of the node, one of ``CredalNet.NodeType_Precise`` (a single distribution for
             each configuration of the parents), ``CredalNet.NodeType_Vacuous`` (the credal sets contain every distribution)
             and ``CredalNet.NodeType_Credal`` (any other credal set).
 
-        """
-        return _cncpp.CredalNet_nodeType(self, id)
+        Raises
+        ------
+        pyagrum.NotFound
+            If no variable has this name.
 
-    def epsilonMin(self) -> float:
+        """
+        return _cncpp.CredalNet_nodeType(self, *args)
+
+    def perturbationMin(self) -> float:
         r"""
 
         Returns
@@ -492,9 +1137,9 @@ class CredalNet(object):
             a constant reference to the lowest perturbation of the BayesNet provided as input for this CredalNet.
 
         """
-        return _cncpp.CredalNet_epsilonMin(self)
+        return _cncpp.CredalNet_perturbationMin(self)
 
-    def epsilonMax(self) -> float:
+    def perturbationMax(self) -> float:
         r"""
 
         Returns
@@ -503,9 +1148,9 @@ class CredalNet(object):
             a constant reference to the highest perturbation of the BayesNet provided as input for this CredalNet.
 
         """
-        return _cncpp.CredalNet_epsilonMax(self)
+        return _cncpp.CredalNet_perturbationMax(self)
 
-    def epsilonMean(self) -> float:
+    def perturbationMean(self) -> float:
         r"""
 
         Returns
@@ -514,7 +1159,7 @@ class CredalNet(object):
             a constant reference to the average perturbation of the BayesNet provided as input for this CredalNet.
 
         """
-        return _cncpp.CredalNet_epsilonMean(self)
+        return _cncpp.CredalNet_perturbationMean(self)
 
     def isSeparatelySpecified(self) -> bool:
         r"""
@@ -527,52 +1172,713 @@ class CredalNet(object):
         """
         return _cncpp.CredalNet_isSeparatelySpecified(self)
 
-    def hasComputedBinaryCPTMinMax(self) -> bool:
+    def checkCredalSets(self) -> None:
         r"""
 
-        Check whether the binary CPT min/max values have been computed.
+        Check that every credal set contains a probability distribution.
 
-        Returns
-        -------
-        bool
-            True if binary CPT min/max have been computed (via the dedicated computation method)
+        The vertices of a credal set given by intervals are computed when they are needed; a credal set whose intervals
+        contain no distribution has none. The construction of an inference checks the credal sets.
 
-        """
-        return _cncpp.CredalNet_hasComputedBinaryCPTMinMax(self)
+        Raises
+        ------
+        pyagrum.CPTError
+            If a lower bound is greater than its upper bound.
+        pyagrum.InvalidArgument
+            If the intervals of a credal set contain no probability distribution, or if a bound is NaN.
 
-    def get_binaryCPT_min(self) -> list[list[float]]:
-        r"""
-
-        The lower probabilities of the value 1 of each binary node.
-
-        Returns
-        -------
-        list[list[float]]
-            for each node, the lower probabilities P(X=1 | pa(X)=j), one per instantiation j of its parents (empty before the
-            computation of the binary credal net)
+        Notes
+        -----
+        A bound outside [0, 1] is brought back into [0, 1]: the credal set is the same.
 
         """
-        return _cncpp.CredalNet_get_binaryCPT_min(self)
-
-    def get_binaryCPT_max(self) -> list[list[float]]:
-        r"""
-
-        The upper probabilities of the value 1 of each binary node.
-
-        Returns
-        -------
-        list[list[float]]
-            for each node, the upper probabilities P(X=1 | pa(X)=j), one per instantiation j of its parents (empty before the
-            computation of the binary credal net)
-
-        """
-        return _cncpp.CredalNet_get_binaryCPT_max(self)
+        return _cncpp.CredalNet_checkCredalSets(self)
 
     def __repr__(self) -> str:
         return _cncpp.CredalNet___repr__(self)
 
     def __str__(self) -> str:
         return _cncpp.CredalNet___str__(self)
+
+    def _computeBinaryCPTMinMax(self) -> None:
+        return _cncpp.CredalNet__computeBinaryCPTMinMax(self)
+
+    def _hasComputedBinaryCPTMinMax(self) -> bool:
+        return _cncpp.CredalNet__hasComputedBinaryCPTMinMax(self)
+
+    def _binaryCPT(self, lower: bool) -> list[list[float]]:
+        return _cncpp.CredalNet__binaryCPT(self, lower)
+
+    @typing.overload
+    def _linearConstraints(self, id: int, ins: pyagrum.Instantiation, /) -> object:
+        ...
+
+    @typing.overload
+    def _linearConstraints(self, id: int, entry: int, /) -> object:
+        ...
+
+    def _linearConstraints(self, *args):
+        return _cncpp.CredalNet__linearConstraints(self, *args)
+
+    def loadGUM(self, name: str, binary: object=None) -> None:
+        r"""
+
+        Load a credal network from a jgum (JSON) or bgum (binary/msgpack) file: it replaces the credal network.
+
+        Parameters
+        ----------
+        name : str
+            the file's path (extension: ``.jgum`` for JSON, ``.bgum`` for binary)
+        binary : bool, optional
+            True to read a bgum (msgpack) file, False to read a jgum (JSON) file. By default, the format is given by the
+            extension (binary for an unknown extension).
+
+        Raises
+        ------
+        pyagrum.InvalidArgument
+            If binary contradicts the extension (``.jgum`` or ``.bgum``).
+        pyagrum.GumIOError
+            If the file is not found.
+        pyagrum.FatalError
+            If the content of the file is not valid: the credal network is then unchanged.
+
+        See Also
+        --------
+        :ref:`jgum-bgum-format` : complete format reference
+
+        """
+        return _cncpp.CredalNet_loadGUM(self, name, binary)
+
+    if typing.TYPE_CHECKING:
+        def _saveGUM(self, name: str, binary: object=None, indent: int=..., /) -> None:
+            ...
+    else:
+        def _saveGUM(self, *args) -> None:
+            return _cncpp.CredalNet__saveGUM(self, *args)
+
+    if typing.TYPE_CHECKING:
+        def _saveGUMstring(self, indent: int=..., /) -> str:
+            ...
+    else:
+        def _saveGUMstring(self, *args) -> str:
+            return _cncpp.CredalNet__saveGUMstring(self, *args)
+
+    def loadGUMstring(self, content: str) -> None:
+        r"""
+
+        Load a credal network from a jgum string: it replaces the credal network.
+
+        Parameters
+        ----------
+        content : str
+            a JSON string in jgum format
+
+        Raises
+        ------
+        pyagrum.FatalError
+            If the string is not valid jgum JSON or its type is not ``"CN"``: the credal network is then unchanged.
+
+        See Also
+        --------
+        :ref:`jgum-bgum-format` : complete format reference
+
+        """
+        return _cncpp.CredalNet_loadGUMstring(self, content)
+
+    def setLinearConstraints(
+      self,
+      node: int | str,
+      entry: int | pyagrum.Instantiation | dict[str, int | str],
+      A: typing.Sequence[typing.Sequence[float]] | typing.Sequence[str] | str | None = None,
+      b: typing.Sequence[float] | None = None,
+      Aeq: typing.Sequence[typing.Sequence[float]] | None = None,
+      beq: typing.Sequence[float] | None = None,
+    ) -> None:
+      """
+      Set one credal set of a given node from linear constraints on its probabilities.
+
+      The credal set of the node X given an instantiation of its parents is the set of the vectors x of probabilities of
+      the values of X (positive, summing to 1) such that ``A x <= b`` and ``Aeq x = beq``. Its vertices are computed
+      and set as by `pyagrum.CredalNet.setVertices`. The vertices already set for this credal set are replaced.
+
+      The vertices are computed with fractions: each coefficient of the constraints is first rounded to a fraction, within
+      ``pyagrum.config['core','epsilonStandard']`` (1e-6 by default). A bound close to this value is distorted, a smaller
+      one may become 0. `pyagrum.CredalNet.setInterval` and `pyagrum.CredalNet.setAllIntervals` do not round their bounds.
+
+      The constraints can also be written as text, ``A`` being then a list of strings such as ``"2*P(c0) <= P(c1)"``:
+      ``P(label)`` is the probability of a value of X, the label being written as it is (``P(-1)``, ``P(0.10)``) or between
+      quotes, needed if it is not a Python expression (``P("a b")``, ``P("]0;1]")``). The probabilities are combined by
+      ``+``, ``-``, ``*`` and ``/`` with numbers and parentheses, compared by ``<=``, ``>=`` or ``==`` (chained
+      comparisons such as ``"0.1 <= P(c0) <= 0.5"`` are allowed).
+
+      Parameters
+      ----------
+      node : int | str
+          the id or the name of the node X
+      entry : int | pyagrum.Instantiation | dict[str, int | str]
+          the index of the instantiation of the parents (from 0 to K - 1, the node itself excluded), an instantiation
+          of the node and its parents (the value of the node is ignored), or the values of the parents
+          (``{name: label or index}``, every parent given)
+      A : list[list[float]] | list[str] | str | None
+          the coefficients of the inequalities: one row per inequality, one column per value of X (in the order of its
+          values); a numpy array is accepted. Or the constraints written as text (a string for a single one): ``b``,
+          ``Aeq`` and ``beq`` are then not given
+      b : list[float] | None
+          the right hand sides of the inequalities (one per row of ``A``)
+      Aeq : list[list[float]] | None
+          the coefficients of the equalities (same layout as ``A``)
+      beq : list[float] | None
+          the right hand sides of the equalities (one per row of ``Aeq``)
+
+      Raises
+      ------
+      pyagrum.InvalidArgument
+          If the sizes of ``A``, ``b``, ``Aeq`` and ``beq`` do not match, if the constraints have no solution, or if
+          ``entry`` is a dict which does not give exactly the parents.
+      pyagrum.OutOfBounds
+          If ``entry`` is an index which is not between 0 and K - 1.
+      pyagrum.OperationNotAllowed
+          If ``entry`` is an instantiation whose variables are not exactly the node and its parents.
+      pyagrum.ArgumentError
+          If a constraint written as text is not a linear constraint on the probabilities, or if ``b``, ``Aeq`` or
+          ``beq`` is given with such constraints.
+      pyagrum.NotFound
+          If no variable has this name (the node, or a key of ``entry``), or if a constraint written as text uses a label
+          which is not a value of X.
+
+      Warnings
+      --------
+      `pyagrum.CredalNet.minBN` and `pyagrum.CredalNet.maxBN` get the envelope of the vertices (the minimum and the
+      maximum of each probability), which contains more distributions than the credal set.
+      """
+      if isinstance(A, str):
+        A = [A]
+      if A is not None and len(A) > 0 and all(isinstance(c, str) for c in A):
+        if b is not None or Aeq is not None or beq is not None:
+          raise pyagrum.ArgumentError("setLinearConstraints: b, Aeq and beq are not given with constraints written as text")
+        A, b, Aeq, beq = _linearConstraintsFromText(list(self.variable(node).labels()), A)
+
+      def rows(m):
+        return [] if m is None else [[float(c) for c in row] for row in m]
+
+      def values(v):
+        return [] if v is None else [float(x) for x in v]
+
+      self._setLinearConstraints(node, _cnEntry(self, node, entry), rows(A), values(b), rows(Aeq), values(beq))
+
+    def linearConstraints(
+      self, node: int | str, entry: int | pyagrum.Instantiation | dict[str, int | str]
+    ) -> tuple[list[list[float]], list[float], list[list[float]], list[float]]:
+      """
+      The linear constraints given by `pyagrum.CredalNet.setLinearConstraints` for a credal set of a node.
+
+      Parameters
+      ----------
+      node : int | str
+          the id or the name of the node X
+      entry : int | pyagrum.Instantiation | dict[str, int | str]
+          the index of the instantiation of the parents (from 0 to K - 1, the node itself excluded), an instantiation
+          of the node and its parents (the value of the node is ignored), or the values of the parents
+          (``{name: label or index}``, every parent given)
+
+      Returns
+      -------
+      tuple[list[list[float]], list[float], list[list[float]], list[float]]
+          the rows ``(A, b, Aeq, beq)`` of the constraints ``A x <= b`` and ``Aeq x = beq`` (those written as text are
+          given as rows)
+
+      Raises
+      ------
+      pyagrum.NotFound
+          If no variable has this name (the node, or a key of ``entry``).
+      pyagrum.OutOfBounds
+          If ``entry`` is an index which is not between 0 and K - 1.
+      pyagrum.InvalidArgument
+          If ``entry`` is a dict which does not give exactly the parents.
+      pyagrum.OperationNotAllowed
+          If this credal set is not given by linear constraints (see `pyagrum.CredalNet.credalSetSpecification`), or if
+          ``entry`` is an instantiation whose variables are not exactly the node and its parents.
+      """
+      id = self.idFromName(node) if isinstance(node, str) else node
+      return self._linearConstraints(id, _cnEntry(self, id, entry))
+
+    def saveBNsMinMax(self, min_path: str, max_path: str) -> None:
+      """
+      Save `pyagrum.CredalNet.minBN` and `pyagrum.CredalNet.maxBN` in two BIF files.
+
+      Parameters
+      ----------
+      min_path : str
+          the path of the file of the lower probabilities
+      max_path : str
+          the path of the file of the upper probabilities
+
+      Warnings
+      --------
+      ``saveBNsMinMax`` is deprecated after 3.5.1: save `pyagrum.CredalNet.minBN` and `pyagrum.CredalNet.maxBN`, or the
+      credal network with `pyagrum.CredalNet.saveGUM`, instead. The credal sets given by their vertices are written as their
+      envelopes, which contain more distributions.
+      """
+      import warnings
+
+      warnings.warn(
+        "saveBNsMinMax is deprecated after 3.5.1, save minBN() and maxBN(), or saveGUM, instead",
+        DeprecationWarning,
+        stacklevel=2,
+      )
+      self.minBN().saveBIF(min_path)
+      self.maxBN().saveBIF(max_path)
+
+    def src_bn(self) -> pyagrum.BayesNet:
+      """
+      Returns
+      -------
+      pyagrum.BayesNet
+          the original Bayesian network (its variables are those of the credal network), used for its graph only: its
+          CPTs do not matter.
+
+      Warnings
+      --------
+      ``src_bn`` is deprecated after 3.5.1, use `pyagrum.CredalNet.srcBN` instead.
+      """
+      import warnings
+
+      warnings.warn("src_bn is deprecated after 3.5.1, use srcBN instead", DeprecationWarning, stacklevel=2)
+      return self.srcBN()
+
+    def current_bn(self) -> pyagrum.BayesNet:
+      """
+      Returns
+      -------
+      pyagrum.BayesNet
+          the Bayesian network of the credal network (``srcBN()``): the binarization is internal to
+          `pyagrum.CNGL2U`.
+
+      Warnings
+      --------
+      ``current_bn`` is deprecated after 3.5.1, use `pyagrum.CredalNet.srcBN` instead.
+      """
+      import warnings
+
+      warnings.warn(
+        "current_bn is deprecated after 3.5.1, use srcBN instead (the binarization is internal to CNGL2U)",
+        DeprecationWarning,
+        stacklevel=2,
+      )
+      return self.srcBN()
+
+    def credalNet_srcCpt(self) -> dict[int, list[list[list[float]]]]:
+      """
+      The credal sets of the nodes, as given when the credal net was built or set.
+
+      Returns
+      -------
+      dict[int, list[list[list[float]]]]
+          for each node id, for each instantiation of its parents (by index), the vertices of its credal set (one list
+          of probabilities per vertex)
+
+      Warnings
+      --------
+      ``credalNet_srcCpt`` is deprecated after 3.5.1, use `pyagrum.CredalNet.srcCredalSets` instead.
+      """
+      import warnings
+
+      warnings.warn(
+        "credalNet_srcCpt is deprecated after 3.5.1, use srcCredalSets instead", DeprecationWarning, stacklevel=2
+      )
+      return self.srcCredalSets()
+
+    def credalNet_currentCpt(self) -> dict[int, list[list[list[float]]]]:
+      """
+      The credal sets of the nodes (``srcCredalSets()``): the binarization is internal to `pyagrum.CNGL2U`.
+
+      Returns
+      -------
+      dict[int, list[list[list[float]]]]
+          for each node id, for each instantiation of its parents (by index), the vertices of its credal set (one list
+          of probabilities per vertex)
+
+      Warnings
+      --------
+      ``credalNet_currentCpt`` is deprecated after 3.5.1, use `pyagrum.CredalNet.srcCredalSets` instead.
+      """
+      import warnings
+
+      warnings.warn(
+        "credalNet_currentCpt is deprecated after 3.5.1, use srcCredalSets instead (the binarization is internal to "
+        "CNGL2U)",
+        DeprecationWarning,
+        stacklevel=2,
+      )
+      return self.srcCredalSets()
+
+    def computeBinaryCPTMinMax(self) -> None:
+      """
+      Store the lower and upper probabilities of the value 1 of each node of a binary credal network, nothing if a
+      variable is not binary (see `pyagrum.CredalNet.get_binaryCPT_min`).
+
+      Warnings
+      --------
+      ``computeBinaryCPTMinMax`` is deprecated after 3.5.1: `pyagrum.CNLoopyPropagation` computes the bounds of the
+      binary nodes itself.
+      """
+      import warnings
+
+      warnings.warn(
+        "computeBinaryCPTMinMax is deprecated after 3.5.1, CNLoopyPropagation computes the bounds of the binary nodes itself",
+        DeprecationWarning,
+        stacklevel=2,
+      )
+      self._computeBinaryCPTMinMax()
+
+    def hasComputedBinaryCPTMinMax(self) -> bool:
+      """
+      Whether the lower and upper probabilities of the value 1 of the binary nodes are stored.
+
+      Returns
+      -------
+      bool
+          True after `pyagrum.CredalNet.computeBinaryCPTMinMax`
+
+      Warnings
+      --------
+      ``hasComputedBinaryCPTMinMax`` is deprecated after 3.5.1: `pyagrum.CNLoopyPropagation` computes the bounds of the
+      binary nodes itself.
+      """
+      import warnings
+
+      warnings.warn(
+        "hasComputedBinaryCPTMinMax is deprecated after 3.5.1, CNLoopyPropagation computes the bounds of the binary nodes "
+        "itself",
+        DeprecationWarning,
+        stacklevel=2,
+      )
+      return self._hasComputedBinaryCPTMinMax()
+
+    def get_binaryCPT_min(self) -> list[list[float]]:
+      """
+      The lower probabilities of the value 1 of each binary node.
+
+      Returns
+      -------
+      list[list[float]]
+          for each node, the lower probabilities P(X=1 | pa(X)=j), one per instantiation j of its parents (empty before
+          `pyagrum.CredalNet.computeBinaryCPTMinMax`, or if a variable is not binary)
+
+      Warnings
+      --------
+      ``get_binaryCPT_min`` is deprecated after 3.5.1: `pyagrum.CNLoopyPropagation` computes the bounds of the binary
+      nodes itself.
+      """
+      import warnings
+
+      warnings.warn(
+        "get_binaryCPT_min is deprecated after 3.5.1, CNLoopyPropagation computes the bounds of the binary nodes itself",
+        DeprecationWarning,
+        stacklevel=2,
+      )
+      return self._binaryCPT(True)
+
+    def get_binaryCPT_max(self) -> list[list[float]]:
+      """
+      The upper probabilities of the value 1 of each binary node.
+
+      Returns
+      -------
+      list[list[float]]
+          for each node, the upper probabilities P(X=1 | pa(X)=j), one per instantiation j of its parents (empty before
+          `pyagrum.CredalNet.computeBinaryCPTMinMax`, or if a variable is not binary)
+
+      Warnings
+      --------
+      ``get_binaryCPT_max`` is deprecated after 3.5.1: `pyagrum.CNLoopyPropagation` computes the bounds of the binary
+      nodes itself.
+      """
+      import warnings
+
+      warnings.warn(
+        "get_binaryCPT_max is deprecated after 3.5.1, CNLoopyPropagation computes the bounds of the binary nodes itself",
+        DeprecationWarning,
+        stacklevel=2,
+      )
+      return self._binaryCPT(False)
+
+    def setCPTs(self, *args) -> None:
+      """
+      Set the vertices of the credal sets of a node, for all the instantiations of its parents.
+
+      Warnings
+      --------
+      ``setCPTs`` is deprecated after 3.5.1, use `pyagrum.CredalNet.setAllVertices` instead.
+      """
+      import warnings
+
+      warnings.warn("setCPTs is deprecated after 3.5.1, use setAllVertices instead", DeprecationWarning, stacklevel=2)
+      self.setAllVertices(*args)
+
+    def setCPT(self, *args) -> None:
+      """
+      Set the vertices of the credal set of a node given an instantiation of its parents.
+
+      Warnings
+      --------
+      ``setCPT`` is deprecated after 3.5.1, use `pyagrum.CredalNet.setVertices` instead.
+      """
+      import warnings
+
+      warnings.warn("setCPT is deprecated after 3.5.1, use setVertices instead", DeprecationWarning, stacklevel=2)
+      self.setVertices(*args)
+
+    def fillConstraints(self, *args) -> None:
+      """
+      Set the lower and upper probabilities of a node, for all the instantiations of its parents.
+
+      Warnings
+      --------
+      ``fillConstraints`` is deprecated after 3.5.1, use `pyagrum.CredalNet.setAllIntervals` instead.
+      """
+      import warnings
+
+      warnings.warn("fillConstraints is deprecated after 3.5.1, use setAllIntervals instead", DeprecationWarning, stacklevel=2)
+      self.setAllIntervals(*args)
+
+    def fillConstraint(self, *args) -> None:
+      """
+      Set the lower and upper probabilities of a node given an instantiation of its parents.
+
+      Warnings
+      --------
+      ``fillConstraint`` is deprecated after 3.5.1, use `pyagrum.CredalNet.setInterval` instead.
+      """
+      import warnings
+
+      warnings.warn("fillConstraint is deprecated after 3.5.1, use setInterval instead", DeprecationWarning, stacklevel=2)
+      self.setInterval(*args)
+
+    def instantiation(self, *args) -> pyagrum.Instantiation:
+      """
+      An instantiation of the variables of the CPT of a node.
+
+      Warnings
+      --------
+      ``instantiation`` is deprecated after 3.5.1, use `pyagrum.CredalNet.cptInstantiation` instead.
+      """
+      import warnings
+
+      warnings.warn("instantiation is deprecated after 3.5.1, use cptInstantiation instead", DeprecationWarning, stacklevel=2)
+      return self.cptInstantiation(*args)
+
+    def bnToCredal(self, *args) -> None:
+      """
+      Perturb the CPTs of the Bayesian network to build the credal sets.
+
+      Warnings
+      --------
+      ``bnToCredal`` is deprecated after 3.5.1, use `pyagrum.CredalNet.contaminate` instead.
+      """
+      import warnings
+
+      warnings.warn("bnToCredal is deprecated after 3.5.1, use contaminate instead", DeprecationWarning, stacklevel=2)
+      self.contaminate(*args)
+
+    def intervalToCredal(self) -> None:
+      """
+      Check the credal sets, as `pyagrum.CredalNet.checkCredalSets`.
+
+      Warnings
+      --------
+      ``intervalToCredal`` is deprecated after 3.5.1: the vertices are computed when they are needed.
+      """
+      import warnings
+
+      warnings.warn(
+        "intervalToCredal is deprecated after 3.5.1, the vertices are computed when they are needed",
+        DeprecationWarning,
+        stacklevel=2,
+      )
+      self.checkCredalSets()
+
+    def idmLearning(self, *args) -> None:
+      """
+      Compute the credal sets from counts by the imprecise Dirichlet model.
+
+      Warnings
+      --------
+      ``idmLearning`` is deprecated after 3.5.1, use `pyagrum.CredalNet.learnImpreciseDirichletModel` instead.
+      """
+      import warnings
+
+      warnings.warn("idmLearning is deprecated after 3.5.1, use learnImpreciseDirichletModel instead", DeprecationWarning, stacklevel=2)
+      self.learnImpreciseDirichletModel(*args)
+
+    def approximatedBinarization(self) -> None:
+      """
+      Does nothing: `pyagrum.CNLoopyPropagation` does not need a binary network, and `pyagrum.CNGL2U` binarizes the credal
+      network itself (see `pyagrum.CNGL2U.binarizedCN`).
+
+      Warnings
+      --------
+      ``approximatedBinarization`` is deprecated after 3.5.1 and does nothing.
+      """
+      import warnings
+
+      warnings.warn(
+        "approximatedBinarization is deprecated after 3.5.1 and does nothing, CNGL2U binarizes the credal net "
+        "itself",
+        DeprecationWarning,
+        stacklevel=2,
+      )
+
+    def currentNodeType(self, *args) -> int:
+      """
+      The type of a node (``nodeType``): the binarization is internal to `pyagrum.CNGL2U`.
+
+      Warnings
+      --------
+      ``currentNodeType`` is deprecated after 3.5.1, use `pyagrum.CredalNet.nodeType` instead.
+      """
+      import warnings
+
+      warnings.warn(
+        "currentNodeType is deprecated after 3.5.1, use nodeType instead (the binarization is internal to "
+        "CNGL2U)",
+        DeprecationWarning,
+        stacklevel=2,
+      )
+      return self.nodeType(*args)
+
+    class _DeprecatedNodeTypeIndic:
+    # a class attribute whose reading warns (CredalNet.NodeType_Indic is read on the class)
+      def __get__(self, obj, owner=None) -> int:
+        import warnings
+
+        warnings.warn(
+          "NodeType_Indic is deprecated after 3.5.1, no network has indicator nodes any more",
+          DeprecationWarning,
+          stacklevel=2,
+        )
+        return 3
+
+    NodeType_Indic = _DeprecatedNodeTypeIndic()
+    """
+    The type of the indicator nodes of a binarized network: `pyagrum.CredalNet.nodeType` never returns it.
+
+    Warnings
+    --------
+    ``NodeType_Indic`` is deprecated after 3.5.1: no network has indicator nodes any more.
+    """
+
+    def epsilonMin(self) -> float:
+      """
+      The lowest perturbation of the Bayesian network, set by `pyagrum.CredalNet.contaminate` or
+      `pyagrum.CredalNet.learnImpreciseDirichletModel`.
+
+      Warnings
+      --------
+      ``epsilonMin`` is deprecated after 3.5.1, use `pyagrum.CredalNet.perturbationMin` instead.
+      """
+      import warnings
+
+      warnings.warn("epsilonMin is deprecated after 3.5.1, use perturbationMin instead", DeprecationWarning, stacklevel=2)
+      return self.perturbationMin()
+
+    def epsilonMax(self) -> float:
+      """
+      The highest perturbation of the Bayesian network, set by `pyagrum.CredalNet.contaminate` or
+      `pyagrum.CredalNet.learnImpreciseDirichletModel`.
+
+      Warnings
+      --------
+      ``epsilonMax`` is deprecated after 3.5.1, use `pyagrum.CredalNet.perturbationMax` instead.
+      """
+      import warnings
+
+      warnings.warn("epsilonMax is deprecated after 3.5.1, use perturbationMax instead", DeprecationWarning, stacklevel=2)
+      return self.perturbationMax()
+
+    def epsilonMean(self) -> float:
+      """
+      The average perturbation of the Bayesian network, set by `pyagrum.CredalNet.contaminate` or
+      `pyagrum.CredalNet.learnImpreciseDirichletModel`.
+
+      Warnings
+      --------
+      ``epsilonMean`` is deprecated after 3.5.1, use `pyagrum.CredalNet.perturbationMean` instead.
+      """
+      import warnings
+
+      warnings.warn("epsilonMean is deprecated after 3.5.1, use perturbationMean instead", DeprecationWarning, stacklevel=2)
+      return self.perturbationMean()
+
+    def saveGUM(self, name: str, binary: bool | None = None, indent: int | None = None) -> None:
+      """
+      Save the credal network as a .jgum (text) or .bgum (binary) file.
+
+      The credal set of each row of a CPT is written as it was given: by its vertices, its lower and upper probabilities
+      or its linear constraints (see `pyagrum.CredalNet.credalSetSpecification`).
+
+      Parameters
+      ----------
+      name : str
+        the name of the file
+      binary : bool, optional
+        True for the msgpack-based .bgum binary format, False for the JSON-based .jgum text format. By default, the
+        format is given by the extension of name (binary for an unknown extension).
+      indent : int, optional
+        JSON indentation for the .jgum text format (ignored for the binary format): -1 for the most compact output,
+        N>=0 to pretty-print with N spaces. Defaults to ``pyagrum.config["core","jgumIndent"]``.
+
+      Raises
+      ------
+      pyagrum.InvalidArgument
+        If binary contradicts the extension (``.jgum`` or ``.bgum``) of name.
+
+      See Also
+      --------
+      :ref:`jgum-bgum-format` : complete format reference
+      """
+      if indent is None:
+        self._saveGUM(name, binary)
+      else:
+        self._saveGUM(name, binary, indent)
+
+    def saveGUMstring(self, indent: int | None = None) -> str:
+      """
+      Save the credal network as a jgum string.
+
+      Parameters
+      ----------
+      indent : int, optional
+        JSON indentation: -1 for the most compact output, N>=0 to pretty-print with N spaces. Defaults to
+        ``pyagrum.config["core","jgumIndent"]``.
+
+      Returns
+      -------
+      str
+        the jgum string
+
+      See Also
+      --------
+      :ref:`jgum-bgum-format` : complete format reference
+      """
+      if indent is None:
+        return self._saveGUMstring()
+      return self._saveGUMstring(indent)
+
+    def __copy__(self):
+      return CredalNet(self)
+
+    def __deepcopy__(self, memo):
+      return CredalNet(self)
+
+    def __getstate__(self):
+      return self.saveGUMstring()
+
+    def __setstate__(self, state):
+      self.__init__()
+      self.loadGUMstring(state)
+      return self
+
 
 # Register CredalNet in _cncpp:
 _cncpp.CredalNet_swigregister(CredalNet)
@@ -597,9 +1903,8 @@ class CNMonteCarloSampling(object):
     """
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
-    __repr__ = _swig_repr
 
-    def __init__(self, credalNet: "CredalNet"):
+    def __init__(self, credalNet: CredalNet):
         _cncpp.CNMonteCarloSampling_swiginit(self, _cncpp.new_CNMonteCarloSampling(credalNet))
 
         self._model=credalNet
@@ -608,10 +1913,37 @@ class CNMonteCarloSampling(object):
 
     __swig_destroy__ = _cncpp.delete_CNMonteCarloSampling
 
+    def engineName(self) -> str:
+        r"""
+
+        Returns
+        -------
+        str
+            the name of the inference algorithm (the name of its class, e.g. ``CNMonteCarloSampling``)
+
+        """
+        return _cncpp.CNMonteCarloSampling_engineName(self)
+
     def makeInference(self) -> None:
         r"""
 
         Starts the inference.
+
+        The results (bounds of the posteriors and of the expectations, vertices) are those of the last inference. A change of
+        the evidence makes them out of date: reading them raises `pyagrum.OperationNotAllowed` and the next inference starts
+        again from scratch. With the same evidence, a new inference of `pyagrum.CNMonteCarloSampling` adds its samples to the
+        former ones.
+
+        Raises
+        ------
+        pyagrum.IncompatibleEvidence
+            If the evidence is impossible.
+        pyagrum.OperationNotAllowed
+            If an evidence is soft, for `pyagrum.CNLoopyPropagation` and `pyagrum.CNGL2U`.
+
+        Notes
+        -----
+        Unlike the inferences in Bayes nets, reading a result never launches the inference: a credal inference may be costly.
 
         """
         return _cncpp.CNMonteCarloSampling_makeInference(self)
@@ -634,6 +1966,39 @@ class CNMonteCarloSampling(object):
         """
         return _cncpp.CNMonteCarloSampling_setEpsilon(self, eps)
 
+    def setRepetitiveIndependence(self, flag: bool) -> None:
+        r"""
+
+        Choose whether the time slices of a dynamic credal network share their tables: the transition is then ill-known, but the
+        same at every time step. By default, each time slice has its own table.
+
+        A change of this option puts the results out of date (see ``makeInference``). The other inference engines do not have
+        this option.
+
+        Parameters
+        ----------
+        flag : bool
+            True if repetitive independence is to be used, false otherwise. Only useful with dynamic networks.
+
+        Raises
+        ------
+        pyagrum.InvalidArgument
+            If ``flag`` is True and the credal network is not dynamic (the option is not changed).
+
+        """
+        return _cncpp.CNMonteCarloSampling_setRepetitiveIndependence(self, flag)
+
+    def repetitiveIndependence(self) -> bool:
+        r"""
+
+        Returns
+        -------
+        bool
+            True if repetitive independence is used (see ``setRepetitiveIndependence``), false otherwise.
+
+        """
+        return _cncpp.CNMonteCarloSampling_repetitiveIndependence(self)
+
     def insertEvidenceFile(self, path: str) -> None:
         r"""
 
@@ -644,16 +2009,79 @@ class CNMonteCarloSampling(object):
         path : str
             the path to the evidence file.
 
+        Raises
+        ------
+        pyagrum.GumIOError
+            If the file can not be opened.
+        pyagrum.InvalidArgument
+            If a value of the file is not a number.
+
         """
         return _cncpp.CNMonteCarloSampling_insertEvidenceFile(self, path)
 
-    def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[pyagrum.Tensor]) -> None:
+    def __repr__(self) -> str:
+        return _cncpp.CNMonteCarloSampling___repr__(self)
+
+    def __str__(self) -> str:
+        return _cncpp.CNMonteCarloSampling___str__(self)
+
+    @typing.overload
+    def posteriorVertices(self, id: int, /) -> list[pyagrum.Tensor]:
+        ...
+
+    @typing.overload
+    def posteriorVertices(self, varName: str, /) -> list[pyagrum.Tensor]:
+        ...
+
+    def posteriorVertices(self, *args):
+        r"""
+
+        Get the vertices of the credal set of the posterior of a variable, found by the inference.
+
+        Each vertex is a posterior of the variable. `pyagrum.CNMonteCarloSampling` keeps the posteriors of the sampled Bayes
+        nets that reach a bound (up to 1e-6, the key ``epsilonStandard`` of the section ``core`` of `pyagrum.config`);
+        `pyagrum.CNLoopyPropagation` (binary variables) gives the two vertices of the bounds.
+
+        Warnings
+        --------
+        With `pyagrum.CNMonteCarloSampling` and a variable of 3 states or more, these vertices describe only a part of the
+        credal set: a posterior which is a vertex of the credal set but reaches no bound is not kept. The part is small when each
+        bound is reached by a single sample, as usual for a variable with several parents: about 2 vertices per state. The bounds
+        (``posteriorMin``, ``posteriorMax``) and the expectations use every sample, and must not be computed from the vertices.
+
+        Parameters
+        ----------
+        id : int
+            the node id of the variable.
+        varName : str
+            the name of the variable.
+
+        Returns
+        -------
+        list[pyagrum.Tensor]
+            one tensor over the variable per vertex (after ``makeInference``).
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+            If the vertices are not stored (see `pyagrum.CNMonteCarloSampling.storeVertices`), if the results are not up
+            to date (see ``makeInference``), or for a variable that is not binary with `pyagrum.CNGL2U`.
+        pyagrum.NotFound
+            If the node does not belong to the credal network.
+
+        """
+        return _cncpp.CNMonteCarloSampling_posteriorVertices(self, *args)
+
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def setEvidence(self, evs: dict[typing.Any, typing.Any] | list[pyagrum.Tensor]) -> None:
       """
-      Erase all the evidences and apply addEvidence(key,value) for every pairs in evidces.
+      Erase all the evidences and apply addEvidence(key,value) for every pairs in evs.
+
+      If an element of ``evs`` raises an exception, the former evidence is already erased and the elements before it are kept.
 
       Parameters
       ----------
-      evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+      evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
        a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
       Raises
@@ -664,20 +2092,251 @@ class CNMonteCarloSampling(object):
          If the size of a value is different from the domain side of the node
       pyagrum.InvalidArgument
          If one value has a negative or non-finite value, or is a vector of 0s
+      pyagrum.NotFound
+         If one name is not the name of a node
       pyagrum.UndefinedElement
-         If one node does not belong to the Bayesian network
+         If one id is not the id of a node
+
+      Warnings
+      --------
+      The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
       """
-      if isinstance(evidces, dict):
+      if isinstance(evs, dict):
         self.eraseAllEvidence()
-        for k,v in evidces.items():
+        for k,v in evs.items():
           self.addEvidence(k,v)
         return
-      elif isinstance(evidces, list):#should be a list of Tensor
+      elif isinstance(evs, list):#should be a list of Tensor
         self.eraseAllEvidence()
-        for p in evidces:
+        for p in evs:
           self.addEvidence(p)
         return
-      raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+      raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
+
+    def updateEvidence(self, evs: dict[typing.Any, typing.Any] | list[pyagrum.Tensor]) -> None:
+      """
+      Apply chgEvidence(key,value) for every pairs in evs whose node already has an evidence, addEvidence(key,value) for
+      the others. The other evidence is kept.
+
+      If an element of ``evs`` raises an exception, the elements before it are already applied.
+
+      Parameters
+      ----------
+      evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+       a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
+
+      Raises
+      ------
+      pyagrum.InvalidArgument
+         If one value is not a value for the node
+      pyagrum.InvalidArgument
+         If the size of a value is different from the domain side of the node
+      pyagrum.InvalidArgument
+         If one value has a negative or non-finite value, or is a vector of 0s
+      pyagrum.NotFound
+         If one name is not the name of a node
+      pyagrum.UndefinedElement
+         If one id is not the id of a node
+      """
+      if isinstance(evs, dict):
+        for k,v in evs.items():
+          if self.hasEvidence(k):
+            self.chgEvidence(k,v)
+          else:
+            self.addEvidence(k,v)
+        return
+      elif isinstance(evs, list):#should be a list of Tensor
+        for p in evs:
+          if self.hasEvidence(p.variable(0).name()):
+            self.chgEvidence(p)
+          else:
+            self.addEvidence(p)
+        return
+      raise TypeError("updateEvidence parameter must be a dict or a list, not %s"%(type(evs)))
+
+
+    def _insertModalsFile(self, path: str) -> None:
+        return _cncpp.CNMonteCarloSampling__insertModalsFile(self, path)
+
+    def marginalMin(self, node: int | str) -> pyagrum.Tensor:
+      """
+      Get the lower bounds of the posterior of a variable.
+
+      Parameters
+      ----------
+      node : int | str
+          the node id or the name of the variable.
+
+      Returns
+      -------
+      pyagrum.Tensor
+          a tensor over the variable, with the lower bound of the probability of each of its values (after
+          ``makeInference``).
+
+      Warnings
+      --------
+      ``marginalMin`` is deprecated after 3.5.1, use `pyagrum.CNMonteCarloSampling.posteriorMin` instead.
+      """
+      import warnings
+
+      warnings.warn("marginalMin is deprecated after 3.5.1, use posteriorMin instead", DeprecationWarning, stacklevel=2)
+      return self.posteriorMin(node)
+
+    def marginalMax(self, node: int | str) -> pyagrum.Tensor:
+      """
+      Get the upper bounds of the posterior of a variable.
+
+      Parameters
+      ----------
+      node : int | str
+          the node id or the name of the variable.
+
+      Returns
+      -------
+      pyagrum.Tensor
+          a tensor over the variable, with the upper bound of the probability of each of its values (after
+          ``makeInference``).
+
+      Warnings
+      --------
+      ``marginalMax`` is deprecated after 3.5.1, use `pyagrum.CNMonteCarloSampling.posteriorMax` instead.
+      """
+      import warnings
+
+      warnings.warn("marginalMax is deprecated after 3.5.1, use posteriorMax instead", DeprecationWarning, stacklevel=2)
+      return self.posteriorMax(node)
+
+    def dynamicExpMin(self, varName: str) -> tuple[float, ...]:
+      """
+      Get the lower dynamic expectation of a given variable prefix.
+
+      Parameters
+      ----------
+      varName : str
+          the variable name prefix which lower expectation we want.
+
+      Returns
+      -------
+      tuple[float, ...]
+          the lower expectation of the variable at each time step.
+
+      Warnings
+      --------
+      ``dynamicExpMin`` is deprecated after 3.5.1, use `pyagrum.CNMonteCarloSampling.dynamicExpectationMin` instead.
+      """
+      import warnings
+
+      warnings.warn(
+        "dynamicExpMin is deprecated after 3.5.1, use dynamicExpectationMin instead", DeprecationWarning, stacklevel=2
+      )
+      return self.dynamicExpectationMin(varName)
+
+    def dynamicExpMax(self, varName: str) -> tuple[float, ...]:
+      """
+      Get the upper dynamic expectation of a given variable prefix.
+
+      Parameters
+      ----------
+      varName : str
+          the variable name prefix which upper expectation we want.
+
+      Returns
+      -------
+      tuple[float, ...]
+          the upper expectation of the variable at each time step.
+
+      Warnings
+      --------
+      ``dynamicExpMax`` is deprecated after 3.5.1, use `pyagrum.CNMonteCarloSampling.dynamicExpectationMax` instead.
+      """
+      import warnings
+
+      warnings.warn(
+        "dynamicExpMax is deprecated after 3.5.1, use dynamicExpectationMax instead", DeprecationWarning, stacklevel=2
+      )
+      return self.dynamicExpectationMax(varName)
+
+    def CN(self) -> pyagrum.CredalNet:
+      """
+      Return the credal network used by this inference engine.
+
+      Returns
+      -------
+      pyagrum.CredalNet
+          the credal network
+
+      Warnings
+      --------
+      ``CN`` is deprecated after 3.5.1, use `pyagrum.CNMonteCarloSampling.credalNet` instead.
+      """
+      import warnings
+
+      warnings.warn("CN is deprecated after 3.5.1, use credalNet instead", DeprecationWarning, stacklevel=2)
+      return self.credalNet()
+
+    def insertModalsFile(self, path: str) -> None:
+      """
+      Gives numerical values to the states of variables, read from a file, to compute the bounds of their expectations.
+
+      Each line of the file is the name of a variable followed by the value of each of its states. These values replace
+      the values of a numerical variable.
+
+      Parameters
+      ----------
+      path : str
+          The path to the file.
+
+      Raises
+      ------
+      pyagrum.OperationNotAllowed
+          If the file can not be read.
+      pyagrum.NotFound
+          If a name is neither a variable nor the prefix ``X`` of the variables ``X_0``, ``X_1``... of a dynamic credal
+          network (nothing is changed).
+      pyagrum.InvalidArgument
+          If the number of values is not the number of states of the variable (nothing is changed).
+
+      Warnings
+      --------
+      ``insertModalsFile`` is deprecated after 3.5.1: the expectations use the values of the numerical variables
+      (`pyagrum.RangeVariable`, `pyagrum.IntegerVariable`, `pyagrum.NumericalDiscreteVariable`,
+      `pyagrum.DiscretizedVariable`).
+      """
+      import warnings
+
+      warnings.warn(
+        "insertModalsFile is deprecated after 3.5.1, the expectations use the values of the numerical variables",
+        DeprecationWarning,
+        stacklevel=2,
+      )
+      self._insertModalsFile(path)
+
+
+    def setRepetitiveInd(self, flag: bool) -> None:
+      """
+      Parameters
+      ----------
+      flag : bool
+          True if repetitive independence is to be used, false otherwise. Only useful with dynamic networks.
+
+      Raises
+      ------
+      pyagrum.InvalidArgument
+          If ``flag`` is True and the credal network is not dynamic.
+
+      Warnings
+      --------
+      ``setRepetitiveInd`` is deprecated after 3.5.1, use `pyagrum.CNMonteCarloSampling.setRepetitiveIndependence`
+      instead.
+      """
+      import warnings
+
+      warnings.warn(
+        "setRepetitiveInd is deprecated after 3.5.1, use setRepetitiveIndependence instead",
+        DeprecationWarning,
+        stacklevel=2,
+      )
+      self.setRepetitiveIndependence(flag)
 
 
     def setVerbosity(self, v: bool) -> None:
@@ -981,28 +2640,25 @@ class CNMonteCarloSampling(object):
     def _asIApproximationSchemeConfiguration(self) -> object:
         return _cncpp.CNMonteCarloSampling__asIApproximationSchemeConfiguration(self)
 
-    def setRepetitiveInd(self, flag: bool) -> None:
+    @typing.overload
+    def posteriorMax(self, id: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posteriorMax(self, name: str, /) -> pyagrum.Tensor:
+        ...
+
+    def posteriorMax(self, *args):
         r"""
 
-        Parameters
-        ----------
-        flag : bool
-            True if repetitive independence is to be used, false otherwise. Only usefull with dynamic networks.
-
-        """
-        return _cncpp.CNMonteCarloSampling_setRepetitiveInd(self, flag)
-
-    def marginalMax(self, *args) -> "pyagrum.Tensor":
-        r"""
-
-        Get the upper marginals of a given node id.
+        Get the upper bounds of the posterior of a variable.
 
         Parameters
         ----------
         id : int
-            the node id which upper marginals we want.
+            the node id of the variable.
         varName : str
-            the variable name which upper marginals we want.
+            the name of the variable.
 
         Returns
         -------
@@ -1011,23 +2667,33 @@ class CNMonteCarloSampling(object):
 
         Raises
         ------
-          pyagrum.NotFound
-            If the node does not belong to the Credal network
+        pyagrum.OperationNotAllowed
+            If the results are not up to date (see ``makeInference``).
+        pyagrum.NotFound
+            If the node does not belong to the credal network.
 
         """
-        return _cncpp.CNMonteCarloSampling_marginalMax(self, *args)
+        return _cncpp.CNMonteCarloSampling_posteriorMax(self, *args)
 
-    def marginalMin(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def posteriorMin(self, id: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posteriorMin(self, name: str, /) -> pyagrum.Tensor:
+        ...
+
+    def posteriorMin(self, *args):
         r"""
 
-        Get the lower marginals of a given node id.
+        Get the lower bounds of the posterior of a variable.
 
         Parameters
         ----------
         id : int
-            the node id which lower marginals we want.
+            the node id of the variable.
         varName : str
-            the variable name which lower marginals we want.
+            the name of the variable.
 
         Returns
         -------
@@ -1036,29 +2702,243 @@ class CNMonteCarloSampling(object):
 
         Raises
         ------
-          pyagrum.NotFound
-            If the node does not belong to the Credal network
+        pyagrum.OperationNotAllowed
+            If the results are not up to date (see ``makeInference``).
+        pyagrum.NotFound
+            If the node does not belong to the credal network.
 
         """
-        return _cncpp.CNMonteCarloSampling_marginalMin(self, *args)
+        return _cncpp.CNMonteCarloSampling_posteriorMin(self, *args)
 
-    def insertModalsFile(self, path: str) -> None:
+    @typing.overload
+    def posteriorBounds(self, id: int, /) -> tuple[pyagrum.Tensor,pyagrum.Tensor]:
+        ...
+
+    @typing.overload
+    def posteriorBounds(self, name: str, /) -> tuple[pyagrum.Tensor,pyagrum.Tensor]:
+        ...
+
+    def posteriorBounds(self, *args):
         r"""
 
-        Insert variables modalities from file to compute expectations.
+        Get the lower and upper bounds of the posterior of a variable.
+
+        Parameters
+        ----------
+        id : int
+            the node id of the variable.
+        name : str
+            the name of the variable.
+
+        Returns
+        -------
+        tuple[pyagrum.Tensor, pyagrum.Tensor]
+            the lower bounds and the upper bounds of the probability of each value of the variable (after ``makeInference``),
+            as given by ``posteriorMin`` and ``posteriorMax``.
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+            If the results are not up to date (see ``makeInference``).
+        pyagrum.NotFound
+            If the node does not belong to the credal network.
+
+        """
+        return _cncpp.CNMonteCarloSampling_posteriorBounds(self, *args)
+
+    def setNumberOfThreads(self, nb: int) -> None:
+        r"""
+
+        Set the number of threads used by the inference.
+
+        Parameters
+        ----------
+        nb : int
+            the number of threads; 0 makes the engine use aGrUM's default number of threads again.
+
+        """
+        return _cncpp.CNMonteCarloSampling_setNumberOfThreads(self, nb)
+
+    def getNumberOfThreads(self) -> int:
+        r"""
+
+        Get the number of threads used by the inference.
+
+        Returns
+        -------
+        int
+            the number of threads used by the inference.
+
+        """
+        return _cncpp.CNMonteCarloSampling_getNumberOfThreads(self)
+
+    def isGumNumberOfThreadsOverriden(self) -> bool:
+        r"""
+
+        Indicates whether the engine overrides aGrUM's default number of threads (see `pyagrum.CNMonteCarloSampling.setNumberOfThreads`).
+
+        Returns
+        -------
+        bool
+            True if a number of threads was given to the engine.
+
+        """
+        return _cncpp.CNMonteCarloSampling_isGumNumberOfThreadsOverriden(self)
+
+    @typing.overload
+    def storeVertices(self) -> bool:
+        ...
+
+    @typing.overload
+    def storeVertices(self, value: bool, /) -> None:
+        ...
+
+    def storeVertices(self, *args):
+        r"""
+
+        Store or not the vertices of the credal sets of the posteriors during the next inferences, or tell if they are stored.
+        The bounds of the posteriors and the expectations are the same in both cases. With `pyagrum.CNMonteCarloSampling`, the
+        stored vertices describe only a part of the credal set (see ``posteriorVertices``).
+
+        Parameters
+        ----------
+        value : bool
+            True to store the vertices (it erases the vertices already stored), False otherwise. Without argument, the
+            method returns the current setting.
+
+        Returns
+        -------
+        bool | None
+            without argument, True if the vertices are stored.
+
+        """
+        return _cncpp.CNMonteCarloSampling_storeVertices(self, *args)
+
+    def saveVertices(self, path: str) -> None:
+        r"""
+
+        Save the vertices of the credal sets of the posteriors in a file: for each variable, its name then one line per vertex.
 
         Parameters
         ----------
         path : str
-            The path to the modalities file.
+            the path to the file.
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+            If the vertices are not stored (see ``storeVertices``) or if the results are not up to date (see
+            ``makeInference``).
+        pyagrum.IOError
+            If the file cannot be written.
 
         """
-        return _cncpp.CNMonteCarloSampling_insertModalsFile(self, path)
+        return _cncpp.CNMonteCarloSampling_saveVertices(self, path)
 
-    def dynamicExpMax(self, varName: str) -> tuple[float, ...]:
+    def posteriorsToString(self) -> str:
+        r"""
+
+        The lower and upper posterior probabilities of every state of every variable, one line per state:
+        ``P(X=x|e) = [min, max]``.
+
+        Returns
+        -------
+        str
+            the bounds of the posterior probabilities
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+            If the results are not up to date (see ``makeInference``).
+
+        """
+        return _cncpp.CNMonteCarloSampling_posteriorsToString(self)
+
+    @typing.overload
+    def expectationMin(self, id: int, /) -> float:
+        ...
+
+    @typing.overload
+    def expectationMin(self, varName: str, /) -> float:
+        ...
+
+    def expectationMin(self, *args):
+        r"""
+
+        Get the lower bound of the expectation of a numerical variable.
+
+        The expectation of a variable is the sum of the numerical values of its states (the middle of the interval for a
+        `pyagrum.DiscretizedVariable`) weighted by their probabilities. Its bounds are computed for every numerical
+        variable during ``makeInference``.
+
+        Parameters
+        ----------
+        id : int
+            the node id of the variable.
+        varName : str
+            the name of the variable.
+
+        Returns
+        -------
+        float
+            the lower bound of the expectation of the variable (after ``makeInference``).
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+            If the results are not up to date (see ``makeInference``).
+        pyagrum.ArgumentError
+            If the variable is not numerical (a `pyagrum.LabelizedVariable`).
+
+        """
+        return _cncpp.CNMonteCarloSampling_expectationMin(self, *args)
+
+    @typing.overload
+    def expectationMax(self, id: int, /) -> float:
+        ...
+
+    @typing.overload
+    def expectationMax(self, varName: str, /) -> float:
+        ...
+
+    def expectationMax(self, *args):
+        r"""
+
+        Get the upper bound of the expectation of a numerical variable.
+
+        The expectation of a variable is the sum of the numerical values of its states (the middle of the interval for a
+        `pyagrum.DiscretizedVariable`) weighted by their probabilities. Its bounds are computed for every numerical
+        variable during ``makeInference``.
+
+        Parameters
+        ----------
+        id : int
+            the node id of the variable.
+        varName : str
+            the name of the variable.
+
+        Returns
+        -------
+        float
+            the upper bound of the expectation of the variable (after ``makeInference``).
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+            If the results are not up to date (see ``makeInference``).
+        pyagrum.ArgumentError
+            If the variable is not numerical (a `pyagrum.LabelizedVariable`).
+
+        """
+        return _cncpp.CNMonteCarloSampling_expectationMax(self, *args)
+
+    def dynamicExpectationMax(self, varName: str) -> tuple[float, ...]:
         r"""
 
         Get the upper dynamic expectation of a given variable prefix.
+
+        The variables ``temp_0``, ..., ``temp_T`` form the dynamic variable ``temp`` only if their steps are exactly 0, ..., T;
+        otherwise, and for any other numerical variable, the name of the variable gives its single expectation.
 
         Parameters
         ----------
@@ -1067,16 +2947,26 @@ class CNMonteCarloSampling(object):
 
         Returns
         -------
-        float
-            a constant reference to the variable upper expectation over all time steps.
+        tuple[float, ...]
+            the upper expectation of the variable at each time step (a single value for a variable which is not dynamic).
+
+        Raises
+        ------
+        pyagrum.NotFound
+            If there is no expectation for this name (unknown name, or variable which is not numerical).
+        pyagrum.OperationNotAllowed
+            If the results are not up to date (see ``makeInference``).
 
         """
-        return _cncpp.CNMonteCarloSampling_dynamicExpMax(self, varName)
+        return _cncpp.CNMonteCarloSampling_dynamicExpectationMax(self, varName)
 
-    def dynamicExpMin(self, varName: str) -> tuple[float, ...]:
+    def dynamicExpectationMin(self, varName: str) -> tuple[float, ...]:
         r"""
 
         Get the lower dynamic expectation of a given variable prefix.
+
+        The variables ``temp_0``, ..., ``temp_T`` form the dynamic variable ``temp`` only if their steps are exactly 0, ..., T;
+        otherwise, and for any other numerical variable, the name of the variable gives its single expectation.
 
         Parameters
         ----------
@@ -1085,11 +2975,18 @@ class CNMonteCarloSampling(object):
 
         Returns
         -------
-        float
-            a constant reference to the variable lower expectation over all time steps.
+        tuple[float, ...]
+            the lower expectation of the variable at each time step (a single value for a variable which is not dynamic).
+
+        Raises
+        ------
+        pyagrum.NotFound
+            If there is no expectation for this name (unknown name, or variable which is not numerical).
+        pyagrum.OperationNotAllowed
+            If the results are not up to date (see ``makeInference``).
 
         """
-        return _cncpp.CNMonteCarloSampling_dynamicExpMin(self, varName)
+        return _cncpp.CNMonteCarloSampling_dynamicExpectationMin(self, varName)
 
     def eraseAllEvidence(self) -> None:
         r"""
@@ -1101,7 +2998,52 @@ class CNMonteCarloSampling(object):
         """
         return _cncpp.CNMonteCarloSampling_eraseAllEvidence(self)
 
-    def addEvidence(self, *args) -> None:
+    def invalidateTensors(self) -> None:
+        r"""
+
+        Tells the inference that the credal sets of its credal net changed.
+
+        The inference is not notified of the changes of its credal net (``setVertices``, ``setInterval``,
+        ``setLinearConstraints``, ``contaminate``...). After this call, its results are out of date and the
+        next ``makeInference`` uses the current credal sets; the evidence is kept.
+
+        Warnings
+        --------
+        The variables and the arcs of the credal net must be the same: if they changed, or if another credal net was loaded
+        in it, create a new inference.
+
+        """
+        return _cncpp.CNMonteCarloSampling_invalidateTensors(self)
+
+    @typing.overload
+    def addEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def addEvidence(self, *args):
         r"""
 
         Add evidence for a variable in the credal network.
@@ -1113,10 +3055,165 @@ class CNMonteCarloSampling(object):
         val_or_label : int | str
             the value index or label for the evidence
 
+        Raises
+        ------
+        pyagrum.InvalidArgument
+            If the variable already has an evidence, if the index is not in its domain, or if a soft evidence does not have one
+            value per state or has only null values.
+        pyagrum.NotFound
+            If no variable has this name, or if the label is not a value of the variable.
+        pyagrum.UndefinedElement
+            If the id is not the id of a node.
+
+        Notes
+        -----
+        The evidence is on a variable of the credal network (of ``srcBN()``). With `pyagrum.CNLoopyPropagation` and
+        `pyagrum.CNGL2U`, a soft evidence makes ``makeInference`` raise `pyagrum.OperationNotAllowed`. A tensor given as
+        evidence must be over a single variable, with the domain size of the variable of the credal network of the same name
+        (`pyagrum.InvalidArgument` otherwise).
+
         """
         return _cncpp.CNMonteCarloSampling_addEvidence(self, *args)
 
-    def CN(self) -> "pyagrum.CredalNet":
+    @typing.overload
+    def chgEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def chgEvidence(self, *args):
+        r"""
+
+        Change the value of an already existing evidence on a node (might be soft or hard).
+
+        Parameters
+        ----------
+        id : int
+            a node Id
+        nodeName : str
+            a node name
+        val : int | str
+            a node value or the label of the node value
+        vals : list of float
+            a likelihood
+
+        Raises
+        ------
+        pyagrum.InvalidArgument
+            If the node does not already have an evidence
+        pyagrum.InvalidArgument
+            If val is not a value for the node
+        pyagrum.InvalidArgument
+            If the size of vals is different from the domain size of the node
+        pyagrum.InvalidArgument
+            If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not changed)
+        pyagrum.UndefinedElement
+            If the node Id does not belong to the credal network
+        pyagrum.NotFound
+            If nodeName is not the name of a node
+
+        """
+        return _cncpp.CNMonteCarloSampling_chgEvidence(self, *args)
+
+    @typing.overload
+    def eraseEvidence(self, id: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseEvidence(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseEvidence(self, *args):
+        r"""
+
+        Remove the evidence, if any, corresponding to the node Id or name.
+
+        Parameters
+        ----------
+        id : int
+            a node Id
+        nodeName : str
+            a node name
+
+        Raises
+        ------
+        pyagrum.NotFound
+            If nodeName is not the name of a node (an unknown node Id is not an error: nothing is removed)
+
+        """
+        return _cncpp.CNMonteCarloSampling_eraseEvidence(self, *args)
+
+    @typing.overload
+    def hasEvidence(self) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasEvidence(self, *args):
+        r"""
+
+        Indicates whether a node has received evidence or, without argument, whether at least one node has.
+
+        Parameters
+        ----------
+        id : int, optional
+            a node Id
+        nodeName : str, optional
+            a node name
+
+        Returns
+        -------
+        bool
+            True if the node (or at least one node, without argument) has received evidence
+
+        Raises
+        ------
+        pyagrum.NotFound
+            If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
+
+        """
+        return _cncpp.CNMonteCarloSampling_hasEvidence(self, *args)
+
+    def nbrEvidence(self) -> int:
+        r"""
+
+        Returns
+        -------
+        int
+            the number of nodes with an evidence
+
+        """
+        return _cncpp.CNMonteCarloSampling_nbrEvidence(self)
+
+    def credalNet(self) -> pyagrum.CredalNet:
         r"""
 
         Return the credal network used by this inference engine.
@@ -1127,7 +3224,7 @@ class CNMonteCarloSampling(object):
             the credal network
 
         """
-        return _cncpp.CNMonteCarloSampling_CN(self)
+        return _cncpp.CNMonteCarloSampling_credalNet(self)
 
 # Register CNMonteCarloSampling in _cncpp:
 _cncpp.CNMonteCarloSampling_swigregister(CNMonteCarloSampling)
@@ -1140,6 +3237,12 @@ class CNLoopyPropagation(object):
         Parameters:
           - **cn** (`pyagrum.CredalNet`) -- a Credal network
 
+    The variables may have any number of states. If the graph of the network has no undirected cycle, the bounds contain
+    the exact ones, unless the inference is stopped by the maximum number of iterations or the time limit; with cycles,
+    they are approximate. Only hard evidence is accepted.
+
+    The credal network is read when the inference is built: after a change of ``cn``, call ``invalidateTensors()``.
+
     The default stopping criteria (epsilon, rate, maximum number of iterations, period size) and verbosity are the keys
     of the section ``CNLoopy`` of `pyagrum.config` (epsilon 1e-8, rate 1e-10, 100 iterations unless configured); there
     is no time limit by default.
@@ -1147,10 +3250,14 @@ class CNLoopyPropagation(object):
     An impossible evidence (no message can be computed from it) makes ``makeInference()`` raise
     `pyagrum.IncompatibleEvidence`.
 
+    Raises
+    ------
+    pyagrum.OperationNotAllowed
+        If the credal network is not separately specified.
+
     """
 
     thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
-    __repr__ = _swig_repr
     InferenceType_nodeToNeighbours = _cncpp.CNLoopyPropagation_InferenceType_nodeToNeighbours
     InferenceType_ordered = _cncpp.CNLoopyPropagation_InferenceType_ordered
     InferenceType_randomOrder = _cncpp.CNLoopyPropagation_InferenceType_randomOrder
@@ -1159,6 +3266,22 @@ class CNLoopyPropagation(object):
         r"""
 
         Starts the inference.
+
+        The results (bounds of the posteriors and of the expectations, vertices) are those of the last inference. A change of
+        the evidence makes them out of date: reading them raises `pyagrum.OperationNotAllowed` and the next inference starts
+        again from scratch. With the same evidence, a new inference of `pyagrum.CNMonteCarloSampling` adds its samples to the
+        former ones.
+
+        Raises
+        ------
+        pyagrum.IncompatibleEvidence
+            If the evidence is impossible.
+        pyagrum.OperationNotAllowed
+            If an evidence is soft, for `pyagrum.CNLoopyPropagation` and `pyagrum.CNGL2U`.
+
+        Notes
+        -----
+        Unlike the inferences in Bayes nets, reading a result never launches the inference: a credal inference may be costly.
 
         """
         return _cncpp.CNLoopyPropagation_makeInference(self)
@@ -1173,8 +3296,23 @@ class CNLoopyPropagation(object):
         path : str
             the path to the evidence file.
 
+        Raises
+        ------
+        pyagrum.GumIOError
+            If the file can not be opened.
+        pyagrum.InvalidArgument
+            If a value of the file is not a number.
+
         """
         return _cncpp.CNLoopyPropagation_insertEvidenceFile(self, path)
+
+    @typing.overload
+    def inferenceType(self) -> int:
+        ...
+
+    @typing.overload
+    def inferenceType(self, inft: int, /) -> None:
+        ...
 
     def inferenceType(self, *args):
         r"""
@@ -1187,7 +3325,7 @@ class CNLoopyPropagation(object):
         """
         return _cncpp.CNLoopyPropagation_inferenceType(self, *args)
 
-    def __init__(self, credalNet: "CredalNet"):
+    def __init__(self, credalNet: CredalNet):
         _cncpp.CNLoopyPropagation_swiginit(self, _cncpp.new_CNLoopyPropagation(credalNet))
 
         self._model=credalNet
@@ -1196,13 +3334,80 @@ class CNLoopyPropagation(object):
 
     __swig_destroy__ = _cncpp.delete_CNLoopyPropagation
 
-    def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[pyagrum.Tensor]) -> None:
+    def engineName(self) -> str:
+        r"""
+
+        Returns
+        -------
+        str
+            the name of the inference algorithm (the name of its class, e.g. ``CNMonteCarloSampling``)
+
+        """
+        return _cncpp.CNLoopyPropagation_engineName(self)
+
+    def __repr__(self) -> str:
+        return _cncpp.CNLoopyPropagation___repr__(self)
+
+    def __str__(self) -> str:
+        return _cncpp.CNLoopyPropagation___str__(self)
+
+    @typing.overload
+    def posteriorVertices(self, id: int, /) -> list[pyagrum.Tensor]:
+        ...
+
+    @typing.overload
+    def posteriorVertices(self, varName: str, /) -> list[pyagrum.Tensor]:
+        ...
+
+    def posteriorVertices(self, *args):
+        r"""
+
+        Get the vertices of the credal set of the posterior of a variable, found by the inference.
+
+        Each vertex is a posterior of the variable. `pyagrum.CNMonteCarloSampling` keeps the posteriors of the sampled Bayes
+        nets that reach a bound (up to 1e-6, the key ``epsilonStandard`` of the section ``core`` of `pyagrum.config`);
+        `pyagrum.CNLoopyPropagation` (binary variables) gives the two vertices of the bounds.
+
+        Warnings
+        --------
+        With `pyagrum.CNMonteCarloSampling` and a variable of 3 states or more, these vertices describe only a part of the
+        credal set: a posterior which is a vertex of the credal set but reaches no bound is not kept. The part is small when each
+        bound is reached by a single sample, as usual for a variable with several parents: about 2 vertices per state. The bounds
+        (``posteriorMin``, ``posteriorMax``) and the expectations use every sample, and must not be computed from the vertices.
+
+        Parameters
+        ----------
+        id : int
+            the node id of the variable.
+        varName : str
+            the name of the variable.
+
+        Returns
+        -------
+        list[pyagrum.Tensor]
+            one tensor over the variable per vertex (after ``makeInference``).
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+            If the vertices are not stored (see `pyagrum.CNMonteCarloSampling.storeVertices`), if the results are not up
+            to date (see ``makeInference``), or for a variable that is not binary with `pyagrum.CNGL2U`.
+        pyagrum.NotFound
+            If the node does not belong to the credal network.
+
+        """
+        return _cncpp.CNLoopyPropagation_posteriorVertices(self, *args)
+
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def setEvidence(self, evs: dict[typing.Any, typing.Any] | list[pyagrum.Tensor]) -> None:
       """
-      Erase all the evidences and apply addEvidence(key,value) for every pairs in evidces.
+      Erase all the evidences and apply addEvidence(key,value) for every pairs in evs.
+
+      If an element of ``evs`` raises an exception, the former evidence is already erased and the elements before it are kept.
 
       Parameters
       ----------
-      evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+      evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
        a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
       Raises
@@ -1213,20 +3418,247 @@ class CNLoopyPropagation(object):
          If the size of a value is different from the domain side of the node
       pyagrum.InvalidArgument
          If one value has a negative or non-finite value, or is a vector of 0s
+      pyagrum.NotFound
+         If one name is not the name of a node
       pyagrum.UndefinedElement
-         If one node does not belong to the Bayesian network
+         If one id is not the id of a node
+
+      Warnings
+      --------
+      The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
       """
-      if isinstance(evidces, dict):
+      if isinstance(evs, dict):
         self.eraseAllEvidence()
-        for k,v in evidces.items():
+        for k,v in evs.items():
           self.addEvidence(k,v)
         return
-      elif isinstance(evidces, list):#should be a list of Tensor
+      elif isinstance(evs, list):#should be a list of Tensor
         self.eraseAllEvidence()
-        for p in evidces:
+        for p in evs:
           self.addEvidence(p)
         return
-      raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
+      raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
+
+    def updateEvidence(self, evs: dict[typing.Any, typing.Any] | list[pyagrum.Tensor]) -> None:
+      """
+      Apply chgEvidence(key,value) for every pairs in evs whose node already has an evidence, addEvidence(key,value) for
+      the others. The other evidence is kept.
+
+      If an element of ``evs`` raises an exception, the elements before it are already applied.
+
+      Parameters
+      ----------
+      evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+       a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
+
+      Raises
+      ------
+      pyagrum.InvalidArgument
+         If one value is not a value for the node
+      pyagrum.InvalidArgument
+         If the size of a value is different from the domain side of the node
+      pyagrum.InvalidArgument
+         If one value has a negative or non-finite value, or is a vector of 0s
+      pyagrum.NotFound
+         If one name is not the name of a node
+      pyagrum.UndefinedElement
+         If one id is not the id of a node
+      """
+      if isinstance(evs, dict):
+        for k,v in evs.items():
+          if self.hasEvidence(k):
+            self.chgEvidence(k,v)
+          else:
+            self.addEvidence(k,v)
+        return
+      elif isinstance(evs, list):#should be a list of Tensor
+        for p in evs:
+          if self.hasEvidence(p.variable(0).name()):
+            self.chgEvidence(p)
+          else:
+            self.addEvidence(p)
+        return
+      raise TypeError("updateEvidence parameter must be a dict or a list, not %s"%(type(evs)))
+
+
+    def _insertModalsFile(self, path: str) -> None:
+        return _cncpp.CNLoopyPropagation__insertModalsFile(self, path)
+
+    def marginalMin(self, node: int | str) -> pyagrum.Tensor:
+      """
+      Get the lower bounds of the posterior of a variable.
+
+      Parameters
+      ----------
+      node : int | str
+          the node id or the name of the variable.
+
+      Returns
+      -------
+      pyagrum.Tensor
+          a tensor over the variable, with the lower bound of the probability of each of its values (after
+          ``makeInference``).
+
+      Warnings
+      --------
+      ``marginalMin`` is deprecated after 3.5.1, use `pyagrum.CNMonteCarloSampling.posteriorMin` instead.
+      """
+      import warnings
+
+      warnings.warn("marginalMin is deprecated after 3.5.1, use posteriorMin instead", DeprecationWarning, stacklevel=2)
+      return self.posteriorMin(node)
+
+    def marginalMax(self, node: int | str) -> pyagrum.Tensor:
+      """
+      Get the upper bounds of the posterior of a variable.
+
+      Parameters
+      ----------
+      node : int | str
+          the node id or the name of the variable.
+
+      Returns
+      -------
+      pyagrum.Tensor
+          a tensor over the variable, with the upper bound of the probability of each of its values (after
+          ``makeInference``).
+
+      Warnings
+      --------
+      ``marginalMax`` is deprecated after 3.5.1, use `pyagrum.CNMonteCarloSampling.posteriorMax` instead.
+      """
+      import warnings
+
+      warnings.warn("marginalMax is deprecated after 3.5.1, use posteriorMax instead", DeprecationWarning, stacklevel=2)
+      return self.posteriorMax(node)
+
+    def dynamicExpMin(self, varName: str) -> tuple[float, ...]:
+      """
+      Get the lower dynamic expectation of a given variable prefix.
+
+      Parameters
+      ----------
+      varName : str
+          the variable name prefix which lower expectation we want.
+
+      Returns
+      -------
+      tuple[float, ...]
+          the lower expectation of the variable at each time step.
+
+      Warnings
+      --------
+      ``dynamicExpMin`` is deprecated after 3.5.1, use `pyagrum.CNMonteCarloSampling.dynamicExpectationMin` instead.
+      """
+      import warnings
+
+      warnings.warn(
+        "dynamicExpMin is deprecated after 3.5.1, use dynamicExpectationMin instead", DeprecationWarning, stacklevel=2
+      )
+      return self.dynamicExpectationMin(varName)
+
+    def dynamicExpMax(self, varName: str) -> tuple[float, ...]:
+      """
+      Get the upper dynamic expectation of a given variable prefix.
+
+      Parameters
+      ----------
+      varName : str
+          the variable name prefix which upper expectation we want.
+
+      Returns
+      -------
+      tuple[float, ...]
+          the upper expectation of the variable at each time step.
+
+      Warnings
+      --------
+      ``dynamicExpMax`` is deprecated after 3.5.1, use `pyagrum.CNMonteCarloSampling.dynamicExpectationMax` instead.
+      """
+      import warnings
+
+      warnings.warn(
+        "dynamicExpMax is deprecated after 3.5.1, use dynamicExpectationMax instead", DeprecationWarning, stacklevel=2
+      )
+      return self.dynamicExpectationMax(varName)
+
+    def CN(self) -> pyagrum.CredalNet:
+      """
+      Return the credal network used by this inference engine.
+
+      Returns
+      -------
+      pyagrum.CredalNet
+          the credal network
+
+      Warnings
+      --------
+      ``CN`` is deprecated after 3.5.1, use `pyagrum.CNMonteCarloSampling.credalNet` instead.
+      """
+      import warnings
+
+      warnings.warn("CN is deprecated after 3.5.1, use credalNet instead", DeprecationWarning, stacklevel=2)
+      return self.credalNet()
+
+    def insertModalsFile(self, path: str) -> None:
+      """
+      Gives numerical values to the states of variables, read from a file, to compute the bounds of their expectations.
+
+      Each line of the file is the name of a variable followed by the value of each of its states. These values replace
+      the values of a numerical variable.
+
+      Parameters
+      ----------
+      path : str
+          The path to the file.
+
+      Raises
+      ------
+      pyagrum.OperationNotAllowed
+          If the file can not be read.
+      pyagrum.NotFound
+          If a name is neither a variable nor the prefix ``X`` of the variables ``X_0``, ``X_1``... of a dynamic credal
+          network (nothing is changed).
+      pyagrum.InvalidArgument
+          If the number of values is not the number of states of the variable (nothing is changed).
+
+      Warnings
+      --------
+      ``insertModalsFile`` is deprecated after 3.5.1: the expectations use the values of the numerical variables
+      (`pyagrum.RangeVariable`, `pyagrum.IntegerVariable`, `pyagrum.NumericalDiscreteVariable`,
+      `pyagrum.DiscretizedVariable`).
+      """
+      import warnings
+
+      warnings.warn(
+        "insertModalsFile is deprecated after 3.5.1, the expectations use the values of the numerical variables",
+        DeprecationWarning,
+        stacklevel=2,
+      )
+      self._insertModalsFile(path)
+
+
+    def setRepetitiveInd(self, flag: bool) -> None:
+      """
+      This method has no effect: `pyagrum.CNLoopyPropagation` does not use the repetitive independence.
+
+      Parameters
+      ----------
+      flag : bool
+          ignored
+
+      Warnings
+      --------
+      ``setRepetitiveInd`` is deprecated after 3.5.1: only `pyagrum.CNMonteCarloSampling` uses the repetitive independence
+      (see `pyagrum.CNMonteCarloSampling.setRepetitiveIndependence`).
+      """
+      import warnings
+
+      warnings.warn(
+        "setRepetitiveInd is deprecated after 3.5.1: it has no effect on CNLoopyPropagation, use CNMonteCarloSampling",
+        DeprecationWarning,
+        stacklevel=2,
+      )
 
 
     def _saveInference(self, path: str) -> None:
@@ -1236,8 +3668,8 @@ class CNLoopyPropagation(object):
       """
       Saves the marginals (lower and upper probabilities) in a text file.
 
-      The file written is ``path`` whose last 4 characters (an extension such as ``.txt``) are replaced by ``.res``:
-      ``saveInference("out.txt")`` writes ``out.res``. If ``path`` ends with ``.evi``, this evidence file is copied at the
+      The file written is ``path`` whose extension is replaced by ``.res``: ``saveInference("out.txt")`` writes
+      ``out.res``. If ``path`` ends with ``.evi``, this evidence file is copied at the
       beginning of the result file.
 
       Parameters
@@ -1247,18 +3679,20 @@ class CNLoopyPropagation(object):
 
       Raises
       ------
+      pyagrum.OperationNotAllowed
+          If the results are not up to date (see ``makeInference``).
       pyagrum.NotFound
           If the result file can not be written, or if the ``.evi`` file can not be read.
 
       Warnings
       --------
-      ``saveInference`` is deprecated after 3.5.0, use `pyagrum.CNLoopyPropagation.marginalMin` and
-      `pyagrum.CNLoopyPropagation.marginalMax` instead.
+      ``saveInference`` is deprecated after 3.5.0, use `pyagrum.CNLoopyPropagation.posteriorMin` and
+      `pyagrum.CNLoopyPropagation.posteriorMax` instead.
       """
       import warnings
 
       warnings.warn(
-        "saveInference is deprecated after 3.5.0, use marginalMin and marginalMax instead", DeprecationWarning, stacklevel=2
+        "saveInference is deprecated after 3.5.0, use posteriorMin and posteriorMax instead", DeprecationWarning, stacklevel=2
       )
       self._saveInference(path)
 
@@ -1580,28 +4014,25 @@ class CNLoopyPropagation(object):
     def _asIApproximationSchemeConfiguration(self) -> object:
         return _cncpp.CNLoopyPropagation__asIApproximationSchemeConfiguration(self)
 
-    def setRepetitiveInd(self, flag: bool) -> None:
+    @typing.overload
+    def posteriorMax(self, id: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posteriorMax(self, name: str, /) -> pyagrum.Tensor:
+        ...
+
+    def posteriorMax(self, *args):
         r"""
 
-        Parameters
-        ----------
-        flag : bool
-            True if repetitive independence is to be used, false otherwise. Only usefull with dynamic networks.
-
-        """
-        return _cncpp.CNLoopyPropagation_setRepetitiveInd(self, flag)
-
-    def marginalMax(self, *args) -> "pyagrum.Tensor":
-        r"""
-
-        Get the upper marginals of a given node id.
+        Get the upper bounds of the posterior of a variable.
 
         Parameters
         ----------
         id : int
-            the node id which upper marginals we want.
+            the node id of the variable.
         varName : str
-            the variable name which upper marginals we want.
+            the name of the variable.
 
         Returns
         -------
@@ -1610,23 +4041,33 @@ class CNLoopyPropagation(object):
 
         Raises
         ------
-          pyagrum.NotFound
-            If the node does not belong to the Credal network
+        pyagrum.OperationNotAllowed
+            If the results are not up to date (see ``makeInference``).
+        pyagrum.NotFound
+            If the node does not belong to the credal network.
 
         """
-        return _cncpp.CNLoopyPropagation_marginalMax(self, *args)
+        return _cncpp.CNLoopyPropagation_posteriorMax(self, *args)
 
-    def marginalMin(self, *args) -> "pyagrum.Tensor":
+    @typing.overload
+    def posteriorMin(self, id: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posteriorMin(self, name: str, /) -> pyagrum.Tensor:
+        ...
+
+    def posteriorMin(self, *args):
         r"""
 
-        Get the lower marginals of a given node id.
+        Get the lower bounds of the posterior of a variable.
 
         Parameters
         ----------
         id : int
-            the node id which lower marginals we want.
+            the node id of the variable.
         varName : str
-            the variable name which lower marginals we want.
+            the name of the variable.
 
         Returns
         -------
@@ -1635,29 +4076,243 @@ class CNLoopyPropagation(object):
 
         Raises
         ------
-          pyagrum.NotFound
-            If the node does not belong to the Credal network
+        pyagrum.OperationNotAllowed
+            If the results are not up to date (see ``makeInference``).
+        pyagrum.NotFound
+            If the node does not belong to the credal network.
 
         """
-        return _cncpp.CNLoopyPropagation_marginalMin(self, *args)
+        return _cncpp.CNLoopyPropagation_posteriorMin(self, *args)
 
-    def insertModalsFile(self, path: str) -> None:
+    @typing.overload
+    def posteriorBounds(self, id: int, /) -> tuple[pyagrum.Tensor,pyagrum.Tensor]:
+        ...
+
+    @typing.overload
+    def posteriorBounds(self, name: str, /) -> tuple[pyagrum.Tensor,pyagrum.Tensor]:
+        ...
+
+    def posteriorBounds(self, *args):
         r"""
 
-        Insert variables modalities from file to compute expectations.
+        Get the lower and upper bounds of the posterior of a variable.
+
+        Parameters
+        ----------
+        id : int
+            the node id of the variable.
+        name : str
+            the name of the variable.
+
+        Returns
+        -------
+        tuple[pyagrum.Tensor, pyagrum.Tensor]
+            the lower bounds and the upper bounds of the probability of each value of the variable (after ``makeInference``),
+            as given by ``posteriorMin`` and ``posteriorMax``.
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+            If the results are not up to date (see ``makeInference``).
+        pyagrum.NotFound
+            If the node does not belong to the credal network.
+
+        """
+        return _cncpp.CNLoopyPropagation_posteriorBounds(self, *args)
+
+    def setNumberOfThreads(self, nb: int) -> None:
+        r"""
+
+        Set the number of threads used by the inference.
+
+        Parameters
+        ----------
+        nb : int
+            the number of threads; 0 makes the engine use aGrUM's default number of threads again.
+
+        """
+        return _cncpp.CNLoopyPropagation_setNumberOfThreads(self, nb)
+
+    def getNumberOfThreads(self) -> int:
+        r"""
+
+        Get the number of threads used by the inference.
+
+        Returns
+        -------
+        int
+            the number of threads used by the inference.
+
+        """
+        return _cncpp.CNLoopyPropagation_getNumberOfThreads(self)
+
+    def isGumNumberOfThreadsOverriden(self) -> bool:
+        r"""
+
+        Indicates whether the engine overrides aGrUM's default number of threads (see `pyagrum.CNMonteCarloSampling.setNumberOfThreads`).
+
+        Returns
+        -------
+        bool
+            True if a number of threads was given to the engine.
+
+        """
+        return _cncpp.CNLoopyPropagation_isGumNumberOfThreadsOverriden(self)
+
+    @typing.overload
+    def storeVertices(self) -> bool:
+        ...
+
+    @typing.overload
+    def storeVertices(self, value: bool, /) -> None:
+        ...
+
+    def storeVertices(self, *args):
+        r"""
+
+        Store or not the vertices of the credal sets of the posteriors during the next inferences, or tell if they are stored.
+        The bounds of the posteriors and the expectations are the same in both cases. With `pyagrum.CNMonteCarloSampling`, the
+        stored vertices describe only a part of the credal set (see ``posteriorVertices``).
+
+        Parameters
+        ----------
+        value : bool
+            True to store the vertices (it erases the vertices already stored), False otherwise. Without argument, the
+            method returns the current setting.
+
+        Returns
+        -------
+        bool | None
+            without argument, True if the vertices are stored.
+
+        """
+        return _cncpp.CNLoopyPropagation_storeVertices(self, *args)
+
+    def saveVertices(self, path: str) -> None:
+        r"""
+
+        Save the vertices of the credal sets of the posteriors in a file: for each variable, its name then one line per vertex.
 
         Parameters
         ----------
         path : str
-            The path to the modalities file.
+            the path to the file.
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+            If the vertices are not stored (see ``storeVertices``) or if the results are not up to date (see
+            ``makeInference``).
+        pyagrum.IOError
+            If the file cannot be written.
 
         """
-        return _cncpp.CNLoopyPropagation_insertModalsFile(self, path)
+        return _cncpp.CNLoopyPropagation_saveVertices(self, path)
 
-    def dynamicExpMax(self, varName: str) -> tuple[float, ...]:
+    def posteriorsToString(self) -> str:
+        r"""
+
+        The lower and upper posterior probabilities of every state of every variable, one line per state:
+        ``P(X=x|e) = [min, max]``.
+
+        Returns
+        -------
+        str
+            the bounds of the posterior probabilities
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+            If the results are not up to date (see ``makeInference``).
+
+        """
+        return _cncpp.CNLoopyPropagation_posteriorsToString(self)
+
+    @typing.overload
+    def expectationMin(self, id: int, /) -> float:
+        ...
+
+    @typing.overload
+    def expectationMin(self, varName: str, /) -> float:
+        ...
+
+    def expectationMin(self, *args):
+        r"""
+
+        Get the lower bound of the expectation of a numerical variable.
+
+        The expectation of a variable is the sum of the numerical values of its states (the middle of the interval for a
+        `pyagrum.DiscretizedVariable`) weighted by their probabilities. Its bounds are computed for every numerical
+        variable during ``makeInference``.
+
+        Parameters
+        ----------
+        id : int
+            the node id of the variable.
+        varName : str
+            the name of the variable.
+
+        Returns
+        -------
+        float
+            the lower bound of the expectation of the variable (after ``makeInference``).
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+            If the results are not up to date (see ``makeInference``).
+        pyagrum.ArgumentError
+            If the variable is not numerical (a `pyagrum.LabelizedVariable`).
+
+        """
+        return _cncpp.CNLoopyPropagation_expectationMin(self, *args)
+
+    @typing.overload
+    def expectationMax(self, id: int, /) -> float:
+        ...
+
+    @typing.overload
+    def expectationMax(self, varName: str, /) -> float:
+        ...
+
+    def expectationMax(self, *args):
+        r"""
+
+        Get the upper bound of the expectation of a numerical variable.
+
+        The expectation of a variable is the sum of the numerical values of its states (the middle of the interval for a
+        `pyagrum.DiscretizedVariable`) weighted by their probabilities. Its bounds are computed for every numerical
+        variable during ``makeInference``.
+
+        Parameters
+        ----------
+        id : int
+            the node id of the variable.
+        varName : str
+            the name of the variable.
+
+        Returns
+        -------
+        float
+            the upper bound of the expectation of the variable (after ``makeInference``).
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+            If the results are not up to date (see ``makeInference``).
+        pyagrum.ArgumentError
+            If the variable is not numerical (a `pyagrum.LabelizedVariable`).
+
+        """
+        return _cncpp.CNLoopyPropagation_expectationMax(self, *args)
+
+    def dynamicExpectationMax(self, varName: str) -> tuple[float, ...]:
         r"""
 
         Get the upper dynamic expectation of a given variable prefix.
+
+        The variables ``temp_0``, ..., ``temp_T`` form the dynamic variable ``temp`` only if their steps are exactly 0, ..., T;
+        otherwise, and for any other numerical variable, the name of the variable gives its single expectation.
 
         Parameters
         ----------
@@ -1666,16 +4321,26 @@ class CNLoopyPropagation(object):
 
         Returns
         -------
-        float
-            a constant reference to the variable upper expectation over all time steps.
+        tuple[float, ...]
+            the upper expectation of the variable at each time step (a single value for a variable which is not dynamic).
+
+        Raises
+        ------
+        pyagrum.NotFound
+            If there is no expectation for this name (unknown name, or variable which is not numerical).
+        pyagrum.OperationNotAllowed
+            If the results are not up to date (see ``makeInference``).
 
         """
-        return _cncpp.CNLoopyPropagation_dynamicExpMax(self, varName)
+        return _cncpp.CNLoopyPropagation_dynamicExpectationMax(self, varName)
 
-    def dynamicExpMin(self, varName: str) -> tuple[float, ...]:
+    def dynamicExpectationMin(self, varName: str) -> tuple[float, ...]:
         r"""
 
         Get the lower dynamic expectation of a given variable prefix.
+
+        The variables ``temp_0``, ..., ``temp_T`` form the dynamic variable ``temp`` only if their steps are exactly 0, ..., T;
+        otherwise, and for any other numerical variable, the name of the variable gives its single expectation.
 
         Parameters
         ----------
@@ -1684,11 +4349,18 @@ class CNLoopyPropagation(object):
 
         Returns
         -------
-        float
-            a constant reference to the variable lower expectation over all time steps.
+        tuple[float, ...]
+            the lower expectation of the variable at each time step (a single value for a variable which is not dynamic).
+
+        Raises
+        ------
+        pyagrum.NotFound
+            If there is no expectation for this name (unknown name, or variable which is not numerical).
+        pyagrum.OperationNotAllowed
+            If the results are not up to date (see ``makeInference``).
 
         """
-        return _cncpp.CNLoopyPropagation_dynamicExpMin(self, varName)
+        return _cncpp.CNLoopyPropagation_dynamicExpectationMin(self, varName)
 
     def eraseAllEvidence(self) -> None:
         r"""
@@ -1700,7 +4372,52 @@ class CNLoopyPropagation(object):
         """
         return _cncpp.CNLoopyPropagation_eraseAllEvidence(self)
 
-    def addEvidence(self, *args) -> None:
+    def invalidateTensors(self) -> None:
+        r"""
+
+        Tells the inference that the credal sets of its credal net changed.
+
+        The inference is not notified of the changes of its credal net (``setVertices``, ``setInterval``,
+        ``setLinearConstraints``, ``contaminate``...). After this call, its results are out of date and the
+        next ``makeInference`` uses the current credal sets; the evidence is kept.
+
+        Warnings
+        --------
+        The variables and the arcs of the credal net must be the same: if they changed, or if another credal net was loaded
+        in it, create a new inference.
+
+        """
+        return _cncpp.CNLoopyPropagation_invalidateTensors(self)
+
+    @typing.overload
+    def addEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def addEvidence(self, *args):
         r"""
 
         Add evidence for a variable in the credal network.
@@ -1712,10 +4429,165 @@ class CNLoopyPropagation(object):
         val_or_label : int | str
             the value index or label for the evidence
 
+        Raises
+        ------
+        pyagrum.InvalidArgument
+            If the variable already has an evidence, if the index is not in its domain, or if a soft evidence does not have one
+            value per state or has only null values.
+        pyagrum.NotFound
+            If no variable has this name, or if the label is not a value of the variable.
+        pyagrum.UndefinedElement
+            If the id is not the id of a node.
+
+        Notes
+        -----
+        The evidence is on a variable of the credal network (of ``srcBN()``). With `pyagrum.CNLoopyPropagation` and
+        `pyagrum.CNGL2U`, a soft evidence makes ``makeInference`` raise `pyagrum.OperationNotAllowed`. A tensor given as
+        evidence must be over a single variable, with the domain size of the variable of the credal network of the same name
+        (`pyagrum.InvalidArgument` otherwise).
+
         """
         return _cncpp.CNLoopyPropagation_addEvidence(self, *args)
 
-    def CN(self) -> "pyagrum.CredalNet":
+    @typing.overload
+    def chgEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def chgEvidence(self, *args):
+        r"""
+
+        Change the value of an already existing evidence on a node (might be soft or hard).
+
+        Parameters
+        ----------
+        id : int
+            a node Id
+        nodeName : str
+            a node name
+        val : int | str
+            a node value or the label of the node value
+        vals : list of float
+            a likelihood
+
+        Raises
+        ------
+        pyagrum.InvalidArgument
+            If the node does not already have an evidence
+        pyagrum.InvalidArgument
+            If val is not a value for the node
+        pyagrum.InvalidArgument
+            If the size of vals is different from the domain size of the node
+        pyagrum.InvalidArgument
+            If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not changed)
+        pyagrum.UndefinedElement
+            If the node Id does not belong to the credal network
+        pyagrum.NotFound
+            If nodeName is not the name of a node
+
+        """
+        return _cncpp.CNLoopyPropagation_chgEvidence(self, *args)
+
+    @typing.overload
+    def eraseEvidence(self, id: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseEvidence(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseEvidence(self, *args):
+        r"""
+
+        Remove the evidence, if any, corresponding to the node Id or name.
+
+        Parameters
+        ----------
+        id : int
+            a node Id
+        nodeName : str
+            a node name
+
+        Raises
+        ------
+        pyagrum.NotFound
+            If nodeName is not the name of a node (an unknown node Id is not an error: nothing is removed)
+
+        """
+        return _cncpp.CNLoopyPropagation_eraseEvidence(self, *args)
+
+    @typing.overload
+    def hasEvidence(self) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasEvidence(self, *args):
+        r"""
+
+        Indicates whether a node has received evidence or, without argument, whether at least one node has.
+
+        Parameters
+        ----------
+        id : int, optional
+            a node Id
+        nodeName : str, optional
+            a node name
+
+        Returns
+        -------
+        bool
+            True if the node (or at least one node, without argument) has received evidence
+
+        Raises
+        ------
+        pyagrum.NotFound
+            If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
+
+        """
+        return _cncpp.CNLoopyPropagation_hasEvidence(self, *args)
+
+    def nbrEvidence(self) -> int:
+        r"""
+
+        Returns
+        -------
+        int
+            the number of nodes with an evidence
+
+        """
+        return _cncpp.CNLoopyPropagation_nbrEvidence(self)
+
+    def credalNet(self) -> pyagrum.CredalNet:
         r"""
 
         Return the credal network used by this inference engine.
@@ -1726,8 +4598,1359 @@ class CNLoopyPropagation(object):
             the credal network
 
         """
-        return _cncpp.CNLoopyPropagation_CN(self)
+        return _cncpp.CNLoopyPropagation_credalNet(self)
 
 # Register CNLoopyPropagation in _cncpp:
 _cncpp.CNLoopyPropagation_swigregister(CNLoopyPropagation)
+class CNGL2U(object):
+    r"""
+
+    Class used for inferences in credal networks with the algorithm GL2U (generalized loopy 2U).
+
+    CNGL2U(cn) -> CNGL2U
+        Parameters:
+          - **cn** (`pyagrum.CredalNet`) -- a Credal network
+
+    The credal network is transformed into an equivalent network with binary variables only (see
+    `pyagrum.CNGL2U.controlledCN` and `pyagrum.CNGL2U.binarizedCN`), on which a loopy propagation is done; ``cn`` is not
+    changed. The bounds are approximate, even if the graph of ``cn`` has no cycle. A variable with more than two states
+    needs one propagation per state. Only hard evidence is accepted.
+
+    The binary network is exponential in the number of parents of a variable, and in the number of states of a queried
+    variable: `pyagrum.CNLoopyPropagation` is much faster.
+
+    The stopping criteria are those of each propagation. Their default values are the keys of the section ``CNLoopy`` of
+    `pyagrum.config`, as for `pyagrum.CNLoopyPropagation`; there is no time limit by default.
+
+    The credal network is read when the inference is built: after a change of ``cn``, call ``invalidateTensors()``.
+
+    An impossible evidence makes ``makeInference()`` raise `pyagrum.IncompatibleEvidence`. As the propagation is
+    approximate, this may also happen with a possible evidence.
+
+    Raises
+    ------
+    pyagrum.OperationNotAllowed
+        If the credal network is not separately specified.
+
+    """
+
+    thisown = property(lambda x: x.this.own(), lambda x, v: x.this.own(v), doc="The membership flag")
+
+    def __init__(self, credalNet: CredalNet):
+        _cncpp.CNGL2U_swiginit(self, _cncpp.new_CNGL2U(credalNet))
+
+        self._model=credalNet
+
+
+
+    __swig_destroy__ = _cncpp.delete_CNGL2U
+
+    def makeInference(self) -> None:
+        r"""
+
+        Starts the inference.
+
+        The results (bounds of the posteriors and of the expectations, vertices) are those of the last inference. A change of
+        the evidence makes them out of date: reading them raises `pyagrum.OperationNotAllowed` and the next inference starts
+        again from scratch. With the same evidence, a new inference of `pyagrum.CNMonteCarloSampling` adds its samples to the
+        former ones.
+
+        Raises
+        ------
+        pyagrum.IncompatibleEvidence
+            If the evidence is impossible.
+        pyagrum.OperationNotAllowed
+            If an evidence is soft, for `pyagrum.CNLoopyPropagation` and `pyagrum.CNGL2U`.
+
+        Notes
+        -----
+        Unlike the inferences in Bayes nets, reading a result never launches the inference: a credal inference may be costly.
+
+        """
+        return _cncpp.CNGL2U_makeInference(self)
+
+    def insertEvidenceFile(self, path: str) -> None:
+        r"""
+
+        Insert evidence from file.
+
+        Parameters
+        ----------
+        path : str
+            the path to the evidence file.
+
+        Raises
+        ------
+        pyagrum.GumIOError
+            If the file can not be opened.
+        pyagrum.InvalidArgument
+            If a value of the file is not a number.
+
+        """
+        return _cncpp.CNGL2U_insertEvidenceFile(self, path)
+
+    def engineName(self) -> str:
+        r"""
+
+        Returns
+        -------
+        str
+            the name of the inference algorithm (the name of its class, e.g. ``CNMonteCarloSampling``)
+
+        """
+        return _cncpp.CNGL2U_engineName(self)
+
+    def controlledCN(self) -> pyagrum.CredalNet:
+        r"""
+
+        The credal network with its control nodes, equivalent to the credal network of the inference.
+
+        For a variable ``X`` whose credal sets are not all precise, the control node ``X-c`` has one state per vertex of the
+        credal sets of ``X``. It takes the parents of ``X`` and is its only parent: given a state of ``X-c``, the distribution
+        of ``X`` is this vertex.
+
+        Returns
+        -------
+        pyagrum.CredalNet
+            a new credal network, built from the credal network of the inference (when the inference was built, or at its
+            last ``invalidateTensors``).
+
+        """
+        return _cncpp.CNGL2U_controlledCN(self)
+
+    def binarizedCN(self) -> pyagrum.CredalNet:
+        r"""
+
+        The binary credal network of the propagation.
+
+        A variable ``X`` of ``controlledCN()`` with more than two states is encoded by binary variables, its bits (named
+        ``X-b0``, ``X-b1``...: the index of the state of ``X`` is the sum of ``bit_b * 2**b``). A binary variable is kept as it
+        is.
+
+        Returns
+        -------
+        pyagrum.CredalNet
+            a new credal network, built from the credal network of the inference (when the inference was built, or at its
+            last ``invalidateTensors``).
+
+        """
+        return _cncpp.CNGL2U_binarizedCN(self)
+
+    @typing.overload
+    def bitPosterior(self, id: int, bit: int, /) -> tuple[pyagrum.Tensor,pyagrum.Tensor]:
+        ...
+
+    @typing.overload
+    def bitPosterior(self, varName: str, bit: int, /) -> tuple[pyagrum.Tensor,pyagrum.Tensor]:
+        ...
+
+    def bitPosterior(self, *args):
+        r"""
+
+        Get the lower and upper bounds of the posterior of a bit of a variable.
+
+        Parameters
+        ----------
+        id : int
+            the node id of the variable.
+        name : str
+            the name of the variable.
+        bit : int
+            the bit (0 for the lowest one, see `pyagrum.CNGL2U.binarizedCN`).
+
+        Returns
+        -------
+        tuple[pyagrum.Tensor, pyagrum.Tensor]
+            the lower bounds and the upper bounds of the probability of each value of the bit, over the variable of the
+            bit in ``binarizedCN()`` (``X-b0``...); for a binary variable, the bit 0 is the variable itself, as given by
+            ``posteriorBounds``.
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+            If the results are not up to date (see ``makeInference``).
+        pyagrum.NotFound
+            If the variable does not belong to the credal network.
+        pyagrum.OutOfBounds
+            If the variable has not this bit.
+
+        """
+        return _cncpp.CNGL2U_bitPosterior(self, *args)
+
+    def __repr__(self) -> str:
+        return _cncpp.CNGL2U___repr__(self)
+
+    def __str__(self) -> str:
+        return _cncpp.CNGL2U___str__(self)
+
+    @typing.overload
+    def posteriorVertices(self, id: int, /) -> list[pyagrum.Tensor]:
+        ...
+
+    @typing.overload
+    def posteriorVertices(self, varName: str, /) -> list[pyagrum.Tensor]:
+        ...
+
+    def posteriorVertices(self, *args):
+        r"""
+
+        Get the vertices of the credal set of the posterior of a variable, found by the inference.
+
+        Each vertex is a posterior of the variable. `pyagrum.CNMonteCarloSampling` keeps the posteriors of the sampled Bayes
+        nets that reach a bound (up to 1e-6, the key ``epsilonStandard`` of the section ``core`` of `pyagrum.config`);
+        `pyagrum.CNLoopyPropagation` (binary variables) gives the two vertices of the bounds.
+
+        Warnings
+        --------
+        With `pyagrum.CNMonteCarloSampling` and a variable of 3 states or more, these vertices describe only a part of the
+        credal set: a posterior which is a vertex of the credal set but reaches no bound is not kept. The part is small when each
+        bound is reached by a single sample, as usual for a variable with several parents: about 2 vertices per state. The bounds
+        (``posteriorMin``, ``posteriorMax``) and the expectations use every sample, and must not be computed from the vertices.
+
+        Parameters
+        ----------
+        id : int
+            the node id of the variable.
+        varName : str
+            the name of the variable.
+
+        Returns
+        -------
+        list[pyagrum.Tensor]
+            one tensor over the variable per vertex (after ``makeInference``).
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+            If the vertices are not stored (see `pyagrum.CNMonteCarloSampling.storeVertices`), if the results are not up
+            to date (see ``makeInference``), or for a variable that is not binary with `pyagrum.CNGL2U`.
+        pyagrum.NotFound
+            If the node does not belong to the credal network.
+
+        """
+        return _cncpp.CNGL2U_posteriorVertices(self, *args)
+
+    @_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+    def setEvidence(self, evs: dict[typing.Any, typing.Any] | list[pyagrum.Tensor]) -> None:
+      """
+      Erase all the evidences and apply addEvidence(key,value) for every pairs in evs.
+
+      If an element of ``evs`` raises an exception, the former evidence is already erased and the elements before it are kept.
+
+      Parameters
+      ----------
+      evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+       a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
+
+      Raises
+      ------
+      pyagrum.InvalidArgument
+         If one value is not a value for the node
+      pyagrum.InvalidArgument
+         If the size of a value is different from the domain side of the node
+      pyagrum.InvalidArgument
+         If one value has a negative or non-finite value, or is a vector of 0s
+      pyagrum.NotFound
+         If one name is not the name of a node
+      pyagrum.UndefinedElement
+         If one id is not the id of a node
+
+      Warnings
+      --------
+      The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
+      """
+      if isinstance(evs, dict):
+        self.eraseAllEvidence()
+        for k,v in evs.items():
+          self.addEvidence(k,v)
+        return
+      elif isinstance(evs, list):#should be a list of Tensor
+        self.eraseAllEvidence()
+        for p in evs:
+          self.addEvidence(p)
+        return
+      raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
+
+    def updateEvidence(self, evs: dict[typing.Any, typing.Any] | list[pyagrum.Tensor]) -> None:
+      """
+      Apply chgEvidence(key,value) for every pairs in evs whose node already has an evidence, addEvidence(key,value) for
+      the others. The other evidence is kept.
+
+      If an element of ``evs`` raises an exception, the elements before it are already applied.
+
+      Parameters
+      ----------
+      evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+       a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
+
+      Raises
+      ------
+      pyagrum.InvalidArgument
+         If one value is not a value for the node
+      pyagrum.InvalidArgument
+         If the size of a value is different from the domain side of the node
+      pyagrum.InvalidArgument
+         If one value has a negative or non-finite value, or is a vector of 0s
+      pyagrum.NotFound
+         If one name is not the name of a node
+      pyagrum.UndefinedElement
+         If one id is not the id of a node
+      """
+      if isinstance(evs, dict):
+        for k,v in evs.items():
+          if self.hasEvidence(k):
+            self.chgEvidence(k,v)
+          else:
+            self.addEvidence(k,v)
+        return
+      elif isinstance(evs, list):#should be a list of Tensor
+        for p in evs:
+          if self.hasEvidence(p.variable(0).name()):
+            self.chgEvidence(p)
+          else:
+            self.addEvidence(p)
+        return
+      raise TypeError("updateEvidence parameter must be a dict or a list, not %s"%(type(evs)))
+
+
+    def setVerbosity(self, v: bool) -> None:
+        r"""
+
+        Parameters
+        ----------
+        v : bool
+                if True, the error at the start of each period is recorded (see ``history()``)
+
+        """
+        return _cncpp.CNGL2U_setVerbosity(self, v)
+
+    def setEpsilon(self, eps: float) -> None:
+        r"""
+
+        Parameters
+        ----------
+        eps : float
+            the epsilon we want to use
+
+        Raises
+        ------
+        pyagrum.OutOfBounds
+            If eps<0
+
+        """
+        return _cncpp.CNGL2U_setEpsilon(self, eps)
+
+    def setMinEpsilonRate(self, rate: float) -> None:
+        r"""
+
+        Parameters
+        ----------
+        rate : float
+            the minimal epsilon rate
+
+        """
+        return _cncpp.CNGL2U_setMinEpsilonRate(self, rate)
+
+    def setMaxIter(self, max: int) -> None:
+        r"""
+
+        Parameters
+        ----------
+        max : int
+            the maximum number of iteration
+
+        Raises
+        ------
+        pyagrum.OutOfBounds
+            If max <= 1
+
+        """
+        return _cncpp.CNGL2U_setMaxIter(self, max)
+
+    def setMaxTime(self, timeout: float) -> None:
+        r"""
+
+        Parameters
+        ----------
+        timeout : float
+            stopping criterion on timeout (in seconds)
+
+        Raises
+        ------
+        pyagrum.OutOfBounds
+            If timeout<=0.0
+
+        """
+        return _cncpp.CNGL2U_setMaxTime(self, timeout)
+
+    def setPeriodSize(self, p: int) -> None:
+        r"""
+
+        Parameters
+        ----------
+        p : int
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
+
+        Raises
+        ------
+        pyagrum.OutOfBounds
+            If p<1
+
+        """
+        return _cncpp.CNGL2U_setPeriodSize(self, p)
+
+    def verbosity(self) -> bool:
+        r"""
+
+        Returns
+        -------
+        bool
+            True if the verbosity is enabled
+
+        """
+        return _cncpp.CNGL2U_verbosity(self)
+
+    def epsilon(self) -> float:
+        r"""
+
+        Returns
+        -------
+        float
+            the value of epsilon
+
+        """
+        return _cncpp.CNGL2U_epsilon(self)
+
+    def minEpsilonRate(self) -> float:
+        r"""
+
+        Returns
+        -------
+        float
+            the value of the minimal epsilon rate
+
+        """
+        return _cncpp.CNGL2U_minEpsilonRate(self)
+
+    def maxIter(self) -> int:
+        r"""
+
+        Returns
+        -------
+        int
+            the criterion on number of iterations
+
+        """
+        return _cncpp.CNGL2U_maxIter(self)
+
+    def maxTime(self) -> float:
+        r"""
+
+        Returns
+        -------
+        float
+            the timeout(in seconds)
+
+        """
+        return _cncpp.CNGL2U_maxTime(self)
+
+    def periodSize(self) -> int:
+        r"""
+
+        Returns
+        -------
+        int
+            the number of iterations between two checks of the stopping criteria (and between two values of
+            ``history()``)
+
+        """
+        return _cncpp.CNGL2U_periodSize(self)
+
+    def enableEpsilon(self) -> None:
+        r"""
+
+        Enable epsilon as a stopping criterion.
+
+        """
+        return _cncpp.CNGL2U_enableEpsilon(self)
+
+    def disableEpsilon(self) -> None:
+        r"""
+
+        Disable epsilon as a stopping criterion.
+
+        """
+        return _cncpp.CNGL2U_disableEpsilon(self)
+
+    def isEnabledEpsilon(self) -> bool:
+        r"""
+
+        Returns
+        -------
+        bool
+          True if epsilon is used as a stopping criterion.
+
+        """
+        return _cncpp.CNGL2U_isEnabledEpsilon(self)
+
+    def enableMinEpsilonRate(self) -> None:
+        r"""
+
+        Enable a min epsilon rate as a stopping criterion.
+
+        """
+        return _cncpp.CNGL2U_enableMinEpsilonRate(self)
+
+    def disableMinEpsilonRate(self) -> None:
+        r"""
+
+        Disable a min epsilon rate as a stopping criterion.
+
+        """
+        return _cncpp.CNGL2U_disableMinEpsilonRate(self)
+
+    def isEnabledMinEpsilonRate(self) -> bool:
+        r"""
+
+        Returns
+        -------
+        bool
+          True if epsilon rate is used as a stopping criterion
+
+        """
+        return _cncpp.CNGL2U_isEnabledMinEpsilonRate(self)
+
+    def enableMaxIter(self) -> None:
+        r"""
+
+        Enable max iterations as a stopping criterion.
+
+        """
+        return _cncpp.CNGL2U_enableMaxIter(self)
+
+    def disableMaxIter(self) -> None:
+        r"""
+
+        Disable max iterations as a stopping criterion.
+
+        """
+        return _cncpp.CNGL2U_disableMaxIter(self)
+
+    def isEnabledMaxIter(self) -> bool:
+        r"""
+
+        Returns
+        -------
+        bool
+          True if max iterations is used as a stopping criterion
+
+        """
+        return _cncpp.CNGL2U_isEnabledMaxIter(self)
+
+    def enableMaxTime(self) -> None:
+        r"""
+
+        Enable max time as a stopping criterion.
+
+        """
+        return _cncpp.CNGL2U_enableMaxTime(self)
+
+    def disableMaxTime(self) -> None:
+        r"""
+
+        Disable max time as a stopping criterion.
+
+        """
+        return _cncpp.CNGL2U_disableMaxTime(self)
+
+    def isEnabledMaxTime(self) -> bool:
+        r"""
+
+        Returns
+        -------
+        bool
+          True if max time is used as a stopping criterion
+
+        """
+        return _cncpp.CNGL2U_isEnabledMaxTime(self)
+
+    def nbrIterations(self) -> int:
+        r"""
+
+        Returns
+        -------
+        int
+            the number of iterations
+
+        """
+        return _cncpp.CNGL2U_nbrIterations(self)
+
+    def currentTime(self) -> float:
+        r"""
+
+        Returns
+        -------
+        float
+            get the current running time in second (float)
+
+        """
+        return _cncpp.CNGL2U_currentTime(self)
+
+    def messageApproximationScheme(self) -> str:
+        r"""
+
+        Returns
+        -------
+        str
+            the approximation scheme message
+
+        """
+        return _cncpp.CNGL2U_messageApproximationScheme(self)
+
+    def history(self) -> tuple[float, ...]:
+        r"""
+
+        The error at the start of each period of the last run: one value every ``periodSize()`` iterations, recorded
+        only when the verbosity is enabled (see ``setVerbosity()``).
+
+        Returns
+        -------
+        tuple[float, ...]
+            the error at the start of each period
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+            If the scheme did not performed or if verbosity is set to false
+
+        """
+        return _cncpp.CNGL2U_history(self)
+
+    def _asIApproximationSchemeConfiguration(self) -> object:
+        return _cncpp.CNGL2U__asIApproximationSchemeConfiguration(self)
+
+    @typing.overload
+    def posteriorMax(self, id: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posteriorMax(self, name: str, /) -> pyagrum.Tensor:
+        ...
+
+    def posteriorMax(self, *args):
+        r"""
+
+        Get the upper bounds of the posterior of a variable.
+
+        Parameters
+        ----------
+        id : int
+            the node id of the variable.
+        varName : str
+            the name of the variable.
+
+        Returns
+        -------
+        pyagrum.Tensor
+            a tensor over the variable, with the upper bound of the probability of each of its values (after ``makeInference``).
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+            If the results are not up to date (see ``makeInference``).
+        pyagrum.NotFound
+            If the node does not belong to the credal network.
+
+        """
+        return _cncpp.CNGL2U_posteriorMax(self, *args)
+
+    @typing.overload
+    def posteriorMin(self, id: int, /) -> pyagrum.Tensor:
+        ...
+
+    @typing.overload
+    def posteriorMin(self, name: str, /) -> pyagrum.Tensor:
+        ...
+
+    def posteriorMin(self, *args):
+        r"""
+
+        Get the lower bounds of the posterior of a variable.
+
+        Parameters
+        ----------
+        id : int
+            the node id of the variable.
+        varName : str
+            the name of the variable.
+
+        Returns
+        -------
+        pyagrum.Tensor
+            a tensor over the variable, with the lower bound of the probability of each of its values (after ``makeInference``).
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+            If the results are not up to date (see ``makeInference``).
+        pyagrum.NotFound
+            If the node does not belong to the credal network.
+
+        """
+        return _cncpp.CNGL2U_posteriorMin(self, *args)
+
+    @typing.overload
+    def posteriorBounds(self, id: int, /) -> tuple[pyagrum.Tensor,pyagrum.Tensor]:
+        ...
+
+    @typing.overload
+    def posteriorBounds(self, name: str, /) -> tuple[pyagrum.Tensor,pyagrum.Tensor]:
+        ...
+
+    def posteriorBounds(self, *args):
+        r"""
+
+        Get the lower and upper bounds of the posterior of a variable.
+
+        Parameters
+        ----------
+        id : int
+            the node id of the variable.
+        name : str
+            the name of the variable.
+
+        Returns
+        -------
+        tuple[pyagrum.Tensor, pyagrum.Tensor]
+            the lower bounds and the upper bounds of the probability of each value of the variable (after ``makeInference``),
+            as given by ``posteriorMin`` and ``posteriorMax``.
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+            If the results are not up to date (see ``makeInference``).
+        pyagrum.NotFound
+            If the node does not belong to the credal network.
+
+        """
+        return _cncpp.CNGL2U_posteriorBounds(self, *args)
+
+    def setNumberOfThreads(self, nb: int) -> None:
+        r"""
+
+        Set the number of threads used by the inference.
+
+        Parameters
+        ----------
+        nb : int
+            the number of threads; 0 makes the engine use aGrUM's default number of threads again.
+
+        """
+        return _cncpp.CNGL2U_setNumberOfThreads(self, nb)
+
+    def getNumberOfThreads(self) -> int:
+        r"""
+
+        Get the number of threads used by the inference.
+
+        Returns
+        -------
+        int
+            the number of threads used by the inference.
+
+        """
+        return _cncpp.CNGL2U_getNumberOfThreads(self)
+
+    def isGumNumberOfThreadsOverriden(self) -> bool:
+        r"""
+
+        Indicates whether the engine overrides aGrUM's default number of threads (see `pyagrum.CNMonteCarloSampling.setNumberOfThreads`).
+
+        Returns
+        -------
+        bool
+            True if a number of threads was given to the engine.
+
+        """
+        return _cncpp.CNGL2U_isGumNumberOfThreadsOverriden(self)
+
+    @typing.overload
+    def storeVertices(self) -> bool:
+        ...
+
+    @typing.overload
+    def storeVertices(self, value: bool, /) -> None:
+        ...
+
+    def storeVertices(self, *args):
+        r"""
+
+        Store or not the vertices of the credal sets of the posteriors during the next inferences, or tell if they are stored.
+        The bounds of the posteriors and the expectations are the same in both cases. With `pyagrum.CNMonteCarloSampling`, the
+        stored vertices describe only a part of the credal set (see ``posteriorVertices``).
+
+        Parameters
+        ----------
+        value : bool
+            True to store the vertices (it erases the vertices already stored), False otherwise. Without argument, the
+            method returns the current setting.
+
+        Returns
+        -------
+        bool | None
+            without argument, True if the vertices are stored.
+
+        """
+        return _cncpp.CNGL2U_storeVertices(self, *args)
+
+    def saveVertices(self, path: str) -> None:
+        r"""
+
+        Save the vertices of the credal sets of the posteriors in a file: for each variable, its name then one line per vertex.
+
+        Parameters
+        ----------
+        path : str
+            the path to the file.
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+            If the vertices are not stored (see ``storeVertices``) or if the results are not up to date (see
+            ``makeInference``).
+        pyagrum.IOError
+            If the file cannot be written.
+
+        """
+        return _cncpp.CNGL2U_saveVertices(self, path)
+
+    def posteriorsToString(self) -> str:
+        r"""
+
+        The lower and upper posterior probabilities of every state of every variable, one line per state:
+        ``P(X=x|e) = [min, max]``.
+
+        Returns
+        -------
+        str
+            the bounds of the posterior probabilities
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+            If the results are not up to date (see ``makeInference``).
+
+        """
+        return _cncpp.CNGL2U_posteriorsToString(self)
+
+    @typing.overload
+    def expectationMin(self, id: int, /) -> float:
+        ...
+
+    @typing.overload
+    def expectationMin(self, varName: str, /) -> float:
+        ...
+
+    def expectationMin(self, *args):
+        r"""
+
+        Get the lower bound of the expectation of a numerical variable.
+
+        The expectation of a variable is the sum of the numerical values of its states (the middle of the interval for a
+        `pyagrum.DiscretizedVariable`) weighted by their probabilities. Its bounds are computed for every numerical
+        variable during ``makeInference``.
+
+        Parameters
+        ----------
+        id : int
+            the node id of the variable.
+        varName : str
+            the name of the variable.
+
+        Returns
+        -------
+        float
+            the lower bound of the expectation of the variable (after ``makeInference``).
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+            If the results are not up to date (see ``makeInference``).
+        pyagrum.ArgumentError
+            If the variable is not numerical (a `pyagrum.LabelizedVariable`).
+
+        """
+        return _cncpp.CNGL2U_expectationMin(self, *args)
+
+    @typing.overload
+    def expectationMax(self, id: int, /) -> float:
+        ...
+
+    @typing.overload
+    def expectationMax(self, varName: str, /) -> float:
+        ...
+
+    def expectationMax(self, *args):
+        r"""
+
+        Get the upper bound of the expectation of a numerical variable.
+
+        The expectation of a variable is the sum of the numerical values of its states (the middle of the interval for a
+        `pyagrum.DiscretizedVariable`) weighted by their probabilities. Its bounds are computed for every numerical
+        variable during ``makeInference``.
+
+        Parameters
+        ----------
+        id : int
+            the node id of the variable.
+        varName : str
+            the name of the variable.
+
+        Returns
+        -------
+        float
+            the upper bound of the expectation of the variable (after ``makeInference``).
+
+        Raises
+        ------
+        pyagrum.OperationNotAllowed
+            If the results are not up to date (see ``makeInference``).
+        pyagrum.ArgumentError
+            If the variable is not numerical (a `pyagrum.LabelizedVariable`).
+
+        """
+        return _cncpp.CNGL2U_expectationMax(self, *args)
+
+    def dynamicExpectationMax(self, varName: str) -> tuple[float, ...]:
+        r"""
+
+        Get the upper dynamic expectation of a given variable prefix.
+
+        The variables ``temp_0``, ..., ``temp_T`` form the dynamic variable ``temp`` only if their steps are exactly 0, ..., T;
+        otherwise, and for any other numerical variable, the name of the variable gives its single expectation.
+
+        Parameters
+        ----------
+        varName : str
+            the variable name prefix which upper expectation we want.
+
+        Returns
+        -------
+        tuple[float, ...]
+            the upper expectation of the variable at each time step (a single value for a variable which is not dynamic).
+
+        Raises
+        ------
+        pyagrum.NotFound
+            If there is no expectation for this name (unknown name, or variable which is not numerical).
+        pyagrum.OperationNotAllowed
+            If the results are not up to date (see ``makeInference``).
+
+        """
+        return _cncpp.CNGL2U_dynamicExpectationMax(self, varName)
+
+    def dynamicExpectationMin(self, varName: str) -> tuple[float, ...]:
+        r"""
+
+        Get the lower dynamic expectation of a given variable prefix.
+
+        The variables ``temp_0``, ..., ``temp_T`` form the dynamic variable ``temp`` only if their steps are exactly 0, ..., T;
+        otherwise, and for any other numerical variable, the name of the variable gives its single expectation.
+
+        Parameters
+        ----------
+        varName : str
+            the variable name prefix which lower expectation we want.
+
+        Returns
+        -------
+        tuple[float, ...]
+            the lower expectation of the variable at each time step (a single value for a variable which is not dynamic).
+
+        Raises
+        ------
+        pyagrum.NotFound
+            If there is no expectation for this name (unknown name, or variable which is not numerical).
+        pyagrum.OperationNotAllowed
+            If the results are not up to date (see ``makeInference``).
+
+        """
+        return _cncpp.CNGL2U_dynamicExpectationMin(self, varName)
+
+    def eraseAllEvidence(self) -> None:
+        r"""
+
+        Erase all inference related data to perform another one.
+
+        You need to insert evidence again if needed but modalities are kept. You can insert new ones by using the appropriate method which will delete the old ones.
+
+        """
+        return _cncpp.CNGL2U_eraseAllEvidence(self)
+
+    def invalidateTensors(self) -> None:
+        r"""
+
+        Tells the inference that the credal sets of its credal net changed.
+
+        The inference is not notified of the changes of its credal net (``setVertices``, ``setInterval``,
+        ``setLinearConstraints``, ``contaminate``...). After this call, its results are out of date and the
+        next ``makeInference`` uses the current credal sets; the evidence is kept.
+
+        Warnings
+        --------
+        The variables and the arcs of the credal net must be the same: if they changed, or if another credal net was loaded
+        in it, create a new inference.
+
+        """
+        return _cncpp.CNGL2U_invalidateTensors(self)
+
+    @typing.overload
+    def addEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def addEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def addEvidence(self, *args):
+        r"""
+
+        Add evidence for a variable in the credal network.
+
+        Parameters
+        ----------
+        id_or_name : int | str
+            the node id or name
+        val_or_label : int | str
+            the value index or label for the evidence
+
+        Raises
+        ------
+        pyagrum.InvalidArgument
+            If the variable already has an evidence, if the index is not in its domain, or if a soft evidence does not have one
+            value per state or has only null values.
+        pyagrum.NotFound
+            If no variable has this name, or if the label is not a value of the variable.
+        pyagrum.UndefinedElement
+            If the id is not the id of a node.
+
+        Notes
+        -----
+        The evidence is on a variable of the credal network (of ``srcBN()``). With `pyagrum.CNLoopyPropagation` and
+        `pyagrum.CNGL2U`, a soft evidence makes ``makeInference`` raise `pyagrum.OperationNotAllowed`. A tensor given as
+        evidence must be over a single variable, with the domain size of the variable of the credal network of the same name
+        (`pyagrum.InvalidArgument` otherwise).
+
+        """
+        return _cncpp.CNGL2U_addEvidence(self, *args)
+
+    @typing.overload
+    def chgEvidence(self, p: Tensor, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, id: int, vals: tuple[float, ...], /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: int, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, val: str, /) -> None:
+        ...
+
+    @typing.overload
+    def chgEvidence(self, nodeName: str, vals: tuple[float, ...], /) -> None:
+        ...
+
+    def chgEvidence(self, *args):
+        r"""
+
+        Change the value of an already existing evidence on a node (might be soft or hard).
+
+        Parameters
+        ----------
+        id : int
+            a node Id
+        nodeName : str
+            a node name
+        val : int | str
+            a node value or the label of the node value
+        vals : list of float
+            a likelihood
+
+        Raises
+        ------
+        pyagrum.InvalidArgument
+            If the node does not already have an evidence
+        pyagrum.InvalidArgument
+            If val is not a value for the node
+        pyagrum.InvalidArgument
+            If the size of vals is different from the domain size of the node
+        pyagrum.InvalidArgument
+            If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not changed)
+        pyagrum.UndefinedElement
+            If the node Id does not belong to the credal network
+        pyagrum.NotFound
+            If nodeName is not the name of a node
+
+        """
+        return _cncpp.CNGL2U_chgEvidence(self, *args)
+
+    @typing.overload
+    def eraseEvidence(self, id: int, /) -> None:
+        ...
+
+    @typing.overload
+    def eraseEvidence(self, nodeName: str, /) -> None:
+        ...
+
+    def eraseEvidence(self, *args):
+        r"""
+
+        Remove the evidence, if any, corresponding to the node Id or name.
+
+        Parameters
+        ----------
+        id : int
+            a node Id
+        nodeName : str
+            a node name
+
+        Raises
+        ------
+        pyagrum.NotFound
+            If nodeName is not the name of a node (an unknown node Id is not an error: nothing is removed)
+
+        """
+        return _cncpp.CNGL2U_eraseEvidence(self, *args)
+
+    @typing.overload
+    def hasEvidence(self) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, id: int, /) -> bool:
+        ...
+
+    @typing.overload
+    def hasEvidence(self, nodeName: str, /) -> bool:
+        ...
+
+    def hasEvidence(self, *args):
+        r"""
+
+        Indicates whether a node has received evidence or, without argument, whether at least one node has.
+
+        Parameters
+        ----------
+        id : int, optional
+            a node Id
+        nodeName : str, optional
+            a node name
+
+        Returns
+        -------
+        bool
+            True if the node (or at least one node, without argument) has received evidence
+
+        Raises
+        ------
+        pyagrum.NotFound
+            If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
+
+        """
+        return _cncpp.CNGL2U_hasEvidence(self, *args)
+
+    def nbrEvidence(self) -> int:
+        r"""
+
+        Returns
+        -------
+        int
+            the number of nodes with an evidence
+
+        """
+        return _cncpp.CNGL2U_nbrEvidence(self)
+
+    def credalNet(self) -> pyagrum.CredalNet:
+        r"""
+
+        Return the credal network used by this inference engine.
+
+        Returns
+        -------
+        pyagrum.CredalNet
+            the credal network
+
+        """
+        return _cncpp.CNGL2U_credalNet(self)
+
+# Register CNGL2U in _cncpp:
+_cncpp.CNGL2U_swigregister(CNGL2U)
+
+def credalNetFromBN(bn: pyagrum.BayesNet, *, margin: float | None = None,
+                    contamination: float | None = None) -> CredalNet:
+  """
+  Create a credal network around a Bayes net: each probability of its CPTs becomes an interval, with a margin or by
+  contamination. Exactly one of ``margin`` and ``contamination`` must be given.
+
+  With ``margin`` = :math:`\\delta`, each probability :math:`p` becomes :math:`[\\max(0, p - \\delta), \\min(1, p +
+  \\delta)]`: each probability is known up to :math:`\\delta`.
+
+  With ``contamination`` = :math:`\\varepsilon`, each distribution :math:`P` becomes the set of the
+  :math:`(1 - \\varepsilon) P + \\varepsilon Q` for any distribution :math:`Q`, i.e. each probability :math:`p` becomes
+  :math:`[(1 - \\varepsilon) p, (1 - \\varepsilon) p + \\varepsilon]`: the Bayes net is wrong with probability
+  :math:`\\varepsilon`.
+
+  The credal sets are computed: the credal network is ready for the inferences. Its `pyagrum.CredalNet.srcBN` is ``bn``.
+
+  Parameters
+  ----------
+  bn : pyagrum.BayesNet
+      the Bayes net
+  margin : float
+      the margin :math:`\\delta` around each probability, in [0, 1]
+  contamination : float
+      the contamination :math:`\\varepsilon`, in [0, 1]
+
+  Returns
+  -------
+  pyagrum.CredalNet
+      the credal network
+
+  Raises
+  ------
+  TypeError
+      If neither or both of ``margin`` and ``contamination`` are given.
+  pyagrum.InvalidArgument
+      If the margin or the contamination is not in [0, 1].
+  """
+  if (margin is None) == (contamination is None):
+    raise TypeError("credalNetFromBN: exactly one of margin and contamination must be given")
+  if margin is not None:
+    return CredalNet.fromBNWithMargin(bn, margin)
+  return CredalNet.fromBNWithContamination(bn, contamination)
+
+
+# _gum_pickle_load/_gum_pickle_save are defined once in core pyagrum (gum_functions_BASE.i)
+from pyagrum import InvalidArgument, _gum_pickle_load, _gum_pickle_save
+
+def availableCNExts() -> str:
+  """
+  Give the list of all formats known by pyAgrum to save a credal network.
+
+  Returns
+  -------
+  str
+    a string which lists all suffixes for supported credal network file formats.
+  """
+  return "jgum|bgum|pkl"
+
+
+def loadCN(filename: str) -> CredalNet:
+  """
+  Read a `pyagrum.CredalNet` from a file.
+
+  Parameters
+  ----------
+  filename : str
+    the name of the input file
+
+  Returns
+  -------
+  pyagrum.CredalNet
+    the credal network
+
+  Raises
+  ------
+  pyagrum.GumIOError
+    If the file is not found (``FileNotFoundError`` for a ``.pkl`` file).
+  pyagrum.FatalError
+    If the content of a ``.jgum`` or ``.bgum`` file is not valid.
+  pyagrum.InvalidArgument
+    If the extension is unknown.
+
+  Notes
+  -----
+  jgum/bgum suffixes use the native aGrUM JSON/binary format; pkl suffix is used to load a pickled credal network.
+  A credal network given by two Bayes nets (lower and upper probabilities) is read by `pyagrum.CredalNet`.
+  """
+  extension = filename.split(".")[-1].upper()
+
+  if extension == "JGUM":
+    cn = CredalNet()
+    cn.loadGUM(filename)
+  elif extension == "BGUM":
+    cn = CredalNet()
+    cn.loadGUM(filename, binary=True)
+  elif extension == "PKL":
+    cn = _gum_pickle_load(filename)
+  else:
+    raise InvalidArgument("extension " + filename.split(".")[-1] + " unknown. Please use among " + availableCNExts())
+  return cn
+
+
+def saveCN(cn: CredalNet, filename: str) -> None:
+  """
+  Save a credal network into a file using the format corresponding to one of the `pyagrum.availableCNExts` suffixes.
+
+  Parameters
+  ----------
+  cn : pyagrum.CredalNet
+    the credal network to save
+  filename : str
+    the name of the output file
+
+  Raises
+  ------
+  pyagrum.InvalidArgument
+    If the extension is unknown.
+
+  Notes
+  -----
+  jgum/bgum suffixes use the native aGrUM JSON/binary format; pkl suffix is used to save a credal network using
+  pickle.
+  """
+  extension = filename.split(".")[-1].upper()
+
+  if extension == "JGUM":
+    cn.saveGUM(filename)
+  elif extension == "BGUM":
+    cn.saveGUM(filename, binary=True)
+  elif extension == "PKL":
+    _gum_pickle_save(cn, filename)
+  else:
+    raise InvalidArgument("extension " + filename.split(".")[-1] + " unknown. Please use among " + availableCNExts())
+
 

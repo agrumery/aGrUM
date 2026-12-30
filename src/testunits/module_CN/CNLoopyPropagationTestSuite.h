@@ -41,6 +41,7 @@
 #pragma once
 
 
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <limits>
@@ -69,6 +70,16 @@
  *
  * TestSuite operations are NOT thread safe (yet ?)
  */
+
+// insertModals and insertModalsFile are deprecated after 3.5.1: their behaviour is still tested
+// until their removal
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(_MSC_VER)
+#  pragma warning(push)
+#  pragma warning(disable : 4996)
+#endif
 
 namespace gum_tests {
 
@@ -212,9 +223,9 @@ namespace gum_tests {
     } catch (gum::Exception&) { CHECK(false); }
 
     try {
-      for (const auto node: cn->current_bn().nodes()) {
-        auto tmin = lp.marginalMin(node);
-        auto tmax = lp.marginalMax(node);
+      for (const auto node: cn->srcBN().nodes()) {
+        auto tmin = lp.posteriorMin(node);
+        auto tmax = lp.posteriorMax(node);
         for (gum::Instantiation i(tmin); !i.end(); ++i) {
           CHECK(tmin.get(i) >= 0.0);
           CHECK(tmin.get(i) <= 1.0);
@@ -258,9 +269,9 @@ namespace gum_tests {
     } catch (gum::Exception&) { CHECK(false); }
 
     try {
-      for (const auto node: cn->current_bn().nodes()) {
-        auto tmin(lp.marginalMin(node));
-        auto tmax(lp.marginalMax(node));
+      for (const auto node: cn->srcBN().nodes()) {
+        auto tmin(lp.posteriorMin(node));
+        auto tmax(lp.posteriorMax(node));
         for (gum::Instantiation i(tmin); !i.end(); ++i) {
           CHECK(tmin.get(i) >= 0.0);
           CHECK(tmin.get(i) <= 1.0);
@@ -340,9 +351,9 @@ namespace gum_tests {
     } catch (gum::Exception&) { CHECK(false); }
 
     try {
-      for (const auto node: cn->current_bn().nodes()) {
-        auto tmin(lp.marginalMin(node));
-        auto tmax(lp.marginalMax(node));
+      for (const auto node: cn->srcBN().nodes()) {
+        auto tmin(lp.posteriorMin(node));
+        auto tmax(lp.posteriorMax(node));
         for (gum::Instantiation i(tmin); !i.end(); ++i) {
           CHECK(tmin.get(i) >= 0.0);
           CHECK(tmin.get(i) <= 1.0);
@@ -357,6 +368,100 @@ namespace gum_tests {
       lp.eraseAllEvidence();
     } catch (gum::Exception&) { CHECK(false); }
 
+    clearCNet();
+  }
+
+  // the results are read only after an inference with the current evidence
+  GUM_TEST(ResultsOutOfDate) {
+    initCNet();
+    gum::credal::CNLoopyPropagation< double > lp(*cn);
+    CHECK_THROWS_AS(lp.posteriorMin("A"), gum::OperationNotAllowed&);
+    lp.makeInference();
+    GUM_CHECK_ASSERT_THROWS_NOTHING(lp.posteriorMin("A"));
+    lp.addEvidence("L", 0);
+    CHECK_THROWS_AS(lp.posteriorMin("A"), gum::OperationNotAllowed&);
+    lp.makeInference();
+    GUM_CHECK_ASSERT_THROWS_NOTHING(lp.posteriorMax("A"));
+    lp.eraseAllEvidence();
+    CHECK_THROWS_AS(lp.posteriorMax("A"), gum::OperationNotAllowed&);
+    clearCNet();
+  }
+
+  // an inference after a new evidence is done (it returned at once with the former results)
+  GUM_TEST(InferenceAfterAChangeOfTheEvidence) {
+    initCNet();
+    gum::credal::CNLoopyPropagation< double > again(*cn);
+    again.makeInference();
+    again.addEvidence("L", 0);
+    again.makeInference();
+
+    gum::credal::CNLoopyPropagation< double > fresh(*cn);
+    fresh.addEvidence("L", 0);
+    fresh.makeInference();
+    for (const auto node: cn->srcBN().nodes()) {
+      const auto         amin = again.posteriorMin(node), fmin = fresh.posteriorMin(node);
+      const auto         amax = again.posteriorMax(node), fmax = fresh.posteriorMax(node);
+      gum::Instantiation inst(amin);
+      for (inst.setFirst(); !inst.end(); inst.inc()) {
+        CHECK(amin.get(inst) == doctest::Approx(fmin.get(inst)).epsilon(1e-9));
+        CHECK(amax.get(inst) == doctest::Approx(fmax.get(inst)).epsilon(1e-9));
+      }
+    }
+    clearCNet();
+  }
+
+  GUM_TEST(PosteriorVerticesOfLabelizedVariables) {
+    initCNet();
+    gum::credal::CNLoopyPropagation< double > lp(*cn);
+    CHECK_THROWS_AS(lp.posteriorVertices(0), gum::OperationNotAllowed&);
+    lp.storeVertices(true);
+    lp.makeInference();
+    for (const auto node: cn->srcBN().nodes()) {
+      REQUIRE(!cn->srcBN().variable(node).isNumerical());
+      const auto vertices = lp.posteriorVertices(node);
+      REQUIRE(!vertices.empty());
+      CHECK(vertices.size() <= gum::Size(2));
+      const auto pmin = lp.posteriorMin(node);
+      const auto pmax = lp.posteriorMax(node);
+      for (const auto& v: vertices) {
+        CHECK(v.sum() == doctest::Approx(1.0).epsilon(1e-9));
+        gum::Instantiation inst(v);
+        for (inst.setFirst(); !inst.end(); inst.inc())
+          CHECK((v.get(inst) == doctest::Approx(pmin.get(inst)).epsilon(1e-9)
+                 || v.get(inst) == doctest::Approx(pmax.get(inst)).epsilon(1e-9)));
+      }
+    }
+    clearCNet();
+  }
+
+  // no file is written without results or vertices to save
+  GUM_TEST(SaveWithoutResults) {
+    initCNet();
+    namespace fs            = std::filesystem;
+    const fs::path vertices = gum_tests::getTempFilePath("_gum_saveWithoutResults.txt");
+    const fs::path given    = gum_tests::getTempFilePath("_gum_saveWithoutResults.json");
+    const fs::path res      = fs::path(given).replace_extension(".res");
+    for (const auto& file: {vertices, res})
+      fs::remove(file);
+
+    gum::credal::CNLoopyPropagation< double > lp(*cn);
+    CHECK_THROWS_AS(lp.saveInference(given.string()), const gum::OperationNotAllowed&);
+    CHECK(!fs::exists(res));
+
+    lp.makeInference();
+    CHECK_THROWS_AS(lp.saveVertices(vertices.string()), const gum::OperationNotAllowed&);
+    CHECK(!fs::exists(vertices));
+    GUM_CHECK_ASSERT_THROWS_NOTHING(lp.saveInference(given.string()));
+    CHECK(fs::exists(res));
+
+    lp.storeVertices(true);   // the results are out of date
+    CHECK_THROWS_AS(lp.saveVertices(vertices.string()), const gum::OperationNotAllowed&);
+    lp.makeInference();
+    GUM_CHECK_ASSERT_THROWS_NOTHING(lp.saveVertices(vertices.string()));
+    CHECK_GT(fs::file_size(vertices), 0);
+
+    for (const auto& file: {vertices, res})
+      fs::remove(file);
     clearCNet();
   }
 
@@ -437,10 +542,10 @@ namespace gum_tests {
         CHECK_MESSAGE(gum::parseDecimal(min, vmin), ("unreadable value " + min));
         CHECK_MESSAGE(gum::parseDecimal(max, vmax), ("unreadable value " + max));
         const auto         m = static_cast< gum::Idx >(std::stoul(mod));
-        gum::Instantiation i(direct.marginalMin(name));
+        gum::Instantiation i(direct.posteriorMin(name));
         i.chgVal(0, m);
-        CHECK_EQ(vmin, direct.marginalMin(name)[i]);
-        CHECK_EQ(vmax, direct.marginalMax(name)[i]);
+        CHECK_EQ(vmin, direct.posteriorMin(name)[i]);
+        CHECK_EQ(vmax, direct.posteriorMax(name)[i]);
       }
       CHECK_GT(lines, gum::Size(0));
 
@@ -536,11 +641,14 @@ namespace gum_tests {
     const auto& bn = cnet.current_bn();
     CHECK_EQ(proba(lp.marginalMin(bn.idFromName("A")), 1),
              doctest::Approx(0.3596214511).epsilon(1e-6));
-    CHECK_EQ(proba(lp.marginalMax(bn.idFromName("A")), 1),
+    CHECK_EQ(proba(lp.posteriorMax(bn.idFromName("A")), 1),
              doctest::Approx(0.6373626374).epsilon(1e-6));
-    CHECK_EQ(proba(lp.marginalMin(bn.idFromName("B")), 1),
+    CHECK_EQ(proba(lp.posteriorMin(bn.idFromName("B")), 1),
              doctest::Approx(0.5405405405).epsilon(1e-6));
     CHECK_EQ(proba(lp.marginalMax(bn.idFromName("B")), 1), doctest::Approx(0.875).epsilon(1e-6));
+    CHECK_EQ(proba(lp.posteriorMax(bn.idFromName("B")), 1), doctest::Approx(0.875).epsilon(1e-6));
+  }
+
   }
 
   GUM_TEST(InvalidEvidenceIsRefused) {
@@ -698,11 +806,11 @@ namespace gum_tests {
     // one entry of the history per computed iteration (the period size is 1)
     CHECK_EQ(byDefault.history().size(), byDefault.nbrIterations());
     CHECK_GT(byDefault.nbrIterations(), static_cast< gum::Size >(1));
-    for (const auto node: cnet.current_bn().nodes()) {
-      const auto         defaultMin = byDefault.marginalMin(node);
-      const auto         defaultMax = byDefault.marginalMax(node);
-      const auto         strictMin  = strict.marginalMin(node);
-      const auto         strictMax  = strict.marginalMax(node);
+    for (const auto node: cnet.srcBN().nodes()) {
+      const auto         defaultMin = byDefault.posteriorMin(node);
+      const auto         defaultMax = byDefault.posteriorMax(node);
+      const auto         strictMin  = strict.posteriorMin(node);
+      const auto         strictMax  = strict.posteriorMax(node);
       gum::Instantiation inst(defaultMin);
       for (inst.setFirst(); !inst.end(); ++inst) {
         CHECK_EQ(defaultMin[inst], doctest::Approx(strictMin[inst]).epsilon(1e-6));
@@ -787,10 +895,24 @@ namespace gum_tests {
     writeFile(file, "A 10 20\n   \nB\t3\t7\n");
 
     GUM_CHECK_ASSERT_THROWS_NOTHING(lp.insertModalsFile(file));
-    CHECK_EQ(lp.expectationMin("A"), 20.0);
-    CHECK_EQ(lp.expectationMax("A"), 10.0);
-    CHECK_EQ(lp.expectationMin("B"), 7.0);
-    CHECK_EQ(lp.expectationMax("B"), 3.0);
+    lp.makeInference();
+    // binary variables: the vertices of L2U are (min0, max1) and (max0, min1), hence the bounds
+    // of the expectations with the values (v0, v1) read in the file
+    const auto values = [](const gum::Tensor< double >& t) {
+      std::vector< double > res;
+      gum::Instantiation    inst(t);
+      for (inst.setFirst(); !inst.end(); inst.inc())
+        res.push_back(t.get(inst));
+      return res;
+    };
+    const auto check = [&lp, &values](const std::string& name, double v0, double v1) {
+      const auto pmin = values(lp.posteriorMin(name));
+      const auto pmax = values(lp.posteriorMax(name));
+      CHECK(lp.expectationMin(name) == doctest::Approx(v0 * pmax[0] + v1 * pmin[1]));
+      CHECK(lp.expectationMax(name) == doctest::Approx(v0 * pmin[0] + v1 * pmax[1]));
+    };
+    check("A", 10.0, 20.0);
+    check("B", 3.0, 7.0);
     clearCNet();
   }
 
@@ -849,8 +971,8 @@ namespace gum_tests {
 
     GUM_CHECK_ASSERT_THROWS_NOTHING(lp.insertEvidenceFile(file));
     lp.makeInference();
-    const auto         tmin = lp.marginalMin("A");
-    const auto         tmax = lp.marginalMax("A");
+    const auto         tmin = lp.posteriorMin("A");
+    const auto         tmax = lp.posteriorMax("A");
     gum::Instantiation i(tmin);
     CHECK_EQ(tmin.get(i), doctest::Approx(1.0));   // A=0
     ++i;
@@ -876,4 +998,24 @@ namespace gum_tests {
     }
     clearCNet();
   }
+  // a soft evidence is refused by makeInference: the engine can still be used
+  GUM_TEST(InferenceAfterARefusedSoftEvidence) {
+    const auto bn = gum::BayesNet< double >::fastPrototype("A->B->C");
+    const auto cn = gum::credal::CredalNet< double >::fromBNWithMargin(bn, 0.05);
+    gum::credal::CNLoopyPropagation< double > lp(cn), expected(cn);
+    expected.makeInference();
+    lp.addEvidence("A", std::vector< double >{0.2, 0.9});
+    for (int i = 0; i < 2; ++i)
+      CHECK_THROWS_AS(lp.makeInference(), const gum::OperationNotAllowed&);
+    lp.eraseAllEvidence();
+    GUM_CHECK_ASSERT_THROWS_NOTHING(lp.makeInference());
+    CHECK_EQ(lp.posteriorMin("C").toString(), expected.posteriorMin("C").toString());
+  }
+
 }   // namespace gum_tests
+
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic pop
+#elif defined(_MSC_VER)
+#  pragma warning(pop)
+#endif

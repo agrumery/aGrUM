@@ -41,6 +41,7 @@
 #pragma once
 
 
+#include <algorithm>
 #include <format>
 #include <fstream>
 #include <iostream>
@@ -53,6 +54,9 @@
 #include <agrum/base/core/approximations/approximationSchemeListener.h>
 #include <agrum/base/core/configuration/configuration.h>
 #include <agrum/base/core/threads/threads.h>
+#include <agrum/base/variables/discretizedVariable.h>
+#include <agrum/base/variables/integerVariable.h>
+#include <agrum/base/variables/labelizedVariable.h>
 #include <agrum/base/variables/rangeVariable.h>
 #include <agrum/BN/BayesNet.h>
 #include <agrum/BN/inference/lazyPropagation.h>
@@ -76,6 +80,16 @@
  *
  * TestSuite operations are NOT thread safe (yet ?)
  */
+
+// insertModals, insertModalsFile, marginalMin and marginalMax are deprecated after 3.5.1: their
+// behaviour is still tested until their removal
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(_MSC_VER)
+#  pragma warning(push)
+#  pragma warning(disable : 4996)
+#endif
 
 namespace gum_tests {
   ////////////////////////////////////////////////////////////////////
@@ -132,8 +146,6 @@ namespace gum_tests {
       REQUIRE_EQ(readerb.proceed(), gum::Size(0));
 
       cn = new gum::credal::CredalNet< double >(monBNa, monBNb);
-
-      cn->intervalToCredal();
     }
 
     // dynamic (dynaCheese network - slow)
@@ -161,9 +173,9 @@ namespace gum_tests {
     // the lower and upper marginals are probabilities with min <= max, and so are the expectations
     void checkTheBounds(const gum::credal::CNMonteCarloSampling< double >& mcs) const {
       const double eps = gum::config().epsilonStandard();
-      for (const auto node: cn->current_bn().nodes()) {
-        const auto pmin = mcs.marginalMin(node);
-        const auto pmax = mcs.marginalMax(node);
+      for (const auto node: cn->srcBN().nodes()) {
+        const auto pmin = mcs.posteriorMin(node);
+        const auto pmax = mcs.posteriorMax(node);
         for (gum::Instantiation inst(pmin); !inst.end(); inst.inc()) {
           CHECK(pmin.get(inst) >= -eps);
           CHECK(pmin.get(inst) <= pmax.get(inst) + eps);
@@ -405,9 +417,9 @@ namespace gum_tests {
       REQUIRE(mcs.stateApproximationScheme()
               == gum::IApproximationSchemeConfiguration::ApproximationSchemeSTATE::Limit);
       REQUIRE_EQ(mcs.nbrIterations(), static_cast< gum::Size >(1000));
-      for (const auto node: cn->current_bn().nodes()) {
-        results[run].push_back(mcs.marginalMin(node));
-        results[run].push_back(mcs.marginalMax(node));
+      for (const auto node: cn->srcBN().nodes()) {
+        results[run].push_back(mcs.posteriorMin(node));
+        results[run].push_back(mcs.posteriorMax(node));
       }
     }
     REQUIRE_EQ(results[0].size(), results[1].size());
@@ -434,9 +446,9 @@ namespace gum_tests {
       for (int run = 0; run < 2; ++run) {
         GUM_CHECK_ASSERT_THROWS_NOTHING(mcs.makeInference());
         CHECK_EQ(mcs.nbrIterations(), mcs.periodSize());
-        for (const auto node: cn->current_bn().nodes()) {   // no modalities: no expectation
-          const auto pmin = mcs.marginalMin(node);
-          const auto pmax = mcs.marginalMax(node);
+        for (const auto node: cn->srcBN().nodes()) {   // no modalities: no expectation
+          const auto pmin = mcs.posteriorMin(node);
+          const auto pmax = mcs.posteriorMax(node);
           for (gum::Instantiation inst(pmin); !inst.end(); inst.inc()) {
             CHECK(pmin.get(inst) >= -eps);
             CHECK(pmin.get(inst) <= pmax.get(inst) + eps);
@@ -559,38 +571,6 @@ namespace gum_tests {
     clearCNet();
   }
 
-  GUM_TEST(ApproximatedBinarizationKeepsTheParentConfigurations) {
-    // a precise credal network (min = max) binarized with parents whose domain size is not a power
-    // of 2: sampling gives the exact posteriors of the Bayesian network
-    auto                           bn = gum::BayesNet< double >::fastPrototype("X[3]->Y[2]<-Z[3]");
-    gum::LazyPropagation< double > exact(&bn);
-    exact.makeInference();
-
-    gum::credal::CredalNet< double > cnet(bn, bn);
-    cnet.intervalToCredal();
-    cnet.approximatedBinarization();
-    cnet.computeBinaryCPTMinMax();
-
-    gum::credal::CNMonteCarloSampling< double > mc(cnet);
-    mc.makeInference();
-
-    // probability of the k-th value in a tensor over one variable
-    const auto proba = [](const gum::Tensor< double >& t, gum::Idx k) {
-      gum::Instantiation inst(t);
-      inst.chgVal(0, k);
-      return t.get(inst);
-    };
-    const auto& bin = cnet.current_bn();
-    CHECK_EQ(proba(mc.marginalMin(bin.idFromName("Y")), 1),
-             doctest::Approx(proba(exact.posterior("Y"), 1)).epsilon(1e-9));
-    for (const std::string name: {"X", "Z"})
-      for (gum::Idx k = 0; k < 3; ++k) {
-        const auto indic = bin.idFromName(std::format("{}-v{}", name, k));
-        CHECK_EQ(proba(mc.marginalMin(indic), 1),
-                 doctest::Approx(proba(exact.posterior(name), k)).epsilon(1e-9));
-      }
-  }
-
   // the sampling stops on each criterion enabled by the user (the limit of iterations is checked by
   // CNMonteCarloSamplingKeepsTheUserCriteria). The criteria are checked after each period of 10
   // samples, whatever the samples: the error (largest change of a bound) is finite, hence below an
@@ -635,7 +615,6 @@ namespace gum_tests {
     auto bnmax = gum::BayesNet< double >(bnmin);
     bnmax.cpt("B").fillWith({1.0, 0.3, 1.0, 0.3});
     gum::credal::CredalNet< double > cnet(bnmin, bnmax);
-    cnet.intervalToCredal();
     cnet.computeBinaryCPTMinMax();
 
     gum::credal::CNMonteCarloSampling< double > mcs(cnet);
@@ -644,9 +623,9 @@ namespace gum_tests {
     mcs.setMaxIter(mcs.periodSize());   // a single period
     mcs.insertEvidence(std::map< std::string, std::vector< double > >{{"B", {0.0, 1.0}}});
     GUM_CHECK_ASSERT_THROWS_NOTHING(mcs.makeInference());
-    const auto& bn   = cnet.current_bn();
-    const auto  pmin = mcs.marginalMin(bn.idFromName("A"));
-    const auto  pmax = mcs.marginalMax(bn.idFromName("A"));
+    const auto& bn   = cnet.srcBN();
+    const auto  pmin = mcs.posteriorMin(bn.idFromName("A"));
+    const auto  pmax = mcs.posteriorMax(bn.idFromName("A"));
     for (gum::Instantiation inst(pmin); !inst.end(); inst.inc())
       CHECK_LE(pmin.get(inst), pmax.get(inst));
   }
@@ -657,7 +636,6 @@ namespace gum_tests {
     bnmin.cpt("B").fillWith({1.0, 0.0, 1.0, 0.0});   // B never takes the value 1
     auto                             bnmax = gum::BayesNet< double >(bnmin);
     gum::credal::CredalNet< double > cnet(bnmin, bnmax);
-    cnet.intervalToCredal();
     cnet.computeBinaryCPTMinMax();
 
     gum::credal::CNMonteCarloSampling< double > mcs(cnet);
@@ -689,7 +667,6 @@ namespace gum_tests {
     const auto& expected = lp.posterior("A");
 
     gum::credal::CredalNet< double > cnet(bn, bn);
-    cnet.intervalToCredal();
     cnet.computeBinaryCPTMinMax();
 
     gum::credal::CNMonteCarloSampling< double > mcs(cnet);
@@ -702,15 +679,277 @@ namespace gum_tests {
     mcs.insertEvidence(evidence);
     GUM_CHECK_ASSERT_THROWS_NOTHING(mcs.makeInference());
 
-    const auto id   = cnet.current_bn().idFromName("A");
-    const auto pmin = mcs.marginalMin(id);
-    const auto pmax = mcs.marginalMax(id);
+    const auto id   = cnet.srcBN().idFromName("A");
+    const auto pmin = mcs.posteriorMin(id);
+    const auto pmax = mcs.posteriorMax(id);
     REQUIRE_EQ(pmin.domainSize(), expected.domainSize());
     gum::Instantiation inst(expected);   // one variable A, same order of its values
     gum::Instantiation inst_cn(pmin);
     for (inst.setFirst(), inst_cn.setFirst(); !inst.end(); inst.inc(), inst_cn.inc()) {
       CHECK_EQ(pmin[inst_cn], doctest::Approx(expected[inst]).epsilon(1e-9));
       CHECK_EQ(pmax[inst_cn], doctest::Approx(expected[inst]).epsilon(1e-9));
+    }
+  }
+
+  // a precise credal network (bnmin = bnmax): the bounds of the expectations are the expectations
+  // in the Bayes net. A -> my_var (ranges [0,1]): P(A) = [0.6, 0.4], P(my_var | A) = [0.7, 0.3],
+  // [0.2, 0.8]; I (integer {0, 10}): [0.3, 0.7]; D (discretized [0, 2, 6]): [0.5, 0.5];
+  // L (labelized {a, b}): [0.5, 0.5]
+  static gum::BayesNet< double > expectationBN() {
+    gum::BayesNet< double > bn;
+    const auto              a = bn.add(gum::RangeVariable("A", "", 0, 1));
+    const auto              v = bn.add(gum::RangeVariable("my_var", "", 0, 1));
+    const auto              i = bn.add(gum::IntegerVariable("I", "", {0, 10}));
+    const auto d = bn.add(gum::DiscretizedVariable< double >("D", "", {0.0, 2.0, 6.0}));
+    const auto l = bn.add(gum::LabelizedVariable("L", "", {"a", "b"}));
+    bn.addArc(a, v);
+    bn.cpt(a).fillWith({0.6, 0.4});
+    bn.cpt(v).fillWith({0.7, 0.3, 0.2, 0.8});
+    bn.cpt(i).fillWith({0.3, 0.7});
+    bn.cpt(d).fillWith({0.5, 0.5});
+    bn.cpt(l).fillWith({0.5, 0.5});
+    return bn;
+  }
+
+  static void oneShortInference(gum::credal::CNMonteCarloSampling< double >& mcs) {
+    mcs.disableEpsilon();
+    mcs.disableMaxTime();
+    mcs.setMaxIter(mcs.periodSize());   // a single period
+    mcs.makeInference();
+  }
+
+  // the expectations of every numerical variable use its values (the middle of the intervals of a
+  // discretized variable), without any setting: E(A) = 0.4, E(my_var) = 0.6 * 0.3 + 0.4 * 0.8 =
+  // 0.5 (a name with '_' is not cut), E(I) = 7, E(D) = 0.5 * 1 + 0.5 * 4 = 2.5; a labelized
+  // variable has no expectation
+  GUM_TEST(CNMonteCarloSamplingExpectations) {
+    const auto                       bn = expectationBN();
+    gum::credal::CredalNet< double > cnet(bn, bn);
+
+    gum::credal::CNMonteCarloSampling< double > mcs(cnet);
+    GUM_CHECK_ASSERT_THROWS_NOTHING(oneShortInference(mcs));
+
+    for (const auto& [name, expected]:
+         std::vector< std::pair< std::string, double > >{{"A", 0.4},
+                                                         {"my_var", 0.5},
+                                                         {"I", 7.0},
+                                                         {"D", 2.5}}) {
+      CAPTURE(name);
+      CHECK_EQ(mcs.expectationMin(name), doctest::Approx(expected).epsilon(1e-9));
+      CHECK_EQ(mcs.expectationMax(name), doctest::Approx(expected).epsilon(1e-9));
+    }
+    CHECK_EQ(mcs.expectationMin(bn.idFromName("I")), mcs.expectationMin("I"));
+    CHECK_THROWS_AS(mcs.expectationMin("L"), gum::ArgumentError&);
+    CHECK_THROWS_AS(mcs.expectationMax("L"), gum::ArgumentError&);
+  }
+
+  // the variables X_0, X_1 of a dynamic network give dynamic expectations (one per time step)
+  // without any setting
+  GUM_TEST(CNMonteCarloSamplingDynamicExpectations) {
+    gum::BayesNet< double > dyn;
+    for (const auto* name: {"X_0", "X_1"})
+      dyn.add(gum::RangeVariable(name, "", 0, 1));
+    dyn.addArc("X_0", "X_1");
+    dyn.cpt("X_0").fillWith({0.5, 0.5});
+    dyn.cpt("X_1").fillWith({0.9, 0.1, 0.2, 0.8});   // P(X_1 = 1) = 0.45
+    gum::credal::CredalNet< double > cnet(dyn, dyn);
+
+    gum::credal::CNMonteCarloSampling< double > mcs(cnet);
+    GUM_CHECK_ASSERT_THROWS_NOTHING(oneShortInference(mcs));
+    const auto& emin = mcs.dynamicExpectationMin("X");
+    const auto& emax = mcs.dynamicExpectationMax("X");
+    REQUIRE_EQ(emin.size(), std::size_t(2));
+    REQUIRE_EQ(emax.size(), std::size_t(2));
+    CHECK_EQ(emin[0], doctest::Approx(0.5).epsilon(1e-9));
+    CHECK_EQ(emin[1], doctest::Approx(0.45).epsilon(1e-9));
+    CHECK_EQ(emax[1], doctest::Approx(0.45).epsilon(1e-9));
+  }
+
+  // X_t form the dynamic variable X only if their steps are exactly 0..T: otherwise each variable
+  // keeps its name (X_5000000 used to write far outside a vector, a missing step was 0)
+  GUM_TEST(CNMonteCarloSamplingDynamicExpectationsSteps) {
+    gum::BayesNet< double > bn;
+    for (const auto* name: {"X_1", "X_2", "Y_5000000", "Z", "Z_0", "W_0", "W_1", "V_0", "V_x"})
+      bn.add(gum::RangeVariable(name, "", 0, 1));
+    bn.addArc("X_1", "X_2");
+    for (const auto node: bn.nodes())
+      bn.cpt(node).fillWith(0.5);
+    bn.cpt("X_2").fillWith({0.9, 0.1, 0.2, 0.8});
+    gum::credal::CredalNet< double > cnet(bn, bn);
+
+    gum::credal::CNMonteCarloSampling< double > mcs(cnet);
+    GUM_CHECK_ASSERT_THROWS_NOTHING(oneShortInference(mcs));
+    for (const auto* missing: {"X", "Y", "W_0", "V_0"}) {
+      CAPTURE(missing);
+      CHECK_THROWS_AS(mcs.dynamicExpectationMin(missing), const gum::NotFound&);
+    }
+    // V_0 alone is the dynamic variable V; V_x is not a step
+    REQUIRE_EQ(mcs.dynamicExpectationMin("V").size(), std::size_t(1));
+    CHECK_EQ(mcs.dynamicExpectationMin("V")[0], doctest::Approx(mcs.expectationMin("V_0")));
+    for (const auto* single: {"X_1", "X_2", "Y_5000000", "Z", "Z_0", "V_x"}) {
+      CAPTURE(single);
+      REQUIRE_EQ(mcs.dynamicExpectationMin(single).size(), std::size_t(1));
+      CHECK_EQ(mcs.dynamicExpectationMin(single)[0], doctest::Approx(mcs.expectationMin(single)));
+      CHECK_EQ(mcs.dynamicExpectationMax(single)[0], doctest::Approx(mcs.expectationMax(single)));
+    }
+    CHECK_EQ(mcs.dynamicExpectationMin("X_2")[0], doctest::Approx(0.45));
+    const auto& w = mcs.dynamicExpectationMin("W");
+    REQUIRE_EQ(w.size(), std::size_t(2));
+    CHECK_EQ(w[1], doctest::Approx(mcs.expectationMin("W_1")));
+  }
+
+  // the expectations with storeVertices (they were E(A) in [20, 10])
+  GUM_TEST(CNMonteCarloSamplingExpectationsWithStoredVertices) {
+    auto bn = gum::BayesNet< double >::fastPrototype("A{10|20}->B");
+    bn.cpt("A").fillWith({0.3, 0.7});
+    gum::credal::CredalNet< double > cnet(bn, bn);
+    for (const bool store: {false, true}) {
+      CAPTURE(store);
+      gum::credal::CNMonteCarloSampling< double > mcs(cnet);
+      mcs.storeVertices(store);
+      GUM_CHECK_ASSERT_THROWS_NOTHING(oneShortInference(mcs));
+      CHECK_EQ(mcs.expectationMin("A"), doctest::Approx(17.0));
+      CHECK_EQ(mcs.expectationMax("A"), doctest::Approx(17.0));
+    }
+  }
+
+  // the modalities given by insertModals (deprecated) replace the values of the variables, in any
+  // order, also for a labelized variable; unknown variables and wrong sizes are refused, and
+  // nothing is changed; the prefix of the variables of a dynamic network (X for X_0) is accepted
+  GUM_TEST(CNMonteCarloSamplingInsertModals) {
+    const auto                                  bn = expectationBN();
+    gum::credal::CredalNet< double >            cnet(bn, bn);
+    gum::credal::CNMonteCarloSampling< double > mcs(cnet);
+
+    mcs.insertModals({{"A", {10.0, 0.0}}, {"L", {1.0, 3.0}}});
+    CHECK_THROWS_AS(mcs.insertModals({{"A", {1.0, 2.0}}, {"Z", {1.0, 2.0}}}), gum::NotFound&);
+    CHECK_THROWS_AS(mcs.insertModals({{"A", {1.0, 2.0, 3.0}}}), gum::InvalidArgument&);
+    GUM_CHECK_ASSERT_THROWS_NOTHING(oneShortInference(mcs));
+    CHECK_EQ(mcs.expectationMin("A"), doctest::Approx(6.0).epsilon(1e-9));   // 10 * 0.6
+    CHECK_EQ(mcs.expectationMin("L"), doctest::Approx(2.0).epsilon(1e-9));   // 0.5 + 1.5
+    CHECK_EQ(mcs.expectationMin("I"), doctest::Approx(7.0).epsilon(1e-9));   // its own values
+
+    gum::BayesNet< double > dyn;
+    for (const auto* name: {"X_0", "X_1"})
+      dyn.add(gum::RangeVariable(name, "", 0, 1));
+    dyn.addArc("X_0", "X_1");
+    dyn.cpt("X_0").fillWith({0.5, 0.5});
+    dyn.cpt("X_1").fillWith({0.9, 0.1, 0.2, 0.8});
+    gum::credal::CredalNet< double >            dcnet(dyn, dyn);
+    gum::credal::CNMonteCarloSampling< double > dmcs(dcnet);
+    GUM_CHECK_ASSERT_THROWS_NOTHING(dmcs.insertModals({{"X", {0.0, 1.0}}}));
+    CHECK_THROWS_AS(dmcs.insertModals({{"X", {0.0, 1.0, 2.0}}}), gum::InvalidArgument&);
+  }
+
+  // the results are read only after an inference with the current evidence
+  GUM_TEST(CNMonteCarloSamplingResultsOutOfDate) {
+    initCNet();
+    gum::credal::CNMonteCarloSampling< double > mcs(*cn);
+    CHECK_THROWS_AS(mcs.posteriorMin("A"), gum::OperationNotAllowed&);
+    CHECK_THROWS_AS(mcs.posteriorMax("A"), gum::OperationNotAllowed&);
+    GUM_CHECK_ASSERT_THROWS_NOTHING(oneShortInference(mcs));
+    GUM_CHECK_ASSERT_THROWS_NOTHING(mcs.posteriorMin("A"));
+    mcs.addEvidence("L", 0);
+    CHECK_THROWS_AS(mcs.posteriorMin("A"), gum::OperationNotAllowed&);
+    GUM_CHECK_ASSERT_THROWS_NOTHING(oneShortInference(mcs));
+    GUM_CHECK_ASSERT_THROWS_NOTHING(mcs.posteriorMax("A"));
+    mcs.eraseAllEvidence();
+    CHECK_THROWS_AS(mcs.posteriorMax("A"), gum::OperationNotAllowed&);
+    clearCNet();
+  }
+
+  // an inference after a change of the evidence forgets the former results: it gives the results
+  // of a new engine (the bounds of the inference without evidence were kept)
+  GUM_TEST(CNMonteCarloSamplingInferenceAfterAChangeOfTheEvidence) {
+    gum::RandomGeneratorGuard randomGuard;   // the seed of the run is given back at the end
+    initCNet();
+    gum::credal::CNMonteCarloSampling< double > again(*cn);
+    GUM_CHECK_ASSERT_THROWS_NOTHING(oneShortInference(again));
+    again.addEvidence("L", 0);
+    gum::initRandom(42);
+    GUM_CHECK_ASSERT_THROWS_NOTHING(oneShortInference(again));
+
+    gum::credal::CNMonteCarloSampling< double > fresh(*cn);
+    fresh.addEvidence("L", 0);
+    gum::initRandom(42);
+    GUM_CHECK_ASSERT_THROWS_NOTHING(oneShortInference(fresh));
+    for (const auto node: cn->srcBN().nodes()) {
+      const auto         amin = again.posteriorMin(node), fmin = fresh.posteriorMin(node);
+      const auto         amax = again.posteriorMax(node), fmax = fresh.posteriorMax(node);
+      gum::Instantiation inst(amin);
+      for (inst.setFirst(); !inst.end(); inst.inc()) {
+        CHECK(amin.get(inst) == doctest::Approx(fmin.get(inst)).epsilon(1e-9));
+        CHECK(amax.get(inst) == doctest::Approx(fmax.get(inst)).epsilon(1e-9));
+      }
+    }
+    clearCNet();
+  }
+
+  // a precise credal network has a single vertex per node: the posterior of its Bayes net
+  GUM_TEST(CNMonteCarloSamplingPosteriorVerticesOfAPreciseCredalNet) {
+    const auto                                  bn = expectationBN();
+    gum::credal::CredalNet< double >            cnet(bn, bn);
+    gum::credal::CNMonteCarloSampling< double > mcs(cnet);
+    CHECK_THROWS_AS(mcs.posteriorVertices("A"), gum::OperationNotAllowed&);
+    mcs.storeVertices(true);
+    CHECK(mcs.storeVertices());
+    GUM_CHECK_ASSERT_THROWS_NOTHING(oneShortInference(mcs));
+
+    gum::LazyPropagation< double > lp(&bn);
+    lp.makeInference();
+    for (const auto node: bn.nodes()) {
+      const auto& name     = bn.variable(node).name();
+      const auto  vertices = mcs.posteriorVertices(node);
+      REQUIRE_EQ(vertices.size(), gum::Size(1));
+      CHECK_EQ(vertices, mcs.posteriorVertices(name));
+      CHECK_EQ(vertices[0].variable(0).name(), name);
+      // the variables of the credal net are copies of those of bn: values compared by position
+      const auto&        posterior = lp.posterior(node);
+      gum::Instantiation iv(vertices[0]), ip(posterior);
+      for (iv.setFirst(), ip.setFirst(); !iv.end(); iv.inc(), ip.inc())
+        CHECK(vertices[0].get(iv) == doctest::Approx(posterior.get(ip)).epsilon(1e-9));
+    }
+  }
+
+  // the bounds of the posterior are reached by the vertices, which stay between the bounds
+  GUM_TEST(CNMonteCarloSamplingPosteriorVerticesReachTheBounds) {
+    initCNet();
+    gum::credal::CNMonteCarloSampling< double > mcs(*cn);
+    mcs.storeVertices(true);
+    GUM_CHECK_ASSERT_THROWS_NOTHING(oneShortInference(mcs));
+    for (const auto node: cn->srcBN().nodes()) {
+      const auto vertices = mcs.posteriorVertices(node);
+      REQUIRE(!vertices.empty());
+      const auto         pmin = mcs.posteriorMin(node);
+      const auto         pmax = mcs.posteriorMax(node);
+      gum::Instantiation inst(pmin);
+      for (inst.setFirst(); !inst.end(); inst.inc()) {
+        double vmin = 1.0, vmax = 0.0;
+        for (const auto& v: vertices) {
+          CHECK(v.get(inst) >= pmin.get(inst) - 1e-9);
+          CHECK(v.get(inst) <= pmax.get(inst) + 1e-9);
+          vmin = std::min(vmin, v.get(inst));
+          vmax = std::max(vmax, v.get(inst));
+        }
+        CHECK(vmin == doctest::Approx(pmin.get(inst)).epsilon(1e-9));
+        CHECK(vmax == doctest::Approx(pmax.get(inst)).epsilon(1e-9));
+      }
+    }
+    clearCNet();
+  }
+
+  // marginalMin and marginalMax are deprecated after 3.5.1: they give posteriorMin and posteriorMax
+  GUM_TEST(CNMonteCarloSamplingDeprecatedMarginals) {
+    const auto                                  bn = expectationBN();
+    gum::credal::CredalNet< double >            cnet(bn, bn);
+    gum::credal::CNMonteCarloSampling< double > mcs(cnet);
+    GUM_CHECK_ASSERT_THROWS_NOTHING(oneShortInference(mcs));
+    for (const auto node: bn.nodes()) {
+      const auto& name = bn.variable(node).name();
+      CHECK_EQ(mcs.marginalMin(node), mcs.posteriorMin(node));
+      CHECK_EQ(mcs.marginalMax(node), mcs.posteriorMax(node));
+      CHECK_EQ(mcs.marginalMin(name), mcs.posteriorMin(name));
+      CHECK_EQ(mcs.marginalMax(name), mcs.posteriorMax(name));
     }
   }
 
@@ -759,6 +998,92 @@ namespace gum_tests {
     CHECK_THROWS_AS(mcs.posteriorsToString(), const gum::OperationNotAllowed&);
   }
 
+  // the evidence is read, changed and erased node by node, as in the inferences of a Bayes net;
+  // every change makes the results out of date and the next inference uses the new evidence
+  GUM_TEST(EvidenceNodeByNode) {
+    auto bn = gum::BayesNet< double >::fastPrototype("A->B");
+    bn.cpt("A").fillWith({0.25, 0.75});
+    bn.cpt("B").fillWith({0.2, 0.8, 0.6, 0.4});
+    gum::credal::CredalNet< double > cnet(bn, bn);
+    const auto                       idA = bn.idFromName("A");
+    const auto firstValue = [](const gum::Tensor< double >& t) {   // the value of the state 0
+      return t.get(gum::Instantiation(t));
+    };
+
+    gum::credal::CNMonteCarloSampling< double > mcs(cnet);
+    CHECK_FALSE(mcs.hasEvidence());
+    CHECK_EQ(mcs.nbrEvidence(), gum::Size(0));
+
+    mcs.addEvidence("A", 0);
+    CHECK(mcs.hasEvidence());
+    CHECK(mcs.hasEvidence("A"));
+    CHECK(mcs.hasEvidence(idA));
+    CHECK_FALSE(mcs.hasEvidence("B"));
+    CHECK_FALSE(mcs.hasEvidence(gum::NodeId(42)));
+    CHECK_THROWS_AS(mcs.hasEvidence("Z"), const gum::NotFound&);
+    CHECK_EQ(mcs.nbrEvidence(), gum::Size(1));
+
+    // no evidence to change, or an invalid one: nothing is changed
+    CHECK_THROWS_AS(mcs.chgEvidence("B", 0), const gum::InvalidArgument&);
+    CHECK_THROWS_AS(mcs.chgEvidence("A", 2), const gum::InvalidArgument&);
+    CHECK_THROWS_AS(mcs.chgEvidence("A", std::vector< double >{1.0, 0.0, 0.0}),
+                    const gum::InvalidArgument&);
+    CHECK_THROWS_AS(mcs.chgEvidence("Z", 0), const gum::NotFound&);
+    CHECK_FALSE(mcs.hasEvidence("B"));
+
+    mcs.makeInference();
+    CHECK(firstValue(mcs.posteriorMin("B")) == doctest::Approx(0.2));
+
+    // the evidence of A changes (label, likelihood, tensor), then the results are out of date
+    mcs.chgEvidence("A", "1");
+    CHECK_THROWS_AS(mcs.posteriorMin("B"), const gum::OperationNotAllowed&);
+    mcs.makeInference();
+    CHECK(firstValue(mcs.posteriorMin("B")) == doctest::Approx(0.6));
+
+    mcs.chgEvidence(idA, std::vector< double >{1.0, 0.0});
+    mcs.makeInference();
+    CHECK(firstValue(mcs.posteriorMax("B")) == doctest::Approx(0.2));
+
+    gum::Tensor< double > likelihood;
+    likelihood.add(bn.variable(idA));
+    likelihood.fillWith({0.0, 1.0});
+    mcs.chgEvidence(likelihood);
+    CHECK_EQ(mcs.nbrEvidence(), gum::Size(1));
+    mcs.makeInference();
+    CHECK(firstValue(mcs.posteriorMax("B")) == doctest::Approx(0.6));
+
+    // erasing the evidence: an unknown id is not an error, an unknown name is
+    GUM_CHECK_ASSERT_THROWS_NOTHING(mcs.eraseEvidence(gum::NodeId(42)));
+    CHECK_THROWS_AS(mcs.eraseEvidence("Z"), const gum::NotFound&);
+    mcs.eraseEvidence("B");
+    CHECK_EQ(mcs.nbrEvidence(), gum::Size(1));
+    GUM_CHECK_ASSERT_THROWS_NOTHING(mcs.posteriorMin("B"));
+    mcs.eraseEvidence("A");
+    CHECK_FALSE(mcs.hasEvidence());
+    CHECK_THROWS_AS(mcs.posteriorMin("B"), const gum::OperationNotAllowed&);
+    mcs.makeInference();
+    CHECK(firstValue(mcs.posteriorMin("B")) == doctest::Approx(0.5));
+  }
+
+  // posteriorBounds gives posteriorMin and posteriorMax in one call
+  GUM_TEST(PosteriorBounds) {
+    initCNet();
+    gum::credal::CNMonteCarloSampling< double > mcs(*cn);
+    CHECK_THROWS_AS(mcs.posteriorBounds("A"), const gum::OperationNotAllowed&);
+    GUM_CHECK_ASSERT_THROWS_NOTHING(oneShortInference(mcs));
+    CHECK_THROWS_AS(mcs.posteriorBounds("Z"), const gum::NotFound&);
+    for (const auto node: cn->srcBN().nodes()) {
+      const auto [lo, hi] = mcs.posteriorBounds(node);
+      CHECK_EQ(lo, mcs.posteriorMin(node));
+      CHECK_EQ(hi, mcs.posteriorMax(node));
+      const auto& name      = cn->srcBN().variable(node).name();
+      const auto [nlo, nhi] = mcs.posteriorBounds(name);
+      CHECK_EQ(nlo, lo);
+      CHECK_EQ(nhi, hi);
+    }
+    clearCNet();
+  }
+
   // a tensor given as evidence is over a single variable of the credal net, with its domain size
   GUM_TEST(EvidenceTensorIsChecked) {
     const auto                                  bn = gum::BayesNet< double >::fastPrototype("A->B");
@@ -784,4 +1109,54 @@ namespace gum_tests {
     GUM_CHECK_ASSERT_THROWS_NOTHING(mc.chgEvidence(good));
   }
 
+  // the vertices of a credal net given by its bounds are computed on demand: not in each thread
+  GUM_TEST(ChangeOfBoundsWithSeveralThreads) {
+    const auto bn
+        = gum::BayesNet< double >::fastPrototype("A[4]->B[4]->C[4]->D[4];A->C;B->D;E[4]->D");
+    for (int run = 0; run < 5; ++run) {
+      auto cn = gum::credal::CredalNet< double >::fromBNWithMargin(bn, 0.05);
+      gum::credal::CNMonteCarloSampling< double > mc(cn);
+      mc.setNumberOfThreads(8);
+      mc.setMaxIter(40);
+      mc.setPeriodSize(40);
+      cn = gum::credal::CredalNet< double >::fromBNWithMargin(
+          gum::BayesNet< double >::fastPrototype("A[4]->B[4]->C[4]->D[4];A->C;B->D;E[4]->D"),
+          0.05);
+      mc.invalidateTensors();
+      GUM_CHECK_ASSERT_THROWS_NOTHING(mc.makeInference());
+      // A has no parent: the bounds of its CPT, those of the new credal net
+      const auto [lo, hi] = mc.posteriorBounds("A");
+      gum::Instantiation iLo(lo), iMin(cn.minBN().cpt("A")), iMax(cn.maxBN().cpt("A"));
+      for (; !iLo.end(); ++iLo, ++iMin, ++iMax) {
+        CHECK_GE(lo.get(iLo), cn.minBN().cpt("A").get(iMin) - 1e-5);
+        CHECK_LE(hi.get(iLo), cn.maxBN().cpt("A").get(iMax) + 1e-5);
+      }
+    }
+  }
+
+  // an invalid change is reported by the next inference, and can be corrected
+  GUM_TEST(InvalidateTensorsWithAnInvalidCredalSet) {
+    const auto                                  bn = gum::BayesNet< double >::fastPrototype("A->B");
+    gum::credal::CredalNet< double >            cn(bn, bn);
+    gum::credal::CNMonteCarloSampling< double > mc(cn);
+    mc.setMaxIter(20);
+    const auto a = cn.idFromName("A");
+    auto       bnmin(bn), bnmax(bn);
+    bnmin.cpt("A").fillWith({0.8, 0.8});   // no distribution
+    bnmax.cpt("A").fillWith({0.9, 0.9});
+    cn = gum::credal::CredalNet< double >(bnmin, bnmax);
+    mc.invalidateTensors();
+    CHECK_THROWS_AS(mc.makeInference(), const gum::InvalidArgument&);
+    CHECK_THROWS_AS(mc.posteriorMin("A"), const gum::OperationNotAllowed&);
+    cn.setAllVertices(a, {{{0.25, 0.75}}});
+    mc.makeInference();   // still told of the change
+    CHECK_EQ(mc.posteriorMin("A").max(), doctest::Approx(0.75));
+    CHECK_EQ(mc.posteriorMax("A").min(), doctest::Approx(0.25));
+  }
 }   // namespace gum_tests
+
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic pop
+#elif defined(_MSC_VER)
+#  pragma warning(pop)
+#endif

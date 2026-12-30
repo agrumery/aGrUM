@@ -44,6 +44,9 @@
 "
 Get the upper dynamic expectation of a given variable prefix.
 
+The variables ``temp_0``, ..., ``temp_T`` form the dynamic variable ``temp`` only if their steps are exactly 0, ..., T;
+otherwise, and for any other numerical variable, the name of the variable gives its single expectation.
+
 Parameters
 ----------
 varName : str
@@ -51,13 +54,20 @@ varName : str
 
 Returns
 -------
-float
-    a constant reference to the variable upper expectation over all time steps.
+Raises
+------
+pyagrum.NotFound
+    If there is no expectation for this name (unknown name, or variable which is not numerical).
+pyagrum.OperationNotAllowed
+    If the results are not up to date (see ``makeInference``).
 "
 
 %feature("docstring") gum::credal::classname::dynamicExpectationMin
 "
 Get the lower dynamic expectation of a given variable prefix.
+
+The variables ``temp_0``, ..., ``temp_T`` form the dynamic variable ``temp`` only if their steps are exactly 0, ..., T;
+otherwise, and for any other numerical variable, the name of the variable gives its single expectation.
 
 Parameters
 ----------
@@ -66,8 +76,12 @@ varName : str
 
 Returns
 -------
-float
-    a constant reference to the variable lower expectation over all time steps.
+Raises
+------
+pyagrum.NotFound
+    If there is no expectation for this name (unknown name, or variable which is not numerical).
+pyagrum.OperationNotAllowed
+    If the results are not up to date (see ``makeInference``).
 "
 
 %feature("docstring") gum::credal::classname::eraseAllEvidence
@@ -75,6 +89,98 @@ float
 Erase all inference related data to perform another one.
 
 You need to insert evidence again if needed but modalities are kept. You can insert new ones by using the appropriate method which will delete the old ones.
+"
+
+%feature("docstring") gum::credal::classname::invalidateTensors
+"
+Tells the inference that the credal sets of its credal net changed.
+
+The inference is not notified of the changes of its credal net (``setVertices``, ``setInterval``,
+``setLinearConstraints``, ``contaminate``...). After this call, its results are out of date and the
+next ``makeInference`` uses the current credal sets; the evidence is kept.
+
+Warnings
+--------
+The variables and the arcs of the credal net must be the same: if they changed, or if another credal net was loaded
+in it, create a new inference.
+"
+
+%feature("docstring") gum::credal::classname::chgEvidence
+"
+Change the value of an already existing evidence on a node (might be soft or hard).
+
+Parameters
+----------
+id : int
+    a node Id
+nodeName : str
+    a node name
+val : int | str
+    a node value or the label of the node value
+vals : list of float
+    a likelihood
+
+Raises
+------
+pyagrum.InvalidArgument
+    If the node does not already have an evidence
+pyagrum.InvalidArgument
+    If val is not a value for the node
+pyagrum.InvalidArgument
+    If the size of vals is different from the domain size of the node
+pyagrum.InvalidArgument
+    If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not changed)
+pyagrum.UndefinedElement
+    If the node Id does not belong to the credal network
+pyagrum.NotFound
+    If nodeName is not the name of a node
+"
+
+%feature("docstring") gum::credal::classname::eraseEvidence
+"
+Remove the evidence, if any, corresponding to the node Id or name.
+
+Parameters
+----------
+id : int
+    a node Id
+nodeName : str
+    a node name
+
+Raises
+------
+pyagrum.NotFound
+    If nodeName is not the name of a node (an unknown node Id is not an error: nothing is removed)
+"
+
+%feature("docstring") gum::credal::classname::hasEvidence
+"
+Indicates whether a node has received evidence or, without argument, whether at least one node has.
+
+Parameters
+----------
+id : int, optional
+    a node Id
+nodeName : str, optional
+    a node name
+
+Returns
+-------
+bool
+    True if the node (or at least one node, without argument) has received evidence
+
+Raises
+------
+pyagrum.NotFound
+    If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)
+"
+
+%feature("docstring") gum::credal::classname::nbrEvidence
+"
+Returns
+-------
+int
+    the number of nodes with an evidence
 "
 
 %feature("docstring") gum::credal::classname::insertEvidenceFile
@@ -87,31 +193,86 @@ path : str
     the path to the evidence file.
 "
 
-%feature("docstring") gum::credal::classname::insertModalsFile
+%feature("docstring") gum::credal::classname::expectationMin
 "
-Insert variables modalities from file to compute expectations.
+Get the lower bound of the expectation of a numerical variable.
+
+The expectation of a variable is the sum of the numerical values of its states (the middle of the interval for a
+`pyagrum.DiscretizedVariable`) weighted by their probabilities. Its bounds are computed for every numerical
+variable during ``makeInference``.
 
 Parameters
 ----------
-path : str
-    The path to the modalities file.
+id : int
+    the node id of the variable.
+varName : str
+    the name of the variable.
+
+Returns
+-------
+float
+    the lower bound of the expectation of the variable (after ``makeInference``).
+
+Raises
+------
+pyagrum.OperationNotAllowed
+    If the results are not up to date (see ``makeInference``).
+pyagrum.ArgumentError
+    If the variable is not numerical (a `pyagrum.LabelizedVariable`).
+"
+
+%feature("docstring") gum::credal::classname::expectationMax
+"
+Get the upper bound of the expectation of a numerical variable.
+
+The expectation of a variable is the sum of the numerical values of its states (the middle of the interval for a
+`pyagrum.DiscretizedVariable`) weighted by their probabilities. Its bounds are computed for every numerical
+variable during ``makeInference``.
+
+Parameters
+----------
+id : int
+    the node id of the variable.
+varName : str
+    the name of the variable.
+
+Returns
+-------
+float
+    the upper bound of the expectation of the variable (after ``makeInference``).
+
+Raises
+------
+pyagrum.OperationNotAllowed
+    If the results are not up to date (see ``makeInference``).
+pyagrum.ArgumentError
+    If the variable is not numerical (a `pyagrum.LabelizedVariable`).
 "
 
 %feature("docstring") gum::credal::classname::makeInference
 "
 Starts the inference.
+
+The results (bounds of the posteriors and of the expectations, vertices) are those of the last inference. A change of
+the evidence makes them out of date: reading them raises `pyagrum.OperationNotAllowed` and the next inference starts
+again from scratch. With the same evidence, a new inference of `pyagrum.CNMonteCarloSampling` adds its samples to the
+former ones.
+
+Notes
+-----
+Unlike the inferences in Bayes nets, reading a result never launches the inference: a credal inference may be costly.
 "
 
-%feature("docstring") gum::credal::classname::marginalMax
+%feature("docstring") gum::credal::classname::posteriorMax
 "
-Get the upper marginals of a given node id.
+Get the upper bounds of the posterior of a variable.
 
 Parameters
 ----------
 id : int
-    the node id which upper marginals we want.
+    the node id of the variable.
 varName : str
-    the variable name which upper marginals we want.
+    the name of the variable.
 
 Returns
 -------
@@ -120,20 +281,143 @@ pyagrum.Tensor
 
 Raises
 ------
-  pyagrum.NotFound
-    If the node does not belong to the Credal network
+pyagrum.OperationNotAllowed
+    If the results are not up to date (see ``makeInference``).
+pyagrum.NotFound
+    If the node does not belong to the credal network.
 "
 
-%feature("docstring") gum::credal::classname::marginalMin
+%feature("docstring") gum::credal::classname::setNumberOfThreads
 "
-Get the lower marginals of a given node id.
+Set the number of threads used by the inference.
+
+Parameters
+----------
+nb : int
+    the number of threads; 0 makes the engine use aGrUM's default number of threads again.
+"
+
+%feature("docstring") gum::credal::classname::getNumberOfThreads
+"
+Get the number of threads used by the inference.
+
+Returns
+-------
+int
+    the number of threads used by the inference.
+"
+
+%feature("docstring") gum::credal::classname::isGumNumberOfThreadsOverriden
+"
+Indicates whether the engine overrides aGrUM's default number of threads (see `pyagrum.CNMonteCarloSampling.setNumberOfThreads`).
+
+Returns
+-------
+bool
+    True if a number of threads was given to the engine.
+"
+
+%feature("docstring") gum::credal::classname::posteriorVertices
+"
+Get the vertices of the credal set of the posterior of a variable, found by the inference.
+
+Each vertex is a posterior of the variable. `pyagrum.CNMonteCarloSampling` keeps the posteriors of the sampled Bayes
+nets that reach a bound (up to 1e-6, the key ``epsilonStandard`` of the section ``core`` of `pyagrum.config`);
+`pyagrum.CNLoopyPropagation` (binary variables) gives the two vertices of the bounds.
+
 
 Parameters
 ----------
 id : int
-    the node id which lower marginals we want.
+    the node id of the variable.
 varName : str
-    the variable name which lower marginals we want.
+    the name of the variable.
+
+Returns
+-------
+list[pyagrum.Tensor]
+    one tensor over the variable per vertex (after ``makeInference``).
+
+Raises
+------
+pyagrum.OperationNotAllowed
+    If the vertices are not stored (see `pyagrum.CNMonteCarloSampling.storeVertices`), if the results are not up
+    to date (see ``makeInference``), or for a variable that is not binary with `pyagrum.CNGL2U`.
+pyagrum.NotFound
+    If the node does not belong to the credal network.
+"
+
+%feature("docstring") gum::credal::classname::storeVertices
+"
+Store or not the vertices of the credal sets of the posteriors during the next inferences, or tell if they are stored.
+The bounds of the posteriors and the expectations are the same in both cases. With `pyagrum.CNMonteCarloSampling`, the
+stored vertices describe only a part of the credal set (see ``posteriorVertices``).
+
+Parameters
+----------
+value : bool
+    True to store the vertices (it erases the vertices already stored), False otherwise. Without argument, the
+    method returns the current setting.
+
+Returns
+-------
+bool | None
+    without argument, True if the vertices are stored.
+"
+
+%feature("docstring") gum::credal::classname::saveVertices
+"
+Save the vertices of the credal sets of the posteriors in a file: for each variable, its name then one line per vertex.
+
+Parameters
+----------
+path : str
+    the path to the file.
+
+Raises
+------
+pyagrum.OperationNotAllowed
+    If the vertices are not stored (see ``storeVertices``) or if the results are not up to date (see
+    ``makeInference``).
+pyagrum.IOError
+    If the file cannot be written.
+"
+
+%feature("docstring") gum::credal::classname::posteriorBounds
+"
+Get the lower and upper bounds of the posterior of a variable.
+
+Parameters
+----------
+id : int
+    the node id of the variable.
+name : str
+    the name of the variable.
+
+Returns
+-------
+tuple[pyagrum.Tensor, pyagrum.Tensor]
+    the lower bounds and the upper bounds of the probability of each value of the variable (after ``makeInference``),
+    as given by ``posteriorMin`` and ``posteriorMax``.
+
+Raises
+------
+pyagrum.OperationNotAllowed
+    If the results are not up to date (see ``makeInference``).
+pyagrum.NotFound
+    If the node does not belong to the credal network.
+"
+
+%feature("docstring") gum::credal::classname::posteriorMin
+"
+Get the lower bounds of the posterior of a variable.
+
+Parameters
+----------
+id : int
+    the node id of the variable.
+varName : str
+    the name of the variable.
 
 Returns
 -------
@@ -142,16 +426,10 @@ pyagrum.Tensor
 
 Raises
 ------
-  pyagrum.NotFound
-    If the node does not belong to the Credal network
-"
-
-%feature("docstring") gum::credal::classname::setRepetitiveInd
-"
-Parameters
-----------
-flag : bool
-    True if repetitive independence is to be used, false otherwise. Only usefull with dynamic networks.
+pyagrum.OperationNotAllowed
+    If the results are not up to date (see ``makeInference``).
+pyagrum.NotFound
+    If the node does not belong to the credal network.
 "
 
 %feature("docstring") gum::credal::classname::inferenceType
@@ -182,6 +460,15 @@ id_or_name : int | str
     the node id or name
 val_or_label : int | str
     the value index or label for the evidence
+
+Notes
+-----
+The evidence is on a variable of the credal network (of ``srcBN()``). With `pyagrum.CNLoopyPropagation` and
+`pyagrum.CNGL2U`, a soft evidence makes ``makeInference`` raise `pyagrum.OperationNotAllowed`. A tensor given as
+evidence must be over a single variable, with the domain size of the variable of the credal network of the same name
+(`pyagrum.InvalidArgument` otherwise).
+"
+
 %feature("docstring") gum::credal::classname::engineName
 "
 Returns

@@ -211,12 +211,81 @@ pyagrum.InvalidArgument
     If epsilon is not in [0, 1].
 "
 
+%feature("docstring") gum::credal::CredalNet::size
 "
 Returns
 -------
-pyagrum.BayesNet
-    the current Bayesian network (the binarized one if any, the original one otherwise), used for its graph only:
-    its CPTs do not matter.
+int
+    the number of variables of the credal network (those of ``srcBN()``).
+"
+
+%feature("docstring") gum::credal::CredalNet::nodes
+"
+Returns
+-------
+set[int]
+    the node ids of the variables of the credal network (those of ``srcBN()``).
+"
+
+%feature("docstring") gum::credal::CredalNet::names
+"
+Returns
+-------
+set[str]
+    the names of the variables of the credal network (those of ``srcBN()``).
+"
+
+%feature("docstring") gum::credal::CredalNet::variable
+"
+Parameters
+----------
+id : int
+    the node id of the variable.
+name : str
+    the name of the variable.
+
+Returns
+-------
+pyagrum.DiscreteVariable
+    the variable of the credal network (of ``srcBN()``).
+
+Raises
+------
+pyagrum.NotFound
+    If the variable does not belong to the credal network.
+"
+
+%feature("docstring") gum::credal::CredalNet::idFromName
+"
+Parameters
+----------
+name : str
+    the name of a variable.
+
+Returns
+-------
+int
+    the node id of the variable (in ``srcBN()``).
+
+Raises
+------
+pyagrum.NotFound
+    If no variable of the credal network has this name.
+"
+
+%feature("docstring") gum::credal::CredalNet::exists
+"
+Parameters
+----------
+id : int
+    a node id.
+name : str
+    a name of variable.
+
+Returns
+-------
+bool
+    True if the credal network (``srcBN()``) has this node or a variable with this name.
 "
 
 %feature("docstring") gum::credal::CredalNet::domainSize

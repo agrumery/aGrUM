@@ -93,6 +93,9 @@ namespace gum {
        * initialization (copy constructor) for any sample. */
       std::vector< std::vector< std::vector< bool > > > sampleDef_;
 
+      /// the position in a sample of each node of the CredalNet
+      NodeProperty< Idx > positions_;
+
       /** The current sampled IBayesNet. */
       dBN currentSample_;
       /** The current sampled IBayesNet hash. */
@@ -175,6 +178,10 @@ namespace gum {
        * @return The constant reference to the sample structure.
        */
       const std::vector< std::vector< std::vector< bool > > >& getSampleDef();
+
+      /// the position of a node in a sample: the samples follow the increasing order of the nodes
+      /// @throw NotFound if node is not a node of the CredalNet
+      Idx position(NodeId node) const;
 
       /**
        * Get optimum IBayesNet (s) without structure of the given variable,

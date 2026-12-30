@@ -82,14 +82,12 @@ namespace gum::credal {
 
   template < GUM_Numeric GUM_SCALAR, GUM_EvidenceLog2Inference BNInferenceEngine >
   void CNMonteCarloSampling< GUM_SCALAR, BNInferenceEngine >::makeInference() {
-    if (_infEs_::repetitiveInd_) {
-      try {
-        this->repetitiveInit_();
-      } catch (InvalidArgument const& err) {
-        GUM_SHOWERROR(err)
-        _infEs_::repetitiveInd_ = false;
-      }
-    }
+    // the vertices are computed on demand: here, before the threads read them
+    this->credalNet_->checkCredalSets();
+    if (this->credalNetChanged_) this->readCredalNet_();
+    // out-of-date results (another evidence) are forgotten; up-to-date ones get the new samples
+    if (!this->resultsUpToDate_) this->resetResults_();
+    if (_infEs_::repetitiveInd_) this->repetitiveInit_();
     _mcInitApproximationScheme_();
     _mcThreadDataCopy_();
     _compatible_sample_.assign(this->l_inferenceEngine_.size(), 0);
@@ -147,15 +145,16 @@ namespace gum::credal {
       GUM_ERROR(IncompatibleEvidence, "The evidence is impossible in every sampled Bayes net")
     }
 
-    if (!this->modal_.empty()) { this->expFusion_(); }
+    if (_infEs_::storeVertices_) { this->verticesFusion_(); }
+
+    if (!this->expectationMin_.empty()) { this->expFusion_(); }
 
     if (_infEs_::storeBNOpt_) { this->optFusion_(); }
 
-    if (_infEs_::storeVertices_) { this->verticesFusion_(); }
-
-    if (!this->modal_.empty()) {
+    if (!this->expectationMin_.empty()) {
       this->dynamicExpectations_();   // work with any network
     }
+    this->resultsUpToDate_ = true;
   }
 
   template < GUM_Numeric GUM_SCALAR, GUM_EvidenceLog2Inference BNInferenceEngine >
@@ -285,6 +284,9 @@ namespace gum::credal {
     dBN sample;
 
     if (_infEs_::storeBNOpt_) { sample = dBN(this->l_optimalNet_[this_thread]->getSampleDef()); }
+    const auto sampleOf = [&](NodeId node) -> auto& {
+      return sample[this->l_optimalNet_[this_thread]->position(node)];
+    };
 
     if (_infEs_::repetitiveInd_) {
       const auto& t0 = _infEs_::l_clusters_[this_thread][0];
@@ -301,7 +303,7 @@ namespace gum::credal {
         for (Size pconf = 0; pconf < pconfs; pconf++) {
           Size choosen_vertex = randomValue(random_generator, (*cpt)[elt.first][pconf].size());
 
-          if (_infEs_::storeBNOpt_) { _binaryRep_(sample[elt.first][pconf], choosen_vertex); }
+          if (_infEs_::storeBNOpt_) { _binaryRep_(sampleOf(elt.first)[pconf], choosen_vertex); }
 
           for (Size mod = 0; mod < dSize; mod++) {
             var_cpt[pconf * dSize + mod] = (*cpt)[elt.first][pconf][choosen_vertex][mod];
@@ -313,7 +315,7 @@ namespace gum::credal {
         Size t0esize = Size(elt.second.size());
 
         for (Size pos = 0; pos < t0esize; pos++) {
-          if (_infEs_::storeBNOpt_) { sample[elt.second[pos]] = sample[elt.first]; }
+          if (_infEs_::storeBNOpt_) { sampleOf(elt.second[pos]) = sampleOf(elt.first); }
 
           Tensor< GUM_SCALAR >* tensor2(
               const_cast< Tensor< GUM_SCALAR >* >(&working_bn->cpt(elt.second[pos])));
@@ -330,7 +332,7 @@ namespace gum::credal {
         for (Size pconf = 0; pconf < (*cpt)[elt.first].size(); pconf++) {
           Idx choosen_vertex = randomValue(random_generator, (*cpt)[elt.first][pconf].size());
 
-          if (_infEs_::storeBNOpt_) { _binaryRep_(sample[elt.first][pconf], choosen_vertex); }
+          if (_infEs_::storeBNOpt_) { _binaryRep_(sampleOf(elt.first)[pconf], choosen_vertex); }
 
           for (decltype(dSize) mod = 0; mod < dSize; mod++) {
             var_cpt[pconf * dSize + mod] = (*cpt)[elt.first][pconf][choosen_vertex][mod];
@@ -342,7 +344,7 @@ namespace gum::credal {
         auto t1esize = elt.second.size();
 
         for (decltype(t1esize) pos = 0; pos < t1esize; pos++) {
-          if (_infEs_::storeBNOpt_) { sample[elt.second[pos]] = sample[elt.first]; }
+          if (_infEs_::storeBNOpt_) { sampleOf(elt.second[pos]) = sampleOf(elt.first); }
 
           Tensor< GUM_SCALAR >* tensor2(
               const_cast< Tensor< GUM_SCALAR >* >(&working_bn->cpt(elt.second[pos])));
@@ -352,7 +354,7 @@ namespace gum::credal {
 
       if (_infEs_::storeBNOpt_) { this->l_optimalNet_[this_thread]->setCurrentSample(sample); }
     } else {
-      for (auto node: working_bn->nodes()) {
+      for (const auto node: this->nodes_) {
         auto                  dSize = working_bn->variable(node).domainSize();
         Tensor< GUM_SCALAR >* tensor(const_cast< Tensor< GUM_SCALAR >* >(&working_bn->cpt(node)));
         std::vector< GUM_SCALAR > var_cpt(tensor->domainSize());
@@ -363,7 +365,7 @@ namespace gum::credal {
           Size nVertices      = Size((*cpt)[node][pconf].size());
           Idx  choosen_vertex = randomValue(random_generator, nVertices);
 
-          if (_infEs_::storeBNOpt_) { _binaryRep_(sample[node][pconf], choosen_vertex); }
+          if (_infEs_::storeBNOpt_) { _binaryRep_(sampleOf(node)[pconf], choosen_vertex); }
 
           for (decltype(dSize) mod = 0; mod < dSize; mod++) {
             var_cpt[pconf * dSize + mod] = (*cpt)[node][pconf][choosen_vertex][mod];

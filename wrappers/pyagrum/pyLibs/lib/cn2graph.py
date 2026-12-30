@@ -199,7 +199,7 @@ def CNinference2dot(
       cmapNode,
       name in evs or nid in evs,
       temp_dir,
-      lambda filename, bgcol: saveFigProbaMinMax(ie.marginalMin(name), ie.marginalMax(name), filename, bgcolor=bgcol),
+      lambda filename, bgcol: saveFigProbaMinMax(ie.posteriorMin(name), ie.posteriorMax(name), filename, bgcolor=bgcol),
       "shape=polygon,sides=7,peripheries=1,",
     )
 

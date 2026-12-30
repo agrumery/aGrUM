@@ -240,7 +240,7 @@
 
 /* This should only be incremented when either the layout of swig_type_info changes,
    or for whatever reason, the runtime changes incompatibly */
-#define SWIG_RUNTIME_VERSION "5"
+#define SWIG_RUNTIME_VERSION "6"
 
 /* define SWIG_TYPE_TABLE_NAME as "SWIG_TYPE_TABLE" */
 #ifdef SWIG_TYPE_TABLE
@@ -455,7 +455,7 @@ typedef struct swig_module_info {
   struct swig_module_info *next;		/* Pointer to next element in circularly linked list */
   swig_type_info         **type_initial;	/* Array of initially generated type structures */
   swig_cast_info         **cast_initial;	/* Array of initially generated casting structures */
-  void                    *clientdata;		/* Language specific module data */
+  void                    *module_clientdata;	/* Language specific module data */
 } swig_module_info;
 
 /*
@@ -744,6 +744,8 @@ SWIG_MangledTypeQueryModule(swig_module_info *start,
                             swig_module_info *end,
 		            const char *name) {
   swig_module_info *iter = start;
+  if (!iter)
+    return 0;
   do {
     if (iter->size) {
       size_t l = 0;
@@ -796,6 +798,8 @@ SWIG_TypeQueryModule(swig_module_info *start,
     /* STEP 2: If the type hasn't been found, do a complete search
        of the str field (the human readable name) */
     swig_module_info *iter = start;
+    if (!iter)
+      return 0;
     do {
       size_t i = 0;
       for (; i < iter->size; ++i) {
@@ -951,12 +955,22 @@ SWIG_PyUnicode_AsUTF8AndSize(PyObject *str, Py_ssize_t *psize, PyObject **pbytes
 
 /* SWIGPY_USE_CAPSULE is no longer used within SWIG itself, but some user interface files check for it. */
 # define SWIGPY_USE_CAPSULE
-#ifdef SWIGPYTHON_BUILTIN
-# define SWIGPY_CAPSULE_ATTR_NAME "type_pointer_capsule_builtin" SWIG_TYPE_TABLE_NAME
+/* SWIG_LINK_RUNTIME modules are in the list of modules linked into the application, not in the list of the module capsule.
+   A runtime data record only reaches the types of one list, so these modules use other capsule names to have a record of their own. */
+#ifdef SWIG_LINK_RUNTIME
+# define SWIGPY_LINK_RUNTIME_NAME "_link"
 #else
-# define SWIGPY_CAPSULE_ATTR_NAME "type_pointer_capsule" SWIG_TYPE_TABLE_NAME
+# define SWIGPY_LINK_RUNTIME_NAME ""
+#endif
+#ifdef SWIGPYTHON_BUILTIN
+# define SWIGPY_CAPSULE_ATTR_NAME "type_pointer_capsule_builtin" SWIGPY_LINK_RUNTIME_NAME SWIG_TYPE_TABLE_NAME
+# define SWIGPY_INTERPRETER_CAPSULE_ATTR_NAME "interpreter_capsule_builtin" SWIGPY_LINK_RUNTIME_NAME SWIG_TYPE_TABLE_NAME
+#else
+# define SWIGPY_CAPSULE_ATTR_NAME "type_pointer_capsule" SWIGPY_LINK_RUNTIME_NAME SWIG_TYPE_TABLE_NAME
+# define SWIGPY_INTERPRETER_CAPSULE_ATTR_NAME "interpreter_capsule" SWIGPY_LINK_RUNTIME_NAME SWIG_TYPE_TABLE_NAME
 #endif
 #define SWIGPY_CAPSULE_NAME SWIG_RUNTIME_MODULE "." SWIGPY_CAPSULE_ATTR_NAME
+#define SWIGPY_INTERPRETER_CAPSULE_NAME SWIG_RUNTIME_MODULE "." SWIGPY_INTERPRETER_CAPSULE_ATTR_NAME
 
 #if defined(Py_LIMITED_API)
 # define PyTuple_GET_ITEM PyTuple_GetItem
@@ -1333,10 +1347,184 @@ typedef struct swig_const_info {
 /* -----------------------------------------------------------------------------
  * pyrun.swg
  *
- * This file contains the runtime support for Python modules
- * and includes code for managing global variables and pointer
- * type checking.
+ * This file contains the runtime support for Python modules and includes code for managing global variables and pointer
+ * type checking. The overview below describes how the runtime data, the classes and the wrapped objects are made, shared
+ * and freed.
  *
+ * Terms
+ * -----
+ *
+ * Python runtime: set up by Py_Initialize() and torn down by Py_FinalizeEx(). A process can run one after another. Python
+ *   never unloads the shared library of a module, so its C/C++ static variables are kept from one to the next.
+ * Interpreter: the main interpreter or a sub-interpreter (Doc/Manual/Python.html#Python_subinterpreters). Each one imports
+ *   a module into its own sys.modules and must only use the Python objects it created. The C/C++ data is shared.
+ * Module: an extension module, such as _example.so. The SWIG runtime is compiled into each module as static functions and
+ *   variables (SWIGRUNTIME), so each module has its own copy of the static variables of this file. Python calls the exec
+ *   function, SWIG_mod_exec(), once in each interpreter importing the module.
+ * Runtime type data: the swig_type_info, swig_cast_info and swig_module_info of swigrun.swg. They are static variables of
+ *   the modules, so every interpreter shares them and they are kept from one Python runtime to the next.
+ * Runtime data module: SWIG_RUNTIME_MODULE, "swig_runtime_data" followed by SWIG_RUNTIME_VERSION, which the first SWIG
+ *   module imported into an interpreter adds to its sys.modules (Doc/Manual/Python.html#Python_runtime_module).
+ *
+ * C/C++ data shared by the interpreters
+ * -------------------------------------
+ *
+ *   swig_module_info A --next--> swig_module_info B --next--> ... --next--> A               the list of modules
+ *     types[i] --> swig_type_info "Foo *"
+ *                    clientdata --> SwigPyClientData --next--> SwigPyClientData --next--> 0   the class data list
+ *                                     interp: record of          interp: record of
+ *                                     the main interpreter       a sub-interpreter
+ *
+ * SWIG_InitializeModule() in swiginit.swg adds a module to the list the first time it is imported into the process. A type
+ * already in a module in the list is used instead of the module's own swig_type_info for it, so a pointer can pass from one
+ * module to another. Modules built with -builtin, with another SWIG_RUNTIME_VERSION or with another SWIG_TYPE_TABLE have a
+ * list of their own. Modules compiled with SWIG_LINK_RUNTIME all use the list that SWIG_ReturnGlobalTypeList() returns, from
+ * the application, and runtime data of their own. The module_clientdata of each swig_module_info is a
+ * SwigPyModuleClientData, the functions with which one module makes every module in the list clear or forget its runtime
+ * data at the end (see "Life cycle" below).
+ *
+ * The clientdata of a swig_type_info starts a list with the class data of each interpreter having a class for the type
+ * (SWIG_Python_ClientData()). SWIG_TypeClientData() gives the list to the equivalent types too, such as a typedef of the
+ * class. owndata marks the type it was made for. A SwigPyClientData gives:
+ *   - klass: the proxy class, or the -builtin type of a class with implicit conversions;
+ *   - pytype: the -builtin type;
+ *   - destroy: the destructor wrapper, from the __swig_destroy__ attribute of a proxy class;
+ *   - newraw and newargs: the __new__ method of a proxy class and its arguments, to make a proxy object without __init__.
+ * The class data holds references on these objects until the interpreter ends, on a -builtin type only when it is a heap type.
+ * The first entry for a -builtin type is a static variable of the module defining it.
+ *
+ * Python objects of an interpreter
+ * --------------------------------
+ *
+ * An arrow is a reference, except from a capsule to the pointer it wraps:
+ *
+ *   runtime data module --+--> runtime types: SwigPyObject, SwigPyPacked, SwigVarLink,
+ *                         |      SwigPyObjectType and SwigPyStaticVar with -builtin
+ *                         +--> module capsule ----------------------------------------> the list of modules
+ *                         +--> classes_capsule --> capsule --> record (SwigPyInterpreterData):
+ *                                                    ^           - the runtime types
+ *   each owning SwigPyObject ------------------------+           - the "this" string (SWIG_This())
+ *                                                                - the type query cache (SWIG_Python_TypeQuery())
+ *                                                                - the "__swig_container" string (pycontainer.swg)
+ *                                                                - the module capsule
+ *                                                                - a module in the list, to reach every type
+ *
+ * The module capsule (SWIGPY_CAPSULE_NAME) wraps the list of modules. SWIG_Python_GetModule() looks for it in the runtime
+ * data module, then in the state dict of the main interpreter (SWIGPY_PROCESS_CAPSULE, from Python 3.8 and not with the
+ * limited API). A module finding none calls SWIG_Python_SetModule(), which adds the module capsule the module already uses
+ * in another interpreter (its static Swig_Capsule_global, a borrowed pointer) or creates a new one. So the first module
+ * imported in a Python runtime creates it. Without the state dict of the main interpreter, the first module imported into a
+ * sub-interpreter can create another module capsule.
+ *
+ * The exec function of the first module imported into an interpreter creates its record and the runtime types
+ * (SWIG_Python_NewInterpreterData()). The modules find the record through the runtime data module and the interpreter id
+ * (SWIG_Python_InterpreterData()), caching it in Swig_InterpreterData_global. Without interpreter ids, before Python 3.7 or
+ * with the limited API before Python 3.9, every interpreter shares one record, so sub-interpreters are not supported. A
+ * function needing the record in an interpreter with no SWIG module imported, such as one called through the header made
+ * by -external-runtime, raises a RuntimeError (SWIG_Python_NoInterpreterData()).
+ *
+ * Two capsules (SWIGPY_INTERPRETER_CAPSULE_NAME) wrap the record. An owning SwigPyObject holds capsule, as its destructor
+ * needs the class data of its interpreter. A proxy class can hold an owning wrapper, such as in a class attribute, so the
+ * class data would keep capsule for ever if it released the class with capsule. classes_capsule, held only by the runtime
+ * data module, releases the classes instead when the interpreter ends.
+ *
+ * Life cycle
+ * ----------
+ *
+ *   exec function of a module
+ *     SWIG_Python_NewInterpreterData()    find or create the record of the interpreter and its runtime types
+ *     SWIG_Python_GetModule()             find the module capsule
+ *     SWIG_InitializeModule()             join its list or start one, SWIG_Python_SetModule()
+ *     -builtin types                      create them, add their class data (SWIG_Python_SetBuiltinClientData())
+ *   class statement in the Python module
+ *     swigregister function               add the class data (SWIG_Python_TypeNewClientData())
+ *   end of the interpreter, Py_EndInterpreter() or Py_FinalizeEx()
+ *     runtime data module cleared         classes_capsule destroyed: SWIG_Python_ReleaseInterpreterClasses() releases the
+ *                                           classes, then capsule
+ *     last owning wrapper freed           capsule destroyed: SWIG_Python_DestroyInterpreterData() resets the class data of
+ *                                           the interpreter and the record, releasing the Python objects of the record
+ *     last holder released                module capsule destroyed: SWIG_Python_DestroyModule() calls the
+ *                                           SWIG_Python_ClearModule() of every module, freeing its class data and records
+ *   end of Py_FinalizeEx()                SWIG_Python_ForgetModules(), registered with Py_AtExit() by the module that
+ *                                           created the module capsule, makes every module forget the Python objects
+ *                                           still kept, without releasing them
+ *
+ * Destroying capsule resets the record, with its id set to -1, rather than freeing it, as a module can still point to it in
+ * Swig_InterpreterData_global. The module that allocated it reuses it for another interpreter
+ * (Swig_InterpreterData_allocated). The class data of the interpreter is reset too, for the next interpreter using the
+ * class. Its destroy method is only released then, as an owning wrapper can be freed after its interpreter has ended, such
+ * as one held by C/C++ code.
+ *
+ * The state dict of the main interpreter keeps the module capsule until Py_FinalizeEx(). When there are two module capsules,
+ * destroying one of them leaves the class data of the types still used through the other. A wrapper leaked past
+ * Py_FinalizeEx() keeps the module capsule and its record for ever, which is why SWIG_Python_ForgetModules() is needed.
+ * When Py_Initialize() runs again, the list of modules and the runtime type data are kept and the first module imported
+ * creates a new module capsule.
+ *
+ * Wrapped objects and classes
+ * ---------------------------
+ *
+ * A SwigPyObject wraps a C/C++ pointer (ptr) of a type (ty). It owns the pointer when own is SWIG_POINTER_OWN.
+ * SwigPyObject_SetOwn() makes every change of ownership: thisown, disown(), acquire(), own() and converting an argument
+ * with SWIG_POINTER_DISOWN. An owning SwigPyObject holds the capsule of the record of its interpreter, which moves with the
+ * ownership. SwigPyObject_dealloc() calls the destroy method from the class data of that interpreter, then releases the
+ * capsule last. An owning SwigPyObject with no destroy method reports a memory leak with PyErr_WriteUnraisable() unless
+ * SWIG_PYTHON_SILENT_MEMLEAK is defined. The next member chains further SwigPyObjects added to the same object, such as by
+ * __init__ running again. swigdict is the __dict__ of a -builtin object. weakreflist holds the weak references to the object.
+ *
+ *                      proxy classes                                 -builtin
+ *                      -------------                                 --------
+ *   class              a Python class made by the class statement    a heap type made by the exec function with
+ *                      of the Python module                          PyType_FromSpecWithBases(), its metaclass being
+ *                                                                    the SwigPyObjectType of the interpreter
+ *   held by            the Python module, its instances and the      the module object, its instances and subclasses,
+ *                      class data until the interpreter ends         the class data until the interpreter ends
+ *   object             a proxy object, whose "this" attribute holds  the object is its own SwigPyObject
+ *                      a SwigPyObject
+ *   constructor        __init__ calls the constructor wrapper, such  the tp_init slot is the constructor wrapper
+ *                      as new_Foo, returning an owning SwigPyObject  (SWIG_BUILTIN_INIT)
+ *   returned pointer   a SwigPyObject in a proxy object made with    an object of the type in the class data (pytype)
+ *                      newraw, without calling __init__
+ *   destructor         SwigPyObject_dealloc() calls destroy          tp_dealloc calls the destructor wrapper directly
+ *                                                                    (SwigPyBuiltin_destructor_closure())
+ *   holds capsule      an owning SwigPyObject                        never, as it needs no class data
+ *
+ * A pointer of a type with no class in the interpreter is returned as a SwigPyObject, which holds capsule when owning the
+ * pointer, as SwigPyObject_dealloc() frees it, with -builtin too. A -builtin type holds a reference on its metaclass
+ * (SwigPyBuiltin_SetMetaType()), which the tp_traverse and tp_dealloc slots of SwigPyObjectType visit and release. The
+ * capsules of the -builtin modules have other names, so they share no types or records with the other modules. When
+ * SWIG_NO_HEAPTYPES is defined, the runtime types and the -builtin types are static types shared by every interpreter.
+ * Sub-interpreters cannot then be used with -builtin and Py_Initialize() cannot be called again after Py_FinalizeEx().
+ *
+ * A SwigPyPacked holds a copy of a value, such as a C++ member pointer. For a smart pointer, such as std::shared_ptr, the
+ * wrapped pointer points to a smart pointer made for the wrapper, which the destructor wrapper deletes. A director object
+ * holds its Python object (swig_self) without a reference while Python owns the C++ object, then with one once C++ owns
+ * it, such as after __disown__().
+ *
+ * Global variables (cvar) and constants
+ * -------------------------------------
+ *
+ * The exec function adds a SwigVarLink object, cvar, to each module object. It holds the getter and setter functions of
+ * each global variable (SWIG_addvarlink()), which convert the value on every access. The getter of a class type returns a
+ * wrapper not owning the variable. Static member variables use the same functions, as properties of a proxy class or as
+ * SwigPyStaticVar descriptors of a -builtin type, which SwigPyObjectType also sets. A read only global variable of a
+ * -builtin module is also added to the module object, as its value when imported. Constants are added to the module
+ * object, a pointer as a SwigPyObject not owning it (SWIG_Python_InstallConstants()).
+ *
+ * Modules built by other SWIG releases
+ * ------------------------------------
+ *
+ * Modules built by SWIG releases with the same SWIG_RUNTIME_VERSION share the runtime data module, the list of modules, the
+ * records and the class data. SwigPyInterpreterData and SwigPyModuleClientData have a version member, so a later release
+ * can add members after the existing ones. A change to SwigPyObject or SwigPyClientData needs a new SWIG_RUNTIME_VERSION.
+ *
+ * Threads
+ * -------
+ *
+ * The runtime data is changed without a lock when a module is imported, when class data is added and when an interpreter
+ * ends. This relies on the GIL or, with a free threading build of Python, on these not running at the same time in
+ * different threads. So modules built with -nogil must be imported from one thread before starting the threads using them.
+ * Interpreters using them must not run at the same time (Doc/Manual/Python.html#Python_free_threading).
  * ----------------------------------------------------------------------------- */
 
 #if PY_VERSION_HEX < 0x03050000
@@ -1412,53 +1600,282 @@ SWIG_Python_SetErrorMsg(PyObject *errtype, const char *msg) {
 
 #define SWIG_Python_Raise(obj, type, desc)  SWIG_Python_SetErrorObj(SWIG_Python_ExceptionType(desc), obj)
 
-/* Set a constant value */
+/* Set a constant value. The dict d takes the reference to obj, which is NULL with an exception set if making it failed. An
+   exception is left set on failure, which fails the import of the module. */
 
 #if defined(SWIGPYTHON_BUILTIN)
 
-SWIGINTERN void
+SWIGINTERN int
 SwigPyBuiltin_AddPublicSymbol(PyObject *seq, const char *key) {
   PyObject *s = PyUnicode_InternFromString(key);
-  PyList_Append(seq, s);
-  SWIG_Py_DECREF(s);
+  int res = s ? PyList_Append(seq, s) : -1;
+  SWIG_Py_XDECREF(s);
+  return res;
 }
 
 SWIGINTERN void
 SWIG_Python_SetConstant(PyObject *d, PyObject *public_interface, const char *name, PyObject *obj) {   
-  PyDict_SetItemString(d, name, obj);
-  SWIG_Py_DECREF(obj);
-  if (public_interface)
-    SwigPyBuiltin_AddPublicSymbol(public_interface, name);
+  if (obj) {
+    if (PyDict_SetItemString(d, name, obj) == 0 && public_interface)
+      SwigPyBuiltin_AddPublicSymbol(public_interface, name);
+    SWIG_Py_DECREF(obj);
+  }
 }
 
 #else
 
 SWIGINTERN void
 SWIG_Python_SetConstant(PyObject *d, const char *name, PyObject *obj) {   
-  PyDict_SetItemString(d, name, obj);
-  SWIG_Py_DECREF(obj);
+  if (obj) {
+    PyDict_SetItemString(d, name, obj);
+    SWIG_Py_DECREF(obj);
+  }
 }
 
 #endif
 
-/* SWIG runtime data Python module */
-static PyObject *Swig_runtime_data_module_global = NULL;
-
-/* Create/obtain the single swig_runtime_data module which is used across different SWIG generated modules, NULL with an exception set on failure */
+/* Create/obtain the swig_runtime_data module of the current (sub-)interpreter, which is used across different SWIG generated
+   modules, NULL with an exception set on failure. It is not cached, as each (sub-)interpreter has its own module. */
 SWIGINTERN PyObject *
 SWIG_runtime_data_module(void) {
-  if (!Swig_runtime_data_module_global) {
 #if (PY_VERSION_HEX >= 0x030d0000) && (!defined(Py_LIMITED_API) || Py_LIMITED_API+0 >= 0x030d0000)
-    /* free-threading note: the GIL is always enabled when this function is first called
-       by SWIG_init, so there's no risk of race conditions */
-    Swig_runtime_data_module_global = PyImport_AddModuleRef(SWIG_RUNTIME_MODULE);
+  return PyImport_AddModuleRef(SWIG_RUNTIME_MODULE);
 #else
-    Swig_runtime_data_module_global = PyImport_AddModule(SWIG_RUNTIME_MODULE);
-    SWIG_Py_XINCREF(Swig_runtime_data_module_global);
+  PyObject *runtime_data_module = PyImport_AddModule(SWIG_RUNTIME_MODULE);
+  SWIG_Py_XINCREF(runtime_data_module);
+  return runtime_data_module;
+#endif
+}
+
+/* PyModule_AddObject() for the swig_runtime_data module */
+SWIGINTERN int
+SWIG_Python_AddRuntimeObject(const char *name, PyObject *obj) {
+  PyObject *runtime_data_module = SWIG_runtime_data_module();
+  int res = runtime_data_module ? PyModule_AddObject(runtime_data_module, name, obj) : -1;
+  SWIG_Py_XDECREF(runtime_data_module);
+  return res;
+}
+
+/* PyObject_GetAttrString() for the swig_runtime_data module */
+SWIGINTERN PyObject *
+SWIG_Python_GetRuntimeObject(const char *name) {
+  PyObject *runtime_data_module = SWIG_runtime_data_module();
+  PyObject *obj = runtime_data_module ? PyObject_GetAttrString(runtime_data_module, name) : 0;
+  SWIG_Py_XDECREF(runtime_data_module);
+  return obj;
+}
+
+#ifdef SWIG_HEAPTYPES
+/* Add the runtime heap type pytype, NULL if creating it failed, to the swig_runtime_data module. Returns the type for the
+   runtime data of the (sub-)interpreter, or NULL with an exception set. */
+SWIGINTERN PyTypeObject *
+SWIG_Python_AddRuntimeType(const char *name, PyObject *pytype) {
+  if (pytype && SWIG_Python_AddRuntimeObject(name, pytype) != 0) {
+    SWIG_Py_DECREF(pytype);
+    return NULL;
+  }
+  SWIG_Py_XINCREF(pytype);
+  return (PyTypeObject *)pytype;
+}
+#endif
+
+/* -----------------------------------------------------------------------------
+ * The runtime data of each (sub-)interpreter
+ * ----------------------------------------------------------------------------- */
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* The id of the current (sub-)interpreter can be found from Python 3.7, or 3.9 with the limited API, which has no
+   PyInterpreterState_Get() before then. Otherwise every interpreter is taken to have id 0, so the interpreters share the
+   runtime data and the classes, as in SWIG 4.5 and earlier. */
+#if defined(Py_LIMITED_API)
+# if Py_LIMITED_API+0 >= 0x03090000
+#  define SWIGPY_INTERPRETER_IDS
+# endif
+#elif PY_VERSION_HEX >= 0x03070000
+# define SWIGPY_INTERPRETER_IDS
+#endif
+
+SWIGRUNTIMEINLINE int64_t
+SWIG_Python_InterpreterId(void) {
+#if !defined(SWIGPY_INTERPRETER_IDS)
+  return 0;
+#elif PY_VERSION_HEX >= 0x03090000
+  return PyInterpreterState_GetID(PyInterpreterState_Get());
+#else
+  return PyInterpreterState_GetID(PyThreadState_Get()->interp);
+#endif
+}
+
+/* The runtime data of a (sub-)interpreter, shared by the modules using the same capsule wrapping the module information. Python
+   objects such as the SwigPyObject type must not be used by more than one interpreter. Two capsules hold the record. The first,
+   capsule, is held by each owning wrapper made in the interpreter, as its destructor needs the class data. The record is reset
+   for reuse when this capsule is destroyed. The second, classes_capsule, is held by the swig_runtime_data module of the
+   interpreter and holds a reference on the first. It releases the classes when the module is cleared at the end of the
+   interpreter, as a class holding an owning wrapper, such as in a class attribute, would otherwise keep the first capsule for
+   ever. Only the module that made the record resets it. It reuses or frees the record once its id is -1 and its capsule is NULL.
+   Modules built by other SWIG releases with the same SWIG_RUNTIME_VERSION use the record too, as the classes of an interpreter
+   are found through its one record, which can be older or newer than the module. A later release can only add members after
+   these and increase SWIGPY_INTERPRETER_DATA_VERSION. It must check the version of a record before using a member it added and
+   keep that data elsewhere for an older record. Any other change, such as a member that older modules would have to keep up to
+   date, needs a new SWIG_RUNTIME_VERSION. */
+typedef struct SwigPyInterpreterData {
+  int version;
+  int64_t id;                           /* the id of the interpreter, -1 once the record is reset */
+  PyObject *capsule;                    /* the capsule held by the owning wrappers, a borrowed reference */
+  PyObject *classes_capsule;            /* the capsule held by the swig_runtime_data module, a borrowed reference */
+  struct SwigPyInterpreterData *next;   /* the next record allocated by the same module */
+  swig_module_info *modules;            /* a module in the list of the modules using the types */
+  PyObject *module_capsule;             /* the capsule wrapping the module information, if there is one */
+  PyTypeObject *object_type;            /* SwigPyObject */
+  PyTypeObject *packed_type;            /* SwigPyPacked */
+  PyTypeObject *varlink_type;           /* SwigVarLink */
+  PyTypeObject *objecttype_type;        /* SwigPyObjectType, the -builtin metaclass */
+  PyTypeObject *staticvar_type;         /* SwigPyStaticVar, the -builtin static member variable descriptor */
+  PyObject *this_string;                /* the name of the 'this' attribute of a proxy object */
+  PyObject *type_cache;                 /* the dict caching the types found by SWIG_Python_TypeQuery() */
+  PyObject *container_owner_string;     /* the name of the attribute holding the container of an element (pycontainer.swg) */
+} SwigPyInterpreterData;
+
+#define SWIGPY_INTERPRETER_DATA_VERSION 1
+
+/* The runtime data this module last used, kept while the current (sub-)interpreter stays the same */
+static SwigPyInterpreterData *Swig_InterpreterData_global = NULL;
+
+/* The runtime data records this module allocated, a reset record being reused for another (sub-)interpreter */
+static SwigPyInterpreterData *Swig_InterpreterData_allocated = NULL;
+
+/* Look up the runtime data of the current (sub-)interpreter without creating it. Any exception set is kept. */
+SWIGRUNTIME SwigPyInterpreterData *
+SWIG_Python_FindInterpreterData(void) {
+  SwigPyInterpreterData *interp = 0;
+  PyObject *type = 0;
+  PyObject *value = 0;
+  PyObject *traceback = 0;
+  PyObject *module = 0;
+  PyObject *modules;
+  PyErr_Fetch(&type, &value, &traceback);
+  /* Not PyImport_GetModuleDict() nor PyImport_GetModule() before Python 3.9, which are a fatal error once the interpreter has
+     cleared its modules */
+  modules = PySys_GetObject("modules");
+  if (modules)
+    SWIG_PyDict_GetItemStringRef(modules, SWIG_RUNTIME_MODULE, &module);
+  if (module) {
+    PyObject *capsule = PyObject_GetAttrString(module, SWIGPY_INTERPRETER_CAPSULE_ATTR_NAME);
+    if (capsule) {
+      SwigPyInterpreterData *data = (SwigPyInterpreterData *) PyCapsule_GetPointer(capsule, SWIGPY_INTERPRETER_CAPSULE_NAME);
+      /* A record of any version is used, as a second record would hide the classes of the modules using the first */
+      if (data && data->id == SWIG_Python_InterpreterId())
+        interp = data;
+      SWIG_Py_DECREF(capsule);
+    }
+    SWIG_Py_DECREF(module);
+  }
+  PyErr_Clear();
+  PyErr_Restore(type, value, traceback);
+  return interp;
+}
+
+/* The runtime data of the current (sub-)interpreter, or NULL if it has none */
+SWIGRUNTIME SwigPyInterpreterData *
+SWIG_Python_InterpreterData(void) {
+  SwigPyInterpreterData *interp = Swig_InterpreterData_global;
+  if (!interp || interp->id != SWIG_Python_InterpreterId()) {
+    interp = SWIG_Python_FindInterpreterData();
+#ifndef SWIG_RUNTIME_HEADER_
+    /* Not cached by the header made by -external-runtime, as it is in no list of modules, so SWIG_Python_ClearModule() and
+       SWIG_Python_ForgetModule() cannot forget a record that the module allocating it frees */
+    if (interp)
+      Swig_InterpreterData_global = interp;
 #endif
   }
-  return Swig_runtime_data_module_global;
+  return interp;
 }
+
+/* Set the exception for a (sub-)interpreter with no runtime data and return NULL */
+SWIGRUNTIME void *
+SWIG_Python_NoInterpreterData(void) {
+  if (!PyErr_Occurred())
+    PyErr_SetString(PyExc_RuntimeError, "no SWIG runtime data in this interpreter, as no SWIG module was imported into it");
+  return NULL;
+}
+
+SWIGRUNTIME void SWIG_Python_DestroyInterpreterData(PyObject *capsule);
+SWIGRUNTIME void SWIG_Python_ReleaseInterpreterClasses(PyObject *classes_capsule);
+
+/* Add the capsule of the runtime data held by the swig_runtime_data module to that module of the current (sub-)interpreter,
+   creating it if there is none. 0 on success, -1 with an exception set. */
+SWIGRUNTIME int
+SWIG_Python_AddInterpreterCapsule(SwigPyInterpreterData *interp) {
+  PyObject *classes_capsule = interp->classes_capsule;
+  if (classes_capsule) {
+    SWIG_Py_INCREF(classes_capsule);
+  } else {
+    classes_capsule = PyCapsule_New((void *) interp, SWIGPY_INTERPRETER_CAPSULE_NAME, 0);
+    if (!classes_capsule)
+      return -1;
+  }
+  if (SWIG_Python_AddRuntimeObject(SWIGPY_INTERPRETER_CAPSULE_ATTR_NAME, classes_capsule) != 0) {
+    SWIG_Py_DECREF(classes_capsule);
+    return -1;
+  }
+  if (!interp->classes_capsule) {
+    /* The destructor is only set once the capsule is added, so that it does not run if adding the capsule fails */
+    SWIG_Py_INCREF(interp->capsule);
+    PyCapsule_SetDestructor(classes_capsule, SWIG_Python_ReleaseInterpreterClasses);
+    interp->classes_capsule = classes_capsule;
+  }
+  return 0;
+}
+
+/* The runtime data of the current (sub-)interpreter, created if it has none, or NULL with an exception set on failure */
+SWIGRUNTIME SwigPyInterpreterData *
+SWIG_Python_NewInterpreterData(void) {
+  SwigPyInterpreterData *interp = SWIG_Python_InterpreterData();
+  PyObject *capsule;
+#if !defined(SWIGPY_INTERPRETER_IDS)
+  /* The (sub-)interpreters cannot be told apart, so each one adds the same capsule, which is destroyed after the last one ends */
+  if (interp && !SWIG_Python_FindInterpreterData() && SWIG_Python_AddInterpreterCapsule(interp) != 0)
+    return NULL;
+#endif
+  if (interp)
+    return interp;
+  interp = Swig_InterpreterData_allocated;
+  while (interp && (interp->id != -1 || interp->capsule))
+    interp = interp->next;
+  if (!interp) {
+    interp = (SwigPyInterpreterData *) calloc(1, sizeof(SwigPyInterpreterData));
+    if (!interp) {
+      PyErr_NoMemory();
+      return NULL;
+    }
+    interp->version = SWIGPY_INTERPRETER_DATA_VERSION;
+    interp->id = -1;
+    interp->next = Swig_InterpreterData_allocated;
+    Swig_InterpreterData_allocated = interp;
+  }
+  capsule = PyCapsule_New((void *) interp, SWIGPY_INTERPRETER_CAPSULE_NAME, 0);
+  if (!capsule)
+    return NULL;
+  interp->capsule = capsule;
+  if (SWIG_Python_AddInterpreterCapsule(interp) != 0) {
+    interp->capsule = 0;
+    SWIG_Py_DECREF(capsule);
+    return NULL;
+  }
+  /* The destructor is only set once the other capsule holds the capsule, so that it does not run if adding that one fails */
+  PyCapsule_SetDestructor(capsule, SWIG_Python_DestroyInterpreterData);
+  SWIG_Py_DECREF(capsule);
+  interp->id = SWIG_Python_InterpreterId();
+  Swig_InterpreterData_global = interp;
+  return interp;
+}
+
+#ifdef __cplusplus
+}
+#endif
 
 #ifndef SWIG_HEAPTYPES
 /* Ready a static SWIG runtime type copied from type_template, with base as its tp_base if not NULL, and add it to the swig_runtime_data module.
@@ -1472,7 +1889,7 @@ SWIG_Python_ReadyStaticType(PyTypeObject *type, const PyTypeObject *type_templat
     if (PyType_Ready(type) < 0)
       return -1;
   }
-  if (PyModule_AddObject(SWIG_runtime_data_module(), name, (PyObject *)type) != 0)
+  if (SWIG_Python_AddRuntimeObject(name, (PyObject *)type) != 0)
     return -1;
   SWIG_Py_INCREF((PyObject *)type);
   return 0;
@@ -1567,16 +1984,6 @@ SWIG_Python_CheckNoKeywords(PyObject *kwargs, const char *name) {
 
 /* A functor is a function object with one single object argument */
 #define SWIG_Python_CallFunctor(functor, obj)	        PyObject_CallFunctionObjArgs(functor, obj, NULL);
-
-/*
-  Helper for static pointer initialization for both C and C++ code, for example
-  static PyObject *SWIG_STATIC_POINTER(MyVar) = NewSomething(...);
-*/
-#ifdef __cplusplus
-#define SWIG_STATIC_POINTER(var)  var
-#else
-#define SWIG_STATIC_POINTER(var)  var = 0; if (!var) var
-#endif
 
 #ifdef __cplusplus
 extern "C" {
@@ -1753,6 +2160,7 @@ SwigVarLink_TypeOnce(void) {
       return NULL;
     type_init = 1;
   }
+  SWIG_Py_INCREF((PyObject *)&varlink_type);
   return &varlink_type;
 #else
   PyType_Slot slots[] = {
@@ -1771,28 +2179,24 @@ SwigVarLink_TypeOnce(void) {
     Py_TPFLAGS_DEFAULT,
     slots
   };
-  PyObject *pytype = PyType_FromSpec(&spec);
-  PyObject *runtime_data_module = SWIG_runtime_data_module();
-  if (pytype && PyModule_AddObject(runtime_data_module, "SwigVarLink", pytype) != 0) {
-    SWIG_Py_DECREF(pytype);
-    return NULL;
-  }
-  SWIG_Py_XINCREF(pytype);
-  return (PyTypeObject *)pytype;
+  return SWIG_Python_AddRuntimeType("SwigVarLink", PyType_FromSpec(&spec));
 #endif
 }
 
+/* The SwigVarLink type of the current (sub-)interpreter, NULL if it has no runtime data */
 SWIGRUNTIME PyTypeObject*
 SwigVarLink_Type(void) {
-  static PyTypeObject *SWIG_STATIC_POINTER(type) = SwigVarLink_TypeOnce();
-  return type;
+  SwigPyInterpreterData *interp = SWIG_Python_InterpreterData();
+  if (interp && !interp->varlink_type)
+    interp->varlink_type = SwigVarLink_TypeOnce();
+  return interp ? interp->varlink_type : 0;
 }
 
 /* Create a variable linking object for use later */
 SWIGINTERN PyObject *
 SWIG_Python_newvarlink(void) {
   PyTypeObject *type = SwigVarLink_Type();
-  swig_varlinkobject *result = type ? PyObject_New(swig_varlinkobject, type) : 0;
+  swig_varlinkobject *result = type ? PyObject_New(swig_varlinkobject, type) : (swig_varlinkobject *) SWIG_Python_NoInterpreterData();
   if (result) {
     result->vars = 0;
   }
@@ -1811,20 +2215,18 @@ SWIG_Python_addvarlink(PyObject *p, const char *name, PyObject *(*get_attr)(void
       gv->get_attr = get_attr;
       gv->set_attr = set_attr;
       gv->next = v->vars;
+      v->vars = gv;
+    } else {
+      free(gv);
     }
   }
-  v->vars = gv;
 }
 
 
-static PyObject *Swig_Globals_global = NULL;
-  
+/* Create the object holding the global variables of the module in the current (sub-)interpreter */
 SWIGINTERN PyObject *
 SWIG_globals(void) {
-  if (Swig_Globals_global == NULL) {
-    Swig_Globals_global = SWIG_newvarlink();
-  }
-  return Swig_Globals_global;
+  return SWIG_newvarlink();
 }
 
 #ifdef __cplusplus
@@ -1858,23 +2260,108 @@ SWIG_Py_Void(void)
   return none;
 }
 
-/* SwigPyClientData */
+/* SwigPyClientData, the Python class of a type in a (sub-)interpreter. The clientdata of a swig_type_info starts a list with the
+   class data of each interpreter, which is reset rather than freed when the interpreter ends, see the overview at the top of
+   this file. Modules built by other SWIG releases with the same SWIG_RUNTIME_VERSION use the same lists, so any change to it
+   needs a new SWIG_RUNTIME_VERSION. */
 
-typedef struct {
+typedef struct SwigPyClientData {
   PyObject *klass;
   PyObject *newraw;
   PyObject *newargs;
   PyObject *destroy;
   int delargs;
-  int implicitconv;
   PyTypeObject *pytype;
+  SwigPyInterpreterData *interp;   /* the interpreter using the class data, NULL once it is reset */
+  struct SwigPyClientData *next;   /* the class data of the type in the next interpreter */
 } SwigPyClientData;
 
-SWIGRUNTIMEINLINE int 
+/* The class data of a type in a (sub-)interpreter, NULL if the type has no class there */
+SWIGRUNTIME SwigPyClientData *
+SWIG_Python_InterpreterClientData(swig_type_info *ty, SwigPyInterpreterData *interp) {
+  SwigPyClientData *data = (ty && interp) ? (SwigPyClientData *) ty->clientdata : 0;
+  while (data && data->interp != interp)
+    data = data->next;
+  return data;
+}
+
+/* The class data of a type in the current (sub-)interpreter, NULL if the type has no class there */
+SWIGRUNTIME SwigPyClientData *
+SWIG_Python_ClientData(swig_type_info *ty) {
+  return (ty && ty->clientdata) ? SWIG_Python_InterpreterClientData(ty, SWIG_Python_InterpreterData()) : 0;
+}
+
+/* The -builtin type of a type in the current (sub-)interpreter, NULL if it has none */
+SWIGRUNTIME PyTypeObject *
+SWIG_Python_BuiltinType(swig_type_info *ty) {
+  SwigPyClientData *data = SWIG_Python_ClientData(ty);
+  return data ? data->pytype : 0;
+}
+
+/* Whether pytype is the -builtin type of a type in any (sub-)interpreter, so not a Python subclass of it. It can be called
+   without holding the GIL, as it does not need the current interpreter. */
+SWIGRUNTIME int
+SWIG_Python_IsBuiltinType(PyTypeObject *pytype, swig_type_info *ty) {
+  SwigPyClientData *data = ty ? (SwigPyClientData *) ty->clientdata : 0;
+  while (data && data->pytype != pytype)
+    data = data->next;
+  return data != 0;
+}
+
+/* The key in the thread state dict marking that the current thread is calling the class of data to convert an argument to it
+   implicitly, which is kept for each thread as other threads can convert arguments meanwhile, even with the GIL */
+SWIGRUNTIME PyObject *
+SWIG_Python_ImplicitConvKey(SwigPyClientData *data) {
+  return PyUnicode_FromFormat("swig_implicitconv %p", (void *)data);
+}
+
+/* Whether the current thread is calling the class of data to convert an argument to it implicitly */
+SWIGRUNTIME int
+SWIG_Python_ImplicitConvRunning(SwigPyClientData *data) {
+  PyObject *dict = PyThreadState_GetDict();
+  PyObject *key = dict ? SWIG_Python_ImplicitConvKey(data) : 0;
+  int running = dict ? -1 : 0;
+  if (key) {
+    running = PyDict_Contains(dict, key);
+    SWIG_Py_DECREF(key);
+  }
+  if (running < 0) {
+    PyErr_Clear();
+    running = 0;
+  }
+  return running;
+}
+
+/* Mark that the current thread is calling the class of data to convert an argument to it implicitly. Returns the key of the mark
+   for SWIG_Python_ClearImplicitConvRunning(), or NULL with no exception set. */
+SWIGRUNTIME PyObject *
+SWIG_Python_SetImplicitConvRunning(SwigPyClientData *data) {
+  PyObject *dict = PyThreadState_GetDict();
+  PyObject *key = dict ? SWIG_Python_ImplicitConvKey(data) : 0;
+  if (key && PyDict_SetItem(dict, key, Py_True) != 0) {
+    SWIG_Py_DECREF(key);
+    key = 0;
+  }
+  if (!key)
+    PyErr_Clear();
+  return key;
+}
+
+/* Remove the mark set with key, which needs no memory, so it cannot be left set by a MemoryError */
+SWIGRUNTIME void
+SWIG_Python_ClearImplicitConvRunning(PyObject *key) {
+  PyObject *dict = PyThreadState_GetDict();
+  if (!dict || PyDict_DelItem(dict, key) != 0)
+    PyErr_Clear();
+  SWIG_Py_DECREF(key);
+}
+
+/* An 'explicit' constructor fails when called to convert an argument implicitly */
+SWIGRUNTIMEINLINE int
 SWIG_Python_CheckImplicit(swig_type_info *ty)
 {
-  SwigPyClientData *data = (SwigPyClientData *)ty->clientdata;
-  int fail = data ? data->implicitconv : 0;
+  SwigPyClientData *data = SWIG_Python_ClientData(ty);
+  int fail = data ? SWIG_Python_ImplicitConvRunning(data) : 0;
   if (fail)
     PyErr_SetString(PyExc_TypeError, "Implicit conversion is prohibited for explicit constructors.");
   return fail;
@@ -1882,70 +2369,259 @@ SWIG_Python_CheckImplicit(swig_type_info *ty)
 
 SWIGRUNTIMEINLINE PyObject *
 SWIG_Python_ExceptionType(swig_type_info *desc) {
-  SwigPyClientData *data = desc ? (SwigPyClientData *) desc->clientdata : 0;
+  SwigPyClientData *data = SWIG_Python_ClientData(desc);
   PyObject *klass = data ? data->klass : 0;
   return (klass ? klass : PyExc_RuntimeError);
 }
 
-
-SWIGRUNTIME SwigPyClientData * 
-SwigPyClientData_New(PyObject* obj)
+/* Set the class data from the proxy class obj for the current (sub-)interpreter, 0 on success or -1 with an exception set */
+SWIGRUNTIME int
+SwigPyClientData_Init(SwigPyClientData *data, PyObject *obj)
 {
-  if (!obj) {
-    return 0;
+  /* the klass element */
+  data->klass = obj;
+  SWIG_Py_INCREF(data->klass);
+  /* the newraw method and newargs arguments used to create a new raw instance */
+  if (PyObject_IsInstance(obj, (PyObject *)&PyType_Type)) {
+    data->newraw = 0;
+    SWIG_Py_INCREF(obj);
+    data->newargs = obj;
   } else {
-    SwigPyClientData *data = (SwigPyClientData *)malloc(sizeof(SwigPyClientData));
-    /* the klass element */
-    data->klass = obj;
-    SWIG_Py_INCREF(data->klass);
-    /* the newraw method and newargs arguments used to create a new raw instance */
-    if (PyObject_IsInstance(obj, (PyObject *)&PyType_Type)) {
-      data->newraw = 0;
+    data->newraw = PyObject_GetAttrString(data->klass, "__new__");
+    if (data->newraw) {
+      data->newargs = PyTuple_New(1);
+      if (data->newargs) {
+        SWIG_Py_INCREF(obj);
+        PyTuple_SET_ITEM(data->newargs, 0, obj);
+      } else {
+        SWIG_Py_DECREF(data->newraw);
+        SWIG_Py_DECREF(data->klass);
+        data->newraw = 0;
+        data->klass = 0;
+        return -1;
+      }
+    } else {
       SWIG_Py_INCREF(obj);
       data->newargs = obj;
-    } else {
-      data->newraw = PyObject_GetAttrString(data->klass, "__new__");
-      if (data->newraw) {
-        data->newargs = PyTuple_New(1);
-        if (data->newargs) {
-          SWIG_Py_INCREF(obj);
-          PyTuple_SET_ITEM(data->newargs, 0, obj);
-        } else {
-          SWIG_Py_DECREF(data->newraw);
-          SWIG_Py_DECREF(data->klass);
-          free(data);
-          return 0;
-        }
-      } else {
-        SWIG_Py_INCREF(obj);
-        data->newargs = obj;
-      }
     }
-    /* the destroy method, aka as the C++ delete method */
-    data->destroy = PyObject_GetAttrString(data->klass, "__swig_destroy__");
-    if (PyErr_Occurred()) {
-      PyErr_Clear();
-      data->destroy = 0;
-    }
-    if (data->destroy) {
-      data->delargs = !(PyCFunction_GET_FLAGS(data->destroy) & METH_O);
-    } else {
-      data->delargs = 0;
-    }
-    data->implicitconv = 0;
-    data->pytype = 0;
-    return data;
   }
+  /* the destroy method, aka as the C++ delete method */
+  data->destroy = PyObject_GetAttrString(data->klass, "__swig_destroy__");
+  if (PyErr_Occurred()) {
+    PyErr_Clear();
+    data->destroy = 0;
+  }
+  if (data->destroy) {
+    data->delargs = !(PyCFunction_GET_FLAGS(data->destroy) & METH_O);
+  } else {
+    data->delargs = 0;
+  }
+  data->pytype = 0;
+  data->interp = SWIG_Python_InterpreterData();
+  return 0;
 }
 
-SWIGRUNTIME void 
-SwigPyClientData_Del(SwigPyClientData *data)
+SWIGRUNTIME SwigPyClientData *
+SwigPyClientData_New(PyObject* obj)
 {
-  SWIG_Py_XDECREF(data->klass);
-  SWIG_Py_XDECREF(data->newraw);
-  SWIG_Py_XDECREF(data->newargs);
-  SWIG_Py_XDECREF(data->destroy);
-  free(data);
+  SwigPyClientData *data = obj ? (SwigPyClientData *)calloc(1, sizeof(SwigPyClientData)) : 0;
+  if (obj && !data) {
+    PyErr_NoMemory();
+  } else if (data && SwigPyClientData_Init(data, obj) != 0) {
+    free(data);
+    data = 0;
+  }
+  return data;
+}
+
+/* Release the class of the class data, keeping its destroy method. The class data holds a reference on a -builtin heap type, not
+   on a static type, and klass is then the type itself, not a reference. */
+SWIGRUNTIME void
+SwigPyClientData_ReleaseClass(SwigPyClientData *data)
+{
+  PyObject *klass = data->klass;
+  PyObject *newraw = data->newraw;
+  PyObject *newargs = data->newargs;
+  if (data->pytype) {
+    PyTypeObject *pytype = data->pytype;
+    if (PyType_HasFeature(pytype, Py_TPFLAGS_HEAPTYPE)) {
+      data->klass = 0;
+      data->pytype = 0;
+      SWIG_Py_DECREF((PyObject *)pytype);
+    }
+    return;
+  }
+  data->klass = 0;
+  data->newraw = 0;
+  data->newargs = 0;
+  SWIG_Py_XDECREF(klass);
+  SWIG_Py_XDECREF(newraw);
+  SWIG_Py_XDECREF(newargs);
+}
+
+/* Reset the class data, which releases a proxy class, so that another (sub-)interpreter can reuse it */
+SWIGRUNTIME void
+SwigPyClientData_Clear(SwigPyClientData *data)
+{
+  PyObject *destroy = data->pytype ? 0 : data->destroy;
+  data->destroy = 0;
+  data->delargs = 0;
+  data->interp = 0;
+  SwigPyClientData_ReleaseClass(data);
+  data->klass = 0;
+  data->pytype = 0;
+  SWIG_Py_XDECREF(destroy);
+}
+
+/* Call clear for the class data of interp in every type of the list of modules starting with head */
+SWIGRUNTIME void
+SWIG_Python_ClearInterpreterClientData(SwigPyInterpreterData *interp, swig_module_info *head, void (*clear)(SwigPyClientData *))
+{
+  swig_module_info *iter = head;
+  size_t i;
+  if (!head)
+    return;
+  do {
+    for (i = 0; i < iter->size; ++i) {
+      SwigPyClientData *data = (SwigPyClientData *) iter->types[i]->clientdata;
+      for (; data; data = data->next) {
+        if (data->interp == interp)
+          clear(data);
+      }
+    }
+    iter = iter->next;
+  } while (iter != head);
+}
+
+/* The class data of interp in the list starting with data: its own, else a reset one, else a new one added at the end of the
+   list. NULL with an exception set if memory runs out. */
+SWIGRUNTIME SwigPyClientData *
+SWIG_Python_ClientDataEntry(SwigPyClientData *data, SwigPyInterpreterData *interp)
+{
+  SwigPyClientData *unused = 0;
+  for (;; data = data->next) {
+    if (data->interp == interp)
+      return data;
+    if (!data->interp && !unused)
+      unused = data;
+    if (!data->next)
+      break;
+  }
+  if (!unused) {
+    unused = (SwigPyClientData *)calloc(1, sizeof(SwigPyClientData));
+    if (!unused)
+      PyErr_NoMemory();
+    data->next = unused;
+  }
+  return unused;
+}
+
+/* Set the proxy class obj of a type in the current (sub-)interpreter, 0 on success or -1 with an exception set */
+SWIGRUNTIME int
+SWIG_Python_TypeNewClientData(swig_type_info *ty, PyObject *obj)
+{
+  SwigPyInterpreterData *interp = SWIG_Python_InterpreterData();
+  SwigPyClientData *data;
+  if (!interp) {
+    SWIG_Python_NoInterpreterData();
+    return -1;
+  }
+  /* A type with the class data of an equivalent type, which it was given by SWIG_TypeClientData(), starts a list of its own */
+  if (!ty->owndata) {
+    data = SwigPyClientData_New(obj);
+    if (!data)
+      return -1;
+    SWIG_TypeNewClientData(ty, data);
+    return 0;
+  }
+  data = SWIG_Python_ClientDataEntry((SwigPyClientData *) ty->clientdata, interp);
+  if (!data)
+    return -1;
+  /* the class can be set again in the same interpreter */
+  SwigPyClientData_Clear(data);
+  return SwigPyClientData_Init(data, obj);
+}
+
+/* Set the -builtin type of a class in the current (sub-)interpreter, in the list of class data starting with data, also using
+   the type for implicit conversions if klass is set. The class data takes the reference to a heap type. 0 on success or -1 with
+   an exception set. */
+SWIGRUNTIME int
+SWIG_Python_SetBuiltinClientData(SwigPyClientData *data, PyTypeObject *pytype, int klass)
+{
+  SwigPyInterpreterData *interp = SWIG_Python_InterpreterData();
+  PyTypeObject *previous;
+  if (!interp) {
+    SWIG_Python_NoInterpreterData();
+    return -1;
+  }
+  data = SWIG_Python_ClientDataEntry(data, interp);
+  if (!data)
+    return -1;
+  /* The type set when the module was imported into the interpreter before */
+  previous = data->pytype;
+  data->pytype = pytype;
+  data->klass = klass ? (PyObject *)pytype : 0;
+  data->interp = interp;
+  if (previous && PyType_HasFeature(previous, Py_TPFLAGS_HEAPTYPE))
+    SWIG_Py_DECREF((PyObject *)previous);
+  return 0;
+}
+
+/* The destructor of the capsule of the runtime data held by the swig_runtime_data module of a (sub-)interpreter, which releases
+   the classes of the interpreter when the module is cleared at its end. The class data keeps the destroy method, as an
+   owning wrapper can be freed later. */
+SWIGRUNTIME void
+SWIG_Python_ReleaseInterpreterClasses(PyObject *classes_capsule)
+{
+  SwigPyInterpreterData *interp = (SwigPyInterpreterData *) PyCapsule_GetPointer(classes_capsule, SWIGPY_INTERPRETER_CAPSULE_NAME);
+  PyObject *capsule = interp ? interp->capsule : 0;
+  if (!interp)
+    return;
+  interp->classes_capsule = 0;
+  SWIG_Python_ClearInterpreterClientData(interp, interp->modules, SwigPyClientData_ReleaseClass);
+  SWIG_Py_XDECREF(capsule);
+}
+
+/* The destructor of the capsule of the runtime data held by the owning wrappers of a (sub-)interpreter, which resets the class
+   data of the interpreter in every type and releases its runtime types, so that the record can be reused */
+SWIGRUNTIME void
+SWIG_Python_DestroyInterpreterData(PyObject *capsule)
+{
+  SwigPyInterpreterData *interp = (SwigPyInterpreterData *) PyCapsule_GetPointer(capsule, SWIGPY_INTERPRETER_CAPSULE_NAME);
+  PyObject *module_capsule = interp ? interp->module_capsule : 0;
+  PyObject *this_string = interp ? interp->this_string : 0;
+  PyObject *type_cache = interp ? interp->type_cache : 0;
+  PyObject *container_owner_string = interp ? interp->container_owner_string : 0;
+  swig_module_info *head = interp ? interp->modules : 0;
+  PyTypeObject *types[5];
+  size_t i;
+  if (!interp)
+    return;
+  /* The record is no longer found once its id is reset, so the code run by releasing a class does not use it */
+  interp->id = -1;
+  interp->capsule = 0;
+  interp->modules = 0;
+  interp->module_capsule = 0;
+  interp->this_string = 0;
+  interp->type_cache = 0;
+  interp->container_owner_string = 0;
+  SWIG_Python_ClearInterpreterClientData(interp, head, SwigPyClientData_Clear);
+  types[0] = interp->object_type;
+  types[1] = interp->packed_type;
+  types[2] = interp->varlink_type;
+  types[3] = interp->objecttype_type;
+  types[4] = interp->staticvar_type;
+  interp->object_type = 0;
+  interp->packed_type = 0;
+  interp->varlink_type = 0;
+  interp->objecttype_type = 0;
+  interp->staticvar_type = 0;
+  for (i = 0; i < sizeof(types)/sizeof(types[0]); ++i)
+    SWIG_Py_XDECREF((PyObject *)types[i]);
+  SWIG_Py_XDECREF(this_string);
+  SWIG_Py_XDECREF(type_cache);
+  SWIG_Py_XDECREF(container_owner_string);
+  SWIG_Py_XDECREF(module_capsule);
 }
 
 /* =============== SwigPyObject =====================*/
@@ -1958,6 +2634,7 @@ typedef struct {
   PyObject *next;
   PyObject *swigdict;
   PyObject *weakreflist;
+  PyObject *capsule; /* the reference an owning wrapper holds on the capsule of the runtime data of its (sub-)interpreter */
 } SwigPyObject;
 
 
@@ -2021,17 +2698,13 @@ SwigPyObject_repr(SwigPyObject *v)
 {
   const char *name = SWIG_TypePrettyName(v->ty);
   PyObject *repr = PyUnicode_FromFormat("<Swig Object of type '%s' at %p>", (name ? name : "unknown"), (void *)v);
-  if (repr && v->next) {
-    PyObject *nrep = SwigPyObject_repr((SwigPyObject *)v->next);
-    if (nrep) {
-      PyObject *joined = PyUnicode_Concat(repr, nrep);
-      SWIG_Py_DECREF(repr);
-      SWIG_Py_DECREF(nrep);
-      repr = joined;
-    } else {
-      SWIG_Py_DECREF(repr);
-      repr = NULL;
-    }
+  /* PyUnicode_Append() sets repr to NULL on failure. The chain is not followed recursively as it can be long. */
+  for (v = (SwigPyObject *)v->next; repr && v; v = (SwigPyObject *)v->next) {
+    PyObject *nrep;
+    name = SWIG_TypePrettyName(v->ty);
+    nrep = PyUnicode_FromFormat("<Swig Object of type '%s' at %p>", (name ? name : "unknown"), (void *)v);
+    PyUnicode_Append(&repr, nrep);
+    SWIG_Py_XDECREF(nrep);
   }
   return repr;
 }
@@ -2077,24 +2750,14 @@ SwigPyObject_richcompare(PyObject *v, PyObject *w, int op)
 
 SWIGRUNTIME PyTypeObject* SwigPyObject_TypeOnce(void);
 
-#ifdef SWIGPYTHON_BUILTIN
-static swig_type_info *SwigPyObject_stype = 0;
+/* The SwigPyObject type of the current (sub-)interpreter, NULL if it has no runtime data */
 SWIGRUNTIME PyTypeObject*
 SwigPyObject_Type(void) {
-    SwigPyClientData *cd;
-    assert(SwigPyObject_stype);
-    cd = (SwigPyClientData*) SwigPyObject_stype->clientdata;
-    assert(cd);
-    assert(cd->pytype);
-    return cd->pytype;
+  SwigPyInterpreterData *interp = SWIG_Python_InterpreterData();
+  if (interp && !interp->object_type)
+    interp->object_type = SwigPyObject_TypeOnce();
+  return interp ? interp->object_type : 0;
 }
-#else
-SWIGRUNTIME PyTypeObject*
-SwigPyObject_Type(void) {
-  static PyTypeObject *SWIG_STATIC_POINTER(type) = SwigPyObject_TypeOnce();
-  return type;
-}
-#endif
 
 #ifdef Py_LIMITED_API
 /* Return 1 if type is the type called name in the SWIG runtime module, or 0 otherwise.
@@ -2102,7 +2765,14 @@ SwigPyObject_Type(void) {
 SWIGRUNTIME int
 SWIG_Python_IsRuntimeType(PyTypeObject *type, const char *name) {
   int match = 0;
-  PyObject *qualname = SWIG_PyType_GetQualName(type);
+  PyObject *qualname;
+
+  /* SWIG runtime types do not opt in for garbage collection, so we can cheaply
+     reject most arguments */
+  if (PyType_GetFlags(type) & Py_TPFLAGS_HAVE_GC)
+    return 0;
+
+  qualname = SWIG_PyType_GetQualName(type);
   if (qualname) {
     if (PyUnicode_Check(qualname) && PyUnicode_CompareWithASCIIString(qualname, name) == 0) {
       PyObject *modname = SWIG_PyType_GetModuleName(type);
@@ -2121,23 +2791,77 @@ SWIG_Python_IsRuntimeType(PyTypeObject *type, const char *name) {
 }
 #endif
 
+#if defined(SWIGPYTHON_BUILTIN) && defined(Py_LIMITED_API)
+/* The most SwigPyObject types, each made by a different module, whose tp_dealloc is kept in Swig_ObjectDeallocs_global */
+#define SWIGPY_OBJECT_DEALLOCS_MAX 8
+
+/* The tp_dealloc of the SwigPyObject type of each (sub-)interpreter this module was imported into, which another module can have made */
+static destructor Swig_ObjectDeallocs_global[SWIGPY_OBJECT_DEALLOCS_MAX];
+
+/* Keep the tp_dealloc of the SwigPyObject type object_type in Swig_ObjectDeallocs_global, if it is not there yet and there is room */
+SWIGINTERN void
+SWIG_Python_AddObjectDealloc(PyTypeObject *object_type) {
+  destructor dealloc = (destructor)PyType_GetSlot(object_type, Py_tp_dealloc);
+  int i;
+  for (i = 0; i < SWIGPY_OBJECT_DEALLOCS_MAX; ++i) {
+    if (Swig_ObjectDeallocs_global[i] == dealloc)
+      return;
+    if (!Swig_ObjectDeallocs_global[i]) {
+      Swig_ObjectDeallocs_global[i] = dealloc;
+      return;
+    }
+  }
+}
+
+/* Return 1 if type is a SwigPyObject type whose tp_dealloc is kept in Swig_ObjectDeallocs_global, or 0 otherwise. Unlike the name,
+   which needs the dict of the type for its __module__, the tp_dealloc of a type is still there when the garbage collector has cleared
+   the type before freeing its objects, such as when Python ends. */
+SWIGINTERN int
+SWIG_Python_IsObjectDealloc(PyTypeObject *type) {
+  destructor dealloc = (destructor)PyType_GetSlot(type, Py_tp_dealloc);
+  int i;
+  for (i = 0; i < SWIGPY_OBJECT_DEALLOCS_MAX && Swig_ObjectDeallocs_global[i]; ++i) {
+    if (Swig_ObjectDeallocs_global[i] == dealloc)
+      return 1;
+  }
+  return 0;
+}
+#endif
+
 SWIGRUNTIMEINLINE int
-SwigPyObject_Check(PyObject *op) {
-  PyTypeObject *target_tp = SwigPyObject_Type();
-  PyTypeObject *op_type = Py_TYPE(op);
+SwigPyObject_Check(PyObject *obj) {
+  /* SwigPyObject_Type() is not used, as it creates the type if it does not exist yet and can set an exception. No object can be of a type not created yet. */
+  SwigPyInterpreterData *interp = SWIG_Python_InterpreterData();
+  PyTypeObject *target_tp = interp ? interp->object_type : 0;
+  PyTypeObject *obj_type = Py_TYPE(obj);
 #ifdef SWIGPYTHON_BUILTIN
-  /* Only builtin types have SwigPyObject as a base type */
-  return PyType_IsSubtype(op_type, target_tp);
+  /* Only builtin types have SwigPyObject as a base type. The base is found without the runtime data for an object of another
+     (sub-)interpreter, or one freed after the runtime data of its interpreter, such as by its destructor. */
+  if (target_tp && PyType_IsSubtype(obj_type, target_tp))
+    return 1;
+#ifdef Py_LIMITED_API
+  /* SwigPyObject and the classes derived from it are all heap types with the limited API */
+  for (; obj_type && PyType_HasFeature(obj_type, Py_TPFLAGS_HEAPTYPE); obj_type = (PyTypeObject *)PyType_GetSlot(obj_type, Py_tp_base)) {
+    if (SWIG_Python_IsObjectDealloc(obj_type) || SWIG_Python_IsRuntimeType(obj_type, "SwigPyObject"))
+      return 1;
+  }
+#else
+  for (; obj_type; obj_type = obj_type->tp_base) {
+    if (strcmp(obj_type->tp_name, SWIG_RUNTIME_MODULE ".SwigPyObject") == 0)
+      return 1;
+  }
+#endif
+  return 0;
 #else
   /* Check for an exact match to SwigPyObject */
-  if (op_type == target_tp) {
+  if (obj_type == target_tp) {
     return 1;
   } else {
     /* Fallback for multiple modules */
 #ifdef Py_LIMITED_API
-    return SWIG_Python_IsRuntimeType(op_type, "SwigPyObject");
+    return SWIG_Python_IsRuntimeType(obj_type, "SwigPyObject");
 #else
-    return strcmp(op_type->tp_name, SWIG_RUNTIME_MODULE ".SwigPyObject") == 0;
+    return strcmp(obj_type->tp_name, SWIG_RUNTIME_MODULE ".SwigPyObject") == 0;
 #endif
   }
 #endif
@@ -2146,37 +2870,32 @@ SwigPyObject_Check(PyObject *op) {
 SWIGRUNTIME PyObject *
 SwigPyObject_New(void *ptr, swig_type_info *ty, int own);
 
+/* The capsule wrapping the module information, which this module adds to the swig_runtime_data module of a (sub-)interpreter */
 static PyObject* Swig_Capsule_global = NULL;
 
-SWIGRUNTIME void
-SwigPyObject_dealloc(PyObject *v);
-
-/* Whether SwigPyObject_dealloc() is the tp_dealloc of a type, so that an owning wrapper of the type holds a reference on the
-   capsule wrapping the module information. It is not for a -builtin class or for a Python subclass of SwigPyObject. */
-SWIGRUNTIME int
-SwigPyObject_OwnHoldsCapsule(PyTypeObject *tp) {
-#ifndef Py_LIMITED_API
-  return tp->tp_dealloc == SwigPyObject_dealloc;
-#else
-  /* Before Python 3.10 PyType_GetSlot() accepts only a heap type. This module's SwigPyObject type is always one. */
-  return (PyType_GetFlags(tp) & Py_TPFLAGS_HEAPTYPE) && PyType_GetSlot(tp, Py_tp_dealloc) == (void *)SwigPyObject_dealloc;
-#endif
-}
-
-/* Change whether a wrapper owns its pointer. A wrapper that owns its pointer and is freed by SwigPyObject_dealloc()
-   holds a reference on the capsule wrapping the module information, so that the reference moves with the ownership.
-   Every change of SwigPyObject::own after creation must go through here. */
+/* Change whether a wrapper owns its pointer. An owning wrapper holds a reference on the capsule of the runtime data of its
+   (sub-)interpreter, so that the class data it needs, such as for its destructor, is kept until it is freed. The reference
+   moves with the ownership, so every change of SwigPyObject::own must go through here. A -builtin class instance needs none,
+   as its tp_dealloc, which can be a %feature("python:tp_dealloc") function, does not use the type's clientdata. */
 SWIGRUNTIME void
 SwigPyObject_SetOwn(SwigPyObject *sobj, int own) {
-  /* SwigPyObject_dealloc() releases the reference itself for a wrapper it is freeing, which has a refcount of 0, whichever module disowns it */
-  if (SwigPyObject_OwnHoldsCapsule(Py_TYPE((PyObject *)sobj)) && Py_REFCNT((PyObject *)sobj) > 0) {
-    if (own == SWIG_POINTER_OWN && sobj->own != SWIG_POINTER_OWN) {
-      SWIG_Py_XINCREF(Swig_Capsule_global);
-    } else if (own != SWIG_POINTER_OWN && sobj->own == SWIG_POINTER_OWN) {
-      SWIG_Py_XDECREF(Swig_Capsule_global);
-    }
-  }
+  PyObject *capsule = sobj->capsule;
+  SwigPyInterpreterData *interp;
   sobj->own = own;
+  if (own != SWIG_POINTER_OWN) {
+    sobj->capsule = 0;
+    SWIG_Py_XDECREF(capsule);
+    return;
+  }
+#ifdef SWIGPYTHON_BUILTIN
+  if (Py_TYPE((PyObject *)sobj) != SwigPyObject_Type())
+    return;
+#endif
+  interp = capsule ? 0 : SWIG_Python_InterpreterData();
+  if (interp && interp->capsule) {
+    sobj->capsule = interp->capsule;
+    SWIG_Py_INCREF(sobj->capsule);
+  }
 }
 
 /* Clear the weak references to a wrapper being freed. A free-threaded build calls PyObject_ClearWeakRefs() without first
@@ -2192,21 +2911,57 @@ SwigPyObject_ClearWeakRefs(SwigPyObject *sobj) {
 #endif
 }
 
+/* Set the TypeError reporting the memory leak of the C/C++ object of type ty, as the wrapper owning it has no destructor to call.
+   It names the Python class of the wrapper, type, if there is one and its name can be found, otherwise ty. */
+SWIGRUNTIME void
+SWIG_Python_SetMemoryLeakError(PyTypeObject *type, swig_type_info *ty) {
+  PyObject *name = type ? SWIG_PyType_GetFullyQualifiedName(type) : 0;
+  if (!name) {
+    const char *tyname = SWIG_TypePrettyName(ty);
+    PyErr_Clear();
+    name = PyUnicode_FromString(tyname ? tyname : "unknown");
+  }
+  if (name) {
+    PyErr_Format(PyExc_TypeError, "Swig detected a memory leak in type '%S': no callable destructor found.", name);
+    SWIG_Py_DECREF(name);
+  }
+}
+
+/* Release the reference held on the chained objects of an object being deallocated. Each object is unlinked before it is
+   freed, as freeing the rest of a long chain from its own deallocation would recurse and overflow the C stack. An object
+   also referenced from elsewhere stays alive and keeps the rest of the chain. */
+SWIGRUNTIME void
+SwigPyObject_ReleaseChain(PyObject *next)
+{
+  while (next) {
+    PyObject *obj = next;
+    next = 0;
+    if (Py_REFCNT(obj) == 1) {
+      next = ((SwigPyObject *)obj)->next;
+      ((SwigPyObject *)obj)->next = 0;
+    }
+    SWIG_Py_DECREF(obj);
+  }
+}
+
 SWIGRUNTIME void
 SwigPyObject_dealloc(PyObject *v)
 {
   SwigPyObject *sobj = (SwigPyObject *) v;
   PyTypeObject *tp = Py_TYPE(v);
   PyObject *next = sobj->next;
-  PyObject *capsule = 0;
+  /* Release the capsule last as it must outlive the use of the type's data below. It is taken out of the wrapper first,
+     so that the destructor wrapper disowning the wrapper does not release it. */
+  PyObject *capsule = sobj->capsule;
+  sobj->capsule = 0;
   SwigPyObject_ClearWeakRefs(sobj);
   if (sobj->own == SWIG_POINTER_OWN) {
     swig_type_info *ty = sobj->ty;
-    SwigPyClientData *data = ty ? (SwigPyClientData *) ty->clientdata : 0;
+    /* The class data of the interpreter that made the wrapper, which can be freed while another interpreter is current */
+    SwigPyInterpreterData *interp =
+        capsule ? (SwigPyInterpreterData *) PyCapsule_GetPointer(capsule, SWIGPY_INTERPRETER_CAPSULE_NAME) : SWIG_Python_InterpreterData();
+    SwigPyClientData *data = SWIG_Python_InterpreterClientData(ty, interp);
     PyObject *destroy = data ? data->destroy : 0;
-    /* The reference this wrapper holds on the capsule, released last as the capsule must outlive the use of data below */
-    if (SwigPyObject_OwnHoldsCapsule(tp))
-      capsule = Swig_Capsule_global;
     if (destroy) {
       /* destroy is always a VARARGS method */
       PyObject *res;
@@ -2244,12 +2999,21 @@ SwigPyObject_dealloc(PyObject *v)
     } 
 #if !defined(SWIG_PYTHON_SILENT_MEMLEAK)
     else {
-      const char *name = SWIG_TypePrettyName(ty);
-      printf("swig/python detected a memory leak of type '%s', no destructor found.\n", (name ? name : "unknown"));
+      /* Reported as for a -builtin object by SwigPyBuiltin_destructor_closure(), keeping any exception set */
+      PyObject *type = NULL;
+      PyObject *value = NULL;
+      PyObject *traceback = NULL;
+      PyObject *deallocname;
+      PyErr_Fetch(&type, &value, &traceback);
+      SWIG_Python_SetMemoryLeakError(data ? (PyTypeObject *)data->klass : 0, ty);
+      deallocname = PyUnicode_FromString("SwigPyObject_dealloc");
+      PyErr_WriteUnraisable(deallocname);
+      SWIG_Py_XDECREF(deallocname);
+      PyErr_Restore(type, value, traceback);
     }
 #endif
   }
-  SWIG_Py_XDECREF(next);
+  SwigPyObject_ReleaseChain(next);
   SWIG_Py_XDECREF(sobj->swigdict);
   if (PyType_IS_GC(tp)) {
     PyObject_GC_Del(v);
@@ -2440,6 +3204,7 @@ SwigPyObject_TypeOnce(void) {
       return NULL;
     type_init = 1;
   }
+  SWIG_Py_INCREF((PyObject *)&swigpyobject_type);
   return &swigpyobject_type;
 #else
   static PyMemberDef SwigPyObject_members[] = {
@@ -2466,7 +3231,6 @@ SwigPyObject_TypeOnce(void) {
     slots
   };
   PyObject *pytype = PyType_FromSpec(&spec);
-  PyObject *runtime_data_module = SWIG_runtime_data_module();
 #if !defined(Py_LIMITED_API)
 /* While this __dictoffset__ is only used with the builtin wrappers, SwigPyObject ought to be
    identical when created for use by proxy class wrappers in case it is shared across multiple modules. */
@@ -2478,12 +3242,7 @@ SwigPyObject_TypeOnce(void) {
   }
 #endif
 #endif
-  if (pytype && PyModule_AddObject(runtime_data_module, "SwigPyObject", pytype) != 0) {
-    SWIG_Py_DECREF(pytype);
-    return NULL;
-  }
-  SWIG_Py_XINCREF(pytype);
-  return (PyTypeObject *)pytype;
+  return SWIG_Python_AddRuntimeType("SwigPyObject", pytype);
 #endif
 }
 
@@ -2491,20 +3250,15 @@ SWIGRUNTIME PyObject *
 SwigPyObject_New(void *ptr, swig_type_info *ty, int own)
 {
   PyTypeObject *type = SwigPyObject_Type();
-  SwigPyObject *sobj = type ? PyObject_New(SwigPyObject, type) : 0;
+  SwigPyObject *sobj = type ? PyObject_New(SwigPyObject, type) : (SwigPyObject *) SWIG_Python_NoInterpreterData();
   if (sobj) {
     sobj->ptr  = ptr;
     sobj->ty   = ty;
-    sobj->own  = own;
     sobj->next = 0;
     sobj->swigdict = 0;
     sobj->weakreflist = 0;
-    if (own == SWIG_POINTER_OWN) {
-      /* Obtain a reference to the Python capsule wrapping the module information, so that the
-       * module information is correctly destroyed after all SWIG python objects have been freed
-       * by the GC (and corresponding destructors invoked) */
-      SWIG_Py_XINCREF(Swig_Capsule_global);
-    }
+    sobj->capsule = 0;
+    SwigPyObject_SetOwn(sobj, own);
   }
   return (PyObject *)sobj;
 }
@@ -2553,25 +3307,30 @@ SwigPyPacked_compare(SwigPyPacked *v, SwigPyPacked *w)
 
 SWIGRUNTIME PyTypeObject* SwigPyPacked_TypeOnce(void);
 
+/* The SwigPyPacked type of the current (sub-)interpreter, NULL if it has no runtime data */
 SWIGRUNTIME PyTypeObject*
 SwigPyPacked_Type(void) {
-  static PyTypeObject *SWIG_STATIC_POINTER(type) = SwigPyPacked_TypeOnce();
-  return type;
+  SwigPyInterpreterData *interp = SWIG_Python_InterpreterData();
+  if (interp && !interp->packed_type)
+    interp->packed_type = SwigPyPacked_TypeOnce();
+  return interp ? interp->packed_type : 0;
 }
 
 SWIGRUNTIMEINLINE int
-SwigPyPacked_Check(PyObject *op) {
-  PyTypeObject *target_tp = SwigPyPacked_Type();
-  PyTypeObject *op_type = Py_TYPE(op);
+SwigPyPacked_Check(PyObject *obj) {
+  /* SwigPyPacked_Type() is not used, as it creates the type if it does not exist yet and can set an exception. No object can be of a type not created yet. */
+  SwigPyInterpreterData *interp = SWIG_Python_InterpreterData();
+  PyTypeObject *target_tp = interp ? interp->packed_type : 0;
+  PyTypeObject *obj_type = Py_TYPE(obj);
   /* Check for an exact match to SwigPyPacked */
-  if (op_type == target_tp) {
+  if (obj_type == target_tp) {
     return 1;
   } else {
     /* Fallback for multiple modules */
 #ifdef Py_LIMITED_API
-    return SWIG_Python_IsRuntimeType(op_type, "SwigPyPacked");
+    return SWIG_Python_IsRuntimeType(obj_type, "SwigPyPacked");
 #else
-    return strcmp(op_type->tp_name, SWIG_RUNTIME_MODULE ".SwigPyPacked") == 0;
+    return strcmp(obj_type->tp_name, SWIG_RUNTIME_MODULE ".SwigPyPacked") == 0;
 #endif
   }
 }
@@ -2672,6 +3431,7 @@ SwigPyPacked_TypeOnce(void) {
       return NULL;
     type_init = 1;
   }
+  SWIG_Py_INCREF((PyObject *)&swigpypacked_type);
   return &swigpypacked_type;
 #else
   PyType_Slot slots[] = {
@@ -2689,14 +3449,7 @@ SwigPyPacked_TypeOnce(void) {
     Py_TPFLAGS_DEFAULT,
     slots
   };
-  PyObject *pytype = PyType_FromSpec(&spec);
-  PyObject *runtime_data_module = SWIG_runtime_data_module();
-  if (pytype && PyModule_AddObject(runtime_data_module, "SwigPyPacked", pytype) != 0) {
-    SWIG_Py_DECREF(pytype);
-    return NULL;
-  }
-  SWIG_Py_XINCREF(pytype);
-  return (PyTypeObject *)pytype;
+  return SWIG_Python_AddRuntimeType("SwigPyPacked", PyType_FromSpec(&spec));
 #endif
 }
 
@@ -2704,7 +3457,7 @@ SWIGRUNTIME PyObject *
 SwigPyPacked_New(void *ptr, size_t size, swig_type_info *ty)
 {
   PyTypeObject *type = SwigPyPacked_Type();
-  SwigPyPacked *sobj = type ? PyObject_New(SwigPyPacked, type) : 0;
+  SwigPyPacked *sobj = type ? PyObject_New(SwigPyPacked, type) : (SwigPyPacked *) SWIG_Python_NoInterpreterData();
   if (sobj) {
     void *pack = malloc(size);
     if (pack) {
@@ -2739,14 +3492,16 @@ SwigPyPacked_UnpackData(PyObject *obj, void *ptr, size_t size)
  * pointers/data manipulation
  * ----------------------------------------------------------------------------- */
 
-static PyObject *Swig_This_global = NULL;
-
+/* The name of the 'this' attribute in the current (sub-)interpreter, or NULL with an exception set if it has no runtime data */
 SWIGRUNTIME PyObject *
 SWIG_This(void)
 {
-  if (Swig_This_global == NULL)
-    Swig_This_global = PyUnicode_FromString("this");
-  return Swig_This_global;
+  SwigPyInterpreterData *interp = SWIG_Python_InterpreterData();
+  if (!interp)
+    return (PyObject *) SWIG_Python_NoInterpreterData();
+  if (!interp->this_string)
+    interp->this_string = PyUnicode_FromString("this");
+  return interp->this_string;
 }
 
 /* Returns a new reference to the 'this' object */
@@ -2763,13 +3518,10 @@ SWIG_Python_GetSwigThis(PyObject *pyobj)
 #ifdef SWIGPYTHON_BUILTIN
   obj = NULL;
   if (PyWeakref_CheckProxy(pyobj)) {
-#if PY_VERSION_HEX >= 0x030d0000
-    if (PyWeakref_GetRef(pyobj, &obj) <= 0)
-      obj = NULL;
-#else
-    obj = PyWeakref_GetObject(pyobj);
-    SWIG_Py_XINCREF(obj);
-#endif
+    /* A proxy passes on getting the 'this' attribute to the object it refers to, which returns itself */
+    PyObject *this_string = SWIG_This();
+    if (!this_string || SWIG_PyObject_GetOptionalAttr(pyobj, this_string, &obj) < 0)
+      PyErr_Clear();
     if (obj && SwigPyObject_Check(obj))
       return (SwigPyObject*) obj;
     SWIG_Py_XDECREF(obj);
@@ -2777,9 +3529,12 @@ SWIG_Python_GetSwigThis(PyObject *pyobj)
   return NULL;
 #else
 
-  obj = 0;
-
-  SWIG_PyObject_GetOptionalAttr(pyobj, SWIG_This(), &obj);
+  {
+    PyObject *this_string = SWIG_This();
+    obj = 0;
+    if (this_string)
+      SWIG_PyObject_GetOptionalAttr(pyobj, this_string, &obj);
+  }
   if (!obj) {
     if (PyErr_Occurred()) PyErr_Clear();
     return 0;
@@ -2885,38 +3640,36 @@ SWIG_Python_ConvertPtrAndOwn(PyObject *obj, void **ptr, swig_type_info *ty, int 
     }
   } else {
     if (implicit_conv) {
-      SwigPyClientData *data = ty ? (SwigPyClientData *) ty->clientdata : 0;
-      if (data && !data->implicitconv) {
-        PyObject *klass = data->klass;
-        if (klass) {
-          PyObject *impconv;
-          data->implicitconv = 1; /* avoid recursion and call 'explicit' constructors*/
-          impconv = SWIG_Python_CallFunctor(klass, obj);
-          data->implicitconv = 0;
-          if (PyErr_Occurred()) {
-            PyErr_Clear();
-            impconv = 0;
-          }
-          if (impconv) {
-            SwigPyObject *iobj = SWIG_Python_GetSwigThis(impconv);
-            if (iobj) {
-              void *vptr;
-              res = SWIG_Python_ConvertPtrAndOwn((PyObject*)iobj, &vptr, ty, 0, 0);
-              if (SWIG_IsOK(res)) {
-                if (ptr) {
-                  *ptr = vptr;
-                  /* transfer the ownership to 'ptr' */
-                  SwigPyObject_SetOwn(iobj, 0);
-                  res = SWIG_AddCast(res);
-                  res = SWIG_AddNewMask(res);
-                } else {
-                  res = SWIG_AddCast(res);		    
-                }
+      SwigPyClientData *data = SWIG_Python_ClientData(ty);
+      PyObject *klass = data ? data->klass : 0;
+      PyObject *key = 0;
+      /* marked to avoid recursion and to make 'explicit' constructors fail */
+      if (klass && !SWIG_Python_ImplicitConvRunning(data) && (key = SWIG_Python_SetImplicitConvRunning(data)) != 0) {
+        PyObject *impconv = SWIG_Python_CallFunctor(klass, obj);
+        if (PyErr_Occurred()) {
+          PyErr_Clear();
+          impconv = 0;
+        }
+        SWIG_Python_ClearImplicitConvRunning(key);
+        if (impconv) {
+          SwigPyObject *iobj = SWIG_Python_GetSwigThis(impconv);
+          if (iobj) {
+            void *vptr;
+            res = SWIG_Python_ConvertPtrAndOwn((PyObject*)iobj, &vptr, ty, 0, 0);
+            if (SWIG_IsOK(res)) {
+              if (ptr) {
+                *ptr = vptr;
+                /* transfer the ownership to 'ptr' */
+                SwigPyObject_SetOwn(iobj, 0);
+                res = SWIG_AddCast(res);
+                res = SWIG_AddNewMask(res);
+              } else {
+                res = SWIG_AddCast(res);
               }
-              SWIG_Py_DECREF((PyObject *)iobj);
             }
-            SWIG_Py_DECREF(impconv);
+            SWIG_Py_DECREF((PyObject *)iobj);
           }
+          SWIG_Py_DECREF(impconv);
         }
       }
       if (!SWIG_IsOK(res) && obj == Py_None) {
@@ -2991,6 +3744,13 @@ SWIG_Python_ConvertPacked(PyObject *obj, void *ptr, size_t sz, swig_type_info *t
  * Create a new pointer object
  * ----------------------------------------------------------------------------- */
 
+SWIGRUNTIME int
+SWIG_Python_SetSwigThis(PyObject *inst, PyObject *swig_this)
+{
+  PyObject *this_string = SWIG_This();
+  return this_string ? PyObject_SetAttr(inst, this_string, swig_this) : -1;
+}
+
 /*
   Create a new instance object, without calling __init__, and set the
   'this' attribute.
@@ -3004,7 +3764,7 @@ SWIG_Python_NewShadowInstance(SwigPyClientData *data, PyObject *swig_this)
   if (newraw) {
     inst = PyObject_Call(newraw, data->newargs, NULL);
     if (inst) {
-      if (PyObject_SetAttr(inst, SWIG_This(), swig_this) == -1) {
+      if (SWIG_Python_SetSwigThis(inst, swig_this) == -1) {
         SWIG_Py_DECREF(inst);
         inst = 0;
       }
@@ -3022,11 +3782,9 @@ SWIG_Python_NewShadowInstance(SwigPyClientData *data, PyObject *swig_this)
         inst = newfn((PyTypeObject *)data->newargs, empty_args, empty_kwargs);
         SWIG_Py_DECREF(empty_kwargs);
         if (inst) {
-          if (PyObject_SetAttr(inst, SWIG_This(), swig_this) == -1) {
+          if (SWIG_Python_SetSwigThis(inst, swig_this) == -1) {
             SWIG_Py_DECREF(inst);
             inst = 0;
-          } else {
-            PyType_Modified(Py_TYPE(inst));
           }
         }
       }
@@ -3036,12 +3794,6 @@ SWIG_Python_NewShadowInstance(SwigPyClientData *data, PyObject *swig_this)
   return inst;
 }
 
-SWIGRUNTIME int
-SWIG_Python_SetSwigThis(PyObject *inst, PyObject *swig_this)
-{
-  return PyObject_SetAttr(inst, SWIG_This(), swig_this);
-} 
-
 
 SWIGINTERN PyObject *
 SWIG_Python_InitShadowInstance(PyObject *args) {
@@ -3049,7 +3801,12 @@ SWIG_Python_InitShadowInstance(PyObject *args) {
   if (!SWIG_Python_UnpackTuple(args, "swiginit", 2, 2, obj)) {
     return NULL;
   } else {
-    SwigPyObject *sthis = SWIG_Python_GetSwigThis(obj[0]);
+    SwigPyObject *sthis = NULL;
+    /* 'this' is not normally set yet, so we can usually skip the GetSwigThis,
+       which is expensive in limited API builds (since it calls
+       SWIG_PyObject_GetOptionalAttr which may raise and handle an exception) */
+    if (PyObject_HasAttr(obj[0], SWIG_This()))
+      sthis = SWIG_Python_GetSwigThis(obj[0]);
     if (sthis) {
       SWIG_Py_DECREF(SwigPyObject_append((PyObject*) sthis, obj[1]));
       SWIG_Py_DECREF((PyObject *)sthis);
@@ -3072,10 +3829,14 @@ SWIG_Python_NewPointerObj(PyObject *self, void *ptr, swig_type_info *type, int f
   if (!ptr)
     return SWIG_Py_Void();
 
-  clientdata = type ? (SwigPyClientData *)(type->clientdata) : 0;
+  clientdata = SWIG_Python_ClientData(type);
   own = (flags & SWIG_POINTER_OWN) ? SWIG_POINTER_OWN : 0;
-  if (clientdata && clientdata->pytype) {
+  /* The -builtin object being initialized, self, needs the class data only when it was initialized before, so that it can be
+     initialized after the class data is released at the end of the interpreter, such as by a __del__ method */
+  if ((clientdata && clientdata->pytype) || ((flags & SWIG_BUILTIN_TP_INIT) && !((SwigPyObject *)self)->ptr)) {
     SwigPyObject *newobj;
+    PyObject *next = 0;
+    int track = 0;
     if (flags & SWIG_BUILTIN_TP_INIT) {
       newobj = (SwigPyObject*) self;
       if (newobj->ptr) {
@@ -3085,34 +3846,47 @@ SWIG_Python_NewPointerObj(PyObject *self, void *ptr, swig_type_info *type, int f
         allocfunc alloc = (allocfunc)PyType_GetSlot(clientdata->pytype, Py_tp_alloc);
 #endif
         PyObject *next_self = alloc(clientdata->pytype, 0);
-        while (newobj->next)
-	  newobj = (SwigPyObject *) newobj->next;
+        if (!next_self)
+          return SWIG_Py_Void();
+        /* Chained straight after self, as SwigPyObject_append() does, as finding the end of a long chain is slow */
+        /* TODO: make thread-safe for free-threaded Python, as another thread can follow the chain before the members are set */
+        next = newobj->next;
         newobj->next = next_self;
         newobj = (SwigPyObject *)next_self;
         newobj->swigdict = 0;
         newobj->weakreflist = 0;
+        newobj->capsule = 0;
       }
     } else {
-      newobj = PyObject_New(SwigPyObject, clientdata->pytype);
+      /* A garbage collected object is tracked once its members are set, as tracking it visits them in a debug build of Python */
+      track = PyType_IS_GC(clientdata->pytype);
+      newobj = track ? PyObject_GC_New(SwigPyObject, clientdata->pytype) : PyObject_New(SwigPyObject, clientdata->pytype);
       if (newobj) {
         newobj->swigdict = 0;
         newobj->weakreflist = 0;
+        newobj->capsule = 0;
       }
     }
     if (newobj) {
       newobj->ptr = ptr;
       newobj->ty = type;
       newobj->own = own;
-      newobj->next = 0;
+      newobj->next = next;
+      if (track)
+        PyObject_GC_Track(newobj);
       return (PyObject*) newobj;
     }
     return SWIG_Py_Void();
   }
 
-  assert(!(flags & SWIG_BUILTIN_TP_INIT));
+  if (flags & SWIG_BUILTIN_TP_INIT) {
+    PyErr_SetString(PyExc_RuntimeError, "cannot initialize a SWIG object again after its class was released");
+    return SWIG_Py_Void();
+  }
 
   robj = SwigPyObject_New(ptr, type, own);
-  if (robj && clientdata && !(flags & SWIG_POINTER_NOSHADOW)) {
+  /* The class data has no class once it is released at the end of the interpreter */
+  if (robj && clientdata && clientdata->klass && !(flags & SWIG_POINTER_NOSHADOW)) {
     PyObject *inst = SWIG_Python_NewShadowInstance(clientdata, robj);
     SWIG_Py_DECREF(robj);
     robj = inst;
@@ -3135,16 +3909,24 @@ SWIG_Python_NewPackedObj(void *ptr, size_t sz, swig_type_info *type) {
 void *SWIG_ReturnGlobalTypeList(void *);
 #endif
 
-static PyObject *Swig_TypeCache_global = NULL;
-
-/* The python cached type query */
+/* The dict caching the types found by SWIG_Python_TypeQuery() in the current (sub-)interpreter, NULL if it has no runtime data */
 SWIGRUNTIME PyObject *
 SWIG_Python_TypeCache(void) {
-  if (Swig_TypeCache_global == NULL) {
-    Swig_TypeCache_global = PyDict_New();
-  }
-  return Swig_TypeCache_global;
+  SwigPyInterpreterData *interp = SWIG_Python_InterpreterData();
+  if (interp && !interp->type_cache)
+    interp->type_cache = PyDict_New();
+  return interp ? interp->type_cache : 0;
 }
+
+/* The capsule wrapping the module information is also kept in the state dict of the main interpreter, so that a module first
+   imported into a (sub-)interpreter using no other module joins the list of the modules of the other interpreters, which unifies
+   their types. The limited API has no PyInterpreterState_Main() to find the main interpreter and Python before 3.8 has no
+   PyInterpreterState_GetDict(). A module then starts a new list, joined to the other list but with its types not unified
+   when a module of the other list is imported. The capsule and even the state dict can be created by a sub-interpreter,
+   which they then outlive. */
+#if !defined(SWIG_LINK_RUNTIME) && !defined(Py_LIMITED_API) && PY_VERSION_HEX >= 0x03080000
+# define SWIGPY_PROCESS_CAPSULE
+#endif
 
 SWIGRUNTIME swig_module_info *
 SWIG_Python_GetModule(void *SWIGUNUSEDPARM(clientdata)) {
@@ -3160,69 +3942,258 @@ SWIG_Python_GetModule(void *SWIGUNUSEDPARM(clientdata)) {
     PyErr_Clear();
     type_pointer = (void *)0;
   }
+#ifdef SWIGPY_PROCESS_CAPSULE
+  /* The first module used in a (sub-)interpreter adds the capsule kept in the main interpreter */
+  if (!type_pointer) {
+    PyObject *dict = PyInterpreterState_GetDict(PyInterpreterState_Main());
+    PyObject *capsule = 0;
+    if (dict)
+      SWIG_PyDict_GetItemStringRef(dict, SWIGPY_CAPSULE_NAME, &capsule);
+    if (capsule && PyCapsule_IsValid(capsule, SWIGPY_CAPSULE_NAME)) {
+      type_pointer = PyCapsule_GetPointer(capsule, SWIGPY_CAPSULE_NAME);
+      if (SWIG_Python_AddRuntimeObject(SWIGPY_CAPSULE_ATTR_NAME, capsule) != 0) {
+        SWIG_Py_DECREF(capsule);
+        type_pointer = (void *)0;
+      }
+    } else {
+      SWIG_Py_XDECREF(capsule);
+    }
+    if (PyErr_Occurred())
+      PyErr_Clear();
+  }
+#endif
 #endif
   return (swig_module_info *) type_pointer;
 }
 
 
-#if defined(SWIG_REFCNT_DEBUG)
-#define SWIG_PYOBJ_REFCNT(OBJ) fprintf(stdout, "" #OBJ " count %ld\n", (OBJ ? Py_REFCNT(OBJ) : 0))
-#else
-#define SWIG_PYOBJ_REFCNT(OBJ)
+/* The module_clientdata of a swig_module_info, as SwigPyClientData is the clientdata of a swig_type_info. The module that
+   created the capsule wrapping the module information uses it to clear the runtime data of every module using the capsule and
+   to make every module in the list of the modules forget the runtime data at the end of Py_FinalizeEx(). Every module must be
+   cleared to forget its pointer to the capsule, so the module_clientdata of any version is used. A later release can only add
+   members after these and increase SWIGPY_MODULE_CLIENTDATA_VERSION, checking the version before using one. */
+typedef struct {
+  int version;
+  void (*clear)(swig_module_info *swig_module, PyObject *capsule);
+  void (*forget)(swig_module_info *swig_module);
+} SwigPyModuleClientData;
+
+#define SWIGPY_MODULE_CLIENTDATA_VERSION 1
+
+SWIGRUNTIME SwigPyModuleClientData *
+SWIG_Python_GetModuleClientData(swig_module_info *swig_module) {
+  return (SwigPyModuleClientData *) swig_module->module_clientdata;
+}
+
+#ifndef SWIGPYTHON_BUILTIN
+/* Clear the class data of a type and of the equivalent types that SWIG_TypeClientData() gave it to */
+SWIGRUNTIME void
+SWIG_Python_TypeClearClientData(swig_type_info *ty, void *clientdata) {
+  swig_cast_info *head;
+  ty->clientdata = 0;
+  for (head = ty->cast; head; head = head->next) {
+    swig_cast_info *cast;
+    for (cast = head; (unsigned int)(cast - head) <= head->value; cast++) {
+      if (!cast->converter && cast->type->clientdata == clientdata)
+        SWIG_Python_TypeClearClientData(cast->type, clientdata);
+    }
+  }
+}
 #endif
 
-static int interpreter_counter = 0; /* how many (sub-)interpreters are using swig_module's types */
+/* Whether an interpreter still uses the class data in the list starting with data */
+SWIGRUNTIME int
+SWIG_Python_ClientDataUsed(SwigPyClientData *data) {
+  for (; data; data = data->next) {
+    if (data->interp)
+      return 1;
+  }
+  return 0;
+}
+
+/* Called for every module in the list of the modules when a capsule wrapping the module information is destroyed, after the
+   runtime data of every (sub-)interpreter using the capsule. The module forgets the capsule if it uses it. It also forgets the
+   runtime data record it last used, which another module can have allocated and frees. It frees the class data of its types
+   that no interpreter uses and the runtime data records it allocated that are reset.
+   Without SWIGPY_PROCESS_CAPSULE, another interpreter can still use some of the types through another capsule: the first module
+   imported into a sub-interpreter can create a capsule, whose list of modules a module imported into both interpreters then
+   joins to the list of the other capsule. The class data that an interpreter still uses and the records still in use are left
+   as they are until the other capsule is destroyed. */
+SWIGRUNTIME void
+SWIG_Python_ClearModule(swig_module_info *swig_module, PyObject *capsule) {
+  SwigPyInterpreterData **link = &Swig_InterpreterData_allocated;
+  size_t i;
+  Swig_InterpreterData_global = NULL;
+  if (Swig_Capsule_global == capsule)
+    Swig_Capsule_global = NULL;
+  for (i = 0; i < swig_module->size; ++i) {
+    swig_type_info *ty = swig_module->types[i];
+    SwigPyClientData *data = (SwigPyClientData *) ty->clientdata;
+    SwigPyClientData *next;
+    /* The class data in a list that no interpreter uses is reset, so it is freed without releasing anything */
+    if (!data || SWIG_Python_ClientDataUsed(data))
+      continue;
+#ifdef SWIGPYTHON_BUILTIN
+    /* The class data list of a -builtin class starts with a static variable, as no module using the capsule has proxy classes */
+    next = data->next;
+    data->next = 0;
+#else
+    if (!ty->owndata)
+      continue;
+    SWIG_Python_TypeClearClientData(ty, data);
+    ty->owndata = 0;
+    next = data;
+#endif
+    while (next) {
+      data = next;
+      next = data->next;
+      free(data);
+    }
+  }
+  while (*link) {
+    SwigPyInterpreterData *interp = *link;
+    /* A record still in use is kept, as its capsule did not keep the capsule wrapping the module information */
+    if (interp->id == -1 && !interp->capsule) {
+      *link = interp->next;
+      free(interp);
+    } else {
+      link = &interp->next;
+    }
+  }
+}
+
+/* Called for every module in the list of the modules at the end of Py_FinalizeEx(), once the Python runtime has ended. The
+   runtime data is normally cleared by then, but not when an object leaked past Py_FinalizeEx(), such as an owning wrapper whose
+   last reference is never released, keeps the capsule wrapping the module information. The module then forgets the Python
+   objects it kept without releasing them, as the Python API can no longer be used, so that the next Python runtime neither uses
+   nor releases them. A record kept by such an object is left as it is: its capsule is set, so it is neither reused nor freed,
+   and no module finds it once the cached record is forgotten. */
+SWIGRUNTIME void
+SWIG_Python_ForgetModule(swig_module_info *swig_module) {
+  size_t i;
+  for (i = 0; i < swig_module->size; ++i) {
+    swig_type_info *ty = swig_module->types[i];
+#ifdef SWIGPYTHON_BUILTIN
+    SwigPyClientData *data = (SwigPyClientData *) ty->clientdata;
+#else
+    SwigPyClientData *data = ty->owndata ? (SwigPyClientData *) ty->clientdata : 0;
+#endif
+    for (; data; data = data->next) {
+      SwigPyClientData *next = data->next;
+      memset(data, 0, sizeof(SwigPyClientData));
+      data->next = next;
+    }
+  }
+  Swig_InterpreterData_global = NULL;
+  Swig_Capsule_global = NULL;
+}
+
+/* Set the module_clientdata of a module so that the module that created the capsule can call SWIG_Python_ClearModule() and
+   SWIG_Python_ForgetModule() for it */
+SWIGRUNTIME void
+SWIG_Python_SetModuleClientData(swig_module_info *swig_module) {
+  static SwigPyModuleClientData module_clientdata = { SWIGPY_MODULE_CLIENTDATA_VERSION, SWIG_Python_ClearModule, SWIG_Python_ForgetModule };
+  swig_module->module_clientdata = &module_clientdata;
+}
+
+/* The module whose list of modules SWIG_Python_ForgetModules() goes through, set while the function is registered */
+static swig_module_info *Swig_ForgetModules_module = NULL;
+
+/* Registered with Py_AtExit() by the module creating the capsule wrapping the module information, once for each Python runtime,
+   which Py_Initialize() sets up and Py_FinalizeEx() tears down, as Py_FinalizeEx() forgets the functions after calling them.
+   One function goes through the list of the modules, as Py_AtExit() takes at most 32 functions. */
+SWIGRUNTIME void
+SWIG_Python_ForgetModules(void) {
+  swig_module_info *head = Swig_ForgetModules_module;
+  swig_module_info *iter = head;
+  Swig_ForgetModules_module = NULL;
+  do {
+    SwigPyModuleClientData *module_clientdata = SWIG_Python_GetModuleClientData(iter);
+    if (module_clientdata)
+      module_clientdata->forget(iter);
+    iter = iter->next;
+  } while (iter != head);
+}
 
 SWIGRUNTIME void
 SWIG_Python_DestroyModule(PyObject *obj)
 {
-  swig_module_info *swig_module = (swig_module_info *) PyCapsule_GetPointer(obj, SWIGPY_CAPSULE_NAME);
-  swig_type_info **types = swig_module->types;
-  size_t i;
-  if (--interpreter_counter != 0) /* another sub-interpreter may still be using the swig_module's types */
-    return;
-  for (i = 0; i < swig_module->size; ++i) {
-    swig_type_info *ty = types[i];
-    if (ty->owndata) {
-      SwigPyClientData *data = (SwigPyClientData *) ty->clientdata;
-      ty->clientdata = 0;
-      if (data) SwigPyClientData_Del(data);
-    }
-  }
-  SWIG_PYOBJ_REFCNT(Swig_This_global);
-  SWIG_Py_XDECREF(Swig_This_global);
-  Swig_This_global = NULL;
-
-  SWIG_PYOBJ_REFCNT(Swig_Globals_global);
-  SWIG_Py_XDECREF(Swig_Globals_global);
-  Swig_Globals_global = NULL;
-
-  SWIG_PYOBJ_REFCNT(Swig_TypeCache_global);
-  SWIG_Py_XDECREF(Swig_TypeCache_global);
-  Swig_TypeCache_global = NULL;
-
-  SWIG_PYOBJ_REFCNT(Swig_Capsule_global);
-  Swig_Capsule_global = NULL;
-
-  SWIG_PYOBJ_REFCNT(Swig_runtime_data_module_global);
-  SWIG_Py_XDECREF(Swig_runtime_data_module_global);
-  Swig_runtime_data_module_global = NULL;
+  swig_module_info *head = (swig_module_info *) PyCapsule_GetPointer(obj, SWIGPY_CAPSULE_NAME);
+  swig_module_info *iter = head;
+  do {
+    SwigPyModuleClientData *module_clientdata = SWIG_Python_GetModuleClientData(iter);
+    if (module_clientdata)
+      module_clientdata->clear(iter, obj);
+    iter = iter->next;
+  } while (iter != head);
 }
 
+/* Add the capsule wrapping the module information to the swig_runtime_data module of the current (sub-)interpreter. A module
+   already loaded into another (sub-)interpreter adds the capsule it uses there, as every (sub-)interpreter shares the types.
+   A new capsule is also kept in the state dict of the main interpreter. */
 SWIGRUNTIME void
 SWIG_Python_SetModule(swig_module_info *swig_module) {
-  PyObject *runtime_data_module = SWIG_runtime_data_module();
-  PyObject *pointer = PyCapsule_New((void *) swig_module, SWIGPY_CAPSULE_NAME, SWIG_Python_DestroyModule);
-  if (pointer && runtime_data_module) {
-    if (PyModule_AddObject(runtime_data_module, SWIGPY_CAPSULE_ATTR_NAME, pointer) == 0) {
-      ++interpreter_counter;
+  PyObject *pointer = Swig_Capsule_global;
+  if (pointer) {
+    SWIG_Py_INCREF(pointer);
+    if (SWIG_Python_AddRuntimeObject(SWIGPY_CAPSULE_ATTR_NAME, pointer) != 0)
+      SWIG_Py_DECREF(pointer);
+    return;
+  }
+  /* The destructor is only set once the capsule is added, so that it does not run if adding the capsule fails */
+  pointer = PyCapsule_New((void *) swig_module, SWIGPY_CAPSULE_NAME, 0);
+  if (pointer) {
+    if (SWIG_Python_AddRuntimeObject(SWIGPY_CAPSULE_ATTR_NAME, pointer) == 0) {
+#ifdef SWIGPY_PROCESS_CAPSULE
+      PyObject *dict = PyInterpreterState_GetDict(PyInterpreterState_Main());
+      if (dict)
+        PyDict_SetItemString(dict, SWIGPY_CAPSULE_NAME, pointer);
+#endif
+      PyCapsule_SetDestructor(pointer, SWIG_Python_DestroyModule);
       Swig_Capsule_global = pointer;
+      if (!Swig_ForgetModules_module && Py_AtExit(SWIG_Python_ForgetModules) == 0)
+        Swig_ForgetModules_module = swig_module;
     } else {
       SWIG_Py_DECREF(pointer);
     }
-  } else {
-    SWIG_Py_XDECREF(pointer);
   }
+}
+
+/* Use the list of the modules once swig_module is in it. The runtime data of the (sub-)interpreter keeps a module in the list,
+   to reach every type, and a reference on the capsule wrapping the module information, so that the capsule outlives it. A
+   module loaded after the first one, which created the capsule, keeps the capsule too, so that it adds the capsule to the
+   swig_runtime_data module of another (sub-)interpreter importing it. The pointer is borrowed, as in the first module. It is
+   forgotten when the capsule is destroyed. Returns 0 on success or -1 with an exception set. */
+SWIGRUNTIME int
+SWIG_Python_UseModule(SwigPyInterpreterData *interp, swig_module_info *swig_module) {
+  PyObject *capsule = SWIG_Python_GetRuntimeObject(SWIGPY_CAPSULE_ATTR_NAME);
+#ifdef SWIG_LINK_RUNTIME
+  /* SWIG_InitializeModule() does not call SWIG_Python_SetModule() once SWIG_ReturnGlobalTypeList() returns the list of the
+     modules, but the capsule is still needed to free the runtime data and to forget it at the end of Py_FinalizeEx() */
+  if (!capsule && PyErr_ExceptionMatches(PyExc_AttributeError)) {
+    PyErr_Clear();
+    SWIG_Python_SetModule(swig_module);
+    if (PyErr_Occurred())
+      return -1;
+    capsule = SWIG_Python_GetRuntimeObject(SWIGPY_CAPSULE_ATTR_NAME);
+  }
+#endif
+  if (!interp->modules)
+    interp->modules = swig_module;
+  if (!capsule) {
+    if (!PyErr_ExceptionMatches(PyExc_AttributeError))
+      return -1;
+    PyErr_Clear();
+    return 0;
+  }
+  if (!Swig_Capsule_global && PyCapsule_IsValid(capsule, SWIGPY_CAPSULE_NAME))
+    Swig_Capsule_global = capsule; /* the swig_runtime_data module holds a reference */
+  if (interp->module_capsule) {
+    SWIG_Py_DECREF(capsule);
+  } else {
+    interp->module_capsule = capsule;
+  }
+  return 0;
 }
 
 SWIGRUNTIME swig_type_info *
@@ -3230,14 +4201,15 @@ SWIG_Python_TypeQuery(const char *type)
 {
   swig_type_info *descriptor;
   PyObject *cache = SWIG_Python_TypeCache();
-  PyObject *obj;
-  SWIG_PyDict_GetItemStringRef(cache, type, &obj);
+  PyObject *obj = 0;
+  if (cache)
+    SWIG_PyDict_GetItemStringRef(cache, type, &obj);
   if (obj) {
     descriptor = (swig_type_info *) PyCapsule_GetPointer(obj, NULL);
   } else {
     swig_module_info *swig_module = SWIG_GetModule(0);
     descriptor = SWIG_TypeQueryModule(swig_module, swig_module, type);
-    if (descriptor) {
+    if (descriptor && cache) {
       obj = PyCapsule_New((void*) descriptor, NULL, NULL);
       if (obj) PyDict_SetItemString(cache, type, obj);
     }
@@ -3314,11 +4286,42 @@ SWIG_Python_MustGetPtr(PyObject *obj, swig_type_info *ty, int SWIGUNUSEDPARM(arg
 }
 
 #ifdef SWIGPYTHON_BUILTIN
+/* Look up name in the dictionaries of type and its bases in method resolution order, as _PyType_Lookup() does, but return a new reference.
+   Return NULL with an exception set only if the look up fails. */
+SWIGRUNTIME PyObject *
+SWIG_Python_TypeLookup(PyTypeObject *type, PyObject *name) {
+#ifdef Py_LIMITED_API
+  PyObject *result = NULL;
+  PyObject *mro = PyObject_GetAttrString((PyObject *)type, "__mro__");
+  Py_ssize_t size = mro ? PyTuple_Size(mro) : -1;
+  Py_ssize_t i;
+  for (i = 0; i < size && !result; ++i) {
+    PyObject *dict = PyObject_GetAttrString(PyTuple_GetItem(mro, i), "__dict__");
+    if (!dict)
+      break;
+    result = PyObject_GetItem(dict, name);
+    SWIG_Py_DECREF(dict);
+    if (!result) {
+      if (!PyErr_ExceptionMatches(PyExc_KeyError))
+        break;
+      PyErr_Clear();
+    }
+  }
+  SWIG_Py_XDECREF(mro);
+  return result;
+#else
+  PyObject *result = _PyType_Lookup(type, name);
+  SWIG_Py_XINCREF(result);
+  return result;
+#endif
+}
+
 SWIGRUNTIME int
 SWIG_Python_NonDynamicSetAttr(PyObject *obj, PyObject *name, PyObject *value) {
   PyTypeObject *tp = Py_TYPE(obj);
   PyObject *descr;
   PyObject *encoded_name;
+  PyObject *tpname;
   descrsetfunc f;
   int res = -1;
 
@@ -3332,7 +4335,7 @@ SWIG_Python_NonDynamicSetAttr(PyObject *obj, PyObject *name, PyObject *value) {
   if (!PyBytes_Check(name))
 # endif
   {
-    PyObject *tpname = SWIG_PyType_GetFullyQualifiedName(Py_TYPE(name));
+    tpname = SWIG_PyType_GetFullyQualifiedName(Py_TYPE(name));
     PyErr_Format(PyExc_TypeError, "attribute name must be string, not '%S'", tpname);
     SWIG_Py_DECREF(tpname);
     return -1;
@@ -3340,15 +4343,17 @@ SWIG_Python_NonDynamicSetAttr(PyObject *obj, PyObject *name, PyObject *value) {
     SWIG_Py_INCREF(name);
   }
 
-  if (!tp->tp_dict) {
-    if (PyType_Ready(tp) != 0)
-      goto done;
-  }
-
-  descr = _PyType_Lookup(tp, name);
+  descr = SWIG_Python_TypeLookup(tp, name);
+  if (!descr && PyErr_Occurred())
+    goto done;
   f = NULL;
-  if (descr != NULL)
+  if (descr != NULL) {
+#ifdef Py_LIMITED_API
+    f = (descrsetfunc)PyType_GetSlot(Py_TYPE(descr), Py_tp_descr_set);
+#else
     f = Py_TYPE(descr)->tp_descr_set;
+#endif
+  }
   if (!f) {
     if (PyBytes_Check(name)) {
       encoded_name = name;
@@ -3358,13 +4363,16 @@ SWIG_Python_NonDynamicSetAttr(PyObject *obj, PyObject *name, PyObject *value) {
       if (!encoded_name)
         goto done;
     }
-    PyErr_Format(PyExc_AttributeError, "'%s' object has no attribute '%s'", tp->tp_name, PyBytes_AsString(encoded_name));
+    tpname = SWIG_PyType_GetFullyQualifiedName(tp);
+    PyErr_Format(PyExc_AttributeError, "'%S' object has no attribute '%s'", tpname, PyBytes_AsString(encoded_name));
+    SWIG_Py_DECREF(tpname);
     SWIG_Py_DECREF(encoded_name);
   } else {
     res = f(descr, obj, value);
   }
-  
+
   done:
+  SWIG_Py_XDECREF(descr);
   SWIG_Py_DECREF(name);
   return res;
 }
@@ -3929,16 +4937,16 @@ namespace Swig {
 #define SWIGTYPE_p_gum__SetT_std__size_t_t swig_types[35]
 #define SWIGTYPE_p_gum__SetT_std__size_t_t__const_iterator swig_types[36]
 #define SWIGTYPE_p_gum__TensorT_double_t swig_types[37]
-#define SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t swig_types[38]
-#define SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t swig_types[39]
-#define SWIGTYPE_p_gum__credal__CredalNetT_double_t swig_types[40]
-#define SWIGTYPE_p_gum__dot__DotOptions swig_types[41]
-#define SWIGTYPE_p_gum__learning__BNLearnerT_double_t swig_types[42]
-#define SWIGTYPE_p_gum__learning__IBNLearner swig_types[43]
-#define SWIGTYPE_p_iterator swig_types[44]
-#define SWIGTYPE_p_iterator_category swig_types[45]
-#define SWIGTYPE_p_iterator_safe swig_types[46]
-#define SWIGTYPE_p_msg swig_types[47]
+#define SWIGTYPE_p_gum__credal__CNGL2UT_double_t swig_types[38]
+#define SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t swig_types[39]
+#define SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t swig_types[40]
+#define SWIGTYPE_p_gum__credal__CredalNetT_double_t swig_types[41]
+#define SWIGTYPE_p_gum__dot__DotOptions swig_types[42]
+#define SWIGTYPE_p_gum__learning__BNLearnerT_double_t swig_types[43]
+#define SWIGTYPE_p_gum__learning__IBNLearner swig_types[44]
+#define SWIGTYPE_p_iterator swig_types[45]
+#define SWIGTYPE_p_iterator_category swig_types[46]
+#define SWIGTYPE_p_iterator_safe swig_types[47]
 #define SWIGTYPE_p_node_const_iterator swig_types[48]
 #define SWIGTYPE_p_node_const_iterator_safe swig_types[49]
 #define SWIGTYPE_p_node_iterator swig_types[50]
@@ -4125,6 +5133,24 @@ namespace swig {
 #include "extensions/pyagrumExceptionHandling.h"
 
 
+#include <agrum/CN/inference/inferenceEngine.h>
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(_MSC_VER)
+#  pragma warning(push)
+#  pragma warning(disable : 4996)
+#endif
+static void pyagrumCNInsertModalsFile(gum::credal::InferenceEngine< double >& ie, const std::string& path) {
+  ie.insertModalsFile(path);
+}
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic pop
+#elif defined(_MSC_VER)
+#  pragma warning(pop)
+#endif
+
+
 #include <agrum/CN/inference/CNLoopyPropagation.h>
 #if defined(__GNUC__) || defined(__clang__)
 #  pragma GCC diagnostic push
@@ -4141,6 +5167,56 @@ static void pyagrumCNSaveInference(gum::credal::CNLoopyPropagation< double >& ie
 #elif defined(_MSC_VER)
 #  pragma warning(pop)
 #endif
+
+
+#include <agrum/CN/io/GUM/GumCNReader.h>
+#include <agrum/CN/io/GUM/GumCNWriter.h>
+
+
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(_MSC_VER)
+#  pragma warning(push)
+#  pragma warning(disable : 4996)
+#endif
+static void pyagrumCNComputeBinaryCPTMinMax(gum::credal::CredalNet< double >& cn) { cn.computeBinaryCPTMinMax(); }
+
+static bool pyagrumCNHasComputedBinaryCPTMinMax(const gum::credal::CredalNet< double >& cn) {
+  return cn.hasComputedBinaryCPTMinMax();
+}
+
+static const std::vector< std::vector< double > >& pyagrumCNBinaryCPT(const gum::credal::CredalNet< double >& cn,
+                                                                       bool                                   lower) {
+  return lower ? cn.get_binaryCPT_min() : cn.get_binaryCPT_max();
+}
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic pop
+#elif defined(_MSC_VER)
+#  pragma warning(pop)
+#endif
+
+
+static PyObject* pyagrumCNLinearConstraints(const gum::credal::CredalNet< double >::LinearConstraints& constraints) {
+  const auto vector = [](const std::vector< double >& v) {
+    PyObject* list = PyList_New(static_cast< Py_ssize_t >(v.size()));
+    for (std::size_t i = 0; i < v.size(); ++i)
+      PyList_SetItem(list, static_cast< Py_ssize_t >(i), PyFloat_FromDouble(v[i]));
+    return list;
+  };
+  const auto matrix = [&vector](const std::vector< std::vector< double > >& m) {
+    PyObject* list = PyList_New(static_cast< Py_ssize_t >(m.size()));
+    for (std::size_t i = 0; i < m.size(); ++i)
+      PyList_SetItem(list, static_cast< Py_ssize_t >(i), vector(m[i]));
+    return list;
+  };
+  PyObject* res = PyTuple_New(4);   // PyTuple_SetItem steals the references
+  PyTuple_SetItem(res, 0, matrix(constraints.A));
+  PyTuple_SetItem(res, 1, vector(constraints.b));
+  PyTuple_SetItem(res, 2, matrix(constraints.Aeq));
+  PyTuple_SetItem(res, 3, vector(constraints.beq));
+  return res;
+}
 
 
 #include <agrum/cn.h>
@@ -4192,6 +5268,9 @@ SWIG_AsVal_double (PyObject *obj, double *val)
 #endif
   return res;
 }
+
+
+#include <memory>
 
 
 #include <errno.h>
@@ -4488,14 +5567,14 @@ SWIG_From_std_string  (const std::string& s)
 }
 
 
-  #define SWIG_From_double   PyFloat_FromDouble 
-
-
 SWIGINTERNINLINE PyObject*
   SWIG_From_bool  (bool value)
 {
   return PyBool_FromLong(value ? 1 : 0);
 }
+
+
+  #define SWIG_From_double   PyFloat_FromDouble 
 
 SWIGINTERN std::string gum_credal_CredalNet_Sl_double_Sg____repr__(gum::credal::CredalNet< double > const *self){
    std::stringstream s;
@@ -4503,44 +5582,14 @@ SWIGINTERN std::string gum_credal_CredalNet_Sl_double_Sg____repr__(gum::credal::
    return s.str();
   }
 SWIGINTERN std::string gum_credal_CredalNet_Sl_double_Sg____str__(gum::credal::CredalNet< double > const *self){ return self->toString();}
-SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__setVerbosity(gum::credal::CNMonteCarloSampling< double > *self,bool v){ self->gum::ApproximationScheme::setVerbosity(v); }
-SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__setMinEpsilonRate(gum::credal::CNMonteCarloSampling< double > *self,double rate){ self->gum::ApproximationScheme::setMinEpsilonRate(rate); }
-SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__setMaxIter(gum::credal::CNMonteCarloSampling< double > *self,gum::Size max){ self->gum::ApproximationScheme::setMaxIter(max); }
-SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__setMaxTime(gum::credal::CNMonteCarloSampling< double > *self,double timeout){ self->gum::ApproximationScheme::setMaxTime(timeout); }
-SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__setPeriodSize(gum::credal::CNMonteCarloSampling< double > *self,gum::Size p){ self->gum::ApproximationScheme::setPeriodSize(p); }
-SWIGINTERN bool gum_credal_CNMonteCarloSampling_Sl_double_Sg__verbosity(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::ApproximationScheme::verbosity(); }
-SWIGINTERN double gum_credal_CNMonteCarloSampling_Sl_double_Sg__epsilon(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::ApproximationScheme::epsilon(); }
-SWIGINTERN double gum_credal_CNMonteCarloSampling_Sl_double_Sg__minEpsilonRate(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::ApproximationScheme::minEpsilonRate(); }
-SWIGINTERN gum::Size gum_credal_CNMonteCarloSampling_Sl_double_Sg__maxIter(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::ApproximationScheme::maxIter(); }
-SWIGINTERN double gum_credal_CNMonteCarloSampling_Sl_double_Sg__maxTime(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::ApproximationScheme::maxTime(); }
-SWIGINTERN gum::Size gum_credal_CNMonteCarloSampling_Sl_double_Sg__periodSize(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::ApproximationScheme::periodSize(); }
-SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__enableEpsilon(gum::credal::CNMonteCarloSampling< double > *self){ self->gum::ApproximationScheme::enableEpsilon(); }
-SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__disableEpsilon(gum::credal::CNMonteCarloSampling< double > *self){ self->gum::ApproximationScheme::disableEpsilon(); }
-SWIGINTERN bool gum_credal_CNMonteCarloSampling_Sl_double_Sg__isEnabledEpsilon(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::ApproximationScheme::isEnabledEpsilon(); }
-SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__enableMinEpsilonRate(gum::credal::CNMonteCarloSampling< double > *self){ self->gum::ApproximationScheme::enableMinEpsilonRate(); }
-SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__disableMinEpsilonRate(gum::credal::CNMonteCarloSampling< double > *self){ self->gum::ApproximationScheme::disableMinEpsilonRate(); }
-SWIGINTERN bool gum_credal_CNMonteCarloSampling_Sl_double_Sg__isEnabledMinEpsilonRate(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::ApproximationScheme::isEnabledMinEpsilonRate(); }
-SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__enableMaxIter(gum::credal::CNMonteCarloSampling< double > *self){ self->gum::ApproximationScheme::enableMaxIter(); }
-SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__disableMaxIter(gum::credal::CNMonteCarloSampling< double > *self){ self->gum::ApproximationScheme::disableMaxIter(); }
-SWIGINTERN bool gum_credal_CNMonteCarloSampling_Sl_double_Sg__isEnabledMaxIter(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::ApproximationScheme::isEnabledMaxIter(); }
-SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__enableMaxTime(gum::credal::CNMonteCarloSampling< double > *self){ self->gum::ApproximationScheme::enableMaxTime(); }
-SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__disableMaxTime(gum::credal::CNMonteCarloSampling< double > *self){ self->gum::ApproximationScheme::disableMaxTime(); }
-SWIGINTERN bool gum_credal_CNMonteCarloSampling_Sl_double_Sg__isEnabledMaxTime(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::ApproximationScheme::isEnabledMaxTime(); }
-SWIGINTERN gum::Size gum_credal_CNMonteCarloSampling_Sl_double_Sg__nbrIterations(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::ApproximationScheme::nbrIterations(); }
-SWIGINTERN double gum_credal_CNMonteCarloSampling_Sl_double_Sg__currentTime(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::ApproximationScheme::currentTime(); }
-SWIGINTERN std::string gum_credal_CNMonteCarloSampling_Sl_double_Sg__messageApproximationScheme(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::IApproximationSchemeConfiguration::messageApproximationScheme(); }
-SWIGINTERN std::vector< double,std::allocator< double > > const &gum_credal_CNMonteCarloSampling_Sl_double_Sg__history(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::ApproximationScheme::history(); }
-SWIGINTERN gum::IApproximationSchemeConfiguration const &gum_credal_CNMonteCarloSampling_Sl_double_Sg___asIApproximationSchemeConfiguration(gum::credal::CNMonteCarloSampling< double > const *self){
-    return *(dynamic_cast<const gum::IApproximationSchemeConfiguration *>(self));
+SWIGINTERN void gum_credal_CredalNet_Sl_double_Sg___computeBinaryCPTMinMax(gum::credal::CredalNet< double > *self){ pyagrumCNComputeBinaryCPTMinMax(*self); }
+SWIGINTERN bool gum_credal_CredalNet_Sl_double_Sg___hasComputedBinaryCPTMinMax(gum::credal::CredalNet< double > const *self){ return pyagrumCNHasComputedBinaryCPTMinMax(*self); }
+SWIGINTERN std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &gum_credal_CredalNet_Sl_double_Sg___binaryCPT(gum::credal::CredalNet< double > const *self,bool lower){ return pyagrumCNBinaryCPT(*self, lower); }
+SWIGINTERN PyObject *gum_credal_CredalNet_Sl_double_Sg___linearConstraints__SWIG_0(gum::credal::CredalNet< double > const *self,gum::NodeId id,gum::Idx entry){
+    return pyagrumCNLinearConstraints(self->linearConstraints(id, entry));
   }
-SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__setRepetitiveInd(gum::credal::CNMonteCarloSampling< double > *self,bool const flag){
-    self->gum::credal::InferenceEngine<double>::setRepetitiveInd(flag);
-  }
-SWIGINTERN gum::Tensor< double > gum_credal_CNMonteCarloSampling_Sl_double_Sg__marginalMax__SWIG_0(gum::credal::CNMonteCarloSampling< double > const *self,gum::NodeId const id){
-    return self->gum::credal::InferenceEngine<double>::marginalMax(id);
-  }
-SWIGINTERN gum::Tensor< double > gum_credal_CNMonteCarloSampling_Sl_double_Sg__marginalMin__SWIG_0(gum::credal::CNMonteCarloSampling< double > const *self,gum::NodeId const id){
-    return self->gum::credal::InferenceEngine<double>::marginalMin(id);
+SWIGINTERN PyObject *gum_credal_CredalNet_Sl_double_Sg___linearConstraints__SWIG_1(gum::credal::CredalNet< double > const *self,gum::NodeId id,gum::Instantiation const &ins){
+    return pyagrumCNLinearConstraints(self->linearConstraints(id, ins));
   }
 
 /* Return string from Python obj. NOTE: obj must remain in scope in order
@@ -4639,23 +5688,161 @@ SWIG_AsPtr_std_string (PyObject * obj, std::string **val)
   return SWIG_ERROR;
 }
 
-SWIGINTERN gum::Tensor< double > gum_credal_CNMonteCarloSampling_Sl_double_Sg__marginalMax__SWIG_1(gum::credal::CNMonteCarloSampling< double > const *self,std::string const name){
-    return self->gum::credal::InferenceEngine<double>::marginalMax(name);
+SWIGINTERN void gum_credal_CredalNet_Sl_double_Sg__loadGUM__SWIG_0(gum::credal::CredalNet< double > *self,std::string name,PyObject *binary=nullptr){
+    std::stringstream stream;
+    gum::credal::GumCNReader< double > reader(self, name, PyAgrumHelper::isBinaryGUMFile(name, binary));
+    auto nbErr = reader.proceed();
+    reader.showElegantErrorsAndWarnings(stream);
+    if (nbErr > 0) {
+      reader.showErrorCounts(stream);
+           {                                       std::ostringstream err_stream;        err_stream << stream.str();                    throw(gum::FatalError(err_stream.str()));      }
+    }
   }
-SWIGINTERN gum::Tensor< double > gum_credal_CNMonteCarloSampling_Sl_double_Sg__marginalMin__SWIG_1(gum::credal::CNMonteCarloSampling< double > const *self,std::string const name){
-    return self->gum::credal::InferenceEngine<double>::marginalMin(name);
+
+SWIGINTERN int
+SWIG_AsVal_int (PyObject * obj, int *val)
+{
+  long v;
+  int res = SWIG_AsVal_long (obj, &v);
+  if (SWIG_IsOK(res)) {
+    if ((v < INT_MIN || v > INT_MAX)) {
+      return SWIG_OverflowError;
+    } else {
+      if (val) *val = static_cast< int >(v);
+    }
+  }  
+  return res;
+}
+
+SWIGINTERN void gum_credal_CredalNet_Sl_double_Sg___saveGUM__SWIG_0(gum::credal::CredalNet< double > *self,std::string name,PyObject *binary=nullptr,int indent=gum::defaultJgumIndent()){
+    gum::credal::GumCNWriter< double > writer(PyAgrumHelper::isBinaryGUMFile(name, binary), indent);
+    writer.write(name, *self);
   }
-SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__insertModalsFile(gum::credal::CNMonteCarloSampling< double > *self,std::string const &path){
-    self->gum::credal::InferenceEngine<double>::insertModalsFile(path);
+SWIGINTERN std::string gum_credal_CredalNet_Sl_double_Sg___saveGUMstring__SWIG_0(gum::credal::CredalNet< double > *self,int indent=gum::defaultJgumIndent()){
+    gum::credal::GumCNWriter< double > writer(false, indent);
+    return writer.toString(*self);
   }
-SWIGINTERN std::vector< double,std::allocator< double > > const &gum_credal_CNMonteCarloSampling_Sl_double_Sg__dynamicExpMax(gum::credal::CNMonteCarloSampling< double > const *self,std::string const &varName){
-    return self->gum::credal::InferenceEngine<double>::dynamicExpMax(varName);
+SWIGINTERN void gum_credal_CredalNet_Sl_double_Sg__loadGUMstring(gum::credal::CredalNet< double > *self,std::string const &content){
+    std::stringstream stream;
+    gum::credal::GumCNReader< double > reader(self);
+    auto nbErr = reader.proceedFromString(content);
+    reader.showElegantErrorsAndWarnings(stream);
+    if (nbErr > 0) {
+      reader.showErrorCounts(stream);
+           {                                       std::ostringstream err_stream;        err_stream << stream.str();                    throw(gum::FatalError(err_stream.str()));      }
+    }
   }
-SWIGINTERN std::vector< double,std::allocator< double > > const &gum_credal_CNMonteCarloSampling_Sl_double_Sg__dynamicExpMin(gum::credal::CNMonteCarloSampling< double > const *self,std::string const &varName){
-    return self->gum::credal::InferenceEngine<double>::dynamicExpMin(varName);
+SWIGINTERN std::string gum_credal_CNMonteCarloSampling_Sl_double_Sg____repr__(gum::credal::CNMonteCarloSampling< double > const *self){
+   std::stringstream s;
+   s<<"(pyagrum."<<self->engineName()<<"@"<<std::hex<<self<<") "<<self->toString();
+   return s.str();
+  }
+SWIGINTERN std::string gum_credal_CNMonteCarloSampling_Sl_double_Sg____str__(gum::credal::CNMonteCarloSampling< double > const *self){ return self->toString(); }
+SWIGINTERN PyAgrumListOfTensor *gum_credal_CNMonteCarloSampling_Sl_double_Sg__posteriorVertices__SWIG_0(gum::credal::CNMonteCarloSampling< double > const *self,gum::NodeId const id){
+    return PyAgrumHelper::PyListFrom(self->posteriorVertices(id), [](const gum::Tensor< double >& t) {
+      return SWIG_NewPointerObj(SWIG_as_voidptr(new gum::Tensor< double >(t)), SWIGTYPE_p_gum__TensorT_double_t,
+                                SWIG_POINTER_OWN);
+    });
+  }
+SWIGINTERN PyAgrumListOfTensor *gum_credal_CNMonteCarloSampling_Sl_double_Sg__posteriorVertices__SWIG_1(gum::credal::CNMonteCarloSampling< double > const *self,std::string const &varName){
+    return PyAgrumHelper::PyListFrom(self->posteriorVertices(varName), [](const gum::Tensor< double >& t) {
+      return SWIG_NewPointerObj(SWIG_as_voidptr(new gum::Tensor< double >(t)), SWIGTYPE_p_gum__TensorT_double_t,
+                                SWIG_POINTER_OWN);
+    });
+  }
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg___insertModalsFile(gum::credal::CNMonteCarloSampling< double > *self,std::string const &path){ pyagrumCNInsertModalsFile(*self, path); }
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__setVerbosity(gum::credal::CNMonteCarloSampling< double > *self,bool v){ self->gum::ApproximationScheme::setVerbosity(v); }
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__setMinEpsilonRate(gum::credal::CNMonteCarloSampling< double > *self,double rate){ self->gum::ApproximationScheme::setMinEpsilonRate(rate); }
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__setMaxIter(gum::credal::CNMonteCarloSampling< double > *self,gum::Size max){ self->gum::ApproximationScheme::setMaxIter(max); }
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__setMaxTime(gum::credal::CNMonteCarloSampling< double > *self,double timeout){ self->gum::ApproximationScheme::setMaxTime(timeout); }
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__setPeriodSize(gum::credal::CNMonteCarloSampling< double > *self,gum::Size p){ self->gum::ApproximationScheme::setPeriodSize(p); }
+SWIGINTERN bool gum_credal_CNMonteCarloSampling_Sl_double_Sg__verbosity(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::ApproximationScheme::verbosity(); }
+SWIGINTERN double gum_credal_CNMonteCarloSampling_Sl_double_Sg__epsilon(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::ApproximationScheme::epsilon(); }
+SWIGINTERN double gum_credal_CNMonteCarloSampling_Sl_double_Sg__minEpsilonRate(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::ApproximationScheme::minEpsilonRate(); }
+SWIGINTERN gum::Size gum_credal_CNMonteCarloSampling_Sl_double_Sg__maxIter(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::ApproximationScheme::maxIter(); }
+SWIGINTERN double gum_credal_CNMonteCarloSampling_Sl_double_Sg__maxTime(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::ApproximationScheme::maxTime(); }
+SWIGINTERN gum::Size gum_credal_CNMonteCarloSampling_Sl_double_Sg__periodSize(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::ApproximationScheme::periodSize(); }
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__enableEpsilon(gum::credal::CNMonteCarloSampling< double > *self){ self->gum::ApproximationScheme::enableEpsilon(); }
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__disableEpsilon(gum::credal::CNMonteCarloSampling< double > *self){ self->gum::ApproximationScheme::disableEpsilon(); }
+SWIGINTERN bool gum_credal_CNMonteCarloSampling_Sl_double_Sg__isEnabledEpsilon(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::ApproximationScheme::isEnabledEpsilon(); }
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__enableMinEpsilonRate(gum::credal::CNMonteCarloSampling< double > *self){ self->gum::ApproximationScheme::enableMinEpsilonRate(); }
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__disableMinEpsilonRate(gum::credal::CNMonteCarloSampling< double > *self){ self->gum::ApproximationScheme::disableMinEpsilonRate(); }
+SWIGINTERN bool gum_credal_CNMonteCarloSampling_Sl_double_Sg__isEnabledMinEpsilonRate(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::ApproximationScheme::isEnabledMinEpsilonRate(); }
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__enableMaxIter(gum::credal::CNMonteCarloSampling< double > *self){ self->gum::ApproximationScheme::enableMaxIter(); }
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__disableMaxIter(gum::credal::CNMonteCarloSampling< double > *self){ self->gum::ApproximationScheme::disableMaxIter(); }
+SWIGINTERN bool gum_credal_CNMonteCarloSampling_Sl_double_Sg__isEnabledMaxIter(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::ApproximationScheme::isEnabledMaxIter(); }
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__enableMaxTime(gum::credal::CNMonteCarloSampling< double > *self){ self->gum::ApproximationScheme::enableMaxTime(); }
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__disableMaxTime(gum::credal::CNMonteCarloSampling< double > *self){ self->gum::ApproximationScheme::disableMaxTime(); }
+SWIGINTERN bool gum_credal_CNMonteCarloSampling_Sl_double_Sg__isEnabledMaxTime(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::ApproximationScheme::isEnabledMaxTime(); }
+SWIGINTERN gum::Size gum_credal_CNMonteCarloSampling_Sl_double_Sg__nbrIterations(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::ApproximationScheme::nbrIterations(); }
+SWIGINTERN double gum_credal_CNMonteCarloSampling_Sl_double_Sg__currentTime(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::ApproximationScheme::currentTime(); }
+SWIGINTERN std::string gum_credal_CNMonteCarloSampling_Sl_double_Sg__messageApproximationScheme(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::IApproximationSchemeConfiguration::messageApproximationScheme(); }
+SWIGINTERN std::vector< double,std::allocator< double > > const &gum_credal_CNMonteCarloSampling_Sl_double_Sg__history(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::ApproximationScheme::history(); }
+SWIGINTERN gum::IApproximationSchemeConfiguration const &gum_credal_CNMonteCarloSampling_Sl_double_Sg___asIApproximationSchemeConfiguration(gum::credal::CNMonteCarloSampling< double > const *self){
+    return *(dynamic_cast<const gum::IApproximationSchemeConfiguration *>(self));
+  }
+SWIGINTERN gum::Tensor< double > gum_credal_CNMonteCarloSampling_Sl_double_Sg__posteriorMax__SWIG_0(gum::credal::CNMonteCarloSampling< double > const *self,gum::NodeId const id){
+    return self->gum::credal::InferenceEngine<double>::posteriorMax(id);
+  }
+SWIGINTERN gum::Tensor< double > gum_credal_CNMonteCarloSampling_Sl_double_Sg__posteriorMin__SWIG_0(gum::credal::CNMonteCarloSampling< double > const *self,gum::NodeId const id){
+    return self->gum::credal::InferenceEngine<double>::posteriorMin(id);
+  }
+SWIGINTERN gum::Tensor< double > gum_credal_CNMonteCarloSampling_Sl_double_Sg__posteriorMax__SWIG_1(gum::credal::CNMonteCarloSampling< double > const *self,std::string const name){
+    return self->gum::credal::InferenceEngine<double>::posteriorMax(name);
+  }
+SWIGINTERN gum::Tensor< double > gum_credal_CNMonteCarloSampling_Sl_double_Sg__posteriorMin__SWIG_1(gum::credal::CNMonteCarloSampling< double > const *self,std::string const name){
+    return self->gum::credal::InferenceEngine<double>::posteriorMin(name);
+  }
+SWIGINTERN std::pair< gum::Tensor< double >,gum::Tensor< double > > gum_credal_CNMonteCarloSampling_Sl_double_Sg__posteriorBounds__SWIG_0(gum::credal::CNMonteCarloSampling< double > const *self,gum::NodeId const id){
+    return self->gum::credal::InferenceEngine<double>::posteriorBounds(id);
+  }
+SWIGINTERN std::pair< gum::Tensor< double >,gum::Tensor< double > > gum_credal_CNMonteCarloSampling_Sl_double_Sg__posteriorBounds__SWIG_1(gum::credal::CNMonteCarloSampling< double > const *self,std::string const &name){
+    return self->gum::credal::InferenceEngine<double>::posteriorBounds(name);
+  }
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__setNumberOfThreads(gum::credal::CNMonteCarloSampling< double > *self,int nb){
+    self->gum::credal::InferenceEngine<double>::setNumberOfThreads(nb);
+  }
+SWIGINTERN int gum_credal_CNMonteCarloSampling_Sl_double_Sg__getNumberOfThreads(gum::credal::CNMonteCarloSampling< double > const *self){
+    return self->gum::credal::InferenceEngine<double>::getNumberOfThreads();
+  }
+SWIGINTERN bool gum_credal_CNMonteCarloSampling_Sl_double_Sg__isGumNumberOfThreadsOverriden(gum::credal::CNMonteCarloSampling< double > const *self){
+    return self->gum::credal::InferenceEngine<double>::isGumNumberOfThreadsOverriden();
+  }
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__storeVertices__SWIG_0(gum::credal::CNMonteCarloSampling< double > *self,bool const value){
+    self->gum::credal::InferenceEngine<double>::storeVertices(value);
+  }
+SWIGINTERN bool gum_credal_CNMonteCarloSampling_Sl_double_Sg__storeVertices__SWIG_1(gum::credal::CNMonteCarloSampling< double > const *self){
+    return self->gum::credal::InferenceEngine<double>::storeVertices();
+  }
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__saveVertices(gum::credal::CNMonteCarloSampling< double > const *self,std::string const &path){
+    self->gum::credal::InferenceEngine<double>::saveVertices(path);
+  }
+SWIGINTERN std::string gum_credal_CNMonteCarloSampling_Sl_double_Sg__posteriorsToString(gum::credal::CNMonteCarloSampling< double > const *self){
+    return self->gum::credal::InferenceEngine<double>::posteriorsToString();
+  }
+SWIGINTERN double gum_credal_CNMonteCarloSampling_Sl_double_Sg__expectationMin__SWIG_0(gum::credal::CNMonteCarloSampling< double > const *self,gum::NodeId const id){
+    return self->gum::credal::InferenceEngine<double>::expectationMin(id);
+  }
+SWIGINTERN double gum_credal_CNMonteCarloSampling_Sl_double_Sg__expectationMax__SWIG_0(gum::credal::CNMonteCarloSampling< double > const *self,gum::NodeId const id){
+    return self->gum::credal::InferenceEngine<double>::expectationMax(id);
+  }
+SWIGINTERN double gum_credal_CNMonteCarloSampling_Sl_double_Sg__expectationMin__SWIG_1(gum::credal::CNMonteCarloSampling< double > const *self,std::string const &varName){
+    return self->gum::credal::InferenceEngine<double>::expectationMin(varName);
+  }
+SWIGINTERN double gum_credal_CNMonteCarloSampling_Sl_double_Sg__expectationMax__SWIG_1(gum::credal::CNMonteCarloSampling< double > const *self,std::string const &varName){
+    return self->gum::credal::InferenceEngine<double>::expectationMax(varName);
+  }
+SWIGINTERN std::vector< double,std::allocator< double > > const &gum_credal_CNMonteCarloSampling_Sl_double_Sg__dynamicExpectationMax(gum::credal::CNMonteCarloSampling< double > const *self,std::string const &varName){
+    return self->gum::credal::InferenceEngine<double>::dynamicExpectationMax(varName);
+  }
+SWIGINTERN std::vector< double,std::allocator< double > > const &gum_credal_CNMonteCarloSampling_Sl_double_Sg__dynamicExpectationMin(gum::credal::CNMonteCarloSampling< double > const *self,std::string const &varName){
+    return self->gum::credal::InferenceEngine<double>::dynamicExpectationMin(varName);
   }
 SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__eraseAllEvidence(gum::credal::CNMonteCarloSampling< double > *self){
     self->gum::credal::InferenceEngine<double>::eraseAllEvidence();
+  }
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__invalidateTensors(gum::credal::CNMonteCarloSampling< double > *self){
+    self->gum::credal::InferenceEngine<double>::invalidateTensors();
   }
 SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__addEvidence__SWIG_0(gum::credal::CNMonteCarloSampling< double > *self,gum::NodeId const id,gum::Idx const val){
     self->gum::credal::InferenceEngine<double>::addEvidence(id,val);
@@ -4678,23 +5865,65 @@ SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__addEvidence__SWIG_
 SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__addEvidence__SWIG_6(gum::credal::CNMonteCarloSampling< double > *self,gum::Tensor< double > const &p){
     self->gum::credal::InferenceEngine<double>::addEvidence(p);
   }
-SWIGINTERN gum::credal::CredalNet< double > const &gum_credal_CNMonteCarloSampling_Sl_double_Sg__CN(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::credal::InferenceEngine<double>::credalNet(); }
-
-SWIGINTERN int
-SWIG_AsVal_int (PyObject * obj, int *val)
-{
-  long v;
-  int res = SWIG_AsVal_long (obj, &v);
-  if (SWIG_IsOK(res)) {
-    if ((v < INT_MIN || v > INT_MAX)) {
-      return SWIG_OverflowError;
-    } else {
-      if (val) *val = static_cast< int >(v);
-    }
-  }  
-  return res;
-}
-
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__chgEvidence__SWIG_0(gum::credal::CNMonteCarloSampling< double > *self,gum::NodeId const id,gum::Idx const val){
+    self->gum::credal::InferenceEngine<double>::chgEvidence(id,val);
+  }
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__chgEvidence__SWIG_1(gum::credal::CNMonteCarloSampling< double > *self,std::string const &nodeName,gum::Idx const val){
+    self->gum::credal::InferenceEngine<double>::chgEvidence(nodeName,val);
+  }
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__chgEvidence__SWIG_2(gum::credal::CNMonteCarloSampling< double > *self,gum::NodeId const id,std::string const &val){
+    self->gum::credal::InferenceEngine<double>::chgEvidence(id,val);
+  }
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__chgEvidence__SWIG_3(gum::credal::CNMonteCarloSampling< double > *self,std::string const &nodeName,std::string const &val){
+    self->gum::credal::InferenceEngine<double>::chgEvidence(nodeName,val);
+  }
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__chgEvidence__SWIG_4(gum::credal::CNMonteCarloSampling< double > *self,gum::NodeId const id,std::vector< double,std::allocator< double > > const &vals){
+    self->gum::credal::InferenceEngine<double>::chgEvidence(id,vals);
+  }
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__chgEvidence__SWIG_5(gum::credal::CNMonteCarloSampling< double > *self,std::string const &nodeName,std::vector< double,std::allocator< double > > const &vals){
+    self->gum::credal::InferenceEngine<double>::chgEvidence(nodeName,vals);
+  }
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__chgEvidence__SWIG_6(gum::credal::CNMonteCarloSampling< double > *self,gum::Tensor< double > const &p){
+    self->gum::credal::InferenceEngine<double>::chgEvidence(p);
+  }
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__eraseEvidence__SWIG_0(gum::credal::CNMonteCarloSampling< double > *self,gum::NodeId const id){
+    self->gum::credal::InferenceEngine<double>::eraseEvidence(id);
+  }
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__eraseEvidence__SWIG_1(gum::credal::CNMonteCarloSampling< double > *self,std::string const &nodeName){
+    self->gum::credal::InferenceEngine<double>::eraseEvidence(nodeName);
+  }
+SWIGINTERN bool gum_credal_CNMonteCarloSampling_Sl_double_Sg__hasEvidence__SWIG_0(gum::credal::CNMonteCarloSampling< double > const *self){
+    return self->gum::credal::InferenceEngine<double>::hasEvidence();
+  }
+SWIGINTERN bool gum_credal_CNMonteCarloSampling_Sl_double_Sg__hasEvidence__SWIG_1(gum::credal::CNMonteCarloSampling< double > const *self,gum::NodeId const id){
+    return self->gum::credal::InferenceEngine<double>::hasEvidence(id);
+  }
+SWIGINTERN bool gum_credal_CNMonteCarloSampling_Sl_double_Sg__hasEvidence__SWIG_2(gum::credal::CNMonteCarloSampling< double > const *self,std::string const &nodeName){
+    return self->gum::credal::InferenceEngine<double>::hasEvidence(nodeName);
+  }
+SWIGINTERN gum::Size gum_credal_CNMonteCarloSampling_Sl_double_Sg__nbrEvidence(gum::credal::CNMonteCarloSampling< double > const *self){
+    return self->gum::credal::InferenceEngine<double>::nbrEvidence();
+  }
+SWIGINTERN gum::credal::CredalNet< double > const &gum_credal_CNMonteCarloSampling_Sl_double_Sg__credalNet(gum::credal::CNMonteCarloSampling< double > const *self){ return self->gum::credal::InferenceEngine<double>::credalNet(); }
+SWIGINTERN std::string gum_credal_CNLoopyPropagation_Sl_double_Sg____repr__(gum::credal::CNLoopyPropagation< double > const *self){
+   std::stringstream s;
+   s<<"(pyagrum."<<self->engineName()<<"@"<<std::hex<<self<<") "<<self->toString();
+   return s.str();
+  }
+SWIGINTERN std::string gum_credal_CNLoopyPropagation_Sl_double_Sg____str__(gum::credal::CNLoopyPropagation< double > const *self){ return self->toString(); }
+SWIGINTERN PyAgrumListOfTensor *gum_credal_CNLoopyPropagation_Sl_double_Sg__posteriorVertices__SWIG_0(gum::credal::CNLoopyPropagation< double > const *self,gum::NodeId const id){
+    return PyAgrumHelper::PyListFrom(self->posteriorVertices(id), [](const gum::Tensor< double >& t) {
+      return SWIG_NewPointerObj(SWIG_as_voidptr(new gum::Tensor< double >(t)), SWIGTYPE_p_gum__TensorT_double_t,
+                                SWIG_POINTER_OWN);
+    });
+  }
+SWIGINTERN PyAgrumListOfTensor *gum_credal_CNLoopyPropagation_Sl_double_Sg__posteriorVertices__SWIG_1(gum::credal::CNLoopyPropagation< double > const *self,std::string const &varName){
+    return PyAgrumHelper::PyListFrom(self->posteriorVertices(varName), [](const gum::Tensor< double >& t) {
+      return SWIG_NewPointerObj(SWIG_as_voidptr(new gum::Tensor< double >(t)), SWIGTYPE_p_gum__TensorT_double_t,
+                                SWIG_POINTER_OWN);
+    });
+  }
+SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg___insertModalsFile(gum::credal::CNLoopyPropagation< double > *self,std::string const &path){ pyagrumCNInsertModalsFile(*self, path); }
 SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg___saveInference(gum::credal::CNLoopyPropagation< double > *self,std::string const &path){ pyagrumCNSaveInference(*self, path); }
 SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg__setVerbosity(gum::credal::CNLoopyPropagation< double > *self,bool v){ self->gum::ApproximationScheme::setVerbosity(v); }
 SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg__setEpsilon(gum::credal::CNLoopyPropagation< double > *self,double eps){ self->gum::ApproximationScheme::setEpsilon(eps); }
@@ -4727,32 +5956,68 @@ SWIGINTERN std::vector< double,std::allocator< double > > const &gum_credal_CNLo
 SWIGINTERN gum::IApproximationSchemeConfiguration const &gum_credal_CNLoopyPropagation_Sl_double_Sg___asIApproximationSchemeConfiguration(gum::credal::CNLoopyPropagation< double > const *self){
     return *(dynamic_cast<const gum::IApproximationSchemeConfiguration *>(self));
   }
-SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg__setRepetitiveInd(gum::credal::CNLoopyPropagation< double > *self,bool const flag){
-    self->gum::credal::InferenceEngine<double>::setRepetitiveInd(flag);
+SWIGINTERN gum::Tensor< double > gum_credal_CNLoopyPropagation_Sl_double_Sg__posteriorMax__SWIG_0(gum::credal::CNLoopyPropagation< double > const *self,gum::NodeId const id){
+    return self->gum::credal::InferenceEngine<double>::posteriorMax(id);
   }
-SWIGINTERN gum::Tensor< double > gum_credal_CNLoopyPropagation_Sl_double_Sg__marginalMax__SWIG_0(gum::credal::CNLoopyPropagation< double > const *self,gum::NodeId const id){
-    return self->gum::credal::InferenceEngine<double>::marginalMax(id);
+SWIGINTERN gum::Tensor< double > gum_credal_CNLoopyPropagation_Sl_double_Sg__posteriorMin__SWIG_0(gum::credal::CNLoopyPropagation< double > const *self,gum::NodeId const id){
+    return self->gum::credal::InferenceEngine<double>::posteriorMin(id);
   }
-SWIGINTERN gum::Tensor< double > gum_credal_CNLoopyPropagation_Sl_double_Sg__marginalMin__SWIG_0(gum::credal::CNLoopyPropagation< double > const *self,gum::NodeId const id){
-    return self->gum::credal::InferenceEngine<double>::marginalMin(id);
+SWIGINTERN gum::Tensor< double > gum_credal_CNLoopyPropagation_Sl_double_Sg__posteriorMax__SWIG_1(gum::credal::CNLoopyPropagation< double > const *self,std::string const name){
+    return self->gum::credal::InferenceEngine<double>::posteriorMax(name);
   }
-SWIGINTERN gum::Tensor< double > gum_credal_CNLoopyPropagation_Sl_double_Sg__marginalMax__SWIG_1(gum::credal::CNLoopyPropagation< double > const *self,std::string const name){
-    return self->gum::credal::InferenceEngine<double>::marginalMax(name);
+SWIGINTERN gum::Tensor< double > gum_credal_CNLoopyPropagation_Sl_double_Sg__posteriorMin__SWIG_1(gum::credal::CNLoopyPropagation< double > const *self,std::string const name){
+    return self->gum::credal::InferenceEngine<double>::posteriorMin(name);
   }
-SWIGINTERN gum::Tensor< double > gum_credal_CNLoopyPropagation_Sl_double_Sg__marginalMin__SWIG_1(gum::credal::CNLoopyPropagation< double > const *self,std::string const name){
-    return self->gum::credal::InferenceEngine<double>::marginalMin(name);
+SWIGINTERN std::pair< gum::Tensor< double >,gum::Tensor< double > > gum_credal_CNLoopyPropagation_Sl_double_Sg__posteriorBounds__SWIG_0(gum::credal::CNLoopyPropagation< double > const *self,gum::NodeId const id){
+    return self->gum::credal::InferenceEngine<double>::posteriorBounds(id);
   }
-SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg__insertModalsFile(gum::credal::CNLoopyPropagation< double > *self,std::string const &path){
-    self->gum::credal::InferenceEngine<double>::insertModalsFile(path);
+SWIGINTERN std::pair< gum::Tensor< double >,gum::Tensor< double > > gum_credal_CNLoopyPropagation_Sl_double_Sg__posteriorBounds__SWIG_1(gum::credal::CNLoopyPropagation< double > const *self,std::string const &name){
+    return self->gum::credal::InferenceEngine<double>::posteriorBounds(name);
   }
-SWIGINTERN std::vector< double,std::allocator< double > > const &gum_credal_CNLoopyPropagation_Sl_double_Sg__dynamicExpMax(gum::credal::CNLoopyPropagation< double > const *self,std::string const &varName){
-    return self->gum::credal::InferenceEngine<double>::dynamicExpMax(varName);
+SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg__setNumberOfThreads(gum::credal::CNLoopyPropagation< double > *self,int nb){
+    self->gum::credal::InferenceEngine<double>::setNumberOfThreads(nb);
   }
-SWIGINTERN std::vector< double,std::allocator< double > > const &gum_credal_CNLoopyPropagation_Sl_double_Sg__dynamicExpMin(gum::credal::CNLoopyPropagation< double > const *self,std::string const &varName){
-    return self->gum::credal::InferenceEngine<double>::dynamicExpMin(varName);
+SWIGINTERN int gum_credal_CNLoopyPropagation_Sl_double_Sg__getNumberOfThreads(gum::credal::CNLoopyPropagation< double > const *self){
+    return self->gum::credal::InferenceEngine<double>::getNumberOfThreads();
+  }
+SWIGINTERN bool gum_credal_CNLoopyPropagation_Sl_double_Sg__isGumNumberOfThreadsOverriden(gum::credal::CNLoopyPropagation< double > const *self){
+    return self->gum::credal::InferenceEngine<double>::isGumNumberOfThreadsOverriden();
+  }
+SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg__storeVertices__SWIG_0(gum::credal::CNLoopyPropagation< double > *self,bool const value){
+    self->gum::credal::InferenceEngine<double>::storeVertices(value);
+  }
+SWIGINTERN bool gum_credal_CNLoopyPropagation_Sl_double_Sg__storeVertices__SWIG_1(gum::credal::CNLoopyPropagation< double > const *self){
+    return self->gum::credal::InferenceEngine<double>::storeVertices();
+  }
+SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg__saveVertices(gum::credal::CNLoopyPropagation< double > const *self,std::string const &path){
+    self->gum::credal::InferenceEngine<double>::saveVertices(path);
+  }
+SWIGINTERN std::string gum_credal_CNLoopyPropagation_Sl_double_Sg__posteriorsToString(gum::credal::CNLoopyPropagation< double > const *self){
+    return self->gum::credal::InferenceEngine<double>::posteriorsToString();
+  }
+SWIGINTERN double gum_credal_CNLoopyPropagation_Sl_double_Sg__expectationMin__SWIG_0(gum::credal::CNLoopyPropagation< double > const *self,gum::NodeId const id){
+    return self->gum::credal::InferenceEngine<double>::expectationMin(id);
+  }
+SWIGINTERN double gum_credal_CNLoopyPropagation_Sl_double_Sg__expectationMax__SWIG_0(gum::credal::CNLoopyPropagation< double > const *self,gum::NodeId const id){
+    return self->gum::credal::InferenceEngine<double>::expectationMax(id);
+  }
+SWIGINTERN double gum_credal_CNLoopyPropagation_Sl_double_Sg__expectationMin__SWIG_1(gum::credal::CNLoopyPropagation< double > const *self,std::string const &varName){
+    return self->gum::credal::InferenceEngine<double>::expectationMin(varName);
+  }
+SWIGINTERN double gum_credal_CNLoopyPropagation_Sl_double_Sg__expectationMax__SWIG_1(gum::credal::CNLoopyPropagation< double > const *self,std::string const &varName){
+    return self->gum::credal::InferenceEngine<double>::expectationMax(varName);
+  }
+SWIGINTERN std::vector< double,std::allocator< double > > const &gum_credal_CNLoopyPropagation_Sl_double_Sg__dynamicExpectationMax(gum::credal::CNLoopyPropagation< double > const *self,std::string const &varName){
+    return self->gum::credal::InferenceEngine<double>::dynamicExpectationMax(varName);
+  }
+SWIGINTERN std::vector< double,std::allocator< double > > const &gum_credal_CNLoopyPropagation_Sl_double_Sg__dynamicExpectationMin(gum::credal::CNLoopyPropagation< double > const *self,std::string const &varName){
+    return self->gum::credal::InferenceEngine<double>::dynamicExpectationMin(varName);
   }
 SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg__eraseAllEvidence(gum::credal::CNLoopyPropagation< double > *self){
     self->gum::credal::InferenceEngine<double>::eraseAllEvidence();
+  }
+SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg__invalidateTensors(gum::credal::CNLoopyPropagation< double > *self){
+    self->gum::credal::InferenceEngine<double>::invalidateTensors();
   }
 SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg__addEvidence__SWIG_0(gum::credal::CNLoopyPropagation< double > *self,gum::NodeId const id,gum::Idx const val){
     self->gum::credal::InferenceEngine<double>::addEvidence(id,val);
@@ -4775,7 +6040,219 @@ SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg__addEvidence__SWIG_5(
 SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg__addEvidence__SWIG_6(gum::credal::CNLoopyPropagation< double > *self,gum::Tensor< double > const &p){
     self->gum::credal::InferenceEngine<double>::addEvidence(p);
   }
-SWIGINTERN gum::credal::CredalNet< double > const &gum_credal_CNLoopyPropagation_Sl_double_Sg__CN(gum::credal::CNLoopyPropagation< double > const *self){ return self->gum::credal::InferenceEngine<double>::credalNet(); }
+SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg__chgEvidence__SWIG_0(gum::credal::CNLoopyPropagation< double > *self,gum::NodeId const id,gum::Idx const val){
+    self->gum::credal::InferenceEngine<double>::chgEvidence(id,val);
+  }
+SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg__chgEvidence__SWIG_1(gum::credal::CNLoopyPropagation< double > *self,std::string const &nodeName,gum::Idx const val){
+    self->gum::credal::InferenceEngine<double>::chgEvidence(nodeName,val);
+  }
+SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg__chgEvidence__SWIG_2(gum::credal::CNLoopyPropagation< double > *self,gum::NodeId const id,std::string const &val){
+    self->gum::credal::InferenceEngine<double>::chgEvidence(id,val);
+  }
+SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg__chgEvidence__SWIG_3(gum::credal::CNLoopyPropagation< double > *self,std::string const &nodeName,std::string const &val){
+    self->gum::credal::InferenceEngine<double>::chgEvidence(nodeName,val);
+  }
+SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg__chgEvidence__SWIG_4(gum::credal::CNLoopyPropagation< double > *self,gum::NodeId const id,std::vector< double,std::allocator< double > > const &vals){
+    self->gum::credal::InferenceEngine<double>::chgEvidence(id,vals);
+  }
+SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg__chgEvidence__SWIG_5(gum::credal::CNLoopyPropagation< double > *self,std::string const &nodeName,std::vector< double,std::allocator< double > > const &vals){
+    self->gum::credal::InferenceEngine<double>::chgEvidence(nodeName,vals);
+  }
+SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg__chgEvidence__SWIG_6(gum::credal::CNLoopyPropagation< double > *self,gum::Tensor< double > const &p){
+    self->gum::credal::InferenceEngine<double>::chgEvidence(p);
+  }
+SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg__eraseEvidence__SWIG_0(gum::credal::CNLoopyPropagation< double > *self,gum::NodeId const id){
+    self->gum::credal::InferenceEngine<double>::eraseEvidence(id);
+  }
+SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg__eraseEvidence__SWIG_1(gum::credal::CNLoopyPropagation< double > *self,std::string const &nodeName){
+    self->gum::credal::InferenceEngine<double>::eraseEvidence(nodeName);
+  }
+SWIGINTERN bool gum_credal_CNLoopyPropagation_Sl_double_Sg__hasEvidence__SWIG_0(gum::credal::CNLoopyPropagation< double > const *self){
+    return self->gum::credal::InferenceEngine<double>::hasEvidence();
+  }
+SWIGINTERN bool gum_credal_CNLoopyPropagation_Sl_double_Sg__hasEvidence__SWIG_1(gum::credal::CNLoopyPropagation< double > const *self,gum::NodeId const id){
+    return self->gum::credal::InferenceEngine<double>::hasEvidence(id);
+  }
+SWIGINTERN bool gum_credal_CNLoopyPropagation_Sl_double_Sg__hasEvidence__SWIG_2(gum::credal::CNLoopyPropagation< double > const *self,std::string const &nodeName){
+    return self->gum::credal::InferenceEngine<double>::hasEvidence(nodeName);
+  }
+SWIGINTERN gum::Size gum_credal_CNLoopyPropagation_Sl_double_Sg__nbrEvidence(gum::credal::CNLoopyPropagation< double > const *self){
+    return self->gum::credal::InferenceEngine<double>::nbrEvidence();
+  }
+SWIGINTERN gum::credal::CredalNet< double > const &gum_credal_CNLoopyPropagation_Sl_double_Sg__credalNet(gum::credal::CNLoopyPropagation< double > const *self){ return self->gum::credal::InferenceEngine<double>::credalNet(); }
+SWIGINTERN std::string gum_credal_CNGL2U_Sl_double_Sg____repr__(gum::credal::CNGL2U< double > const *self){
+   std::stringstream s;
+   s<<"(pyagrum."<<self->engineName()<<"@"<<std::hex<<self<<") "<<self->toString();
+   return s.str();
+  }
+SWIGINTERN std::string gum_credal_CNGL2U_Sl_double_Sg____str__(gum::credal::CNGL2U< double > const *self){ return self->toString(); }
+SWIGINTERN PyAgrumListOfTensor *gum_credal_CNGL2U_Sl_double_Sg__posteriorVertices__SWIG_0(gum::credal::CNGL2U< double > const *self,gum::NodeId const id){
+    return PyAgrumHelper::PyListFrom(self->posteriorVertices(id), [](const gum::Tensor< double >& t) {
+      return SWIG_NewPointerObj(SWIG_as_voidptr(new gum::Tensor< double >(t)), SWIGTYPE_p_gum__TensorT_double_t,
+                                SWIG_POINTER_OWN);
+    });
+  }
+SWIGINTERN PyAgrumListOfTensor *gum_credal_CNGL2U_Sl_double_Sg__posteriorVertices__SWIG_1(gum::credal::CNGL2U< double > const *self,std::string const &varName){
+    return PyAgrumHelper::PyListFrom(self->posteriorVertices(varName), [](const gum::Tensor< double >& t) {
+      return SWIG_NewPointerObj(SWIG_as_voidptr(new gum::Tensor< double >(t)), SWIGTYPE_p_gum__TensorT_double_t,
+                                SWIG_POINTER_OWN);
+    });
+  }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__setVerbosity(gum::credal::CNGL2U< double > *self,bool v){ self->gum::ApproximationScheme::setVerbosity(v); }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__setEpsilon(gum::credal::CNGL2U< double > *self,double eps){ self->gum::ApproximationScheme::setEpsilon(eps); }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__setMinEpsilonRate(gum::credal::CNGL2U< double > *self,double rate){ self->gum::ApproximationScheme::setMinEpsilonRate(rate); }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__setMaxIter(gum::credal::CNGL2U< double > *self,gum::Size max){ self->gum::ApproximationScheme::setMaxIter(max); }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__setMaxTime(gum::credal::CNGL2U< double > *self,double timeout){ self->gum::ApproximationScheme::setMaxTime(timeout); }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__setPeriodSize(gum::credal::CNGL2U< double > *self,gum::Size p){ self->gum::ApproximationScheme::setPeriodSize(p); }
+SWIGINTERN bool gum_credal_CNGL2U_Sl_double_Sg__verbosity(gum::credal::CNGL2U< double > const *self){ return self->gum::ApproximationScheme::verbosity(); }
+SWIGINTERN double gum_credal_CNGL2U_Sl_double_Sg__epsilon(gum::credal::CNGL2U< double > const *self){ return self->gum::ApproximationScheme::epsilon(); }
+SWIGINTERN double gum_credal_CNGL2U_Sl_double_Sg__minEpsilonRate(gum::credal::CNGL2U< double > const *self){ return self->gum::ApproximationScheme::minEpsilonRate(); }
+SWIGINTERN gum::Size gum_credal_CNGL2U_Sl_double_Sg__maxIter(gum::credal::CNGL2U< double > const *self){ return self->gum::ApproximationScheme::maxIter(); }
+SWIGINTERN double gum_credal_CNGL2U_Sl_double_Sg__maxTime(gum::credal::CNGL2U< double > const *self){ return self->gum::ApproximationScheme::maxTime(); }
+SWIGINTERN gum::Size gum_credal_CNGL2U_Sl_double_Sg__periodSize(gum::credal::CNGL2U< double > const *self){ return self->gum::ApproximationScheme::periodSize(); }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__enableEpsilon(gum::credal::CNGL2U< double > *self){ self->gum::ApproximationScheme::enableEpsilon(); }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__disableEpsilon(gum::credal::CNGL2U< double > *self){ self->gum::ApproximationScheme::disableEpsilon(); }
+SWIGINTERN bool gum_credal_CNGL2U_Sl_double_Sg__isEnabledEpsilon(gum::credal::CNGL2U< double > const *self){ return self->gum::ApproximationScheme::isEnabledEpsilon(); }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__enableMinEpsilonRate(gum::credal::CNGL2U< double > *self){ self->gum::ApproximationScheme::enableMinEpsilonRate(); }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__disableMinEpsilonRate(gum::credal::CNGL2U< double > *self){ self->gum::ApproximationScheme::disableMinEpsilonRate(); }
+SWIGINTERN bool gum_credal_CNGL2U_Sl_double_Sg__isEnabledMinEpsilonRate(gum::credal::CNGL2U< double > const *self){ return self->gum::ApproximationScheme::isEnabledMinEpsilonRate(); }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__enableMaxIter(gum::credal::CNGL2U< double > *self){ self->gum::ApproximationScheme::enableMaxIter(); }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__disableMaxIter(gum::credal::CNGL2U< double > *self){ self->gum::ApproximationScheme::disableMaxIter(); }
+SWIGINTERN bool gum_credal_CNGL2U_Sl_double_Sg__isEnabledMaxIter(gum::credal::CNGL2U< double > const *self){ return self->gum::ApproximationScheme::isEnabledMaxIter(); }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__enableMaxTime(gum::credal::CNGL2U< double > *self){ self->gum::ApproximationScheme::enableMaxTime(); }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__disableMaxTime(gum::credal::CNGL2U< double > *self){ self->gum::ApproximationScheme::disableMaxTime(); }
+SWIGINTERN bool gum_credal_CNGL2U_Sl_double_Sg__isEnabledMaxTime(gum::credal::CNGL2U< double > const *self){ return self->gum::ApproximationScheme::isEnabledMaxTime(); }
+SWIGINTERN gum::Size gum_credal_CNGL2U_Sl_double_Sg__nbrIterations(gum::credal::CNGL2U< double > const *self){ return self->gum::ApproximationScheme::nbrIterations(); }
+SWIGINTERN double gum_credal_CNGL2U_Sl_double_Sg__currentTime(gum::credal::CNGL2U< double > const *self){ return self->gum::ApproximationScheme::currentTime(); }
+SWIGINTERN std::string gum_credal_CNGL2U_Sl_double_Sg__messageApproximationScheme(gum::credal::CNGL2U< double > const *self){ return self->gum::IApproximationSchemeConfiguration::messageApproximationScheme(); }
+SWIGINTERN std::vector< double,std::allocator< double > > const &gum_credal_CNGL2U_Sl_double_Sg__history(gum::credal::CNGL2U< double > const *self){ return self->gum::ApproximationScheme::history(); }
+SWIGINTERN gum::IApproximationSchemeConfiguration const &gum_credal_CNGL2U_Sl_double_Sg___asIApproximationSchemeConfiguration(gum::credal::CNGL2U< double > const *self){
+    return *(dynamic_cast<const gum::IApproximationSchemeConfiguration *>(self));
+  }
+SWIGINTERN gum::Tensor< double > gum_credal_CNGL2U_Sl_double_Sg__posteriorMax__SWIG_0(gum::credal::CNGL2U< double > const *self,gum::NodeId const id){
+    return self->gum::credal::InferenceEngine<double>::posteriorMax(id);
+  }
+SWIGINTERN gum::Tensor< double > gum_credal_CNGL2U_Sl_double_Sg__posteriorMin__SWIG_0(gum::credal::CNGL2U< double > const *self,gum::NodeId const id){
+    return self->gum::credal::InferenceEngine<double>::posteriorMin(id);
+  }
+SWIGINTERN gum::Tensor< double > gum_credal_CNGL2U_Sl_double_Sg__posteriorMax__SWIG_1(gum::credal::CNGL2U< double > const *self,std::string const name){
+    return self->gum::credal::InferenceEngine<double>::posteriorMax(name);
+  }
+SWIGINTERN gum::Tensor< double > gum_credal_CNGL2U_Sl_double_Sg__posteriorMin__SWIG_1(gum::credal::CNGL2U< double > const *self,std::string const name){
+    return self->gum::credal::InferenceEngine<double>::posteriorMin(name);
+  }
+SWIGINTERN std::pair< gum::Tensor< double >,gum::Tensor< double > > gum_credal_CNGL2U_Sl_double_Sg__posteriorBounds__SWIG_0(gum::credal::CNGL2U< double > const *self,gum::NodeId const id){
+    return self->gum::credal::InferenceEngine<double>::posteriorBounds(id);
+  }
+SWIGINTERN std::pair< gum::Tensor< double >,gum::Tensor< double > > gum_credal_CNGL2U_Sl_double_Sg__posteriorBounds__SWIG_1(gum::credal::CNGL2U< double > const *self,std::string const &name){
+    return self->gum::credal::InferenceEngine<double>::posteriorBounds(name);
+  }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__setNumberOfThreads(gum::credal::CNGL2U< double > *self,int nb){
+    self->gum::credal::InferenceEngine<double>::setNumberOfThreads(nb);
+  }
+SWIGINTERN int gum_credal_CNGL2U_Sl_double_Sg__getNumberOfThreads(gum::credal::CNGL2U< double > const *self){
+    return self->gum::credal::InferenceEngine<double>::getNumberOfThreads();
+  }
+SWIGINTERN bool gum_credal_CNGL2U_Sl_double_Sg__isGumNumberOfThreadsOverriden(gum::credal::CNGL2U< double > const *self){
+    return self->gum::credal::InferenceEngine<double>::isGumNumberOfThreadsOverriden();
+  }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__storeVertices__SWIG_0(gum::credal::CNGL2U< double > *self,bool const value){
+    self->gum::credal::InferenceEngine<double>::storeVertices(value);
+  }
+SWIGINTERN bool gum_credal_CNGL2U_Sl_double_Sg__storeVertices__SWIG_1(gum::credal::CNGL2U< double > const *self){
+    return self->gum::credal::InferenceEngine<double>::storeVertices();
+  }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__saveVertices(gum::credal::CNGL2U< double > const *self,std::string const &path){
+    self->gum::credal::InferenceEngine<double>::saveVertices(path);
+  }
+SWIGINTERN std::string gum_credal_CNGL2U_Sl_double_Sg__posteriorsToString(gum::credal::CNGL2U< double > const *self){
+    return self->gum::credal::InferenceEngine<double>::posteriorsToString();
+  }
+SWIGINTERN double gum_credal_CNGL2U_Sl_double_Sg__expectationMin__SWIG_0(gum::credal::CNGL2U< double > const *self,gum::NodeId const id){
+    return self->gum::credal::InferenceEngine<double>::expectationMin(id);
+  }
+SWIGINTERN double gum_credal_CNGL2U_Sl_double_Sg__expectationMax__SWIG_0(gum::credal::CNGL2U< double > const *self,gum::NodeId const id){
+    return self->gum::credal::InferenceEngine<double>::expectationMax(id);
+  }
+SWIGINTERN double gum_credal_CNGL2U_Sl_double_Sg__expectationMin__SWIG_1(gum::credal::CNGL2U< double > const *self,std::string const &varName){
+    return self->gum::credal::InferenceEngine<double>::expectationMin(varName);
+  }
+SWIGINTERN double gum_credal_CNGL2U_Sl_double_Sg__expectationMax__SWIG_1(gum::credal::CNGL2U< double > const *self,std::string const &varName){
+    return self->gum::credal::InferenceEngine<double>::expectationMax(varName);
+  }
+SWIGINTERN std::vector< double,std::allocator< double > > const &gum_credal_CNGL2U_Sl_double_Sg__dynamicExpectationMax(gum::credal::CNGL2U< double > const *self,std::string const &varName){
+    return self->gum::credal::InferenceEngine<double>::dynamicExpectationMax(varName);
+  }
+SWIGINTERN std::vector< double,std::allocator< double > > const &gum_credal_CNGL2U_Sl_double_Sg__dynamicExpectationMin(gum::credal::CNGL2U< double > const *self,std::string const &varName){
+    return self->gum::credal::InferenceEngine<double>::dynamicExpectationMin(varName);
+  }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__eraseAllEvidence(gum::credal::CNGL2U< double > *self){
+    self->gum::credal::InferenceEngine<double>::eraseAllEvidence();
+  }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__invalidateTensors(gum::credal::CNGL2U< double > *self){
+    self->gum::credal::InferenceEngine<double>::invalidateTensors();
+  }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__addEvidence__SWIG_0(gum::credal::CNGL2U< double > *self,gum::NodeId const id,gum::Idx const val){
+    self->gum::credal::InferenceEngine<double>::addEvidence(id,val);
+  }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__addEvidence__SWIG_1(gum::credal::CNGL2U< double > *self,std::string const &nodeName,gum::Idx const val){
+    self->gum::credal::InferenceEngine<double>::addEvidence(nodeName,val);
+  }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__addEvidence__SWIG_2(gum::credal::CNGL2U< double > *self,gum::NodeId const id,std::string const &val){
+    self->gum::credal::InferenceEngine<double>::addEvidence(id,val);
+  }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__addEvidence__SWIG_3(gum::credal::CNGL2U< double > *self,std::string const &nodeName,std::string const &val){
+    self->gum::credal::InferenceEngine<double>::addEvidence(nodeName,val);
+  }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__addEvidence__SWIG_4(gum::credal::CNGL2U< double > *self,gum::NodeId const id,std::vector< double,std::allocator< double > > const &vals){
+    self->gum::credal::InferenceEngine<double>::addEvidence(id,vals);
+  }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__addEvidence__SWIG_5(gum::credal::CNGL2U< double > *self,std::string const &nodeName,std::vector< double,std::allocator< double > > const &vals){
+    self->gum::credal::InferenceEngine<double>::addEvidence(nodeName,vals);
+  }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__addEvidence__SWIG_6(gum::credal::CNGL2U< double > *self,gum::Tensor< double > const &p){
+    self->gum::credal::InferenceEngine<double>::addEvidence(p);
+  }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__chgEvidence__SWIG_0(gum::credal::CNGL2U< double > *self,gum::NodeId const id,gum::Idx const val){
+    self->gum::credal::InferenceEngine<double>::chgEvidence(id,val);
+  }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__chgEvidence__SWIG_1(gum::credal::CNGL2U< double > *self,std::string const &nodeName,gum::Idx const val){
+    self->gum::credal::InferenceEngine<double>::chgEvidence(nodeName,val);
+  }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__chgEvidence__SWIG_2(gum::credal::CNGL2U< double > *self,gum::NodeId const id,std::string const &val){
+    self->gum::credal::InferenceEngine<double>::chgEvidence(id,val);
+  }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__chgEvidence__SWIG_3(gum::credal::CNGL2U< double > *self,std::string const &nodeName,std::string const &val){
+    self->gum::credal::InferenceEngine<double>::chgEvidence(nodeName,val);
+  }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__chgEvidence__SWIG_4(gum::credal::CNGL2U< double > *self,gum::NodeId const id,std::vector< double,std::allocator< double > > const &vals){
+    self->gum::credal::InferenceEngine<double>::chgEvidence(id,vals);
+  }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__chgEvidence__SWIG_5(gum::credal::CNGL2U< double > *self,std::string const &nodeName,std::vector< double,std::allocator< double > > const &vals){
+    self->gum::credal::InferenceEngine<double>::chgEvidence(nodeName,vals);
+  }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__chgEvidence__SWIG_6(gum::credal::CNGL2U< double > *self,gum::Tensor< double > const &p){
+    self->gum::credal::InferenceEngine<double>::chgEvidence(p);
+  }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__eraseEvidence__SWIG_0(gum::credal::CNGL2U< double > *self,gum::NodeId const id){
+    self->gum::credal::InferenceEngine<double>::eraseEvidence(id);
+  }
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__eraseEvidence__SWIG_1(gum::credal::CNGL2U< double > *self,std::string const &nodeName){
+    self->gum::credal::InferenceEngine<double>::eraseEvidence(nodeName);
+  }
+SWIGINTERN bool gum_credal_CNGL2U_Sl_double_Sg__hasEvidence__SWIG_0(gum::credal::CNGL2U< double > const *self){
+    return self->gum::credal::InferenceEngine<double>::hasEvidence();
+  }
+SWIGINTERN bool gum_credal_CNGL2U_Sl_double_Sg__hasEvidence__SWIG_1(gum::credal::CNGL2U< double > const *self,gum::NodeId const id){
+    return self->gum::credal::InferenceEngine<double>::hasEvidence(id);
+  }
+SWIGINTERN bool gum_credal_CNGL2U_Sl_double_Sg__hasEvidence__SWIG_2(gum::credal::CNGL2U< double > const *self,std::string const &nodeName){
+    return self->gum::credal::InferenceEngine<double>::hasEvidence(nodeName);
+  }
+SWIGINTERN gum::Size gum_credal_CNGL2U_Sl_double_Sg__nbrEvidence(gum::credal::CNGL2U< double > const *self){
+    return self->gum::credal::InferenceEngine<double>::nbrEvidence();
+  }
+SWIGINTERN gum::credal::CredalNet< double > const &gum_credal_CNGL2U_Sl_double_Sg__credalNet(gum::credal::CNGL2U< double > const *self){ return self->gum::credal::InferenceEngine<double>::credalNet(); }
 
 
 /* ---------------------------------------------------
@@ -5006,6 +6483,158 @@ fail:
 }
 
 
+SWIGINTERN PyObject *_wrap_CredalNet_fromBNWithMargin(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::BayesNet< double > *arg1 = 0 ;
+  double arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  double val2 ;
+  int ecode2 = 0 ;
+  PyObject *swig_obj[2] ;
+  gum::credal::CredalNet< double > result;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "CredalNet_fromBNWithMargin", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1, SWIGTYPE_p_gum__BayesNetT_double_t,  0  | 0);
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_fromBNWithMargin" "', argument " "1"" of type '" "gum::BayesNet< double > const &""'"); 
+  }
+  if (!argp1) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CredalNet_fromBNWithMargin" "', argument " "1"" of type '" "gum::BayesNet< double > const &""'"); 
+  }
+  arg1 = reinterpret_cast< gum::BayesNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_double(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_fromBNWithMargin" "', argument " "2"" of type '" "double""'");
+  } 
+  arg2 = static_cast< double >(val2);
+  {
+    try {
+      result = gum::credal::CredalNet< double >::SWIGTEMPLATEDISAMBIGUATOR fromBNWithMargin((gum::BayesNet< double > const &)*arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::credal::CredalNet< double >(result)), SWIGTYPE_p_gum__credal__CredalNetT_double_t, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_fromBNWithContamination(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::BayesNet< double > *arg1 = 0 ;
+  double arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  double val2 ;
+  int ecode2 = 0 ;
+  PyObject *swig_obj[2] ;
+  gum::credal::CredalNet< double > result;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "CredalNet_fromBNWithContamination", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1, SWIGTYPE_p_gum__BayesNetT_double_t,  0  | 0);
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_fromBNWithContamination" "', argument " "1"" of type '" "gum::BayesNet< double > const &""'"); 
+  }
+  if (!argp1) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CredalNet_fromBNWithContamination" "', argument " "1"" of type '" "gum::BayesNet< double > const &""'"); 
+  }
+  arg1 = reinterpret_cast< gum::BayesNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_double(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_fromBNWithContamination" "', argument " "2"" of type '" "double""'");
+  } 
+  arg2 = static_cast< double >(val2);
+  {
+    try {
+      result = gum::credal::CredalNet< double >::SWIGTEMPLATEDISAMBIGUATOR fromBNWithContamination((gum::BayesNet< double > const &)*arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::credal::CredalNet< double >(result)), SWIGTYPE_p_gum__credal__CredalNetT_double_t, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_new_CredalNet__SWIG_5(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::credal::CredalNet< double > *result = 0 ;
+  
+  (void)self;
+  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1, SWIGTYPE_p_gum__credal__CredalNetT_double_t,  0  | 0);
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "new_CredalNet" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const &""'"); 
+  }
+  if (!argp1) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "new_CredalNet" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const &""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    try {
+      result = (gum::credal::CredalNet< double > *)new gum::credal::CredalNet< double >((gum::credal::CredalNet< double > const &)*arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__credal__CredalNetT_double_t, SWIG_POINTER_NEW |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_new_CredalNet__SWIG_6(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  std::unique_ptr< gum::credal::CredalNet< double > > rvrdeleter1 ;
+  gum::credal::CredalNet< double > *result = 0 ;
+  
+  (void)self;
+  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1, SWIGTYPE_p_gum__credal__CredalNetT_double_t, SWIG_POINTER_RELEASE |  0 );
+  if (!SWIG_IsOK(res1)) {
+    if (res1 == SWIG_ERROR_RELEASE_NOT_OWNED) {
+      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "new_CredalNet" "', cannot release ownership as memory is not owned for argument " "1"" of type '" "gum::credal::CredalNet< double > &&""'");
+    } else {
+      SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "new_CredalNet" "', argument " "1"" of type '" "gum::credal::CredalNet< double > &&""'"); 
+    }
+  }
+  if (!argp1) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "new_CredalNet" "', argument " "1"" of type '" "gum::credal::CredalNet< double > &&""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  rvrdeleter1.reset(arg1);
+  {
+    try {
+      result = (gum::credal::CredalNet< double > *)new gum::credal::CredalNet< double >((gum::credal::CredalNet< double > &&)*arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__credal__CredalNetT_double_t, SWIG_POINTER_NEW |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
 SWIGINTERN PyObject *_wrap_new_CredalNet(PyObject *self, PyObject *args) {
   Py_ssize_t argc;
   PyObject *argv[3] = {
@@ -5031,6 +6660,29 @@ SWIGINTERN PyObject *_wrap_new_CredalNet(PyObject *self, PyObject *args) {
 check_2:
   
   if (argc == 1) {
+    int _v = 0;
+    {
+      int res = SWIG_ConvertPtr(argv[0], 0, SWIGTYPE_p_gum__credal__CredalNetT_double_t, SWIG_POINTER_NO_NULL | 0);
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_3;
+    return _wrap_new_CredalNet__SWIG_5(self, argc, argv);
+  }
+check_3:
+  
+  if (argc == 1) {
+    int _v = 0;
+    {
+      void *vptr = 0;
+      int res = SWIG_ConvertPtr(argv[0], &vptr, SWIGTYPE_p_gum__credal__CredalNetT_double_t, SWIG_POINTER_NO_NULL);
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_4;
+    return _wrap_new_CredalNet__SWIG_6(self, argc, argv);
+  }
+check_4:
+  
+  if (argc == 1) {
     PyObject *retobj = _wrap_new_CredalNet__SWIG_2(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
@@ -5041,15 +6693,15 @@ check_2:
       int res = SWIG_ConvertPtr(argv[0], 0, SWIGTYPE_p_gum__BayesNetT_double_t, SWIG_POINTER_NO_NULL | 0);
       _v = SWIG_CheckState(res);
     }
-    if (!_v) goto check_4;
+    if (!_v) goto check_6;
     {
       int res = SWIG_ConvertPtr(argv[1], 0, SWIGTYPE_p_gum__BayesNetT_double_t, SWIG_POINTER_NO_NULL | 0);
       _v = SWIG_CheckState(res);
     }
-    if (!_v) goto check_4;
+    if (!_v) goto check_6;
     return _wrap_new_CredalNet__SWIG_3(self, argc, argv);
   }
-check_4:
+check_6:
   
   if (argc == 2) {
     PyObject *retobj = _wrap_new_CredalNet__SWIG_1(self, argc, argv);
@@ -5064,7 +6716,9 @@ fail:
     "    gum::credal::CredalNet< double >::CredalNet(std::string_view,std::string_view)\n"
     "    gum::credal::CredalNet< double >::CredalNet(std::string_view)\n"
     "    gum::credal::CredalNet< double >::CredalNet(gum::BayesNet< double > const &,gum::BayesNet< double > const &)\n"
-    "    gum::credal::CredalNet< double >::CredalNet(gum::BayesNet< double > const &)\n");
+    "    gum::credal::CredalNet< double >::CredalNet(gum::BayesNet< double > const &)\n"
+    "    gum::credal::CredalNet< double >::CredalNet(gum::credal::CredalNet< double > const &)\n"
+    "    gum::credal::CredalNet< double >::CredalNet(gum::credal::CredalNet< double > &&) noexcept\n");
   return 0;
 }
 
@@ -5166,7 +6820,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_CredalNet_addArc(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_CredalNet_addArc__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::credal::CredalNet< double > *arg1 = 0 ;
   gum::NodeId *arg2 = 0 ;
@@ -5179,10 +6833,9 @@ SWIGINTERN PyObject *_wrap_CredalNet_addArc(PyObject *self, PyObject *args) {
   gum::NodeId temp3 ;
   size_t val3 ;
   int ecode3 = 0 ;
-  PyObject *swig_obj[3] ;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "CredalNet_addArc", 3, 3, swig_obj)) SWIG_fail;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_addArc" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
@@ -5215,1315 +6868,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_CredalNet_setCPTs(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::credal::CredalNet< double > *arg1 = 0 ;
-  gum::NodeId *arg2 = 0 ;
-  std::vector< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > >,std::allocator< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > > > *arg3 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  gum::NodeId temp2 ;
-  size_t val2 ;
-  int ecode2 = 0 ;
-  std::vector< std::vector< std::vector< double > > > _tmp_cpt3 ;
-  PyObject *swig_obj[3] ;
-  
-  (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "CredalNet_setCPTs", 3, 3, swig_obj)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_setCPTs" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
-  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_setCPTs" "', argument " "2"" of type '" "gum::NodeId""'");
-  } 
-  temp2 = static_cast< gum::NodeId >(val2);
-  arg2 = &temp2;
-  {
-    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[2], _tmp_cpt3)) SWIG_fail;
-    arg3 = &_tmp_cpt3;
-  }
-  {
-    try {
-      (arg1)->setCPTs((gum::NodeId const &)*arg2,(std::vector< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > >,std::allocator< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > > > const &)*arg3);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_setCPT__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::credal::CredalNet< double > *arg1 = 0 ;
-  gum::NodeId *arg2 = 0 ;
-  gum::Size *arg3 = 0 ;
-  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *arg4 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  gum::NodeId temp2 ;
-  size_t val2 ;
-  int ecode2 = 0 ;
-  gum::Size temp3 ;
-  size_t val3 ;
-  int ecode3 = 0 ;
-  std::vector< std::vector< double > > _tmp_cpt4 ;
-  
-  (void)self;
-  if ((nobjs < 4) || (nobjs > 4)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_setCPT" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
-  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_setCPT" "', argument " "2"" of type '" "gum::NodeId""'");
-  } 
-  temp2 = static_cast< gum::NodeId >(val2);
-  arg2 = &temp2;
-  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
-  if (!SWIG_IsOK(ecode3)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CredalNet_setCPT" "', argument " "3"" of type '" "gum::Size""'");
-  } 
-  temp3 = static_cast< gum::Size >(val3);
-  arg3 = &temp3;
-  {
-    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[3], _tmp_cpt4)) SWIG_fail;
-    arg4 = &_tmp_cpt4;
-  }
-  {
-    try {
-      (arg1)->setCPT((gum::NodeId const &)*arg2,(gum::Size const &)*arg3,(std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)*arg4);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_setCPT__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::credal::CredalNet< double > *arg1 = 0 ;
-  gum::NodeId *arg2 = 0 ;
-  gum::Instantiation arg3 ;
-  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *arg4 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  gum::NodeId temp2 ;
-  size_t val2 ;
-  int ecode2 = 0 ;
-  void *argp3 = 0 ;
-  int res3 = 0 ;
-  std::vector< std::vector< double > > _tmp_cpt4 ;
-  
-  (void)self;
-  if ((nobjs < 4) || (nobjs > 4)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_setCPT" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
-  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_setCPT" "', argument " "2"" of type '" "gum::NodeId""'");
-  } 
-  temp2 = static_cast< gum::NodeId >(val2);
-  arg2 = &temp2;
-  {
-    res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_gum__Instantiation,  0  | 0);
-    if (!SWIG_IsOK(res3)) {
-      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CredalNet_setCPT" "', argument " "3"" of type '" "gum::Instantiation""'"); 
-    }  
-    if (!argp3) {
-      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CredalNet_setCPT" "', argument " "3"" of type '" "gum::Instantiation""'");
-    } else {
-      gum::Instantiation * temp = reinterpret_cast< gum::Instantiation * >(argp3);
-      arg3 = *temp;
-      if (SWIG_IsNewObj(res3)) delete temp;
-    }
-  }
-  {
-    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[3], _tmp_cpt4)) SWIG_fail;
-    arg4 = &_tmp_cpt4;
-  }
-  {
-    try {
-      (arg1)->setCPT((gum::NodeId const &)*arg2,SWIG_STD_MOVE(*(&arg3)),(std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)*arg4);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_setCPT(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[5] = {
-    0
-  };
-  
-  if (!(argc = SWIG_Python_UnpackTuple(args, "CredalNet_setCPT", 0, 4, argv))) SWIG_fail;
-  --argc;
-  if (argc == 4) {
-    int _v = 0;
-    {
-      int res = SWIG_ConvertPtr(argv[2], 0, SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_NO_NULL | 0);
-      _v = SWIG_CheckState(res);
-    }
-    if (!_v) goto check_1;
-    PyObject *retobj = _wrap_CredalNet_setCPT__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-check_1:
-  
-  if (argc == 4) {
-    PyObject *retobj = _wrap_CredalNet_setCPT__SWIG_0(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  
-fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CredalNet_setCPT'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    gum::credal::CredalNet< double >::setCPT(gum::NodeId const &,gum::Size const &,std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)\n"
-    "    gum::credal::CredalNet< double >::setCPT(gum::NodeId const &,gum::Instantiation,std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)\n");
-  return 0;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_fillConstraints__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::credal::CredalNet< double > *arg1 = 0 ;
-  gum::NodeId *arg2 = 0 ;
-  std::vector< double,std::allocator< double > > *arg3 = 0 ;
-  std::vector< double,std::allocator< double > > *arg4 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  gum::NodeId temp2 ;
-  size_t val2 ;
-  int ecode2 = 0 ;
-  std::vector< double > _tmp_vd3 ;
-  std::vector< double > _tmp_vd4 ;
-  
-  (void)self;
-  if ((nobjs < 4) || (nobjs > 4)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_fillConstraints" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
-  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_fillConstraints" "', argument " "2"" of type '" "gum::NodeId""'");
-  } 
-  temp2 = static_cast< gum::NodeId >(val2);
-  arg2 = &temp2;
-  {
-    if (!PySequence_Check(swig_obj[2]) || PyUnicode_Check(swig_obj[2])) {
-      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
-      SWIG_fail;
-    }
-    Py_ssize_t _n = PySequence_Size(swig_obj[2]);
-    _tmp_vd3.reserve(static_cast<std::size_t>(_n));
-    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
-      PyObject* _item = PySequence_GetItem(swig_obj[2], _i);
-      if (!_item) SWIG_fail;
-      double _val = PyFloat_AsDouble(_item);
-      Py_DECREF(_item);
-      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
-      _tmp_vd3.push_back(_val);
-    }
-    arg3 = &_tmp_vd3;
-  }
-  {
-    if (!PySequence_Check(swig_obj[3]) || PyUnicode_Check(swig_obj[3])) {
-      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
-      SWIG_fail;
-    }
-    Py_ssize_t _n = PySequence_Size(swig_obj[3]);
-    _tmp_vd4.reserve(static_cast<std::size_t>(_n));
-    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
-      PyObject* _item = PySequence_GetItem(swig_obj[3], _i);
-      if (!_item) SWIG_fail;
-      double _val = PyFloat_AsDouble(_item);
-      Py_DECREF(_item);
-      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
-      _tmp_vd4.push_back(_val);
-    }
-    arg4 = &_tmp_vd4;
-  }
-  {
-    try {
-      (arg1)->fillConstraints((gum::NodeId const &)*arg2,(std::vector< double,std::allocator< double > > const &)*arg3,(std::vector< double,std::allocator< double > > const &)*arg4);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_fillConstraint__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::credal::CredalNet< double > *arg1 = 0 ;
-  gum::NodeId *arg2 = 0 ;
-  gum::Idx *arg3 = 0 ;
-  std::vector< double,std::allocator< double > > *arg4 = 0 ;
-  std::vector< double,std::allocator< double > > *arg5 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  gum::NodeId temp2 ;
-  size_t val2 ;
-  int ecode2 = 0 ;
-  gum::Idx temp3 ;
-  size_t val3 ;
-  int ecode3 = 0 ;
-  std::vector< double > _tmp_vd4 ;
-  std::vector< double > _tmp_vd5 ;
-  
-  (void)self;
-  if ((nobjs < 5) || (nobjs > 5)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_fillConstraint" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
-  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_fillConstraint" "', argument " "2"" of type '" "gum::NodeId""'");
-  } 
-  temp2 = static_cast< gum::NodeId >(val2);
-  arg2 = &temp2;
-  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
-  if (!SWIG_IsOK(ecode3)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CredalNet_fillConstraint" "', argument " "3"" of type '" "gum::Idx""'");
-  } 
-  temp3 = static_cast< gum::Idx >(val3);
-  arg3 = &temp3;
-  {
-    if (!PySequence_Check(swig_obj[3]) || PyUnicode_Check(swig_obj[3])) {
-      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
-      SWIG_fail;
-    }
-    Py_ssize_t _n = PySequence_Size(swig_obj[3]);
-    _tmp_vd4.reserve(static_cast<std::size_t>(_n));
-    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
-      PyObject* _item = PySequence_GetItem(swig_obj[3], _i);
-      if (!_item) SWIG_fail;
-      double _val = PyFloat_AsDouble(_item);
-      Py_DECREF(_item);
-      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
-      _tmp_vd4.push_back(_val);
-    }
-    arg4 = &_tmp_vd4;
-  }
-  {
-    if (!PySequence_Check(swig_obj[4]) || PyUnicode_Check(swig_obj[4])) {
-      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
-      SWIG_fail;
-    }
-    Py_ssize_t _n = PySequence_Size(swig_obj[4]);
-    _tmp_vd5.reserve(static_cast<std::size_t>(_n));
-    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
-      PyObject* _item = PySequence_GetItem(swig_obj[4], _i);
-      if (!_item) SWIG_fail;
-      double _val = PyFloat_AsDouble(_item);
-      Py_DECREF(_item);
-      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
-      _tmp_vd5.push_back(_val);
-    }
-    arg5 = &_tmp_vd5;
-  }
-  {
-    try {
-      (arg1)->fillConstraint((gum::NodeId const &)*arg2,(gum::Idx const &)*arg3,(std::vector< double,std::allocator< double > > const &)*arg4,(std::vector< double,std::allocator< double > > const &)*arg5);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_fillConstraint__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::credal::CredalNet< double > *arg1 = 0 ;
-  gum::NodeId *arg2 = 0 ;
-  gum::Instantiation arg3 ;
-  std::vector< double,std::allocator< double > > *arg4 = 0 ;
-  std::vector< double,std::allocator< double > > *arg5 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  gum::NodeId temp2 ;
-  size_t val2 ;
-  int ecode2 = 0 ;
-  void *argp3 = 0 ;
-  int res3 = 0 ;
-  std::vector< double > _tmp_vd4 ;
-  std::vector< double > _tmp_vd5 ;
-  
-  (void)self;
-  if ((nobjs < 5) || (nobjs > 5)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_fillConstraint" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
-  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_fillConstraint" "', argument " "2"" of type '" "gum::NodeId""'");
-  } 
-  temp2 = static_cast< gum::NodeId >(val2);
-  arg2 = &temp2;
-  {
-    res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_gum__Instantiation,  0  | 0);
-    if (!SWIG_IsOK(res3)) {
-      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CredalNet_fillConstraint" "', argument " "3"" of type '" "gum::Instantiation""'"); 
-    }  
-    if (!argp3) {
-      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CredalNet_fillConstraint" "', argument " "3"" of type '" "gum::Instantiation""'");
-    } else {
-      gum::Instantiation * temp = reinterpret_cast< gum::Instantiation * >(argp3);
-      arg3 = *temp;
-      if (SWIG_IsNewObj(res3)) delete temp;
-    }
-  }
-  {
-    if (!PySequence_Check(swig_obj[3]) || PyUnicode_Check(swig_obj[3])) {
-      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
-      SWIG_fail;
-    }
-    Py_ssize_t _n = PySequence_Size(swig_obj[3]);
-    _tmp_vd4.reserve(static_cast<std::size_t>(_n));
-    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
-      PyObject* _item = PySequence_GetItem(swig_obj[3], _i);
-      if (!_item) SWIG_fail;
-      double _val = PyFloat_AsDouble(_item);
-      Py_DECREF(_item);
-      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
-      _tmp_vd4.push_back(_val);
-    }
-    arg4 = &_tmp_vd4;
-  }
-  {
-    if (!PySequence_Check(swig_obj[4]) || PyUnicode_Check(swig_obj[4])) {
-      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
-      SWIG_fail;
-    }
-    Py_ssize_t _n = PySequence_Size(swig_obj[4]);
-    _tmp_vd5.reserve(static_cast<std::size_t>(_n));
-    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
-      PyObject* _item = PySequence_GetItem(swig_obj[4], _i);
-      if (!_item) SWIG_fail;
-      double _val = PyFloat_AsDouble(_item);
-      Py_DECREF(_item);
-      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
-      _tmp_vd5.push_back(_val);
-    }
-    arg5 = &_tmp_vd5;
-  }
-  {
-    try {
-      (arg1)->fillConstraint((gum::NodeId const &)*arg2,SWIG_STD_MOVE(*(&arg3)),(std::vector< double,std::allocator< double > > const &)*arg4,(std::vector< double,std::allocator< double > > const &)*arg5);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_fillConstraints__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::credal::CredalNet< double > *arg1 = 0 ;
-  std::string_view arg2 ;
-  std::vector< double,std::allocator< double > > *arg3 = 0 ;
-  std::vector< double,std::allocator< double > > *arg4 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *bytes2 = NULL ;
-  std::vector< double > _tmp_vd3 ;
-  std::vector< double > _tmp_vd4 ;
-  
-  (void)self;
-  if ((nobjs < 4) || (nobjs > 4)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_fillConstraints" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
-  {
-    Py_ssize_t len;
-#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
-    const char *p = PyBytes_AsString(swig_obj[1]);
-    if (!p) SWIG_fail;
-    len = PyBytes_Size(swig_obj[1]);
-#else
-    const char *p;
-    if (PyUnicode_Check(swig_obj[1])) {
-      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
-      if (!p) SWIG_fail;
-    } else {
-      p = PyBytes_AsString(swig_obj[1]);
-      if (!p) SWIG_fail;
-      len = PyBytes_Size(swig_obj[1]);
-    }
-#endif
-    arg2 = std::string_view(p, len);
-  }
-  {
-    if (!PySequence_Check(swig_obj[2]) || PyUnicode_Check(swig_obj[2])) {
-      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
-      SWIG_fail;
-    }
-    Py_ssize_t _n = PySequence_Size(swig_obj[2]);
-    _tmp_vd3.reserve(static_cast<std::size_t>(_n));
-    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
-      PyObject* _item = PySequence_GetItem(swig_obj[2], _i);
-      if (!_item) SWIG_fail;
-      double _val = PyFloat_AsDouble(_item);
-      Py_DECREF(_item);
-      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
-      _tmp_vd3.push_back(_val);
-    }
-    arg3 = &_tmp_vd3;
-  }
-  {
-    if (!PySequence_Check(swig_obj[3]) || PyUnicode_Check(swig_obj[3])) {
-      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
-      SWIG_fail;
-    }
-    Py_ssize_t _n = PySequence_Size(swig_obj[3]);
-    _tmp_vd4.reserve(static_cast<std::size_t>(_n));
-    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
-      PyObject* _item = PySequence_GetItem(swig_obj[3], _i);
-      if (!_item) SWIG_fail;
-      double _val = PyFloat_AsDouble(_item);
-      Py_DECREF(_item);
-      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
-      _tmp_vd4.push_back(_val);
-    }
-    arg4 = &_tmp_vd4;
-  }
-  {
-    try {
-      (arg1)->fillConstraints(SWIG_STD_MOVE(*(&arg2)),(std::vector< double,std::allocator< double > > const &)*arg3,(std::vector< double,std::allocator< double > > const &)*arg4);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  
-  SWIG_Py_XDECREF(bytes2);
-  
-  return resultobj;
-fail:
-  
-  SWIG_Py_XDECREF(bytes2);
-  
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_fillConstraints(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[5] = {
-    0
-  };
-  
-  if (!(argc = SWIG_Python_UnpackTuple(args, "CredalNet_fillConstraints", 0, 4, argv))) SWIG_fail;
-  --argc;
-  if (argc == 4) {
-    int _v = 0;
-    {
-      {
-        int res = SWIG_AsVal_size_t(argv[1], NULL);
-        _v = SWIG_CheckState(res);
-      }
-    }
-    if (!_v) goto check_1;
-    PyObject *retobj = _wrap_CredalNet_fillConstraints__SWIG_0(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-check_1:
-  
-  if (argc == 4) {
-    PyObject *retobj = _wrap_CredalNet_fillConstraints__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  
-fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CredalNet_fillConstraints'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    gum::credal::CredalNet< double >::fillConstraints(gum::NodeId const &,std::vector< double,std::allocator< double > > const &,std::vector< double,std::allocator< double > > const &)\n"
-    "    gum::credal::CredalNet< double >::fillConstraints(std::string_view,std::vector< double,std::allocator< double > > const &,std::vector< double,std::allocator< double > > const &)\n");
-  return 0;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_fillConstraint__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::credal::CredalNet< double > *arg1 = 0 ;
-  std::string_view arg2 ;
-  gum::Idx *arg3 = 0 ;
-  std::vector< double,std::allocator< double > > *arg4 = 0 ;
-  std::vector< double,std::allocator< double > > *arg5 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *bytes2 = NULL ;
-  gum::Idx temp3 ;
-  size_t val3 ;
-  int ecode3 = 0 ;
-  std::vector< double > _tmp_vd4 ;
-  std::vector< double > _tmp_vd5 ;
-  
-  (void)self;
-  if ((nobjs < 5) || (nobjs > 5)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_fillConstraint" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
-  {
-    Py_ssize_t len;
-#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
-    const char *p = PyBytes_AsString(swig_obj[1]);
-    if (!p) SWIG_fail;
-    len = PyBytes_Size(swig_obj[1]);
-#else
-    const char *p;
-    if (PyUnicode_Check(swig_obj[1])) {
-      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
-      if (!p) SWIG_fail;
-    } else {
-      p = PyBytes_AsString(swig_obj[1]);
-      if (!p) SWIG_fail;
-      len = PyBytes_Size(swig_obj[1]);
-    }
-#endif
-    arg2 = std::string_view(p, len);
-  }
-  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
-  if (!SWIG_IsOK(ecode3)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CredalNet_fillConstraint" "', argument " "3"" of type '" "gum::Idx""'");
-  } 
-  temp3 = static_cast< gum::Idx >(val3);
-  arg3 = &temp3;
-  {
-    if (!PySequence_Check(swig_obj[3]) || PyUnicode_Check(swig_obj[3])) {
-      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
-      SWIG_fail;
-    }
-    Py_ssize_t _n = PySequence_Size(swig_obj[3]);
-    _tmp_vd4.reserve(static_cast<std::size_t>(_n));
-    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
-      PyObject* _item = PySequence_GetItem(swig_obj[3], _i);
-      if (!_item) SWIG_fail;
-      double _val = PyFloat_AsDouble(_item);
-      Py_DECREF(_item);
-      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
-      _tmp_vd4.push_back(_val);
-    }
-    arg4 = &_tmp_vd4;
-  }
-  {
-    if (!PySequence_Check(swig_obj[4]) || PyUnicode_Check(swig_obj[4])) {
-      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
-      SWIG_fail;
-    }
-    Py_ssize_t _n = PySequence_Size(swig_obj[4]);
-    _tmp_vd5.reserve(static_cast<std::size_t>(_n));
-    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
-      PyObject* _item = PySequence_GetItem(swig_obj[4], _i);
-      if (!_item) SWIG_fail;
-      double _val = PyFloat_AsDouble(_item);
-      Py_DECREF(_item);
-      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
-      _tmp_vd5.push_back(_val);
-    }
-    arg5 = &_tmp_vd5;
-  }
-  {
-    try {
-      (arg1)->fillConstraint(SWIG_STD_MOVE(*(&arg2)),(gum::Idx const &)*arg3,(std::vector< double,std::allocator< double > > const &)*arg4,(std::vector< double,std::allocator< double > > const &)*arg5);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  
-  SWIG_Py_XDECREF(bytes2);
-  
-  return resultobj;
-fail:
-  
-  SWIG_Py_XDECREF(bytes2);
-  
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_fillConstraint__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::credal::CredalNet< double > *arg1 = 0 ;
-  std::string_view arg2 ;
-  gum::Instantiation arg3 ;
-  std::vector< double,std::allocator< double > > *arg4 = 0 ;
-  std::vector< double,std::allocator< double > > *arg5 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *bytes2 = NULL ;
-  void *argp3 = 0 ;
-  int res3 = 0 ;
-  std::vector< double > _tmp_vd4 ;
-  std::vector< double > _tmp_vd5 ;
-  
-  (void)self;
-  if ((nobjs < 5) || (nobjs > 5)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_fillConstraint" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
-  {
-    Py_ssize_t len;
-#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
-    const char *p = PyBytes_AsString(swig_obj[1]);
-    if (!p) SWIG_fail;
-    len = PyBytes_Size(swig_obj[1]);
-#else
-    const char *p;
-    if (PyUnicode_Check(swig_obj[1])) {
-      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
-      if (!p) SWIG_fail;
-    } else {
-      p = PyBytes_AsString(swig_obj[1]);
-      if (!p) SWIG_fail;
-      len = PyBytes_Size(swig_obj[1]);
-    }
-#endif
-    arg2 = std::string_view(p, len);
-  }
-  {
-    res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_gum__Instantiation,  0  | 0);
-    if (!SWIG_IsOK(res3)) {
-      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CredalNet_fillConstraint" "', argument " "3"" of type '" "gum::Instantiation""'"); 
-    }  
-    if (!argp3) {
-      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CredalNet_fillConstraint" "', argument " "3"" of type '" "gum::Instantiation""'");
-    } else {
-      gum::Instantiation * temp = reinterpret_cast< gum::Instantiation * >(argp3);
-      arg3 = *temp;
-      if (SWIG_IsNewObj(res3)) delete temp;
-    }
-  }
-  {
-    if (!PySequence_Check(swig_obj[3]) || PyUnicode_Check(swig_obj[3])) {
-      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
-      SWIG_fail;
-    }
-    Py_ssize_t _n = PySequence_Size(swig_obj[3]);
-    _tmp_vd4.reserve(static_cast<std::size_t>(_n));
-    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
-      PyObject* _item = PySequence_GetItem(swig_obj[3], _i);
-      if (!_item) SWIG_fail;
-      double _val = PyFloat_AsDouble(_item);
-      Py_DECREF(_item);
-      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
-      _tmp_vd4.push_back(_val);
-    }
-    arg4 = &_tmp_vd4;
-  }
-  {
-    if (!PySequence_Check(swig_obj[4]) || PyUnicode_Check(swig_obj[4])) {
-      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
-      SWIG_fail;
-    }
-    Py_ssize_t _n = PySequence_Size(swig_obj[4]);
-    _tmp_vd5.reserve(static_cast<std::size_t>(_n));
-    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
-      PyObject* _item = PySequence_GetItem(swig_obj[4], _i);
-      if (!_item) SWIG_fail;
-      double _val = PyFloat_AsDouble(_item);
-      Py_DECREF(_item);
-      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
-      _tmp_vd5.push_back(_val);
-    }
-    arg5 = &_tmp_vd5;
-  }
-  {
-    try {
-      (arg1)->fillConstraint(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)),(std::vector< double,std::allocator< double > > const &)*arg4,(std::vector< double,std::allocator< double > > const &)*arg5);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  
-  SWIG_Py_XDECREF(bytes2);
-  
-  return resultobj;
-fail:
-  
-  SWIG_Py_XDECREF(bytes2);
-  
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_fillConstraint(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[6] = {
-    0
-  };
-  
-  if (!(argc = SWIG_Python_UnpackTuple(args, "CredalNet_fillConstraint", 0, 5, argv))) SWIG_fail;
-  --argc;
-  if (argc == 5) {
-    int _v = 0;
-    {
-      {
-        int res = SWIG_AsVal_size_t(argv[1], NULL);
-        _v = SWIG_CheckState(res);
-      }
-    }
-    if (!_v) goto check_1;
-    {
-      int res = SWIG_ConvertPtr(argv[2], 0, SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_NO_NULL | 0);
-      _v = SWIG_CheckState(res);
-    }
-    if (!_v) goto check_1;
-    PyObject *retobj = _wrap_CredalNet_fillConstraint__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-check_1:
-  
-  if (argc == 5) {
-    int _v = 0;
-    {
-      {
-        int res = SWIG_AsVal_size_t(argv[1], NULL);
-        _v = SWIG_CheckState(res);
-      }
-    }
-    if (!_v) goto check_2;
-    {
-      {
-        int res = SWIG_AsVal_size_t(argv[2], NULL);
-        _v = SWIG_CheckState(res);
-      }
-    }
-    if (!_v) goto check_2;
-    PyObject *retobj = _wrap_CredalNet_fillConstraint__SWIG_0(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-check_2:
-  
-  if (argc == 5) {
-    int _v = 0;
-    {
-      int res = SWIG_ConvertPtr(argv[2], 0, SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_NO_NULL | 0);
-      _v = SWIG_CheckState(res);
-    }
-    if (!_v) goto check_3;
-    PyObject *retobj = _wrap_CredalNet_fillConstraint__SWIG_3(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-check_3:
-  
-  if (argc == 5) {
-    PyObject *retobj = _wrap_CredalNet_fillConstraint__SWIG_2(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  
-fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CredalNet_fillConstraint'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    gum::credal::CredalNet< double >::fillConstraint(gum::NodeId const &,gum::Idx const &,std::vector< double,std::allocator< double > > const &,std::vector< double,std::allocator< double > > const &)\n"
-    "    gum::credal::CredalNet< double >::fillConstraint(gum::NodeId const &,gum::Instantiation,std::vector< double,std::allocator< double > > const &,std::vector< double,std::allocator< double > > const &)\n"
-    "    gum::credal::CredalNet< double >::fillConstraint(std::string_view,gum::Idx const &,std::vector< double,std::allocator< double > > const &,std::vector< double,std::allocator< double > > const &)\n"
-    "    gum::credal::CredalNet< double >::fillConstraint(std::string_view,gum::Instantiation,std::vector< double,std::allocator< double > > const &,std::vector< double,std::allocator< double > > const &)\n");
-  return 0;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_instantiation(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::credal::CredalNet< double > *arg1 = 0 ;
-  gum::NodeId *arg2 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  gum::NodeId temp2 ;
-  size_t val2 ;
-  int ecode2 = 0 ;
-  PyObject *swig_obj[2] ;
-  gum::Instantiation result;
-  
-  (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "CredalNet_instantiation", 2, 2, swig_obj)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_instantiation" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
-  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_instantiation" "', argument " "2"" of type '" "gum::NodeId""'");
-  } 
-  temp2 = static_cast< gum::NodeId >(val2);
-  arg2 = &temp2;
-  {
-    try {
-      result = (arg1)->instantiation((gum::NodeId const &)*arg2);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_NewPointerObj((new gum::Instantiation(result)), SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_OWN |  0 );
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_domainSize(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::credal::CredalNet< double > *arg1 = 0 ;
-  gum::NodeId *arg2 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  gum::NodeId temp2 ;
-  size_t val2 ;
-  int ecode2 = 0 ;
-  PyObject *swig_obj[2] ;
-  gum::Size result;
-  
-  (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "CredalNet_domainSize", 2, 2, swig_obj)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_domainSize" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
-  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_domainSize" "', argument " "2"" of type '" "gum::NodeId""'");
-  } 
-  temp2 = static_cast< gum::NodeId >(val2);
-  arg2 = &temp2;
-  {
-    try {
-      result = (arg1)->domainSize((gum::NodeId const &)*arg2);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_From_size_t(static_cast< size_t >(result));
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_bnToCredal__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::credal::CredalNet< double > *arg1 = 0 ;
-  double arg2 ;
-  bool arg3 ;
-  bool arg4 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  double val2 ;
-  int ecode2 = 0 ;
-  bool val3 ;
-  int ecode3 = 0 ;
-  bool val4 ;
-  int ecode4 = 0 ;
-  
-  (void)self;
-  if ((nobjs < 4) || (nobjs > 4)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_bnToCredal" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
-  ecode2 = SWIG_AsVal_double(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_bnToCredal" "', argument " "2"" of type '" "double""'");
-  } 
-  arg2 = static_cast< double >(val2);
-  ecode3 = SWIG_AsVal_bool(swig_obj[2], &val3);
-  if (!SWIG_IsOK(ecode3)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CredalNet_bnToCredal" "', argument " "3"" of type '" "bool""'");
-  } 
-  arg3 = static_cast< bool >(val3);
-  ecode4 = SWIG_AsVal_bool(swig_obj[3], &val4);
-  if (!SWIG_IsOK(ecode4)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode4), "in method '" "CredalNet_bnToCredal" "', argument " "4"" of type '" "bool""'");
-  } 
-  arg4 = static_cast< bool >(val4);
-  {
-    try {
-      (arg1)->bnToCredal(arg2,arg3,arg4);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_bnToCredal__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::credal::CredalNet< double > *arg1 = 0 ;
-  double arg2 ;
-  bool arg3 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  double val2 ;
-  int ecode2 = 0 ;
-  bool val3 ;
-  int ecode3 = 0 ;
-  
-  (void)self;
-  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_bnToCredal" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
-  ecode2 = SWIG_AsVal_double(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_bnToCredal" "', argument " "2"" of type '" "double""'");
-  } 
-  arg2 = static_cast< double >(val2);
-  ecode3 = SWIG_AsVal_bool(swig_obj[2], &val3);
-  if (!SWIG_IsOK(ecode3)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CredalNet_bnToCredal" "', argument " "3"" of type '" "bool""'");
-  } 
-  arg3 = static_cast< bool >(val3);
-  {
-    try {
-      (arg1)->bnToCredal(arg2,arg3);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_bnToCredal(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[5] = {
-    0
-  };
-  
-  if (!(argc = SWIG_Python_UnpackTuple(args, "CredalNet_bnToCredal", 0, 4, argv))) SWIG_fail;
-  --argc;
-  if (argc == 3) {
-    PyObject *retobj = _wrap_CredalNet_bnToCredal__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  if (argc == 4) {
-    PyObject *retobj = _wrap_CredalNet_bnToCredal__SWIG_0(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  
-fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CredalNet_bnToCredal'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    gum::credal::CredalNet< double >::bnToCredal(double,bool,bool)\n"
-    "    gum::credal::CredalNet< double >::bnToCredal(double,bool)\n");
-  return 0;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_intervalToCredal(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::credal::CredalNet< double > *arg1 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[1] ;
-  
-  (void)self;
-  if (!args) SWIG_fail;
-  swig_obj[0] = args;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_intervalToCredal" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
-  {
-    try {
-      (arg1)->intervalToCredal();
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_lagrangeNormalization(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::credal::CredalNet< double > *arg1 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[1] ;
-  
-  (void)self;
-  if (!args) SWIG_fail;
-  swig_obj[0] = args;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_lagrangeNormalization" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
-  {
-    try {
-      (arg1)->lagrangeNormalization();
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_idmLearning__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::credal::CredalNet< double > *arg1 = 0 ;
-  gum::Idx arg2 ;
-  bool arg3 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  size_t val2 ;
-  int ecode2 = 0 ;
-  bool val3 ;
-  int ecode3 = 0 ;
-  
-  (void)self;
-  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_idmLearning" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
-  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_idmLearning" "', argument " "2"" of type '" "gum::Idx""'");
-  } 
-  arg2 = static_cast< gum::Idx >(val2);
-  ecode3 = SWIG_AsVal_bool(swig_obj[2], &val3);
-  if (!SWIG_IsOK(ecode3)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CredalNet_idmLearning" "', argument " "3"" of type '" "bool""'");
-  } 
-  arg3 = static_cast< bool >(val3);
-  {
-    try {
-      (arg1)->idmLearning(SWIG_STD_MOVE(*(&arg2)),arg3);
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_idmLearning__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::credal::CredalNet< double > *arg1 = 0 ;
-  gum::Idx arg2 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  size_t val2 ;
-  int ecode2 = 0 ;
-  
-  (void)self;
-  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_idmLearning" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
-  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_idmLearning" "', argument " "2"" of type '" "gum::Idx""'");
-  } 
-  arg2 = static_cast< gum::Idx >(val2);
-  {
-    try {
-      (arg1)->idmLearning(SWIG_STD_MOVE(*(&arg2)));
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_idmLearning__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::credal::CredalNet< double > *arg1 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  
-  (void)self;
-  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_idmLearning" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
-  {
-    try {
-      (arg1)->idmLearning();
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_idmLearning(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[4] = {
-    0
-  };
-  
-  if (!(argc = SWIG_Python_UnpackTuple(args, "CredalNet_idmLearning", 0, 3, argv))) SWIG_fail;
-  --argc;
-  if (argc == 1) {
-    PyObject *retobj = _wrap_CredalNet_idmLearning__SWIG_2(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  if (argc == 2) {
-    PyObject *retobj = _wrap_CredalNet_idmLearning__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  if (argc == 3) {
-    PyObject *retobj = _wrap_CredalNet_idmLearning__SWIG_0(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  
-fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CredalNet_idmLearning'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    gum::credal::CredalNet< double >::idmLearning(gum::Idx const,bool const)\n"
-    "    gum::credal::CredalNet< double >::idmLearning(gum::Idx const)\n"
-    "    gum::credal::CredalNet< double >::idmLearning()\n");
-  return 0;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_approximatedBinarization(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::credal::CredalNet< double > *arg1 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[1] ;
-  
-  (void)self;
-  if (!args) SWIG_fail;
-  swig_obj[0] = args;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_approximatedBinarization" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
-  {
-    try {
-      (arg1)->approximatedBinarization();
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_saveBNsMinMax(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_CredalNet_addArc__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::credal::CredalNet< double > *arg1 = 0 ;
   std::string_view arg2 ;
@@ -6532,13 +6877,12 @@ SWIGINTERN PyObject *_wrap_CredalNet_saveBNsMinMax(PyObject *self, PyObject *arg
   int res1 = 0 ;
   PyObject *bytes2 = NULL ;
   PyObject *bytes3 = NULL ;
-  PyObject *swig_obj[3] ;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "CredalNet_saveBNsMinMax", 3, 3, swig_obj)) SWIG_fail;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_saveBNsMinMax" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_addArc" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
   {
@@ -6581,7 +6925,7 @@ SWIGINTERN PyObject *_wrap_CredalNet_saveBNsMinMax(PyObject *self, PyObject *arg
   }
   {
     try {
-      (arg1)->saveBNsMinMax(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)));
+      (arg1)->addArc(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -6602,6 +6946,3146 @@ fail:
   
   SWIG_Py_XDECREF(bytes3);
   
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_addArc(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[4] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CredalNet_addArc", 0, 3, argv))) SWIG_fail;
+  --argc;
+  if (argc == 3) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[2], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CredalNet_addArc__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 3) {
+    PyObject *retobj = _wrap_CredalNet_addArc__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CredalNet_addArc'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CredalNet< double >::addArc(gum::NodeId const &,gum::NodeId const &)\n"
+    "    gum::credal::CredalNet< double >::addArc(std::string_view,std::string_view)\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_setAllVertices__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  gum::NodeId *arg2 = 0 ;
+  std::vector< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > >,std::allocator< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > > > *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::NodeId temp2 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  std::vector< std::vector< std::vector< double > > > _tmp_cpt3 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_setAllVertices" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_setAllVertices" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  temp2 = static_cast< gum::NodeId >(val2);
+  arg2 = &temp2;
+  {
+    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[2], _tmp_cpt3)) SWIG_fail;
+    arg3 = &_tmp_cpt3;
+  }
+  {
+    try {
+      (arg1)->setAllVertices((gum::NodeId const &)*arg2,(std::vector< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > >,std::allocator< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > > > const &)*arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_setAllVertices__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  std::vector< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > >,std::allocator< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > > > *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  std::vector< std::vector< std::vector< double > > > _tmp_cpt3 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_setAllVertices" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[2], _tmp_cpt3)) SWIG_fail;
+    arg3 = &_tmp_cpt3;
+  }
+  {
+    try {
+      (arg1)->setAllVertices(SWIG_STD_MOVE(*(&arg2)),(std::vector< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > >,std::allocator< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > > > const &)*arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_setAllVertices(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[4] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CredalNet_setAllVertices", 0, 3, argv))) SWIG_fail;
+  --argc;
+  if (argc == 3) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    PyObject *retobj = _wrap_CredalNet_setAllVertices__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_1:
+  
+  if (argc == 3) {
+    PyObject *retobj = _wrap_CredalNet_setAllVertices__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CredalNet_setAllVertices'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CredalNet< double >::setAllVertices(gum::NodeId const &,std::vector< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > >,std::allocator< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > > > const &)\n"
+    "    gum::credal::CredalNet< double >::setAllVertices(std::string_view,std::vector< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > >,std::allocator< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > > > const &)\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_setVertices__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  gum::NodeId *arg2 = 0 ;
+  gum::Size *arg3 = 0 ;
+  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *arg4 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::NodeId temp2 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  gum::Size temp3 ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  std::vector< std::vector< double > > _tmp_cpt4 ;
+  
+  (void)self;
+  if ((nobjs < 4) || (nobjs > 4)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_setVertices" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_setVertices" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  temp2 = static_cast< gum::NodeId >(val2);
+  arg2 = &temp2;
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CredalNet_setVertices" "', argument " "3"" of type '" "gum::Size""'");
+  } 
+  temp3 = static_cast< gum::Size >(val3);
+  arg3 = &temp3;
+  {
+    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[3], _tmp_cpt4)) SWIG_fail;
+    arg4 = &_tmp_cpt4;
+  }
+  {
+    try {
+      (arg1)->setVertices((gum::NodeId const &)*arg2,(gum::Size const &)*arg3,(std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)*arg4);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_setVertices__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  gum::NodeId *arg2 = 0 ;
+  gum::Instantiation arg3 ;
+  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *arg4 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::NodeId temp2 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  void *argp3 = 0 ;
+  int res3 = 0 ;
+  std::vector< std::vector< double > > _tmp_cpt4 ;
+  
+  (void)self;
+  if ((nobjs < 4) || (nobjs > 4)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_setVertices" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_setVertices" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  temp2 = static_cast< gum::NodeId >(val2);
+  arg2 = &temp2;
+  {
+    res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_gum__Instantiation,  0  | 0);
+    if (!SWIG_IsOK(res3)) {
+      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CredalNet_setVertices" "', argument " "3"" of type '" "gum::Instantiation""'"); 
+    }  
+    if (!argp3) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CredalNet_setVertices" "', argument " "3"" of type '" "gum::Instantiation""'");
+    } else {
+      gum::Instantiation * temp = reinterpret_cast< gum::Instantiation * >(argp3);
+      arg3 = *temp;
+      if (SWIG_IsNewObj(res3)) delete temp;
+    }
+  }
+  {
+    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[3], _tmp_cpt4)) SWIG_fail;
+    arg4 = &_tmp_cpt4;
+  }
+  {
+    try {
+      (arg1)->setVertices((gum::NodeId const &)*arg2,SWIG_STD_MOVE(*(&arg3)),(std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)*arg4);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_setVertices__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  gum::Size *arg3 = 0 ;
+  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *arg4 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  gum::Size temp3 ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  std::vector< std::vector< double > > _tmp_cpt4 ;
+  
+  (void)self;
+  if ((nobjs < 4) || (nobjs > 4)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_setVertices" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CredalNet_setVertices" "', argument " "3"" of type '" "gum::Size""'");
+  } 
+  temp3 = static_cast< gum::Size >(val3);
+  arg3 = &temp3;
+  {
+    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[3], _tmp_cpt4)) SWIG_fail;
+    arg4 = &_tmp_cpt4;
+  }
+  {
+    try {
+      (arg1)->setVertices(SWIG_STD_MOVE(*(&arg2)),(gum::Size const &)*arg3,(std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)*arg4);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_setVertices__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  gum::Instantiation arg3 ;
+  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *arg4 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  void *argp3 = 0 ;
+  int res3 = 0 ;
+  std::vector< std::vector< double > > _tmp_cpt4 ;
+  
+  (void)self;
+  if ((nobjs < 4) || (nobjs > 4)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_setVertices" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_gum__Instantiation,  0  | 0);
+    if (!SWIG_IsOK(res3)) {
+      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CredalNet_setVertices" "', argument " "3"" of type '" "gum::Instantiation""'"); 
+    }  
+    if (!argp3) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CredalNet_setVertices" "', argument " "3"" of type '" "gum::Instantiation""'");
+    } else {
+      gum::Instantiation * temp = reinterpret_cast< gum::Instantiation * >(argp3);
+      arg3 = *temp;
+      if (SWIG_IsNewObj(res3)) delete temp;
+    }
+  }
+  {
+    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[3], _tmp_cpt4)) SWIG_fail;
+    arg4 = &_tmp_cpt4;
+  }
+  {
+    try {
+      (arg1)->setVertices(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)),(std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)*arg4);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_setVertices(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[5] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CredalNet_setVertices", 0, 4, argv))) SWIG_fail;
+  --argc;
+  if (argc == 4) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    {
+      int res = SWIG_ConvertPtr(argv[2], 0, SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_NO_NULL | 0);
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_1;
+    PyObject *retobj = _wrap_CredalNet_setVertices__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_1:
+  
+  if (argc == 4) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[2], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
+    PyObject *retobj = _wrap_CredalNet_setVertices__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_2:
+  
+  if (argc == 4) {
+    int _v = 0;
+    {
+      int res = SWIG_ConvertPtr(argv[2], 0, SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_NO_NULL | 0);
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_3;
+    PyObject *retobj = _wrap_CredalNet_setVertices__SWIG_3(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_3:
+  
+  if (argc == 4) {
+    PyObject *retobj = _wrap_CredalNet_setVertices__SWIG_2(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CredalNet_setVertices'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CredalNet< double >::setVertices(gum::NodeId const &,gum::Size const &,std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)\n"
+    "    gum::credal::CredalNet< double >::setVertices(gum::NodeId const &,gum::Instantiation,std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)\n"
+    "    gum::credal::CredalNet< double >::setVertices(std::string_view,gum::Size const &,std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)\n"
+    "    gum::credal::CredalNet< double >::setVertices(std::string_view,gum::Instantiation,std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet__setLinearConstraints__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  gum::NodeId *arg2 = 0 ;
+  gum::Size *arg3 = 0 ;
+  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *arg4 = 0 ;
+  std::vector< double,std::allocator< double > > *arg5 = 0 ;
+  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *arg6 = 0 ;
+  std::vector< double,std::allocator< double > > *arg7 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::NodeId temp2 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  gum::Size temp3 ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  std::vector< std::vector< double > > _tmp_cpt4 ;
+  std::vector< double > _tmp_vd5 ;
+  std::vector< std::vector< double > > _tmp_cpt6 ;
+  std::vector< double > _tmp_vd7 ;
+  
+  (void)self;
+  if ((nobjs < 7) || (nobjs > 7)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet__setLinearConstraints" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet__setLinearConstraints" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  temp2 = static_cast< gum::NodeId >(val2);
+  arg2 = &temp2;
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CredalNet__setLinearConstraints" "', argument " "3"" of type '" "gum::Size""'");
+  } 
+  temp3 = static_cast< gum::Size >(val3);
+  arg3 = &temp3;
+  {
+    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[3], _tmp_cpt4)) SWIG_fail;
+    arg4 = &_tmp_cpt4;
+  }
+  {
+    if (!PySequence_Check(swig_obj[4]) || PyUnicode_Check(swig_obj[4])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[4]);
+    _tmp_vd5.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[4], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd5.push_back(_val);
+    }
+    arg5 = &_tmp_vd5;
+  }
+  {
+    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[5], _tmp_cpt6)) SWIG_fail;
+    arg6 = &_tmp_cpt6;
+  }
+  {
+    if (!PySequence_Check(swig_obj[6]) || PyUnicode_Check(swig_obj[6])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[6]);
+    _tmp_vd7.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[6], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd7.push_back(_val);
+    }
+    arg7 = &_tmp_vd7;
+  }
+  {
+    try {
+      (arg1)->setLinearConstraints((gum::NodeId const &)*arg2,(gum::Size const &)*arg3,(std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)*arg4,(std::vector< double,std::allocator< double > > const &)*arg5,(std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)*arg6,(std::vector< double,std::allocator< double > > const &)*arg7);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet__setLinearConstraints__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  gum::NodeId *arg2 = 0 ;
+  gum::Size *arg3 = 0 ;
+  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *arg4 = 0 ;
+  std::vector< double,std::allocator< double > > *arg5 = 0 ;
+  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *arg6 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::NodeId temp2 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  gum::Size temp3 ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  std::vector< std::vector< double > > _tmp_cpt4 ;
+  std::vector< double > _tmp_vd5 ;
+  std::vector< std::vector< double > > _tmp_cpt6 ;
+  
+  (void)self;
+  if ((nobjs < 6) || (nobjs > 6)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet__setLinearConstraints" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet__setLinearConstraints" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  temp2 = static_cast< gum::NodeId >(val2);
+  arg2 = &temp2;
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CredalNet__setLinearConstraints" "', argument " "3"" of type '" "gum::Size""'");
+  } 
+  temp3 = static_cast< gum::Size >(val3);
+  arg3 = &temp3;
+  {
+    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[3], _tmp_cpt4)) SWIG_fail;
+    arg4 = &_tmp_cpt4;
+  }
+  {
+    if (!PySequence_Check(swig_obj[4]) || PyUnicode_Check(swig_obj[4])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[4]);
+    _tmp_vd5.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[4], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd5.push_back(_val);
+    }
+    arg5 = &_tmp_vd5;
+  }
+  {
+    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[5], _tmp_cpt6)) SWIG_fail;
+    arg6 = &_tmp_cpt6;
+  }
+  {
+    try {
+      (arg1)->setLinearConstraints((gum::NodeId const &)*arg2,(gum::Size const &)*arg3,(std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)*arg4,(std::vector< double,std::allocator< double > > const &)*arg5,(std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)*arg6);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet__setLinearConstraints__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  gum::NodeId *arg2 = 0 ;
+  gum::Size *arg3 = 0 ;
+  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *arg4 = 0 ;
+  std::vector< double,std::allocator< double > > *arg5 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::NodeId temp2 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  gum::Size temp3 ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  std::vector< std::vector< double > > _tmp_cpt4 ;
+  std::vector< double > _tmp_vd5 ;
+  
+  (void)self;
+  if ((nobjs < 5) || (nobjs > 5)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet__setLinearConstraints" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet__setLinearConstraints" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  temp2 = static_cast< gum::NodeId >(val2);
+  arg2 = &temp2;
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CredalNet__setLinearConstraints" "', argument " "3"" of type '" "gum::Size""'");
+  } 
+  temp3 = static_cast< gum::Size >(val3);
+  arg3 = &temp3;
+  {
+    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[3], _tmp_cpt4)) SWIG_fail;
+    arg4 = &_tmp_cpt4;
+  }
+  {
+    if (!PySequence_Check(swig_obj[4]) || PyUnicode_Check(swig_obj[4])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[4]);
+    _tmp_vd5.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[4], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd5.push_back(_val);
+    }
+    arg5 = &_tmp_vd5;
+  }
+  {
+    try {
+      (arg1)->setLinearConstraints((gum::NodeId const &)*arg2,(gum::Size const &)*arg3,(std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)*arg4,(std::vector< double,std::allocator< double > > const &)*arg5);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet__setLinearConstraints__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  gum::NodeId *arg2 = 0 ;
+  gum::Instantiation arg3 ;
+  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *arg4 = 0 ;
+  std::vector< double,std::allocator< double > > *arg5 = 0 ;
+  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *arg6 = 0 ;
+  std::vector< double,std::allocator< double > > *arg7 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::NodeId temp2 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  void *argp3 = 0 ;
+  int res3 = 0 ;
+  std::vector< std::vector< double > > _tmp_cpt4 ;
+  std::vector< double > _tmp_vd5 ;
+  std::vector< std::vector< double > > _tmp_cpt6 ;
+  std::vector< double > _tmp_vd7 ;
+  
+  (void)self;
+  if ((nobjs < 7) || (nobjs > 7)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet__setLinearConstraints" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet__setLinearConstraints" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  temp2 = static_cast< gum::NodeId >(val2);
+  arg2 = &temp2;
+  {
+    res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_gum__Instantiation,  0  | 0);
+    if (!SWIG_IsOK(res3)) {
+      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CredalNet__setLinearConstraints" "', argument " "3"" of type '" "gum::Instantiation""'"); 
+    }  
+    if (!argp3) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CredalNet__setLinearConstraints" "', argument " "3"" of type '" "gum::Instantiation""'");
+    } else {
+      gum::Instantiation * temp = reinterpret_cast< gum::Instantiation * >(argp3);
+      arg3 = *temp;
+      if (SWIG_IsNewObj(res3)) delete temp;
+    }
+  }
+  {
+    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[3], _tmp_cpt4)) SWIG_fail;
+    arg4 = &_tmp_cpt4;
+  }
+  {
+    if (!PySequence_Check(swig_obj[4]) || PyUnicode_Check(swig_obj[4])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[4]);
+    _tmp_vd5.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[4], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd5.push_back(_val);
+    }
+    arg5 = &_tmp_vd5;
+  }
+  {
+    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[5], _tmp_cpt6)) SWIG_fail;
+    arg6 = &_tmp_cpt6;
+  }
+  {
+    if (!PySequence_Check(swig_obj[6]) || PyUnicode_Check(swig_obj[6])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[6]);
+    _tmp_vd7.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[6], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd7.push_back(_val);
+    }
+    arg7 = &_tmp_vd7;
+  }
+  {
+    try {
+      (arg1)->setLinearConstraints((gum::NodeId const &)*arg2,SWIG_STD_MOVE(*(&arg3)),(std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)*arg4,(std::vector< double,std::allocator< double > > const &)*arg5,(std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)*arg6,(std::vector< double,std::allocator< double > > const &)*arg7);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet__setLinearConstraints__SWIG_4(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  gum::NodeId *arg2 = 0 ;
+  gum::Instantiation arg3 ;
+  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *arg4 = 0 ;
+  std::vector< double,std::allocator< double > > *arg5 = 0 ;
+  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *arg6 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::NodeId temp2 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  void *argp3 = 0 ;
+  int res3 = 0 ;
+  std::vector< std::vector< double > > _tmp_cpt4 ;
+  std::vector< double > _tmp_vd5 ;
+  std::vector< std::vector< double > > _tmp_cpt6 ;
+  
+  (void)self;
+  if ((nobjs < 6) || (nobjs > 6)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet__setLinearConstraints" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet__setLinearConstraints" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  temp2 = static_cast< gum::NodeId >(val2);
+  arg2 = &temp2;
+  {
+    res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_gum__Instantiation,  0  | 0);
+    if (!SWIG_IsOK(res3)) {
+      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CredalNet__setLinearConstraints" "', argument " "3"" of type '" "gum::Instantiation""'"); 
+    }  
+    if (!argp3) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CredalNet__setLinearConstraints" "', argument " "3"" of type '" "gum::Instantiation""'");
+    } else {
+      gum::Instantiation * temp = reinterpret_cast< gum::Instantiation * >(argp3);
+      arg3 = *temp;
+      if (SWIG_IsNewObj(res3)) delete temp;
+    }
+  }
+  {
+    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[3], _tmp_cpt4)) SWIG_fail;
+    arg4 = &_tmp_cpt4;
+  }
+  {
+    if (!PySequence_Check(swig_obj[4]) || PyUnicode_Check(swig_obj[4])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[4]);
+    _tmp_vd5.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[4], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd5.push_back(_val);
+    }
+    arg5 = &_tmp_vd5;
+  }
+  {
+    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[5], _tmp_cpt6)) SWIG_fail;
+    arg6 = &_tmp_cpt6;
+  }
+  {
+    try {
+      (arg1)->setLinearConstraints((gum::NodeId const &)*arg2,SWIG_STD_MOVE(*(&arg3)),(std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)*arg4,(std::vector< double,std::allocator< double > > const &)*arg5,(std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)*arg6);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet__setLinearConstraints__SWIG_5(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  gum::NodeId *arg2 = 0 ;
+  gum::Instantiation arg3 ;
+  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *arg4 = 0 ;
+  std::vector< double,std::allocator< double > > *arg5 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::NodeId temp2 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  void *argp3 = 0 ;
+  int res3 = 0 ;
+  std::vector< std::vector< double > > _tmp_cpt4 ;
+  std::vector< double > _tmp_vd5 ;
+  
+  (void)self;
+  if ((nobjs < 5) || (nobjs > 5)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet__setLinearConstraints" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet__setLinearConstraints" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  temp2 = static_cast< gum::NodeId >(val2);
+  arg2 = &temp2;
+  {
+    res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_gum__Instantiation,  0  | 0);
+    if (!SWIG_IsOK(res3)) {
+      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CredalNet__setLinearConstraints" "', argument " "3"" of type '" "gum::Instantiation""'"); 
+    }  
+    if (!argp3) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CredalNet__setLinearConstraints" "', argument " "3"" of type '" "gum::Instantiation""'");
+    } else {
+      gum::Instantiation * temp = reinterpret_cast< gum::Instantiation * >(argp3);
+      arg3 = *temp;
+      if (SWIG_IsNewObj(res3)) delete temp;
+    }
+  }
+  {
+    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[3], _tmp_cpt4)) SWIG_fail;
+    arg4 = &_tmp_cpt4;
+  }
+  {
+    if (!PySequence_Check(swig_obj[4]) || PyUnicode_Check(swig_obj[4])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[4]);
+    _tmp_vd5.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[4], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd5.push_back(_val);
+    }
+    arg5 = &_tmp_vd5;
+  }
+  {
+    try {
+      (arg1)->setLinearConstraints((gum::NodeId const &)*arg2,SWIG_STD_MOVE(*(&arg3)),(std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)*arg4,(std::vector< double,std::allocator< double > > const &)*arg5);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet__setLinearConstraints__SWIG_6(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  gum::Size *arg3 = 0 ;
+  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *arg4 = 0 ;
+  std::vector< double,std::allocator< double > > *arg5 = 0 ;
+  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *arg6 = 0 ;
+  std::vector< double,std::allocator< double > > *arg7 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  gum::Size temp3 ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  std::vector< std::vector< double > > _tmp_cpt4 ;
+  std::vector< double > _tmp_vd5 ;
+  std::vector< std::vector< double > > _tmp_cpt6 ;
+  std::vector< double > _tmp_vd7 ;
+  
+  (void)self;
+  if ((nobjs < 7) || (nobjs > 7)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet__setLinearConstraints" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CredalNet__setLinearConstraints" "', argument " "3"" of type '" "gum::Size""'");
+  } 
+  temp3 = static_cast< gum::Size >(val3);
+  arg3 = &temp3;
+  {
+    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[3], _tmp_cpt4)) SWIG_fail;
+    arg4 = &_tmp_cpt4;
+  }
+  {
+    if (!PySequence_Check(swig_obj[4]) || PyUnicode_Check(swig_obj[4])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[4]);
+    _tmp_vd5.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[4], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd5.push_back(_val);
+    }
+    arg5 = &_tmp_vd5;
+  }
+  {
+    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[5], _tmp_cpt6)) SWIG_fail;
+    arg6 = &_tmp_cpt6;
+  }
+  {
+    if (!PySequence_Check(swig_obj[6]) || PyUnicode_Check(swig_obj[6])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[6]);
+    _tmp_vd7.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[6], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd7.push_back(_val);
+    }
+    arg7 = &_tmp_vd7;
+  }
+  {
+    try {
+      (arg1)->setLinearConstraints(SWIG_STD_MOVE(*(&arg2)),(gum::Size const &)*arg3,(std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)*arg4,(std::vector< double,std::allocator< double > > const &)*arg5,(std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)*arg6,(std::vector< double,std::allocator< double > > const &)*arg7);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet__setLinearConstraints__SWIG_7(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  gum::Size *arg3 = 0 ;
+  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *arg4 = 0 ;
+  std::vector< double,std::allocator< double > > *arg5 = 0 ;
+  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *arg6 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  gum::Size temp3 ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  std::vector< std::vector< double > > _tmp_cpt4 ;
+  std::vector< double > _tmp_vd5 ;
+  std::vector< std::vector< double > > _tmp_cpt6 ;
+  
+  (void)self;
+  if ((nobjs < 6) || (nobjs > 6)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet__setLinearConstraints" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CredalNet__setLinearConstraints" "', argument " "3"" of type '" "gum::Size""'");
+  } 
+  temp3 = static_cast< gum::Size >(val3);
+  arg3 = &temp3;
+  {
+    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[3], _tmp_cpt4)) SWIG_fail;
+    arg4 = &_tmp_cpt4;
+  }
+  {
+    if (!PySequence_Check(swig_obj[4]) || PyUnicode_Check(swig_obj[4])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[4]);
+    _tmp_vd5.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[4], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd5.push_back(_val);
+    }
+    arg5 = &_tmp_vd5;
+  }
+  {
+    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[5], _tmp_cpt6)) SWIG_fail;
+    arg6 = &_tmp_cpt6;
+  }
+  {
+    try {
+      (arg1)->setLinearConstraints(SWIG_STD_MOVE(*(&arg2)),(gum::Size const &)*arg3,(std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)*arg4,(std::vector< double,std::allocator< double > > const &)*arg5,(std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)*arg6);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet__setLinearConstraints__SWIG_8(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  gum::Size *arg3 = 0 ;
+  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *arg4 = 0 ;
+  std::vector< double,std::allocator< double > > *arg5 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  gum::Size temp3 ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  std::vector< std::vector< double > > _tmp_cpt4 ;
+  std::vector< double > _tmp_vd5 ;
+  
+  (void)self;
+  if ((nobjs < 5) || (nobjs > 5)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet__setLinearConstraints" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CredalNet__setLinearConstraints" "', argument " "3"" of type '" "gum::Size""'");
+  } 
+  temp3 = static_cast< gum::Size >(val3);
+  arg3 = &temp3;
+  {
+    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[3], _tmp_cpt4)) SWIG_fail;
+    arg4 = &_tmp_cpt4;
+  }
+  {
+    if (!PySequence_Check(swig_obj[4]) || PyUnicode_Check(swig_obj[4])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[4]);
+    _tmp_vd5.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[4], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd5.push_back(_val);
+    }
+    arg5 = &_tmp_vd5;
+  }
+  {
+    try {
+      (arg1)->setLinearConstraints(SWIG_STD_MOVE(*(&arg2)),(gum::Size const &)*arg3,(std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)*arg4,(std::vector< double,std::allocator< double > > const &)*arg5);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet__setLinearConstraints__SWIG_9(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  gum::Instantiation arg3 ;
+  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *arg4 = 0 ;
+  std::vector< double,std::allocator< double > > *arg5 = 0 ;
+  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *arg6 = 0 ;
+  std::vector< double,std::allocator< double > > *arg7 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  void *argp3 = 0 ;
+  int res3 = 0 ;
+  std::vector< std::vector< double > > _tmp_cpt4 ;
+  std::vector< double > _tmp_vd5 ;
+  std::vector< std::vector< double > > _tmp_cpt6 ;
+  std::vector< double > _tmp_vd7 ;
+  
+  (void)self;
+  if ((nobjs < 7) || (nobjs > 7)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet__setLinearConstraints" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_gum__Instantiation,  0  | 0);
+    if (!SWIG_IsOK(res3)) {
+      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CredalNet__setLinearConstraints" "', argument " "3"" of type '" "gum::Instantiation""'"); 
+    }  
+    if (!argp3) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CredalNet__setLinearConstraints" "', argument " "3"" of type '" "gum::Instantiation""'");
+    } else {
+      gum::Instantiation * temp = reinterpret_cast< gum::Instantiation * >(argp3);
+      arg3 = *temp;
+      if (SWIG_IsNewObj(res3)) delete temp;
+    }
+  }
+  {
+    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[3], _tmp_cpt4)) SWIG_fail;
+    arg4 = &_tmp_cpt4;
+  }
+  {
+    if (!PySequence_Check(swig_obj[4]) || PyUnicode_Check(swig_obj[4])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[4]);
+    _tmp_vd5.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[4], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd5.push_back(_val);
+    }
+    arg5 = &_tmp_vd5;
+  }
+  {
+    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[5], _tmp_cpt6)) SWIG_fail;
+    arg6 = &_tmp_cpt6;
+  }
+  {
+    if (!PySequence_Check(swig_obj[6]) || PyUnicode_Check(swig_obj[6])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[6]);
+    _tmp_vd7.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[6], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd7.push_back(_val);
+    }
+    arg7 = &_tmp_vd7;
+  }
+  {
+    try {
+      (arg1)->setLinearConstraints(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)),(std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)*arg4,(std::vector< double,std::allocator< double > > const &)*arg5,(std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)*arg6,(std::vector< double,std::allocator< double > > const &)*arg7);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet__setLinearConstraints__SWIG_10(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  gum::Instantiation arg3 ;
+  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *arg4 = 0 ;
+  std::vector< double,std::allocator< double > > *arg5 = 0 ;
+  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *arg6 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  void *argp3 = 0 ;
+  int res3 = 0 ;
+  std::vector< std::vector< double > > _tmp_cpt4 ;
+  std::vector< double > _tmp_vd5 ;
+  std::vector< std::vector< double > > _tmp_cpt6 ;
+  
+  (void)self;
+  if ((nobjs < 6) || (nobjs > 6)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet__setLinearConstraints" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_gum__Instantiation,  0  | 0);
+    if (!SWIG_IsOK(res3)) {
+      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CredalNet__setLinearConstraints" "', argument " "3"" of type '" "gum::Instantiation""'"); 
+    }  
+    if (!argp3) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CredalNet__setLinearConstraints" "', argument " "3"" of type '" "gum::Instantiation""'");
+    } else {
+      gum::Instantiation * temp = reinterpret_cast< gum::Instantiation * >(argp3);
+      arg3 = *temp;
+      if (SWIG_IsNewObj(res3)) delete temp;
+    }
+  }
+  {
+    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[3], _tmp_cpt4)) SWIG_fail;
+    arg4 = &_tmp_cpt4;
+  }
+  {
+    if (!PySequence_Check(swig_obj[4]) || PyUnicode_Check(swig_obj[4])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[4]);
+    _tmp_vd5.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[4], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd5.push_back(_val);
+    }
+    arg5 = &_tmp_vd5;
+  }
+  {
+    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[5], _tmp_cpt6)) SWIG_fail;
+    arg6 = &_tmp_cpt6;
+  }
+  {
+    try {
+      (arg1)->setLinearConstraints(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)),(std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)*arg4,(std::vector< double,std::allocator< double > > const &)*arg5,(std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)*arg6);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet__setLinearConstraints__SWIG_11(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  gum::Instantiation arg3 ;
+  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *arg4 = 0 ;
+  std::vector< double,std::allocator< double > > *arg5 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  void *argp3 = 0 ;
+  int res3 = 0 ;
+  std::vector< std::vector< double > > _tmp_cpt4 ;
+  std::vector< double > _tmp_vd5 ;
+  
+  (void)self;
+  if ((nobjs < 5) || (nobjs > 5)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet__setLinearConstraints" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_gum__Instantiation,  0  | 0);
+    if (!SWIG_IsOK(res3)) {
+      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CredalNet__setLinearConstraints" "', argument " "3"" of type '" "gum::Instantiation""'"); 
+    }  
+    if (!argp3) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CredalNet__setLinearConstraints" "', argument " "3"" of type '" "gum::Instantiation""'");
+    } else {
+      gum::Instantiation * temp = reinterpret_cast< gum::Instantiation * >(argp3);
+      arg3 = *temp;
+      if (SWIG_IsNewObj(res3)) delete temp;
+    }
+  }
+  {
+    if (!PyAgrumHelper::NestedVectorFromPyObject(swig_obj[3], _tmp_cpt4)) SWIG_fail;
+    arg4 = &_tmp_cpt4;
+  }
+  {
+    if (!PySequence_Check(swig_obj[4]) || PyUnicode_Check(swig_obj[4])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[4]);
+    _tmp_vd5.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[4], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd5.push_back(_val);
+    }
+    arg5 = &_tmp_vd5;
+  }
+  {
+    try {
+      (arg1)->setLinearConstraints(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)),(std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)*arg4,(std::vector< double,std::allocator< double > > const &)*arg5);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet__setLinearConstraints(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[8] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CredalNet__setLinearConstraints", 0, 7, argv))) SWIG_fail;
+  --argc;
+  if (argc == 5) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    {
+      int res = SWIG_ConvertPtr(argv[2], 0, SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_NO_NULL | 0);
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_1;
+    PyObject *retobj = _wrap_CredalNet__setLinearConstraints__SWIG_5(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_1:
+  
+  if (argc == 5) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[2], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
+    PyObject *retobj = _wrap_CredalNet__setLinearConstraints__SWIG_2(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_2:
+  
+  if (argc == 5) {
+    int _v = 0;
+    {
+      int res = SWIG_ConvertPtr(argv[2], 0, SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_NO_NULL | 0);
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_3;
+    PyObject *retobj = _wrap_CredalNet__setLinearConstraints__SWIG_11(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_3:
+  
+  if (argc == 5) {
+    PyObject *retobj = _wrap_CredalNet__setLinearConstraints__SWIG_8(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  if (argc == 6) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_5;
+    {
+      int res = SWIG_ConvertPtr(argv[2], 0, SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_NO_NULL | 0);
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_5;
+    PyObject *retobj = _wrap_CredalNet__setLinearConstraints__SWIG_4(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_5:
+  
+  if (argc == 6) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_6;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[2], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_6;
+    PyObject *retobj = _wrap_CredalNet__setLinearConstraints__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_6:
+  
+  if (argc == 6) {
+    int _v = 0;
+    {
+      int res = SWIG_ConvertPtr(argv[2], 0, SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_NO_NULL | 0);
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_7;
+    PyObject *retobj = _wrap_CredalNet__setLinearConstraints__SWIG_10(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_7:
+  
+  if (argc == 6) {
+    PyObject *retobj = _wrap_CredalNet__setLinearConstraints__SWIG_7(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  if (argc == 7) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_9;
+    {
+      int res = SWIG_ConvertPtr(argv[2], 0, SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_NO_NULL | 0);
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_9;
+    PyObject *retobj = _wrap_CredalNet__setLinearConstraints__SWIG_3(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_9:
+  
+  if (argc == 7) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_10;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[2], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_10;
+    PyObject *retobj = _wrap_CredalNet__setLinearConstraints__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_10:
+  
+  if (argc == 7) {
+    int _v = 0;
+    {
+      int res = SWIG_ConvertPtr(argv[2], 0, SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_NO_NULL | 0);
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_11;
+    PyObject *retobj = _wrap_CredalNet__setLinearConstraints__SWIG_9(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_11:
+  
+  if (argc == 7) {
+    PyObject *retobj = _wrap_CredalNet__setLinearConstraints__SWIG_6(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CredalNet__setLinearConstraints'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CredalNet< double >::setLinearConstraints(gum::NodeId const &,gum::Size const &,std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &,std::vector< double,std::allocator< double > > const &,std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &,std::vector< double,std::allocator< double > > const &)\n"
+    "    gum::credal::CredalNet< double >::setLinearConstraints(gum::NodeId const &,gum::Size const &,std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &,std::vector< double,std::allocator< double > > const &,std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)\n"
+    "    gum::credal::CredalNet< double >::setLinearConstraints(gum::NodeId const &,gum::Size const &,std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &,std::vector< double,std::allocator< double > > const &)\n"
+    "    gum::credal::CredalNet< double >::setLinearConstraints(gum::NodeId const &,gum::Instantiation,std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &,std::vector< double,std::allocator< double > > const &,std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &,std::vector< double,std::allocator< double > > const &)\n"
+    "    gum::credal::CredalNet< double >::setLinearConstraints(gum::NodeId const &,gum::Instantiation,std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &,std::vector< double,std::allocator< double > > const &,std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)\n"
+    "    gum::credal::CredalNet< double >::setLinearConstraints(gum::NodeId const &,gum::Instantiation,std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &,std::vector< double,std::allocator< double > > const &)\n"
+    "    gum::credal::CredalNet< double >::setLinearConstraints(std::string_view,gum::Size const &,std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &,std::vector< double,std::allocator< double > > const &,std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &,std::vector< double,std::allocator< double > > const &)\n"
+    "    gum::credal::CredalNet< double >::setLinearConstraints(std::string_view,gum::Size const &,std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &,std::vector< double,std::allocator< double > > const &,std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)\n"
+    "    gum::credal::CredalNet< double >::setLinearConstraints(std::string_view,gum::Size const &,std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &,std::vector< double,std::allocator< double > > const &)\n"
+    "    gum::credal::CredalNet< double >::setLinearConstraints(std::string_view,gum::Instantiation,std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &,std::vector< double,std::allocator< double > > const &,std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &,std::vector< double,std::allocator< double > > const &)\n"
+    "    gum::credal::CredalNet< double >::setLinearConstraints(std::string_view,gum::Instantiation,std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &,std::vector< double,std::allocator< double > > const &,std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &)\n"
+    "    gum::credal::CredalNet< double >::setLinearConstraints(std::string_view,gum::Instantiation,std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > const &,std::vector< double,std::allocator< double > > const &)\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_setAllIntervals__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  gum::NodeId *arg2 = 0 ;
+  std::vector< double,std::allocator< double > > *arg3 = 0 ;
+  std::vector< double,std::allocator< double > > *arg4 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::NodeId temp2 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  std::vector< double > _tmp_vd3 ;
+  std::vector< double > _tmp_vd4 ;
+  
+  (void)self;
+  if ((nobjs < 4) || (nobjs > 4)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_setAllIntervals" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_setAllIntervals" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  temp2 = static_cast< gum::NodeId >(val2);
+  arg2 = &temp2;
+  {
+    if (!PySequence_Check(swig_obj[2]) || PyUnicode_Check(swig_obj[2])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[2]);
+    _tmp_vd3.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[2], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd3.push_back(_val);
+    }
+    arg3 = &_tmp_vd3;
+  }
+  {
+    if (!PySequence_Check(swig_obj[3]) || PyUnicode_Check(swig_obj[3])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[3]);
+    _tmp_vd4.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[3], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd4.push_back(_val);
+    }
+    arg4 = &_tmp_vd4;
+  }
+  {
+    try {
+      (arg1)->setAllIntervals((gum::NodeId const &)*arg2,(std::vector< double,std::allocator< double > > const &)*arg3,(std::vector< double,std::allocator< double > > const &)*arg4);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_setInterval__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  gum::NodeId *arg2 = 0 ;
+  gum::Idx *arg3 = 0 ;
+  std::vector< double,std::allocator< double > > *arg4 = 0 ;
+  std::vector< double,std::allocator< double > > *arg5 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::NodeId temp2 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  gum::Idx temp3 ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  std::vector< double > _tmp_vd4 ;
+  std::vector< double > _tmp_vd5 ;
+  
+  (void)self;
+  if ((nobjs < 5) || (nobjs > 5)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_setInterval" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_setInterval" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  temp2 = static_cast< gum::NodeId >(val2);
+  arg2 = &temp2;
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CredalNet_setInterval" "', argument " "3"" of type '" "gum::Idx""'");
+  } 
+  temp3 = static_cast< gum::Idx >(val3);
+  arg3 = &temp3;
+  {
+    if (!PySequence_Check(swig_obj[3]) || PyUnicode_Check(swig_obj[3])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[3]);
+    _tmp_vd4.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[3], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd4.push_back(_val);
+    }
+    arg4 = &_tmp_vd4;
+  }
+  {
+    if (!PySequence_Check(swig_obj[4]) || PyUnicode_Check(swig_obj[4])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[4]);
+    _tmp_vd5.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[4], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd5.push_back(_val);
+    }
+    arg5 = &_tmp_vd5;
+  }
+  {
+    try {
+      (arg1)->setInterval((gum::NodeId const &)*arg2,(gum::Idx const &)*arg3,(std::vector< double,std::allocator< double > > const &)*arg4,(std::vector< double,std::allocator< double > > const &)*arg5);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_setInterval__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  gum::NodeId *arg2 = 0 ;
+  gum::Instantiation arg3 ;
+  std::vector< double,std::allocator< double > > *arg4 = 0 ;
+  std::vector< double,std::allocator< double > > *arg5 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::NodeId temp2 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  void *argp3 = 0 ;
+  int res3 = 0 ;
+  std::vector< double > _tmp_vd4 ;
+  std::vector< double > _tmp_vd5 ;
+  
+  (void)self;
+  if ((nobjs < 5) || (nobjs > 5)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_setInterval" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_setInterval" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  temp2 = static_cast< gum::NodeId >(val2);
+  arg2 = &temp2;
+  {
+    res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_gum__Instantiation,  0  | 0);
+    if (!SWIG_IsOK(res3)) {
+      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CredalNet_setInterval" "', argument " "3"" of type '" "gum::Instantiation""'"); 
+    }  
+    if (!argp3) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CredalNet_setInterval" "', argument " "3"" of type '" "gum::Instantiation""'");
+    } else {
+      gum::Instantiation * temp = reinterpret_cast< gum::Instantiation * >(argp3);
+      arg3 = *temp;
+      if (SWIG_IsNewObj(res3)) delete temp;
+    }
+  }
+  {
+    if (!PySequence_Check(swig_obj[3]) || PyUnicode_Check(swig_obj[3])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[3]);
+    _tmp_vd4.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[3], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd4.push_back(_val);
+    }
+    arg4 = &_tmp_vd4;
+  }
+  {
+    if (!PySequence_Check(swig_obj[4]) || PyUnicode_Check(swig_obj[4])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[4]);
+    _tmp_vd5.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[4], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd5.push_back(_val);
+    }
+    arg5 = &_tmp_vd5;
+  }
+  {
+    try {
+      (arg1)->setInterval((gum::NodeId const &)*arg2,SWIG_STD_MOVE(*(&arg3)),(std::vector< double,std::allocator< double > > const &)*arg4,(std::vector< double,std::allocator< double > > const &)*arg5);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_setAllIntervals__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  std::vector< double,std::allocator< double > > *arg3 = 0 ;
+  std::vector< double,std::allocator< double > > *arg4 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  std::vector< double > _tmp_vd3 ;
+  std::vector< double > _tmp_vd4 ;
+  
+  (void)self;
+  if ((nobjs < 4) || (nobjs > 4)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_setAllIntervals" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    if (!PySequence_Check(swig_obj[2]) || PyUnicode_Check(swig_obj[2])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[2]);
+    _tmp_vd3.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[2], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd3.push_back(_val);
+    }
+    arg3 = &_tmp_vd3;
+  }
+  {
+    if (!PySequence_Check(swig_obj[3]) || PyUnicode_Check(swig_obj[3])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[3]);
+    _tmp_vd4.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[3], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd4.push_back(_val);
+    }
+    arg4 = &_tmp_vd4;
+  }
+  {
+    try {
+      (arg1)->setAllIntervals(SWIG_STD_MOVE(*(&arg2)),(std::vector< double,std::allocator< double > > const &)*arg3,(std::vector< double,std::allocator< double > > const &)*arg4);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_setAllIntervals(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[5] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CredalNet_setAllIntervals", 0, 4, argv))) SWIG_fail;
+  --argc;
+  if (argc == 4) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    PyObject *retobj = _wrap_CredalNet_setAllIntervals__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_1:
+  
+  if (argc == 4) {
+    PyObject *retobj = _wrap_CredalNet_setAllIntervals__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CredalNet_setAllIntervals'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CredalNet< double >::setAllIntervals(gum::NodeId const &,std::vector< double,std::allocator< double > > const &,std::vector< double,std::allocator< double > > const &)\n"
+    "    gum::credal::CredalNet< double >::setAllIntervals(std::string_view,std::vector< double,std::allocator< double > > const &,std::vector< double,std::allocator< double > > const &)\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_setInterval__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  gum::Idx *arg3 = 0 ;
+  std::vector< double,std::allocator< double > > *arg4 = 0 ;
+  std::vector< double,std::allocator< double > > *arg5 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  gum::Idx temp3 ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  std::vector< double > _tmp_vd4 ;
+  std::vector< double > _tmp_vd5 ;
+  
+  (void)self;
+  if ((nobjs < 5) || (nobjs > 5)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_setInterval" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CredalNet_setInterval" "', argument " "3"" of type '" "gum::Idx""'");
+  } 
+  temp3 = static_cast< gum::Idx >(val3);
+  arg3 = &temp3;
+  {
+    if (!PySequence_Check(swig_obj[3]) || PyUnicode_Check(swig_obj[3])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[3]);
+    _tmp_vd4.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[3], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd4.push_back(_val);
+    }
+    arg4 = &_tmp_vd4;
+  }
+  {
+    if (!PySequence_Check(swig_obj[4]) || PyUnicode_Check(swig_obj[4])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[4]);
+    _tmp_vd5.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[4], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd5.push_back(_val);
+    }
+    arg5 = &_tmp_vd5;
+  }
+  {
+    try {
+      (arg1)->setInterval(SWIG_STD_MOVE(*(&arg2)),(gum::Idx const &)*arg3,(std::vector< double,std::allocator< double > > const &)*arg4,(std::vector< double,std::allocator< double > > const &)*arg5);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_setInterval__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  gum::Instantiation arg3 ;
+  std::vector< double,std::allocator< double > > *arg4 = 0 ;
+  std::vector< double,std::allocator< double > > *arg5 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  void *argp3 = 0 ;
+  int res3 = 0 ;
+  std::vector< double > _tmp_vd4 ;
+  std::vector< double > _tmp_vd5 ;
+  
+  (void)self;
+  if ((nobjs < 5) || (nobjs > 5)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_setInterval" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_gum__Instantiation,  0  | 0);
+    if (!SWIG_IsOK(res3)) {
+      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CredalNet_setInterval" "', argument " "3"" of type '" "gum::Instantiation""'"); 
+    }  
+    if (!argp3) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CredalNet_setInterval" "', argument " "3"" of type '" "gum::Instantiation""'");
+    } else {
+      gum::Instantiation * temp = reinterpret_cast< gum::Instantiation * >(argp3);
+      arg3 = *temp;
+      if (SWIG_IsNewObj(res3)) delete temp;
+    }
+  }
+  {
+    if (!PySequence_Check(swig_obj[3]) || PyUnicode_Check(swig_obj[3])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[3]);
+    _tmp_vd4.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[3], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd4.push_back(_val);
+    }
+    arg4 = &_tmp_vd4;
+  }
+  {
+    if (!PySequence_Check(swig_obj[4]) || PyUnicode_Check(swig_obj[4])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[4]);
+    _tmp_vd5.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[4], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd5.push_back(_val);
+    }
+    arg5 = &_tmp_vd5;
+  }
+  {
+    try {
+      (arg1)->setInterval(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)),(std::vector< double,std::allocator< double > > const &)*arg4,(std::vector< double,std::allocator< double > > const &)*arg5);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_setInterval(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[6] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CredalNet_setInterval", 0, 5, argv))) SWIG_fail;
+  --argc;
+  if (argc == 5) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    {
+      int res = SWIG_ConvertPtr(argv[2], 0, SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_NO_NULL | 0);
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_1;
+    PyObject *retobj = _wrap_CredalNet_setInterval__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_1:
+  
+  if (argc == 5) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[2], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
+    PyObject *retobj = _wrap_CredalNet_setInterval__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_2:
+  
+  if (argc == 5) {
+    int _v = 0;
+    {
+      int res = SWIG_ConvertPtr(argv[2], 0, SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_NO_NULL | 0);
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_3;
+    PyObject *retobj = _wrap_CredalNet_setInterval__SWIG_3(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_3:
+  
+  if (argc == 5) {
+    PyObject *retobj = _wrap_CredalNet_setInterval__SWIG_2(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CredalNet_setInterval'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CredalNet< double >::setInterval(gum::NodeId const &,gum::Idx const &,std::vector< double,std::allocator< double > > const &,std::vector< double,std::allocator< double > > const &)\n"
+    "    gum::credal::CredalNet< double >::setInterval(gum::NodeId const &,gum::Instantiation,std::vector< double,std::allocator< double > > const &,std::vector< double,std::allocator< double > > const &)\n"
+    "    gum::credal::CredalNet< double >::setInterval(std::string_view,gum::Idx const &,std::vector< double,std::allocator< double > > const &,std::vector< double,std::allocator< double > > const &)\n"
+    "    gum::credal::CredalNet< double >::setInterval(std::string_view,gum::Instantiation,std::vector< double,std::allocator< double > > const &,std::vector< double,std::allocator< double > > const &)\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_cptInstantiation__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  gum::NodeId *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::NodeId temp2 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  gum::Instantiation result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_cptInstantiation" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_cptInstantiation" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  temp2 = static_cast< gum::NodeId >(val2);
+  arg2 = &temp2;
+  {
+    try {
+      result = (arg1)->cptInstantiation((gum::NodeId const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::Instantiation(result)), SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_cptInstantiation__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  gum::Instantiation result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_cptInstantiation" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    try {
+      result = (arg1)->cptInstantiation(SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::Instantiation(result)), SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_OWN |  0 );
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_cptInstantiation(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CredalNet_cptInstantiation", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CredalNet_cptInstantiation__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CredalNet_cptInstantiation__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CredalNet_cptInstantiation'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CredalNet< double >::cptInstantiation(gum::NodeId const &)\n"
+    "    gum::credal::CredalNet< double >::cptInstantiation(std::string_view)\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_domainSize__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  gum::NodeId *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::NodeId temp2 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  gum::Size result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_domainSize" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_domainSize" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  temp2 = static_cast< gum::NodeId >(val2);
+  arg2 = &temp2;
+  {
+    try {
+      result = (arg1)->domainSize((gum::NodeId const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_size_t(static_cast< size_t >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_domainSize__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  gum::Size result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_domainSize" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    try {
+      result = (arg1)->domainSize(SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_size_t(static_cast< size_t >(result));
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_domainSize(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CredalNet_domainSize", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CredalNet_domainSize__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CredalNet_domainSize__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CredalNet_domainSize'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CredalNet< double >::domainSize(gum::NodeId const &)\n"
+    "    gum::credal::CredalNet< double >::domainSize(std::string_view)\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_contaminate__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  double arg2 ;
+  bool arg3 ;
+  bool arg4 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  double val2 ;
+  int ecode2 = 0 ;
+  bool val3 ;
+  int ecode3 = 0 ;
+  bool val4 ;
+  int ecode4 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 4) || (nobjs > 4)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_contaminate" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_double(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_contaminate" "', argument " "2"" of type '" "double""'");
+  } 
+  arg2 = static_cast< double >(val2);
+  ecode3 = SWIG_AsVal_bool(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CredalNet_contaminate" "', argument " "3"" of type '" "bool""'");
+  } 
+  arg3 = static_cast< bool >(val3);
+  ecode4 = SWIG_AsVal_bool(swig_obj[3], &val4);
+  if (!SWIG_IsOK(ecode4)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode4), "in method '" "CredalNet_contaminate" "', argument " "4"" of type '" "bool""'");
+  } 
+  arg4 = static_cast< bool >(val4);
+  {
+    try {
+      (arg1)->contaminate(arg2,arg3,arg4);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_contaminate__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  double arg2 ;
+  bool arg3 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  double val2 ;
+  int ecode2 = 0 ;
+  bool val3 ;
+  int ecode3 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_contaminate" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_double(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_contaminate" "', argument " "2"" of type '" "double""'");
+  } 
+  arg2 = static_cast< double >(val2);
+  ecode3 = SWIG_AsVal_bool(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CredalNet_contaminate" "', argument " "3"" of type '" "bool""'");
+  } 
+  arg3 = static_cast< bool >(val3);
+  {
+    try {
+      (arg1)->contaminate(arg2,arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_contaminate(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[5] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CredalNet_contaminate", 0, 4, argv))) SWIG_fail;
+  --argc;
+  if (argc == 3) {
+    PyObject *retobj = _wrap_CredalNet_contaminate__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  if (argc == 4) {
+    PyObject *retobj = _wrap_CredalNet_contaminate__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CredalNet_contaminate'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CredalNet< double >::contaminate(double,bool,bool)\n"
+    "    gum::credal::CredalNet< double >::contaminate(double,bool)\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_lagrangeNormalization(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_lagrangeNormalization" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    try {
+      (arg1)->lagrangeNormalization();
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_learnImpreciseDirichletModel__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  gum::Idx arg2 ;
+  bool arg3 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  bool val3 ;
+  int ecode3 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_learnImpreciseDirichletModel" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_learnImpreciseDirichletModel" "', argument " "2"" of type '" "gum::Idx""'");
+  } 
+  arg2 = static_cast< gum::Idx >(val2);
+  ecode3 = SWIG_AsVal_bool(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CredalNet_learnImpreciseDirichletModel" "', argument " "3"" of type '" "bool""'");
+  } 
+  arg3 = static_cast< bool >(val3);
+  {
+    try {
+      (arg1)->learnImpreciseDirichletModel(SWIG_STD_MOVE(*(&arg2)),arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_learnImpreciseDirichletModel__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  gum::Idx arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_learnImpreciseDirichletModel" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_learnImpreciseDirichletModel" "', argument " "2"" of type '" "gum::Idx""'");
+  } 
+  arg2 = static_cast< gum::Idx >(val2);
+  {
+    try {
+      (arg1)->learnImpreciseDirichletModel(SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_learnImpreciseDirichletModel__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_learnImpreciseDirichletModel" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    try {
+      (arg1)->learnImpreciseDirichletModel();
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_learnImpreciseDirichletModel(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[4] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CredalNet_learnImpreciseDirichletModel", 0, 3, argv))) SWIG_fail;
+  --argc;
+  if (argc == 1) {
+    PyObject *retobj = _wrap_CredalNet_learnImpreciseDirichletModel__SWIG_2(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CredalNet_learnImpreciseDirichletModel__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  if (argc == 3) {
+    PyObject *retobj = _wrap_CredalNet_learnImpreciseDirichletModel__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CredalNet_learnImpreciseDirichletModel'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CredalNet< double >::learnImpreciseDirichletModel(gum::Idx const,bool const)\n"
+    "    gum::credal::CredalNet< double >::learnImpreciseDirichletModel(gum::Idx const)\n"
+    "    gum::credal::CredalNet< double >::learnImpreciseDirichletModel()\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_verticesToString(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  std::string result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_verticesToString" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    try {
+      result = ((gum::credal::CredalNet< double > const *)arg1)->verticesToString();
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_std_string(static_cast< std::string >(result));
+  return resultobj;
+fail:
   return NULL;
 }
 
@@ -6703,37 +10187,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_CredalNet_computeBinaryCPTMinMax(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::credal::CredalNet< double > *arg1 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[1] ;
-  
-  (void)self;
-  if (!args) SWIG_fail;
-  swig_obj[0] = args;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_computeBinaryCPTMinMax" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
-  {
-    try {
-      (arg1)->computeBinaryCPTMinMax();
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_Py_Void();
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_src_bn(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_CredalNet_srcBN(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::credal::CredalNet< double > *arg1 = 0 ;
   void *argp1 = 0 ;
@@ -6746,12 +10200,12 @@ SWIGINTERN PyObject *_wrap_CredalNet_src_bn(PyObject *self, PyObject *args) {
   swig_obj[0] = args;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_src_bn" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_srcBN" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
   {
     try {
-      result = (gum::BayesNet< double > *) &((gum::credal::CredalNet< double > const *)arg1)->src_bn();
+      result = (gum::BayesNet< double > *) &((gum::credal::CredalNet< double > const *)arg1)->srcBN();
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -6777,7 +10231,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_CredalNet_current_bn(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_CredalNet_minBN(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::credal::CredalNet< double > *arg1 = 0 ;
   void *argp1 = 0 ;
@@ -6790,12 +10244,12 @@ SWIGINTERN PyObject *_wrap_CredalNet_current_bn(PyObject *self, PyObject *args) 
   swig_obj[0] = args;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_current_bn" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_minBN" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
   {
     try {
-      result = (gum::BayesNet< double > *) &((gum::credal::CredalNet< double > const *)arg1)->current_bn();
+      result = (gum::BayesNet< double > *) &((gum::credal::CredalNet< double > const *)arg1)->minBN();
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -6821,33 +10275,43 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_CredalNet_credalNet_currentCpt(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_CredalNet_maxBN(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::credal::CredalNet< double > *arg1 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   PyObject *swig_obj[1] ;
-  gum::NodeProperty< std::vector< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > >,std::allocator< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > > > > *result = 0 ;
+  gum::BayesNet< double > *result = 0 ;
   
   (void)self;
   if (!args) SWIG_fail;
   swig_obj[0] = args;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_credalNet_currentCpt" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_maxBN" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
   {
     try {
-      result = (gum::NodeProperty< std::vector< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > >,std::allocator< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > > > > *) &((gum::credal::CredalNet< double > const *)arg1)->credalNet_currentCpt();
+      result = (gum::BayesNet< double > *) &((gum::credal::CredalNet< double > const *)arg1)->maxBN();
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
     }
   }
   {
-    resultobj = PyAgrumHelper::PyDictFromNodePropertyNestedVector(*result);
-    if (resultobj == nullptr) SWIG_fail;
+    if (std::is_same_v< std::remove_cv_t< gum::BayesNet< double > >, std::remove_cv_t< std::remove_pointer_t< decltype(arg1) > > >
+      && static_cast< const void* >(result) == static_cast< const void* >(arg1)) {
+      resultobj = swig_obj[0];
+      Py_INCREF(resultobj);
+    } else {
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__BayesNetT_double_t, 0);
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
+    }
   }
   return resultobj;
 fail:
@@ -6855,33 +10319,64 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_CredalNet_credalNet_srcCpt(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_CredalNet_size(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::credal::CredalNet< double > *arg1 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   PyObject *swig_obj[1] ;
-  gum::NodeProperty< std::vector< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > >,std::allocator< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > > > > *result = 0 ;
+  gum::Size result;
   
   (void)self;
   if (!args) SWIG_fail;
   swig_obj[0] = args;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_credalNet_srcCpt" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_size" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
   {
     try {
-      result = (gum::NodeProperty< std::vector< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > >,std::allocator< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > > > > *) &((gum::credal::CredalNet< double > const *)arg1)->credalNet_srcCpt();
+      result = ((gum::credal::CredalNet< double > const *)arg1)->size();
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_size_t(static_cast< size_t >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_nodes(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  gum::NodeGraphPart *result = 0 ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_nodes" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    try {
+      result = (gum::NodeGraphPart *) &((gum::credal::CredalNet< double > const *)arg1)->nodes();
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
     }
   }
   {
-    resultobj = PyAgrumHelper::PyDictFromNodePropertyNestedVector(*result);
-    if (resultobj == nullptr) SWIG_fail;
+    resultobj = PyAgrumHelper::PySetFromNodeSet(*result);
+    if (!resultobj) SWIG_fail;
   }
   return resultobj;
 fail:
@@ -6889,34 +10384,448 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_CredalNet_currentNodeType(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_CredalNet_names(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::credal::CredalNet< double > *arg1 = 0 ;
-  gum::NodeId *arg2 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
-  gum::NodeId temp2 ;
+  PyObject *swig_obj[1] ;
+  SwigValueWrapper< gum::Set< std::string > > result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_names" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    try {
+      result = ((gum::credal::CredalNet< double > const *)arg1)->names();
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PySetFromStringSet(result);
+    if (!resultobj) SWIG_fail;
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_variable__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
   size_t val2 ;
   int ecode2 = 0 ;
-  PyObject *swig_obj[2] ;
-  gum::credal::CredalNet< double >::NodeType result;
+  gum::DiscreteVariable *result = 0 ;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "CredalNet_currentNodeType", 2, 2, swig_obj)) SWIG_fail;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_currentNodeType" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_variable" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
   ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
   if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_currentNodeType" "', argument " "2"" of type '" "gum::NodeId""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_variable" "', argument " "2"" of type '" "gum::NodeId""'");
   } 
-  temp2 = static_cast< gum::NodeId >(val2);
-  arg2 = &temp2;
+  arg2 = static_cast< gum::NodeId >(val2);
   {
     try {
-      result = (gum::credal::CredalNet< double >::NodeType)((gum::credal::CredalNet< double > const *)arg1)->currentNodeType((gum::NodeId const &)*arg2);
+      result = (gum::DiscreteVariable *) &((gum::credal::CredalNet< double > const *)arg1)->variable(SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    if (std::is_same_v< std::remove_cv_t< gum::DiscreteVariable >, std::remove_cv_t< std::remove_pointer_t< decltype(arg1) > > >
+      && static_cast< const void* >(result) == static_cast< const void* >(arg1)) {
+      resultobj = swig_obj[0];
+      Py_INCREF(resultobj);
+    } else {
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0);
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
+    }
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_variable__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  gum::DiscreteVariable *result = 0 ;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_variable" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    try {
+      result = (gum::DiscreteVariable *) &((gum::credal::CredalNet< double > const *)arg1)->variable(SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    if (std::is_same_v< std::remove_cv_t< gum::DiscreteVariable >, std::remove_cv_t< std::remove_pointer_t< decltype(arg1) > > >
+      && static_cast< const void* >(result) == static_cast< const void* >(arg1)) {
+      resultobj = swig_obj[0];
+      Py_INCREF(resultobj);
+    } else {
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__DiscreteVariable, 0);
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
+    }
+  }
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_variable(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CredalNet_variable", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CredalNet_variable__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CredalNet_variable__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CredalNet_variable'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CredalNet< double >::variable(gum::NodeId) const\n"
+    "    gum::credal::CredalNet< double >::variable(std::string_view) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_idFromName(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  PyObject *swig_obj[2] ;
+  gum::NodeId result;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "CredalNet_idFromName", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_idFromName" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    try {
+      result = ((gum::credal::CredalNet< double > const *)arg1)->idFromName(SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_size_t(static_cast< size_t >(result));
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_exists__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_exists" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_exists" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    try {
+      result = (bool)((gum::credal::CredalNet< double > const *)arg1)->exists(SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_exists__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_exists" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    try {
+      result = (bool)((gum::credal::CredalNet< double > const *)arg1)->exists(SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_exists(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CredalNet_exists", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CredalNet_exists__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CredalNet_exists__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CredalNet_exists'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CredalNet< double >::exists(gum::NodeId) const\n"
+    "    gum::credal::CredalNet< double >::exists(std::string_view) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_srcCredalSets(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  gum::NodeProperty< std::vector< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > >,std::allocator< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > > > > *result = 0 ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_srcCredalSets" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    try {
+      result = (gum::NodeProperty< std::vector< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > >,std::allocator< std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > > > > *) &((gum::credal::CredalNet< double > const *)arg1)->srcCredalSets();
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PyDictFromNodePropertyNestedVector(*result);
+    if (resultobj == nullptr) SWIG_fail;
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_credalSetSpecification__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  gum::Idx arg3 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  gum::credal::CredalNet< double >::CredalSetSpecification result;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_credalSetSpecification" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_credalSetSpecification" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CredalNet_credalSetSpecification" "', argument " "3"" of type '" "gum::Idx""'");
+  } 
+  arg3 = static_cast< gum::Idx >(val3);
+  {
+    try {
+      result = (gum::credal::CredalNet< double >::CredalSetSpecification)((gum::credal::CredalNet< double > const *)arg1)->credalSetSpecification(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -6929,7 +10838,594 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_CredalNet_nodeType(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_CredalNet_credalSetSpecification__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  gum::Idx arg3 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  gum::credal::CredalNet< double >::CredalSetSpecification result;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_credalSetSpecification" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CredalNet_credalSetSpecification" "', argument " "3"" of type '" "gum::Idx""'");
+  } 
+  arg3 = static_cast< gum::Idx >(val3);
+  {
+    try {
+      result = (gum::credal::CredalNet< double >::CredalSetSpecification)((gum::credal::CredalNet< double > const *)arg1)->credalSetSpecification(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_int(static_cast< int >(result));
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_credalSetSpecification__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  gum::Instantiation arg3 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  void *argp3 = 0 ;
+  int res3 = 0 ;
+  gum::credal::CredalNet< double >::CredalSetSpecification result;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_credalSetSpecification" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_credalSetSpecification" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_gum__Instantiation,  0  | 0);
+    if (!SWIG_IsOK(res3)) {
+      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CredalNet_credalSetSpecification" "', argument " "3"" of type '" "gum::Instantiation""'"); 
+    }  
+    if (!argp3) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CredalNet_credalSetSpecification" "', argument " "3"" of type '" "gum::Instantiation""'");
+    } else {
+      gum::Instantiation * temp = reinterpret_cast< gum::Instantiation * >(argp3);
+      arg3 = *temp;
+      if (SWIG_IsNewObj(res3)) delete temp;
+    }
+  }
+  {
+    try {
+      result = (gum::credal::CredalNet< double >::CredalSetSpecification)((gum::credal::CredalNet< double > const *)arg1)->credalSetSpecification(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_int(static_cast< int >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_credalSetSpecification__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  gum::Instantiation arg3 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  void *argp3 = 0 ;
+  int res3 = 0 ;
+  gum::credal::CredalNet< double >::CredalSetSpecification result;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_credalSetSpecification" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_gum__Instantiation,  0  | 0);
+    if (!SWIG_IsOK(res3)) {
+      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CredalNet_credalSetSpecification" "', argument " "3"" of type '" "gum::Instantiation""'"); 
+    }  
+    if (!argp3) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CredalNet_credalSetSpecification" "', argument " "3"" of type '" "gum::Instantiation""'");
+    } else {
+      gum::Instantiation * temp = reinterpret_cast< gum::Instantiation * >(argp3);
+      arg3 = *temp;
+      if (SWIG_IsNewObj(res3)) delete temp;
+    }
+  }
+  {
+    try {
+      result = (gum::credal::CredalNet< double >::CredalSetSpecification)((gum::credal::CredalNet< double > const *)arg1)->credalSetSpecification(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_int(static_cast< int >(result));
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_credalSetSpecification(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[4] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CredalNet_credalSetSpecification", 0, 3, argv))) SWIG_fail;
+  --argc;
+  if (argc == 3) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    {
+      int res = SWIG_ConvertPtr(argv[2], 0, SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_NO_NULL | 0);
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_1;
+    return _wrap_CredalNet_credalSetSpecification__SWIG_2(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 3) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[2], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
+    return _wrap_CredalNet_credalSetSpecification__SWIG_0(self, argc, argv);
+  }
+check_2:
+  
+  if (argc == 3) {
+    int _v = 0;
+    {
+      int res = SWIG_ConvertPtr(argv[2], 0, SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_NO_NULL | 0);
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_3;
+    return _wrap_CredalNet_credalSetSpecification__SWIG_3(self, argc, argv);
+  }
+check_3:
+  
+  if (argc == 3) {
+    PyObject *retobj = _wrap_CredalNet_credalSetSpecification__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CredalNet_credalSetSpecification'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CredalNet< double >::credalSetSpecification(gum::NodeId,gum::Idx) const\n"
+    "    gum::credal::CredalNet< double >::credalSetSpecification(std::string_view,gum::Idx) const\n"
+    "    gum::credal::CredalNet< double >::credalSetSpecification(gum::NodeId,gum::Instantiation) const\n"
+    "    gum::credal::CredalNet< double >::credalSetSpecification(std::string_view,gum::Instantiation) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_linearConstraintsToString__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  gum::Idx arg3 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  SwigValueWrapper< std::vector< std::string,std::allocator< std::string > > > result;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_linearConstraintsToString" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_linearConstraintsToString" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CredalNet_linearConstraintsToString" "', argument " "3"" of type '" "gum::Idx""'");
+  } 
+  arg3 = static_cast< gum::Idx >(val3);
+  {
+    try {
+      result = ((gum::credal::CredalNet< double > const *)arg1)->linearConstraintsToString(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    std::vector<std::string> _v = std::move(result);
+    resultobj = PyAgrumHelper::PyTupleFrom(_v, PyAgrumHelper::PyStr);
+    if (!resultobj) SWIG_fail;
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_linearConstraintsToString__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  gum::Idx arg3 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  SwigValueWrapper< std::vector< std::string,std::allocator< std::string > > > result;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_linearConstraintsToString" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CredalNet_linearConstraintsToString" "', argument " "3"" of type '" "gum::Idx""'");
+  } 
+  arg3 = static_cast< gum::Idx >(val3);
+  {
+    try {
+      result = ((gum::credal::CredalNet< double > const *)arg1)->linearConstraintsToString(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    std::vector<std::string> _v = std::move(result);
+    resultobj = PyAgrumHelper::PyTupleFrom(_v, PyAgrumHelper::PyStr);
+    if (!resultobj) SWIG_fail;
+  }
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_linearConstraintsToString__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  gum::Instantiation arg3 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  void *argp3 = 0 ;
+  int res3 = 0 ;
+  SwigValueWrapper< std::vector< std::string,std::allocator< std::string > > > result;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_linearConstraintsToString" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet_linearConstraintsToString" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_gum__Instantiation,  0  | 0);
+    if (!SWIG_IsOK(res3)) {
+      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CredalNet_linearConstraintsToString" "', argument " "3"" of type '" "gum::Instantiation""'"); 
+    }  
+    if (!argp3) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CredalNet_linearConstraintsToString" "', argument " "3"" of type '" "gum::Instantiation""'");
+    } else {
+      gum::Instantiation * temp = reinterpret_cast< gum::Instantiation * >(argp3);
+      arg3 = *temp;
+      if (SWIG_IsNewObj(res3)) delete temp;
+    }
+  }
+  {
+    try {
+      result = ((gum::credal::CredalNet< double > const *)arg1)->linearConstraintsToString(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    std::vector<std::string> _v = std::move(result);
+    resultobj = PyAgrumHelper::PyTupleFrom(_v, PyAgrumHelper::PyStr);
+    if (!resultobj) SWIG_fail;
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_linearConstraintsToString__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  gum::Instantiation arg3 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  void *argp3 = 0 ;
+  int res3 = 0 ;
+  SwigValueWrapper< std::vector< std::string,std::allocator< std::string > > > result;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_linearConstraintsToString" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_gum__Instantiation,  0  | 0);
+    if (!SWIG_IsOK(res3)) {
+      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CredalNet_linearConstraintsToString" "', argument " "3"" of type '" "gum::Instantiation""'"); 
+    }  
+    if (!argp3) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CredalNet_linearConstraintsToString" "', argument " "3"" of type '" "gum::Instantiation""'");
+    } else {
+      gum::Instantiation * temp = reinterpret_cast< gum::Instantiation * >(argp3);
+      arg3 = *temp;
+      if (SWIG_IsNewObj(res3)) delete temp;
+    }
+  }
+  {
+    try {
+      result = ((gum::credal::CredalNet< double > const *)arg1)->linearConstraintsToString(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    std::vector<std::string> _v = std::move(result);
+    resultobj = PyAgrumHelper::PyTupleFrom(_v, PyAgrumHelper::PyStr);
+    if (!resultobj) SWIG_fail;
+  }
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_linearConstraintsToString(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[4] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CredalNet_linearConstraintsToString", 0, 3, argv))) SWIG_fail;
+  --argc;
+  if (argc == 3) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    {
+      int res = SWIG_ConvertPtr(argv[2], 0, SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_NO_NULL | 0);
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_1;
+    return _wrap_CredalNet_linearConstraintsToString__SWIG_2(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 3) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[2], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
+    return _wrap_CredalNet_linearConstraintsToString__SWIG_0(self, argc, argv);
+  }
+check_2:
+  
+  if (argc == 3) {
+    int _v = 0;
+    {
+      int res = SWIG_ConvertPtr(argv[2], 0, SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_NO_NULL | 0);
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_3;
+    return _wrap_CredalNet_linearConstraintsToString__SWIG_3(self, argc, argv);
+  }
+check_3:
+  
+  if (argc == 3) {
+    PyObject *retobj = _wrap_CredalNet_linearConstraintsToString__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CredalNet_linearConstraintsToString'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CredalNet< double >::linearConstraintsToString(gum::NodeId,gum::Idx) const\n"
+    "    gum::credal::CredalNet< double >::linearConstraintsToString(std::string_view,gum::Idx) const\n"
+    "    gum::credal::CredalNet< double >::linearConstraintsToString(gum::NodeId,gum::Instantiation) const\n"
+    "    gum::credal::CredalNet< double >::linearConstraintsToString(std::string_view,gum::Instantiation) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_nodeType__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::credal::CredalNet< double > *arg1 = 0 ;
   gum::NodeId *arg2 = 0 ;
@@ -6938,11 +11434,10 @@ SWIGINTERN PyObject *_wrap_CredalNet_nodeType(PyObject *self, PyObject *args) {
   gum::NodeId temp2 ;
   size_t val2 ;
   int ecode2 = 0 ;
-  PyObject *swig_obj[2] ;
   gum::credal::CredalNet< double >::NodeType result;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "CredalNet_nodeType", 2, 2, swig_obj)) SWIG_fail;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_nodeType" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
@@ -6969,7 +11464,99 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_CredalNet_epsilonMin(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_CredalNet_nodeType__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  gum::credal::CredalNet< double >::NodeType result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_nodeType" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    try {
+      result = (gum::credal::CredalNet< double >::NodeType)((gum::credal::CredalNet< double > const *)arg1)->nodeType(SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_int(static_cast< int >(result));
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_nodeType(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CredalNet_nodeType", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CredalNet_nodeType__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CredalNet_nodeType__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CredalNet_nodeType'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CredalNet< double >::nodeType(gum::NodeId const &) const\n"
+    "    gum::credal::CredalNet< double >::nodeType(std::string_view) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_perturbationMin(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::credal::CredalNet< double > *arg1 = 0 ;
   void *argp1 = 0 ;
@@ -6982,12 +11569,12 @@ SWIGINTERN PyObject *_wrap_CredalNet_epsilonMin(PyObject *self, PyObject *args) 
   swig_obj[0] = args;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_epsilonMin" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_perturbationMin" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
   {
     try {
-      result = (double *) &((gum::credal::CredalNet< double > const *)arg1)->epsilonMin();
+      result = (double *) &((gum::credal::CredalNet< double > const *)arg1)->perturbationMin();
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -7000,7 +11587,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_CredalNet_epsilonMax(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_CredalNet_perturbationMax(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::credal::CredalNet< double > *arg1 = 0 ;
   void *argp1 = 0 ;
@@ -7013,12 +11600,12 @@ SWIGINTERN PyObject *_wrap_CredalNet_epsilonMax(PyObject *self, PyObject *args) 
   swig_obj[0] = args;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_epsilonMax" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_perturbationMax" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
   {
     try {
-      result = (double *) &((gum::credal::CredalNet< double > const *)arg1)->epsilonMax();
+      result = (double *) &((gum::credal::CredalNet< double > const *)arg1)->perturbationMax();
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -7031,7 +11618,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_CredalNet_epsilonMean(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_CredalNet_perturbationMean(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::credal::CredalNet< double > *arg1 = 0 ;
   void *argp1 = 0 ;
@@ -7044,12 +11631,12 @@ SWIGINTERN PyObject *_wrap_CredalNet_epsilonMean(PyObject *self, PyObject *args)
   swig_obj[0] = args;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_epsilonMean" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_perturbationMean" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
   {
     try {
-      result = (double *) &((gum::credal::CredalNet< double > const *)arg1)->epsilonMean();
+      result = (double *) &((gum::credal::CredalNet< double > const *)arg1)->perturbationMean();
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -7093,99 +11680,30 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_CredalNet_hasComputedBinaryCPTMinMax(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_CredalNet_checkCredalSets(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::credal::CredalNet< double > *arg1 = 0 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
   PyObject *swig_obj[1] ;
-  bool result;
   
   (void)self;
   if (!args) SWIG_fail;
   swig_obj[0] = args;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_hasComputedBinaryCPTMinMax" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_checkCredalSets" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
   {
     try {
-      result = (bool)((gum::credal::CredalNet< double > const *)arg1)->hasComputedBinaryCPTMinMax();
+      ((gum::credal::CredalNet< double > const *)arg1)->checkCredalSets();
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
     }
   }
-  resultobj = SWIG_From_bool(static_cast< bool >(result));
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_get_binaryCPT_min(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::credal::CredalNet< double > *arg1 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[1] ;
-  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *result = 0 ;
-  
-  (void)self;
-  if (!args) SWIG_fail;
-  swig_obj[0] = args;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_get_binaryCPT_min" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
-  {
-    try {
-      result = (std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *) &((gum::credal::CredalNet< double > const *)arg1)->get_binaryCPT_min();
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  {
-    resultobj = PyAgrumHelper::PyListFromNestedVector(*result);
-    if (resultobj == nullptr) SWIG_fail;
-  }
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_CredalNet_get_binaryCPT_max(PyObject *self, PyObject *args) {
-  PyObject *resultobj = 0;
-  gum::credal::CredalNet< double > *arg1 = 0 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  PyObject *swig_obj[1] ;
-  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *result = 0 ;
-  
-  (void)self;
-  if (!args) SWIG_fail;
-  swig_obj[0] = args;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_get_binaryCPT_max" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
-  {
-    try {
-      result = (std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *) &((gum::credal::CredalNet< double > const *)arg1)->get_binaryCPT_max();
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  {
-    resultobj = PyAgrumHelper::PyListFromNestedVector(*result);
-    if (resultobj == nullptr) SWIG_fail;
-  }
+  resultobj = SWIG_Py_Void();
   return resultobj;
 fail:
   return NULL;
@@ -7254,10 +11772,645 @@ fail:
 }
 
 
+SWIGINTERN PyObject *_wrap_CredalNet__computeBinaryCPTMinMax(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet__computeBinaryCPTMinMax" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    try {
+      gum_credal_CredalNet_Sl_double_Sg___computeBinaryCPTMinMax(arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet__hasComputedBinaryCPTMinMax(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  bool result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet__hasComputedBinaryCPTMinMax" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    try {
+      result = (bool)gum_credal_CredalNet_Sl_double_Sg___hasComputedBinaryCPTMinMax((gum::credal::CredalNet< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet__binaryCPT(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  bool arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  bool val2 ;
+  int ecode2 = 0 ;
+  PyObject *swig_obj[2] ;
+  std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *result = 0 ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "CredalNet__binaryCPT", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet__binaryCPT" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_bool(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet__binaryCPT" "', argument " "2"" of type '" "bool""'");
+  } 
+  arg2 = static_cast< bool >(val2);
+  {
+    try {
+      result = (std::vector< std::vector< double,std::allocator< double > >,std::allocator< std::vector< double,std::allocator< double > > > > *) &gum_credal_CredalNet_Sl_double_Sg___binaryCPT((gum::credal::CredalNet< double > const *)arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PyListFromNestedVector(*result);
+    if (resultobj == nullptr) SWIG_fail;
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet__linearConstraints__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  gum::Idx arg3 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  PyObject *result = 0 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet__linearConstraints" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet__linearConstraints" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CredalNet__linearConstraints" "', argument " "3"" of type '" "gum::Idx""'");
+  } 
+  arg3 = static_cast< gum::Idx >(val3);
+  {
+    try {
+      result = (PyObject *)gum_credal_CredalNet_Sl_double_Sg___linearConstraints__SWIG_0((gum::credal::CredalNet< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = result;
+  if (!resultobj) SWIG_fail;
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet__linearConstraints__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  gum::Instantiation *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  void *argp3 = 0 ;
+  int res3 = 0 ;
+  PyObject *result = 0 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet__linearConstraints" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet__linearConstraints" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  res3 = SWIG_ConvertPtr(swig_obj[2], &argp3, SWIGTYPE_p_gum__Instantiation,  0  | 0);
+  if (!SWIG_IsOK(res3)) {
+    SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CredalNet__linearConstraints" "', argument " "3"" of type '" "gum::Instantiation const &""'"); 
+  }
+  if (!argp3) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CredalNet__linearConstraints" "', argument " "3"" of type '" "gum::Instantiation const &""'"); 
+  }
+  arg3 = reinterpret_cast< gum::Instantiation * >(argp3);
+  {
+    try {
+      result = (PyObject *)gum_credal_CredalNet_Sl_double_Sg___linearConstraints__SWIG_1((gum::credal::CredalNet< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)),(gum::Instantiation const &)*arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = result;
+  if (!resultobj) SWIG_fail;
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet__linearConstraints(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[4] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CredalNet__linearConstraints", 0, 3, argv))) SWIG_fail;
+  --argc;
+  if (argc == 3) {
+    int _v = 0;
+    {
+      int res = SWIG_ConvertPtr(argv[2], 0, SWIGTYPE_p_gum__Instantiation, SWIG_POINTER_NO_NULL | 0);
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_1;
+    return _wrap_CredalNet__linearConstraints__SWIG_1(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 3) {
+    PyObject *retobj = _wrap_CredalNet__linearConstraints__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CredalNet__linearConstraints'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CredalNet< double >::_linearConstraints(gum::NodeId,gum::Idx) const\n"
+    "    gum::credal::CredalNet< double >::_linearConstraints(gum::NodeId,gum::Instantiation const &) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_loadGUM__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string arg2 ;
+  PyObject *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_loadGUM" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    int res = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res) || !ptr) {
+      SWIG_exception_fail(SWIG_ArgError((ptr ? res : SWIG_TypeError)), "in method '" "CredalNet_loadGUM" "', argument " "2"" of type '" "std::string""'"); 
+    }
+    arg2 = *ptr;
+    if (SWIG_IsNewObj(res)) delete ptr;
+  }
+  arg3 = swig_obj[2];
+  {
+    try {
+      gum_credal_CredalNet_Sl_double_Sg__loadGUM__SWIG_0(arg1,SWIG_STD_MOVE(*(&arg2)),arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_loadGUM__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_loadGUM" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    int res = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res) || !ptr) {
+      SWIG_exception_fail(SWIG_ArgError((ptr ? res : SWIG_TypeError)), "in method '" "CredalNet_loadGUM" "', argument " "2"" of type '" "std::string""'"); 
+    }
+    arg2 = *ptr;
+    if (SWIG_IsNewObj(res)) delete ptr;
+  }
+  {
+    try {
+      gum_credal_CredalNet_Sl_double_Sg__loadGUM__SWIG_0(arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_loadGUM(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[4] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CredalNet_loadGUM", 0, 3, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CredalNet_loadGUM__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  if (argc == 3) {
+    PyObject *retobj = _wrap_CredalNet_loadGUM__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CredalNet_loadGUM'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CredalNet< double >::loadGUM(std::string,PyObject *)\n"
+    "    gum::credal::CredalNet< double >::loadGUM(std::string)\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet__saveGUM__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string arg2 ;
+  PyObject *arg3 = 0 ;
+  int arg4 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int val4 ;
+  int ecode4 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 4) || (nobjs > 4)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet__saveGUM" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    int res = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res) || !ptr) {
+      SWIG_exception_fail(SWIG_ArgError((ptr ? res : SWIG_TypeError)), "in method '" "CredalNet__saveGUM" "', argument " "2"" of type '" "std::string""'"); 
+    }
+    arg2 = *ptr;
+    if (SWIG_IsNewObj(res)) delete ptr;
+  }
+  arg3 = swig_obj[2];
+  ecode4 = SWIG_AsVal_int(swig_obj[3], &val4);
+  if (!SWIG_IsOK(ecode4)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode4), "in method '" "CredalNet__saveGUM" "', argument " "4"" of type '" "int""'");
+  } 
+  arg4 = static_cast< int >(val4);
+  {
+    try {
+      gum_credal_CredalNet_Sl_double_Sg___saveGUM__SWIG_0(arg1,SWIG_STD_MOVE(*(&arg2)),arg3,arg4);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet__saveGUM__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string arg2 ;
+  PyObject *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet__saveGUM" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    int res = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res) || !ptr) {
+      SWIG_exception_fail(SWIG_ArgError((ptr ? res : SWIG_TypeError)), "in method '" "CredalNet__saveGUM" "', argument " "2"" of type '" "std::string""'"); 
+    }
+    arg2 = *ptr;
+    if (SWIG_IsNewObj(res)) delete ptr;
+  }
+  arg3 = swig_obj[2];
+  {
+    try {
+      gum_credal_CredalNet_Sl_double_Sg___saveGUM__SWIG_0(arg1,SWIG_STD_MOVE(*(&arg2)),arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet__saveGUM__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet__saveGUM" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    int res = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res) || !ptr) {
+      SWIG_exception_fail(SWIG_ArgError((ptr ? res : SWIG_TypeError)), "in method '" "CredalNet__saveGUM" "', argument " "2"" of type '" "std::string""'"); 
+    }
+    arg2 = *ptr;
+    if (SWIG_IsNewObj(res)) delete ptr;
+  }
+  {
+    try {
+      gum_credal_CredalNet_Sl_double_Sg___saveGUM__SWIG_0(arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet__saveGUM(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[5] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CredalNet__saveGUM", 0, 4, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CredalNet__saveGUM__SWIG_2(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  if (argc == 3) {
+    PyObject *retobj = _wrap_CredalNet__saveGUM__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  if (argc == 4) {
+    PyObject *retobj = _wrap_CredalNet__saveGUM__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CredalNet__saveGUM'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CredalNet< double >::_saveGUM(std::string,PyObject *,int)\n"
+    "    gum::credal::CredalNet< double >::_saveGUM(std::string,PyObject *)\n"
+    "    gum::credal::CredalNet< double >::_saveGUM(std::string)\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet__saveGUMstring__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  int arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int val2 ;
+  int ecode2 = 0 ;
+  std::string result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet__saveGUMstring" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  ecode2 = SWIG_AsVal_int(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CredalNet__saveGUMstring" "', argument " "2"" of type '" "int""'");
+  } 
+  arg2 = static_cast< int >(val2);
+  {
+    try {
+      result = gum_credal_CredalNet_Sl_double_Sg___saveGUMstring__SWIG_0(arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_std_string(static_cast< std::string >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet__saveGUMstring__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  std::string result;
+  
+  (void)self;
+  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet__saveGUMstring" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    try {
+      result = gum_credal_CredalNet_Sl_double_Sg___saveGUMstring__SWIG_0(arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_std_string(static_cast< std::string >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet__saveGUMstring(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CredalNet__saveGUMstring", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 1) {
+    PyObject *retobj = _wrap_CredalNet__saveGUMstring__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CredalNet__saveGUMstring__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CredalNet__saveGUMstring'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CredalNet< double >::_saveGUMstring(int)\n"
+    "    gum::credal::CredalNet< double >::_saveGUMstring()\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CredalNet_loadGUMstring(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  PyObject *swig_obj[2] ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "CredalNet_loadGUMstring", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CredalNet_loadGUMstring" "', argument " "1"" of type '" "gum::credal::CredalNet< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CredalNet_loadGUMstring" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CredalNet_loadGUMstring" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    try {
+      gum_credal_CredalNet_Sl_double_Sg__loadGUMstring(arg1,(std::string const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
 SWIGINTERN PyObject *CredalNet_swigregister(PyObject *SWIGUNUSEDPARM(self), PyObject *args) {
   PyObject *obj = NULL;
   if (!SWIG_Python_UnpackTuple(args, "swigregister", 1, 1, &obj)) return NULL;
-  SWIG_TypeNewClientData(SWIGTYPE_p_gum__credal__CredalNetT_double_t, SWIG_NewClientData(obj));
+  if (SWIG_Python_TypeNewClientData(SWIGTYPE_p_gum__credal__CredalNetT_double_t, obj) != 0) return NULL;
   return SWIG_Py_Void();
 }
 
@@ -7323,6 +12476,37 @@ SWIGINTERN PyObject *_wrap_delete_CNMonteCarloSampling(PyObject *self, PyObject 
     }
   }
   resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_engineName(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  std::string result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_engineName" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  {
+    try {
+      result = ((gum::credal::CNMonteCarloSampling< double > const *)arg1)->engineName();
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_std_string(static_cast< std::string >(result));
   return resultobj;
 fail:
   return NULL;
@@ -7396,6 +12580,74 @@ fail:
 }
 
 
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_setRepetitiveIndependence(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  bool arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  bool val2 ;
+  int ecode2 = 0 ;
+  PyObject *swig_obj[2] ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "CNMonteCarloSampling_setRepetitiveIndependence", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_setRepetitiveIndependence" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  ecode2 = SWIG_AsVal_bool(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNMonteCarloSampling_setRepetitiveIndependence" "', argument " "2"" of type '" "bool""'");
+  } 
+  arg2 = static_cast< bool >(val2);
+  {
+    try {
+      (arg1)->setRepetitiveIndependence(arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_repetitiveIndependence(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  bool result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_repetitiveIndependence" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  {
+    try {
+      result = (bool)((gum::credal::CNMonteCarloSampling< double > const *)arg1)->repetitiveIndependence();
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
 SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_insertEvidenceFile(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
@@ -7448,6 +12700,231 @@ fail:
   
   SWIG_Py_XDECREF(bytes2);
   
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling___repr__(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  std::string result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling___repr__" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  {
+    try {
+      result = gum_credal_CNMonteCarloSampling_Sl_double_Sg____repr__((gum::credal::CNMonteCarloSampling< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_std_string(static_cast< std::string >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling___str__(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  std::string result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling___str__" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  {
+    try {
+      result = gum_credal_CNMonteCarloSampling_Sl_double_Sg____str__((gum::credal::CNMonteCarloSampling< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_std_string(static_cast< std::string >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_posteriorVertices__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  PyAgrumListOfTensor *result = 0 ;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_posteriorVertices" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNMonteCarloSampling_posteriorVertices" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    try {
+      result = (PyAgrumListOfTensor *)gum_credal_CNMonteCarloSampling_Sl_double_Sg__posteriorVertices__SWIG_0((gum::credal::CNMonteCarloSampling< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = result;
+  if (!resultobj) SWIG_fail;
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_posteriorVertices__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  PyAgrumListOfTensor *result = 0 ;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_posteriorVertices" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNMonteCarloSampling_posteriorVertices" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNMonteCarloSampling_posteriorVertices" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    try {
+      result = (PyAgrumListOfTensor *)gum_credal_CNMonteCarloSampling_Sl_double_Sg__posteriorVertices__SWIG_1((gum::credal::CNMonteCarloSampling< double > const *)arg1,(std::string const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = result;
+  if (!resultobj) SWIG_fail;
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_posteriorVertices(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNMonteCarloSampling_posteriorVertices", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CNMonteCarloSampling_posteriorVertices__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNMonteCarloSampling_posteriorVertices__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNMonteCarloSampling_posteriorVertices'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNMonteCarloSampling< double >::posteriorVertices(gum::NodeId const) const\n"
+    "    gum::credal::CNMonteCarloSampling< double >::posteriorVertices(std::string const &) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling__insertModalsFile(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  PyObject *swig_obj[2] ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "CNMonteCarloSampling__insertModalsFile", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling__insertModalsFile" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNMonteCarloSampling__insertModalsFile" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNMonteCarloSampling__insertModalsFile" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    try {
+      gum_credal_CNMonteCarloSampling_Sl_double_Sg___insertModalsFile(arg1,(std::string const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
   return NULL;
 }
 
@@ -8358,31 +13835,388 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_setRepetitiveInd(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_posteriorMax__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
-  bool arg2 ;
+  gum::NodeId arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
-  bool val2 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  gum::Tensor< double > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_posteriorMax" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNMonteCarloSampling_posteriorMax" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    try {
+      result = gum_credal_CNMonteCarloSampling_Sl_double_Sg__posteriorMax__SWIG_0((gum::credal::CNMonteCarloSampling< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::Tensor< double >(result)), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_posteriorMin__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  gum::Tensor< double > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_posteriorMin" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNMonteCarloSampling_posteriorMin" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    try {
+      result = gum_credal_CNMonteCarloSampling_Sl_double_Sg__posteriorMin__SWIG_0((gum::credal::CNMonteCarloSampling< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::Tensor< double >(result)), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_posteriorMax__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  std::string arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::Tensor< double > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_posteriorMax" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    int res = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res) || !ptr) {
+      SWIG_exception_fail(SWIG_ArgError((ptr ? res : SWIG_TypeError)), "in method '" "CNMonteCarloSampling_posteriorMax" "', argument " "2"" of type '" "std::string const""'"); 
+    }
+    arg2 = *ptr;
+    if (SWIG_IsNewObj(res)) delete ptr;
+  }
+  {
+    try {
+      result = gum_credal_CNMonteCarloSampling_Sl_double_Sg__posteriorMax__SWIG_1((gum::credal::CNMonteCarloSampling< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::Tensor< double >(result)), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_posteriorMax(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNMonteCarloSampling_posteriorMax", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CNMonteCarloSampling_posteriorMax__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNMonteCarloSampling_posteriorMax__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNMonteCarloSampling_posteriorMax'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNMonteCarloSampling< double >::posteriorMax(gum::NodeId const) const\n"
+    "    gum::credal::CNMonteCarloSampling< double >::posteriorMax(std::string const) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_posteriorMin__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  std::string arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::Tensor< double > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_posteriorMin" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    int res = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res) || !ptr) {
+      SWIG_exception_fail(SWIG_ArgError((ptr ? res : SWIG_TypeError)), "in method '" "CNMonteCarloSampling_posteriorMin" "', argument " "2"" of type '" "std::string const""'"); 
+    }
+    arg2 = *ptr;
+    if (SWIG_IsNewObj(res)) delete ptr;
+  }
+  {
+    try {
+      result = gum_credal_CNMonteCarloSampling_Sl_double_Sg__posteriorMin__SWIG_1((gum::credal::CNMonteCarloSampling< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::Tensor< double >(result)), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_posteriorMin(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNMonteCarloSampling_posteriorMin", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CNMonteCarloSampling_posteriorMin__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNMonteCarloSampling_posteriorMin__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNMonteCarloSampling_posteriorMin'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNMonteCarloSampling< double >::posteriorMin(gum::NodeId const) const\n"
+    "    gum::credal::CNMonteCarloSampling< double >::posteriorMin(std::string const) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_posteriorBounds__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  SwigValueWrapper< std::pair< gum::Tensor< double >,gum::Tensor< double > > > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_posteriorBounds" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNMonteCarloSampling_posteriorBounds" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    try {
+      result = gum_credal_CNMonteCarloSampling_Sl_double_Sg__posteriorBounds__SWIG_0((gum::credal::CNMonteCarloSampling< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    std::pair< gum::Tensor< double >, gum::Tensor< double > > _pair = std::move(result);
+    resultobj = Py_BuildValue("(NN)",
+      SWIG_NewPointerObj(new gum::Tensor<double>(std::move(_pair.first)), SWIGTYPE_p_gum__TensorT_double_t,
+        SWIG_POINTER_OWN),
+      SWIG_NewPointerObj(new gum::Tensor<double>(std::move(_pair.second)), SWIGTYPE_p_gum__TensorT_double_t,
+        SWIG_POINTER_OWN));
+    if (!resultobj) SWIG_fail;
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_posteriorBounds__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  SwigValueWrapper< std::pair< gum::Tensor< double >,gum::Tensor< double > > > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_posteriorBounds" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNMonteCarloSampling_posteriorBounds" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNMonteCarloSampling_posteriorBounds" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    try {
+      result = gum_credal_CNMonteCarloSampling_Sl_double_Sg__posteriorBounds__SWIG_1((gum::credal::CNMonteCarloSampling< double > const *)arg1,(std::string const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    std::pair< gum::Tensor< double >, gum::Tensor< double > > _pair = std::move(result);
+    resultobj = Py_BuildValue("(NN)",
+      SWIG_NewPointerObj(new gum::Tensor<double>(std::move(_pair.first)), SWIGTYPE_p_gum__TensorT_double_t,
+        SWIG_POINTER_OWN),
+      SWIG_NewPointerObj(new gum::Tensor<double>(std::move(_pair.second)), SWIGTYPE_p_gum__TensorT_double_t,
+        SWIG_POINTER_OWN));
+    if (!resultobj) SWIG_fail;
+  }
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_posteriorBounds(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNMonteCarloSampling_posteriorBounds", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CNMonteCarloSampling_posteriorBounds__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNMonteCarloSampling_posteriorBounds__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNMonteCarloSampling_posteriorBounds'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNMonteCarloSampling< double >::posteriorBounds(gum::NodeId const) const\n"
+    "    gum::credal::CNMonteCarloSampling< double >::posteriorBounds(std::string const &) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_setNumberOfThreads(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  int arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int val2 ;
   int ecode2 = 0 ;
   PyObject *swig_obj[2] ;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "CNMonteCarloSampling_setRepetitiveInd", 2, 2, swig_obj)) SWIG_fail;
+  if (!SWIG_Python_UnpackTuple(args, "CNMonteCarloSampling_setNumberOfThreads", 2, 2, swig_obj)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_setRepetitiveInd" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_setNumberOfThreads" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
-  ecode2 = SWIG_AsVal_bool(swig_obj[1], &val2);
+  ecode2 = SWIG_AsVal_int(swig_obj[1], &val2);
   if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNMonteCarloSampling_setRepetitiveInd" "', argument " "2"" of type '" "bool""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNMonteCarloSampling_setNumberOfThreads" "', argument " "2"" of type '" "int""'");
   } 
-  arg2 = static_cast< bool >(val2);
+  arg2 = static_cast< int >(val2);
   {
     try {
-      gum_credal_CNMonteCarloSampling_Sl_double_Sg__setRepetitiveInd(arg1,arg2);
+      gum_credal_CNMonteCarloSampling_Sl_double_Sg__setNumberOfThreads(arg1,arg2);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -8395,231 +14229,162 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_marginalMax__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_getNumberOfThreads(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
-  gum::NodeId arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
-  size_t val2 ;
+  PyObject *swig_obj[1] ;
+  int result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_getNumberOfThreads" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  {
+    try {
+      result = (int)gum_credal_CNMonteCarloSampling_Sl_double_Sg__getNumberOfThreads((gum::credal::CNMonteCarloSampling< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_int(static_cast< int >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_isGumNumberOfThreadsOverriden(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  bool result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_isGumNumberOfThreadsOverriden" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  {
+    try {
+      result = (bool)gum_credal_CNMonteCarloSampling_Sl_double_Sg__isGumNumberOfThreadsOverriden((gum::credal::CNMonteCarloSampling< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_storeVertices__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  bool arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  bool val2 ;
   int ecode2 = 0 ;
-  gum::Tensor< double > result;
   
   (void)self;
   if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_marginalMax" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_storeVertices" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
-  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  ecode2 = SWIG_AsVal_bool(swig_obj[1], &val2);
   if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNMonteCarloSampling_marginalMax" "', argument " "2"" of type '" "gum::NodeId""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNMonteCarloSampling_storeVertices" "', argument " "2"" of type '" "bool""'");
   } 
-  arg2 = static_cast< gum::NodeId >(val2);
+  arg2 = static_cast< bool >(val2);
   {
     try {
-      result = gum_credal_CNMonteCarloSampling_Sl_double_Sg__marginalMax__SWIG_0((gum::credal::CNMonteCarloSampling< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+      gum_credal_CNMonteCarloSampling_Sl_double_Sg__storeVertices__SWIG_0(arg1,arg2);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
     }
   }
-  resultobj = SWIG_NewPointerObj((new gum::Tensor< double >(result)), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN |  0 );
+  resultobj = SWIG_Py_Void();
   return resultobj;
 fail:
   return NULL;
 }
 
 
-SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_marginalMin__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_storeVertices__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
-  gum::NodeId arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
-  size_t val2 ;
-  int ecode2 = 0 ;
-  gum::Tensor< double > result;
+  bool result;
   
   (void)self;
-  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_marginalMin" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_storeVertices" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
-  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNMonteCarloSampling_marginalMin" "', argument " "2"" of type '" "gum::NodeId""'");
-  } 
-  arg2 = static_cast< gum::NodeId >(val2);
   {
     try {
-      result = gum_credal_CNMonteCarloSampling_Sl_double_Sg__marginalMin__SWIG_0((gum::credal::CNMonteCarloSampling< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+      result = (bool)gum_credal_CNMonteCarloSampling_Sl_double_Sg__storeVertices__SWIG_1((gum::credal::CNMonteCarloSampling< double > const *)arg1);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
     }
   }
-  resultobj = SWIG_NewPointerObj((new gum::Tensor< double >(result)), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN |  0 );
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
   return resultobj;
 fail:
   return NULL;
 }
 
 
-SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_marginalMax__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
-  std::string arg2 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  gum::Tensor< double > result;
-  
-  (void)self;
-  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_marginalMax" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
-  {
-    std::string *ptr = (std::string *)0;
-    int res = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
-    if (!SWIG_IsOK(res) || !ptr) {
-      SWIG_exception_fail(SWIG_ArgError((ptr ? res : SWIG_TypeError)), "in method '" "CNMonteCarloSampling_marginalMax" "', argument " "2"" of type '" "std::string const""'"); 
-    }
-    arg2 = *ptr;
-    if (SWIG_IsNewObj(res)) delete ptr;
-  }
-  {
-    try {
-      result = gum_credal_CNMonteCarloSampling_Sl_double_Sg__marginalMax__SWIG_1((gum::credal::CNMonteCarloSampling< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_NewPointerObj((new gum::Tensor< double >(result)), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN |  0 );
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_marginalMax(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_storeVertices(PyObject *self, PyObject *args) {
   Py_ssize_t argc;
   PyObject *argv[3] = {
     0
   };
   
-  if (!(argc = SWIG_Python_UnpackTuple(args, "CNMonteCarloSampling_marginalMax", 0, 2, argv))) SWIG_fail;
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNMonteCarloSampling_storeVertices", 0, 2, argv))) SWIG_fail;
   --argc;
-  if (argc == 2) {
-    int _v = 0;
-    {
-      {
-        int res = SWIG_AsVal_size_t(argv[1], NULL);
-        _v = SWIG_CheckState(res);
-      }
-    }
-    if (!_v) goto check_1;
-    return _wrap_CNMonteCarloSampling_marginalMax__SWIG_0(self, argc, argv);
+  if (argc == 1) {
+    PyObject *retobj = _wrap_CNMonteCarloSampling_storeVertices__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
   }
-check_1:
-  
   if (argc == 2) {
-    PyObject *retobj = _wrap_CNMonteCarloSampling_marginalMax__SWIG_1(self, argc, argv);
+    PyObject *retobj = _wrap_CNMonteCarloSampling_storeVertices__SWIG_0(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
   
 fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNMonteCarloSampling_marginalMax'.\n"
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNMonteCarloSampling_storeVertices'.\n"
     "  Possible C/C++ prototypes are:\n"
-    "    gum::credal::CNMonteCarloSampling< double >::marginalMax(gum::NodeId const) const\n"
-    "    gum::credal::CNMonteCarloSampling< double >::marginalMax(std::string const) const\n");
+    "    gum::credal::CNMonteCarloSampling< double >::storeVertices(bool const)\n"
+    "    gum::credal::CNMonteCarloSampling< double >::storeVertices() const\n");
   return 0;
 }
 
 
-SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_marginalMin__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
-  std::string arg2 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  gum::Tensor< double > result;
-  
-  (void)self;
-  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_marginalMin" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
-  {
-    std::string *ptr = (std::string *)0;
-    int res = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
-    if (!SWIG_IsOK(res) || !ptr) {
-      SWIG_exception_fail(SWIG_ArgError((ptr ? res : SWIG_TypeError)), "in method '" "CNMonteCarloSampling_marginalMin" "', argument " "2"" of type '" "std::string const""'"); 
-    }
-    arg2 = *ptr;
-    if (SWIG_IsNewObj(res)) delete ptr;
-  }
-  {
-    try {
-      result = gum_credal_CNMonteCarloSampling_Sl_double_Sg__marginalMin__SWIG_1((gum::credal::CNMonteCarloSampling< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_NewPointerObj((new gum::Tensor< double >(result)), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN |  0 );
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_marginalMin(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[3] = {
-    0
-  };
-  
-  if (!(argc = SWIG_Python_UnpackTuple(args, "CNMonteCarloSampling_marginalMin", 0, 2, argv))) SWIG_fail;
-  --argc;
-  if (argc == 2) {
-    int _v = 0;
-    {
-      {
-        int res = SWIG_AsVal_size_t(argv[1], NULL);
-        _v = SWIG_CheckState(res);
-      }
-    }
-    if (!_v) goto check_1;
-    return _wrap_CNMonteCarloSampling_marginalMin__SWIG_0(self, argc, argv);
-  }
-check_1:
-  
-  if (argc == 2) {
-    PyObject *retobj = _wrap_CNMonteCarloSampling_marginalMin__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  
-fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNMonteCarloSampling_marginalMin'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    gum::credal::CNMonteCarloSampling< double >::marginalMin(gum::NodeId const) const\n"
-    "    gum::credal::CNMonteCarloSampling< double >::marginalMin(std::string const) const\n");
-  return 0;
-}
-
-
-SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_insertModalsFile(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_saveVertices(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
   std::string *arg2 = 0 ;
@@ -8629,26 +14394,26 @@ SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_insertModalsFile(PyObject *self,
   PyObject *swig_obj[2] ;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "CNMonteCarloSampling_insertModalsFile", 2, 2, swig_obj)) SWIG_fail;
+  if (!SWIG_Python_UnpackTuple(args, "CNMonteCarloSampling_saveVertices", 2, 2, swig_obj)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_insertModalsFile" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_saveVertices" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
   {
     std::string *ptr = (std::string *)0;
     res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
     if (!SWIG_IsOK(res2)) {
-      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNMonteCarloSampling_insertModalsFile" "', argument " "2"" of type '" "std::string const &""'"); 
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNMonteCarloSampling_saveVertices" "', argument " "2"" of type '" "std::string const &""'"); 
     }
     if (!ptr) {
-      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNMonteCarloSampling_insertModalsFile" "', argument " "2"" of type '" "std::string const &""'"); 
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNMonteCarloSampling_saveVertices" "', argument " "2"" of type '" "std::string const &""'"); 
     }
     arg2 = ptr;
   }
   {
     try {
-      gum_credal_CNMonteCarloSampling_Sl_double_Sg__insertModalsFile(arg1,(std::string const &)*arg2);
+      gum_credal_CNMonteCarloSampling_Sl_double_Sg__saveVertices((gum::credal::CNMonteCarloSampling< double > const *)arg1,(std::string const &)*arg2);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -8663,7 +14428,272 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_dynamicExpMax(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_posteriorsToString(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  std::string result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_posteriorsToString" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  {
+    try {
+      result = gum_credal_CNMonteCarloSampling_Sl_double_Sg__posteriorsToString((gum::credal::CNMonteCarloSampling< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_std_string(static_cast< std::string >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_expectationMin__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  double result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_expectationMin" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNMonteCarloSampling_expectationMin" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    try {
+      result = (double)gum_credal_CNMonteCarloSampling_Sl_double_Sg__expectationMin__SWIG_0((gum::credal::CNMonteCarloSampling< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_double(static_cast< double >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_expectationMax__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  double result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_expectationMax" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNMonteCarloSampling_expectationMax" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    try {
+      result = (double)gum_credal_CNMonteCarloSampling_Sl_double_Sg__expectationMax__SWIG_0((gum::credal::CNMonteCarloSampling< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_double(static_cast< double >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_expectationMin__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  double result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_expectationMin" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNMonteCarloSampling_expectationMin" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNMonteCarloSampling_expectationMin" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    try {
+      result = (double)gum_credal_CNMonteCarloSampling_Sl_double_Sg__expectationMin__SWIG_1((gum::credal::CNMonteCarloSampling< double > const *)arg1,(std::string const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_double(static_cast< double >(result));
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_expectationMin(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNMonteCarloSampling_expectationMin", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CNMonteCarloSampling_expectationMin__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNMonteCarloSampling_expectationMin__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNMonteCarloSampling_expectationMin'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNMonteCarloSampling< double >::expectationMin(gum::NodeId const) const\n"
+    "    gum::credal::CNMonteCarloSampling< double >::expectationMin(std::string const &) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_expectationMax__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  double result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_expectationMax" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNMonteCarloSampling_expectationMax" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNMonteCarloSampling_expectationMax" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    try {
+      result = (double)gum_credal_CNMonteCarloSampling_Sl_double_Sg__expectationMax__SWIG_1((gum::credal::CNMonteCarloSampling< double > const *)arg1,(std::string const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_double(static_cast< double >(result));
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_expectationMax(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNMonteCarloSampling_expectationMax", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CNMonteCarloSampling_expectationMax__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNMonteCarloSampling_expectationMax__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNMonteCarloSampling_expectationMax'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNMonteCarloSampling< double >::expectationMax(gum::NodeId const) const\n"
+    "    gum::credal::CNMonteCarloSampling< double >::expectationMax(std::string const &) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_dynamicExpectationMax(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
   std::string *arg2 = 0 ;
@@ -8674,26 +14704,26 @@ SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_dynamicExpMax(PyObject *self, Py
   std::vector< double,std::allocator< double > > *result = 0 ;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "CNMonteCarloSampling_dynamicExpMax", 2, 2, swig_obj)) SWIG_fail;
+  if (!SWIG_Python_UnpackTuple(args, "CNMonteCarloSampling_dynamicExpectationMax", 2, 2, swig_obj)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_dynamicExpMax" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_dynamicExpectationMax" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
   {
     std::string *ptr = (std::string *)0;
     res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
     if (!SWIG_IsOK(res2)) {
-      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNMonteCarloSampling_dynamicExpMax" "', argument " "2"" of type '" "std::string const &""'"); 
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNMonteCarloSampling_dynamicExpectationMax" "', argument " "2"" of type '" "std::string const &""'"); 
     }
     if (!ptr) {
-      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNMonteCarloSampling_dynamicExpMax" "', argument " "2"" of type '" "std::string const &""'"); 
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNMonteCarloSampling_dynamicExpectationMax" "', argument " "2"" of type '" "std::string const &""'"); 
     }
     arg2 = ptr;
   }
   {
     try {
-      result = (std::vector< double,std::allocator< double > > *) &gum_credal_CNMonteCarloSampling_Sl_double_Sg__dynamicExpMax((gum::credal::CNMonteCarloSampling< double > const *)arg1,(std::string const &)*arg2);
+      result = (std::vector< double,std::allocator< double > > *) &gum_credal_CNMonteCarloSampling_Sl_double_Sg__dynamicExpectationMax((gum::credal::CNMonteCarloSampling< double > const *)arg1,(std::string const &)*arg2);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -8711,7 +14741,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_dynamicExpMin(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_dynamicExpectationMin(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
   std::string *arg2 = 0 ;
@@ -8722,26 +14752,26 @@ SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_dynamicExpMin(PyObject *self, Py
   std::vector< double,std::allocator< double > > *result = 0 ;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "CNMonteCarloSampling_dynamicExpMin", 2, 2, swig_obj)) SWIG_fail;
+  if (!SWIG_Python_UnpackTuple(args, "CNMonteCarloSampling_dynamicExpectationMin", 2, 2, swig_obj)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_dynamicExpMin" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_dynamicExpectationMin" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
   {
     std::string *ptr = (std::string *)0;
     res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
     if (!SWIG_IsOK(res2)) {
-      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNMonteCarloSampling_dynamicExpMin" "', argument " "2"" of type '" "std::string const &""'"); 
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNMonteCarloSampling_dynamicExpectationMin" "', argument " "2"" of type '" "std::string const &""'"); 
     }
     if (!ptr) {
-      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNMonteCarloSampling_dynamicExpMin" "', argument " "2"" of type '" "std::string const &""'"); 
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNMonteCarloSampling_dynamicExpectationMin" "', argument " "2"" of type '" "std::string const &""'"); 
     }
     arg2 = ptr;
   }
   {
     try {
-      result = (std::vector< double,std::allocator< double > > *) &gum_credal_CNMonteCarloSampling_Sl_double_Sg__dynamicExpMin((gum::credal::CNMonteCarloSampling< double > const *)arg1,(std::string const &)*arg2);
+      result = (std::vector< double,std::allocator< double > > *) &gum_credal_CNMonteCarloSampling_Sl_double_Sg__dynamicExpectationMin((gum::credal::CNMonteCarloSampling< double > const *)arg1,(std::string const &)*arg2);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -8777,6 +14807,36 @@ SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_eraseAllEvidence(PyObject *self,
   {
     try {
       gum_credal_CNMonteCarloSampling_Sl_double_Sg__eraseAllEvidence(arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_invalidateTensors(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_invalidateTensors" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  {
+    try {
+      gum_credal_CNMonteCarloSampling_Sl_double_Sg__invalidateTensors(arg1);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -9263,7 +15323,779 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_CN(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_chgEvidence__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  gum::Idx arg3 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_chgEvidence" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNMonteCarloSampling_chgEvidence" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CNMonteCarloSampling_chgEvidence" "', argument " "3"" of type '" "gum::Idx""'");
+  } 
+  arg3 = static_cast< gum::Idx >(val3);
+  {
+    try {
+      gum_credal_CNMonteCarloSampling_Sl_double_Sg__chgEvidence__SWIG_0(arg1,SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_chgEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  gum::Idx arg3 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_chgEvidence" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNMonteCarloSampling_chgEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNMonteCarloSampling_chgEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CNMonteCarloSampling_chgEvidence" "', argument " "3"" of type '" "gum::Idx""'");
+  } 
+  arg3 = static_cast< gum::Idx >(val3);
+  {
+    try {
+      gum_credal_CNMonteCarloSampling_Sl_double_Sg__chgEvidence__SWIG_1(arg1,(std::string const &)*arg2,SWIG_STD_MOVE(*(&arg3)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_chgEvidence__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  std::string *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  int res3 = SWIG_OLDOBJ ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_chgEvidence" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNMonteCarloSampling_chgEvidence" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    std::string *ptr = (std::string *)0;
+    res3 = SWIG_AsPtr_std_string(swig_obj[2], &ptr);
+    if (!SWIG_IsOK(res3)) {
+      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CNMonteCarloSampling_chgEvidence" "', argument " "3"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNMonteCarloSampling_chgEvidence" "', argument " "3"" of type '" "std::string const &""'"); 
+    }
+    arg3 = ptr;
+  }
+  {
+    try {
+      gum_credal_CNMonteCarloSampling_Sl_double_Sg__chgEvidence__SWIG_2(arg1,SWIG_STD_MOVE(*(&arg2)),(std::string const &)*arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  if (SWIG_IsNewObj(res3)) delete arg3;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res3)) delete arg3;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_chgEvidence__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  std::string *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  int res3 = SWIG_OLDOBJ ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_chgEvidence" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNMonteCarloSampling_chgEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNMonteCarloSampling_chgEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    std::string *ptr = (std::string *)0;
+    res3 = SWIG_AsPtr_std_string(swig_obj[2], &ptr);
+    if (!SWIG_IsOK(res3)) {
+      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CNMonteCarloSampling_chgEvidence" "', argument " "3"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNMonteCarloSampling_chgEvidence" "', argument " "3"" of type '" "std::string const &""'"); 
+    }
+    arg3 = ptr;
+  }
+  {
+    try {
+      gum_credal_CNMonteCarloSampling_Sl_double_Sg__chgEvidence__SWIG_3(arg1,(std::string const &)*arg2,(std::string const &)*arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  if (SWIG_IsNewObj(res3)) delete arg3;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  if (SWIG_IsNewObj(res3)) delete arg3;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_chgEvidence__SWIG_4(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  std::vector< double,std::allocator< double > > *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  std::vector< double > _tmp_vd3 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_chgEvidence" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNMonteCarloSampling_chgEvidence" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    if (!PySequence_Check(swig_obj[2]) || PyUnicode_Check(swig_obj[2])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[2]);
+    _tmp_vd3.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[2], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd3.push_back(_val);
+    }
+    arg3 = &_tmp_vd3;
+  }
+  {
+    try {
+      gum_credal_CNMonteCarloSampling_Sl_double_Sg__chgEvidence__SWIG_4(arg1,SWIG_STD_MOVE(*(&arg2)),(std::vector< double,std::allocator< double > > const &)*arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_chgEvidence__SWIG_5(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  std::vector< double,std::allocator< double > > *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  std::vector< double > _tmp_vd3 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_chgEvidence" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNMonteCarloSampling_chgEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNMonteCarloSampling_chgEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    if (!PySequence_Check(swig_obj[2]) || PyUnicode_Check(swig_obj[2])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[2]);
+    _tmp_vd3.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[2], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd3.push_back(_val);
+    }
+    arg3 = &_tmp_vd3;
+  }
+  {
+    try {
+      gum_credal_CNMonteCarloSampling_Sl_double_Sg__chgEvidence__SWIG_5(arg1,(std::string const &)*arg2,(std::vector< double,std::allocator< double > > const &)*arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_chgEvidence__SWIG_6(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  gum::Tensor< double > *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  void *argp2 = 0 ;
+  int res2 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_chgEvidence" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_gum__TensorT_double_t,  0  | 0);
+  if (!SWIG_IsOK(res2)) {
+    SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNMonteCarloSampling_chgEvidence" "', argument " "2"" of type '" "gum::Tensor< double > const &""'"); 
+  }
+  if (!argp2) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNMonteCarloSampling_chgEvidence" "', argument " "2"" of type '" "gum::Tensor< double > const &""'"); 
+  }
+  arg2 = reinterpret_cast< gum::Tensor< double > * >(argp2);
+  {
+    try {
+      gum_credal_CNMonteCarloSampling_Sl_double_Sg__chgEvidence__SWIG_6(arg1,(gum::Tensor< double > const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_chgEvidence(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[4] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNMonteCarloSampling_chgEvidence", 0, 3, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNMonteCarloSampling_chgEvidence__SWIG_6(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  if (argc == 3) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[2], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
+    return _wrap_CNMonteCarloSampling_chgEvidence__SWIG_0(self, argc, argv);
+  }
+check_2:
+  
+  if (argc == 3) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_3;
+    {
+      int res = SWIG_AsPtr_std_string(argv[2], (std::string**)(0));
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_3;
+    return _wrap_CNMonteCarloSampling_chgEvidence__SWIG_2(self, argc, argv);
+  }
+check_3:
+  
+  if (argc == 3) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_4;
+    {
+      {
+        _v = (PySequence_Check(argv[2]) && !PyUnicode_Check(argv[2])) ? 1 : 0;
+      }
+    }
+    if (!_v) goto check_4;
+    return _wrap_CNMonteCarloSampling_chgEvidence__SWIG_4(self, argc, argv);
+  }
+check_4:
+  
+  if (argc == 3) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[2], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_5;
+    return _wrap_CNMonteCarloSampling_chgEvidence__SWIG_1(self, argc, argv);
+  }
+check_5:
+  
+  if (argc == 3) {
+    int _v = 0;
+    {
+      int res = SWIG_AsPtr_std_string(argv[2], (std::string**)(0));
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_6;
+    return _wrap_CNMonteCarloSampling_chgEvidence__SWIG_3(self, argc, argv);
+  }
+check_6:
+  
+  if (argc == 3) {
+    PyObject *retobj = _wrap_CNMonteCarloSampling_chgEvidence__SWIG_5(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNMonteCarloSampling_chgEvidence'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNMonteCarloSampling< double >::chgEvidence(gum::NodeId const,gum::Idx const)\n"
+    "    gum::credal::CNMonteCarloSampling< double >::chgEvidence(std::string const &,gum::Idx const)\n"
+    "    gum::credal::CNMonteCarloSampling< double >::chgEvidence(gum::NodeId const,std::string const &)\n"
+    "    gum::credal::CNMonteCarloSampling< double >::chgEvidence(std::string const &,std::string const &)\n"
+    "    gum::credal::CNMonteCarloSampling< double >::chgEvidence(gum::NodeId const,std::vector< double,std::allocator< double > > const &)\n"
+    "    gum::credal::CNMonteCarloSampling< double >::chgEvidence(std::string const &,std::vector< double,std::allocator< double > > const &)\n"
+    "    gum::credal::CNMonteCarloSampling< double >::chgEvidence(gum::Tensor< double > const &)\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_eraseEvidence__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_eraseEvidence" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNMonteCarloSampling_eraseEvidence" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    try {
+      gum_credal_CNMonteCarloSampling_Sl_double_Sg__eraseEvidence__SWIG_0(arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_eraseEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_eraseEvidence" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNMonteCarloSampling_eraseEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNMonteCarloSampling_eraseEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    try {
+      gum_credal_CNMonteCarloSampling_Sl_double_Sg__eraseEvidence__SWIG_1(arg1,(std::string const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_eraseEvidence(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNMonteCarloSampling_eraseEvidence", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CNMonteCarloSampling_eraseEvidence__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNMonteCarloSampling_eraseEvidence__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNMonteCarloSampling_eraseEvidence'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNMonteCarloSampling< double >::eraseEvidence(gum::NodeId const)\n"
+    "    gum::credal::CNMonteCarloSampling< double >::eraseEvidence(std::string const &)\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_hasEvidence__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_hasEvidence" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  {
+    try {
+      result = (bool)gum_credal_CNMonteCarloSampling_Sl_double_Sg__hasEvidence__SWIG_0((gum::credal::CNMonteCarloSampling< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_hasEvidence" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNMonteCarloSampling_hasEvidence" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    try {
+      result = (bool)gum_credal_CNMonteCarloSampling_Sl_double_Sg__hasEvidence__SWIG_1((gum::credal::CNMonteCarloSampling< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_hasEvidence__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_hasEvidence" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNMonteCarloSampling_hasEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNMonteCarloSampling_hasEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    try {
+      result = (bool)gum_credal_CNMonteCarloSampling_Sl_double_Sg__hasEvidence__SWIG_2((gum::credal::CNMonteCarloSampling< double > const *)arg1,(std::string const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_hasEvidence(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNMonteCarloSampling_hasEvidence", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 1) {
+    PyObject *retobj = _wrap_CNMonteCarloSampling_hasEvidence__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
+    return _wrap_CNMonteCarloSampling_hasEvidence__SWIG_1(self, argc, argv);
+  }
+check_2:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNMonteCarloSampling_hasEvidence__SWIG_2(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNMonteCarloSampling_hasEvidence'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNMonteCarloSampling< double >::hasEvidence() const\n"
+    "    gum::credal::CNMonteCarloSampling< double >::hasEvidence(gum::NodeId const) const\n"
+    "    gum::credal::CNMonteCarloSampling< double >::hasEvidence(std::string const &) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_nbrEvidence(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  gum::Size result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_nbrEvidence" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
+  {
+    try {
+      result = gum_credal_CNMonteCarloSampling_Sl_double_Sg__nbrEvidence((gum::credal::CNMonteCarloSampling< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_size_t(static_cast< size_t >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_credalNet(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
   void *argp1 = 0 ;
@@ -9276,12 +16108,12 @@ SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_CN(PyObject *self, PyObject *arg
   swig_obj[0] = args;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_CN" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_credalNet" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > const *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
   {
     try {
-      result = (gum::credal::CredalNet< double > *) &gum_credal_CNMonteCarloSampling_Sl_double_Sg__CN((gum::credal::CNMonteCarloSampling< double > const *)arg1);
+      result = (gum::credal::CredalNet< double > *) &gum_credal_CNMonteCarloSampling_Sl_double_Sg__credalNet((gum::credal::CNMonteCarloSampling< double > const *)arg1);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -9310,7 +16142,7 @@ fail:
 SWIGINTERN PyObject *CNMonteCarloSampling_swigregister(PyObject *SWIGUNUSEDPARM(self), PyObject *args) {
   PyObject *obj = NULL;
   if (!SWIG_Python_UnpackTuple(args, "swigregister", 1, 1, &obj)) return NULL;
-  SWIG_TypeNewClientData(SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, SWIG_NewClientData(obj));
+  if (SWIG_Python_TypeNewClientData(SWIGTYPE_p_gum__credal__CNMonteCarloSamplingT_double_t, obj) != 0) return NULL;
   return SWIG_Py_Void();
 }
 
@@ -9557,6 +16389,262 @@ SWIGINTERN PyObject *_wrap_delete_CNLoopyPropagation(PyObject *self, PyObject *a
   resultobj = SWIG_Py_Void();
   return resultobj;
 fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_engineName(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  std::string result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_engineName" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  {
+    try {
+      result = ((gum::credal::CNLoopyPropagation< double > const *)arg1)->engineName();
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_std_string(static_cast< std::string >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation___repr__(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  std::string result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation___repr__" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  {
+    try {
+      result = gum_credal_CNLoopyPropagation_Sl_double_Sg____repr__((gum::credal::CNLoopyPropagation< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_std_string(static_cast< std::string >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation___str__(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  std::string result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation___str__" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  {
+    try {
+      result = gum_credal_CNLoopyPropagation_Sl_double_Sg____str__((gum::credal::CNLoopyPropagation< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_std_string(static_cast< std::string >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_posteriorVertices__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  PyAgrumListOfTensor *result = 0 ;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_posteriorVertices" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNLoopyPropagation_posteriorVertices" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    try {
+      result = (PyAgrumListOfTensor *)gum_credal_CNLoopyPropagation_Sl_double_Sg__posteriorVertices__SWIG_0((gum::credal::CNLoopyPropagation< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = result;
+  if (!resultobj) SWIG_fail;
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_posteriorVertices__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  PyAgrumListOfTensor *result = 0 ;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_posteriorVertices" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNLoopyPropagation_posteriorVertices" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNLoopyPropagation_posteriorVertices" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    try {
+      result = (PyAgrumListOfTensor *)gum_credal_CNLoopyPropagation_Sl_double_Sg__posteriorVertices__SWIG_1((gum::credal::CNLoopyPropagation< double > const *)arg1,(std::string const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = result;
+  if (!resultobj) SWIG_fail;
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_posteriorVertices(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNLoopyPropagation_posteriorVertices", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CNLoopyPropagation_posteriorVertices__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNLoopyPropagation_posteriorVertices__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNLoopyPropagation_posteriorVertices'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNLoopyPropagation< double >::posteriorVertices(gum::NodeId const) const\n"
+    "    gum::credal::CNLoopyPropagation< double >::posteriorVertices(std::string const &) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation__insertModalsFile(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  PyObject *swig_obj[2] ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "CNLoopyPropagation__insertModalsFile", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation__insertModalsFile" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNLoopyPropagation__insertModalsFile" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNLoopyPropagation__insertModalsFile" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    try {
+      gum_credal_CNLoopyPropagation_Sl_double_Sg___insertModalsFile(arg1,(std::string const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
   return NULL;
 }
 
@@ -10548,31 +17636,388 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_CNLoopyPropagation_setRepetitiveInd(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_posteriorMax__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
-  bool arg2 ;
+  gum::NodeId arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
-  bool val2 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  gum::Tensor< double > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_posteriorMax" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNLoopyPropagation_posteriorMax" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    try {
+      result = gum_credal_CNLoopyPropagation_Sl_double_Sg__posteriorMax__SWIG_0((gum::credal::CNLoopyPropagation< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::Tensor< double >(result)), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_posteriorMin__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  gum::Tensor< double > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_posteriorMin" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNLoopyPropagation_posteriorMin" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    try {
+      result = gum_credal_CNLoopyPropagation_Sl_double_Sg__posteriorMin__SWIG_0((gum::credal::CNLoopyPropagation< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::Tensor< double >(result)), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_posteriorMax__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  std::string arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::Tensor< double > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_posteriorMax" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    int res = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res) || !ptr) {
+      SWIG_exception_fail(SWIG_ArgError((ptr ? res : SWIG_TypeError)), "in method '" "CNLoopyPropagation_posteriorMax" "', argument " "2"" of type '" "std::string const""'"); 
+    }
+    arg2 = *ptr;
+    if (SWIG_IsNewObj(res)) delete ptr;
+  }
+  {
+    try {
+      result = gum_credal_CNLoopyPropagation_Sl_double_Sg__posteriorMax__SWIG_1((gum::credal::CNLoopyPropagation< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::Tensor< double >(result)), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_posteriorMax(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNLoopyPropagation_posteriorMax", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CNLoopyPropagation_posteriorMax__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNLoopyPropagation_posteriorMax__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNLoopyPropagation_posteriorMax'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNLoopyPropagation< double >::posteriorMax(gum::NodeId const) const\n"
+    "    gum::credal::CNLoopyPropagation< double >::posteriorMax(std::string const) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_posteriorMin__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  std::string arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::Tensor< double > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_posteriorMin" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    int res = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res) || !ptr) {
+      SWIG_exception_fail(SWIG_ArgError((ptr ? res : SWIG_TypeError)), "in method '" "CNLoopyPropagation_posteriorMin" "', argument " "2"" of type '" "std::string const""'"); 
+    }
+    arg2 = *ptr;
+    if (SWIG_IsNewObj(res)) delete ptr;
+  }
+  {
+    try {
+      result = gum_credal_CNLoopyPropagation_Sl_double_Sg__posteriorMin__SWIG_1((gum::credal::CNLoopyPropagation< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::Tensor< double >(result)), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_posteriorMin(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNLoopyPropagation_posteriorMin", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CNLoopyPropagation_posteriorMin__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNLoopyPropagation_posteriorMin__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNLoopyPropagation_posteriorMin'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNLoopyPropagation< double >::posteriorMin(gum::NodeId const) const\n"
+    "    gum::credal::CNLoopyPropagation< double >::posteriorMin(std::string const) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_posteriorBounds__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  SwigValueWrapper< std::pair< gum::Tensor< double >,gum::Tensor< double > > > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_posteriorBounds" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNLoopyPropagation_posteriorBounds" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    try {
+      result = gum_credal_CNLoopyPropagation_Sl_double_Sg__posteriorBounds__SWIG_0((gum::credal::CNLoopyPropagation< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    std::pair< gum::Tensor< double >, gum::Tensor< double > > _pair = std::move(result);
+    resultobj = Py_BuildValue("(NN)",
+      SWIG_NewPointerObj(new gum::Tensor<double>(std::move(_pair.first)), SWIGTYPE_p_gum__TensorT_double_t,
+        SWIG_POINTER_OWN),
+      SWIG_NewPointerObj(new gum::Tensor<double>(std::move(_pair.second)), SWIGTYPE_p_gum__TensorT_double_t,
+        SWIG_POINTER_OWN));
+    if (!resultobj) SWIG_fail;
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_posteriorBounds__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  SwigValueWrapper< std::pair< gum::Tensor< double >,gum::Tensor< double > > > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_posteriorBounds" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNLoopyPropagation_posteriorBounds" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNLoopyPropagation_posteriorBounds" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    try {
+      result = gum_credal_CNLoopyPropagation_Sl_double_Sg__posteriorBounds__SWIG_1((gum::credal::CNLoopyPropagation< double > const *)arg1,(std::string const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    std::pair< gum::Tensor< double >, gum::Tensor< double > > _pair = std::move(result);
+    resultobj = Py_BuildValue("(NN)",
+      SWIG_NewPointerObj(new gum::Tensor<double>(std::move(_pair.first)), SWIGTYPE_p_gum__TensorT_double_t,
+        SWIG_POINTER_OWN),
+      SWIG_NewPointerObj(new gum::Tensor<double>(std::move(_pair.second)), SWIGTYPE_p_gum__TensorT_double_t,
+        SWIG_POINTER_OWN));
+    if (!resultobj) SWIG_fail;
+  }
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_posteriorBounds(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNLoopyPropagation_posteriorBounds", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CNLoopyPropagation_posteriorBounds__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNLoopyPropagation_posteriorBounds__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNLoopyPropagation_posteriorBounds'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNLoopyPropagation< double >::posteriorBounds(gum::NodeId const) const\n"
+    "    gum::credal::CNLoopyPropagation< double >::posteriorBounds(std::string const &) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_setNumberOfThreads(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  int arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int val2 ;
   int ecode2 = 0 ;
   PyObject *swig_obj[2] ;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "CNLoopyPropagation_setRepetitiveInd", 2, 2, swig_obj)) SWIG_fail;
+  if (!SWIG_Python_UnpackTuple(args, "CNLoopyPropagation_setNumberOfThreads", 2, 2, swig_obj)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_setRepetitiveInd" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_setNumberOfThreads" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
-  ecode2 = SWIG_AsVal_bool(swig_obj[1], &val2);
+  ecode2 = SWIG_AsVal_int(swig_obj[1], &val2);
   if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNLoopyPropagation_setRepetitiveInd" "', argument " "2"" of type '" "bool""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNLoopyPropagation_setNumberOfThreads" "', argument " "2"" of type '" "int""'");
   } 
-  arg2 = static_cast< bool >(val2);
+  arg2 = static_cast< int >(val2);
   {
     try {
-      gum_credal_CNLoopyPropagation_Sl_double_Sg__setRepetitiveInd(arg1,arg2);
+      gum_credal_CNLoopyPropagation_Sl_double_Sg__setNumberOfThreads(arg1,arg2);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -10585,231 +18030,162 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_CNLoopyPropagation_marginalMax__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_getNumberOfThreads(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
-  gum::NodeId arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
-  size_t val2 ;
+  PyObject *swig_obj[1] ;
+  int result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_getNumberOfThreads" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  {
+    try {
+      result = (int)gum_credal_CNLoopyPropagation_Sl_double_Sg__getNumberOfThreads((gum::credal::CNLoopyPropagation< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_int(static_cast< int >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_isGumNumberOfThreadsOverriden(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  bool result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_isGumNumberOfThreadsOverriden" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  {
+    try {
+      result = (bool)gum_credal_CNLoopyPropagation_Sl_double_Sg__isGumNumberOfThreadsOverriden((gum::credal::CNLoopyPropagation< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_storeVertices__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  bool arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  bool val2 ;
   int ecode2 = 0 ;
-  gum::Tensor< double > result;
   
   (void)self;
   if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_marginalMax" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_storeVertices" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
-  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  ecode2 = SWIG_AsVal_bool(swig_obj[1], &val2);
   if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNLoopyPropagation_marginalMax" "', argument " "2"" of type '" "gum::NodeId""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNLoopyPropagation_storeVertices" "', argument " "2"" of type '" "bool""'");
   } 
-  arg2 = static_cast< gum::NodeId >(val2);
+  arg2 = static_cast< bool >(val2);
   {
     try {
-      result = gum_credal_CNLoopyPropagation_Sl_double_Sg__marginalMax__SWIG_0((gum::credal::CNLoopyPropagation< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+      gum_credal_CNLoopyPropagation_Sl_double_Sg__storeVertices__SWIG_0(arg1,arg2);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
     }
   }
-  resultobj = SWIG_NewPointerObj((new gum::Tensor< double >(result)), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN |  0 );
+  resultobj = SWIG_Py_Void();
   return resultobj;
 fail:
   return NULL;
 }
 
 
-SWIGINTERN PyObject *_wrap_CNLoopyPropagation_marginalMin__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_storeVertices__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
   PyObject *resultobj = 0;
   gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
-  gum::NodeId arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
-  size_t val2 ;
-  int ecode2 = 0 ;
-  gum::Tensor< double > result;
+  bool result;
   
   (void)self;
-  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_marginalMin" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_storeVertices" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
-  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
-  if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNLoopyPropagation_marginalMin" "', argument " "2"" of type '" "gum::NodeId""'");
-  } 
-  arg2 = static_cast< gum::NodeId >(val2);
   {
     try {
-      result = gum_credal_CNLoopyPropagation_Sl_double_Sg__marginalMin__SWIG_0((gum::credal::CNLoopyPropagation< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+      result = (bool)gum_credal_CNLoopyPropagation_Sl_double_Sg__storeVertices__SWIG_1((gum::credal::CNLoopyPropagation< double > const *)arg1);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
     }
   }
-  resultobj = SWIG_NewPointerObj((new gum::Tensor< double >(result)), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN |  0 );
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
   return resultobj;
 fail:
   return NULL;
 }
 
 
-SWIGINTERN PyObject *_wrap_CNLoopyPropagation_marginalMax__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
-  std::string arg2 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  gum::Tensor< double > result;
-  
-  (void)self;
-  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_marginalMax" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
-  {
-    std::string *ptr = (std::string *)0;
-    int res = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
-    if (!SWIG_IsOK(res) || !ptr) {
-      SWIG_exception_fail(SWIG_ArgError((ptr ? res : SWIG_TypeError)), "in method '" "CNLoopyPropagation_marginalMax" "', argument " "2"" of type '" "std::string const""'"); 
-    }
-    arg2 = *ptr;
-    if (SWIG_IsNewObj(res)) delete ptr;
-  }
-  {
-    try {
-      result = gum_credal_CNLoopyPropagation_Sl_double_Sg__marginalMax__SWIG_1((gum::credal::CNLoopyPropagation< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_NewPointerObj((new gum::Tensor< double >(result)), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN |  0 );
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_CNLoopyPropagation_marginalMax(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_storeVertices(PyObject *self, PyObject *args) {
   Py_ssize_t argc;
   PyObject *argv[3] = {
     0
   };
   
-  if (!(argc = SWIG_Python_UnpackTuple(args, "CNLoopyPropagation_marginalMax", 0, 2, argv))) SWIG_fail;
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNLoopyPropagation_storeVertices", 0, 2, argv))) SWIG_fail;
   --argc;
-  if (argc == 2) {
-    int _v = 0;
-    {
-      {
-        int res = SWIG_AsVal_size_t(argv[1], NULL);
-        _v = SWIG_CheckState(res);
-      }
-    }
-    if (!_v) goto check_1;
-    return _wrap_CNLoopyPropagation_marginalMax__SWIG_0(self, argc, argv);
+  if (argc == 1) {
+    PyObject *retobj = _wrap_CNLoopyPropagation_storeVertices__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
   }
-check_1:
-  
   if (argc == 2) {
-    PyObject *retobj = _wrap_CNLoopyPropagation_marginalMax__SWIG_1(self, argc, argv);
+    PyObject *retobj = _wrap_CNLoopyPropagation_storeVertices__SWIG_0(self, argc, argv);
     if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
     SWIG_fail;
   }
   
 fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNLoopyPropagation_marginalMax'.\n"
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNLoopyPropagation_storeVertices'.\n"
     "  Possible C/C++ prototypes are:\n"
-    "    gum::credal::CNLoopyPropagation< double >::marginalMax(gum::NodeId const) const\n"
-    "    gum::credal::CNLoopyPropagation< double >::marginalMax(std::string const) const\n");
+    "    gum::credal::CNLoopyPropagation< double >::storeVertices(bool const)\n"
+    "    gum::credal::CNLoopyPropagation< double >::storeVertices() const\n");
   return 0;
 }
 
 
-SWIGINTERN PyObject *_wrap_CNLoopyPropagation_marginalMin__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
-  PyObject *resultobj = 0;
-  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
-  std::string arg2 ;
-  void *argp1 = 0 ;
-  int res1 = 0 ;
-  gum::Tensor< double > result;
-  
-  (void)self;
-  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
-  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
-  if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_marginalMin" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
-  }
-  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
-  {
-    std::string *ptr = (std::string *)0;
-    int res = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
-    if (!SWIG_IsOK(res) || !ptr) {
-      SWIG_exception_fail(SWIG_ArgError((ptr ? res : SWIG_TypeError)), "in method '" "CNLoopyPropagation_marginalMin" "', argument " "2"" of type '" "std::string const""'"); 
-    }
-    arg2 = *ptr;
-    if (SWIG_IsNewObj(res)) delete ptr;
-  }
-  {
-    try {
-      result = gum_credal_CNLoopyPropagation_Sl_double_Sg__marginalMin__SWIG_1((gum::credal::CNLoopyPropagation< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
-    } catch (...) {
-      SetPythonizeAgrumException();
-      SWIG_fail;
-    }
-  }
-  resultobj = SWIG_NewPointerObj((new gum::Tensor< double >(result)), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN |  0 );
-  return resultobj;
-fail:
-  return NULL;
-}
-
-
-SWIGINTERN PyObject *_wrap_CNLoopyPropagation_marginalMin(PyObject *self, PyObject *args) {
-  Py_ssize_t argc;
-  PyObject *argv[3] = {
-    0
-  };
-  
-  if (!(argc = SWIG_Python_UnpackTuple(args, "CNLoopyPropagation_marginalMin", 0, 2, argv))) SWIG_fail;
-  --argc;
-  if (argc == 2) {
-    int _v = 0;
-    {
-      {
-        int res = SWIG_AsVal_size_t(argv[1], NULL);
-        _v = SWIG_CheckState(res);
-      }
-    }
-    if (!_v) goto check_1;
-    return _wrap_CNLoopyPropagation_marginalMin__SWIG_0(self, argc, argv);
-  }
-check_1:
-  
-  if (argc == 2) {
-    PyObject *retobj = _wrap_CNLoopyPropagation_marginalMin__SWIG_1(self, argc, argv);
-    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
-    SWIG_fail;
-  }
-  
-fail:
-  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNLoopyPropagation_marginalMin'.\n"
-    "  Possible C/C++ prototypes are:\n"
-    "    gum::credal::CNLoopyPropagation< double >::marginalMin(gum::NodeId const) const\n"
-    "    gum::credal::CNLoopyPropagation< double >::marginalMin(std::string const) const\n");
-  return 0;
-}
-
-
-SWIGINTERN PyObject *_wrap_CNLoopyPropagation_insertModalsFile(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_saveVertices(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
   std::string *arg2 = 0 ;
@@ -10819,26 +18195,26 @@ SWIGINTERN PyObject *_wrap_CNLoopyPropagation_insertModalsFile(PyObject *self, P
   PyObject *swig_obj[2] ;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "CNLoopyPropagation_insertModalsFile", 2, 2, swig_obj)) SWIG_fail;
+  if (!SWIG_Python_UnpackTuple(args, "CNLoopyPropagation_saveVertices", 2, 2, swig_obj)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_insertModalsFile" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_saveVertices" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
   {
     std::string *ptr = (std::string *)0;
     res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
     if (!SWIG_IsOK(res2)) {
-      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNLoopyPropagation_insertModalsFile" "', argument " "2"" of type '" "std::string const &""'"); 
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNLoopyPropagation_saveVertices" "', argument " "2"" of type '" "std::string const &""'"); 
     }
     if (!ptr) {
-      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNLoopyPropagation_insertModalsFile" "', argument " "2"" of type '" "std::string const &""'"); 
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNLoopyPropagation_saveVertices" "', argument " "2"" of type '" "std::string const &""'"); 
     }
     arg2 = ptr;
   }
   {
     try {
-      gum_credal_CNLoopyPropagation_Sl_double_Sg__insertModalsFile(arg1,(std::string const &)*arg2);
+      gum_credal_CNLoopyPropagation_Sl_double_Sg__saveVertices((gum::credal::CNLoopyPropagation< double > const *)arg1,(std::string const &)*arg2);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -10853,7 +18229,272 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_CNLoopyPropagation_dynamicExpMax(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_posteriorsToString(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  std::string result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_posteriorsToString" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  {
+    try {
+      result = gum_credal_CNLoopyPropagation_Sl_double_Sg__posteriorsToString((gum::credal::CNLoopyPropagation< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_std_string(static_cast< std::string >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_expectationMin__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  double result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_expectationMin" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNLoopyPropagation_expectationMin" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    try {
+      result = (double)gum_credal_CNLoopyPropagation_Sl_double_Sg__expectationMin__SWIG_0((gum::credal::CNLoopyPropagation< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_double(static_cast< double >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_expectationMax__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  double result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_expectationMax" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNLoopyPropagation_expectationMax" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    try {
+      result = (double)gum_credal_CNLoopyPropagation_Sl_double_Sg__expectationMax__SWIG_0((gum::credal::CNLoopyPropagation< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_double(static_cast< double >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_expectationMin__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  double result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_expectationMin" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNLoopyPropagation_expectationMin" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNLoopyPropagation_expectationMin" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    try {
+      result = (double)gum_credal_CNLoopyPropagation_Sl_double_Sg__expectationMin__SWIG_1((gum::credal::CNLoopyPropagation< double > const *)arg1,(std::string const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_double(static_cast< double >(result));
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_expectationMin(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNLoopyPropagation_expectationMin", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CNLoopyPropagation_expectationMin__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNLoopyPropagation_expectationMin__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNLoopyPropagation_expectationMin'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNLoopyPropagation< double >::expectationMin(gum::NodeId const) const\n"
+    "    gum::credal::CNLoopyPropagation< double >::expectationMin(std::string const &) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_expectationMax__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  double result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_expectationMax" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNLoopyPropagation_expectationMax" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNLoopyPropagation_expectationMax" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    try {
+      result = (double)gum_credal_CNLoopyPropagation_Sl_double_Sg__expectationMax__SWIG_1((gum::credal::CNLoopyPropagation< double > const *)arg1,(std::string const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_double(static_cast< double >(result));
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_expectationMax(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNLoopyPropagation_expectationMax", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CNLoopyPropagation_expectationMax__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNLoopyPropagation_expectationMax__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNLoopyPropagation_expectationMax'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNLoopyPropagation< double >::expectationMax(gum::NodeId const) const\n"
+    "    gum::credal::CNLoopyPropagation< double >::expectationMax(std::string const &) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_dynamicExpectationMax(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
   std::string *arg2 = 0 ;
@@ -10864,26 +18505,26 @@ SWIGINTERN PyObject *_wrap_CNLoopyPropagation_dynamicExpMax(PyObject *self, PyOb
   std::vector< double,std::allocator< double > > *result = 0 ;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "CNLoopyPropagation_dynamicExpMax", 2, 2, swig_obj)) SWIG_fail;
+  if (!SWIG_Python_UnpackTuple(args, "CNLoopyPropagation_dynamicExpectationMax", 2, 2, swig_obj)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_dynamicExpMax" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_dynamicExpectationMax" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
   {
     std::string *ptr = (std::string *)0;
     res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
     if (!SWIG_IsOK(res2)) {
-      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNLoopyPropagation_dynamicExpMax" "', argument " "2"" of type '" "std::string const &""'"); 
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNLoopyPropagation_dynamicExpectationMax" "', argument " "2"" of type '" "std::string const &""'"); 
     }
     if (!ptr) {
-      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNLoopyPropagation_dynamicExpMax" "', argument " "2"" of type '" "std::string const &""'"); 
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNLoopyPropagation_dynamicExpectationMax" "', argument " "2"" of type '" "std::string const &""'"); 
     }
     arg2 = ptr;
   }
   {
     try {
-      result = (std::vector< double,std::allocator< double > > *) &gum_credal_CNLoopyPropagation_Sl_double_Sg__dynamicExpMax((gum::credal::CNLoopyPropagation< double > const *)arg1,(std::string const &)*arg2);
+      result = (std::vector< double,std::allocator< double > > *) &gum_credal_CNLoopyPropagation_Sl_double_Sg__dynamicExpectationMax((gum::credal::CNLoopyPropagation< double > const *)arg1,(std::string const &)*arg2);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -10901,7 +18542,7 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_CNLoopyPropagation_dynamicExpMin(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_dynamicExpectationMin(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
   std::string *arg2 = 0 ;
@@ -10912,26 +18553,26 @@ SWIGINTERN PyObject *_wrap_CNLoopyPropagation_dynamicExpMin(PyObject *self, PyOb
   std::vector< double,std::allocator< double > > *result = 0 ;
   
   (void)self;
-  if (!SWIG_Python_UnpackTuple(args, "CNLoopyPropagation_dynamicExpMin", 2, 2, swig_obj)) SWIG_fail;
+  if (!SWIG_Python_UnpackTuple(args, "CNLoopyPropagation_dynamicExpectationMin", 2, 2, swig_obj)) SWIG_fail;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_dynamicExpMin" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_dynamicExpectationMin" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
   {
     std::string *ptr = (std::string *)0;
     res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
     if (!SWIG_IsOK(res2)) {
-      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNLoopyPropagation_dynamicExpMin" "', argument " "2"" of type '" "std::string const &""'"); 
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNLoopyPropagation_dynamicExpectationMin" "', argument " "2"" of type '" "std::string const &""'"); 
     }
     if (!ptr) {
-      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNLoopyPropagation_dynamicExpMin" "', argument " "2"" of type '" "std::string const &""'"); 
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNLoopyPropagation_dynamicExpectationMin" "', argument " "2"" of type '" "std::string const &""'"); 
     }
     arg2 = ptr;
   }
   {
     try {
-      result = (std::vector< double,std::allocator< double > > *) &gum_credal_CNLoopyPropagation_Sl_double_Sg__dynamicExpMin((gum::credal::CNLoopyPropagation< double > const *)arg1,(std::string const &)*arg2);
+      result = (std::vector< double,std::allocator< double > > *) &gum_credal_CNLoopyPropagation_Sl_double_Sg__dynamicExpectationMin((gum::credal::CNLoopyPropagation< double > const *)arg1,(std::string const &)*arg2);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -10967,6 +18608,36 @@ SWIGINTERN PyObject *_wrap_CNLoopyPropagation_eraseAllEvidence(PyObject *self, P
   {
     try {
       gum_credal_CNLoopyPropagation_Sl_double_Sg__eraseAllEvidence(arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_invalidateTensors(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_invalidateTensors" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  {
+    try {
+      gum_credal_CNLoopyPropagation_Sl_double_Sg__invalidateTensors(arg1);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -11453,7 +19124,779 @@ fail:
 }
 
 
-SWIGINTERN PyObject *_wrap_CNLoopyPropagation_CN(PyObject *self, PyObject *args) {
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_chgEvidence__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  gum::Idx arg3 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_chgEvidence" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNLoopyPropagation_chgEvidence" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CNLoopyPropagation_chgEvidence" "', argument " "3"" of type '" "gum::Idx""'");
+  } 
+  arg3 = static_cast< gum::Idx >(val3);
+  {
+    try {
+      gum_credal_CNLoopyPropagation_Sl_double_Sg__chgEvidence__SWIG_0(arg1,SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_chgEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  gum::Idx arg3 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_chgEvidence" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNLoopyPropagation_chgEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNLoopyPropagation_chgEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CNLoopyPropagation_chgEvidence" "', argument " "3"" of type '" "gum::Idx""'");
+  } 
+  arg3 = static_cast< gum::Idx >(val3);
+  {
+    try {
+      gum_credal_CNLoopyPropagation_Sl_double_Sg__chgEvidence__SWIG_1(arg1,(std::string const &)*arg2,SWIG_STD_MOVE(*(&arg3)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_chgEvidence__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  std::string *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  int res3 = SWIG_OLDOBJ ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_chgEvidence" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNLoopyPropagation_chgEvidence" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    std::string *ptr = (std::string *)0;
+    res3 = SWIG_AsPtr_std_string(swig_obj[2], &ptr);
+    if (!SWIG_IsOK(res3)) {
+      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CNLoopyPropagation_chgEvidence" "', argument " "3"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNLoopyPropagation_chgEvidence" "', argument " "3"" of type '" "std::string const &""'"); 
+    }
+    arg3 = ptr;
+  }
+  {
+    try {
+      gum_credal_CNLoopyPropagation_Sl_double_Sg__chgEvidence__SWIG_2(arg1,SWIG_STD_MOVE(*(&arg2)),(std::string const &)*arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  if (SWIG_IsNewObj(res3)) delete arg3;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res3)) delete arg3;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_chgEvidence__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  std::string *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  int res3 = SWIG_OLDOBJ ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_chgEvidence" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNLoopyPropagation_chgEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNLoopyPropagation_chgEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    std::string *ptr = (std::string *)0;
+    res3 = SWIG_AsPtr_std_string(swig_obj[2], &ptr);
+    if (!SWIG_IsOK(res3)) {
+      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CNLoopyPropagation_chgEvidence" "', argument " "3"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNLoopyPropagation_chgEvidence" "', argument " "3"" of type '" "std::string const &""'"); 
+    }
+    arg3 = ptr;
+  }
+  {
+    try {
+      gum_credal_CNLoopyPropagation_Sl_double_Sg__chgEvidence__SWIG_3(arg1,(std::string const &)*arg2,(std::string const &)*arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  if (SWIG_IsNewObj(res3)) delete arg3;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  if (SWIG_IsNewObj(res3)) delete arg3;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_chgEvidence__SWIG_4(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  std::vector< double,std::allocator< double > > *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  std::vector< double > _tmp_vd3 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_chgEvidence" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNLoopyPropagation_chgEvidence" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    if (!PySequence_Check(swig_obj[2]) || PyUnicode_Check(swig_obj[2])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[2]);
+    _tmp_vd3.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[2], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd3.push_back(_val);
+    }
+    arg3 = &_tmp_vd3;
+  }
+  {
+    try {
+      gum_credal_CNLoopyPropagation_Sl_double_Sg__chgEvidence__SWIG_4(arg1,SWIG_STD_MOVE(*(&arg2)),(std::vector< double,std::allocator< double > > const &)*arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_chgEvidence__SWIG_5(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  std::vector< double,std::allocator< double > > *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  std::vector< double > _tmp_vd3 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_chgEvidence" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNLoopyPropagation_chgEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNLoopyPropagation_chgEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    if (!PySequence_Check(swig_obj[2]) || PyUnicode_Check(swig_obj[2])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[2]);
+    _tmp_vd3.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[2], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd3.push_back(_val);
+    }
+    arg3 = &_tmp_vd3;
+  }
+  {
+    try {
+      gum_credal_CNLoopyPropagation_Sl_double_Sg__chgEvidence__SWIG_5(arg1,(std::string const &)*arg2,(std::vector< double,std::allocator< double > > const &)*arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_chgEvidence__SWIG_6(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  gum::Tensor< double > *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  void *argp2 = 0 ;
+  int res2 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_chgEvidence" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_gum__TensorT_double_t,  0  | 0);
+  if (!SWIG_IsOK(res2)) {
+    SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNLoopyPropagation_chgEvidence" "', argument " "2"" of type '" "gum::Tensor< double > const &""'"); 
+  }
+  if (!argp2) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNLoopyPropagation_chgEvidence" "', argument " "2"" of type '" "gum::Tensor< double > const &""'"); 
+  }
+  arg2 = reinterpret_cast< gum::Tensor< double > * >(argp2);
+  {
+    try {
+      gum_credal_CNLoopyPropagation_Sl_double_Sg__chgEvidence__SWIG_6(arg1,(gum::Tensor< double > const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_chgEvidence(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[4] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNLoopyPropagation_chgEvidence", 0, 3, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNLoopyPropagation_chgEvidence__SWIG_6(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  if (argc == 3) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[2], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
+    return _wrap_CNLoopyPropagation_chgEvidence__SWIG_0(self, argc, argv);
+  }
+check_2:
+  
+  if (argc == 3) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_3;
+    {
+      int res = SWIG_AsPtr_std_string(argv[2], (std::string**)(0));
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_3;
+    return _wrap_CNLoopyPropagation_chgEvidence__SWIG_2(self, argc, argv);
+  }
+check_3:
+  
+  if (argc == 3) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_4;
+    {
+      {
+        _v = (PySequence_Check(argv[2]) && !PyUnicode_Check(argv[2])) ? 1 : 0;
+      }
+    }
+    if (!_v) goto check_4;
+    return _wrap_CNLoopyPropagation_chgEvidence__SWIG_4(self, argc, argv);
+  }
+check_4:
+  
+  if (argc == 3) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[2], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_5;
+    return _wrap_CNLoopyPropagation_chgEvidence__SWIG_1(self, argc, argv);
+  }
+check_5:
+  
+  if (argc == 3) {
+    int _v = 0;
+    {
+      int res = SWIG_AsPtr_std_string(argv[2], (std::string**)(0));
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_6;
+    return _wrap_CNLoopyPropagation_chgEvidence__SWIG_3(self, argc, argv);
+  }
+check_6:
+  
+  if (argc == 3) {
+    PyObject *retobj = _wrap_CNLoopyPropagation_chgEvidence__SWIG_5(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNLoopyPropagation_chgEvidence'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNLoopyPropagation< double >::chgEvidence(gum::NodeId const,gum::Idx const)\n"
+    "    gum::credal::CNLoopyPropagation< double >::chgEvidence(std::string const &,gum::Idx const)\n"
+    "    gum::credal::CNLoopyPropagation< double >::chgEvidence(gum::NodeId const,std::string const &)\n"
+    "    gum::credal::CNLoopyPropagation< double >::chgEvidence(std::string const &,std::string const &)\n"
+    "    gum::credal::CNLoopyPropagation< double >::chgEvidence(gum::NodeId const,std::vector< double,std::allocator< double > > const &)\n"
+    "    gum::credal::CNLoopyPropagation< double >::chgEvidence(std::string const &,std::vector< double,std::allocator< double > > const &)\n"
+    "    gum::credal::CNLoopyPropagation< double >::chgEvidence(gum::Tensor< double > const &)\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_eraseEvidence__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_eraseEvidence" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNLoopyPropagation_eraseEvidence" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    try {
+      gum_credal_CNLoopyPropagation_Sl_double_Sg__eraseEvidence__SWIG_0(arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_eraseEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_eraseEvidence" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNLoopyPropagation_eraseEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNLoopyPropagation_eraseEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    try {
+      gum_credal_CNLoopyPropagation_Sl_double_Sg__eraseEvidence__SWIG_1(arg1,(std::string const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_eraseEvidence(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNLoopyPropagation_eraseEvidence", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CNLoopyPropagation_eraseEvidence__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNLoopyPropagation_eraseEvidence__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNLoopyPropagation_eraseEvidence'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNLoopyPropagation< double >::eraseEvidence(gum::NodeId const)\n"
+    "    gum::credal::CNLoopyPropagation< double >::eraseEvidence(std::string const &)\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_hasEvidence__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_hasEvidence" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  {
+    try {
+      result = (bool)gum_credal_CNLoopyPropagation_Sl_double_Sg__hasEvidence__SWIG_0((gum::credal::CNLoopyPropagation< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_hasEvidence" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNLoopyPropagation_hasEvidence" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    try {
+      result = (bool)gum_credal_CNLoopyPropagation_Sl_double_Sg__hasEvidence__SWIG_1((gum::credal::CNLoopyPropagation< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_hasEvidence__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_hasEvidence" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNLoopyPropagation_hasEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNLoopyPropagation_hasEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    try {
+      result = (bool)gum_credal_CNLoopyPropagation_Sl_double_Sg__hasEvidence__SWIG_2((gum::credal::CNLoopyPropagation< double > const *)arg1,(std::string const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_hasEvidence(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNLoopyPropagation_hasEvidence", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 1) {
+    PyObject *retobj = _wrap_CNLoopyPropagation_hasEvidence__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
+    return _wrap_CNLoopyPropagation_hasEvidence__SWIG_1(self, argc, argv);
+  }
+check_2:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNLoopyPropagation_hasEvidence__SWIG_2(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNLoopyPropagation_hasEvidence'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNLoopyPropagation< double >::hasEvidence() const\n"
+    "    gum::credal::CNLoopyPropagation< double >::hasEvidence(gum::NodeId const) const\n"
+    "    gum::credal::CNLoopyPropagation< double >::hasEvidence(std::string const &) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_nbrEvidence(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  gum::Size result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_nbrEvidence" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
+  {
+    try {
+      result = gum_credal_CNLoopyPropagation_Sl_double_Sg__nbrEvidence((gum::credal::CNLoopyPropagation< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_size_t(static_cast< size_t >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNLoopyPropagation_credalNet(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
   void *argp1 = 0 ;
@@ -11466,12 +19909,12 @@ SWIGINTERN PyObject *_wrap_CNLoopyPropagation_CN(PyObject *self, PyObject *args)
   swig_obj[0] = args;
   res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, 0 |  0 );
   if (!SWIG_IsOK(res1)) {
-    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_CN" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_credalNet" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > const *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
   {
     try {
-      result = (gum::credal::CredalNet< double > *) &gum_credal_CNLoopyPropagation_Sl_double_Sg__CN((gum::credal::CNLoopyPropagation< double > const *)arg1);
+      result = (gum::credal::CredalNet< double > *) &gum_credal_CNLoopyPropagation_Sl_double_Sg__credalNet((gum::credal::CNLoopyPropagation< double > const *)arg1);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -11500,7 +19943,7 @@ fail:
 SWIGINTERN PyObject *CNLoopyPropagation_swigregister(PyObject *SWIGUNUSEDPARM(self), PyObject *args) {
   PyObject *obj = NULL;
   if (!SWIG_Python_UnpackTuple(args, "swigregister", 1, 1, &obj)) return NULL;
-  SWIG_TypeNewClientData(SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, SWIG_NewClientData(obj));
+  if (SWIG_Python_TypeNewClientData(SWIGTYPE_p_gum__credal__CNLoopyPropagationT_double_t, obj) != 0) return NULL;
   return SWIG_Py_Void();
 }
 
@@ -11508,7 +19951,3899 @@ SWIGINTERN PyObject *CNLoopyPropagation_swiginit(PyObject *SWIGUNUSEDPARM(self),
   return SWIG_Python_InitShadowInstance(args);
 }
 
+SWIGINTERN PyObject *_wrap_new_CNGL2U(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CredalNet< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  gum::credal::CNGL2U< double > *result = 0 ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1, SWIGTYPE_p_gum__credal__CredalNetT_double_t,  0  | 0);
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "new_CNGL2U" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const &""'"); 
+  }
+  if (!argp1) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "new_CNGL2U" "', argument " "1"" of type '" "gum::credal::CredalNet< double > const &""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CredalNet< double > * >(argp1);
+  {
+    try {
+      result = (gum::credal::CNGL2U< double > *)new gum::credal::CNGL2U< double >((gum::credal::CredalNet< double > const &)*arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__credal__CNGL2UT_double_t, SWIG_POINTER_NEW |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_delete_CNGL2U(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, SWIG_POINTER_DISOWN |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "delete_CNGL2U" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      delete arg1;
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_makeInference(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_makeInference" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      (arg1)->makeInference();
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_insertEvidenceFile(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  PyObject *swig_obj[2] ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "CNGL2U_insertEvidenceFile", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_insertEvidenceFile" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  {
+    try {
+      (arg1)->insertEvidenceFile(SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_engineName(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  std::string result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_engineName" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = ((gum::credal::CNGL2U< double > const *)arg1)->engineName();
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_std_string(static_cast< std::string >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_controlledCN(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  gum::credal::CredalNet< double > result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_controlledCN" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = ((gum::credal::CNGL2U< double > const *)arg1)->controlledCN();
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::credal::CredalNet< double >(result)), SWIGTYPE_p_gum__credal__CredalNetT_double_t, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_binarizedCN(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  gum::credal::CredalNet< double > result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_binarizedCN" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = ((gum::credal::CNGL2U< double > const *)arg1)->binarizedCN();
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::credal::CredalNet< double >(result)), SWIGTYPE_p_gum__credal__CredalNetT_double_t, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_bitPosterior__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  gum::Idx arg3 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  SwigValueWrapper< std::pair< gum::Tensor< double >,gum::Tensor< double > > > result;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_bitPosterior" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNGL2U_bitPosterior" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CNGL2U_bitPosterior" "', argument " "3"" of type '" "gum::Idx""'");
+  } 
+  arg3 = static_cast< gum::Idx >(val3);
+  {
+    try {
+      result = ((gum::credal::CNGL2U< double > const *)arg1)->bitPosterior(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    std::pair< gum::Tensor< double >, gum::Tensor< double > > _pair = std::move(result);
+    resultobj = Py_BuildValue("(NN)",
+      SWIG_NewPointerObj(new gum::Tensor<double>(std::move(_pair.first)), SWIGTYPE_p_gum__TensorT_double_t,
+        SWIG_POINTER_OWN),
+      SWIG_NewPointerObj(new gum::Tensor<double>(std::move(_pair.second)), SWIGTYPE_p_gum__TensorT_double_t,
+        SWIG_POINTER_OWN));
+    if (!resultobj) SWIG_fail;
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_bitPosterior__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  gum::Idx arg3 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *bytes2 = NULL ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  SwigValueWrapper< std::pair< gum::Tensor< double >,gum::Tensor< double > > > result;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_bitPosterior" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    Py_ssize_t len;
+#ifdef SWIG_PYTHON_STRICT_BYTE_CHAR
+    const char *p = PyBytes_AsString(swig_obj[1]);
+    if (!p) SWIG_fail;
+    len = PyBytes_Size(swig_obj[1]);
+#else
+    const char *p;
+    if (PyUnicode_Check(swig_obj[1])) {
+      p = SWIG_PyUnicode_AsUTF8AndSize(swig_obj[1], &len, &bytes2);
+      if (!p) SWIG_fail;
+    } else {
+      p = PyBytes_AsString(swig_obj[1]);
+      if (!p) SWIG_fail;
+      len = PyBytes_Size(swig_obj[1]);
+    }
+#endif
+    arg2 = std::string_view(p, len);
+  }
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CNGL2U_bitPosterior" "', argument " "3"" of type '" "gum::Idx""'");
+  } 
+  arg3 = static_cast< gum::Idx >(val3);
+  {
+    try {
+      result = ((gum::credal::CNGL2U< double > const *)arg1)->bitPosterior(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    std::pair< gum::Tensor< double >, gum::Tensor< double > > _pair = std::move(result);
+    resultobj = Py_BuildValue("(NN)",
+      SWIG_NewPointerObj(new gum::Tensor<double>(std::move(_pair.first)), SWIGTYPE_p_gum__TensorT_double_t,
+        SWIG_POINTER_OWN),
+      SWIG_NewPointerObj(new gum::Tensor<double>(std::move(_pair.second)), SWIGTYPE_p_gum__TensorT_double_t,
+        SWIG_POINTER_OWN));
+    if (!resultobj) SWIG_fail;
+  }
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return resultobj;
+fail:
+  
+  SWIG_Py_XDECREF(bytes2);
+  
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_bitPosterior(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[4] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNGL2U_bitPosterior", 0, 3, argv))) SWIG_fail;
+  --argc;
+  if (argc == 3) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    PyObject *retobj = _wrap_CNGL2U_bitPosterior__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+check_1:
+  
+  if (argc == 3) {
+    PyObject *retobj = _wrap_CNGL2U_bitPosterior__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNGL2U_bitPosterior'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNGL2U< double >::bitPosterior(gum::NodeId,gum::Idx) const\n"
+    "    gum::credal::CNGL2U< double >::bitPosterior(std::string_view,gum::Idx) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U___repr__(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  std::string result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U___repr__" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = gum_credal_CNGL2U_Sl_double_Sg____repr__((gum::credal::CNGL2U< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_std_string(static_cast< std::string >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U___str__(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  std::string result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U___str__" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = gum_credal_CNGL2U_Sl_double_Sg____str__((gum::credal::CNGL2U< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_std_string(static_cast< std::string >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_posteriorVertices__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  PyAgrumListOfTensor *result = 0 ;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_posteriorVertices" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNGL2U_posteriorVertices" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    try {
+      result = (PyAgrumListOfTensor *)gum_credal_CNGL2U_Sl_double_Sg__posteriorVertices__SWIG_0((gum::credal::CNGL2U< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = result;
+  if (!resultobj) SWIG_fail;
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_posteriorVertices__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  PyAgrumListOfTensor *result = 0 ;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_posteriorVertices" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNGL2U_posteriorVertices" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNGL2U_posteriorVertices" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    try {
+      result = (PyAgrumListOfTensor *)gum_credal_CNGL2U_Sl_double_Sg__posteriorVertices__SWIG_1((gum::credal::CNGL2U< double > const *)arg1,(std::string const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = result;
+  if (!resultobj) SWIG_fail;
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_posteriorVertices(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNGL2U_posteriorVertices", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CNGL2U_posteriorVertices__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNGL2U_posteriorVertices__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNGL2U_posteriorVertices'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNGL2U< double >::posteriorVertices(gum::NodeId const) const\n"
+    "    gum::credal::CNGL2U< double >::posteriorVertices(std::string const &) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_setVerbosity(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  bool arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  bool val2 ;
+  int ecode2 = 0 ;
+  PyObject *swig_obj[2] ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "CNGL2U_setVerbosity", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_setVerbosity" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  ecode2 = SWIG_AsVal_bool(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNGL2U_setVerbosity" "', argument " "2"" of type '" "bool""'");
+  } 
+  arg2 = static_cast< bool >(val2);
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__setVerbosity(arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_setEpsilon(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  double arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  double val2 ;
+  int ecode2 = 0 ;
+  PyObject *swig_obj[2] ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "CNGL2U_setEpsilon", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_setEpsilon" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  ecode2 = SWIG_AsVal_double(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNGL2U_setEpsilon" "', argument " "2"" of type '" "double""'");
+  } 
+  arg2 = static_cast< double >(val2);
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__setEpsilon(arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_setMinEpsilonRate(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  double arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  double val2 ;
+  int ecode2 = 0 ;
+  PyObject *swig_obj[2] ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "CNGL2U_setMinEpsilonRate", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_setMinEpsilonRate" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  ecode2 = SWIG_AsVal_double(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNGL2U_setMinEpsilonRate" "', argument " "2"" of type '" "double""'");
+  } 
+  arg2 = static_cast< double >(val2);
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__setMinEpsilonRate(arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_setMaxIter(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  gum::Size arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  PyObject *swig_obj[2] ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "CNGL2U_setMaxIter", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_setMaxIter" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNGL2U_setMaxIter" "', argument " "2"" of type '" "gum::Size""'");
+  } 
+  arg2 = static_cast< gum::Size >(val2);
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__setMaxIter(arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_setMaxTime(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  double arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  double val2 ;
+  int ecode2 = 0 ;
+  PyObject *swig_obj[2] ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "CNGL2U_setMaxTime", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_setMaxTime" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  ecode2 = SWIG_AsVal_double(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNGL2U_setMaxTime" "', argument " "2"" of type '" "double""'");
+  } 
+  arg2 = static_cast< double >(val2);
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__setMaxTime(arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_setPeriodSize(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  gum::Size arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  PyObject *swig_obj[2] ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "CNGL2U_setPeriodSize", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_setPeriodSize" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNGL2U_setPeriodSize" "', argument " "2"" of type '" "gum::Size""'");
+  } 
+  arg2 = static_cast< gum::Size >(val2);
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__setPeriodSize(arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_verbosity(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  bool result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_verbosity" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = (bool)gum_credal_CNGL2U_Sl_double_Sg__verbosity((gum::credal::CNGL2U< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_epsilon(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  double result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_epsilon" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = (double)gum_credal_CNGL2U_Sl_double_Sg__epsilon((gum::credal::CNGL2U< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_double(static_cast< double >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_minEpsilonRate(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  double result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_minEpsilonRate" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = (double)gum_credal_CNGL2U_Sl_double_Sg__minEpsilonRate((gum::credal::CNGL2U< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_double(static_cast< double >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_maxIter(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  gum::Size result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_maxIter" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = gum_credal_CNGL2U_Sl_double_Sg__maxIter((gum::credal::CNGL2U< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_size_t(static_cast< size_t >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_maxTime(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  double result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_maxTime" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = (double)gum_credal_CNGL2U_Sl_double_Sg__maxTime((gum::credal::CNGL2U< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_double(static_cast< double >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_periodSize(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  gum::Size result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_periodSize" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = gum_credal_CNGL2U_Sl_double_Sg__periodSize((gum::credal::CNGL2U< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_size_t(static_cast< size_t >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_enableEpsilon(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_enableEpsilon" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__enableEpsilon(arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_disableEpsilon(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_disableEpsilon" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__disableEpsilon(arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_isEnabledEpsilon(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  bool result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_isEnabledEpsilon" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = (bool)gum_credal_CNGL2U_Sl_double_Sg__isEnabledEpsilon((gum::credal::CNGL2U< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_enableMinEpsilonRate(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_enableMinEpsilonRate" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__enableMinEpsilonRate(arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_disableMinEpsilonRate(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_disableMinEpsilonRate" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__disableMinEpsilonRate(arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_isEnabledMinEpsilonRate(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  bool result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_isEnabledMinEpsilonRate" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = (bool)gum_credal_CNGL2U_Sl_double_Sg__isEnabledMinEpsilonRate((gum::credal::CNGL2U< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_enableMaxIter(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_enableMaxIter" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__enableMaxIter(arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_disableMaxIter(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_disableMaxIter" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__disableMaxIter(arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_isEnabledMaxIter(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  bool result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_isEnabledMaxIter" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = (bool)gum_credal_CNGL2U_Sl_double_Sg__isEnabledMaxIter((gum::credal::CNGL2U< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_enableMaxTime(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_enableMaxTime" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__enableMaxTime(arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_disableMaxTime(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_disableMaxTime" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__disableMaxTime(arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_isEnabledMaxTime(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  bool result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_isEnabledMaxTime" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = (bool)gum_credal_CNGL2U_Sl_double_Sg__isEnabledMaxTime((gum::credal::CNGL2U< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_nbrIterations(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  gum::Size result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_nbrIterations" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = gum_credal_CNGL2U_Sl_double_Sg__nbrIterations((gum::credal::CNGL2U< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_size_t(static_cast< size_t >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_currentTime(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  double result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_currentTime" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = (double)gum_credal_CNGL2U_Sl_double_Sg__currentTime((gum::credal::CNGL2U< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_double(static_cast< double >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_messageApproximationScheme(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  std::string result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_messageApproximationScheme" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = gum_credal_CNGL2U_Sl_double_Sg__messageApproximationScheme((gum::credal::CNGL2U< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_std_string(static_cast< std::string >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_history(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  std::vector< double,std::allocator< double > > *result = 0 ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_history" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = (std::vector< double,std::allocator< double > > *) &gum_credal_CNGL2U_Sl_double_Sg__history((gum::credal::CNGL2U< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PyTupleFrom(*result, PyFloat_FromDouble);
+    if (!resultobj) SWIG_fail;
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U__asIApproximationSchemeConfiguration(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  gum::IApproximationSchemeConfiguration *result = 0 ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U__asIApproximationSchemeConfiguration" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = (gum::IApproximationSchemeConfiguration *) &gum_credal_CNGL2U_Sl_double_Sg___asIApproximationSchemeConfiguration((gum::credal::CNGL2U< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    if (std::is_same_v< std::remove_cv_t< gum::IApproximationSchemeConfiguration >, std::remove_cv_t< std::remove_pointer_t< decltype(arg1) > > >
+      && static_cast< const void* >(result) == static_cast< const void* >(arg1)) {
+      resultobj = swig_obj[0];
+      Py_INCREF(resultobj);
+    } else {
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__IApproximationSchemeConfiguration, 0);
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
+    }
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_posteriorMax__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  gum::Tensor< double > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_posteriorMax" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNGL2U_posteriorMax" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    try {
+      result = gum_credal_CNGL2U_Sl_double_Sg__posteriorMax__SWIG_0((gum::credal::CNGL2U< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::Tensor< double >(result)), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_posteriorMin__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  gum::Tensor< double > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_posteriorMin" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNGL2U_posteriorMin" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    try {
+      result = gum_credal_CNGL2U_Sl_double_Sg__posteriorMin__SWIG_0((gum::credal::CNGL2U< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::Tensor< double >(result)), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_posteriorMax__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  std::string arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::Tensor< double > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_posteriorMax" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    int res = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res) || !ptr) {
+      SWIG_exception_fail(SWIG_ArgError((ptr ? res : SWIG_TypeError)), "in method '" "CNGL2U_posteriorMax" "', argument " "2"" of type '" "std::string const""'"); 
+    }
+    arg2 = *ptr;
+    if (SWIG_IsNewObj(res)) delete ptr;
+  }
+  {
+    try {
+      result = gum_credal_CNGL2U_Sl_double_Sg__posteriorMax__SWIG_1((gum::credal::CNGL2U< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::Tensor< double >(result)), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_posteriorMax(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNGL2U_posteriorMax", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CNGL2U_posteriorMax__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNGL2U_posteriorMax__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNGL2U_posteriorMax'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNGL2U< double >::posteriorMax(gum::NodeId const) const\n"
+    "    gum::credal::CNGL2U< double >::posteriorMax(std::string const) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_posteriorMin__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  std::string arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  gum::Tensor< double > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_posteriorMin" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    int res = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res) || !ptr) {
+      SWIG_exception_fail(SWIG_ArgError((ptr ? res : SWIG_TypeError)), "in method '" "CNGL2U_posteriorMin" "', argument " "2"" of type '" "std::string const""'"); 
+    }
+    arg2 = *ptr;
+    if (SWIG_IsNewObj(res)) delete ptr;
+  }
+  {
+    try {
+      result = gum_credal_CNGL2U_Sl_double_Sg__posteriorMin__SWIG_1((gum::credal::CNGL2U< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_NewPointerObj((new gum::Tensor< double >(result)), SWIGTYPE_p_gum__TensorT_double_t, SWIG_POINTER_OWN |  0 );
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_posteriorMin(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNGL2U_posteriorMin", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CNGL2U_posteriorMin__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNGL2U_posteriorMin__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNGL2U_posteriorMin'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNGL2U< double >::posteriorMin(gum::NodeId const) const\n"
+    "    gum::credal::CNGL2U< double >::posteriorMin(std::string const) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_posteriorBounds__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  SwigValueWrapper< std::pair< gum::Tensor< double >,gum::Tensor< double > > > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_posteriorBounds" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNGL2U_posteriorBounds" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    try {
+      result = gum_credal_CNGL2U_Sl_double_Sg__posteriorBounds__SWIG_0((gum::credal::CNGL2U< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    std::pair< gum::Tensor< double >, gum::Tensor< double > > _pair = std::move(result);
+    resultobj = Py_BuildValue("(NN)",
+      SWIG_NewPointerObj(new gum::Tensor<double>(std::move(_pair.first)), SWIGTYPE_p_gum__TensorT_double_t,
+        SWIG_POINTER_OWN),
+      SWIG_NewPointerObj(new gum::Tensor<double>(std::move(_pair.second)), SWIGTYPE_p_gum__TensorT_double_t,
+        SWIG_POINTER_OWN));
+    if (!resultobj) SWIG_fail;
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_posteriorBounds__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  SwigValueWrapper< std::pair< gum::Tensor< double >,gum::Tensor< double > > > result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_posteriorBounds" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNGL2U_posteriorBounds" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNGL2U_posteriorBounds" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    try {
+      result = gum_credal_CNGL2U_Sl_double_Sg__posteriorBounds__SWIG_1((gum::credal::CNGL2U< double > const *)arg1,(std::string const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    std::pair< gum::Tensor< double >, gum::Tensor< double > > _pair = std::move(result);
+    resultobj = Py_BuildValue("(NN)",
+      SWIG_NewPointerObj(new gum::Tensor<double>(std::move(_pair.first)), SWIGTYPE_p_gum__TensorT_double_t,
+        SWIG_POINTER_OWN),
+      SWIG_NewPointerObj(new gum::Tensor<double>(std::move(_pair.second)), SWIGTYPE_p_gum__TensorT_double_t,
+        SWIG_POINTER_OWN));
+    if (!resultobj) SWIG_fail;
+  }
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_posteriorBounds(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNGL2U_posteriorBounds", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CNGL2U_posteriorBounds__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNGL2U_posteriorBounds__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNGL2U_posteriorBounds'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNGL2U< double >::posteriorBounds(gum::NodeId const) const\n"
+    "    gum::credal::CNGL2U< double >::posteriorBounds(std::string const &) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_setNumberOfThreads(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  int arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int val2 ;
+  int ecode2 = 0 ;
+  PyObject *swig_obj[2] ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "CNGL2U_setNumberOfThreads", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_setNumberOfThreads" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  ecode2 = SWIG_AsVal_int(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNGL2U_setNumberOfThreads" "', argument " "2"" of type '" "int""'");
+  } 
+  arg2 = static_cast< int >(val2);
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__setNumberOfThreads(arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_getNumberOfThreads(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  int result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_getNumberOfThreads" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = (int)gum_credal_CNGL2U_Sl_double_Sg__getNumberOfThreads((gum::credal::CNGL2U< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_int(static_cast< int >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_isGumNumberOfThreadsOverriden(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  bool result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_isGumNumberOfThreadsOverriden" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = (bool)gum_credal_CNGL2U_Sl_double_Sg__isGumNumberOfThreadsOverriden((gum::credal::CNGL2U< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_storeVertices__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  bool arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  bool val2 ;
+  int ecode2 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_storeVertices" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  ecode2 = SWIG_AsVal_bool(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNGL2U_storeVertices" "', argument " "2"" of type '" "bool""'");
+  } 
+  arg2 = static_cast< bool >(val2);
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__storeVertices__SWIG_0(arg1,arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_storeVertices__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_storeVertices" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = (bool)gum_credal_CNGL2U_Sl_double_Sg__storeVertices__SWIG_1((gum::credal::CNGL2U< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_storeVertices(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNGL2U_storeVertices", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 1) {
+    PyObject *retobj = _wrap_CNGL2U_storeVertices__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNGL2U_storeVertices__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNGL2U_storeVertices'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNGL2U< double >::storeVertices(bool const)\n"
+    "    gum::credal::CNGL2U< double >::storeVertices() const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_saveVertices(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  PyObject *swig_obj[2] ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "CNGL2U_saveVertices", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_saveVertices" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNGL2U_saveVertices" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNGL2U_saveVertices" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__saveVertices((gum::credal::CNGL2U< double > const *)arg1,(std::string const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_posteriorsToString(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  std::string result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_posteriorsToString" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = gum_credal_CNGL2U_Sl_double_Sg__posteriorsToString((gum::credal::CNGL2U< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_std_string(static_cast< std::string >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_expectationMin__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  double result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_expectationMin" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNGL2U_expectationMin" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    try {
+      result = (double)gum_credal_CNGL2U_Sl_double_Sg__expectationMin__SWIG_0((gum::credal::CNGL2U< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_double(static_cast< double >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_expectationMax__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  double result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_expectationMax" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNGL2U_expectationMax" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    try {
+      result = (double)gum_credal_CNGL2U_Sl_double_Sg__expectationMax__SWIG_0((gum::credal::CNGL2U< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_double(static_cast< double >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_expectationMin__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  double result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_expectationMin" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNGL2U_expectationMin" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNGL2U_expectationMin" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    try {
+      result = (double)gum_credal_CNGL2U_Sl_double_Sg__expectationMin__SWIG_1((gum::credal::CNGL2U< double > const *)arg1,(std::string const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_double(static_cast< double >(result));
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_expectationMin(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNGL2U_expectationMin", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CNGL2U_expectationMin__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNGL2U_expectationMin__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNGL2U_expectationMin'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNGL2U< double >::expectationMin(gum::NodeId const) const\n"
+    "    gum::credal::CNGL2U< double >::expectationMin(std::string const &) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_expectationMax__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  double result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_expectationMax" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNGL2U_expectationMax" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNGL2U_expectationMax" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    try {
+      result = (double)gum_credal_CNGL2U_Sl_double_Sg__expectationMax__SWIG_1((gum::credal::CNGL2U< double > const *)arg1,(std::string const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_double(static_cast< double >(result));
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_expectationMax(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNGL2U_expectationMax", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CNGL2U_expectationMax__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNGL2U_expectationMax__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNGL2U_expectationMax'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNGL2U< double >::expectationMax(gum::NodeId const) const\n"
+    "    gum::credal::CNGL2U< double >::expectationMax(std::string const &) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_dynamicExpectationMax(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  PyObject *swig_obj[2] ;
+  std::vector< double,std::allocator< double > > *result = 0 ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "CNGL2U_dynamicExpectationMax", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_dynamicExpectationMax" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNGL2U_dynamicExpectationMax" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNGL2U_dynamicExpectationMax" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    try {
+      result = (std::vector< double,std::allocator< double > > *) &gum_credal_CNGL2U_Sl_double_Sg__dynamicExpectationMax((gum::credal::CNGL2U< double > const *)arg1,(std::string const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PyTupleFrom(*result, PyFloat_FromDouble);
+    if (!resultobj) SWIG_fail;
+  }
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_dynamicExpectationMin(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  PyObject *swig_obj[2] ;
+  std::vector< double,std::allocator< double > > *result = 0 ;
+  
+  (void)self;
+  if (!SWIG_Python_UnpackTuple(args, "CNGL2U_dynamicExpectationMin", 2, 2, swig_obj)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_dynamicExpectationMin" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNGL2U_dynamicExpectationMin" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNGL2U_dynamicExpectationMin" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    try {
+      result = (std::vector< double,std::allocator< double > > *) &gum_credal_CNGL2U_Sl_double_Sg__dynamicExpectationMin((gum::credal::CNGL2U< double > const *)arg1,(std::string const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    resultobj = PyAgrumHelper::PyTupleFrom(*result, PyFloat_FromDouble);
+    if (!resultobj) SWIG_fail;
+  }
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_eraseAllEvidence(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_eraseAllEvidence" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__eraseAllEvidence(arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_invalidateTensors(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_invalidateTensors" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__invalidateTensors(arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_addEvidence__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  gum::Idx arg3 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_addEvidence" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNGL2U_addEvidence" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CNGL2U_addEvidence" "', argument " "3"" of type '" "gum::Idx""'");
+  } 
+  arg3 = static_cast< gum::Idx >(val3);
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__addEvidence__SWIG_0(arg1,SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_addEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  gum::Idx arg3 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_addEvidence" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNGL2U_addEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNGL2U_addEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CNGL2U_addEvidence" "', argument " "3"" of type '" "gum::Idx""'");
+  } 
+  arg3 = static_cast< gum::Idx >(val3);
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__addEvidence__SWIG_1(arg1,(std::string const &)*arg2,SWIG_STD_MOVE(*(&arg3)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_addEvidence__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  std::string *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  int res3 = SWIG_OLDOBJ ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_addEvidence" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNGL2U_addEvidence" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    std::string *ptr = (std::string *)0;
+    res3 = SWIG_AsPtr_std_string(swig_obj[2], &ptr);
+    if (!SWIG_IsOK(res3)) {
+      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CNGL2U_addEvidence" "', argument " "3"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNGL2U_addEvidence" "', argument " "3"" of type '" "std::string const &""'"); 
+    }
+    arg3 = ptr;
+  }
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__addEvidence__SWIG_2(arg1,SWIG_STD_MOVE(*(&arg2)),(std::string const &)*arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  if (SWIG_IsNewObj(res3)) delete arg3;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res3)) delete arg3;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_addEvidence__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  std::string *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  int res3 = SWIG_OLDOBJ ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_addEvidence" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNGL2U_addEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNGL2U_addEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    std::string *ptr = (std::string *)0;
+    res3 = SWIG_AsPtr_std_string(swig_obj[2], &ptr);
+    if (!SWIG_IsOK(res3)) {
+      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CNGL2U_addEvidence" "', argument " "3"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNGL2U_addEvidence" "', argument " "3"" of type '" "std::string const &""'"); 
+    }
+    arg3 = ptr;
+  }
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__addEvidence__SWIG_3(arg1,(std::string const &)*arg2,(std::string const &)*arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  if (SWIG_IsNewObj(res3)) delete arg3;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  if (SWIG_IsNewObj(res3)) delete arg3;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_addEvidence__SWIG_4(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  std::vector< double,std::allocator< double > > *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  std::vector< double > _tmp_vd3 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_addEvidence" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNGL2U_addEvidence" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    if (!PySequence_Check(swig_obj[2]) || PyUnicode_Check(swig_obj[2])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[2]);
+    _tmp_vd3.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[2], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd3.push_back(_val);
+    }
+    arg3 = &_tmp_vd3;
+  }
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__addEvidence__SWIG_4(arg1,SWIG_STD_MOVE(*(&arg2)),(std::vector< double,std::allocator< double > > const &)*arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_addEvidence__SWIG_5(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  std::vector< double,std::allocator< double > > *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  std::vector< double > _tmp_vd3 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_addEvidence" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNGL2U_addEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNGL2U_addEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    if (!PySequence_Check(swig_obj[2]) || PyUnicode_Check(swig_obj[2])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[2]);
+    _tmp_vd3.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[2], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd3.push_back(_val);
+    }
+    arg3 = &_tmp_vd3;
+  }
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__addEvidence__SWIG_5(arg1,(std::string const &)*arg2,(std::vector< double,std::allocator< double > > const &)*arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_addEvidence__SWIG_6(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  gum::Tensor< double > *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  void *argp2 = 0 ;
+  int res2 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_addEvidence" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_gum__TensorT_double_t,  0  | 0);
+  if (!SWIG_IsOK(res2)) {
+    SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNGL2U_addEvidence" "', argument " "2"" of type '" "gum::Tensor< double > const &""'"); 
+  }
+  if (!argp2) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNGL2U_addEvidence" "', argument " "2"" of type '" "gum::Tensor< double > const &""'"); 
+  }
+  arg2 = reinterpret_cast< gum::Tensor< double > * >(argp2);
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__addEvidence__SWIG_6(arg1,(gum::Tensor< double > const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_addEvidence(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[4] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNGL2U_addEvidence", 0, 3, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNGL2U_addEvidence__SWIG_6(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  if (argc == 3) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[2], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
+    return _wrap_CNGL2U_addEvidence__SWIG_0(self, argc, argv);
+  }
+check_2:
+  
+  if (argc == 3) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_3;
+    {
+      int res = SWIG_AsPtr_std_string(argv[2], (std::string**)(0));
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_3;
+    return _wrap_CNGL2U_addEvidence__SWIG_2(self, argc, argv);
+  }
+check_3:
+  
+  if (argc == 3) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_4;
+    {
+      {
+        _v = (PySequence_Check(argv[2]) && !PyUnicode_Check(argv[2])) ? 1 : 0;
+      }
+    }
+    if (!_v) goto check_4;
+    return _wrap_CNGL2U_addEvidence__SWIG_4(self, argc, argv);
+  }
+check_4:
+  
+  if (argc == 3) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[2], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_5;
+    return _wrap_CNGL2U_addEvidence__SWIG_1(self, argc, argv);
+  }
+check_5:
+  
+  if (argc == 3) {
+    int _v = 0;
+    {
+      int res = SWIG_AsPtr_std_string(argv[2], (std::string**)(0));
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_6;
+    return _wrap_CNGL2U_addEvidence__SWIG_3(self, argc, argv);
+  }
+check_6:
+  
+  if (argc == 3) {
+    PyObject *retobj = _wrap_CNGL2U_addEvidence__SWIG_5(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNGL2U_addEvidence'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNGL2U< double >::addEvidence(gum::NodeId const,gum::Idx const)\n"
+    "    gum::credal::CNGL2U< double >::addEvidence(std::string const &,gum::Idx const)\n"
+    "    gum::credal::CNGL2U< double >::addEvidence(gum::NodeId const,std::string const &)\n"
+    "    gum::credal::CNGL2U< double >::addEvidence(std::string const &,std::string const &)\n"
+    "    gum::credal::CNGL2U< double >::addEvidence(gum::NodeId const,std::vector< double,std::allocator< double > > const &)\n"
+    "    gum::credal::CNGL2U< double >::addEvidence(std::string const &,std::vector< double,std::allocator< double > > const &)\n"
+    "    gum::credal::CNGL2U< double >::addEvidence(gum::Tensor< double > const &)\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_chgEvidence__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  gum::Idx arg3 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_chgEvidence" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNGL2U_chgEvidence" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CNGL2U_chgEvidence" "', argument " "3"" of type '" "gum::Idx""'");
+  } 
+  arg3 = static_cast< gum::Idx >(val3);
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__chgEvidence__SWIG_0(arg1,SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_chgEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  gum::Idx arg3 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  size_t val3 ;
+  int ecode3 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_chgEvidence" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNGL2U_chgEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNGL2U_chgEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  ecode3 = SWIG_AsVal_size_t(swig_obj[2], &val3);
+  if (!SWIG_IsOK(ecode3)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode3), "in method '" "CNGL2U_chgEvidence" "', argument " "3"" of type '" "gum::Idx""'");
+  } 
+  arg3 = static_cast< gum::Idx >(val3);
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__chgEvidence__SWIG_1(arg1,(std::string const &)*arg2,SWIG_STD_MOVE(*(&arg3)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_chgEvidence__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  std::string *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  int res3 = SWIG_OLDOBJ ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_chgEvidence" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNGL2U_chgEvidence" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    std::string *ptr = (std::string *)0;
+    res3 = SWIG_AsPtr_std_string(swig_obj[2], &ptr);
+    if (!SWIG_IsOK(res3)) {
+      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CNGL2U_chgEvidence" "', argument " "3"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNGL2U_chgEvidence" "', argument " "3"" of type '" "std::string const &""'"); 
+    }
+    arg3 = ptr;
+  }
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__chgEvidence__SWIG_2(arg1,SWIG_STD_MOVE(*(&arg2)),(std::string const &)*arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  if (SWIG_IsNewObj(res3)) delete arg3;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res3)) delete arg3;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_chgEvidence__SWIG_3(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  std::string *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  int res3 = SWIG_OLDOBJ ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_chgEvidence" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNGL2U_chgEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNGL2U_chgEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    std::string *ptr = (std::string *)0;
+    res3 = SWIG_AsPtr_std_string(swig_obj[2], &ptr);
+    if (!SWIG_IsOK(res3)) {
+      SWIG_exception_fail(SWIG_ArgError(res3), "in method '" "CNGL2U_chgEvidence" "', argument " "3"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNGL2U_chgEvidence" "', argument " "3"" of type '" "std::string const &""'"); 
+    }
+    arg3 = ptr;
+  }
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__chgEvidence__SWIG_3(arg1,(std::string const &)*arg2,(std::string const &)*arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  if (SWIG_IsNewObj(res3)) delete arg3;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  if (SWIG_IsNewObj(res3)) delete arg3;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_chgEvidence__SWIG_4(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  std::vector< double,std::allocator< double > > *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  std::vector< double > _tmp_vd3 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_chgEvidence" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNGL2U_chgEvidence" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    if (!PySequence_Check(swig_obj[2]) || PyUnicode_Check(swig_obj[2])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[2]);
+    _tmp_vd3.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[2], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd3.push_back(_val);
+    }
+    arg3 = &_tmp_vd3;
+  }
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__chgEvidence__SWIG_4(arg1,SWIG_STD_MOVE(*(&arg2)),(std::vector< double,std::allocator< double > > const &)*arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_chgEvidence__SWIG_5(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  std::vector< double,std::allocator< double > > *arg3 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  std::vector< double > _tmp_vd3 ;
+  
+  (void)self;
+  if ((nobjs < 3) || (nobjs > 3)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_chgEvidence" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNGL2U_chgEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNGL2U_chgEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    if (!PySequence_Check(swig_obj[2]) || PyUnicode_Check(swig_obj[2])) {
+      PyErr_SetString(PyExc_TypeError, "expected a sequence of floats");
+      SWIG_fail;
+    }
+    Py_ssize_t _n = PySequence_Size(swig_obj[2]);
+    _tmp_vd3.reserve(static_cast<std::size_t>(_n));
+    for (Py_ssize_t _i = 0; _i < _n; ++_i) {
+      PyObject* _item = PySequence_GetItem(swig_obj[2], _i);
+      if (!_item) SWIG_fail;
+      double _val = PyFloat_AsDouble(_item);
+      Py_DECREF(_item);
+      if (_val == -1.0 && PyErr_Occurred()) SWIG_fail;
+      _tmp_vd3.push_back(_val);
+    }
+    arg3 = &_tmp_vd3;
+  }
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__chgEvidence__SWIG_5(arg1,(std::string const &)*arg2,(std::vector< double,std::allocator< double > > const &)*arg3);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_chgEvidence__SWIG_6(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  gum::Tensor< double > *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  void *argp2 = 0 ;
+  int res2 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_chgEvidence" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  res2 = SWIG_ConvertPtr(swig_obj[1], &argp2, SWIGTYPE_p_gum__TensorT_double_t,  0  | 0);
+  if (!SWIG_IsOK(res2)) {
+    SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNGL2U_chgEvidence" "', argument " "2"" of type '" "gum::Tensor< double > const &""'"); 
+  }
+  if (!argp2) {
+    SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNGL2U_chgEvidence" "', argument " "2"" of type '" "gum::Tensor< double > const &""'"); 
+  }
+  arg2 = reinterpret_cast< gum::Tensor< double > * >(argp2);
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__chgEvidence__SWIG_6(arg1,(gum::Tensor< double > const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_chgEvidence(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[4] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNGL2U_chgEvidence", 0, 3, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNGL2U_chgEvidence__SWIG_6(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  if (argc == 3) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[2], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
+    return _wrap_CNGL2U_chgEvidence__SWIG_0(self, argc, argv);
+  }
+check_2:
+  
+  if (argc == 3) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_3;
+    {
+      int res = SWIG_AsPtr_std_string(argv[2], (std::string**)(0));
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_3;
+    return _wrap_CNGL2U_chgEvidence__SWIG_2(self, argc, argv);
+  }
+check_3:
+  
+  if (argc == 3) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_4;
+    {
+      {
+        _v = (PySequence_Check(argv[2]) && !PyUnicode_Check(argv[2])) ? 1 : 0;
+      }
+    }
+    if (!_v) goto check_4;
+    return _wrap_CNGL2U_chgEvidence__SWIG_4(self, argc, argv);
+  }
+check_4:
+  
+  if (argc == 3) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[2], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_5;
+    return _wrap_CNGL2U_chgEvidence__SWIG_1(self, argc, argv);
+  }
+check_5:
+  
+  if (argc == 3) {
+    int _v = 0;
+    {
+      int res = SWIG_AsPtr_std_string(argv[2], (std::string**)(0));
+      _v = SWIG_CheckState(res);
+    }
+    if (!_v) goto check_6;
+    return _wrap_CNGL2U_chgEvidence__SWIG_3(self, argc, argv);
+  }
+check_6:
+  
+  if (argc == 3) {
+    PyObject *retobj = _wrap_CNGL2U_chgEvidence__SWIG_5(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNGL2U_chgEvidence'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNGL2U< double >::chgEvidence(gum::NodeId const,gum::Idx const)\n"
+    "    gum::credal::CNGL2U< double >::chgEvidence(std::string const &,gum::Idx const)\n"
+    "    gum::credal::CNGL2U< double >::chgEvidence(gum::NodeId const,std::string const &)\n"
+    "    gum::credal::CNGL2U< double >::chgEvidence(std::string const &,std::string const &)\n"
+    "    gum::credal::CNGL2U< double >::chgEvidence(gum::NodeId const,std::vector< double,std::allocator< double > > const &)\n"
+    "    gum::credal::CNGL2U< double >::chgEvidence(std::string const &,std::vector< double,std::allocator< double > > const &)\n"
+    "    gum::credal::CNGL2U< double >::chgEvidence(gum::Tensor< double > const &)\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_eraseEvidence__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_eraseEvidence" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNGL2U_eraseEvidence" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__eraseEvidence__SWIG_0(arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_eraseEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_eraseEvidence" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNGL2U_eraseEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNGL2U_eraseEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    try {
+      gum_credal_CNGL2U_Sl_double_Sg__eraseEvidence__SWIG_1(arg1,(std::string const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_Py_Void();
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_eraseEvidence(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNGL2U_eraseEvidence", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_1;
+    return _wrap_CNGL2U_eraseEvidence__SWIG_0(self, argc, argv);
+  }
+check_1:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNGL2U_eraseEvidence__SWIG_1(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNGL2U_eraseEvidence'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNGL2U< double >::eraseEvidence(gum::NodeId const)\n"
+    "    gum::credal::CNGL2U< double >::eraseEvidence(std::string const &)\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_hasEvidence__SWIG_0(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 1) || (nobjs > 1)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_hasEvidence" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = (bool)gum_credal_CNGL2U_Sl_double_Sg__hasEvidence__SWIG_0((gum::credal::CNGL2U< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_hasEvidence__SWIG_1(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  gum::NodeId arg2 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  size_t val2 ;
+  int ecode2 = 0 ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_hasEvidence" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
+  if (!SWIG_IsOK(ecode2)) {
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNGL2U_hasEvidence" "', argument " "2"" of type '" "gum::NodeId""'");
+  } 
+  arg2 = static_cast< gum::NodeId >(val2);
+  {
+    try {
+      result = (bool)gum_credal_CNGL2U_Sl_double_Sg__hasEvidence__SWIG_1((gum::credal::CNGL2U< double > const *)arg1,SWIG_STD_MOVE(*(&arg2)));
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_hasEvidence__SWIG_2(PyObject *self, Py_ssize_t nobjs, PyObject **swig_obj) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  int res2 = SWIG_OLDOBJ ;
+  bool result;
+  
+  (void)self;
+  if ((nobjs < 2) || (nobjs > 2)) SWIG_fail;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_hasEvidence" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    std::string *ptr = (std::string *)0;
+    res2 = SWIG_AsPtr_std_string(swig_obj[1], &ptr);
+    if (!SWIG_IsOK(res2)) {
+      SWIG_exception_fail(SWIG_ArgError(res2), "in method '" "CNGL2U_hasEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    if (!ptr) {
+      SWIG_exception_fail(SWIG_NullReferenceError, "invalid null reference " "in method '" "CNGL2U_hasEvidence" "', argument " "2"" of type '" "std::string const &""'"); 
+    }
+    arg2 = ptr;
+  }
+  {
+    try {
+      result = (bool)gum_credal_CNGL2U_Sl_double_Sg__hasEvidence__SWIG_2((gum::credal::CNGL2U< double > const *)arg1,(std::string const &)*arg2);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_bool(static_cast< bool >(result));
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return resultobj;
+fail:
+  if (SWIG_IsNewObj(res2)) delete arg2;
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_hasEvidence(PyObject *self, PyObject *args) {
+  Py_ssize_t argc;
+  PyObject *argv[3] = {
+    0
+  };
+  
+  if (!(argc = SWIG_Python_UnpackTuple(args, "CNGL2U_hasEvidence", 0, 2, argv))) SWIG_fail;
+  --argc;
+  if (argc == 1) {
+    PyObject *retobj = _wrap_CNGL2U_hasEvidence__SWIG_0(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  if (argc == 2) {
+    int _v = 0;
+    {
+      {
+        int res = SWIG_AsVal_size_t(argv[1], NULL);
+        _v = SWIG_CheckState(res);
+      }
+    }
+    if (!_v) goto check_2;
+    return _wrap_CNGL2U_hasEvidence__SWIG_1(self, argc, argv);
+  }
+check_2:
+  
+  if (argc == 2) {
+    PyObject *retobj = _wrap_CNGL2U_hasEvidence__SWIG_2(self, argc, argv);
+    if (!SWIG_Python_TypeErrorOccurred(retobj)) return retobj;
+    SWIG_fail;
+  }
+  
+fail:
+  SWIG_Python_RaiseOrModifyTypeError("Wrong number or type of arguments for overloaded function 'CNGL2U_hasEvidence'.\n"
+    "  Possible C/C++ prototypes are:\n"
+    "    gum::credal::CNGL2U< double >::hasEvidence() const\n"
+    "    gum::credal::CNGL2U< double >::hasEvidence(gum::NodeId const) const\n"
+    "    gum::credal::CNGL2U< double >::hasEvidence(std::string const &) const\n");
+  return 0;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_nbrEvidence(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  gum::Size result;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_nbrEvidence" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = gum_credal_CNGL2U_Sl_double_Sg__nbrEvidence((gum::credal::CNGL2U< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  resultobj = SWIG_From_size_t(static_cast< size_t >(result));
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *_wrap_CNGL2U_credalNet(PyObject *self, PyObject *args) {
+  PyObject *resultobj = 0;
+  gum::credal::CNGL2U< double > *arg1 = 0 ;
+  void *argp1 = 0 ;
+  int res1 = 0 ;
+  PyObject *swig_obj[1] ;
+  gum::credal::CredalNet< double > *result = 0 ;
+  
+  (void)self;
+  if (!args) SWIG_fail;
+  swig_obj[0] = args;
+  res1 = SWIG_ConvertPtr(swig_obj[0], &argp1,SWIGTYPE_p_gum__credal__CNGL2UT_double_t, 0 |  0 );
+  if (!SWIG_IsOK(res1)) {
+    SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_credalNet" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > const *""'"); 
+  }
+  arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
+  {
+    try {
+      result = (gum::credal::CredalNet< double > *) &gum_credal_CNGL2U_Sl_double_Sg__credalNet((gum::credal::CNGL2U< double > const *)arg1);
+    } catch (...) {
+      SetPythonizeAgrumException();
+      SWIG_fail;
+    }
+  }
+  {
+    if (std::is_same_v< std::remove_cv_t< gum::credal::CredalNet< double > >, std::remove_cv_t< std::remove_pointer_t< decltype(arg1) > > >
+      && static_cast< const void* >(result) == static_cast< const void* >(arg1)) {
+      resultobj = swig_obj[0];
+      Py_INCREF(resultobj);
+    } else {
+      resultobj = SWIG_NewPointerObj(SWIG_as_voidptr(result), SWIGTYPE_p_gum__credal__CredalNetT_double_t, 0);
+      if (resultobj == nullptr) SWIG_fail;
+      if (PyObject_SetAttrString(resultobj, "_owner", swig_obj[0]) < 0) {
+        Py_DECREF(resultobj);   // SWIG_fail does not release it
+        SWIG_fail;
+      }
+    }
+  }
+  return resultobj;
+fail:
+  return NULL;
+}
+
+
+SWIGINTERN PyObject *CNGL2U_swigregister(PyObject *SWIGUNUSEDPARM(self), PyObject *args) {
+  PyObject *obj = NULL;
+  if (!SWIG_Python_UnpackTuple(args, "swigregister", 1, 1, &obj)) return NULL;
+  if (SWIG_Python_TypeNewClientData(SWIGTYPE_p_gum__credal__CNGL2UT_double_t, obj) != 0) return NULL;
+  return SWIG_Py_Void();
+}
+
+SWIGINTERN PyObject *CNGL2U_swiginit(PyObject *SWIGUNUSEDPARM(self), PyObject *args) {
+  return SWIG_Python_InitShadowInstance(args);
+}
+
 static PyMethodDef SwigMethods[] = {
+	 { "CredalNet_fromBNWithMargin", _wrap_CredalNet_fromBNWithMargin, METH_VARARGS, "\n"
+		"\n"
+		"Create a credal network around a Bayes net: each probability p of its CPTs becomes the interval\n"
+		"[max(0, p - delta), min(1, p + delta)]. The credal sets are computed. See also `pyagrum.credalNetFromBN`.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"bn : pyagrum.BayesNet\n"
+		"    the Bayes net\n"
+		"delta : float\n"
+		"    the margin, in [0, 1]\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"pyagrum.CredalNet\n"
+		"    the credal network\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.InvalidArgument\n"
+		"    If delta is not in [0, 1].\n"
+		"\n"
+		""},
+	 { "CredalNet_fromBNWithContamination", _wrap_CredalNet_fromBNWithContamination, METH_VARARGS, "\n"
+		"\n"
+		"Create the epsilon-contamination of a Bayes net: each distribution P of its CPTs becomes the set of the\n"
+		"(1 - epsilon) P + epsilon Q for any distribution Q, i.e. each probability p becomes the interval\n"
+		"[(1 - epsilon) p, (1 - epsilon) p + epsilon]. The credal sets are computed. See also `pyagrum.credalNetFromBN`.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"bn : pyagrum.BayesNet\n"
+		"    the Bayes net\n"
+		"epsilon : float\n"
+		"    the contamination, in [0, 1]\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"pyagrum.CredalNet\n"
+		"    the credal network\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.InvalidArgument\n"
+		"    If epsilon is not in [0, 1].\n"
+		"\n"
+		""},
 	 { "new_CredalNet", _wrap_new_CredalNet, METH_VARARGS, NULL},
 	 { "delete_CredalNet", _wrap_delete_CredalNet, METH_O, NULL},
 	 { "CredalNet_addVariable", _wrap_CredalNet_addVariable, METH_VARARGS, "\n"
@@ -11525,6 +23860,15 @@ static PyMethodDef SwigMethods[] = {
 		"int\n"
 		"    the id of the new node\n"
 		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.DuplicateLabel\n"
+		"    If a variable of the network already has this name.\n"
+		"pyagrum.InvalidArgument\n"
+		"    If the name is empty.\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the variable has less than 2 values.\n"
+		"\n"
 		""},
 	 { "CredalNet_addArc", _wrap_CredalNet_addArc, METH_VARARGS, "\n"
 		"\n"
@@ -11532,61 +23876,94 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"tail :\n"
-		"    the id of the tail node\n"
-		"head : int\n"
-		"    the id of the head node\n"
+		"tail : int | str\n"
+		"    the id or the name of the tail node\n"
+		"head : int | str\n"
+		"    the id or the name of the head node (both given by an id, or both by a name)\n"
 		"\n"
 		"Raises\n"
 		"------\n"
-		"pyagrum.InvalidDirectedCircle\n"
+		"pyagrum.InvalidDirectedCycle\n"
 		"    If any (directed) cycle is created by this arc\n"
 		"pyagrum.InvalidNode\n"
 		"    If head or tail does not belong to the graph nodes\n"
+		"pyagrum.NotFound\n"
+		"    If no variable has this name.\n"
 		"pyagrum.DuplicateElement\n"
 		"    If one of the arc already exists\n"
 		"\n"
 		""},
-	 { "CredalNet_setCPTs", _wrap_CredalNet_setCPTs, METH_VARARGS, "\n"
+	 { "CredalNet_setAllVertices", _wrap_CredalNet_setAllVertices, METH_VARARGS, "\n"
 		"\n"
 		"Set the vertices of the credal sets (all of the conditionals) of a given node.\n"
 		"\n"
+		"The vertices already set for this node are replaced.\n"
+		"\n"
 		"Parameters\n"
 		"----------\n"
-		"id : int\n"
-		"    the id of the node\n"
+		"id : int | str\n"
+		"    the id or the name of the node\n"
 		"cpt : list[list[list[float]]]\n"
 		"    for each instantiation of the parents (by index), the vertices of its credal set (one list of probabilities per\n"
 		"    vertex)\n"
 		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If no variable has this name.\n"
+		"pyagrum.CPTError\n"
+		"    If a vertex is not a probability distribution (a value outside [0, 1], or a sum different from 1).\n"
+		"pyagrum.SizeError\n"
+		"    If there is not one credal set per instantiation of the parents, with at least one vertex, and one probability per\n"
+		"    value of the node in each vertex.\n"
+		"\n"
 		"Warnings\n"
 		"--------\n"
-		"Does not change the BayesNet(s) associated to this credal net.\n"
+		"`pyagrum.CredalNet.minBN` and `pyagrum.CredalNet.maxBN` get the envelope of the vertices (the minimum and the\n"
+		"maximum of each probability), which contains more distributions than the credal set.\n"
 		"\n"
 		""},
-	 { "CredalNet_setCPT", _wrap_CredalNet_setCPT, METH_VARARGS, "\n"
+	 { "CredalNet_setVertices", _wrap_CredalNet_setVertices, METH_VARARGS, "\n"
 		"\n"
 		"Set the vertices of one credal set of a given node.\n"
 		"\n"
-		"The credal set is selected either by its index or by an instantiation of the parents.\n"
+		"The credal set is selected by its index, by an instantiation or by the values of the parents.\n"
+		"The vertices already set for this credal set are replaced.\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"id : int\n"
-		"    the id of the node\n"
-		"entry : int\n"
-		"    the index of the instantiation of the parents (from 0 to K - 1, the node itself excluded)\n"
-		"ins : pyagrum.Instantiation\n"
-		"    an instantiation (only the parents matter to find the credal set)\n"
+		"id : int | str\n"
+		"    the id or the name of the node\n"
+		"entry : int | pyagrum.Instantiation | dict[str, int | str]\n"
+		"    the index of the instantiation of the parents (from 0 to K - 1, the node itself excluded), an instantiation\n"
+		"    of the node and its parents (the value of the node is ignored), or the values of the parents\n"
+		"    (``{name: label or index}``, every parent given)\n"
 		"cpt : list[list[float]]\n"
 		"    the vertices of the credal set: one list of probabilities (one per value of the node) per vertex\n"
 		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If no variable has this name (the node, or a key of ``entry``).\n"
+		"pyagrum.InvalidArgument\n"
+		"    If ``entry`` is a dict which does not give exactly the parents.\n"
+		"pyagrum.CPTError\n"
+		"    If a vertex is not a probability distribution (a value outside [0, 1], or a sum different from 1).\n"
+		"pyagrum.OutOfBounds\n"
+		"    If ``entry`` is an index which is not between 0 and K - 1.\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If ``entry`` is an instantiation whose variables are not exactly the node and its parents.\n"
+		"pyagrum.SizeError\n"
+		"    If there is no vertex, or not one probability per value of the node in a vertex.\n"
+		"\n"
 		"Warnings\n"
 		"--------\n"
-		"Does not change the BayesNet(s) associated to this credal net.\n"
+		"`pyagrum.CredalNet.minBN` and `pyagrum.CredalNet.maxBN` get the envelope of the vertices (the minimum and the\n"
+		"maximum of each probability), which contains more distributions than the credal set.\n"
 		"\n"
 		""},
-	 { "CredalNet_fillConstraints", _wrap_CredalNet_fillConstraints, METH_VARARGS, "\n"
+	 { "CredalNet__setLinearConstraints", _wrap_CredalNet__setLinearConstraints, METH_VARARGS, NULL},
+	 { "CredalNet_setAllIntervals", _wrap_CredalNet_setAllIntervals, METH_VARARGS, "\n"
 		"\n"
 		"Set the interval constraints of the credal sets of a given node (all instantiations)\n"
 		"\n"
@@ -11599,90 +23976,134 @@ static PyMethodDef SwigMethods[] = {
 		"upper : list[float]\n"
 		"    The upper value for each probability in correct order\n"
 		"\n"
-		"Warnings\n"
-		"--------\n"
-		"You need to call intervalToCredal when done filling all constraints.\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.CPTError\n"
+		"    If a lower bound is greater than its upper bound.\n"
+		"pyagrum.InvalidArgument\n"
+		"    If the intervals of a credal set contain no probability distribution, or if a bound is NaN.\n"
+		"pyagrum.NotFound\n"
+		"    If no variable has this name.\n"
+		"pyagrum.SizeError\n"
+		"    If there is not one lower and one upper bound per value of the CPT.\n"
+		"\n"
+		"Notes\n"
+		"-----\n"
+		"A bound outside [0, 1] is brought back into [0, 1]: the credal set is the same.\n"
 		"\n"
 		"Warnings\n"
 		"--------\n"
 		"DOES change the BayesNet (s) associated to this credal net !\n"
 		"\n"
 		""},
-	 { "CredalNet_fillConstraint", _wrap_CredalNet_fillConstraint, METH_VARARGS, "\n"
+	 { "CredalNet_setInterval", _wrap_CredalNet_setInterval, METH_VARARGS, "\n"
 		"\n"
-		"Set the interval constraints of a credal set of a given node (from an instantiation index)\n"
+		"Set the interval constraints of a credal set of a given node\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
 		"id : int | str\n"
 		"    The id or the name of the node\n"
-		"entry : int\n"
-		"    The index of the instantiation excluding the given node (only the parents are used to compute the index of the credal set)\n"
-		"ins : pyagrum.Instantiation\n"
-		"    The Instantiation\n"
+		"entry : int | pyagrum.Instantiation | dict[str, int | str]\n"
+		"    the index of the instantiation of the parents (from 0 to K - 1, the node itself excluded), an instantiation\n"
+		"    of the node and its parents (the value of the node is ignored), or the values of the parents\n"
+		"    (``{name: label or index}``, every parent given)\n"
 		"lower : list[float]\n"
 		"    The lower value for each probability in correct order\n"
 		"upper : list[float]\n"
 		"    The upper value for each probability in correct order\n"
 		"\n"
-		"Warnings\n"
-		"--------\n"
-		"You need to call intervalToCredal when done filling all constraints.\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.CPTError\n"
+		"    If a lower bound is greater than its upper bound.\n"
+		"pyagrum.InvalidArgument\n"
+		"    If the intervals of a credal set contain no probability distribution, if a bound is NaN, or if ``entry`` is a\n"
+		"    dict which does not give exactly the parents.\n"
+		"pyagrum.NotFound\n"
+		"    If no variable has this name (the node, or a key of ``entry``).\n"
+		"pyagrum.OutOfBounds\n"
+		"    If ``entry`` is an index which is not between 0 and K - 1.\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If ``entry`` is an instantiation whose variables are not exactly the node and its parents.\n"
+		"pyagrum.SizeError\n"
+		"    If there is not one lower and one upper bound per value of the node.\n"
+		"\n"
+		"Notes\n"
+		"-----\n"
+		"A bound outside [0, 1] is brought back into [0, 1]: the credal set is the same.\n"
 		"\n"
 		"Warnings\n"
 		"--------\n"
 		"DOES change the BayesNet (s) associated to this credal net !\n"
 		"\n"
 		""},
-	 { "CredalNet_instantiation", _wrap_CredalNet_instantiation, METH_VARARGS, "\n"
+	 { "CredalNet_cptInstantiation", _wrap_CredalNet_cptInstantiation, METH_VARARGS, "\n"
 		"\n"
-		"Get an Instantiation from a node id, useful to fill the constraints of the network.\n"
+		"Get an Instantiation of the CPT of a node, useful to fill the constraints of the network.\n"
 		"\n"
 		"bnet accessors / shortcuts.\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"id : int\n"
-		"    the id of the node we want an instantiation from\n"
+		"id : int | str\n"
+		"    the id or the name of the node we want an instantiation from\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"pyagrum.Instantiation\n"
 		"    the instantiation\n"
 		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If no variable has this name.\n"
+		"\n"
 		""},
 	 { "CredalNet_domainSize", _wrap_CredalNet_domainSize, METH_VARARGS, "\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"id : int\n"
-		"    The id of the node\n"
+		"id : int | str\n"
+		"    The id or the name of the node\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"int\n"
 		"    The cardinality of the node\n"
 		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If no variable has this name.\n"
+		"\n"
 		""},
-	 { "CredalNet_bnToCredal", _wrap_CredalNet_bnToCredal, METH_VARARGS, "\n"
+	 { "CredalNet_contaminate", _wrap_CredalNet_contaminate, METH_VARARGS, "\n"
 		"\n"
 		"Perturbates the BayesNet provided as input for this CredalNet by generating intervals instead of point probabilities and then computes each vertex of each credal set.\n"
+		"\n"
+		"For each configuration of the parents, observed N times, each probability p becomes the interval [(1 - eps) p, (1 - eps) p + eps]\n"
+		"with eps = beta ** ln(N + 1): the more cases, the less imprecision. ``beta`` is not the imprecision itself.\n"
+		"\n"
+		"N must be a number of cases. Without counts (the same Bayesian network of probabilities given twice, or alone), N is read in\n"
+		"the probabilities and eps has no meaning: use `pyagrum.credalNetFromBN` and its argument ``contamination`` instead.\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
 		"beta : float\n"
-		"    The beta used to perturbate the network\n"
+		"    The beta used to perturbate the network, in [0, 1]\n"
 		"oneNet : bool\n"
-		"    used as a flag. Set to True if one BayesNet if provided with counts, to False if two BayesNet are provided; one with probabilities (the lower net) and one with denominators over the first modalities (the upper net)\n"
+		"    True if the CredalNet was built from one Bayesian network of counts, False if it was built from two Bayesian networks: the\n"
+		"    probabilities, then the numbers of cases (N is read at the first value of the variable, for each configuration of the parents)\n"
 		"keepZeroes : bool\n"
 		"    used as a flag as whether or not - respectively True or False - we keep zeroes as zeroes. Default is False, i.e. zeroes are not kept\n"
 		"\n"
-		""},
-	 { "CredalNet_intervalToCredal", _wrap_CredalNet_intervalToCredal, METH_O, "\n"
-		"\n"
-		"Computes the vertices of each credal set according to their interval definition (uses lrs).\n"
-		"\n"
-		"Use this method when using two BayesNet, one with lower probabilities and one with upper probabilities.\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.InvalidArgument\n"
+		"    If beta is not in [0, 1].\n"
+		"pyagrum.CPTError\n"
+		"    If a row of the Bayesian network does not sum to one (``oneNet`` False). Nothing is changed when an error is raised.\n"
 		"\n"
 		""},
 	 { "CredalNet_lagrangeNormalization", _wrap_CredalNet_lagrangeNormalization, METH_O, "\n"
@@ -11693,7 +24114,7 @@ static PyMethodDef SwigMethods[] = {
 		"count is 0, 1 is added to all the counts of the configuration (the other configurations are unchanged). This call is\n"
 		"irreversible and modifies the counts stored by the original network.\n"
 		"\n"
-		"Does not compute the parameters but keeps the smoothed counts only. Call ``idmLearning`` to compute the probabilities\n"
+		"Does not compute the parameters but keeps the smoothed counts only. Call ``learnImpreciseDirichletModel`` to compute the probabilities\n"
 		"(with any parameter value).\n"
 		"\n"
 		"Raises\n"
@@ -11702,7 +24123,7 @@ static PyMethodDef SwigMethods[] = {
 		"    If the network contains probabilities instead of counts.\n"
 		"\n"
 		""},
-	 { "CredalNet_idmLearning", _wrap_CredalNet_idmLearning, METH_VARARGS, "\n"
+	 { "CredalNet_learnImpreciseDirichletModel", _wrap_CredalNet_learnImpreciseDirichletModel, METH_VARARGS, "\n"
 		"\n"
 		"Learns parameters from a BayesNet storing counts of events.\n"
 		"\n"
@@ -11715,30 +24136,22 @@ static PyMethodDef SwigMethods[] = {
 		"keepZeroes : bool\n"
 		"    used as a flag as whether or not - respectively True or False - we keep zeroes as zeroes. Default is False, i.e. zeroes are not kept.\n"
 		"\n"
-		""},
-	 { "CredalNet_approximatedBinarization", _wrap_CredalNet_approximatedBinarization, METH_O, "\n"
-		"\n"
-		"Approximate binarization.\n"
-		"\n"
-		"Each bit has a lower and upper probability which is the lowest - resp. highest - over all vertices of the credal set. Enlarge the original credal sets and may induce huge imprecision.\n"
-		"\n"
-		"Warnings\n"
-		"--------\n"
-		"Enlarge the original credal sets and therefore induce huge imprecision by propagation. Not recommended, use `pyagrum.CNMonteCarloSampling` instead.\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.InvalidArgument\n"
+		"    If a row has no count (with s = 0, or keepZeroes): its probabilities are not defined. Nothing is changed when an\n"
+		"    error is raised.\n"
 		"\n"
 		""},
-	 { "CredalNet_saveBNsMinMax", _wrap_CredalNet_saveBNsMinMax, METH_VARARGS, "\n"
+	 { "CredalNet_verticesToString", _wrap_CredalNet_verticesToString, METH_O, "\n"
 		"\n"
-		"If this CredalNet was built over a perturbed BayesNet, one can save the intervals as two BayesNet.\n"
+		"The vertices of the credal sets of every configuration of the parents of every variable, one configuration per\n"
+		"line (``str`` of a credal network is only a summary).\n"
 		"\n"
-		"to call after bnToCredal(GUM_SCALAR beta) save a BN with lower probabilities and a BN with upper ones\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"min_path : str\n"
-		"    the path to save the BayesNet which contains the lower probabilities of each node X.\n"
-		"max_path : str\n"
-		"    the path to save the BayesNet which contains the upper probabilities of each node X.\n"
+		"Returns\n"
+		"-------\n"
+		"str\n"
+		"    the vertices of the credal sets of the credal network\n"
 		"\n"
 		""},
 	 { "CredalNet_toDot", _wrap_CredalNet_toDot, METH_VARARGS, "\n"
@@ -11755,84 +24168,226 @@ static PyMethodDef SwigMethods[] = {
 		"    a friendly display of the graph of the credal network in DOT format (the nodes are heptagons)\n"
 		"\n"
 		""},
-	 { "CredalNet_computeBinaryCPTMinMax", _wrap_CredalNet_computeBinaryCPTMinMax, METH_O, "\n"
-		"\n"
-		"Used with binary networks to speed-up L2U inference.\n"
-		"\n"
-		"Store the lower and upper probabilities of each node X over the 'True' modality.\n"
-		"\n"
-		""},
-	 { "CredalNet_src_bn", _wrap_CredalNet_src_bn, METH_O, "\n"
+	 { "CredalNet_srcBN", _wrap_CredalNet_srcBN, METH_O, "\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"pyagrum.BayesNet\n"
-		"    Returns a constant reference to the original BayesNet (used as a DAG, it's CPTs does not matter).\n"
+		"    the original Bayesian network (its variables are those of the credal network), used for its graph only: its CPTs\n"
+		"    do not matter.\n"
 		"\n"
 		""},
-	 { "CredalNet_current_bn", _wrap_CredalNet_current_bn, METH_O, "\n"
+	 { "CredalNet_minBN", _wrap_CredalNet_minBN, METH_O, "\n"
+		"\n"
+		"The lower probabilities of the credal sets, as a Bayesian network whose CPTs are not normalized: it can be saved by\n"
+		"the functions which save a Bayesian network (`pyagrum.saveBN`...).\n"
+		"\n"
+		"A credal set given by intervals (`pyagrum.CredalNet.setInterval`, `pyagrum.CredalNet.setAllIntervals` or the\n"
+		"constructors) gives its lower bounds. A credal set given by its vertices (`pyagrum.CredalNet.setVertices`,\n"
+		"`pyagrum.CredalNet.setAllVertices`, `pyagrum.CredalNet.setLinearConstraints`) gives the minimum of each probability over its\n"
+		"vertices: the lower bound of its envelope, which contains more distributions than the credal set itself.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"pyagrum.BayesNet\n"
-		"    the current Bayesian network (the binarized one if any, the original one otherwise), used for its graph only:\n"
-		"    its CPTs do not matter.\n"
+		"    the Bayesian network of the lower probabilities\n"
 		"\n"
 		""},
-	 { "CredalNet_credalNet_currentCpt", _wrap_CredalNet_credalNet_currentCpt, METH_O, "\n"
+	 { "CredalNet_maxBN", _wrap_CredalNet_maxBN, METH_O, "\n"
 		"\n"
-		"The credal sets of the nodes, up to date (after ``bnToCredal`` or ``intervalToCredal``...).\n"
+		"The upper probabilities of the credal sets, as a Bayesian network whose CPTs are not normalized: it can be saved by\n"
+		"the functions which save a Bayesian network (`pyagrum.saveBN`...).\n"
+		"\n"
+		"Same as `pyagrum.CredalNet.minBN` with the upper bounds (the maximum of each probability over the vertices for a\n"
+		"credal set given by its vertices).\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
-		"dict[int, list[list[list[float]]]]\n"
-		"    for each node id, for each instantiation of its parents (by index), the vertices of its credal set (one list of\n"
-		"    probabilities per vertex)\n"
+		"pyagrum.BayesNet\n"
+		"    the Bayesian network of the upper probabilities\n"
 		"\n"
 		""},
-	 { "CredalNet_credalNet_srcCpt", _wrap_CredalNet_credalNet_srcCpt, METH_O, "\n"
-		"\n"
-		"The credal sets of the nodes, as given when the credal net was built or set.\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"dict[int, list[list[list[float]]]]\n"
-		"    for each node id, for each instantiation of its parents (by index), the vertices of its credal set (one list of\n"
-		"    probabilities per vertex)\n"
-		"\n"
-		""},
-	 { "CredalNet_currentNodeType", _wrap_CredalNet_currentNodeType, METH_VARARGS, "\n"
-		"\n"
-		"Parameters\n"
-		"----------\n"
-		"id : int\n"
-		"    the id of the node\n"
+	 { "CredalNet_size", _wrap_CredalNet_size, METH_O, "\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"int\n"
-		"    the type of the node, one of ``CredalNet.NodeType_Precise`` (a single distribution for each configuration of\n"
-		"    the parents), ``CredalNet.NodeType_Vacuous`` (the credal sets contain every distribution),\n"
-		"    ``CredalNet.NodeType_Credal`` (any other credal set) and ``CredalNet.NodeType_Indic`` (indicator node added by\n"
-		"    the binarization), in the binarized network if any, in the original network otherwise.\n"
+		"    the number of variables of the credal network (those of ``srcBN()``).\n"
+		"\n"
+		""},
+	 { "CredalNet_nodes", _wrap_CredalNet_nodes, METH_O, "\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"set[int]\n"
+		"    the node ids of the variables of the credal network (those of ``srcBN()``).\n"
+		"\n"
+		""},
+	 { "CredalNet_names", _wrap_CredalNet_names, METH_O, "\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"set[str]\n"
+		"    the names of the variables of the credal network (those of ``srcBN()``).\n"
+		"\n"
+		""},
+	 { "CredalNet_variable", _wrap_CredalNet_variable, METH_VARARGS, "\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id : int\n"
+		"    the node id of the variable.\n"
+		"name : str\n"
+		"    the name of the variable.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"pyagrum.DiscreteVariable\n"
+		"    the variable of the credal network (of ``srcBN()``).\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If the variable does not belong to the credal network.\n"
+		"\n"
+		""},
+	 { "CredalNet_idFromName", _wrap_CredalNet_idFromName, METH_VARARGS, "\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"name : str\n"
+		"    the name of a variable.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"int\n"
+		"    the node id of the variable (in ``srcBN()``).\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If no variable of the credal network has this name.\n"
+		"\n"
+		""},
+	 { "CredalNet_exists", _wrap_CredalNet_exists, METH_VARARGS, "\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id : int\n"
+		"    a node id.\n"
+		"name : str\n"
+		"    a name of variable.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"bool\n"
+		"    True if the credal network (``srcBN()``) has this node or a variable with this name.\n"
+		"\n"
+		""},
+	 { "CredalNet_srcCredalSets", _wrap_CredalNet_srcCredalSets, METH_O, "\n"
+		"\n"
+		"The credal sets of the nodes, as given when the credal net was built or set.\n"
+		"\n"
+		"The list of vertices of a credal set is empty if its intervals contain no distribution, for instance if it was never\n"
+		"given: `pyagrum.CredalNet.checkCredalSets` raises an exception in this case.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"dict[int, list[list[list[float]]]]\n"
+		"    for each node id, for each instantiation of its parents (by index), the vertices of its credal set (one list of\n"
+		"    probabilities per vertex)\n"
+		"\n"
+		""},
+	 { "CredalNet_credalSetSpecification", _wrap_CredalNet_credalSetSpecification, METH_VARARGS, "\n"
+		"\n"
+		"How a credal set of a node was given; its vertices are deduced from it.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"node : int | str\n"
+		"    the id or the name of the node\n"
+		"entry : int | pyagrum.Instantiation | dict[str, int | str]\n"
+		"    the index of the instantiation of the parents (from 0 to K - 1, the node itself excluded), an instantiation\n"
+		"    of the node and its parents (the value of the node is ignored), or the values of the parents\n"
+		"    (``{name: label or index}``, every parent given)\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"int\n"
+		"    one of ``CredalNet.CredalSetSpecification_Vertices`` (`pyagrum.CredalNet.setVertices`,\n"
+		"    `pyagrum.CredalNet.setAllVertices`), ``CredalNet.CredalSetSpecification_Intervals`` (the constructors,\n"
+		"    `pyagrum.CredalNet.setInterval`, `pyagrum.CredalNet.setAllIntervals`, `pyagrum.CredalNet.contaminate`,\n"
+		"    `pyagrum.CredalNet.learnImpreciseDirichletModel`) and ``CredalNet.CredalSetSpecification_LinearConstraints``\n"
+		"    (`pyagrum.CredalNet.setLinearConstraints`)\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If no variable has this name (the node, or a key of ``entry``).\n"
+		"pyagrum.InvalidArgument\n"
+		"    If ``entry`` is a dict which does not give exactly the parents.\n"
+		"pyagrum.OutOfBounds\n"
+		"    If ``entry`` is an index which is not between 0 and K - 1.\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If ``entry`` is an instantiation whose variables are not exactly the node and its parents.\n"
+		"\n"
+		""},
+	 { "CredalNet_linearConstraintsToString", _wrap_CredalNet_linearConstraintsToString, METH_VARARGS, "\n"
+		"\n"
+		"The linear constraints of a credal set, written with the labels of the variable.\n"
+		"\n"
+		"The text of each constraint is accepted by `pyagrum.CredalNet.setLinearConstraints`: the terms with a negative\n"
+		"coefficient go to the other side, two constraints bounding the same expression are chained\n"
+		"(``0.1 <= P(low) <= 0.5``), a label which is not a Python name is quoted (``P(\"very high\")``).\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"node : int | str\n"
+		"    the id or the name of the node\n"
+		"entry : int | pyagrum.Instantiation | dict[str, int | str]\n"
+		"    the index of the instantiation of the parents (from 0 to K - 1, the node itself excluded), an instantiation\n"
+		"    of the node and its parents (the value of the node is ignored), or the values of the parents\n"
+		"    (``{name: label or index}``, every parent given)\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"tuple[str, ...]\n"
+		"    one string per constraint\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If no variable has this name (the node, or a key of ``entry``).\n"
+		"pyagrum.InvalidArgument\n"
+		"    If ``entry`` is a dict which does not give exactly the parents.\n"
+		"pyagrum.OutOfBounds\n"
+		"    If ``entry`` is an index which is not between 0 and K - 1.\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If this credal set is not given by linear constraints, or if ``entry`` is an instantiation whose variables are not\n"
+		"    exactly the node and its parents.\n"
 		"\n"
 		""},
 	 { "CredalNet_nodeType", _wrap_CredalNet_nodeType, METH_VARARGS, "\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
-		"id : int\n"
-		"    the id of the node\n"
+		"id : int | str\n"
+		"    the id or the name of the node\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
 		"int\n"
-		"    the type of the node in the original network, one of ``CredalNet.NodeType_Precise`` (a single distribution for\n"
+		"    the type of the node, one of ``CredalNet.NodeType_Precise`` (a single distribution for\n"
 		"    each configuration of the parents), ``CredalNet.NodeType_Vacuous`` (the credal sets contain every distribution)\n"
 		"    and ``CredalNet.NodeType_Credal`` (any other credal set).\n"
 		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If no variable has this name.\n"
+		"\n"
 		""},
-	 { "CredalNet_epsilonMin", _wrap_CredalNet_epsilonMin, METH_O, "\n"
+	 { "CredalNet_perturbationMin", _wrap_CredalNet_perturbationMin, METH_O, "\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
@@ -11840,7 +24395,7 @@ static PyMethodDef SwigMethods[] = {
 		"    a constant reference to the lowest perturbation of the BayesNet provided as input for this CredalNet.\n"
 		"\n"
 		""},
-	 { "CredalNet_epsilonMax", _wrap_CredalNet_epsilonMax, METH_O, "\n"
+	 { "CredalNet_perturbationMax", _wrap_CredalNet_perturbationMax, METH_O, "\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
@@ -11848,7 +24403,7 @@ static PyMethodDef SwigMethods[] = {
 		"    a constant reference to the highest perturbation of the BayesNet provided as input for this CredalNet.\n"
 		"\n"
 		""},
-	 { "CredalNet_epsilonMean", _wrap_CredalNet_epsilonMean, METH_O, "\n"
+	 { "CredalNet_perturbationMean", _wrap_CredalNet_perturbationMean, METH_O, "\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
@@ -11864,47 +24419,109 @@ static PyMethodDef SwigMethods[] = {
 		"    True if this CredalNet is separately and interval specified, False otherwise.\n"
 		"\n"
 		""},
-	 { "CredalNet_hasComputedBinaryCPTMinMax", _wrap_CredalNet_hasComputedBinaryCPTMinMax, METH_O, "\n"
+	 { "CredalNet_checkCredalSets", _wrap_CredalNet_checkCredalSets, METH_O, "\n"
 		"\n"
-		"Check whether the binary CPT min/max values have been computed.\n"
+		"Check that every credal set contains a probability distribution.\n"
 		"\n"
-		"Returns\n"
-		"-------\n"
-		"bool\n"
-		"    True if binary CPT min/max have been computed (via the dedicated computation method)\n"
+		"The vertices of a credal set given by intervals are computed when they are needed; a credal set whose intervals\n"
+		"contain no distribution has none. The construction of an inference checks the credal sets.\n"
 		"\n"
-		""},
-	 { "CredalNet_get_binaryCPT_min", _wrap_CredalNet_get_binaryCPT_min, METH_O, "\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.CPTError\n"
+		"    If a lower bound is greater than its upper bound.\n"
+		"pyagrum.InvalidArgument\n"
+		"    If the intervals of a credal set contain no probability distribution, or if a bound is NaN.\n"
 		"\n"
-		"The lower probabilities of the value 1 of each binary node.\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"list[list[float]]\n"
-		"    for each node, the lower probabilities P(X=1 | pa(X)=j), one per instantiation j of its parents (empty before the\n"
-		"    computation of the binary credal net)\n"
-		"\n"
-		""},
-	 { "CredalNet_get_binaryCPT_max", _wrap_CredalNet_get_binaryCPT_max, METH_O, "\n"
-		"\n"
-		"The upper probabilities of the value 1 of each binary node.\n"
-		"\n"
-		"Returns\n"
-		"-------\n"
-		"list[list[float]]\n"
-		"    for each node, the upper probabilities P(X=1 | pa(X)=j), one per instantiation j of its parents (empty before the\n"
-		"    computation of the binary credal net)\n"
+		"Notes\n"
+		"-----\n"
+		"A bound outside [0, 1] is brought back into [0, 1]: the credal set is the same.\n"
 		"\n"
 		""},
 	 { "CredalNet___repr__", _wrap_CredalNet___repr__, METH_O, NULL},
 	 { "CredalNet___str__", _wrap_CredalNet___str__, METH_O, NULL},
+	 { "CredalNet__computeBinaryCPTMinMax", _wrap_CredalNet__computeBinaryCPTMinMax, METH_O, NULL},
+	 { "CredalNet__hasComputedBinaryCPTMinMax", _wrap_CredalNet__hasComputedBinaryCPTMinMax, METH_O, NULL},
+	 { "CredalNet__binaryCPT", _wrap_CredalNet__binaryCPT, METH_VARARGS, NULL},
+	 { "CredalNet__linearConstraints", _wrap_CredalNet__linearConstraints, METH_VARARGS, NULL},
+	 { "CredalNet_loadGUM", _wrap_CredalNet_loadGUM, METH_VARARGS, "\n"
+		"\n"
+		"Load a credal network from a jgum (JSON) or bgum (binary/msgpack) file: it replaces the credal network.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"name : str\n"
+		"    the file's path (extension: ``.jgum`` for JSON, ``.bgum`` for binary)\n"
+		"binary : bool, optional\n"
+		"    True to read a bgum (msgpack) file, False to read a jgum (JSON) file. By default, the format is given by the\n"
+		"    extension (binary for an unknown extension).\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.InvalidArgument\n"
+		"    If binary contradicts the extension (``.jgum`` or ``.bgum``).\n"
+		"pyagrum.GumIOError\n"
+		"    If the file is not found.\n"
+		"pyagrum.FatalError\n"
+		"    If the content of the file is not valid: the credal network is then unchanged.\n"
+		"\n"
+		"See Also\n"
+		"--------\n"
+		":ref:`jgum-bgum-format` : complete format reference\n"
+		"\n"
+		""},
+	 { "CredalNet__saveGUM", _wrap_CredalNet__saveGUM, METH_VARARGS, NULL},
+	 { "CredalNet__saveGUMstring", _wrap_CredalNet__saveGUMstring, METH_VARARGS, NULL},
+	 { "CredalNet_loadGUMstring", _wrap_CredalNet_loadGUMstring, METH_VARARGS, "\n"
+		"\n"
+		"Load a credal network from a jgum string: it replaces the credal network.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"content : str\n"
+		"    a JSON string in jgum format\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.FatalError\n"
+		"    If the string is not valid jgum JSON or its type is not ``\"CN\"``: the credal network is then unchanged.\n"
+		"\n"
+		"See Also\n"
+		"--------\n"
+		":ref:`jgum-bgum-format` : complete format reference\n"
+		"\n"
+		""},
 	 { "CredalNet_swigregister", CredalNet_swigregister, METH_O, NULL},
 	 { "CredalNet_swiginit", CredalNet_swiginit, METH_VARARGS, NULL},
 	 { "new_CNMonteCarloSampling", _wrap_new_CNMonteCarloSampling, METH_O, NULL},
 	 { "delete_CNMonteCarloSampling", _wrap_delete_CNMonteCarloSampling, METH_O, NULL},
+	 { "CNMonteCarloSampling_engineName", _wrap_CNMonteCarloSampling_engineName, METH_O, "\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"str\n"
+		"    the name of the inference algorithm (the name of its class, e.g. ``CNMonteCarloSampling``)\n"
+		"\n"
+		""},
 	 { "CNMonteCarloSampling_makeInference", _wrap_CNMonteCarloSampling_makeInference, METH_O, "\n"
 		"\n"
 		"Starts the inference.\n"
+		"\n"
+		"The results (bounds of the posteriors and of the expectations, vertices) are those of the last inference. A change of\n"
+		"the evidence makes them out of date: reading them raises `pyagrum.OperationNotAllowed` and the next inference starts\n"
+		"again from scratch. With the same evidence, a new inference of `pyagrum.CNMonteCarloSampling` adds its samples to the\n"
+		"former ones.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.IncompatibleEvidence\n"
+		"    If the evidence is impossible.\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If an evidence is soft, for `pyagrum.CNLoopyPropagation` and `pyagrum.CNGL2U`.\n"
+		"\n"
+		"Notes\n"
+		"-----\n"
+		"Unlike the inferences in Bayes nets, reading a result never launches the inference: a credal inference may be costly.\n"
 		"\n"
 		""},
 	 { "CNMonteCarloSampling_setEpsilon", _wrap_CNMonteCarloSampling_setEpsilon, METH_VARARGS, "\n"
@@ -11922,6 +24539,33 @@ static PyMethodDef SwigMethods[] = {
 		"    If eps is below 1000 times the machine epsilon (the result would then depend on the number of threads)\n"
 		"\n"
 		""},
+	 { "CNMonteCarloSampling_setRepetitiveIndependence", _wrap_CNMonteCarloSampling_setRepetitiveIndependence, METH_VARARGS, "\n"
+		"\n"
+		"Choose whether the time slices of a dynamic credal network share their tables: the transition is then ill-known, but the\n"
+		"same at every time step. By default, each time slice has its own table.\n"
+		"\n"
+		"A change of this option puts the results out of date (see ``makeInference``). The other inference engines do not have\n"
+		"this option.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"flag : bool\n"
+		"    True if repetitive independence is to be used, false otherwise. Only useful with dynamic networks.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.InvalidArgument\n"
+		"    If ``flag`` is True and the credal network is not dynamic (the option is not changed).\n"
+		"\n"
+		""},
+	 { "CNMonteCarloSampling_repetitiveIndependence", _wrap_CNMonteCarloSampling_repetitiveIndependence, METH_O, "\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"bool\n"
+		"    True if repetitive independence is used (see ``setRepetitiveIndependence``), false otherwise.\n"
+		"\n"
+		""},
 	 { "CNMonteCarloSampling_insertEvidenceFile", _wrap_CNMonteCarloSampling_insertEvidenceFile, METH_VARARGS, "\n"
 		"\n"
 		"Insert evidence from file.\n"
@@ -11931,7 +24575,53 @@ static PyMethodDef SwigMethods[] = {
 		"path : str\n"
 		"    the path to the evidence file.\n"
 		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.GumIOError\n"
+		"    If the file can not be opened.\n"
+		"pyagrum.InvalidArgument\n"
+		"    If a value of the file is not a number.\n"
+		"\n"
 		""},
+	 { "CNMonteCarloSampling___repr__", _wrap_CNMonteCarloSampling___repr__, METH_O, NULL},
+	 { "CNMonteCarloSampling___str__", _wrap_CNMonteCarloSampling___str__, METH_O, NULL},
+	 { "CNMonteCarloSampling_posteriorVertices", _wrap_CNMonteCarloSampling_posteriorVertices, METH_VARARGS, "\n"
+		"\n"
+		"Get the vertices of the credal set of the posterior of a variable, found by the inference.\n"
+		"\n"
+		"Each vertex is a posterior of the variable. `pyagrum.CNMonteCarloSampling` keeps the posteriors of the sampled Bayes\n"
+		"nets that reach a bound (up to 1e-6, the key ``epsilonStandard`` of the section ``core`` of `pyagrum.config`);\n"
+		"`pyagrum.CNLoopyPropagation` (binary variables) gives the two vertices of the bounds.\n"
+		"\n"
+		"Warnings\n"
+		"--------\n"
+		"With `pyagrum.CNMonteCarloSampling` and a variable of 3 states or more, these vertices describe only a part of the\n"
+		"credal set: a posterior which is a vertex of the credal set but reaches no bound is not kept. The part is small when each\n"
+		"bound is reached by a single sample, as usual for a variable with several parents: about 2 vertices per state. The bounds\n"
+		"(``posteriorMin``, ``posteriorMax``) and the expectations use every sample, and must not be computed from the vertices.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id : int\n"
+		"    the node id of the variable.\n"
+		"varName : str\n"
+		"    the name of the variable.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"list[pyagrum.Tensor]\n"
+		"    one tensor over the variable per vertex (after ``makeInference``).\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the vertices are not stored (see `pyagrum.CNMonteCarloSampling.storeVertices`), if the results are not up\n"
+		"    to date (see ``makeInference``), or for a variable that is not binary with `pyagrum.CNGL2U`.\n"
+		"pyagrum.NotFound\n"
+		"    If the node does not belong to the credal network.\n"
+		"\n"
+		""},
+	 { "CNMonteCarloSampling__insertModalsFile", _wrap_CNMonteCarloSampling__insertModalsFile, METH_VARARGS, NULL},
 	 { "CNMonteCarloSampling_setVerbosity", _wrap_CNMonteCarloSampling_setVerbosity, METH_VARARGS, "\n"
 		"\n"
 		"Parameters\n"
@@ -12150,24 +24840,16 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "CNMonteCarloSampling__asIApproximationSchemeConfiguration", _wrap_CNMonteCarloSampling__asIApproximationSchemeConfiguration, METH_O, NULL},
-	 { "CNMonteCarloSampling_setRepetitiveInd", _wrap_CNMonteCarloSampling_setRepetitiveInd, METH_VARARGS, "\n"
+	 { "CNMonteCarloSampling_posteriorMax", _wrap_CNMonteCarloSampling_posteriorMax, METH_VARARGS, "\n"
 		"\n"
-		"Parameters\n"
-		"----------\n"
-		"flag : bool\n"
-		"    True if repetitive independence is to be used, false otherwise. Only usefull with dynamic networks.\n"
-		"\n"
-		""},
-	 { "CNMonteCarloSampling_marginalMax", _wrap_CNMonteCarloSampling_marginalMax, METH_VARARGS, "\n"
-		"\n"
-		"Get the upper marginals of a given node id.\n"
+		"Get the upper bounds of the posterior of a variable.\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
 		"id : int\n"
-		"    the node id which upper marginals we want.\n"
+		"    the node id of the variable.\n"
 		"varName : str\n"
-		"    the variable name which upper marginals we want.\n"
+		"    the name of the variable.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
@@ -12176,20 +24858,22 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Raises\n"
 		"------\n"
-		"  pyagrum.NotFound\n"
-		"    If the node does not belong to the Credal network\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the results are not up to date (see ``makeInference``).\n"
+		"pyagrum.NotFound\n"
+		"    If the node does not belong to the credal network.\n"
 		"\n"
 		""},
-	 { "CNMonteCarloSampling_marginalMin", _wrap_CNMonteCarloSampling_marginalMin, METH_VARARGS, "\n"
+	 { "CNMonteCarloSampling_posteriorMin", _wrap_CNMonteCarloSampling_posteriorMin, METH_VARARGS, "\n"
 		"\n"
-		"Get the lower marginals of a given node id.\n"
+		"Get the lower bounds of the posterior of a variable.\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
 		"id : int\n"
-		"    the node id which lower marginals we want.\n"
+		"    the node id of the variable.\n"
 		"varName : str\n"
-		"    the variable name which lower marginals we want.\n"
+		"    the name of the variable.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
@@ -12198,23 +24882,181 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Raises\n"
 		"------\n"
-		"  pyagrum.NotFound\n"
-		"    If the node does not belong to the Credal network\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the results are not up to date (see ``makeInference``).\n"
+		"pyagrum.NotFound\n"
+		"    If the node does not belong to the credal network.\n"
 		"\n"
 		""},
-	 { "CNMonteCarloSampling_insertModalsFile", _wrap_CNMonteCarloSampling_insertModalsFile, METH_VARARGS, "\n"
+	 { "CNMonteCarloSampling_posteriorBounds", _wrap_CNMonteCarloSampling_posteriorBounds, METH_VARARGS, "\n"
 		"\n"
-		"Insert variables modalities from file to compute expectations.\n"
+		"Get the lower and upper bounds of the posterior of a variable.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id : int\n"
+		"    the node id of the variable.\n"
+		"name : str\n"
+		"    the name of the variable.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"tuple[pyagrum.Tensor, pyagrum.Tensor]\n"
+		"    the lower bounds and the upper bounds of the probability of each value of the variable (after ``makeInference``),\n"
+		"    as given by ``posteriorMin`` and ``posteriorMax``.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the results are not up to date (see ``makeInference``).\n"
+		"pyagrum.NotFound\n"
+		"    If the node does not belong to the credal network.\n"
+		"\n"
+		""},
+	 { "CNMonteCarloSampling_setNumberOfThreads", _wrap_CNMonteCarloSampling_setNumberOfThreads, METH_VARARGS, "\n"
+		"\n"
+		"Set the number of threads used by the inference.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"nb : int\n"
+		"    the number of threads; 0 makes the engine use aGrUM's default number of threads again.\n"
+		"\n"
+		""},
+	 { "CNMonteCarloSampling_getNumberOfThreads", _wrap_CNMonteCarloSampling_getNumberOfThreads, METH_O, "\n"
+		"\n"
+		"Get the number of threads used by the inference.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"int\n"
+		"    the number of threads used by the inference.\n"
+		"\n"
+		""},
+	 { "CNMonteCarloSampling_isGumNumberOfThreadsOverriden", _wrap_CNMonteCarloSampling_isGumNumberOfThreadsOverriden, METH_O, "\n"
+		"\n"
+		"Indicates whether the engine overrides aGrUM's default number of threads (see `pyagrum.CNMonteCarloSampling.setNumberOfThreads`).\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"bool\n"
+		"    True if a number of threads was given to the engine.\n"
+		"\n"
+		""},
+	 { "CNMonteCarloSampling_storeVertices", _wrap_CNMonteCarloSampling_storeVertices, METH_VARARGS, "\n"
+		"\n"
+		"Store or not the vertices of the credal sets of the posteriors during the next inferences, or tell if they are stored.\n"
+		"The bounds of the posteriors and the expectations are the same in both cases. With `pyagrum.CNMonteCarloSampling`, the\n"
+		"stored vertices describe only a part of the credal set (see ``posteriorVertices``).\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"value : bool\n"
+		"    True to store the vertices (it erases the vertices already stored), False otherwise. Without argument, the\n"
+		"    method returns the current setting.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"bool | None\n"
+		"    without argument, True if the vertices are stored.\n"
+		"\n"
+		""},
+	 { "CNMonteCarloSampling_saveVertices", _wrap_CNMonteCarloSampling_saveVertices, METH_VARARGS, "\n"
+		"\n"
+		"Save the vertices of the credal sets of the posteriors in a file: for each variable, its name then one line per vertex.\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
 		"path : str\n"
-		"    The path to the modalities file.\n"
+		"    the path to the file.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the vertices are not stored (see ``storeVertices``) or if the results are not up to date (see\n"
+		"    ``makeInference``).\n"
+		"pyagrum.IOError\n"
+		"    If the file cannot be written.\n"
 		"\n"
 		""},
-	 { "CNMonteCarloSampling_dynamicExpMax", _wrap_CNMonteCarloSampling_dynamicExpMax, METH_VARARGS, "\n"
+	 { "CNMonteCarloSampling_posteriorsToString", _wrap_CNMonteCarloSampling_posteriorsToString, METH_O, "\n"
+		"\n"
+		"The lower and upper posterior probabilities of every state of every variable, one line per state:\n"
+		"``P(X=x|e) = [min, max]``.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"str\n"
+		"    the bounds of the posterior probabilities\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the results are not up to date (see ``makeInference``).\n"
+		"\n"
+		""},
+	 { "CNMonteCarloSampling_expectationMin", _wrap_CNMonteCarloSampling_expectationMin, METH_VARARGS, "\n"
+		"\n"
+		"Get the lower bound of the expectation of a numerical variable.\n"
+		"\n"
+		"The expectation of a variable is the sum of the numerical values of its states (the middle of the interval for a\n"
+		"`pyagrum.DiscretizedVariable`) weighted by their probabilities. Its bounds are computed for every numerical\n"
+		"variable during ``makeInference``.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id : int\n"
+		"    the node id of the variable.\n"
+		"varName : str\n"
+		"    the name of the variable.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"float\n"
+		"    the lower bound of the expectation of the variable (after ``makeInference``).\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the results are not up to date (see ``makeInference``).\n"
+		"pyagrum.ArgumentError\n"
+		"    If the variable is not numerical (a `pyagrum.LabelizedVariable`).\n"
+		"\n"
+		""},
+	 { "CNMonteCarloSampling_expectationMax", _wrap_CNMonteCarloSampling_expectationMax, METH_VARARGS, "\n"
+		"\n"
+		"Get the upper bound of the expectation of a numerical variable.\n"
+		"\n"
+		"The expectation of a variable is the sum of the numerical values of its states (the middle of the interval for a\n"
+		"`pyagrum.DiscretizedVariable`) weighted by their probabilities. Its bounds are computed for every numerical\n"
+		"variable during ``makeInference``.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id : int\n"
+		"    the node id of the variable.\n"
+		"varName : str\n"
+		"    the name of the variable.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"float\n"
+		"    the upper bound of the expectation of the variable (after ``makeInference``).\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the results are not up to date (see ``makeInference``).\n"
+		"pyagrum.ArgumentError\n"
+		"    If the variable is not numerical (a `pyagrum.LabelizedVariable`).\n"
+		"\n"
+		""},
+	 { "CNMonteCarloSampling_dynamicExpectationMax", _wrap_CNMonteCarloSampling_dynamicExpectationMax, METH_VARARGS, "\n"
 		"\n"
 		"Get the upper dynamic expectation of a given variable prefix.\n"
+		"\n"
+		"The variables ``temp_0``, ..., ``temp_T`` form the dynamic variable ``temp`` only if their steps are exactly 0, ..., T;\n"
+		"otherwise, and for any other numerical variable, the name of the variable gives its single expectation.\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
@@ -12223,13 +25065,23 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Returns\n"
 		"-------\n"
-		"float\n"
-		"    a constant reference to the variable upper expectation over all time steps.\n"
+		"tuple[float, ...]\n"
+		"    the upper expectation of the variable at each time step (a single value for a variable which is not dynamic).\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If there is no expectation for this name (unknown name, or variable which is not numerical).\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the results are not up to date (see ``makeInference``).\n"
 		"\n"
 		""},
-	 { "CNMonteCarloSampling_dynamicExpMin", _wrap_CNMonteCarloSampling_dynamicExpMin, METH_VARARGS, "\n"
+	 { "CNMonteCarloSampling_dynamicExpectationMin", _wrap_CNMonteCarloSampling_dynamicExpectationMin, METH_VARARGS, "\n"
 		"\n"
 		"Get the lower dynamic expectation of a given variable prefix.\n"
+		"\n"
+		"The variables ``temp_0``, ..., ``temp_T`` form the dynamic variable ``temp`` only if their steps are exactly 0, ..., T;\n"
+		"otherwise, and for any other numerical variable, the name of the variable gives its single expectation.\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
@@ -12238,8 +25090,15 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Returns\n"
 		"-------\n"
-		"float\n"
-		"    a constant reference to the variable lower expectation over all time steps.\n"
+		"tuple[float, ...]\n"
+		"    the lower expectation of the variable at each time step (a single value for a variable which is not dynamic).\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If there is no expectation for this name (unknown name, or variable which is not numerical).\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the results are not up to date (see ``makeInference``).\n"
 		"\n"
 		""},
 	 { "CNMonteCarloSampling_eraseAllEvidence", _wrap_CNMonteCarloSampling_eraseAllEvidence, METH_O, "\n"
@@ -12247,6 +25106,20 @@ static PyMethodDef SwigMethods[] = {
 		"Erase all inference related data to perform another one.\n"
 		"\n"
 		"You need to insert evidence again if needed but modalities are kept. You can insert new ones by using the appropriate method which will delete the old ones.\n"
+		"\n"
+		""},
+	 { "CNMonteCarloSampling_invalidateTensors", _wrap_CNMonteCarloSampling_invalidateTensors, METH_O, "\n"
+		"\n"
+		"Tells the inference that the credal sets of its credal net changed.\n"
+		"\n"
+		"The inference is not notified of the changes of its credal net (``setVertices``, ``setInterval``,\n"
+		"``setLinearConstraints``, ``contaminate``...). After this call, its results are out of date and the\n"
+		"next ``makeInference`` uses the current credal sets; the evidence is kept.\n"
+		"\n"
+		"Warnings\n"
+		"--------\n"
+		"The variables and the arcs of the credal net must be the same: if they changed, or if another credal net was loaded\n"
+		"in it, create a new inference.\n"
 		"\n"
 		""},
 	 { "CNMonteCarloSampling_addEvidence", _wrap_CNMonteCarloSampling_addEvidence, METH_VARARGS, "\n"
@@ -12260,8 +25133,103 @@ static PyMethodDef SwigMethods[] = {
 		"val_or_label : int | str\n"
 		"    the value index or label for the evidence\n"
 		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.InvalidArgument\n"
+		"    If the variable already has an evidence, if the index is not in its domain, or if a soft evidence does not have one\n"
+		"    value per state or has only null values.\n"
+		"pyagrum.NotFound\n"
+		"    If no variable has this name, or if the label is not a value of the variable.\n"
+		"pyagrum.UndefinedElement\n"
+		"    If the id is not the id of a node.\n"
+		"\n"
+		"Notes\n"
+		"-----\n"
+		"The evidence is on a variable of the credal network (of ``srcBN()``). With `pyagrum.CNLoopyPropagation` and\n"
+		"`pyagrum.CNGL2U`, a soft evidence makes ``makeInference`` raise `pyagrum.OperationNotAllowed`. A tensor given as\n"
+		"evidence must be over a single variable, with the domain size of the variable of the credal network of the same name\n"
+		"(`pyagrum.InvalidArgument` otherwise).\n"
+		"\n"
 		""},
-	 { "CNMonteCarloSampling_CN", _wrap_CNMonteCarloSampling_CN, METH_O, "\n"
+	 { "CNMonteCarloSampling_chgEvidence", _wrap_CNMonteCarloSampling_chgEvidence, METH_VARARGS, "\n"
+		"\n"
+		"Change the value of an already existing evidence on a node (might be soft or hard).\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id : int\n"
+		"    a node Id\n"
+		"nodeName : str\n"
+		"    a node name\n"
+		"val : int | str\n"
+		"    a node value or the label of the node value\n"
+		"vals : list of float\n"
+		"    a likelihood\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.InvalidArgument\n"
+		"    If the node does not already have an evidence\n"
+		"pyagrum.InvalidArgument\n"
+		"    If val is not a value for the node\n"
+		"pyagrum.InvalidArgument\n"
+		"    If the size of vals is different from the domain size of the node\n"
+		"pyagrum.InvalidArgument\n"
+		"    If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not changed)\n"
+		"pyagrum.UndefinedElement\n"
+		"    If the node Id does not belong to the credal network\n"
+		"pyagrum.NotFound\n"
+		"    If nodeName is not the name of a node\n"
+		"\n"
+		""},
+	 { "CNMonteCarloSampling_eraseEvidence", _wrap_CNMonteCarloSampling_eraseEvidence, METH_VARARGS, "\n"
+		"\n"
+		"Remove the evidence, if any, corresponding to the node Id or name.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id : int\n"
+		"    a node Id\n"
+		"nodeName : str\n"
+		"    a node name\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If nodeName is not the name of a node (an unknown node Id is not an error: nothing is removed)\n"
+		"\n"
+		""},
+	 { "CNMonteCarloSampling_hasEvidence", _wrap_CNMonteCarloSampling_hasEvidence, METH_VARARGS, "\n"
+		"\n"
+		"Indicates whether a node has received evidence or, without argument, whether at least one node has.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id : int, optional\n"
+		"    a node Id\n"
+		"nodeName : str, optional\n"
+		"    a node name\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"bool\n"
+		"    True if the node (or at least one node, without argument) has received evidence\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)\n"
+		"\n"
+		""},
+	 { "CNMonteCarloSampling_nbrEvidence", _wrap_CNMonteCarloSampling_nbrEvidence, METH_O, "\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"int\n"
+		"    the number of nodes with an evidence\n"
+		"\n"
+		""},
+	 { "CNMonteCarloSampling_credalNet", _wrap_CNMonteCarloSampling_credalNet, METH_O, "\n"
 		"\n"
 		"Return the credal network used by this inference engine.\n"
 		"\n"
@@ -12277,6 +25245,22 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Starts the inference.\n"
 		"\n"
+		"The results (bounds of the posteriors and of the expectations, vertices) are those of the last inference. A change of\n"
+		"the evidence makes them out of date: reading them raises `pyagrum.OperationNotAllowed` and the next inference starts\n"
+		"again from scratch. With the same evidence, a new inference of `pyagrum.CNMonteCarloSampling` adds its samples to the\n"
+		"former ones.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.IncompatibleEvidence\n"
+		"    If the evidence is impossible.\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If an evidence is soft, for `pyagrum.CNLoopyPropagation` and `pyagrum.CNGL2U`.\n"
+		"\n"
+		"Notes\n"
+		"-----\n"
+		"Unlike the inferences in Bayes nets, reading a result never launches the inference: a credal inference may be costly.\n"
+		"\n"
 		""},
 	 { "CNLoopyPropagation_insertEvidenceFile", _wrap_CNLoopyPropagation_insertEvidenceFile, METH_VARARGS, "\n"
 		"\n"
@@ -12286,6 +25270,13 @@ static PyMethodDef SwigMethods[] = {
 		"----------\n"
 		"path : str\n"
 		"    the path to the evidence file.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.GumIOError\n"
+		"    If the file can not be opened.\n"
+		"pyagrum.InvalidArgument\n"
+		"    If a value of the file is not a number.\n"
 		"\n"
 		""},
 	 { "CNLoopyPropagation_inferenceType", _wrap_CNLoopyPropagation_inferenceType, METH_VARARGS, "\n"
@@ -12298,6 +25289,53 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "new_CNLoopyPropagation", _wrap_new_CNLoopyPropagation, METH_O, NULL},
 	 { "delete_CNLoopyPropagation", _wrap_delete_CNLoopyPropagation, METH_O, NULL},
+	 { "CNLoopyPropagation_engineName", _wrap_CNLoopyPropagation_engineName, METH_O, "\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"str\n"
+		"    the name of the inference algorithm (the name of its class, e.g. ``CNMonteCarloSampling``)\n"
+		"\n"
+		""},
+	 { "CNLoopyPropagation___repr__", _wrap_CNLoopyPropagation___repr__, METH_O, NULL},
+	 { "CNLoopyPropagation___str__", _wrap_CNLoopyPropagation___str__, METH_O, NULL},
+	 { "CNLoopyPropagation_posteriorVertices", _wrap_CNLoopyPropagation_posteriorVertices, METH_VARARGS, "\n"
+		"\n"
+		"Get the vertices of the credal set of the posterior of a variable, found by the inference.\n"
+		"\n"
+		"Each vertex is a posterior of the variable. `pyagrum.CNMonteCarloSampling` keeps the posteriors of the sampled Bayes\n"
+		"nets that reach a bound (up to 1e-6, the key ``epsilonStandard`` of the section ``core`` of `pyagrum.config`);\n"
+		"`pyagrum.CNLoopyPropagation` (binary variables) gives the two vertices of the bounds.\n"
+		"\n"
+		"Warnings\n"
+		"--------\n"
+		"With `pyagrum.CNMonteCarloSampling` and a variable of 3 states or more, these vertices describe only a part of the\n"
+		"credal set: a posterior which is a vertex of the credal set but reaches no bound is not kept. The part is small when each\n"
+		"bound is reached by a single sample, as usual for a variable with several parents: about 2 vertices per state. The bounds\n"
+		"(``posteriorMin``, ``posteriorMax``) and the expectations use every sample, and must not be computed from the vertices.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id : int\n"
+		"    the node id of the variable.\n"
+		"varName : str\n"
+		"    the name of the variable.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"list[pyagrum.Tensor]\n"
+		"    one tensor over the variable per vertex (after ``makeInference``).\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the vertices are not stored (see `pyagrum.CNMonteCarloSampling.storeVertices`), if the results are not up\n"
+		"    to date (see ``makeInference``), or for a variable that is not binary with `pyagrum.CNGL2U`.\n"
+		"pyagrum.NotFound\n"
+		"    If the node does not belong to the credal network.\n"
+		"\n"
+		""},
+	 { "CNLoopyPropagation__insertModalsFile", _wrap_CNLoopyPropagation__insertModalsFile, METH_VARARGS, NULL},
 	 { "CNLoopyPropagation__saveInference", _wrap_CNLoopyPropagation__saveInference, METH_VARARGS, NULL},
 	 { "CNLoopyPropagation_setVerbosity", _wrap_CNLoopyPropagation_setVerbosity, METH_VARARGS, "\n"
 		"\n"
@@ -12530,24 +25568,16 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		""},
 	 { "CNLoopyPropagation__asIApproximationSchemeConfiguration", _wrap_CNLoopyPropagation__asIApproximationSchemeConfiguration, METH_O, NULL},
-	 { "CNLoopyPropagation_setRepetitiveInd", _wrap_CNLoopyPropagation_setRepetitiveInd, METH_VARARGS, "\n"
+	 { "CNLoopyPropagation_posteriorMax", _wrap_CNLoopyPropagation_posteriorMax, METH_VARARGS, "\n"
 		"\n"
-		"Parameters\n"
-		"----------\n"
-		"flag : bool\n"
-		"    True if repetitive independence is to be used, false otherwise. Only usefull with dynamic networks.\n"
-		"\n"
-		""},
-	 { "CNLoopyPropagation_marginalMax", _wrap_CNLoopyPropagation_marginalMax, METH_VARARGS, "\n"
-		"\n"
-		"Get the upper marginals of a given node id.\n"
+		"Get the upper bounds of the posterior of a variable.\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
 		"id : int\n"
-		"    the node id which upper marginals we want.\n"
+		"    the node id of the variable.\n"
 		"varName : str\n"
-		"    the variable name which upper marginals we want.\n"
+		"    the name of the variable.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
@@ -12556,20 +25586,22 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Raises\n"
 		"------\n"
-		"  pyagrum.NotFound\n"
-		"    If the node does not belong to the Credal network\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the results are not up to date (see ``makeInference``).\n"
+		"pyagrum.NotFound\n"
+		"    If the node does not belong to the credal network.\n"
 		"\n"
 		""},
-	 { "CNLoopyPropagation_marginalMin", _wrap_CNLoopyPropagation_marginalMin, METH_VARARGS, "\n"
+	 { "CNLoopyPropagation_posteriorMin", _wrap_CNLoopyPropagation_posteriorMin, METH_VARARGS, "\n"
 		"\n"
-		"Get the lower marginals of a given node id.\n"
+		"Get the lower bounds of the posterior of a variable.\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
 		"id : int\n"
-		"    the node id which lower marginals we want.\n"
+		"    the node id of the variable.\n"
 		"varName : str\n"
-		"    the variable name which lower marginals we want.\n"
+		"    the name of the variable.\n"
 		"\n"
 		"Returns\n"
 		"-------\n"
@@ -12578,23 +25610,181 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Raises\n"
 		"------\n"
-		"  pyagrum.NotFound\n"
-		"    If the node does not belong to the Credal network\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the results are not up to date (see ``makeInference``).\n"
+		"pyagrum.NotFound\n"
+		"    If the node does not belong to the credal network.\n"
 		"\n"
 		""},
-	 { "CNLoopyPropagation_insertModalsFile", _wrap_CNLoopyPropagation_insertModalsFile, METH_VARARGS, "\n"
+	 { "CNLoopyPropagation_posteriorBounds", _wrap_CNLoopyPropagation_posteriorBounds, METH_VARARGS, "\n"
 		"\n"
-		"Insert variables modalities from file to compute expectations.\n"
+		"Get the lower and upper bounds of the posterior of a variable.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id : int\n"
+		"    the node id of the variable.\n"
+		"name : str\n"
+		"    the name of the variable.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"tuple[pyagrum.Tensor, pyagrum.Tensor]\n"
+		"    the lower bounds and the upper bounds of the probability of each value of the variable (after ``makeInference``),\n"
+		"    as given by ``posteriorMin`` and ``posteriorMax``.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the results are not up to date (see ``makeInference``).\n"
+		"pyagrum.NotFound\n"
+		"    If the node does not belong to the credal network.\n"
+		"\n"
+		""},
+	 { "CNLoopyPropagation_setNumberOfThreads", _wrap_CNLoopyPropagation_setNumberOfThreads, METH_VARARGS, "\n"
+		"\n"
+		"Set the number of threads used by the inference.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"nb : int\n"
+		"    the number of threads; 0 makes the engine use aGrUM's default number of threads again.\n"
+		"\n"
+		""},
+	 { "CNLoopyPropagation_getNumberOfThreads", _wrap_CNLoopyPropagation_getNumberOfThreads, METH_O, "\n"
+		"\n"
+		"Get the number of threads used by the inference.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"int\n"
+		"    the number of threads used by the inference.\n"
+		"\n"
+		""},
+	 { "CNLoopyPropagation_isGumNumberOfThreadsOverriden", _wrap_CNLoopyPropagation_isGumNumberOfThreadsOverriden, METH_O, "\n"
+		"\n"
+		"Indicates whether the engine overrides aGrUM's default number of threads (see `pyagrum.CNMonteCarloSampling.setNumberOfThreads`).\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"bool\n"
+		"    True if a number of threads was given to the engine.\n"
+		"\n"
+		""},
+	 { "CNLoopyPropagation_storeVertices", _wrap_CNLoopyPropagation_storeVertices, METH_VARARGS, "\n"
+		"\n"
+		"Store or not the vertices of the credal sets of the posteriors during the next inferences, or tell if they are stored.\n"
+		"The bounds of the posteriors and the expectations are the same in both cases. With `pyagrum.CNMonteCarloSampling`, the\n"
+		"stored vertices describe only a part of the credal set (see ``posteriorVertices``).\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"value : bool\n"
+		"    True to store the vertices (it erases the vertices already stored), False otherwise. Without argument, the\n"
+		"    method returns the current setting.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"bool | None\n"
+		"    without argument, True if the vertices are stored.\n"
+		"\n"
+		""},
+	 { "CNLoopyPropagation_saveVertices", _wrap_CNLoopyPropagation_saveVertices, METH_VARARGS, "\n"
+		"\n"
+		"Save the vertices of the credal sets of the posteriors in a file: for each variable, its name then one line per vertex.\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
 		"path : str\n"
-		"    The path to the modalities file.\n"
+		"    the path to the file.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the vertices are not stored (see ``storeVertices``) or if the results are not up to date (see\n"
+		"    ``makeInference``).\n"
+		"pyagrum.IOError\n"
+		"    If the file cannot be written.\n"
 		"\n"
 		""},
-	 { "CNLoopyPropagation_dynamicExpMax", _wrap_CNLoopyPropagation_dynamicExpMax, METH_VARARGS, "\n"
+	 { "CNLoopyPropagation_posteriorsToString", _wrap_CNLoopyPropagation_posteriorsToString, METH_O, "\n"
+		"\n"
+		"The lower and upper posterior probabilities of every state of every variable, one line per state:\n"
+		"``P(X=x|e) = [min, max]``.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"str\n"
+		"    the bounds of the posterior probabilities\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the results are not up to date (see ``makeInference``).\n"
+		"\n"
+		""},
+	 { "CNLoopyPropagation_expectationMin", _wrap_CNLoopyPropagation_expectationMin, METH_VARARGS, "\n"
+		"\n"
+		"Get the lower bound of the expectation of a numerical variable.\n"
+		"\n"
+		"The expectation of a variable is the sum of the numerical values of its states (the middle of the interval for a\n"
+		"`pyagrum.DiscretizedVariable`) weighted by their probabilities. Its bounds are computed for every numerical\n"
+		"variable during ``makeInference``.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id : int\n"
+		"    the node id of the variable.\n"
+		"varName : str\n"
+		"    the name of the variable.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"float\n"
+		"    the lower bound of the expectation of the variable (after ``makeInference``).\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the results are not up to date (see ``makeInference``).\n"
+		"pyagrum.ArgumentError\n"
+		"    If the variable is not numerical (a `pyagrum.LabelizedVariable`).\n"
+		"\n"
+		""},
+	 { "CNLoopyPropagation_expectationMax", _wrap_CNLoopyPropagation_expectationMax, METH_VARARGS, "\n"
+		"\n"
+		"Get the upper bound of the expectation of a numerical variable.\n"
+		"\n"
+		"The expectation of a variable is the sum of the numerical values of its states (the middle of the interval for a\n"
+		"`pyagrum.DiscretizedVariable`) weighted by their probabilities. Its bounds are computed for every numerical\n"
+		"variable during ``makeInference``.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id : int\n"
+		"    the node id of the variable.\n"
+		"varName : str\n"
+		"    the name of the variable.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"float\n"
+		"    the upper bound of the expectation of the variable (after ``makeInference``).\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the results are not up to date (see ``makeInference``).\n"
+		"pyagrum.ArgumentError\n"
+		"    If the variable is not numerical (a `pyagrum.LabelizedVariable`).\n"
+		"\n"
+		""},
+	 { "CNLoopyPropagation_dynamicExpectationMax", _wrap_CNLoopyPropagation_dynamicExpectationMax, METH_VARARGS, "\n"
 		"\n"
 		"Get the upper dynamic expectation of a given variable prefix.\n"
+		"\n"
+		"The variables ``temp_0``, ..., ``temp_T`` form the dynamic variable ``temp`` only if their steps are exactly 0, ..., T;\n"
+		"otherwise, and for any other numerical variable, the name of the variable gives its single expectation.\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
@@ -12603,13 +25793,23 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Returns\n"
 		"-------\n"
-		"float\n"
-		"    a constant reference to the variable upper expectation over all time steps.\n"
+		"tuple[float, ...]\n"
+		"    the upper expectation of the variable at each time step (a single value for a variable which is not dynamic).\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If there is no expectation for this name (unknown name, or variable which is not numerical).\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the results are not up to date (see ``makeInference``).\n"
 		"\n"
 		""},
-	 { "CNLoopyPropagation_dynamicExpMin", _wrap_CNLoopyPropagation_dynamicExpMin, METH_VARARGS, "\n"
+	 { "CNLoopyPropagation_dynamicExpectationMin", _wrap_CNLoopyPropagation_dynamicExpectationMin, METH_VARARGS, "\n"
 		"\n"
 		"Get the lower dynamic expectation of a given variable prefix.\n"
+		"\n"
+		"The variables ``temp_0``, ..., ``temp_T`` form the dynamic variable ``temp`` only if their steps are exactly 0, ..., T;\n"
+		"otherwise, and for any other numerical variable, the name of the variable gives its single expectation.\n"
 		"\n"
 		"Parameters\n"
 		"----------\n"
@@ -12618,8 +25818,15 @@ static PyMethodDef SwigMethods[] = {
 		"\n"
 		"Returns\n"
 		"-------\n"
-		"float\n"
-		"    a constant reference to the variable lower expectation over all time steps.\n"
+		"tuple[float, ...]\n"
+		"    the lower expectation of the variable at each time step (a single value for a variable which is not dynamic).\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If there is no expectation for this name (unknown name, or variable which is not numerical).\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the results are not up to date (see ``makeInference``).\n"
 		"\n"
 		""},
 	 { "CNLoopyPropagation_eraseAllEvidence", _wrap_CNLoopyPropagation_eraseAllEvidence, METH_O, "\n"
@@ -12627,6 +25834,20 @@ static PyMethodDef SwigMethods[] = {
 		"Erase all inference related data to perform another one.\n"
 		"\n"
 		"You need to insert evidence again if needed but modalities are kept. You can insert new ones by using the appropriate method which will delete the old ones.\n"
+		"\n"
+		""},
+	 { "CNLoopyPropagation_invalidateTensors", _wrap_CNLoopyPropagation_invalidateTensors, METH_O, "\n"
+		"\n"
+		"Tells the inference that the credal sets of its credal net changed.\n"
+		"\n"
+		"The inference is not notified of the changes of its credal net (``setVertices``, ``setInterval``,\n"
+		"``setLinearConstraints``, ``contaminate``...). After this call, its results are out of date and the\n"
+		"next ``makeInference`` uses the current credal sets; the evidence is kept.\n"
+		"\n"
+		"Warnings\n"
+		"--------\n"
+		"The variables and the arcs of the credal net must be the same: if they changed, or if another credal net was loaded\n"
+		"in it, create a new inference.\n"
 		"\n"
 		""},
 	 { "CNLoopyPropagation_addEvidence", _wrap_CNLoopyPropagation_addEvidence, METH_VARARGS, "\n"
@@ -12640,8 +25861,103 @@ static PyMethodDef SwigMethods[] = {
 		"val_or_label : int | str\n"
 		"    the value index or label for the evidence\n"
 		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.InvalidArgument\n"
+		"    If the variable already has an evidence, if the index is not in its domain, or if a soft evidence does not have one\n"
+		"    value per state or has only null values.\n"
+		"pyagrum.NotFound\n"
+		"    If no variable has this name, or if the label is not a value of the variable.\n"
+		"pyagrum.UndefinedElement\n"
+		"    If the id is not the id of a node.\n"
+		"\n"
+		"Notes\n"
+		"-----\n"
+		"The evidence is on a variable of the credal network (of ``srcBN()``). With `pyagrum.CNLoopyPropagation` and\n"
+		"`pyagrum.CNGL2U`, a soft evidence makes ``makeInference`` raise `pyagrum.OperationNotAllowed`. A tensor given as\n"
+		"evidence must be over a single variable, with the domain size of the variable of the credal network of the same name\n"
+		"(`pyagrum.InvalidArgument` otherwise).\n"
+		"\n"
 		""},
-	 { "CNLoopyPropagation_CN", _wrap_CNLoopyPropagation_CN, METH_O, "\n"
+	 { "CNLoopyPropagation_chgEvidence", _wrap_CNLoopyPropagation_chgEvidence, METH_VARARGS, "\n"
+		"\n"
+		"Change the value of an already existing evidence on a node (might be soft or hard).\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id : int\n"
+		"    a node Id\n"
+		"nodeName : str\n"
+		"    a node name\n"
+		"val : int | str\n"
+		"    a node value or the label of the node value\n"
+		"vals : list of float\n"
+		"    a likelihood\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.InvalidArgument\n"
+		"    If the node does not already have an evidence\n"
+		"pyagrum.InvalidArgument\n"
+		"    If val is not a value for the node\n"
+		"pyagrum.InvalidArgument\n"
+		"    If the size of vals is different from the domain size of the node\n"
+		"pyagrum.InvalidArgument\n"
+		"    If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not changed)\n"
+		"pyagrum.UndefinedElement\n"
+		"    If the node Id does not belong to the credal network\n"
+		"pyagrum.NotFound\n"
+		"    If nodeName is not the name of a node\n"
+		"\n"
+		""},
+	 { "CNLoopyPropagation_eraseEvidence", _wrap_CNLoopyPropagation_eraseEvidence, METH_VARARGS, "\n"
+		"\n"
+		"Remove the evidence, if any, corresponding to the node Id or name.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id : int\n"
+		"    a node Id\n"
+		"nodeName : str\n"
+		"    a node name\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If nodeName is not the name of a node (an unknown node Id is not an error: nothing is removed)\n"
+		"\n"
+		""},
+	 { "CNLoopyPropagation_hasEvidence", _wrap_CNLoopyPropagation_hasEvidence, METH_VARARGS, "\n"
+		"\n"
+		"Indicates whether a node has received evidence or, without argument, whether at least one node has.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id : int, optional\n"
+		"    a node Id\n"
+		"nodeName : str, optional\n"
+		"    a node name\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"bool\n"
+		"    True if the node (or at least one node, without argument) has received evidence\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)\n"
+		"\n"
+		""},
+	 { "CNLoopyPropagation_nbrEvidence", _wrap_CNLoopyPropagation_nbrEvidence, METH_O, "\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"int\n"
+		"    the number of nodes with an evidence\n"
+		"\n"
+		""},
+	 { "CNLoopyPropagation_credalNet", _wrap_CNLoopyPropagation_credalNet, METH_O, "\n"
 		"\n"
 		"Return the credal network used by this inference engine.\n"
 		"\n"
@@ -12653,6 +25969,784 @@ static PyMethodDef SwigMethods[] = {
 		""},
 	 { "CNLoopyPropagation_swigregister", CNLoopyPropagation_swigregister, METH_O, NULL},
 	 { "CNLoopyPropagation_swiginit", CNLoopyPropagation_swiginit, METH_VARARGS, NULL},
+	 { "new_CNGL2U", _wrap_new_CNGL2U, METH_O, NULL},
+	 { "delete_CNGL2U", _wrap_delete_CNGL2U, METH_O, NULL},
+	 { "CNGL2U_makeInference", _wrap_CNGL2U_makeInference, METH_O, "\n"
+		"\n"
+		"Starts the inference.\n"
+		"\n"
+		"The results (bounds of the posteriors and of the expectations, vertices) are those of the last inference. A change of\n"
+		"the evidence makes them out of date: reading them raises `pyagrum.OperationNotAllowed` and the next inference starts\n"
+		"again from scratch. With the same evidence, a new inference of `pyagrum.CNMonteCarloSampling` adds its samples to the\n"
+		"former ones.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.IncompatibleEvidence\n"
+		"    If the evidence is impossible.\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If an evidence is soft, for `pyagrum.CNLoopyPropagation` and `pyagrum.CNGL2U`.\n"
+		"\n"
+		"Notes\n"
+		"-----\n"
+		"Unlike the inferences in Bayes nets, reading a result never launches the inference: a credal inference may be costly.\n"
+		"\n"
+		""},
+	 { "CNGL2U_insertEvidenceFile", _wrap_CNGL2U_insertEvidenceFile, METH_VARARGS, "\n"
+		"\n"
+		"Insert evidence from file.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"path : str\n"
+		"    the path to the evidence file.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.GumIOError\n"
+		"    If the file can not be opened.\n"
+		"pyagrum.InvalidArgument\n"
+		"    If a value of the file is not a number.\n"
+		"\n"
+		""},
+	 { "CNGL2U_engineName", _wrap_CNGL2U_engineName, METH_O, "\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"str\n"
+		"    the name of the inference algorithm (the name of its class, e.g. ``CNMonteCarloSampling``)\n"
+		"\n"
+		""},
+	 { "CNGL2U_controlledCN", _wrap_CNGL2U_controlledCN, METH_O, "\n"
+		"\n"
+		"The credal network with its control nodes, equivalent to the credal network of the inference.\n"
+		"\n"
+		"For a variable ``X`` whose credal sets are not all precise, the control node ``X-c`` has one state per vertex of the\n"
+		"credal sets of ``X``. It takes the parents of ``X`` and is its only parent: given a state of ``X-c``, the distribution\n"
+		"of ``X`` is this vertex.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"pyagrum.CredalNet\n"
+		"    a new credal network, built from the credal network of the inference (when the inference was built, or at its\n"
+		"    last ``invalidateTensors``).\n"
+		"\n"
+		""},
+	 { "CNGL2U_binarizedCN", _wrap_CNGL2U_binarizedCN, METH_O, "\n"
+		"\n"
+		"The binary credal network of the propagation.\n"
+		"\n"
+		"A variable ``X`` of ``controlledCN()`` with more than two states is encoded by binary variables, its bits (named\n"
+		"``X-b0``, ``X-b1``...: the index of the state of ``X`` is the sum of ``bit_b * 2**b``). A binary variable is kept as it\n"
+		"is.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"pyagrum.CredalNet\n"
+		"    a new credal network, built from the credal network of the inference (when the inference was built, or at its\n"
+		"    last ``invalidateTensors``).\n"
+		"\n"
+		""},
+	 { "CNGL2U_bitPosterior", _wrap_CNGL2U_bitPosterior, METH_VARARGS, "\n"
+		"\n"
+		"Get the lower and upper bounds of the posterior of a bit of a variable.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id : int\n"
+		"    the node id of the variable.\n"
+		"name : str\n"
+		"    the name of the variable.\n"
+		"bit : int\n"
+		"    the bit (0 for the lowest one, see `pyagrum.CNGL2U.binarizedCN`).\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"tuple[pyagrum.Tensor, pyagrum.Tensor]\n"
+		"    the lower bounds and the upper bounds of the probability of each value of the bit, over the variable of the\n"
+		"    bit in ``binarizedCN()`` (``X-b0``...); for a binary variable, the bit 0 is the variable itself, as given by\n"
+		"    ``posteriorBounds``.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the results are not up to date (see ``makeInference``).\n"
+		"pyagrum.NotFound\n"
+		"    If the variable does not belong to the credal network.\n"
+		"pyagrum.OutOfBounds\n"
+		"    If the variable has not this bit.\n"
+		"\n"
+		""},
+	 { "CNGL2U___repr__", _wrap_CNGL2U___repr__, METH_O, NULL},
+	 { "CNGL2U___str__", _wrap_CNGL2U___str__, METH_O, NULL},
+	 { "CNGL2U_posteriorVertices", _wrap_CNGL2U_posteriorVertices, METH_VARARGS, "\n"
+		"\n"
+		"Get the vertices of the credal set of the posterior of a variable, found by the inference.\n"
+		"\n"
+		"Each vertex is a posterior of the variable. `pyagrum.CNMonteCarloSampling` keeps the posteriors of the sampled Bayes\n"
+		"nets that reach a bound (up to 1e-6, the key ``epsilonStandard`` of the section ``core`` of `pyagrum.config`);\n"
+		"`pyagrum.CNLoopyPropagation` (binary variables) gives the two vertices of the bounds.\n"
+		"\n"
+		"Warnings\n"
+		"--------\n"
+		"With `pyagrum.CNMonteCarloSampling` and a variable of 3 states or more, these vertices describe only a part of the\n"
+		"credal set: a posterior which is a vertex of the credal set but reaches no bound is not kept. The part is small when each\n"
+		"bound is reached by a single sample, as usual for a variable with several parents: about 2 vertices per state. The bounds\n"
+		"(``posteriorMin``, ``posteriorMax``) and the expectations use every sample, and must not be computed from the vertices.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id : int\n"
+		"    the node id of the variable.\n"
+		"varName : str\n"
+		"    the name of the variable.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"list[pyagrum.Tensor]\n"
+		"    one tensor over the variable per vertex (after ``makeInference``).\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the vertices are not stored (see `pyagrum.CNMonteCarloSampling.storeVertices`), if the results are not up\n"
+		"    to date (see ``makeInference``), or for a variable that is not binary with `pyagrum.CNGL2U`.\n"
+		"pyagrum.NotFound\n"
+		"    If the node does not belong to the credal network.\n"
+		"\n"
+		""},
+	 { "CNGL2U_setVerbosity", _wrap_CNGL2U_setVerbosity, METH_VARARGS, "\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"v : bool\n"
+		"        if True, the error at the start of each period is recorded (see ``history()``)\n"
+		"\n"
+		""},
+	 { "CNGL2U_setEpsilon", _wrap_CNGL2U_setEpsilon, METH_VARARGS, "\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"eps : float\n"
+		"    the epsilon we want to use\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OutOfBounds\n"
+		"    If eps<0\n"
+		"\n"
+		""},
+	 { "CNGL2U_setMinEpsilonRate", _wrap_CNGL2U_setMinEpsilonRate, METH_VARARGS, "\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"rate : float\n"
+		"    the minimal epsilon rate\n"
+		"\n"
+		""},
+	 { "CNGL2U_setMaxIter", _wrap_CNGL2U_setMaxIter, METH_VARARGS, "\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"max : int\n"
+		"    the maximum number of iteration\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OutOfBounds\n"
+		"    If max <= 1\n"
+		"\n"
+		""},
+	 { "CNGL2U_setMaxTime", _wrap_CNGL2U_setMaxTime, METH_VARARGS, "\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"timeout : float\n"
+		"    stopping criterion on timeout (in seconds)\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OutOfBounds\n"
+		"    If timeout<=0.0\n"
+		"\n"
+		""},
+	 { "CNGL2U_setPeriodSize", _wrap_CNGL2U_setPeriodSize, METH_VARARGS, "\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"p : int\n"
+		"    the number of iterations between two checks of the stopping criteria (and between two values of\n"
+		"    ``history()``)\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OutOfBounds\n"
+		"    If p<1\n"
+		"\n"
+		""},
+	 { "CNGL2U_verbosity", _wrap_CNGL2U_verbosity, METH_O, "\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"bool\n"
+		"    True if the verbosity is enabled\n"
+		"\n"
+		""},
+	 { "CNGL2U_epsilon", _wrap_CNGL2U_epsilon, METH_O, "\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"float\n"
+		"    the value of epsilon\n"
+		"\n"
+		""},
+	 { "CNGL2U_minEpsilonRate", _wrap_CNGL2U_minEpsilonRate, METH_O, "\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"float\n"
+		"    the value of the minimal epsilon rate\n"
+		"\n"
+		""},
+	 { "CNGL2U_maxIter", _wrap_CNGL2U_maxIter, METH_O, "\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"int\n"
+		"    the criterion on number of iterations\n"
+		"\n"
+		""},
+	 { "CNGL2U_maxTime", _wrap_CNGL2U_maxTime, METH_O, "\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"float\n"
+		"    the timeout(in seconds)\n"
+		"\n"
+		""},
+	 { "CNGL2U_periodSize", _wrap_CNGL2U_periodSize, METH_O, "\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"int\n"
+		"    the number of iterations between two checks of the stopping criteria (and between two values of\n"
+		"    ``history()``)\n"
+		"\n"
+		""},
+	 { "CNGL2U_enableEpsilon", _wrap_CNGL2U_enableEpsilon, METH_O, "\n"
+		"\n"
+		"Enable epsilon as a stopping criterion.\n"
+		"\n"
+		""},
+	 { "CNGL2U_disableEpsilon", _wrap_CNGL2U_disableEpsilon, METH_O, "\n"
+		"\n"
+		"Disable epsilon as a stopping criterion.\n"
+		"\n"
+		""},
+	 { "CNGL2U_isEnabledEpsilon", _wrap_CNGL2U_isEnabledEpsilon, METH_O, "\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"bool\n"
+		"  True if epsilon is used as a stopping criterion.\n"
+		"\n"
+		""},
+	 { "CNGL2U_enableMinEpsilonRate", _wrap_CNGL2U_enableMinEpsilonRate, METH_O, "\n"
+		"\n"
+		"Enable a min epsilon rate as a stopping criterion.\n"
+		"\n"
+		""},
+	 { "CNGL2U_disableMinEpsilonRate", _wrap_CNGL2U_disableMinEpsilonRate, METH_O, "\n"
+		"\n"
+		"Disable a min epsilon rate as a stopping criterion.\n"
+		"\n"
+		""},
+	 { "CNGL2U_isEnabledMinEpsilonRate", _wrap_CNGL2U_isEnabledMinEpsilonRate, METH_O, "\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"bool\n"
+		"  True if epsilon rate is used as a stopping criterion\n"
+		"\n"
+		""},
+	 { "CNGL2U_enableMaxIter", _wrap_CNGL2U_enableMaxIter, METH_O, "\n"
+		"\n"
+		"Enable max iterations as a stopping criterion.\n"
+		"\n"
+		""},
+	 { "CNGL2U_disableMaxIter", _wrap_CNGL2U_disableMaxIter, METH_O, "\n"
+		"\n"
+		"Disable max iterations as a stopping criterion.\n"
+		"\n"
+		""},
+	 { "CNGL2U_isEnabledMaxIter", _wrap_CNGL2U_isEnabledMaxIter, METH_O, "\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"bool\n"
+		"  True if max iterations is used as a stopping criterion\n"
+		"\n"
+		""},
+	 { "CNGL2U_enableMaxTime", _wrap_CNGL2U_enableMaxTime, METH_O, "\n"
+		"\n"
+		"Enable max time as a stopping criterion.\n"
+		"\n"
+		""},
+	 { "CNGL2U_disableMaxTime", _wrap_CNGL2U_disableMaxTime, METH_O, "\n"
+		"\n"
+		"Disable max time as a stopping criterion.\n"
+		"\n"
+		""},
+	 { "CNGL2U_isEnabledMaxTime", _wrap_CNGL2U_isEnabledMaxTime, METH_O, "\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"bool\n"
+		"  True if max time is used as a stopping criterion\n"
+		"\n"
+		""},
+	 { "CNGL2U_nbrIterations", _wrap_CNGL2U_nbrIterations, METH_O, "\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"int\n"
+		"    the number of iterations\n"
+		"\n"
+		""},
+	 { "CNGL2U_currentTime", _wrap_CNGL2U_currentTime, METH_O, "\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"float\n"
+		"    get the current running time in second (float)\n"
+		"\n"
+		""},
+	 { "CNGL2U_messageApproximationScheme", _wrap_CNGL2U_messageApproximationScheme, METH_O, "\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"str\n"
+		"    the approximation scheme message\n"
+		"\n"
+		""},
+	 { "CNGL2U_history", _wrap_CNGL2U_history, METH_O, "\n"
+		"\n"
+		"The error at the start of each period of the last run: one value every ``periodSize()`` iterations, recorded\n"
+		"only when the verbosity is enabled (see ``setVerbosity()``).\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"tuple[float, ...]\n"
+		"    the error at the start of each period\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the scheme did not performed or if verbosity is set to false\n"
+		"\n"
+		""},
+	 { "CNGL2U__asIApproximationSchemeConfiguration", _wrap_CNGL2U__asIApproximationSchemeConfiguration, METH_O, NULL},
+	 { "CNGL2U_posteriorMax", _wrap_CNGL2U_posteriorMax, METH_VARARGS, "\n"
+		"\n"
+		"Get the upper bounds of the posterior of a variable.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id : int\n"
+		"    the node id of the variable.\n"
+		"varName : str\n"
+		"    the name of the variable.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"pyagrum.Tensor\n"
+		"    a tensor over the variable, with the upper bound of the probability of each of its values (after ``makeInference``).\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the results are not up to date (see ``makeInference``).\n"
+		"pyagrum.NotFound\n"
+		"    If the node does not belong to the credal network.\n"
+		"\n"
+		""},
+	 { "CNGL2U_posteriorMin", _wrap_CNGL2U_posteriorMin, METH_VARARGS, "\n"
+		"\n"
+		"Get the lower bounds of the posterior of a variable.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id : int\n"
+		"    the node id of the variable.\n"
+		"varName : str\n"
+		"    the name of the variable.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"pyagrum.Tensor\n"
+		"    a tensor over the variable, with the lower bound of the probability of each of its values (after ``makeInference``).\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the results are not up to date (see ``makeInference``).\n"
+		"pyagrum.NotFound\n"
+		"    If the node does not belong to the credal network.\n"
+		"\n"
+		""},
+	 { "CNGL2U_posteriorBounds", _wrap_CNGL2U_posteriorBounds, METH_VARARGS, "\n"
+		"\n"
+		"Get the lower and upper bounds of the posterior of a variable.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id : int\n"
+		"    the node id of the variable.\n"
+		"name : str\n"
+		"    the name of the variable.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"tuple[pyagrum.Tensor, pyagrum.Tensor]\n"
+		"    the lower bounds and the upper bounds of the probability of each value of the variable (after ``makeInference``),\n"
+		"    as given by ``posteriorMin`` and ``posteriorMax``.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the results are not up to date (see ``makeInference``).\n"
+		"pyagrum.NotFound\n"
+		"    If the node does not belong to the credal network.\n"
+		"\n"
+		""},
+	 { "CNGL2U_setNumberOfThreads", _wrap_CNGL2U_setNumberOfThreads, METH_VARARGS, "\n"
+		"\n"
+		"Set the number of threads used by the inference.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"nb : int\n"
+		"    the number of threads; 0 makes the engine use aGrUM's default number of threads again.\n"
+		"\n"
+		""},
+	 { "CNGL2U_getNumberOfThreads", _wrap_CNGL2U_getNumberOfThreads, METH_O, "\n"
+		"\n"
+		"Get the number of threads used by the inference.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"int\n"
+		"    the number of threads used by the inference.\n"
+		"\n"
+		""},
+	 { "CNGL2U_isGumNumberOfThreadsOverriden", _wrap_CNGL2U_isGumNumberOfThreadsOverriden, METH_O, "\n"
+		"\n"
+		"Indicates whether the engine overrides aGrUM's default number of threads (see `pyagrum.CNMonteCarloSampling.setNumberOfThreads`).\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"bool\n"
+		"    True if a number of threads was given to the engine.\n"
+		"\n"
+		""},
+	 { "CNGL2U_storeVertices", _wrap_CNGL2U_storeVertices, METH_VARARGS, "\n"
+		"\n"
+		"Store or not the vertices of the credal sets of the posteriors during the next inferences, or tell if they are stored.\n"
+		"The bounds of the posteriors and the expectations are the same in both cases. With `pyagrum.CNMonteCarloSampling`, the\n"
+		"stored vertices describe only a part of the credal set (see ``posteriorVertices``).\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"value : bool\n"
+		"    True to store the vertices (it erases the vertices already stored), False otherwise. Without argument, the\n"
+		"    method returns the current setting.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"bool | None\n"
+		"    without argument, True if the vertices are stored.\n"
+		"\n"
+		""},
+	 { "CNGL2U_saveVertices", _wrap_CNGL2U_saveVertices, METH_VARARGS, "\n"
+		"\n"
+		"Save the vertices of the credal sets of the posteriors in a file: for each variable, its name then one line per vertex.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"path : str\n"
+		"    the path to the file.\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the vertices are not stored (see ``storeVertices``) or if the results are not up to date (see\n"
+		"    ``makeInference``).\n"
+		"pyagrum.IOError\n"
+		"    If the file cannot be written.\n"
+		"\n"
+		""},
+	 { "CNGL2U_posteriorsToString", _wrap_CNGL2U_posteriorsToString, METH_O, "\n"
+		"\n"
+		"The lower and upper posterior probabilities of every state of every variable, one line per state:\n"
+		"``P(X=x|e) = [min, max]``.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"str\n"
+		"    the bounds of the posterior probabilities\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the results are not up to date (see ``makeInference``).\n"
+		"\n"
+		""},
+	 { "CNGL2U_expectationMin", _wrap_CNGL2U_expectationMin, METH_VARARGS, "\n"
+		"\n"
+		"Get the lower bound of the expectation of a numerical variable.\n"
+		"\n"
+		"The expectation of a variable is the sum of the numerical values of its states (the middle of the interval for a\n"
+		"`pyagrum.DiscretizedVariable`) weighted by their probabilities. Its bounds are computed for every numerical\n"
+		"variable during ``makeInference``.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id : int\n"
+		"    the node id of the variable.\n"
+		"varName : str\n"
+		"    the name of the variable.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"float\n"
+		"    the lower bound of the expectation of the variable (after ``makeInference``).\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the results are not up to date (see ``makeInference``).\n"
+		"pyagrum.ArgumentError\n"
+		"    If the variable is not numerical (a `pyagrum.LabelizedVariable`).\n"
+		"\n"
+		""},
+	 { "CNGL2U_expectationMax", _wrap_CNGL2U_expectationMax, METH_VARARGS, "\n"
+		"\n"
+		"Get the upper bound of the expectation of a numerical variable.\n"
+		"\n"
+		"The expectation of a variable is the sum of the numerical values of its states (the middle of the interval for a\n"
+		"`pyagrum.DiscretizedVariable`) weighted by their probabilities. Its bounds are computed for every numerical\n"
+		"variable during ``makeInference``.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id : int\n"
+		"    the node id of the variable.\n"
+		"varName : str\n"
+		"    the name of the variable.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"float\n"
+		"    the upper bound of the expectation of the variable (after ``makeInference``).\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the results are not up to date (see ``makeInference``).\n"
+		"pyagrum.ArgumentError\n"
+		"    If the variable is not numerical (a `pyagrum.LabelizedVariable`).\n"
+		"\n"
+		""},
+	 { "CNGL2U_dynamicExpectationMax", _wrap_CNGL2U_dynamicExpectationMax, METH_VARARGS, "\n"
+		"\n"
+		"Get the upper dynamic expectation of a given variable prefix.\n"
+		"\n"
+		"The variables ``temp_0``, ..., ``temp_T`` form the dynamic variable ``temp`` only if their steps are exactly 0, ..., T;\n"
+		"otherwise, and for any other numerical variable, the name of the variable gives its single expectation.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"varName : str\n"
+		"    the variable name prefix which upper expectation we want.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"tuple[float, ...]\n"
+		"    the upper expectation of the variable at each time step (a single value for a variable which is not dynamic).\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If there is no expectation for this name (unknown name, or variable which is not numerical).\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the results are not up to date (see ``makeInference``).\n"
+		"\n"
+		""},
+	 { "CNGL2U_dynamicExpectationMin", _wrap_CNGL2U_dynamicExpectationMin, METH_VARARGS, "\n"
+		"\n"
+		"Get the lower dynamic expectation of a given variable prefix.\n"
+		"\n"
+		"The variables ``temp_0``, ..., ``temp_T`` form the dynamic variable ``temp`` only if their steps are exactly 0, ..., T;\n"
+		"otherwise, and for any other numerical variable, the name of the variable gives its single expectation.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"varName : str\n"
+		"    the variable name prefix which lower expectation we want.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"tuple[float, ...]\n"
+		"    the lower expectation of the variable at each time step (a single value for a variable which is not dynamic).\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If there is no expectation for this name (unknown name, or variable which is not numerical).\n"
+		"pyagrum.OperationNotAllowed\n"
+		"    If the results are not up to date (see ``makeInference``).\n"
+		"\n"
+		""},
+	 { "CNGL2U_eraseAllEvidence", _wrap_CNGL2U_eraseAllEvidence, METH_O, "\n"
+		"\n"
+		"Erase all inference related data to perform another one.\n"
+		"\n"
+		"You need to insert evidence again if needed but modalities are kept. You can insert new ones by using the appropriate method which will delete the old ones.\n"
+		"\n"
+		""},
+	 { "CNGL2U_invalidateTensors", _wrap_CNGL2U_invalidateTensors, METH_O, "\n"
+		"\n"
+		"Tells the inference that the credal sets of its credal net changed.\n"
+		"\n"
+		"The inference is not notified of the changes of its credal net (``setVertices``, ``setInterval``,\n"
+		"``setLinearConstraints``, ``contaminate``...). After this call, its results are out of date and the\n"
+		"next ``makeInference`` uses the current credal sets; the evidence is kept.\n"
+		"\n"
+		"Warnings\n"
+		"--------\n"
+		"The variables and the arcs of the credal net must be the same: if they changed, or if another credal net was loaded\n"
+		"in it, create a new inference.\n"
+		"\n"
+		""},
+	 { "CNGL2U_addEvidence", _wrap_CNGL2U_addEvidence, METH_VARARGS, "\n"
+		"\n"
+		"Add evidence for a variable in the credal network.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id_or_name : int | str\n"
+		"    the node id or name\n"
+		"val_or_label : int | str\n"
+		"    the value index or label for the evidence\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.InvalidArgument\n"
+		"    If the variable already has an evidence, if the index is not in its domain, or if a soft evidence does not have one\n"
+		"    value per state or has only null values.\n"
+		"pyagrum.NotFound\n"
+		"    If no variable has this name, or if the label is not a value of the variable.\n"
+		"pyagrum.UndefinedElement\n"
+		"    If the id is not the id of a node.\n"
+		"\n"
+		"Notes\n"
+		"-----\n"
+		"The evidence is on a variable of the credal network (of ``srcBN()``). With `pyagrum.CNLoopyPropagation` and\n"
+		"`pyagrum.CNGL2U`, a soft evidence makes ``makeInference`` raise `pyagrum.OperationNotAllowed`. A tensor given as\n"
+		"evidence must be over a single variable, with the domain size of the variable of the credal network of the same name\n"
+		"(`pyagrum.InvalidArgument` otherwise).\n"
+		"\n"
+		""},
+	 { "CNGL2U_chgEvidence", _wrap_CNGL2U_chgEvidence, METH_VARARGS, "\n"
+		"\n"
+		"Change the value of an already existing evidence on a node (might be soft or hard).\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id : int\n"
+		"    a node Id\n"
+		"nodeName : str\n"
+		"    a node name\n"
+		"val : int | str\n"
+		"    a node value or the label of the node value\n"
+		"vals : list of float\n"
+		"    a likelihood\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.InvalidArgument\n"
+		"    If the node does not already have an evidence\n"
+		"pyagrum.InvalidArgument\n"
+		"    If val is not a value for the node\n"
+		"pyagrum.InvalidArgument\n"
+		"    If the size of vals is different from the domain size of the node\n"
+		"pyagrum.InvalidArgument\n"
+		"    If a value of vals is negative or not finite, or if vals is a vector of 0s (the evidence is not changed)\n"
+		"pyagrum.UndefinedElement\n"
+		"    If the node Id does not belong to the credal network\n"
+		"pyagrum.NotFound\n"
+		"    If nodeName is not the name of a node\n"
+		"\n"
+		""},
+	 { "CNGL2U_eraseEvidence", _wrap_CNGL2U_eraseEvidence, METH_VARARGS, "\n"
+		"\n"
+		"Remove the evidence, if any, corresponding to the node Id or name.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id : int\n"
+		"    a node Id\n"
+		"nodeName : str\n"
+		"    a node name\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If nodeName is not the name of a node (an unknown node Id is not an error: nothing is removed)\n"
+		"\n"
+		""},
+	 { "CNGL2U_hasEvidence", _wrap_CNGL2U_hasEvidence, METH_VARARGS, "\n"
+		"\n"
+		"Indicates whether a node has received evidence or, without argument, whether at least one node has.\n"
+		"\n"
+		"Parameters\n"
+		"----------\n"
+		"id : int, optional\n"
+		"    a node Id\n"
+		"nodeName : str, optional\n"
+		"    a node name\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"bool\n"
+		"    True if the node (or at least one node, without argument) has received evidence\n"
+		"\n"
+		"Raises\n"
+		"------\n"
+		"pyagrum.NotFound\n"
+		"    If nodeName is not the name of a node (an unknown node Id is not an error: the result is False)\n"
+		"\n"
+		""},
+	 { "CNGL2U_nbrEvidence", _wrap_CNGL2U_nbrEvidence, METH_O, "\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"int\n"
+		"    the number of nodes with an evidence\n"
+		"\n"
+		""},
+	 { "CNGL2U_credalNet", _wrap_CNGL2U_credalNet, METH_O, "\n"
+		"\n"
+		"Return the credal network used by this inference engine.\n"
+		"\n"
+		"Returns\n"
+		"-------\n"
+		"pyagrum.CredalNet\n"
+		"    the credal network\n"
+		"\n"
+		""},
+	 { "CNGL2U_swigregister", CNGL2U_swigregister, METH_O, NULL},
+	 { "CNGL2U_swiginit", CNGL2U_swiginit, METH_VARARGS, NULL},
 	 { NULL, NULL, 0, NULL }
 };
 
@@ -12735,6 +26829,7 @@ static swig_type_info _swigt__p_gum__SetT_gum__Edge_t__const_iterator = {"_p_gum
 static swig_type_info _swigt__p_gum__SetT_std__size_t_t = {"_p_gum__SetT_std__size_t_t", "gum::NodeSet *|gum::Set< std::size_t > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_gum__SetT_std__size_t_t__const_iterator = {"_p_gum__SetT_std__size_t_t__const_iterator", "gum::NodeSetIterator *|gum::Set< std::size_t >::const_iterator *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_gum__TensorT_double_t = {"_p_gum__TensorT_double_t", "gum::Tensor< double > *", 0, 0, (void*)0, 0};
+static swig_type_info _swigt__p_gum__credal__CNGL2UT_double_t = {"_p_gum__credal__CNGL2UT_double_t", "gum::credal::CNGL2U< double > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_gum__credal__CNLoopyPropagationT_double_t = {"_p_gum__credal__CNLoopyPropagationT_double_t", "gum::credal::CNLoopyPropagation< double > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_gum__credal__CNMonteCarloSamplingT_double_t = {"_p_gum__credal__CNMonteCarloSamplingT_double_t", "gum::credal::CNMonteCarloSampling< double,gum::LazyPropagation< double > > *|gum::credal::CNMonteCarloSampling< double > *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_gum__credal__CredalNetT_double_t = {"_p_gum__credal__CredalNetT_double_t", "gum::credal::CredalNet< double > *", 0, 0, (void*)0, 0};
@@ -12742,7 +26837,6 @@ static swig_type_info _swigt__p_gum__dot__DotOptions = {"_p_gum__dot__DotOptions
 static swig_type_info _swigt__p_iterator = {"_p_iterator", "iterator *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_iterator_category = {"_p_iterator_category", "iterator_category *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_iterator_safe = {"_p_iterator_safe", "iterator_safe *", 0, 0, (void*)0, 0};
-static swig_type_info _swigt__p_msg = {"_p_msg", "msg *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_node_const_iterator = {"_p_node_const_iterator", "node_const_iterator *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_node_const_iterator_safe = {"_p_node_const_iterator_safe", "node_const_iterator_safe *", 0, 0, (void*)0, 0};
 static swig_type_info _swigt__p_node_iterator = {"_p_node_iterator", "node_iterator *", 0, 0, (void*)0, 0};
@@ -12791,6 +26885,7 @@ static swig_type_info *swig_type_initial[] = {
   &_swigt__p_gum__SetT_std__size_t_t,
   &_swigt__p_gum__SetT_std__size_t_t__const_iterator,
   &_swigt__p_gum__TensorT_double_t,
+  &_swigt__p_gum__credal__CNGL2UT_double_t,
   &_swigt__p_gum__credal__CNLoopyPropagationT_double_t,
   &_swigt__p_gum__credal__CNMonteCarloSamplingT_double_t,
   &_swigt__p_gum__credal__CredalNetT_double_t,
@@ -12800,7 +26895,6 @@ static swig_type_info *swig_type_initial[] = {
   &_swigt__p_iterator,
   &_swigt__p_iterator_category,
   &_swigt__p_iterator_safe,
-  &_swigt__p_msg,
   &_swigt__p_node_const_iterator,
   &_swigt__p_node_const_iterator_safe,
   &_swigt__p_node_iterator,
@@ -12851,6 +26945,7 @@ static swig_cast_info _swigc__p_gum__SetT_gum__Edge_t__const_iterator[] = {  {&_
 static swig_cast_info _swigc__p_gum__SetT_std__size_t_t[] = {  {&_swigt__p_gum__SetT_std__size_t_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__SetT_std__size_t_t__const_iterator[] = {  {&_swigt__p_gum__SetT_std__size_t_t__const_iterator, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__TensorT_double_t[] = {  {&_swigt__p_gum__TensorT_double_t, 0, 0, 0},{0, 0, 0, 0}};
+static swig_cast_info _swigc__p_gum__credal__CNGL2UT_double_t[] = {  {&_swigt__p_gum__credal__CNGL2UT_double_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__credal__CNLoopyPropagationT_double_t[] = {  {&_swigt__p_gum__credal__CNLoopyPropagationT_double_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__credal__CNMonteCarloSamplingT_double_t[] = {  {&_swigt__p_gum__credal__CNMonteCarloSamplingT_double_t, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_gum__credal__CredalNetT_double_t[] = {  {&_swigt__p_gum__credal__CredalNetT_double_t, 0, 0, 0},{0, 0, 0, 0}};
@@ -12858,7 +26953,6 @@ static swig_cast_info _swigc__p_gum__dot__DotOptions[] = {  {&_swigt__p_gum__dot
 static swig_cast_info _swigc__p_iterator[] = {  {&_swigt__p_iterator, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_iterator_category[] = {  {&_swigt__p_iterator_category, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_iterator_safe[] = {  {&_swigt__p_iterator_safe, 0, 0, 0},{0, 0, 0, 0}};
-static swig_cast_info _swigc__p_msg[] = {  {&_swigt__p_msg, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_node_const_iterator[] = {  {&_swigt__p_node_const_iterator, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_node_const_iterator_safe[] = {  {&_swigt__p_node_const_iterator_safe, 0, 0, 0},{0, 0, 0, 0}};
 static swig_cast_info _swigc__p_node_iterator[] = {  {&_swigt__p_node_iterator, 0, 0, 0},{0, 0, 0, 0}};
@@ -12907,6 +27001,7 @@ static swig_cast_info *swig_cast_initial[] = {
   _swigc__p_gum__SetT_std__size_t_t,
   _swigc__p_gum__SetT_std__size_t_t__const_iterator,
   _swigc__p_gum__TensorT_double_t,
+  _swigc__p_gum__credal__CNGL2UT_double_t,
   _swigc__p_gum__credal__CNLoopyPropagationT_double_t,
   _swigc__p_gum__credal__CNMonteCarloSamplingT_double_t,
   _swigc__p_gum__credal__CredalNetT_double_t,
@@ -12916,7 +27011,6 @@ static swig_cast_info *swig_cast_initial[] = {
   _swigc__p_iterator,
   _swigc__p_iterator_category,
   _swigc__p_iterator_safe,
-  _swigc__p_msg,
   _swigc__p_node_const_iterator,
   _swigc__p_node_const_iterator_safe,
   _swigc__p_node_iterator,
@@ -13136,9 +27230,11 @@ SWIG_InitializeModule(SWIG_INIT_CLIENT_DATA_TYPE clientdata) {
       iter=iter->next;
     } while (iter!= module_head);
     
-    /* otherwise we must add our module into the list */
+    /* otherwise we must add our module into the list, together with the modules already in a list with it in a
+           different interpreter, as unlinking it from that list would corrupt it */
+    iter = swig_module.next;
     swig_module.next = module_head->next;
-    module_head->next = &swig_module;
+    module_head->next = iter;
   }
   
   /* When multiple interpreters are used, a module could have already been initialized in
@@ -13350,11 +27446,12 @@ extern "C" {
    * ----------------------------------------------------------------------------- */
   
   /* Install Constants */
-  SWIGINTERN void
+  SWIGINTERN int
   SWIG_Python_InstallConstants(PyObject *d, swig_const_info constants[]) {
     PyObject *obj = 0;
     size_t i;
     for (i = 0; constants[i].type; ++i) {
+      int res;
       switch(constants[i].type) {
       case SWIG_PY_POINTER:
         obj = SWIG_InternalNewPointerObj(constants[i].pvalue, *(constants[i]).ptype,0);
@@ -13363,14 +27460,16 @@ extern "C" {
         obj = SWIG_NewPackedObj(constants[i].pvalue, (size_t)constants[i].lvalue, *(constants[i].ptype));
         break;
       default:
-        obj = 0;
-        break;
+        continue;
       }
-      if (obj) {
-        PyDict_SetItemString(d, constants[i].name, obj);
-        SWIG_Py_DECREF(obj);
-      }
+      if (!obj)
+      return -1;
+      res = PyDict_SetItemString(d, constants[i].name, obj);
+      SWIG_Py_DECREF(obj);
+      if (res != 0)
+      return -1;
     }
+    return 0;
   }
   
   /* -----------------------------------------------------------------------------
@@ -13469,42 +27568,18 @@ SWIG_init(void) {
   return PyModuleDef_Init(&SWIG_module);
 }
 
-/* Return -1 from SWIG_mod_exec() for a NULL SWIG runtime type. In C++ the NULL from a failed creation in an earlier import is kept, with no exception set. */
-SWIGINTERN int
-SWIG_Python_RuntimeTypeFailed(void) {
-  if (!PyErr_Occurred())
-  PyErr_SetString(PyExc_ImportError, "SWIG runtime type creation failed in an earlier import");
-  return -1;
-}
-
 SWIGINTERN int SWIG_mod_exec(PyObject *m) {
   PyObject *d, *md, *globals;
+  SwigPyInterpreterData *interp;
   
 #if defined(SWIGPYTHON_BUILTIN)
-  static SwigPyClientData SwigPyObject_clientdata = {
-    0, 0, 0, 0, 0, 0, 0
-  };
-  static PyGetSetDef this_getset_def = {
-    (char *)"this", &SwigPyBuiltin_ThisClosure, NULL, NULL, NULL
-  };
-  static SwigPyGetSet thisown_getset_closure = {
-    SwigPyObject_own,
-    SwigPyObject_own
-  };
-  static PyGetSetDef thisown_getset_def = {
-    (char *)"thisown", SwigPyBuiltin_GetterClosure, SwigPyBuiltin_SetterClosure, NULL, &thisown_getset_closure
-  };
   PyTypeObject *builtin_pytype;
   int builtin_base_count;
   swig_type_info *builtin_basetype;
   PyObject *tuple;
-  PyGetSetDescrObject *static_getset;
+  SwigPyStaticVar *static_getset;
   PyTypeObject *metatype;
-  PyTypeObject *swigpyobject;
-  SwigPyClientData *cd;
   PyObject *public_interface, *public_symbol;
-  PyObject *this_descr;
-  PyObject *thisown_descr;
   PyObject *self = 0;
   int i;
   
@@ -13519,19 +27594,19 @@ SWIGINTERN int SWIG_mod_exec(PyObject *m) {
   (void)globals;
   
   /* Create singletons now to avoid potential deadlocks with multi-threaded usage after module initialization */
-  if (!SWIG_runtime_data_module())
+  interp = SWIG_Python_NewInterpreterData();
+  if (!interp)
   return -1;
 #if defined(SWIGPYTHON_BUILTIN)
   /* Metaclass is used to implement static member variables */
   metatype = SwigPyObjectType_Type();
   if (!metatype || !SwigPyStaticVar_Type())
-  return SWIG_Python_RuntimeTypeFailed();
+  return -1;
 #endif
-  if (!SWIG_This() || !SWIG_Python_TypeCache() || !SwigPyPacked_Type() || !SwigVarLink_Type())
-  return SWIG_Python_RuntimeTypeFailed();
-#ifndef SWIGPYTHON_BUILTIN
-  if (!SwigPyObject_Type())
-  return SWIG_Python_RuntimeTypeFailed();
+  if (!SWIG_This() || !SWIG_Python_TypeCache() || !SwigPyPacked_Type() || !SwigVarLink_Type() || !SwigPyObject_Type())
+  return -1;
+#if defined(SWIGPYTHON_BUILTIN) && defined(Py_LIMITED_API)
+  SWIG_Python_AddObjectDealloc(interp->object_type);
 #endif
   
   /* Fix SwigMethods to carry the callback ptrs when needed */
@@ -13546,34 +27621,13 @@ SWIGINTERN int SWIG_mod_exec(PyObject *m) {
   md = d = PyModule_GetDict(m);
   (void)md;
   
+  SWIG_Python_SetModuleClientData(&swig_module);
   SWIG_InitializeModule(0);
+  /* SWIG_Python_SetModule() cannot return a failure, so it leaves the exception set */
+  if (PyErr_Occurred() || SWIG_Python_UseModule(interp, &swig_module) < 0)
+  return -1;
   
 #ifdef SWIGPYTHON_BUILTIN
-  swigpyobject = SwigPyObject_TypeOnce();
-  if (!swigpyobject)
-  return -1;
-  
-  SwigPyObject_stype = SWIG_MangledTypeQuery("_p_SwigPyObject");
-  assert(SwigPyObject_stype);
-  cd = (SwigPyClientData*) SwigPyObject_stype->clientdata;
-  if (!cd) {
-    SwigPyObject_stype->clientdata = &SwigPyObject_clientdata;
-    SwigPyObject_clientdata.pytype = swigpyobject;
-  } else if (swigpyobject->tp_basicsize != cd->pytype->tp_basicsize) {
-    PyErr_SetString(PyExc_RuntimeError, "Import error: attempted to load two incompatible swig-generated modules.");
-    return -1;
-  }
-  
-  /* All objects have a 'this' attribute */
-  this_descr = PyDescr_NewGetSet(SwigPyObject_Type(), &this_getset_def);
-  if (!this_descr)
-  return -1;
-  
-  /* All objects have a 'thisown' attribute */
-  thisown_descr = PyDescr_NewGetSet(SwigPyObject_Type(), &thisown_getset_def);
-  if (!thisown_descr)
-  return -1;
-  
   public_interface = PyList_New(0);
   if (!public_interface)
   return -1;
@@ -13585,21 +27639,46 @@ SWIGINTERN int SWIG_mod_exec(PyObject *m) {
     return -1;
   }
   SWIG_Py_DECREF(public_interface);
-  for (i = 0; SwigMethods[i].ml_name != NULL; ++i)
-  SwigPyBuiltin_AddPublicSymbol(public_interface, SwigMethods[i].ml_name);
-  for (i = 0; swig_const_table[i].name != 0; ++i)
-  SwigPyBuiltin_AddPublicSymbol(public_interface, swig_const_table[i].name);
+  for (i = 0; SwigMethods[i].ml_name != NULL; ++i) {
+    if (SwigPyBuiltin_AddPublicSymbol(public_interface, SwigMethods[i].ml_name) != 0)
+    return -1;
+  }
+  for (i = 0; swig_const_table[i].name != 0; ++i) {
+    if (SwigPyBuiltin_AddPublicSymbol(public_interface, swig_const_table[i].name) != 0)
+    return -1;
+  }
 #endif
   
-  SWIG_InstallConstants(d,swig_const_table);
+  if (SWIG_InstallConstants(d,swig_const_table) != 0)
+  return -1;
   
   SWIG_Python_SetConstant(d, "CredalNet_NodeType_Precise",SWIG_From_int(static_cast< int >(gum::credal::CredalNet< double >::NodeType::Precise)));
+  if (PyErr_Occurred())
+  return -1;
   SWIG_Python_SetConstant(d, "CredalNet_NodeType_Credal",SWIG_From_int(static_cast< int >(gum::credal::CredalNet< double >::NodeType::Credal)));
+  if (PyErr_Occurred())
+  return -1;
   SWIG_Python_SetConstant(d, "CredalNet_NodeType_Vacuous",SWIG_From_int(static_cast< int >(gum::credal::CredalNet< double >::NodeType::Vacuous)));
-  SWIG_Python_SetConstant(d, "CredalNet_NodeType_Indic",SWIG_From_int(static_cast< int >(gum::credal::CredalNet< double >::NodeType::Indic)));
+  if (PyErr_Occurred())
+  return -1;
+  SWIG_Python_SetConstant(d, "CredalNet_CredalSetSpecification_Vertices",SWIG_From_int(static_cast< int >(gum::credal::CredalNet< double >::CredalSetSpecification::Vertices)));
+  if (PyErr_Occurred())
+  return -1;
+  SWIG_Python_SetConstant(d, "CredalNet_CredalSetSpecification_Intervals",SWIG_From_int(static_cast< int >(gum::credal::CredalNet< double >::CredalSetSpecification::Intervals)));
+  if (PyErr_Occurred())
+  return -1;
+  SWIG_Python_SetConstant(d, "CredalNet_CredalSetSpecification_LinearConstraints",SWIG_From_int(static_cast< int >(gum::credal::CredalNet< double >::CredalSetSpecification::LinearConstraints)));
+  if (PyErr_Occurred())
+  return -1;
   SWIG_Python_SetConstant(d, "CNLoopyPropagation_InferenceType_nodeToNeighbours",SWIG_From_int(static_cast< int >(gum::credal::CNLoopyPropagation< double >::InferenceType::nodeToNeighbours)));
+  if (PyErr_Occurred())
+  return -1;
   SWIG_Python_SetConstant(d, "CNLoopyPropagation_InferenceType_ordered",SWIG_From_int(static_cast< int >(gum::credal::CNLoopyPropagation< double >::InferenceType::ordered)));
+  if (PyErr_Occurred())
+  return -1;
   SWIG_Python_SetConstant(d, "CNLoopyPropagation_InferenceType_randomOrder",SWIG_From_int(static_cast< int >(gum::credal::CNLoopyPropagation< double >::InferenceType::randomOrder)));
+  if (PyErr_Occurred())
+  return -1;
   return 0;
 }
 

@@ -43,6 +43,7 @@
 
 #include <cstdlib>   // rand
 #include <fstream>
+#include <functional>
 #include <iostream>
 #include <limits>
 #include <memory>
@@ -299,10 +300,20 @@ namespace gum_tests {
     auto bnmin = gum::BayesNet< double >(bn);
     auto bnmax = gum::BayesNet< double >(bn);
 
-    for (const auto nod: bn.nodes()) {
-      bnmin.cpt(nod).scale(0.9);
-      bnmax.cpt(nod).scale(1.1);
-    }
+    // vectors indexed by the ids of the nodes: none if they are not contiguous
+    auto holes = gum::BayesNet< double >::fastPrototype("Z->A->B");
+    holes.erase("Z");
+    holes.generateCPTs();
+    gum::credal::CredalNet< double > notContiguous(holes, holes);
+    notContiguous.computeBinaryCPTMinMax();
+    CHECK(notContiguous.get_binaryCPT_min().empty());
+    CHECK(notContiguous.get_binaryCPT_max().empty());
+  }
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic pop
+#elif defined(_MSC_VER)
+#  pragma warning(pop)
+#endif
 
 
   GUM_TEST(VacuousNodeType) {
@@ -677,6 +688,92 @@ namespace gum_tests {
     GUM_CHECK_ASSERT_THROWS_NOTHING(idm.learnImpreciseDirichletModel(1));
     CHECK_NOTHROW(idm.checkCredalSets());
     CHECK_FALSE(minIdm.empty());
+  }
+
+  // the vertices of the set { (1 - w) * p + w * q, for any distribution q }
+  static std::vector< std::vector< double > > linearVacuous(const std::vector< double >& p,
+                                                            double                       w) {
+    std::vector< std::vector< double > > vertices;
+    for (gum::Size k = 0; k < p.size(); ++k) {
+      vertices.push_back(p);
+      for (auto& x: vertices.back())
+        x *= 1 - w;
+      vertices.back()[k] += w;
+    }
+    return vertices;
+  }
+
+  // p becomes (1 - epsilon) p + epsilon q, with epsilon = beta^ln(N + 1) for N cases
+  GUM_TEST(VerticesOfContaminate) {
+    auto bn = gum::BayesNet< double >::fastPrototype("A[3]->B[2]");
+    bn.cpt("A").fillWith({0.3, 0.0, 0.7});
+    bn.cpt("B").fillWith({0.2, 0.8, 0.5, 0.5, 0.9, 0.1});
+    auto counts = bn;   // number of cases for each configuration of the parents
+    counts.cpt("A").fillWith({20, 20, 20});
+    counts.cpt("B").fillWith({4, 4, 0, 0, 16, 16});
+    const auto a = bn.idFromName("A");
+    const auto b = bn.idFromName("B");
+
+    gum::credal::CredalNet< double > cn(bn, counts);
+    cn.contaminate(0.1, false);
+    const auto epsilon = [](double n) { return std::pow(0.1, std::log(n + 1)); };
+    CHECK(sameVertices(cn.srcCredalSets()[a][0], linearVacuous({0.3, 0.0, 0.7}, epsilon(20))));
+    CHECK(sameVertices(cn.srcCredalSets()[b][0], linearVacuous({0.2, 0.8}, epsilon(4))));
+    CHECK(sameVertices(cn.srcCredalSets()[b][1], {{1, 0}, {0, 1}}));   // no case: vacuous
+    CHECK(sameVertices(cn.srcCredalSets()[b][2], linearVacuous({0.9, 0.1}, epsilon(16))));
+    CHECK_EQ(cn.perturbationMin(), doctest::Approx(epsilon(20)));
+    CHECK_EQ(cn.perturbationMax(), doctest::Approx(1.0));
+    CHECK_EQ(cn.perturbationMean(),
+             doctest::Approx((epsilon(20) + epsilon(4) + 1 + epsilon(16)) / 4));
+
+    // keepZeroes: a null probability remains null
+    gum::credal::CredalNet< double > zeroes(bn, counts);
+    zeroes.contaminate(0.1, false, true);
+    const double eps = epsilon(20);
+    CHECK(sameVertices(zeroes.srcCredalSets()[a][0],
+                       {{0.3 * (1 - eps) + eps, 0, 0.7 * (1 - eps)},
+                        {0.3 * (1 - eps), 0, 0.7 * (1 - eps) + eps}}));
+
+    // beta = 0: precise, beta = 1: vacuous
+    gum::credal::CredalNet< double > precise(bn, counts);
+    precise.contaminate(0, false);
+    CHECK(sameVertices(precise.srcCredalSets()[a][0], {{0.3, 0.0, 0.7}}));
+    CHECK(sameVertices(precise.srcCredalSets()[b][1], {{0.5, 0.5}}));
+    gum::credal::CredalNet< double > vacuous(bn, counts);
+    vacuous.contaminate(1, false);
+    CHECK(sameVertices(vacuous.srcCredalSets()[a][0], {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}));
+    CHECK(sameVertices(vacuous.srcCredalSets()[b][0], {{1, 0}, {0, 1}}));
+  }
+
+  // counts n of sum N: the vertices are (n + s e_k) / (N + s)
+  GUM_TEST(VerticesOfTheImpreciseDirichletModel) {
+    auto counts = gum::BayesNet< double >::fastPrototype("A[3]->B[2]");
+    counts.cpt("A").fillWith({3, 0, 7});
+    counts.cpt("B").fillWith({2, 8, 5, 5, 0, 4});
+    const auto a = counts.idFromName("A");
+    const auto b = counts.idFromName("B");
+
+    gum::credal::CredalNet< double > cn(counts, counts);
+    cn.learnImpreciseDirichletModel(2);
+    CHECK(
+        sameVertices(cn.srcCredalSets()[a][0],
+                     {{5. / 12, 0, 7. / 12}, {3. / 12, 2. / 12, 7. / 12}, {3. / 12, 0, 9. / 12}}));
+    CHECK(sameVertices(cn.srcCredalSets()[b][0], {{4. / 12, 8. / 12}, {2. / 12, 10. / 12}}));
+    CHECK(sameVertices(cn.srcCredalSets()[b][1], {{7. / 12, 5. / 12}, {5. / 12, 7. / 12}}));
+    CHECK(sameVertices(cn.srcCredalSets()[b][2], {{2. / 6, 4. / 6}, {0, 1}}));
+
+    // keepZeroes: a value never observed remains impossible
+    gum::credal::CredalNet< double > zeroes(counts, counts);
+    zeroes.learnImpreciseDirichletModel(2, true);
+    CHECK(
+        sameVertices(zeroes.srcCredalSets()[a][0], {{5. / 12, 0, 7. / 12}, {3. / 12, 0, 9. / 12}}));
+    CHECK(sameVertices(zeroes.srcCredalSets()[b][2], {{0, 1}}));
+
+    // s = 0: the frequencies
+    gum::credal::CredalNet< double > precise(counts, counts);
+    precise.learnImpreciseDirichletModel(0);
+    CHECK(sameVertices(precise.srcCredalSets()[a][0], {{0.3, 0, 0.7}}));
+    CHECK(sameVertices(precise.srcCredalSets()[b][0], {{0.2, 0.8}}));
   }
 
   // the credal set of a CPT row given by linear constraints A x <= b, Aeq x = beq on its

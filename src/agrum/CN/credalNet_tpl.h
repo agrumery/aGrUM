@@ -75,6 +75,7 @@ namespace gum {
       NodeId a = _src_bn_.add(var);
       NodeId b = _src_bn_min_.add(var);
       NodeId c = _src_bn_max_.add(var);
+      _credalSetsChanged_();
 
       if (a != b || a != c /*|| b != c*/)
         GUM_ERROR(OperationNotAllowed,
@@ -89,6 +90,7 @@ namespace gum {
       _src_bn_.addArc(tail, head);
       _src_bn_min_.addArc(tail, head);
       _src_bn_max_.addArc(tail, head);
+      _credalSetsChanged_();
     }
 
     template < GUM_Numeric GUM_SCALAR >
@@ -1694,12 +1696,58 @@ namespace gum {
       return perturbationMean();
     }
 
+    template < GUM_Numeric GUM_SCALAR >
+    Size CredalNet< GUM_SCALAR >::size() const {
+      return _src_bn_.size();
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    const NodeGraphPart& CredalNet< GUM_SCALAR >::nodes() const {
+      return _src_bn_.nodes();
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    Set< std::string > CredalNet< GUM_SCALAR >::names() const {
+      Set< std::string > res;
+      for (const auto node: _src_bn_.nodes())
+        res.insert(_src_bn_.variable(node).name());
+      return res;
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    const DiscreteVariable& CredalNet< GUM_SCALAR >::variable(NodeId id) const {
+      return _src_bn_.variable(id);
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    const DiscreteVariable& CredalNet< GUM_SCALAR >::variable(std::string_view name) const {
+      return _src_bn_.variableFromName(name);
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    NodeId CredalNet< GUM_SCALAR >::idFromName(std::string_view name) const {
+      return _src_bn_.idFromName(name);
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    bool CredalNet< GUM_SCALAR >::exists(NodeId id) const {
+      return _src_bn_.exists(id);
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    bool CredalNet< GUM_SCALAR >::exists(std::string_view name) const {
+      return _src_bn_.exists(name);
     }
 
     /////////// protected stuff //////////
 
     /////////// private stuff ////////////
 
+    template < GUM_Numeric GUM_SCALAR >
+    void CredalNet< GUM_SCALAR >::_credalSetsChanged_() {
+      _verticesUpToDate_           = false;
+      _hasComputedBinaryCPTMinMax_ = false;
+    }
 
     template < GUM_Numeric GUM_SCALAR >
     void CredalNet< GUM_SCALAR >::_initParams_() {

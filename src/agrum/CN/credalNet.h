@@ -676,8 +676,6 @@ namespace gum {
       const BayesNet< GUM_SCALAR >& minBN() const;
 
       /**
-       * @return Returns a constant reference to the ( up-to-date ) CredalNet
-       * CPTs.
        * @brief The upper probabilities of the credal sets, as a Bayes net (its CPTs are not
        * normalized).
        *
@@ -687,6 +685,33 @@ namespace gum {
       const BayesNet< GUM_SCALAR >& maxBN() const;
 
       // the variables of the credal network are those of srcBN()
+
+      /// the number of variables
+      Size size() const;
+
+      /// the node ids of the variables
+      const NodeGraphPart& nodes() const;
+
+      /// the names of the variables
+      Set< std::string > names() const;
+
+      /// the variable of node id
+      /** @throw NotFound if id is not a node of the credal network */
+      const DiscreteVariable& variable(NodeId id) const;
+
+      /// the variable named name
+      /** @throw NotFound if no variable is named name */
+      const DiscreteVariable& variable(std::string_view name) const;
+
+      /// the node id of the variable named name
+      /** @throw NotFound if no variable is named name */
+      NodeId idFromName(std::string_view name) const;
+
+      /// whether id is a node of the credal network
+      bool exists(NodeId id) const;
+
+      /// whether a variable is named name
+      bool exists(std::string_view name) const;
 
       /**
        * @return Returns a constant reference to the credal sets of the nodes of srcBN(): for each
@@ -1013,6 +1038,9 @@ namespace gum {
       /// @throw InvalidArgument if a bound is NaN
       std::vector< GUM_SCALAR > _boundsInUnitInterval_(const NodeId&             id,
                                                        std::vector< GUM_SCALAR > bounds) const;
+
+      /// the credal sets or the graph changed: the vertices may be missing
+      void _credalSetsChanged_();
 
       /// computes the missing vertices (rows given by intervals) and the node types if needed
       void _ensureVertices_() const;

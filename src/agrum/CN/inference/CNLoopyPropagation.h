@@ -139,7 +139,10 @@ namespace gum {
       /**
        * Saves the marginals in a text file (easier to read but harder for scripts to parse than
        * saveMarginals()).
-       * @param path The path to the file to save marginals.
+       * @param path The file written is \c path whose extension is replaced by .res; a file .evi is
+       * copied at its beginning.
+       * @throw OperationNotAllowed if the results are not up to date (see makeInference)
+       * @throw NotFound if the file cannot be written, or the file .evi cannot be read
        * @deprecated deprecated after 3.5.0: use saveMarginals() of InferenceEngine.
        */
       [[deprecated("CNLoopyPropagation::saveInference is deprecated after 3.5.0, use "
@@ -406,10 +409,20 @@ namespace gum {
       /** A pointer to the CredalNet to be used. */
       const CredalNet< GUM_SCALAR >* _cn_;
 
-      /** A pointer to it's IBayesNet used as a DAG. */
-      const IBayesNet< GUM_SCALAR >* _bnet_;
+      /// the nodes of the credal net, in increasing order of their ids (which may be not
+      /// contiguous): the links and the methods below designate a node by its index in this vector
+      std::vector< _Node_ > _nodes_;
 
       // cnfunc getCN = &infE::getCN;
+      /// the index in _nodes_ of each node of the credal net
+      NodeProperty< Idx > _indexes_;
+
+      /// fills _nodes_, _indexes_, _links_, _traversal_ and _isForest_ from the credal net
+      void _readNodes_();
+
+      /// whether the messages of a node never change: a single neighbour and no evidence
+      bool _isSilent_(Idx index) const;
+
     };
 
 

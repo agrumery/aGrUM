@@ -205,6 +205,11 @@ _RULES_PYTHON_RAW: list[tuple] = [
     "std::tuple< gum::CausalImpact< double >,gum::Tensor< double >,std::string >",
     'tuple["pyagrum.CausalImpact","pyagrum.Tensor",str]',
   ),
+  (
+    "std::vector< std::pair< gum::Tensor< double >,gum::Tensor< double > >,std::allocator< std::pair< gum::Tensor< double >,gum::Tensor< double > > > >",
+    'list[tuple["pyagrum.Tensor","pyagrum.Tensor"]]',
+  ),
+  ("std::pair< gum::Tensor< double >,gum::Tensor< double > >", 'tuple["pyagrum.Tensor","pyagrum.Tensor"]'),
   ("gum::NodeProperty< gum::NodeId >", "dict[int,int]"),
   # NodeSet arguments also accept lists of node ids; NodeSet results are Python sets
   ("gum::NodeSet", "set[int] | list[int]", ARG_ONLY),

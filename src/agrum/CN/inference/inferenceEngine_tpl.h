@@ -81,6 +81,7 @@ namespace gum {
       dbnOpt_.setCNet(credalNet);
 
       initMarginals_();
+      initExpectations_();
 
       GUM_CONSTRUCTOR(InferenceEngine);
     }
@@ -96,7 +97,54 @@ namespace gum {
     }
 
     template < GUM_Numeric GUM_SCALAR >
+    void InferenceEngine< GUM_SCALAR >::checkResultsUpToDate_() const {
+      if (!resultsUpToDate_)
+        GUM_ERROR(OperationNotAllowed,
+                  "The results are not up to date: call makeInference (a credal inference is "
+                  "never launched by a getter)")
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    void InferenceEngine< GUM_SCALAR >::checkVerticesStored_() const {
+      if (!storeVertices_)
+        GUM_ERROR(OperationNotAllowed,
+                  "The vertices are not stored: call storeVertices(true) before makeInference")
+      checkResultsUpToDate_();
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    void InferenceEngine< GUM_SCALAR >::resetResults_() {
+      initMarginals_();
+      initExpectations_();
+      initMarginalSets_();
+      dynamicExpMin_.clear();
+      dynamicExpMax_.clear();
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    void InferenceEngine< GUM_SCALAR >::invalidateTensors() {
+      credalNetChanged_ = true;
+      resultsUpToDate_  = false;
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    void InferenceEngine< GUM_SCALAR >::checkNotEmpty_() const {
+      if (credalNet_->size() == 0)
+        GUM_ERROR(InvalidArgument, "no inference on a credal network without any node")
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    void InferenceEngine< GUM_SCALAR >::readCredalNet_() {
+      checkNotEmpty_();
+      credalNet_->checkCredalSets();
+      dbnOpt_.setCNet(*credalNet_);
+      resetResults_();
+      credalNetChanged_ = false;
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
     void InferenceEngine< GUM_SCALAR >::eraseAllEvidence() {
+      resultsUpToDate_ = false;
       evidence_.clear();
       query_.clear();
       /*
@@ -139,7 +187,10 @@ namespace gum {
     void InferenceEngine< GUM_SCALAR >::storeVertices(const bool value) {
       storeVertices_ = value;
 
-      if (value) initMarginalSets_();
+      if (value) {
+        initMarginalSets_();
+        resultsUpToDate_ = false;
+      }
     }
 
     template < GUM_Numeric GUM_SCALAR >
@@ -218,49 +269,57 @@ namespace gum {
                       << path);
       }
 
-      if (!modal_.empty()) modal_.clear();
-
       // each line: the name of a variable, then its modalities
+      std::map< std::string, std::vector< GUM_SCALAR > > modals;
       for (std::string line; std::getline(mod_stream, line);) {
         std::string               name;
         std::vector< GUM_SCALAR > values;
-        if (_readNamedValues_(line, name, values)) modal_.insert(name, values);
+        if (_readNamedValues_(line, name, values)) modals[name] = std::move(values);
       }
 
       mod_stream.close();
 
-      initExpectations_();
+      _insertModals_(modals);
     }
 
     template < GUM_Numeric GUM_SCALAR >
     void InferenceEngine< GUM_SCALAR >::insertModals(
         const std::map< std::string, std::vector< GUM_SCALAR > >& modals) {
-      if (!modal_.empty()) modal_.clear();
+      _insertModals_(modals);
+    }
 
-      for (auto it = modals.cbegin(), theEnd = modals.cend(); it != theEnd; ++it) {
-        if (!credalNet_->current_bn().exists(it->first)) continue;
-
-        NodeId id = credalNet_->current_bn().idFromName(it->first);
-
-        // check that modals are net compatible
-        auto dSize = credalNet_->current_bn().variable(id).domainSize();
-
-        if (dSize != it->second.size()) continue;
-
-        // GUM_ERROR(OperationNotAllowed, "void InferenceEngine< GUM_SCALAR
-        // >::insertModals( const std::map< std::string, std::vector< GUM_SCALAR
-        // > >
-        // &modals) : modalities does not respect variable cardinality : " <<
-        // credalNet_->current_bn().variable( id ).name() << " : " << dSize << "
-        // != "
-        // << it->second.size());
-
-        modal_.insert(it->first, it->second);   //[ it->first ] = it->second;
+    template < GUM_Numeric GUM_SCALAR >
+    void InferenceEngine< GUM_SCALAR >::_insertModals_(
+        const std::map< std::string, std::vector< GUM_SCALAR > >& modals) {
+      // every name is checked before anything is changed
+      const auto& bn = credalNet_->srcBN();
+      for (const auto& [name, values]: modals) {
+        bool found = false;
+        for (const auto node: bn.nodes()) {
+          const auto& var      = bn.variable(node);
+          const auto& var_name = var.name();
+          if (var_name != name && var_name.substr(0, var_name.find('_')) != name) continue;
+          found = true;
+          if (var.domainSize() != values.size()) {
+            GUM_ERROR(InvalidArgument,
+                      "the " << values.size() << " modalities of '" << name
+                             << "' do not match the domain size of " << var_name << " ("
+                             << var.domainSize() << ")");
+          }
+        }
+        if (!found) {
+          GUM_ERROR(NotFound,
+                    "no variable '" << name << "' (nor variables '" << name
+                                    << "_t') in the credal network");
+        }
       }
 
-      //_modal = modals;
+      modal_.clear();
+      for (const auto& [name, values]: modals)
+        modal_.insert(name, values);
 
       initExpectations_();
+      resultsUpToDate_ = false;
     }
 
     template < GUM_Numeric GUM_SCALAR >
@@ -268,7 +327,7 @@ namespace gum {
         const std::map< std::string, std::vector< GUM_SCALAR > >& eviMap) {
       NodeProperty< std::vector< GUM_SCALAR > > evidence;
       for (const auto& [name, vals]: eviMap)
-        evidence.insert(credalNet_->current_bn().idFromName(name), vals);   // NotFound
+        evidence.insert(credalNet_->idFromName(name), vals);   // NotFound
       insertEvidence(evidence);
     }
 
@@ -323,7 +382,7 @@ namespace gum {
       if (!query_.empty()) query_.clear();
 
       for (const auto& elt: query) {
-        if (!credalNet_->current_bn().exists(elt.first)) continue;
+        if (!credalNet_->exists(elt.first)) continue;
 
         query_.insert(elt.first, elt.second);
       }
@@ -353,11 +412,11 @@ namespace gum {
 
         std::istringstream words(line);
         std::string        name;
-        if (!(words >> name)) continue;                         // a blank line
-        if (!credalNet_->current_bn().exists(name)) continue;   // an unknown variable
+        if (!(words >> name)) continue;            // a blank line
+        if (!credalNet_->exists(name)) continue;   // an unknown variable
 
-        const NodeId node  = credalNet_->current_bn().idFromName(name);
-        const auto   dSize = credalNet_->current_bn().variable(node).domainSize();
+        const NodeId node  = credalNet_->idFromName(name);
+        const auto   dSize = credalNet_->variable(node).domainSize();
 
         std::vector< bool > values(dSize, false);
         bool                withModality = false;
@@ -387,52 +446,99 @@ namespace gum {
 
     template < GUM_Numeric GUM_SCALAR >
     Tensor< GUM_SCALAR >
+        InferenceEngine< GUM_SCALAR >::posteriorMin(std::string_view varName) const {
+      return posteriorMin(credalNet_->idFromName(varName));
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    Tensor< GUM_SCALAR >
+        InferenceEngine< GUM_SCALAR >::posteriorMax(std::string_view varName) const {
+      return posteriorMax(credalNet_->idFromName(varName));
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    Tensor< GUM_SCALAR >
         InferenceEngine< GUM_SCALAR >::marginalMin(std::string_view varName) const {
-      return marginalMin(credalNet_->current_bn().idFromName(varName));
+      return posteriorMin(varName);
     }
 
     template < GUM_Numeric GUM_SCALAR >
     Tensor< GUM_SCALAR >
         InferenceEngine< GUM_SCALAR >::marginalMax(std::string_view varName) const {
-      return marginalMax(credalNet_->current_bn().idFromName(varName));
+      return posteriorMax(varName);
     }
 
     template < GUM_Numeric GUM_SCALAR >
-    gum::Tensor< GUM_SCALAR > InferenceEngine< GUM_SCALAR >::marginalMin(const NodeId id) const {
+    Tensor< GUM_SCALAR > InferenceEngine< GUM_SCALAR >::marginalMin(const NodeId id) const {
+      return posteriorMin(id);
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    Tensor< GUM_SCALAR > InferenceEngine< GUM_SCALAR >::marginalMax(const NodeId id) const {
+      return posteriorMax(id);
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    gum::Tensor< GUM_SCALAR > InferenceEngine< GUM_SCALAR >::posteriorMin(const NodeId id) const {
+      checkResultsUpToDate_();
       Tensor< GUM_SCALAR > res;
-      res.add(credalNet_->current_bn().variable(id));
-      res.fillWith(marginalMin_[id]);
+      res.add(credalNet_->variable(id));
+      res.fillWith(posteriorValues_(id, true));
       return res;
     }
 
     template < GUM_Numeric GUM_SCALAR >
-    gum::Tensor< GUM_SCALAR > InferenceEngine< GUM_SCALAR >::marginalMax(const NodeId id) const {
+    gum::Tensor< GUM_SCALAR > InferenceEngine< GUM_SCALAR >::posteriorMax(const NodeId id) const {
+      checkResultsUpToDate_();
       Tensor< GUM_SCALAR > res;
-      res.add(credalNet_->current_bn().variable(id));
-      res.fillWith(marginalMax_[id]);
+      res.add(credalNet_->variable(id));
+      res.fillWith(posteriorValues_(id, false));
       return res;
     }
 
     template < GUM_Numeric GUM_SCALAR >
-    const GUM_SCALAR&
-        InferenceEngine< GUM_SCALAR >::expectationMin(std::string_view varName) const {
-      return expectationMin_[credalNet_->current_bn().idFromName(varName)];
+    std::pair< Tensor< GUM_SCALAR >, Tensor< GUM_SCALAR > >
+        InferenceEngine< GUM_SCALAR >::posteriorBounds(const NodeId id) const {
+      return {posteriorMin(id), posteriorMax(id)};
     }
 
     template < GUM_Numeric GUM_SCALAR >
-    const GUM_SCALAR&
-        InferenceEngine< GUM_SCALAR >::expectationMax(std::string_view varName) const {
-      return expectationMax_[credalNet_->current_bn().idFromName(varName)];
+    std::pair< Tensor< GUM_SCALAR >, Tensor< GUM_SCALAR > >
+        InferenceEngine< GUM_SCALAR >::posteriorBounds(std::string_view varName) const {
+      return posteriorBounds(credalNet_->idFromName(varName));
     }
 
     template < GUM_Numeric GUM_SCALAR >
-    const GUM_SCALAR& InferenceEngine< GUM_SCALAR >::expectationMin(const NodeId id) const {
-      return expectationMin_[id];
+    GUM_SCALAR InferenceEngine< GUM_SCALAR >::expectationMin(std::string_view varName) const {
+      return expectationMin(credalNet_->idFromName(varName));
     }
 
     template < GUM_Numeric GUM_SCALAR >
     const GUM_SCALAR& InferenceEngine< GUM_SCALAR >::expectationMax(const NodeId id) const {
       return expectationMax_[id];
+    GUM_SCALAR InferenceEngine< GUM_SCALAR >::expectationMax(std::string_view varName) const {
+      return expectationMax(credalNet_->idFromName(varName));
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    GUM_SCALAR InferenceEngine< GUM_SCALAR >::expectationMin(const NodeId id) const {
+      return expectationBound_(id, true);
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    GUM_SCALAR InferenceEngine< GUM_SCALAR >::expectationMax(const NodeId id) const {
+      return expectationBound_(id, false);
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    GUM_SCALAR InferenceEngine< GUM_SCALAR >::expectationBound_(NodeId id, bool lower) const {
+      checkResultsUpToDate_();
+      if (!credalNet_->exists(id)) GUM_ERROR(NotFound, id << " is not a node of the credal network")
+      const auto& bounds = lower ? expectationMin_ : expectationMax_;
+      if (!bounds.exists(id))
+        GUM_ERROR(ArgumentError,
+                  "The variable " << credalNet_->variable(id).name() << " is not numerical")
+      return bounds[id];
     }
 
     template < GUM_Numeric GUM_SCALAR >
@@ -478,7 +584,34 @@ namespace gum {
     }
 
     template < GUM_Numeric GUM_SCALAR >
+    std::vector< Tensor< GUM_SCALAR > >
+        InferenceEngine< GUM_SCALAR >::posteriorVertices(const NodeId id) const {
+      checkVerticesStored_();
+      if (!credalNet_->exists(id)) GUM_ERROR(NotFound, id << " is not a node of the credal network")
+      if (!marginalSets_.exists(id))
+        GUM_ERROR(OperationNotAllowed,
+                  "The vertices of '" << credalNet_->variable(id).name()
+                                      << "' are not available with " << engineName())
+      const auto&                         var = credalNet_->variable(id);
+      std::vector< Tensor< GUM_SCALAR > > res;
+      for (const auto& vertex: marginalSets_[id]) {
+        Tensor< GUM_SCALAR > t;
+        t.add(var);
+        t.fillWith(vertex);
+        res.push_back(std::move(t));
+      }
+      return res;
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    std::vector< Tensor< GUM_SCALAR > >
+        InferenceEngine< GUM_SCALAR >::posteriorVertices(std::string_view varName) const {
+      return posteriorVertices(credalNet_->idFromName(varName));
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
     void InferenceEngine< GUM_SCALAR >::saveMarginals(std::string_view path) const {
+      checkResultsUpToDate_();
       std::ofstream m_stream(std::string(path), std::ios::out | std::ios::trunc);
 
       if (!m_stream.good()) {
@@ -488,16 +621,15 @@ namespace gum {
                   ": " << path);
       }
 
-      for (const auto& elt: marginalMin_) {
-        Size esize = Size(elt.second.size());
-
-        for (Size mod = 0; mod < esize; mod++) {
+      for (const auto node: credalNet_->nodes()) {
+        const auto lower = posteriorValues_(node, true);
+        const auto upper = posteriorValues_(node, false);
+        for (Size mod = 0; mod < lower.size(); mod++)
           m_stream << std::format("{} {} {} {}\n",
-                                  credalNet_->current_bn().variable(elt.first).name(),
+                                  credalNet_->variable(node).name(),
                                   mod,
-                                  (elt.second)[mod],
-                                  marginalMax_[elt.first][mod]);
-        }
+                                  lower[mod],
+                                  upper[mod]);
       }
 
       m_stream.close();
@@ -505,6 +637,7 @@ namespace gum {
 
     template < GUM_Numeric GUM_SCALAR >
     void InferenceEngine< GUM_SCALAR >::saveExpectations(std::string_view path) const {
+      checkResultsUpToDate_();
       if (dynamicExpMin_.empty()) return;   // dynamicExpectations() not called
 
       std::ofstream m_stream(std::string(path), std::ios::out | std::ios::trunc);
@@ -543,10 +676,11 @@ namespace gum {
       checkResultsUpToDate_();
       std::string output;
 
-          if (!query_.empty()) {
-            if (auto p_query = query_.tryGet(elt.first); p_query && (*p_query)[mod])
-              output << " QUERY";
-          }
+      for (const auto node: credalNet_->nodes()) {
+        const auto& var     = credalNet_->variable(node);
+        const auto  p_query = query_.tryGet(node);
+        const auto  lower   = posteriorValues_(node, true);
+        const auto  upper   = posteriorValues_(node, false);
 
         for (Idx mod = 0; mod < var.domainSize(); ++mod) {
           output += std::format("P({}={}|e) = [{}, {}]",
@@ -557,8 +691,6 @@ namespace gum {
           if (p_query && (*p_query)[mod]) output += " QUERY";
           output += '\n';
         }
-
-        output << std::endl;
       }
 
       return output;
@@ -566,17 +698,16 @@ namespace gum {
 
     template < GUM_Numeric GUM_SCALAR >
     void InferenceEngine< GUM_SCALAR >::saveVertices(std::string_view path) const {
+      checkVerticesStored_();
       std::ofstream m_stream(std::string(path), std::ios::out | std::ios::trunc);
 
       if (!m_stream.good()) {
-        GUM_ERROR(IOError,
-                  "void InferenceEngine< GUM_SCALAR >::saveVertices(const "
-                  "std::string & path) : could not open outpul file : "
-                      << path);
+        GUM_ERROR(IOError, "saveVertices: could not open output file " << path);
       }
 
-      for (const auto& elt: marginalSets_) {
-        m_stream << credalNet_->current_bn().variable(elt.first).name() << std::endl;
+      for (const auto id: credalNet_->nodes()) {
+        if (!marginalSets_.exists(id)) continue;
+        m_stream << credalNet_->variable(id).name() << std::endl;
 
         for (const auto& elt2: elt.second) {
           m_stream << "[";
@@ -601,6 +732,7 @@ namespace gum {
       marginalMax_.clear();
       oldMarginalMin_.clear();
       oldMarginalMax_.clear();
+      nodes_.clear();
 
       for (auto node: credalNet_->current_bn().nodes()) {
         auto dSize = credalNet_->current_bn().variable(node).domainSize();
@@ -635,22 +767,32 @@ namespace gum {
     void InferenceEngine< GUM_SCALAR >::initExpectations_() {
       expectationMin_.clear();
       expectationMax_.clear();
+      stateValues_.clear();
 
-      if (modal_.empty()) return;
+      for (const auto id: credalNet_->nodes()) {
+        const auto& var = credalNet_->variable(id);
+        if (const auto p_modal = modalitiesOf_(modal_, var.name())) {
+          stateValues_.insert(id, *p_modal);
+        } else if (var.isNumerical()) {
+          std::vector< GUM_SCALAR > values(var.domainSize());
+          for (Idx i = 0; i < values.size(); ++i)
+            values[i] = GUM_SCALAR(var.numerical(i));
+          stateValues_.insert(id, std::move(values));
+        } else {
+          continue;
+        }
 
       for (auto node: credalNet_->current_bn().nodes()) {
         std::string var_name, time_step;
 
-        var_name   = credalNet_->current_bn().variable(node).name();
-        auto delim = var_name.find_first_of("_");
-        var_name   = var_name.substr(0, delim);
-
-        auto p_modal = modal_.tryGet(var_name);
-        if (!p_modal) continue;
-
-        expectationMin_.insert(node, p_modal->back());
-        expectationMax_.insert(node, p_modal->front());
-      }
+    template < GUM_Numeric GUM_SCALAR >
+    optional_ref< const std::vector< GUM_SCALAR > >
+        InferenceEngine< GUM_SCALAR >::modalitiesOf_(const dynExpe&     modals,
+                                                     const std::string& varName) {
+      if (const auto p_modal = modals.tryGet(varName)) return p_modal;
+      const auto delim = varName.find('_');
+      if (delim == std::string::npos) return {};
+      return modals.tryGet(varName.substr(0, delim));
     }
 
     template < GUM_Numeric GUM_SCALAR >
@@ -660,57 +802,59 @@ namespace gum {
 
     template < GUM_Numeric GUM_SCALAR >
     void InferenceEngine< GUM_SCALAR >::dynamicExpectations_() {
-      // no modals, no expectations computed during inference
-      if (expectationMin_.empty() || modal_.empty()) return;
+      // no expectations computed during inference
+      if (expectationMin_.empty()) return;
 
       // already called by the algorithm or the user
       if (dynamicExpMax_.size() > 0 && dynamicExpMin_.size() > 0) return;
 
-      using innerMap = typename gum::HashTable< int, GUM_SCALAR >;
+      // X_t (t a decimal number) is the step t of X; any other name is a single step
+      struct Step {
+        Size        step;
+        std::string name;
+        NodeId      node;
+      };
 
-      using outerMap = typename gum::HashTable< std::string, innerMap >;
-
-
-      // if non dynamic, directly save expectationMin_ et Max (same but faster)
-      outerMap expectationsMin, expectationsMax;
-
-      for (const auto& elt: expectationMin_) {
-        std::string var_name, time_step;
-
-        var_name   = credalNet_->current_bn().variable(elt.first).name();
-        auto delim = var_name.find_first_of("_");
-        time_step  = var_name.substr(delim + 1, var_name.size());
-        var_name   = var_name.substr(0, delim);
-
-        // to be sure (don't store not monitored variables' expectations)
-        // although it
-        // should be taken care of before this point
-        if (!modal_.exists(var_name)) continue;
-
-        expectationsMin.getWithDefault(var_name, innerMap())
-            .getWithDefault(atoi(time_step.c_str()), 0)
-            = elt.second;   // we iterate with min iterators
-        expectationsMax.getWithDefault(var_name, innerMap())
-            .getWithDefault(atoi(time_step.c_str()), 0) = expectationMax_[elt.first];
-      }
-
-      for (const auto& elt: expectationsMin) {
-        typename std::vector< GUM_SCALAR > dynExp(elt.second.size());
-
-        for (const auto& elt2: elt.second)
-          dynExp[elt2.first] = elt2.second;
-
-        dynamicExpMin_.insert(elt.first, dynExp);
-      }
-
-      for (const auto& elt: expectationsMax) {
-        typename std::vector< GUM_SCALAR > dynExp(elt.second.size());
-
-        for (const auto& elt2: elt.second) {
-          dynExp[elt2.first] = elt2.second;
+      std::map< std::string, std::vector< Step > > groups;
+      for (const auto id: credalNet_->nodes()) {
+        if (!expectationMin_.exists(id)) continue;
+        const auto& name  = credalNet_->variable(id).name();
+        const auto  delim = name.find('_');
+        Size        step  = 0;
+        if (delim != std::string::npos) {
+          const char* const first = name.data() + delim + 1;
+          const char* const last  = name.data() + name.size();
+          const auto [ptr, ec]    = std::from_chars(first, last, step);
+          if (first != last && ec == std::errc() && ptr == last) {
+            groups[name.substr(0, delim)].push_back({step, name, id});
+            continue;
+          }
         }
+        groups[name].push_back({0, name, id});
+      }
 
-        dynamicExpMax_.insert(elt.first, dynExp);
+      // a group is dynamic if its steps are exactly 0..T and no variable is named base (the names
+      // would collide); otherwise each variable keeps its name
+      for (auto& [base, steps]: groups) {
+        std::ranges::sort(steps, {}, &Step::step);
+        bool dynamic
+            = std::ranges::none_of(steps, [&base](const Step& s) { return s.name == base; });
+        for (Size t = 0; t < steps.size(); ++t)
+          dynamic = dynamic && steps[t].step == t;
+        if (dynamic) {
+          std::vector< GUM_SCALAR > lower, upper;
+          for (const auto& s: steps) {
+            lower.push_back(expectationMin_[s.node]);
+            upper.push_back(expectationMax_[s.node]);
+          }
+          dynamicExpMin_.insert(base, std::move(lower));
+          dynamicExpMax_.insert(base, std::move(upper));
+          continue;
+        }
+        for (const auto& s: steps) {
+          dynamicExpMin_.insert(s.name, {expectationMin_[s.node]});
+          dynamicExpMax_.insert(s.name, {expectationMax_[s.node]});
+        }
       }
     }
 
@@ -818,7 +962,6 @@ namespace gum {
           }
         }
       }
-    }
 
     template < GUM_Numeric GUM_SCALAR >
     void InferenceEngine< GUM_SCALAR >::updateExpectations_(
@@ -935,14 +1078,14 @@ namespace gum {
       std::vector< GUM_SCALAR > tEps(nb_threads, GUM_SCALAR(0));
 
       // create the function to be executed by the threads
-      auto threadedEps = [this, &tEps](const std::size_t                              this_thread,
-                                       const std::size_t                              nb_threads,
-                                       const std::vector< std::pair< NodeId, Idx > >& ranges) {
+      auto threadedEps = [this, &tEps](const std::size_t                           this_thread,
+                                       const std::size_t                           nb_threads,
+                                       const std::vector< std::pair< Idx, Idx > >& ranges) {
         auto&      this_tEps = tEps[this_thread];
         GUM_SCALAR delta;
 
         // below, we will loop over indices i and j of marginalMin_ and
-        // marginalMax_. Index i represents nodes and j allow to parse their
+        // marginalMax_. Index i represents the node nodes_[pos] and j allow to parse their
         // domain. To parse all the domains of all the nodes, we should theorically
         // use 2 loops. However, here, we will use one loop: we start with node i
         // and parse its domain with index j. When this is done, we move to the
@@ -952,14 +1095,14 @@ namespace gum {
         // value of another node. These values are computed in Vector threadRanges_
         // by Method dispatchMarginalsToThreads_(), which dispatches the loops
         // among threads
-        auto       i                = ranges[this_thread].first;
-        auto       j                = ranges[this_thread].second;
-        auto       domain_size      = this->marginalMax_[i].size();
-        const auto end_i            = ranges[this_thread + 1].first;
-        auto       end_j            = ranges[this_thread + 1].second;
-        const auto marginalMax_size = this->marginalMax_.size();
+        auto       pos         = ranges[this_thread].first;
+        auto       i           = this->nodes_[pos];
+        auto       j           = ranges[this_thread].second;
+        auto       domain_size = this->marginalMax_[i].size();
+        const auto end_pos     = ranges[this_thread + 1].first;
+        const auto end_j       = ranges[this_thread + 1].second;
 
-        while ((i < end_i) || (j < end_j)) {
+        while ((pos < end_pos) || (j < end_j)) {
           // on min
           delta     = marginalMin_[i][j] - oldMarginalMin_[i][j];
           delta     = (delta < 0) ? (-delta) : delta;
@@ -975,8 +1118,10 @@ namespace gum {
 
           if (++j == domain_size) {
             j = 0;
-            ++i;
-            if (i < marginalMax_size) domain_size = this->marginalMax_[i].size();
+            if (++pos < this->nodes_.size()) {
+              i           = this->nodes_[pos];
+              domain_size = this->marginalMax_[i].size();
+            }
           }
         }
       };
@@ -985,9 +1130,8 @@ namespace gum {
       ThreadExecutor::execute(
           nb_threads,
           threadedEps,
-          (nb_threads == 1)
-              ? std::vector< std::pair< NodeId, Idx > >{{0, 0}, {this->marginalMin_.size(), 0}}
-              : this->threadRanges_);
+          (nb_threads == 1) ? std::vector< std::pair< Idx, Idx > >{{0, 0}, {this->nodes_.size(), 0}}
+                            : this->threadRanges_);
 
       // aggregate all the results
       GUM_SCALAR eps = tEps[0];
@@ -1044,8 +1188,7 @@ namespace gum {
     template < GUM_Numeric GUM_SCALAR >
     void InferenceEngine< GUM_SCALAR >::dispatchMarginalsToThreads_() {
       // we compute the number of elements in the 2 loops (over i,j in marginalMin_[i][j])
-      Size       nb_elements      = 0;
-      const auto marginalMin_size = this->marginalMin_.size();
+      Size nb_elements = 0;
       for (const auto& marg_i: this->marginalMin_)
         nb_elements += marg_i.second.size();
 
@@ -1053,9 +1196,9 @@ namespace gum {
       auto nb_threads = ThreadNumberManager::getNumberOfThreads();
       if (nb_elements < nb_threads) nb_threads = nb_elements;
 
-      // the result that we return is a vector of pairs (NodeId, Idx). For thread number i, the
+      // the result is a vector of pairs (position in nodes_, Idx). For thread number i, the
       // pair at index i is the beginning of the range that the thread will have to process: this
-      // is the part of the marginal distribution vector of node NodeId starting at index Idx.
+      // is the part of the marginal distribution vector of this node starting at index Idx.
       // The pair at index i+1 is the end of this range (not included)
       threadRanges_.clear();
       threadRanges_.reserve(nb_threads + 1);
@@ -1064,10 +1207,10 @@ namespace gum {
       Idx nb_elts_par_thread = nb_elements / nb_threads;
       Idx rest_elts          = nb_elements - nb_elts_par_thread * nb_threads;
 
-      NodeId current_node         = 0;
-      Idx    current_domain_index = 0;
-      Size   current_domain_size  = this->marginalMin_[0].size();
-      threadRanges_.emplace_back(current_node, current_domain_index);
+      Idx  current_pos          = 0;
+      Idx  current_domain_index = 0;
+      Size current_domain_size  = this->marginalMin_[nodes_[0]].size();
+      threadRanges_.emplace_back(current_pos, current_domain_index);
 
       for (Idx i = Idx(0); i < nb_threads; ++i) {
         // compute the end of the threads, assuming that the current node has a domain
@@ -1083,14 +1226,14 @@ namespace gum {
         // next nodes
         while (current_domain_index >= current_domain_size) {
           current_domain_index -= current_domain_size;
-          ++current_node;
-          if (current_node != marginalMin_size) {
-            current_domain_size = this->marginalMin_[current_node].size();
+          ++current_pos;
+          if (current_pos != nodes_.size()) {
+            current_domain_size = this->marginalMin_[nodes_[current_pos]].size();
           }
         }
 
         // now we can store the range if elements
-        threadRanges_.emplace_back(current_node, current_domain_index);
+        threadRanges_.emplace_back(current_pos, current_domain_index);
       }
     }
 
@@ -1109,6 +1252,7 @@ namespace gum {
     }
 
     template < GUM_Numeric GUM_SCALAR >
+    template < GUM_Numeric GUM_SCALAR >
     void InferenceEngine< GUM_SCALAR >::addEvidence(NodeId                           id,
                                                     const std::vector< GUM_SCALAR >& vals) {
       checkEvidence_(id, vals);
@@ -1116,6 +1260,22 @@ namespace gum {
         GUM_ERROR(InvalidArgument,
                   "'" << credalNet_->srcBN().variable(id).name() << "' already has an evidence.")
       evidence_.insert(id, vals);
+      evidenceChanged_();
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    std::vector< GUM_SCALAR > InferenceEngine< GUM_SCALAR >::hardEvidence_(NodeId id,
+                                                                           Idx    val) const {
+      if (!credalNet_->srcBN().exists(id))
+        GUM_ERROR(UndefinedElement, id << " is not a node of the network.")
+      const auto& var = credalNet_->srcBN().variable(id);
+      if (val >= var.domainSize())
+        GUM_ERROR(InvalidArgument, "'" << var.name() << "' has fewer possible values than " << val)
+      std::vector< GUM_SCALAR > vals(var.domainSize(), 0);
+      vals[val] = 1;
+      return vals;
+    }
+
     template < GUM_Numeric GUM_SCALAR >
     std::pair< NodeId, std::vector< GUM_SCALAR > >
         InferenceEngine< GUM_SCALAR >::tensorEvidence_(const Tensor< GUM_SCALAR >& pot) const {
@@ -1138,14 +1298,7 @@ namespace gum {
     /// adds a new hard evidence on node id
     template < GUM_Numeric GUM_SCALAR >
     void InferenceEngine< GUM_SCALAR >::addEvidence(NodeId id, const Idx val) {
-      if (!credalNet_->current_bn().exists(id))
-        GUM_ERROR(UndefinedElement, id << " is not a node of the network.")
-      const auto& var = credalNet_->current_bn().variable(id);
-      if (val >= var.domainSize())
-        GUM_ERROR(InvalidArgument, "'" << var.name() << "' has fewer possible values than " << val)
-      std::vector< GUM_SCALAR > vals(var.domainSize(), 0);
-      vals[val] = 1;
-      addEvidence(id, vals);
+      addEvidence(id, hardEvidence_(id, val));
     }
 
     /// adds a new hard evidence on node named nodeName
@@ -1176,13 +1329,80 @@ namespace gum {
 
     template < GUM_Numeric GUM_SCALAR >
     void InferenceEngine< GUM_SCALAR >::addEvidence(const Tensor< GUM_SCALAR >& pot) {
-      const auto id = this->credalNet_->current_bn().idFromName(pot.variable(0).name());
-      std::vector< GUM_SCALAR > vals(this->credalNet_->current_bn().variable(id).domainSize(), 0);
-      Instantiation             I(pot);
-      for (I.setFirst(); !I.end(); I.inc()) {
-        vals[I.val(0)] = pot[I];
-      }
+      const auto [id, vals] = tensorEvidence_(pot);
       addEvidence(id, vals);
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    void InferenceEngine< GUM_SCALAR >::chgEvidence(NodeId                           id,
+                                                    const std::vector< GUM_SCALAR >& vals) {
+      checkEvidence_(id, vals);
+      if (!evidence_.exists(id))
+        GUM_ERROR(InvalidArgument,
+                  "'" << credalNet_->srcBN().variable(id).name() << "' has no evidence to change.")
+      evidence_[id] = vals;
+      evidenceChanged_();
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    void InferenceEngine< GUM_SCALAR >::chgEvidence(NodeId id, const Idx val) {
+      chgEvidence(id, hardEvidence_(id, val));
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    void InferenceEngine< GUM_SCALAR >::chgEvidence(std::string_view nodeName, const Idx val) {
+      chgEvidence(credalNet_->srcBN().idFromName(nodeName), val);
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    void InferenceEngine< GUM_SCALAR >::chgEvidence(NodeId id, std::string_view label) {
+      chgEvidence(id, credalNet_->srcBN().variable(id)[label]);
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    void InferenceEngine< GUM_SCALAR >::chgEvidence(std::string_view nodeName,
+                                                    std::string_view label) {
+      chgEvidence(credalNet_->srcBN().idFromName(nodeName), label);
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    void InferenceEngine< GUM_SCALAR >::chgEvidence(std::string_view                 nodeName,
+                                                    const std::vector< GUM_SCALAR >& vals) {
+      chgEvidence(credalNet_->srcBN().idFromName(nodeName), vals);
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    void InferenceEngine< GUM_SCALAR >::chgEvidence(const Tensor< GUM_SCALAR >& pot) {
+      const auto [id, vals] = tensorEvidence_(pot);
+      chgEvidence(id, vals);
+    }
+
+      }
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    void InferenceEngine< GUM_SCALAR >::eraseEvidence(std::string_view nodeName) {
+      eraseEvidence(credalNet_->srcBN().idFromName(nodeName));
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    bool InferenceEngine< GUM_SCALAR >::hasEvidence() const {
+      return !evidence_.empty();
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    bool InferenceEngine< GUM_SCALAR >::hasEvidence(NodeId id) const {
+      return evidence_.exists(id);
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    bool InferenceEngine< GUM_SCALAR >::hasEvidence(std::string_view nodeName) const {
+      return hasEvidence(credalNet_->srcBN().idFromName(nodeName));
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    Size InferenceEngine< GUM_SCALAR >::nbrEvidence() const {
+      return evidence_.size();
     }
 
     template < GUM_Numeric GUM_SCALAR >

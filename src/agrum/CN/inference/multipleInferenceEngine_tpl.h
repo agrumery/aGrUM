@@ -114,8 +114,6 @@ namespace gum {
 
       if (_storeBNOpt_) l_optimalNet_.resize(num_threads, nullptr);
 
-      l_modal_.clear();
-      l_modal_.resize(num_threads);
 
       _infE_::oldMarginalMin_.clear();
       this->oldMarginalMin_ = this->marginalMin_;
@@ -166,7 +164,6 @@ namespace gum {
       for (Size mod = 0; mod < vsize; mod++) {
         if (vertex[mod] < l_marginalMin_[tId][id][mod]) {
           l_marginalMin_[tId][id][mod] = vertex[mod];
-          newOne                       = true;
 
           if (_infE_::storeBNOpt_ && !_infE_::evidence_.exists(id)) {
             std::vector< Size > key(3);
@@ -180,7 +177,6 @@ namespace gum {
 
         if (vertex[mod] > l_marginalMax_[tId][id][mod]) {
           l_marginalMax_[tId][id][mod] = vertex[mod];
-          newOne                       = true;
 
           if (_infE_::storeBNOpt_ && !_infE_::evidence_.exists(id)) {
             std::vector< Size > key(3);
@@ -192,8 +188,6 @@ namespace gum {
           }
         } else if (vertex[mod] == l_marginalMin_[tId][id][mod]
                    || vertex[mod] == l_marginalMax_[tId][id][mod]) {
-          newOne = true;
-
           if (_infE_::storeBNOpt_ && vertex[mod] == l_marginalMin_[tId][id][mod]
               && !_infE_::evidence_.exists(id)) {
             std::vector< Size > key(3);
@@ -317,15 +311,15 @@ namespace gum {
       auto threadedExec = [this](const std::size_t                           this_thread,
                                  const std::size_t                           nb_threads,
                                  const std::vector< std::pair< Idx, Idx > >& ranges) {
-        auto       i                = ranges[this_thread].first;
-        auto       j                = ranges[this_thread].second;
-        auto       domain_size      = this->marginalMax_[i].size();
-        const auto end_i            = ranges[this_thread + 1].first;
-        auto       end_j            = ranges[this_thread + 1].second;
-        const auto marginalMax_size = this->marginalMax_.size();
-        const auto tsize            = Size(l_marginalMin_.size());
+        auto       pos         = ranges[this_thread].first;
+        auto       i           = this->nodes_[pos];
+        auto       j           = ranges[this_thread].second;
+        auto       domain_size = this->marginalMax_[i].size();
+        const auto end_pos     = ranges[this_thread + 1].first;
+        const auto end_j       = ranges[this_thread + 1].second;
+        const auto tsize       = Size(l_marginalMin_.size());
 
-        while ((i < end_i) || (j < end_j)) {
+        while ((pos < end_pos) || (j < end_j)) {
           // go through all work indices
           for (Idx tId = 0; tId < tsize; tId++) {
             if (l_marginalMin_[tId][i][j] < this->marginalMin_[i][j])
@@ -337,8 +331,10 @@ namespace gum {
 
           if (++j == domain_size) {
             j = 0;
-            ++i;
-            if (i < marginalMax_size) domain_size = this->marginalMax_[i].size();
+            if (++pos < this->nodes_.size()) {
+              i           = this->nodes_[pos];
+              domain_size = this->marginalMax_[i].size();
+            }
           }
         }
       };
@@ -347,9 +343,8 @@ namespace gum {
       ThreadExecutor::execute(
           nb_threads,
           threadedExec,
-          (nb_threads == 1)
-              ? std::vector< std::pair< NodeId, Idx > >{{0, 0}, {this->marginalMin_.size(), 0}}
-              : this->threadRanges_);
+          (nb_threads == 1) ? std::vector< std::pair< Idx, Idx > >{{0, 0}, {this->nodes_.size(), 0}}
+                            : this->threadRanges_);
     }
 
     /*
@@ -397,14 +392,14 @@ namespace gum {
         auto&      this_tEps = tEps[this_thread];
         GUM_SCALAR delta     = 0;
 
-        auto       i                = ranges[this_thread].first;
-        auto       j                = ranges[this_thread].second;
-        auto       domain_size      = this->marginalMax_[i].size();
-        const auto end_i            = ranges[this_thread + 1].first;
-        auto       end_j            = ranges[this_thread + 1].second;
-        const auto marginalMax_size = this->marginalMax_.size();
+        auto       pos         = ranges[this_thread].first;
+        auto       i           = this->nodes_[pos];
+        auto       j           = ranges[this_thread].second;
+        auto       domain_size = this->marginalMax_[i].size();
+        const auto end_pos     = ranges[this_thread + 1].first;
+        const auto end_j       = ranges[this_thread + 1].second;
 
-        while ((i < end_i) || (j < end_j)) {
+        while ((pos < end_pos) || (j < end_j)) {
           // on min
           delta = this->marginalMin_[i][j] - this->oldMarginalMin_[i][j];
           delta = (delta < 0) ? (-delta) : delta;
@@ -420,8 +415,10 @@ namespace gum {
 
           if (++j == domain_size) {
             j = 0;
-            ++i;
-            if (i < marginalMax_size) domain_size = this->marginalMax_[i].size();
+            if (++pos < this->nodes_.size()) {
+              i           = this->nodes_[pos];
+              domain_size = this->marginalMax_[i].size();
+            }
           }
         }
       };
@@ -430,9 +427,8 @@ namespace gum {
       ThreadExecutor::execute(
           nb_threads,
           threadedExec,
-          (nb_threads == 1)
-              ? std::vector< std::pair< NodeId, Idx > >{{0, 0}, {this->marginalMin_.size(), 0}}
-              : this->threadRanges_);
+          (nb_threads == 1) ? std::vector< std::pair< Idx, Idx > >{{0, 0}, {this->nodes_.size(), 0}}
+                            : this->threadRanges_);
 
       // aggregate all the results
       GUM_SCALAR eps = tEps[0];
@@ -529,7 +525,9 @@ namespace gum {
                                         const std::size_t                           nb_threads,
                                         Idx                                         work_index,
                                         const std::vector< std::pair< Idx, Idx > >& ranges) {
-        for (Idx i = ranges[this_thread].first, end = ranges[this_thread].second; i < end; i++) {
+        for (Idx pos = ranges[this_thread].first, end = ranges[this_thread].second; pos < end;
+             ++pos) {
+          const auto i = this->nodes_[pos];
           // go through all threads
           for (Size tId = 0; tId < tsize; ++tId) {
             auto& nodeThreadCredalSet = l_marginalSets_[tId][i];
@@ -590,68 +588,23 @@ namespace gum {
 
     template < GUM_Numeric GUM_SCALAR, class BNInferenceEngine >
     void MultipleInferenceEngine< GUM_SCALAR, BNInferenceEngine >::expFusion_() {
-      // don't create threads if there are no modalities to compute expectations
-      if (this->modal_.empty()) return;
+      // don't create threads if there are no expectations to compute
+      if (this->expectationMin_.empty()) return;
 
       // compute the max number of threads to use (avoid nested threads)
       const Size nb_threads = ThreadExecutor::nbRunningThreadsExecutors() == 0
                                 ? ThreadNumberManager::getNumberOfThreads()
                                 : 1;   // no nested multithreading
 
-      // we can compute expectations from vertices of the final credal set
-      if (_infE_::storeVertices_) {
-        // create the function to be executed by the threads
-        auto threadedExec = [this](const std::size_t                           this_thread,
-                                   const std::size_t                           nb_threads,
-                                   Idx                                         work_index,
-                                   const std::vector< std::pair< Idx, Idx > >& ranges) {
-          for (Idx i = ranges[this_thread].first, end = ranges[this_thread].second; i < end; i++) {
-            std::string var_name = workingSet_[work_index]->variable(i).name();
-            auto        delim    = var_name.find_first_of("_");
-            var_name             = var_name.substr(0, delim);
-
-            if (!l_modal_[work_index].exists(var_name)) continue;
-
-            for (const auto& vertex: _infE_::marginalSets_[i]) {
-              GUM_SCALAR exp   = 0;
-              Size       vsize = Size(vertex.size());
-
-              for (Size mod = 0; mod < vsize; mod++)
-                exp += vertex[mod] * l_modal_[work_index][var_name][mod];
-
-              if (exp > _infE_::expectationMax_[i]) _infE_::expectationMax_[i] = exp;
-
-              if (exp < _infE_::expectationMin_[i]) _infE_::expectationMin_[i] = exp;
-            }
-          }
-        };
-
-        const Size working_size = workingSet_.size();
-        for (Idx work_index = 0; work_index < working_size; ++work_index) {
-          if (!this->l_modal_[work_index].empty()) {
-            // compute the ranges over which the threads will work
-            const auto nsize           = workingSet_[work_index]->size();
-            const auto real_nb_threads = std::min(nb_threads, nsize);
-            const auto ranges
-                = gum::dispatchRangeToThreads(0, nsize, (unsigned int)(real_nb_threads));
-            ThreadExecutor::execute(real_nb_threads, threadedExec, work_index, ranges);
-          }
-        }
-
-        return;
-      }
-
       // create the function to be executed by the threads
       auto threadedExec = [this](const std::size_t                           this_thread,
                                  const std::size_t                           nb_threads,
                                  Idx                                         work_index,
                                  const std::vector< std::pair< Idx, Idx > >& ranges) {
-        for (Idx i = ranges[this_thread].first, end = ranges[this_thread].second; i < end; i++) {
-          std::string var_name = workingSet_[work_index]->variable(i).name();
-          auto        delim    = var_name.find_first_of("_");
-          var_name             = var_name.substr(0, delim);
-
-          if (!l_modal_[work_index].exists(var_name)) continue;
+        for (Idx pos = ranges[this_thread].first, end = ranges[this_thread].second; pos < end;
+             ++pos) {
+          const auto i = this->nodes_[pos];
+          if (!_infE_::stateValues_.exists(i)) continue;
 
           Size tsize = Size(l_expectationMax_.size());
 
@@ -665,16 +618,11 @@ namespace gum {
         }   // end of : each variable
       };
 
-      const Size working_size = workingSet_.size();
-      for (Idx work_index = 0; work_index < working_size; ++work_index) {
-        if (!this->l_modal_[work_index].empty()) {
-          const auto nsize           = Size(workingSet_[work_index]->size());
-          const auto real_nb_threads = std::min(nb_threads, nsize);
-          const auto ranges
-              = gum::dispatchRangeToThreads(0, nsize, (unsigned int)(real_nb_threads));
-          ThreadExecutor::execute(real_nb_threads, threadedExec, work_index, ranges);
-        }
-      }
+      // each node merges the expectations of all the threads: a single pass over the nodes
+      const auto nsize           = Size(workingSet_[0]->size());
+      const auto real_nb_threads = std::min(nb_threads, nsize);
+      const auto ranges = gum::dispatchRangeToThreads(0, nsize, (unsigned int)(real_nb_threads));
+      ThreadExecutor::execute(real_nb_threads, threadedExec, Idx(0), ranges);
     }
 
     /*
@@ -751,10 +699,8 @@ namespace gum {
     void MultipleInferenceEngine< GUM_SCALAR, BNInferenceEngine >::optFusion_() {
       using dBN = std::vector< bool >;
 
-      Size nsize = Size(workingSet_[0]->size());
-
       // no parallel insert in hash-tables (OptBN)
-      for (Idx i = 0; i < nsize; i++) {
+      for (const auto i: this->nodes_) {
         // we don't store anything for observed variables
         if (_infE_::evidence_.exists(i)) continue;
 
@@ -805,7 +751,6 @@ namespace gum {
       l_marginalMax_.clear();
       l_expectationMin_.clear();
       l_expectationMax_.clear();
-      l_modal_.clear();
       l_marginalSets_.clear();
       l_evidence_.clear();
       l_clusters_.clear();

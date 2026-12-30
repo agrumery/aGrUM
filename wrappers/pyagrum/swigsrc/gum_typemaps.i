@@ -102,6 +102,17 @@ typedef PyObject PyAgrumDict;
   if (!$result) SWIG_fail;
 }
 
+// a pair of tensors (the bounds of a posterior of a credal network) -> Python tuple of two (owned) tensors
+%typemap(out) std::pair< gum::Tensor< double >, gum::Tensor< double > > {
+  std::pair< gum::Tensor< double >, gum::Tensor< double > > _pair = std::move($1);
+  $result = Py_BuildValue("(NN)",
+    SWIG_NewPointerObj(new gum::Tensor<double>(std::move(_pair.first)), $descriptor(gum::Tensor<double>*),
+                       SWIG_POINTER_OWN),
+    SWIG_NewPointerObj(new gum::Tensor<double>(std::move(_pair.second)), $descriptor(gum::Tensor<double>*),
+                       SWIG_POINTER_OWN));
+  if (!$result) SWIG_fail;
+}
+
 %typemap(out) gum::Set<gum::Instantiation> {
   $result = PyAgrumHelper::PySeqFromSetOfInstantiation($1);
   if (!$result) SWIG_fail;

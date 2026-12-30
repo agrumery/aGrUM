@@ -192,6 +192,155 @@ class CredalNetTestCase(pyAgrumTestCase):
     with self.assertRaises(gum.NotFound):
       byName.setAllIntervals("Z", [0.1, 0.6], [0.4, 0.9])
 
+  def _expectationEngines(self):
+    # A (integer {0, 10}) -> my_var (range [0, 1]), L (labelized); P(A=10) in [0.6, 0.8]; the name my_var checks that
+    # '_' does not cut the name of a static variable
+    bn = gum.fastBN("A{0|10}->my_var;L{a|b}")
+    bnmin, bnmax = gum.BayesNet(bn), gum.BayesNet(bn)
+    bnmin.cpt("A").fillWith([0.2, 0.6])
+    bnmax.cpt("A").fillWith([0.4, 0.8])
+    bnmin.cpt("my_var")[:] = [[0.1, 0.7], [0.5, 0.3]]
+    bnmax.cpt("my_var")[:] = [[0.3, 0.9], [0.7, 0.5]]
+    bnmin.cpt("L").fillWith([0.4, 0.4])
+    bnmax.cpt("L").fillWith([0.6, 0.6])
+    cn = gum.CredalNet(bnmin, bnmax)
+    return cn, [gum.CNMonteCarloSampling(cn), gum.CNLoopyPropagation(cn)]
+
+  def testExpectations(self):
+    cn, engines = self._expectationEngines()
+    for ie in engines:
+      with self.subTest(engine=type(ie).__name__):
+        ie.makeInference()
+        self.assertAlmostEqual(ie.expectationMin("A"), 10 * ie.posteriorMin("A")[1], places=6)
+        self.assertAlmostEqual(ie.expectationMax("A"), 10 * ie.posteriorMax("A")[1], places=6)
+        self.assertAlmostEqual(ie.expectationMin("my_var"), ie.posteriorMin("my_var")[1], places=6)
+        self.assertAlmostEqual(ie.expectationMax("my_var"), ie.posteriorMax("my_var")[1], places=6)
+        idA = cn.srcBN().idFromName("A")
+        self.assertEqual(ie.expectationMin(idA), ie.expectationMin("A"))
+        self.assertEqual(ie.expectationMax(idA), ie.expectationMax("A"))
+        with self.assertRaises(gum.ArgumentError):  # a labelized variable has no expectation
+          ie.expectationMin("L")
+        with self.assertRaises(gum.ArgumentError):
+          ie.expectationMax("L")
+
+  def testInsertModalsFileIsDeprecated(self):
+    _, engines = self._expectationEngines()
+    for ie in engines:
+      with self.subTest(engine=type(ie).__name__), tempfile.TemporaryDirectory() as tmp:
+        good, bad = os.path.join(tmp, "good.modal"), os.path.join(tmp, "bad.modal")
+        with open(good, "w", encoding="utf-8") as f:
+          f.write("L 1 3\n")  # values of the states of the labelized L
+        with open(bad, "w", encoding="utf-8") as f:
+          f.write("Z 1 3\n")
+        with self.assertWarnsRegex(DeprecationWarning, "deprecated after 3.5.1") as w:
+          ie.insertModalsFile(good)
+        self.assertEqual(w.filename, __file__)
+        with self.assertWarns(DeprecationWarning), self.assertRaises(gum.NotFound):
+          ie.insertModalsFile(bad)
+        ie.makeInference()
+        self.assertAlmostEqual(ie.expectationMin("L"), 1 + 2 * ie.posteriorMin("L")[1], places=6)
+        self.assertAlmostEqual(ie.expectationMax("L"), 1 + 2 * ie.posteriorMax("L")[1], places=6)
+
+  def testResultsOutOfDate(self):
+    cn, engines = self._expectationEngines()
+    for ie in engines:
+      with self.subTest(engine=type(ie).__name__):
+        for read in (ie.posteriorMin, ie.posteriorMax, ie.expectationMin, ie.expectationMax):
+          with self.assertRaises(gum.OperationNotAllowed):
+            read("A")
+        ie.makeInference()
+        ie.posteriorMin("A")
+        ie.addEvidence("my_var", 0)
+        with self.assertRaises(gum.OperationNotAllowed):
+          ie.posteriorMin("A")
+        ie.makeInference()
+        ie.posteriorMin("A")
+
+  def testInferenceAfterAChangeOfTheEvidence(self):
+    # the second inference gives the results of a new engine with the same evidence (the bounds without evidence
+    # were kept by CNMonteCarloSampling, the inference was not done again by CNLoopyPropagation)
+    self.enterContext(gum.RandomGeneratorGuard())  # the seed of the run is given back at the end
+    cn, engines = self._expectationEngines()
+    _, fresh_engines = self._expectationEngines()
+    for again, fresh in zip(engines, fresh_engines):
+      with self.subTest(engine=type(again).__name__):
+        again.makeInference()
+        again.addEvidence("my_var", 0)
+        gum.initRandom(42)
+        again.makeInference()
+        fresh.addEvidence("my_var", 0)
+        gum.initRandom(42)
+        fresh.makeInference()
+        for name in ("A", "L"):
+          for a, f in zip(again.posteriorMin(name).tolist(), fresh.posteriorMin(name).tolist()):
+            self.assertAlmostEqual(a, f, places=9)
+          for a, f in zip(again.posteriorMax(name).tolist(), fresh.posteriorMax(name).tolist()):
+            self.assertAlmostEqual(a, f, places=9)
+
+  def testNumberOfThreads(self):
+    cn, engines = self._expectationEngines()
+    for ie in engines:
+      with self.subTest(engine=type(ie).__name__):
+        self.assertFalse(ie.isGumNumberOfThreadsOverriden())
+        ie.setNumberOfThreads(2)
+        self.assertEqual(ie.getNumberOfThreads(), 2)
+        self.assertTrue(ie.isGumNumberOfThreadsOverriden())
+        ie.makeInference()
+        for name in ("A", "my_var", "L"):
+          for low, high in zip(ie.posteriorMin(name).tolist(), ie.posteriorMax(name).tolist()):
+            self.assertLessEqual(low, high + 1e-9)
+        ie.setNumberOfThreads(1)
+        self.assertEqual(ie.getNumberOfThreads(), 1)
+        ie.setNumberOfThreads(0)
+        self.assertFalse(ie.isGumNumberOfThreadsOverriden())
+
+  def testPosteriorVertices(self):
+    cn, engines = self._expectationEngines()
+    idA = cn.srcBN().idFromName("A")
+    for ie in engines:
+      with self.subTest(engine=type(ie).__name__):
+        self.assertFalse(ie.storeVertices())
+        with self.assertRaises(gum.OperationNotAllowed):
+          ie.posteriorVertices("A")
+        ie.storeVertices(True)
+        self.assertTrue(ie.storeVertices())
+        ie.makeInference()
+        for name in ("A", "my_var", "L"):
+          vertices = ie.posteriorVertices(name)
+          self.assertGreater(len(vertices), 0)
+          pmin, pmax = ie.posteriorMin(name).tolist(), ie.posteriorMax(name).tolist()
+          for v in vertices:
+            self.assertIsInstance(v, gum.Tensor)
+            self.assertEqual(v.variable(0).name(), name)
+            self.assertAlmostEqual(v.sum(), 1.0, places=9)
+            for p, low, high in zip(v.tolist(), pmin, pmax):
+              self.assertGreaterEqual(p, low - 1e-9)
+              self.assertLessEqual(p, high + 1e-9)
+          for i in range(len(pmin)):
+            self.assertAlmostEqual(min(v.tolist()[i] for v in vertices), pmin[i], places=9)
+            self.assertAlmostEqual(max(v.tolist()[i] for v in vertices), pmax[i], places=9)
+        self.assertEqual(
+          [v.tolist() for v in ie.posteriorVertices(idA)], [v.tolist() for v in ie.posteriorVertices("A")]
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+          path = os.path.join(tmp, "vertices.txt")
+          ie.saveVertices(path)
+          with open(path) as f:
+            self.assertIn("my_var", f.read().split())
+
+  def testMarginalMinMaxAreDeprecated(self):
+    cn, engines = self._expectationEngines()
+    idA = cn.srcBN().idFromName("A")
+    for ie in engines:
+      with self.subTest(engine=type(ie).__name__):
+        ie.makeInference()
+        for old, new in ((ie.marginalMin, ie.posteriorMin), (ie.marginalMax, ie.posteriorMax)):
+          for node in ("A", idA):
+            with self.assertWarnsRegex(DeprecationWarning, "deprecated after 3.5.1") as w:
+              value = old(node)
+            self.assertEqual(w.filename, __file__)
+            self.assertEqual(value.tolist(), new(node).tolist())
+
   def _sortedVertices(self, vertices):
     return sorted([round(p, 6) for p in vertex] for vertex in vertices)
 
@@ -438,6 +587,63 @@ class CredalNetTestCase(pyAgrumTestCase):
         with self.assertRaises(gum.InvalidArgument):
           other.checkCredalSets()
 
+  def _assertVertices(self, cn, name, row, expected):
+    vertices = self._sortedVertices(cn.srcCredalSets()[cn.idFromName(name)][row])
+    self.assertEqual(vertices, self._sortedVertices(expected))
+
+  def testVerticesOfContaminate(self):
+    # p becomes (1 - epsilon) p + epsilon q, with epsilon = beta^ln(N + 1) for N cases
+    bn = gum.fastBN("A[3]->B")
+    bn.cpt("A").fillWith([0.3, 0, 0.7])
+    bn.cpt("B").fillWith([0.2, 0.8, 0.5, 0.5, 0.9, 0.1])
+    counts = gum.BayesNet(bn)  # number of cases for each configuration of the parents
+    counts.cpt("A").fillWith([20, 20, 20])
+    counts.cpt("B").fillWith([4, 4, 0, 0, 16, 16])
+
+    def vertices(p, epsilon):
+      return [[(1 - epsilon) * x + epsilon * (i == k) for i, x in enumerate(p)] for k in range(len(p))]
+
+    cn = gum.CredalNet(bn, counts)
+    cn.contaminate(0.1, False)
+    eps20, eps4, eps0, eps16 = (0.1 ** math.log(n + 1) for n in (20, 4, 0, 16))
+    self._assertVertices(cn, "A", 0, vertices([0.3, 0, 0.7], eps20))
+    self._assertVertices(cn, "B", 0, vertices([0.2, 0.8], eps4))
+    self._assertVertices(cn, "B", 1, [[1, 0], [0, 1]])  # no case: vacuous
+    self._assertVertices(cn, "B", 2, vertices([0.9, 0.1], eps16))
+    self.assertAlmostEqual(cn.perturbationMin(), eps20)
+    self.assertAlmostEqual(cn.perturbationMax(), 1)
+    self.assertAlmostEqual(cn.perturbationMean(), (eps20 + eps4 + eps0 + eps16) / 4)
+
+    precise, vacuous = gum.CredalNet(bn, counts), gum.CredalNet(bn, counts)
+    precise.contaminate(0, False)
+    self._assertVertices(precise, "A", 0, [[0.3, 0, 0.7]])
+    vacuous.contaminate(1, False)
+    self._assertVertices(vacuous, "A", 0, [[1, 0, 0], [0, 1, 0], [0, 0, 1]])
+
+  def testVerticesOfTheImpreciseDirichletModel(self):
+    # counts n of sum N: the vertices are (n + s e_k) / (N + s)
+    counts = gum.fastBN("A[3]->B")
+    counts.cpt("A").fillWith([3, 0, 7])
+    counts.cpt("B").fillWith([2, 8, 5, 5, 0, 4])
+    cn = gum.CredalNet(counts, counts)
+    cn.learnImpreciseDirichletModel(2)
+    self._assertVertices(cn, "A", 0, [[5 / 12, 0, 7 / 12], [3 / 12, 2 / 12, 7 / 12], [3 / 12, 0, 9 / 12]])
+    self._assertVertices(cn, "B", 0, [[4 / 12, 8 / 12], [2 / 12, 10 / 12]])
+    self._assertVertices(cn, "B", 1, [[7 / 12, 5 / 12], [5 / 12, 7 / 12]])
+    self._assertVertices(cn, "B", 2, [[2 / 6, 4 / 6], [0, 1]])
+
+    # keepZeroes: a value never observed remains impossible
+    zeroes = gum.CredalNet(counts, counts)
+    zeroes.learnImpreciseDirichletModel(2, True)
+    self._assertVertices(zeroes, "A", 0, [[5 / 12, 0, 7 / 12], [3 / 12, 0, 9 / 12]])
+    self._assertVertices(zeroes, "B", 2, [[0, 1]])
+
+    # s = 0: the frequencies
+    precise = gum.CredalNet(counts, counts)
+    precise.learnImpreciseDirichletModel(0)
+    self._assertVertices(precise, "A", 0, [[0.3, 0, 0.7]])
+    self._assertVertices(precise, "B", 0, [[0.2, 0.8]])
+
   def testMinAndMaxBN(self):
     cn = gum.CredalNet()
     a = cn.addVariable("A", 2)
@@ -581,6 +787,105 @@ class CredalNetTestCase(pyAgrumTestCase):
         ie.saveInference(os.path.join(tmp, "marginals.txt"))
       self.assertEqual(w.filename, __file__)  # the warning designates the call of the user
       self.assertTrue(os.path.exists(os.path.join(tmp, "marginals.res")))
+
+  def testSaveInferenceFiles(self):
+    bn = gum.fastBN("A->B")
+    ie = gum.CNLoopyPropagation(gum.CredalNet(bn, bn))
+    with tempfile.TemporaryDirectory() as tmp, warnings.catch_warnings():
+      warnings.simplefilter("ignore", DeprecationWarning)
+      with self.assertRaises(gum.OperationNotAllowed):  # no result yet
+        ie.saveInference(os.path.join(tmp, "x.txt"))
+      self.assertEqual(os.listdir(tmp), [])
+
+      ie.makeInference()
+      for given, written in {"a.txt": "a.res", "b.json": "b.res", "c": "c.res", "d.e.txt": "d.e.res"}.items():
+        ie.saveInference(os.path.join(tmp, given))
+        self.assertEqual(os.listdir(tmp), [written])
+        os.remove(os.path.join(tmp, written))
+
+      with self.assertRaises(gum.NotFound):  # no evidence file
+        ie.saveInference(os.path.join(tmp, "f.evi"))
+      self.assertEqual(os.listdir(tmp), [])
+      with open(os.path.join(tmp, "f.evi"), "w") as f:
+        f.write("my evidence")
+      ie.saveInference(os.path.join(tmp, "f.evi"))
+      with open(os.path.join(tmp, "f.res")) as f:
+        self.assertEqual(f.read().split("\n")[:2], ["my evidence", "[RESULTATS]"])
+
+  def testSaveVerticesNotStored(self):
+    _, engines = self._expectationEngines()
+    for ie in engines:
+      with self.subTest(engine=type(ie).__name__), tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "vertices.txt")
+        ie.storeVertices(False)
+        ie.makeInference()
+        with self.assertRaisesRegex(gum.OperationNotAllowed, "The vertices are not stored"):
+          ie.saveVertices(path)
+        self.assertFalse(os.path.exists(path))
+        ie.storeVertices(True)
+        ie.makeInference()
+        ie.saveVertices(path)
+        self.assertGreater(os.path.getsize(path), 0)
+
+  def testEvidenceNodeByNode(self):
+    # hasEvidence, nbrEvidence, chgEvidence, eraseEvidence and updateEvidence, as for a Bayes net
+    bn = gum.fastBN("A->B->C")
+    cn = gum.CredalNet(bn, bn)
+    for ie in [gum.CNMonteCarloSampling(cn), gum.CNLoopyPropagation(cn)]:
+      self.assertFalse(ie.hasEvidence())
+      ie.setEvidence({"A": 0, "B": 1})
+      self.assertTrue(ie.hasEvidence())
+      self.assertTrue(ie.hasEvidence("A"))
+      self.assertTrue(ie.hasEvidence(bn.idFromName("B")))
+      self.assertFalse(ie.hasEvidence("C"))
+      self.assertEqual(ie.nbrEvidence(), 2)
+      with self.assertRaises(gum.NotFound):
+        ie.hasEvidence("Z")
+
+      with self.assertRaises(gum.InvalidArgument):
+        ie.chgEvidence("C", 0)  # no evidence to change
+      ie.chgEvidence("A", "1")
+      ie.chgEvidence("B", [1.0, 0.0])
+      ie.makeInference()
+      self.assertEqual(ie.posteriorMin("A").tolist(), [0.0, 1.0])
+      self.assertEqual(ie.posteriorMin("B").tolist(), [1.0, 0.0])
+
+      ie.updateEvidence({"A": 0, "C": 1})  # A is changed, B is kept, C is added
+      self.assertEqual(ie.nbrEvidence(), 3)
+      with self.assertRaises(gum.OperationNotAllowed):
+        ie.posteriorMin("A")
+      ie.updateEvidence([gum.Tensor().add(bn.variable("A")).fillWith([0, 1])])
+      ie.makeInference()
+      self.assertEqual(ie.posteriorMin("A").tolist(), [0.0, 1.0])
+      with self.assertRaises(TypeError):
+        ie.updateEvidence(("A", 0))
+
+      ie.eraseEvidence("C")
+      ie.eraseEvidence(bn.idFromName("B"))
+      self.assertEqual(ie.nbrEvidence(), 1)
+      with self.assertRaises(gum.NotFound):
+        ie.eraseEvidence("Z")
+
+  def testPosteriorBounds(self):
+    bn = gum.fastBN("A->B")
+    bnmin, bnmax = gum.BayesNet(bn), gum.BayesNet(bn)
+    bnmin.cpt("A").fillWith([0.2, 0.6])
+    bnmax.cpt("A").fillWith([0.4, 0.8])
+    cn = gum.CredalNet(bnmin, bnmax)
+    for engine in [gum.CNMonteCarloSampling, gum.CNLoopyPropagation]:
+      ie = engine(cn)
+      with self.assertRaises(gum.OperationNotAllowed):
+        ie.posteriorBounds("A")
+      ie.makeInference()
+      for node in [bn.idFromName("A"), "A", "B"]:
+        bounds = ie.posteriorBounds(node)
+        self.assertIsInstance(bounds, tuple)
+        lo, hi = bounds
+        self.assertIsInstance(lo, gum.Tensor)
+        self.assertEqual(lo.tolist(), ie.posteriorMin(node).tolist())
+        self.assertEqual(hi.tolist(), ie.posteriorMax(node).tolist())
+      del ie  # the tensors are copies: they outlive the engine
+      self.assertEqual(lo.variable(0).name(), "B")
 
   def testCredalNetFromBN(self):
     bn = gum.fastBN("A[3]->B")
@@ -998,6 +1303,34 @@ class CredalNetTestCase(pyAgrumTestCase):
           cn.setLinearConstraints("X", 0, text)
     self.assertEqual(cn.srcCredalSets(), before)
 
+  def testInferencesWithErasedNodes(self):
+    # the ids of the nodes are not 0..n-1 any more
+    self.enterContext(gum.RandomGeneratorGuard())  # the seed of the run is given back at the end
+    bn = gum.fastBN("Z->A->B->C;D->C")
+    bn.erase("Z")
+    cn = gum.credalNetFromBN(bn, contamination=0.1)
+    self.assertEqual(cn.nodes(), bn.nodes())
+    contiguous = gum.CredalNet()
+    contiguous.loadGUMstring(cn.saveGUMstring())
+    self.assertNotEqual(contiguous.nodes(), cn.nodes())
+    for engine in (gum.CNLoopyPropagation, gum.CNGL2U, gum.CNMonteCarloSampling):
+      with self.subTest(engine=engine.__name__):
+        ie, expected = engine(cn), engine(contiguous)
+        for e in (ie, expected):
+          e.setMaxIter(100)
+          e.setEvidence({"C": 1})
+          gum.initRandom(10)
+          e.makeInference()
+        for name in cn.names():
+          for low, high in zip(ie.posteriorBounds(name), expected.posteriorBounds(name)):
+            self.assertListsAlmostEqual(low.tolist(), high.tolist())
+
+  def testInferenceOnAnEmptyCredalNet(self):
+    for engine in (gum.CNLoopyPropagation, gum.CNGL2U, gum.CNMonteCarloSampling):
+      with self.subTest(engine=engine.__name__):
+        with self.assertRaises(gum.InvalidArgument):
+          engine(gum.CredalNet())
+
   def testLinearConstraintsToStringRoundTrip(self):
     # the text, its rows, their rendering, the rows of the rendering: the same constraints
     labels = ["low", "très haut", "01", "if", "mid"]
@@ -1024,6 +1357,38 @@ class CredalNetTestCase(pyAgrumTestCase):
       self._sortedVertices(again.srcCredalSets()[again.idFromName("V")][0]),
       self._sortedVertices(cn.srcCredalSets()[cn.idFromName("V")][0]),
     )
+
+  def testInvalidateTensors(self):
+    # the inference is not notified of the changes of its credal net: it is told by invalidateTensors
+    bn = gum.fastBN("A[3]->B")
+    for engine in (gum.CNMonteCarloSampling, gum.CNLoopyPropagation):
+      with self.subTest(engine=engine.__name__):
+        cn = gum.credalNetFromBN(bn, margin=0.05)
+        ie = engine(cn)
+        ie.makeInference()
+        cn.setVertices("A", 0, [[0, 1, 0]])
+        ie.invalidateTensors()
+        with self.assertRaises(gum.OperationNotAllowed):
+          ie.posteriorMin("A")
+        ie.makeInference()
+        self.assertEqual(ie.posteriorMin("A").tolist(), [0, 1, 0])
+        self.assertEqual(ie.posteriorMax("A").tolist(), [0, 1, 0])
+
+  def testDynamicExpectationsSteps(self):
+    # X_t form the dynamic variable X only if the steps are exactly 0..T, otherwise each variable keeps its name
+    bn = gum.fastBN("X_1[0,1]->X_2[0,1];Y_5000000[0,1];W_0{10|20}->W_1{10|20};K_0[0,2]")
+    cn = gum.credalNetFromBN(bn, margin=0.05)
+    ie = gum.CNLoopyPropagation(cn)
+    ie.makeInference()
+    for name in ("X_1", "X_2", "Y_5000000"):
+      self.assertEqual(len(ie.dynamicExpectationMin(name)), 1)
+    self.assertEqual(ie.dynamicExpectationMin("K"), (ie.expectationMin("K_0"),))
+    for name in ("X", "Y", "K_0"):
+      with self.assertRaises(gum.NotFound):
+        ie.dynamicExpectationMin(name)
+    self.assertEqual(len(ie.dynamicExpectationMax("W")), 2)
+    self.assertAlmostEqual(ie.dynamicExpectationMax("W")[1], ie.expectationMax("W_1"))
+    self.assertTrue(10 <= ie.expectationMin("W_1") <= ie.expectationMax("W_1") <= 20)
 
   def testDefinitionChecks(self):
     # vertices are distributions, interval bounds are brought back into [0, 1], NaN is refused

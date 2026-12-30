@@ -67,20 +67,21 @@ namespace gum {
 
     template < GUM_Numeric GUM_SCALAR >
     void VarMod2BNsMap< GUM_SCALAR >::setCNet(const CredalNet< GUM_SCALAR >& cn) {
-      auto* cpt    = &cn.credalNet_currentCpt();
-      auto  nNodes = cpt->size();
-      sampleDef_.resize(nNodes);
+      auto* cpt = &cn.srcCredalSets();
+      sampleDef_.clear();
+      positions_.clear();
 
-      for (NodeId node = 0; node < nNodes; node++) {
-        auto pConfs = (*cpt)[node].size();
-        sampleDef_[node].resize(pConfs);
+      for (const auto node: cn.nodes()) {
+        positions_.insert(node, sampleDef_.size());
+        auto  pConfs = (*cpt)[node].size();
+        auto& rows   = sampleDef_.emplace_back(pConfs);
 
         for (Size pconf = 0; pconf < pConfs; pconf++) {
           Size          nVertices = Size((*cpt)[node][pconf].size());
           unsigned long b, c;   // needed by superiorPow
           superiorPow(static_cast< unsigned long >(nVertices), b, c);
           Size nBits = Size(b);
-          sampleDef_[node][pconf].resize(nBits);
+          rows[pconf].resize(nBits);
         }
       }
 
@@ -183,7 +184,7 @@ namespace gum {
       currentSample_.clear();
 
       for (Size i = 0; i < sample.size(); i++)
-        for (Size j = 0; j < sample[j].size(); j++)
+        for (Size j = 0; j < sample[i].size(); j++)
           for (Size k = 0; k < sample[i][j].size(); k++)
             currentSample_.push_back(sample[i][j][k]);
 
@@ -202,6 +203,11 @@ namespace gum {
     const std::vector< std::vector< std::vector< bool > > >&
         VarMod2BNsMap< GUM_SCALAR >::getSampleDef() {
       return sampleDef_;
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    Idx VarMod2BNsMap< GUM_SCALAR >::position(NodeId node) const {
+      return positions_[node];
     }
 
     template < GUM_Numeric GUM_SCALAR >

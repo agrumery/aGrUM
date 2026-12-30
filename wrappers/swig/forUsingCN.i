@@ -48,32 +48,68 @@ ADD_APPROXIMATIONSCHEME_API(gum::ApproximationScheme,gum::credal::CNLoopyPropaga
 
 %define ADD_CREDALINFERENCEENGINE_API(classname)
 %extend classname  {
-  void setRepetitiveInd(const bool flag) {
-    self->gum::credal::InferenceEngine<double>::setRepetitiveInd(flag);
+ Tensor<double> posteriorMax ( const NodeId id ) const {
+    return self->gum::credal::InferenceEngine<double>::posteriorMax(id);
   }
- Tensor<double> marginalMax ( const NodeId id ) const {
-    return self->gum::credal::InferenceEngine<double>::marginalMax(id);
+  Tensor<double> posteriorMin ( const NodeId id ) const {
+    return self->gum::credal::InferenceEngine<double>::posteriorMin(id);
   }
-  Tensor<double> marginalMin ( const NodeId id ) const {
-    return self->gum::credal::InferenceEngine<double>::marginalMin(id);
+  Tensor<double> posteriorMax ( const std::string name ) const {
+    return self->gum::credal::InferenceEngine<double>::posteriorMax(name);
   }
-  Tensor<double> marginalMax ( const std::string name ) const {
-    return self->gum::credal::InferenceEngine<double>::marginalMax(name);
+  Tensor<double> posteriorMin ( const std::string name) const {
+    return self->gum::credal::InferenceEngine<double>::posteriorMin(name);
   }
-  Tensor<double> marginalMin ( const std::string name) const {
-    return self->gum::credal::InferenceEngine<double>::marginalMin(name);
+  std::pair< gum::Tensor< double >, gum::Tensor< double > > posteriorBounds ( const NodeId id ) const {
+    return self->gum::credal::InferenceEngine<double>::posteriorBounds(id);
   }
-  void insertModalsFile ( const std::string& path ) {
-    self->gum::credal::InferenceEngine<double>::insertModalsFile(path);
+  std::pair< gum::Tensor< double >, gum::Tensor< double > > posteriorBounds ( const std::string& name ) const {
+    return self->gum::credal::InferenceEngine<double>::posteriorBounds(name);
   }
-  const std::vector< double >& dynamicExpMax ( const std::string& varName ) const {
-    return self->gum::credal::InferenceEngine<double>::dynamicExpMax(varName);
+  void setNumberOfThreads(int nb) {
+    self->gum::credal::InferenceEngine<double>::setNumberOfThreads(nb);
   }
-  const std::vector< double >& dynamicExpMin ( const std::string& varName ) const {
-    return self->gum::credal::InferenceEngine<double>::dynamicExpMin(varName);
+  int getNumberOfThreads() const {
+    return self->gum::credal::InferenceEngine<double>::getNumberOfThreads();
+  }
+  bool isGumNumberOfThreadsOverriden() const {
+    return self->gum::credal::InferenceEngine<double>::isGumNumberOfThreadsOverriden();
+  }
+  void storeVertices(const bool value) {
+    self->gum::credal::InferenceEngine<double>::storeVertices(value);
+  }
+  bool storeVertices() const {
+    return self->gum::credal::InferenceEngine<double>::storeVertices();
+  }
+  void saveVertices(const std::string& path) const {
+    self->gum::credal::InferenceEngine<double>::saveVertices(path);
+  }
+  std::string posteriorsToString() const {
+    return self->gum::credal::InferenceEngine<double>::posteriorsToString();
+  }
+  double expectationMin ( const NodeId id ) const {
+    return self->gum::credal::InferenceEngine<double>::expectationMin(id);
+  }
+  double expectationMax ( const NodeId id ) const {
+    return self->gum::credal::InferenceEngine<double>::expectationMax(id);
+  }
+  double expectationMin ( const std::string& varName ) const {
+    return self->gum::credal::InferenceEngine<double>::expectationMin(varName);
+  }
+  double expectationMax ( const std::string& varName ) const {
+    return self->gum::credal::InferenceEngine<double>::expectationMax(varName);
+  }
+  const std::vector< double >& dynamicExpectationMax ( const std::string& varName ) const {
+    return self->gum::credal::InferenceEngine<double>::dynamicExpectationMax(varName);
+  }
+  const std::vector< double >& dynamicExpectationMin ( const std::string& varName ) const {
+    return self->gum::credal::InferenceEngine<double>::dynamicExpectationMin(varName);
   }
   void eraseAllEvidence() {
     self->gum::credal::InferenceEngine<double>::eraseAllEvidence();
+  }
+  void invalidateTensors() {
+    self->gum::credal::InferenceEngine<double>::invalidateTensors();
   }
   //######## EVIDENCE ##########
   //############################
@@ -100,6 +136,45 @@ ADD_APPROXIMATIONSCHEME_API(gum::ApproximationScheme,gum::credal::CNLoopyPropaga
   }
   void addEvidence(const gum::Tensor<double>& p) {
     self->gum::credal::InferenceEngine<double>::addEvidence(p);
+  }
+  void chgEvidence( const NodeId id, const Idx val ) {
+    self->gum::credal::InferenceEngine<double>::chgEvidence(id,val);
+  }
+  void chgEvidence( const std::string& nodeName, const Idx val ) {
+    self->gum::credal::InferenceEngine<double>::chgEvidence(nodeName,val);
+  }
+  void chgEvidence( const NodeId id, const std::string& val ) {
+    self->gum::credal::InferenceEngine<double>::chgEvidence(id,val);
+  }
+  void chgEvidence( const std::string& nodeName, const std::string& val ) {
+    self->gum::credal::InferenceEngine<double>::chgEvidence(nodeName,val);
+  }
+  void chgEvidence( const NodeId id,const std::vector<double>& vals ) {
+    self->gum::credal::InferenceEngine<double>::chgEvidence(id,vals);
+  }
+  void chgEvidence( const std::string& nodeName, const std::vector<double>& vals ) {
+    self->gum::credal::InferenceEngine<double>::chgEvidence(nodeName,vals);
+  }
+  void chgEvidence(const gum::Tensor<double>& p) {
+    self->gum::credal::InferenceEngine<double>::chgEvidence(p);
+  }
+  void eraseEvidence( const NodeId id ) {
+    self->gum::credal::InferenceEngine<double>::eraseEvidence(id);
+  }
+  void eraseEvidence( const std::string& nodeName ) {
+    self->gum::credal::InferenceEngine<double>::eraseEvidence(nodeName);
+  }
+  bool hasEvidence() const {
+    return self->gum::credal::InferenceEngine<double>::hasEvidence();
+  }
+  bool hasEvidence( const NodeId id ) const {
+    return self->gum::credal::InferenceEngine<double>::hasEvidence(id);
+  }
+  bool hasEvidence( const std::string& nodeName ) const {
+    return self->gum::credal::InferenceEngine<double>::hasEvidence(nodeName);
+  }
+  gum::Size nbrEvidence() const {
+    return self->gum::credal::InferenceEngine<double>::nbrEvidence();
   }
 }
 %enddef

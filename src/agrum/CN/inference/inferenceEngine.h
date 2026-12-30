@@ -65,6 +65,16 @@ namespace gum {
      * Used
      * by credal network inference algorithms such as CNLoopyPropagation (inner
      * multi-threading) or CNMonteCarloSampling (outer multi-threading).
+     *
+     * The results (bounds of the posteriors and of the expectations, vertices) are those of the
+     * last makeInference(). A change of the evidence (or of the modalities, or storeVertices(true))
+     * makes them out of date: the getters then raise OperationNotAllowed and the next inference
+     * starts again from scratch. Unlike the inferences in Bayes nets, a getter never launches the
+     * inference itself: a credal inference may be costly.
+     *
+     * The credal net is not copied but only referenced: the engine is not notified of its changes.
+     * After a change of its credal sets, call invalidateTensors(). After a change of its variables
+     * or of its arcs, or when another net is loaded in it, a new engine must be created.
      * @ingroup cn_group
      * @tparam GUM_SCALAR A floating type ( float, double, long double ... ).
      * @author Matthieu HOURBRACQ and Pierre-Henri WUILLEMIN(_at_LIP6)
@@ -111,12 +121,13 @@ namespace gum {
        * content is the same as expectationMax_. */
       dynExpe dynamicExpMax_;
 
-      /** @brief Variables modalities used to compute expectations. */
+      /** @brief Variables modalities given by insertModals (deprecated), by name. */
       dynExpe modal_;
+
 
       /** @brief Holds observed variables states. */
       margi evidence_;
-      /** @brief Holds the query nodes states. */
+      /** @brief Holds the query nodes states (variables of the credal network). */
       query query_;
 
       /** @brief Clusters of nodes used with dynamic networks. Any node key in
@@ -138,6 +149,29 @@ namespace gum {
        * \c
        * False by default. */
       bool storeVertices_ = false;
+
+      /** @brief \c True if the results are those of the current evidence (set by makeInference,
+       * reset by a change of the evidence). */
+      bool resultsUpToDate_ = false;
+
+      /// \c true after invalidateTensors(), until readCredalNet_()
+      bool credalNetChanged_ = false;
+
+      /// @throw OperationNotAllowed if the results are not up to date
+      void checkResultsUpToDate_() const;
+
+      /// @throw OperationNotAllowed if the vertices are not stored, or the results not up to date
+      void checkVerticesStored_() const;
+
+      /// @throw InvalidArgument if the credal net has no node
+      void checkNotEmpty_() const;
+
+      /// reads the credal net again after invalidateTensors(): evidence on its nodes, empty results
+      /// @throw CPTError, InvalidArgument as CredalNet::checkCredalSets
+      virtual void readCredalNet_();
+
+      /// forgets the results of a former inference (bounds, expectations, vertices)
+      void resetResults_();
       /** @brief \c True if using repetitive independence ( dynamic network only
        * ),
        * \c False otherwise. \c False by default. */
@@ -161,14 +195,18 @@ namespace gum {
       /** @brief the ranges of elements of marginalMin_ and marginalMax_ processed
        * by each thread
        *
-       * these ranges are stored into a vector of pairs (NodeId, Idx). For thread
+       * these ranges are stored into a vector of pairs (position in nodes_, Idx). For thread
        * number i, the pair at index i is the beginning of the range that the
        * thread will have to process: this is the part of the marginal distribution
-       * vector of node NodeId starting at index Idx. The pair at index i+1 is the
-       * end of this range (not included).
+       * vector of the node at this position of nodes_ starting at index Idx. The pair
+       * at index i+1 is the end of this range (not included).
        * @warning the size of threadRanges_ is the number of threads + 1.
        */
-      std::vector< std::pair< NodeId, Idx > > threadRanges_;
+      std::vector< std::pair< Idx, Idx > > threadRanges_;
+
+      /// the nodes of the credal net in increasing order (their ids may be not contiguous): the
+      /// threads share out the positions in this vector
+      std::vector< NodeId > nodes_;
 
       // the minimal number of operations that a thread should execute
       Size threadMinimalNbOps_{Size(20)};
@@ -181,12 +219,23 @@ namespace gum {
       void repetitiveInit_();
 
       /**
-       * Initialize lower and upper expectations before inference, with the
-       * lower
-       * expectation being initialized on the highest modality and the upper
-       * expectation being initialized on the lowest modality.
+       * Initialize stateValues_ and the lower and upper expectations before inference, with the
+       * lower expectation being initialized on the highest value and the upper expectation being
+       * initialized on the lowest value (whatever their order).
        */
       void initExpectations_();
+
+      /**
+       * @brief The modalities of a variable.
+       *
+       * Those given for its name, otherwise those given for its prefix before the first '_' (the
+       * variables X_0, X_1... of a dynamic network share the modalities of X).
+       * @param modals The modalities, by name.
+       * @param varName The name of the variable.
+       * @return no value if the variable has no modalities.
+       */
+      static optional_ref< const std::vector< GUM_SCALAR > >
+          modalitiesOf_(const dynExpe& modals, const std::string& varName);
 
       /**
        * Initialize lower and upper old marginals and marginals before
@@ -222,16 +271,6 @@ namespace gum {
       virtual const GUM_SCALAR computeEpsilon_();
 
       /**
-       * Given a node id and one of it's possible vertex obtained during
-       *inference,
-       *update this node lower and upper expectations.
-       *
-       * @param id The id of the node to be updated
-       * @param vertex A (tensor) vertex of the node credal set
-       */
-      inline void updateExpectations_(const NodeId& id, const std::vector< GUM_SCALAR >& vertex);
-
-      /**
        * Given a node id and one of it's possible vertex, update it's credal
        *set.
        * To maximise efficiency, don't pass a vertex we know is inside the
@@ -240,7 +279,6 @@ namespace gum {
        *
        * @param id The id of the node to be updated
        * @param vertex A (tensor) vertex of the node credal set
-       * @param elimRedund remove redundant vertex (inside a facet)
        */
       inline void updateCredalSets_(const NodeId&                    id,
                                     const std::vector< GUM_SCALAR >& vertex,
@@ -266,6 +304,29 @@ namespace gum {
        */
       void checkEvidence_(NodeId id, const std::vector< GUM_SCALAR >& vals) const;
 
+      /**
+       * The likelihood of a hard evidence.
+       * @throw UndefinedElement if id does not belong to the Bayesian network
+       * @throw InvalidArgument if val is not a value for id
+       */
+      std::vector< GUM_SCALAR > hardEvidence_(NodeId id, Idx val) const;
+
+      /**
+       * The node and the likelihood of an evidence given by a tensor over one variable.
+       * @throw NotFound if the variable of pot does not belong to the Bayesian network
+       */
+      std::pair< NodeId, std::vector< GUM_SCALAR > >
+          tensorEvidence_(const Tensor< GUM_SCALAR >& pot) const;
+
+      /**
+       * The lower (or upper) bounds of the posterior of a variable of the credal network.
+       * @throw NotFound if id is not a node of the credal network
+       */
+      std::vector< GUM_SCALAR > posteriorValues_(NodeId id, bool lower) const;
+
+      /// the lower (or upper) bound of the expectation of a variable (see expectationMin)
+      GUM_SCALAR expectationBound_(NodeId id, bool lower) const;
+
       public:
       /// @name Constructors / Destructors
       /// @{
@@ -275,6 +336,7 @@ namespace gum {
        * Construtor.
        *
        * @param credalNet The credal net to be used with this inference engine.
+       * @throw InvalidArgument if credalNet has no node
        */
       explicit InferenceEngine(const CredalNet< GUM_SCALAR >& credalNet);
       /**
@@ -287,6 +349,10 @@ namespace gum {
       /// @name Pure virtual methods
       /// @{
       /** To be redefined by each credal net algorithm. Starts the inference. */
+      /**
+       * Starts the inference. If the results are out of date (see the class), it starts again from
+       * scratch; otherwise CNMonteCarloSampling adds its samples to those of the former inference.
+       */
       virtual void makeInference() = 0;
 
       /// returns the name of the inference algorithm (e.g. "CNMonteCarloSampling")
@@ -327,7 +393,11 @@ namespace gum {
       void setRepetitiveInd(const bool repetitive);
 
       /**
-       * @param value \c True if vertices are to be stored, false otherwise.
+       * @param value \c True if the vertices of the credal sets of the posteriors are to be stored
+       * by the next inferences (see posteriorVertices), false otherwise. Setting it to true erases
+       * the vertices already stored.
+       * @warning With CNMonteCarloSampling, the stored vertices describe only a part of the credal
+       * set (see posteriorVertices); the bounds and the expectations use every sample.
        */
       void storeVertices(const bool value);
       /**
@@ -424,23 +494,132 @@ namespace gum {
        */
       virtual void addEvidence(const Tensor< GUM_SCALAR >& pot) final;
 
+      /// changes the value of an already existing evidence on node id into a hard evidence
+      /**
+       * @throw UndefinedElement if id does not belong to the Bayesian network
+       * @throw InvalidArgument if val is not a value for id
+       * @throw InvalidArgument if id does not already have an evidence
+       */
+      virtual void chgEvidence(NodeId id, const Idx val) final;
+
+      /// changes the value of an already existing evidence on node nodeName into a hard evidence
+      /**
+       * @throw NotFound if nodeName does not belong to the Bayesian network
+       * @throw InvalidArgument if val is not a value for nodeName
+       * @throw InvalidArgument if nodeName does not already have an evidence
+       */
+      virtual void chgEvidence(std::string_view nodeName, const Idx val) final;
+
+      /// changes the value of an already existing evidence on node id into a hard evidence
+      /**
+       * @throw UndefinedElement if id does not belong to the Bayesian network
+       * @throw NotFound if label is not a label of id
+       * @throw InvalidArgument if id does not already have an evidence
+       */
+      virtual void chgEvidence(NodeId id, std::string_view label) final;
+
+      /// changes the value of an already existing evidence on node nodeName into a hard evidence
+      /**
+       * @throw NotFound if nodeName does not belong to the Bayesian network
+       * @throw NotFound if label is not a label of nodeName
+       * @throw InvalidArgument if nodeName does not already have an evidence
+       */
+      virtual void chgEvidence(std::string_view nodeName, std::string_view label) final;
+
+      /// changes the value of an already existing evidence on node id (might be soft or hard)
+      /**
+       * @throw UndefinedElement if id does not belong to the Bayesian network
+       * @throw InvalidArgument if id does not already have an evidence
+       * @throw InvalidArgument if a value of vals is negative or not finite, or if vals=[0,...,0]
+       * @throw InvalidArgument if the size of vals is different from the domain size of node id
+       */
+      virtual void chgEvidence(NodeId id, const std::vector< GUM_SCALAR >& vals) final;
+
+      /// changes the value of an already existing evidence on node nodeName (might be soft or hard)
+      /**
+       * @throw NotFound if nodeName does not belong to the Bayesian network
+       * @throw InvalidArgument if nodeName does not already have an evidence
+       * @throw InvalidArgument if a value of vals is negative or not finite, or if vals=[0,...,0]
+       * @throw InvalidArgument if the size of vals is different from the domain size of nodeName
+       */
+      virtual void chgEvidence(std::string_view                 nodeName,
+                               const std::vector< GUM_SCALAR >& vals) final;
+
+      /// changes the value of an already existing evidence on the node of pot (might be soft or
+      /// hard)
+      /**
+       * @throw NotFound if the variable of pot does not belong to the Bayesian network
+       * @throw InvalidArgument if the node of pot does not already have an evidence
+       * @throw InvalidArgument if a value of pot is negative or not finite, or if pot=[0,...,0]
+       */
+      virtual void chgEvidence(const Tensor< GUM_SCALAR >& pot) final;
+
+      /// removes the evidence, if any, on node id (an unknown id is not an error)
+      virtual void eraseEvidence(NodeId id) final;
+
+      /// removes the evidence, if any, on node nodeName
+      /**
+       * @throw NotFound if nodeName does not belong to the Bayesian network
+       */
+      virtual void eraseEvidence(std::string_view nodeName) final;
+
+      /// indicates whether at least one node has an evidence
+      bool hasEvidence() const;
+
+      /// indicates whether node id has an evidence (false for an unknown id)
+      bool hasEvidence(NodeId id) const;
+
+      /// indicates whether node nodeName has an evidence
+      /**
+       * @throw NotFound if nodeName does not belong to the Bayesian network
+       */
+      bool hasEvidence(std::string_view nodeName) const;
+
+      /// returns the number of nodes with an evidence
+      Size nbrEvidence() const;
 
       /// removes all the evidence entered into the network
       virtual void eraseAllEvidence();
+
+      /**
+       * @brief Tells the engine that the credal sets of its credal net changed.
+       *
+       * The engine is not notified of the changes of its credal net (setVertices, setInterval,
+       * setLinearConstraints, contaminate...). After this call, the results are out
+       * of date and the next inference reads the credal net again; the evidence and the queries are
+       * kept.
+       * @warning the variables and the arcs must be the same: otherwise, create a new engine.
+       */
+      void invalidateTensors();
 
       /// @name Pre-inference initialization methods
       /// @{
       /**
        * Insert variables modalities from file to compute expectations.
        * @param path The path to the modalities file.
+       * @throw OperationNotAllowed if the file can not be read
+       * @throw NotFound, InvalidArgument as insertModals: nothing is changed
+       * @deprecated deprecated after 3.5.1: the expectations use the values of the numerical
+       * variables (DiscreteVariable::numerical).
        */
-      void insertModalsFile(std::string_view path);
+      [[deprecated("insertModalsFile is deprecated after 3.5.1, the expectations use the values of "
+                   "the numerical variables")]] void
+          insertModalsFile(std::string_view path);
 
       /**
-       * Insert variables modalities from map to compute expectations.
-       * @param modals The map variable name - modalities.
+       * Insert variables modalities from map to compute expectations (the former modalities are
+       * erased).
+       * @param modals The map variable name - modalities. A name is the one of a variable, or the
+       * prefix of the variables X_0, X_1... of a dynamic network (X).
+       * @throw NotFound if a name is neither a variable nor such a prefix: nothing is changed
+       * @throw InvalidArgument if the number of modalities is not the domain size of the
+       * variables: nothing is changed
+       * @deprecated deprecated after 3.5.1: the expectations use the values of the numerical
+       * variables (DiscreteVariable::numerical).
        */
-      void insertModals(const std::map< std::string, std::vector< GUM_SCALAR > >& modals);
+      [[deprecated("insertModals is deprecated after 3.5.1, the expectations use the values of the "
+                   "numerical variables")]] void
+          insertModals(const std::map< std::string, std::vector< GUM_SCALAR > >& modals);
 
       /**
        * Insert evidence from file (the former evidence is erased).
@@ -491,84 +670,142 @@ namespace gum {
       /// @{
 
       /**
-       * Get the lower marginals of a given node id.
-       * @param id The node id which lower marginals we want.
-       * @return A constant reference to this node lower marginals.
+       * Get the lower bounds of the posterior of a given node id.
+       * @param id The node id.
+       * @return A tensor over the variable: the lower bound of the posterior probability of each
+       * of its values.
+       * @throw OperationNotAllowed if the results are not up to date (see makeInference)
        */
-      Tensor< GUM_SCALAR > marginalMin(const NodeId id) const;
+      Tensor< GUM_SCALAR > posteriorMin(const NodeId id) const;
 
       /**
-       * Get the upper marginals of a given node id.
-       * @param id The node id which upper marginals we want.
-       * @return A constant reference to this node upper marginals.
+       * Get the upper bounds of the posterior of a given node id.
+       * @param id The node id.
+       * @return A tensor over the variable: the upper bound of the posterior probability of each
+       * of its values.
+       * @throw OperationNotAllowed if the results are not up to date (see makeInference)
        */
-      Tensor< GUM_SCALAR > marginalMax(const NodeId id) const;
+      Tensor< GUM_SCALAR > posteriorMax(const NodeId id) const;
 
       /**
-       * Get the lower marginals of a given variable name.
-       * @param varName The variable name which lower marginals we want.
-       * @return A constant reference to this variable lower marginals.
+       * Get the lower bounds of the posterior of a given variable name.
+       * @param varName The variable name.
+       * @return A tensor over the variable (see posteriorMin(NodeId)).
+       * @throw OperationNotAllowed if the results are not up to date (see makeInference)
        */
-      Tensor< GUM_SCALAR > marginalMin(std::string_view varName) const;
+      Tensor< GUM_SCALAR > posteriorMin(std::string_view varName) const;
 
       /**
-       * Get the upper marginals of a given variable name.
-       * @param varName The variable name which upper marginals we want.
-       * @return A constant reference to this variable upper marginals.
+       * Get the upper bounds of the posterior of a given variable name.
+       * @param varName The variable name.
+       * @return A tensor over the variable (see posteriorMax(NodeId)).
+       * @throw OperationNotAllowed if the results are not up to date (see makeInference)
        */
-      Tensor< GUM_SCALAR > marginalMax(std::string_view varName) const;
+      Tensor< GUM_SCALAR > posteriorMax(std::string_view varName) const;
+
+      /**
+       * Get the lower and upper bounds of the posterior of a given node id.
+       * @param id The node id.
+       * @return The pair (posteriorMin(id), posteriorMax(id)).
+       * @throw OperationNotAllowed if the results are not up to date (see makeInference)
+       */
+      std::pair< Tensor< GUM_SCALAR >, Tensor< GUM_SCALAR > >
+          posteriorBounds(const NodeId id) const;
+
+      /**
+       * Get the lower and upper bounds of the posterior of a given variable name.
+       * @param varName The variable name.
+       * @return The pair (posteriorMin(varName), posteriorMax(varName)).
+       * @throw OperationNotAllowed if the results are not up to date (see makeInference)
+       */
+      std::pair< Tensor< GUM_SCALAR >, Tensor< GUM_SCALAR > >
+          posteriorBounds(std::string_view varName) const;
+
+      /// @deprecated deprecated after 3.5.1: use posteriorMin
+      [[deprecated(
+          "marginalMin is deprecated after 3.5.1, use posteriorMin instead")]] Tensor< GUM_SCALAR >
+          marginalMin(const NodeId id) const;
+
+      /// @deprecated deprecated after 3.5.1: use posteriorMax
+      [[deprecated(
+          "marginalMax is deprecated after 3.5.1, use posteriorMax instead")]] Tensor< GUM_SCALAR >
+          marginalMax(const NodeId id) const;
+
+      /// @deprecated deprecated after 3.5.1: use posteriorMin
+      [[deprecated(
+          "marginalMin is deprecated after 3.5.1, use posteriorMin instead")]] Tensor< GUM_SCALAR >
+          marginalMin(std::string_view varName) const;
+
+      /// @deprecated deprecated after 3.5.1: use posteriorMax
+      [[deprecated(
+          "marginalMax is deprecated after 3.5.1, use posteriorMax instead")]] Tensor< GUM_SCALAR >
+          marginalMax(std::string_view varName) const;
 
       /**
        * Get the lower expectation of a given node id.
        * @param id The node id which lower expectation we want.
-       * @return A constant reference to this node lower expectation.
+       * @return The lower expectation of this node: E = sum_i P(X=i).v_i, v_i
+       * the numerical value of the state i (the middle of the interval of a discretized variable).
+       * @throw ArgumentError if the variable is not numerical (and has no modalities)
+       * @throw OperationNotAllowed if the results are not up to date (see makeInference)
+       * @throw NotFound if id is not a node of the credal network
        */
-      const GUM_SCALAR& expectationMin(const NodeId id) const;
+      GUM_SCALAR expectationMin(const NodeId id) const;
 
       /**
        * Get the upper expectation of a given node id.
        * @param id The node id which upper expectation we want.
-       * @return A constant reference to this node upper expectation.
+       * @return The upper expectation of this node: E = sum_i P(X=i).v_i, v_i
+       * the numerical value of the state i (the middle of the interval of a discretized variable).
+       * @throw ArgumentError if the variable is not numerical (and has no modalities)
+       * @throw OperationNotAllowed if the results are not up to date (see makeInference)
+       * @throw NotFound if id is not a node of the credal network
        */
-      const GUM_SCALAR& expectationMax(const NodeId id) const;
+      GUM_SCALAR expectationMax(const NodeId id) const;
 
       /**
        * Get the lower expectation of a given variable name.
        * @param varName The variable name which lower expectation we want.
-       * @return A constant reference to this variable lower expectation.
+       * @return The lower expectation of this variable (see above).
+       * @throw ArgumentError if the variable is not numerical (and has no modalities)
+       * @throw OperationNotAllowed if the results are not up to date (see makeInference)
        */
-      const GUM_SCALAR& expectationMin(std::string_view varName) const;
+      GUM_SCALAR expectationMin(std::string_view varName) const;
 
       /**
        * Get the upper expectation of a given variable name.
        * @param varName The variable name which upper expectation we want.
-       * @return A constant reference to this variable upper expectation.
+       * @return The upper expectation of this variable (see above).
+       * @throw ArgumentError if the variable is not numerical (and has no modalities)
+       * @throw OperationNotAllowed if the results are not up to date (see makeInference)
        */
-      const GUM_SCALAR& expectationMax(std::string_view varName) const;
+      GUM_SCALAR expectationMax(std::string_view varName) const;
 
       /**
        * Get the lower dynamic expectation of a given variable prefix (without
-       * the
-       * time step included, i.e. call with "temp" to get "temp_0", ...,
-       * "temp_T").
-       * @param varName The variable name prefix which lower expectation we
-       * want.
-       * @return A constant reference to the variable lower expectation over all
-       * time
-       * steps.
+       * the time step included, i.e. call with "temp" to get "temp_0", ..., "temp_T").
+       *
+       * The variables temp_t form a dynamic variable temp only if their steps are exactly
+       * 0, ..., T; otherwise, and for any other numerical variable, the name of the variable gives
+       * its single expectation.
+       * @param varName The variable name prefix which lower expectation we want.
+       * @return A constant reference to the variable lower expectation over all time steps.
+       * @throw OperationNotAllowed if the results are not up to date (see makeInference)
+       * @throw NotFound if varName has no dynamic expectation
        */
       const std::vector< GUM_SCALAR >& dynamicExpectationMin(std::string_view varName) const;
 
       /**
        * Get the upper dynamic expectation of a given variable prefix (without
-       * the
-       * time step included, i.e. call with "temp" to get "temp_0", ...,
-       * "temp_T").
-       * @param varName The variable name prefix which upper expectation we
-       * want.
-       * @return A constant reference to the variable upper expectation over all
-       * time
-       * steps.
+       * the time step included, i.e. call with "temp" to get "temp_0", ..., "temp_T").
+       *
+       * The variables temp_t form a dynamic variable temp only if their steps are exactly
+       * 0, ..., T; otherwise, and for any other numerical variable, the name of the variable gives
+       * its single expectation.
+       * @param varName The variable name prefix which upper expectation we want.
+       * @return A constant reference to the variable upper expectation over all time steps.
+       * @throw OperationNotAllowed if the results are not up to date (see makeInference)
+       * @throw NotFound if varName has no dynamic expectation
        */
       const std::vector< GUM_SCALAR >& dynamicExpectationMax(std::string_view varName) const;
 
@@ -583,27 +820,60 @@ namespace gum {
           dynamicExpMax(std::string_view varName) const;
 
       /**
-       * Get the vertice of a given node id.
-       * @param id The node id which vertice we want.
-       * @return A constant reference to this node vertice.
+       * Get the vertices of the credal set of the posterior of a given node id.
+       * @param id The node id.
+       * @return One tensor over the variable per vertex found by the inference (a posterior of the
+       * variable).
+       * @warning With CNMonteCarloSampling, only the sampled posteriors that reach a bound (the
+       * least or greatest probability of a state, up to core.epsilonStandard) are kept. From 3
+       * states, the credal set has other vertices: the convex hull of the vertices given here is
+       * only a part of it, and a small one when a bound is reached by a single sample (a node with
+       * several parents): about 2 vertices per state.
+       * @throw OperationNotAllowed if the vertices are not stored (see storeVertices(bool)).
+       * @throw OperationNotAllowed if the results are not up to date (see makeInference)
+       * @throw OperationNotAllowed for a variable that is not binary with CNGL2U
        */
-      const std::vector< std::vector< GUM_SCALAR > >& vertices(const NodeId id) const;
+      std::vector< Tensor< GUM_SCALAR > > posteriorVertices(const NodeId id) const;
+
+      /**
+       * Get the vertices of the credal set of the posterior of a given variable name.
+       * @param varName The variable name.
+       * @return One tensor over the variable per vertex (see posteriorVertices(NodeId)).
+       * @throw OperationNotAllowed if the vertices are not stored (see storeVertices(bool)).
+       * @throw OperationNotAllowed if the results are not up to date (see makeInference)
+       */
+      std::vector< Tensor< GUM_SCALAR > > posteriorVertices(std::string_view varName) const;
+
+      /**
+       * Get the vertices of a given node id.
+       * @param id The node id.
+       * @return A constant reference to the vertices of this node, as vectors of probabilities.
+       * @deprecated deprecated after 3.5.1: use posteriorVertices
+       */
+      [[deprecated(
+          "vertices is deprecated after 3.5.1, use posteriorVertices instead")]] const std::
+          vector< std::vector< GUM_SCALAR > >&
+          vertices(const NodeId id) const;
 
       /**
        * Saves marginals to file.
        * @param path The path to the file to be used.
+       * @throw OperationNotAllowed if the results are not up to date (see makeInference)
        */
       void saveMarginals(std::string_view path) const;
 
       /**
        * Saves expectations to file.
        *  @param path The path to the file to be used.
+       * @throw OperationNotAllowed if the results are not up to date (see makeInference)
        */
       void saveExpectations(std::string_view path) const;
 
       /**
        * Saves vertices to file.
        * @param path The path to the file to be used.
+       * @throw OperationNotAllowed if the vertices are not stored (see storeVertices) or if the
+       * results are not up to date (see makeInference)
        */
       void saveVertices(std::string_view path) const;
 
@@ -624,6 +894,7 @@ namespace gum {
        * 3, evidence: 1, queries: 2, results: up to date}`.
        */
       std::string toString() const;
+
       /**
        * @brief Returns the lower and upper posterior probabilities of every state of every node.
        *
@@ -641,6 +912,9 @@ namespace gum {
       /// @}
 
       private:
+      /// insertModals without the deprecation (also used by insertModalsFile)
+      void _insertModals_(const std::map< std::string, std::vector< GUM_SCALAR > >& modals);
+
       /**
        * Reads a line of a modalities or evidence file: the name of a variable, then its values.
        * The numbers are read whatever the locale of the program (gum::parseDecimals).

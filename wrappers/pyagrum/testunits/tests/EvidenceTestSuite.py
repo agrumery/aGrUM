@@ -200,6 +200,48 @@ class TestEvidence(pyAgrumTestCase):
       node = model.idFromName(name)
       self.assertListsAlmostEqual(ie1.posterior(node).tolist(), ie2.posterior(node).tolist(), places=10)
 
+  def testEvsArgument(self):
+    # setEvidence/updateEvidence take evs; the former keyword evidces is deprecated after 3.5.1
+    bn = gum.fastBN("A->B")
+    engines = [
+      gum.LazyPropagation(bn),
+      gum.GibbsSampling(bn),
+      gum.ShaferShenoyMRFInference(gum.MarkovRandomField.fromBN(bn)),
+      gum.ShaferShenoyLIMIDInference(gum.fastID("B<-A->*D->$U<-A")),
+    ]
+    cn = gum.CredalNet(bn, bn)
+    credalEngines = [gum.CNMonteCarloSampling(cn), gum.CNLoopyPropagation(cn)]
+    methods = [method for ie in engines for method in (ie.setEvidence, ie.updateEvidence)]
+    methods += [ie.setEvidence for ie in credalEngines]
+    for method in methods:
+      ie = method.__self__
+      with self.subTest(engine=type(ie).__name__, method=method.__name__):
+        ie.eraseAllEvidence()
+        method(evs={"A": 1})
+        self.assertTrue(ie.hasEvidence("A"))
+
+        ie.eraseAllEvidence()
+        with self.assertWarns(DeprecationWarning) as cm:
+          method(evidces={"A": 1})
+        self.assertTrue(ie.hasEvidence("A"))
+        self.assertEqual(cm.filename, __file__)  # the warning designates the call of the user
+
+        # both given: evidces is ignored
+        ie.eraseAllEvidence()
+        with self.assertWarns(DeprecationWarning):
+          method(evs={"A": 1}, evidces={"B": 0})
+        self.assertTrue(ie.hasEvidence("A"))
+        self.assertFalse(ie.hasEvidence("B"))
+
+    # updateEvidence of the credal engines never had the keyword evidces
+    for ie in credalEngines:
+      with self.subTest(engine=type(ie).__name__, method="updateEvidence"):
+        ie.eraseAllEvidence()
+        ie.updateEvidence(evs={"A": 1})
+        self.assertTrue(ie.hasEvidence("A"))
+        with self.assertRaises(TypeError):
+          ie.updateEvidence(evidces={"A": 1})
+
 
 ts = unittest.TestSuite()
 addTests(ts, TestEvidence)

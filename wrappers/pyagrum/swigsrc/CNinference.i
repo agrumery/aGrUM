@@ -70,12 +70,47 @@
   $1 = (PySequence_Check($input) && !PyUnicode_Check($input)) ? 1 : 0;
 }
 
+// the public insertModalsFile (deprecated) is defined in %pythoncode; the deprecated C++ method is called by
+// pyagrumCNInsertModalsFile only (without the deprecation warning of the compiler)
+%{
+#include <agrum/CN/inference/inferenceEngine.h>
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(_MSC_VER)
+#  pragma warning(push)
+#  pragma warning(disable : 4996)
+#endif
+static void pyagrumCNInsertModalsFile(gum::credal::InferenceEngine< double >& ie, const std::string& path) {
+  ie.insertModalsFile(path);
+}
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic pop
+#elif defined(_MSC_VER)
+#  pragma warning(pop)
+#endif
+%}
+
 %define IMPROVE_CN_INFERENCE_API(classname)
 
 %pythonappend gum::credal::classname<double>::classname %{
   self._model=credalNet
               %}
 %extend gum::credal::classname<double> {
+  // a Python list of (copied) tensors, one per vertex
+  PyAgrumListOfTensor* posteriorVertices(const gum::NodeId id) const {
+    return PyAgrumHelper::PyListFrom(self->posteriorVertices(id), [](const gum::Tensor< double >& t) {
+      return SWIG_NewPointerObj(SWIG_as_voidptr(new gum::Tensor< double >(t)), SWIGTYPE_p_gum__TensorT_double_t,
+                                SWIG_POINTER_OWN);
+    });
+  }
+  PyAgrumListOfTensor* posteriorVertices(const std::string& varName) const {
+    return PyAgrumHelper::PyListFrom(self->posteriorVertices(varName), [](const gum::Tensor< double >& t) {
+      return SWIG_NewPointerObj(SWIG_as_voidptr(new gum::Tensor< double >(t)), SWIGTYPE_p_gum__TensorT_double_t,
+                                SWIG_POINTER_OWN);
+    });
+  }
+
   %pythoncode %{
 def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[pyagrum.Tensor]) -> None:
   """
@@ -112,8 +147,56 @@ def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[pyagrum.Tenso
     for p in evidces:
       self.addEvidence(p)
     return
-  raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
   If an element of ``evs`` raises an exception, the elements before it are already applied.
+
+  %pythoncode %{
+def marginalMin(self, node: int | str) -> pyagrum.Tensor:
+  """
+  Get the lower bounds of the posterior of a variable.
+
+  Parameters
+  ----------
+  node : int | str
+      the node id or the name of the variable.
+
+  Returns
+  -------
+  pyagrum.Tensor
+      a tensor over the variable, with the lower bound of the probability of each of its values (after
+      ``makeInference``).
+
+  Warnings
+  --------
+  ``marginalMin`` is deprecated after 3.5.1, use `pyagrum.CNMonteCarloSampling.posteriorMin` instead.
+  """
+  import warnings
+
+  warnings.warn("marginalMin is deprecated after 3.5.1, use posteriorMin instead", DeprecationWarning, stacklevel=2)
+  return self.posteriorMin(node)
+
+def marginalMax(self, node: int | str) -> pyagrum.Tensor:
+  """
+  Get the upper bounds of the posterior of a variable.
+
+  Parameters
+  ----------
+  node : int | str
+      the node id or the name of the variable.
+
+  Returns
+  -------
+  pyagrum.Tensor
+      a tensor over the variable, with the upper bound of the probability of each of its values (after
+      ``makeInference``).
+
+  Warnings
+  --------
+  ``marginalMax`` is deprecated after 3.5.1, use `pyagrum.CNMonteCarloSampling.posteriorMax` instead.
+  """
+  import warnings
+
+  warnings.warn("marginalMax is deprecated after 3.5.1, use posteriorMax instead", DeprecationWarning, stacklevel=2)
+  return self.posteriorMax(node)
 
 def dynamicExpMin(self, varName: str) -> tuple[float, ...]:
   """
@@ -183,6 +266,42 @@ def CN(self) -> pyagrum.CredalNet:
   warnings.warn("CN is deprecated after 3.5.1, use credalNet instead", DeprecationWarning, stacklevel=2)
   return self.credalNet()
 
+def insertModalsFile(self, path: str) -> None:
+  """
+  Gives numerical values to the states of variables, read from a file, to compute the bounds of their expectations.
+
+  Each line of the file is the name of a variable followed by the value of each of its states. These values replace
+  the values of a numerical variable.
+
+  Parameters
+  ----------
+  path : str
+      The path to the file.
+
+  Raises
+  ------
+  pyagrum.OperationNotAllowed
+      If the file can not be read.
+  pyagrum.NotFound
+      If a name is neither a variable nor the prefix ``X`` of the variables ``X_0``, ``X_1``... of a dynamic credal
+      network (nothing is changed).
+  pyagrum.InvalidArgument
+      If the number of values is not the number of states of the variable (nothing is changed).
+
+  Warnings
+  --------
+  ``insertModalsFile`` is deprecated after 3.5.1: the expectations use the values of the numerical variables
+  (`pyagrum.RangeVariable`, `pyagrum.IntegerVariable`, `pyagrum.NumericalDiscreteVariable`,
+  `pyagrum.DiscretizedVariable`).
+  """
+  import warnings
+
+  warnings.warn(
+    "insertModalsFile is deprecated after 3.5.1, the expectations use the values of the numerical variables",
+    DeprecationWarning,
+    stacklevel=2,
+  )
+  self._insertModalsFile(path)
 %}
 }
 %enddef
@@ -219,8 +338,8 @@ def saveInference(self, path: str) -> None:
   """
   Saves the marginals (lower and upper probabilities) in a text file.
 
-  The file written is ``path`` whose last 4 characters (an extension such as ``.txt``) are replaced by ``.res``:
-  ``saveInference("out.txt")`` writes ``out.res``. If ``path`` ends with ``.evi``, this evidence file is copied at the
+  The file written is ``path`` whose extension is replaced by ``.res``: ``saveInference("out.txt")`` writes
+  ``out.res``. If ``path`` ends with ``.evi``, this evidence file is copied at the
   beginning of the result file.
 
   Parameters
@@ -230,18 +349,20 @@ def saveInference(self, path: str) -> None:
 
   Raises
   ------
+  pyagrum.OperationNotAllowed
+      If the results are not up to date (see ``makeInference``).
   pyagrum.NotFound
       If the result file can not be written, or if the ``.evi`` file can not be read.
 
   Warnings
   --------
-  ``saveInference`` is deprecated after 3.5.0, use `pyagrum.CNLoopyPropagation.marginalMin` and
-  `pyagrum.CNLoopyPropagation.marginalMax` instead.
+  ``saveInference`` is deprecated after 3.5.0, use `pyagrum.CNLoopyPropagation.posteriorMin` and
+  `pyagrum.CNLoopyPropagation.posteriorMax` instead.
   """
   import warnings
 
   warnings.warn(
-    "saveInference is deprecated after 3.5.0, use marginalMin and marginalMax instead", DeprecationWarning, stacklevel=2
+    "saveInference is deprecated after 3.5.0, use posteriorMin and posteriorMax instead", DeprecationWarning, stacklevel=2
   )
   self._saveInference(path)
 %}
