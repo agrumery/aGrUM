@@ -216,6 +216,32 @@ class CredalNetTestCase(pyAgrumTestCase):
       self.assertEqual(w.filename, __file__)  # the warning designates the call of the user
       self.assertTrue(os.path.exists(os.path.join(tmp, "marginals.res")))
 
+  def testEntryAsIntegerOfNumpy(self):
+    bn = gum.fastBN("A->C[3]<-B[3]")
+    cn, expected = gum.CredalNet(bn, bn), gum.CredalNet(bn, bn)
+    vertices = [[0.2, 0.3, 0.5], [0.4, 0.4, 0.2]]
+    lower, upper = [0.1, 0.2, 0.3], [0.5, 0.6, 0.7]
+    constraint = "2 * P(0) <= P(1)"
+    one, two = numpy.int64(1), numpy.uint8(2)
+    # the row a + 2 * b, given by its index or by the values of the parents
+    cn.setVertices("C", {"A": one, "B": two}, vertices)
+    expected.setVertices("C", 5, vertices)
+    cn.setVertices("C", one, vertices)
+    expected.setVertices("C", 1, vertices)
+    cn.setInterval("C", two, lower, upper)
+    expected.setInterval("C", 2, lower, upper)
+    cn.setLinearConstraints("C", numpy.arange(4)[3], constraint)
+    expected.setLinearConstraints("C", 3, constraint)
+    self.assertEqual(cn.srcCredalSets(), expected.srcCredalSets())
+
+    for row in numpy.arange(6):
+      self.assertEqual(cn.credalSetSpecification("C", row), expected.credalSetSpecification("C", int(row)))
+    self.assertEqual(cn.linearConstraints("C", numpy.int32(3)), expected.linearConstraints("C", 3))
+    self.assertEqual(cn.linearConstraintsToString("C", numpy.int32(3)), (constraint,))
+
+    with self.assertRaises(TypeError):
+      cn.setInterval("C", numpy.float64(1), lower, upper)
+
 
 ts = unittest.TestSuite()
 addTests(ts, CredalNetTestCase)

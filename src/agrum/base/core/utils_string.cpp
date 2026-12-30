@@ -111,13 +111,11 @@ namespace gum {
 
   std::string replace(std::string_view s, std::string_view val, std::string_view new_val) {
     std::string retVal(s);
-    auto        pos = retVal.find(val);
-    while (pos != std::string::npos) {
-      std::stringstream sBuff;
-      sBuff << retVal.substr(0, pos) << new_val << retVal.substr(pos + val.size());
-      retVal = sBuff.str();
-      pos    = retVal.find(val);
-    }
+    if (val.empty()) return retVal;
+    // the search goes on after the inserted text, which may contain val
+    for (auto pos = retVal.find(val); pos != std::string::npos;
+         pos      = retVal.find(val, pos + new_val.size()))
+      retVal.replace(pos, val.size(), new_val);
     return retVal;
   }
 

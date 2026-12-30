@@ -137,7 +137,7 @@
         GUM_ERROR(gum::InvalidArgument, "A key is not a string")
       }
       if (namesToVars.exists(name)) {
-        if (!PyLong_Check(value)) {
+        if (!PyIndex_Check(value)) {   // neither an int nor an integer of numpy
           std::string label = PyAgrumHelper::stringFromPyObject(value);
           if (label == "") {
             GUM_ERROR(gum::InvalidArgument,
@@ -145,7 +145,13 @@
           }
           v = namesToVars[name]->index(label);  // may throw gum::OutOfBounds
         } else {
-          v = gum::Idx(PyAgrumHelper::longFromPyObject(value));
+          PyAgrumHelper::PyOwnedRef index(PyNumber_Index(value));
+          if (index.get() == nullptr) throw PythonErrorAlreadySet();
+          const long val = PyAgrumHelper::longFromPyObject(index.get());
+          if (val < 0)
+            GUM_ERROR(gum::InvalidArgument,
+                      "The value " << val << " is not in the domain of " << name)
+          v = gum::Idx(val);
         }
         if (v >= namesToVars[name]->domainSize()) {
           GUM_ERROR(gum::InvalidArgument,
@@ -160,7 +166,7 @@
   def fromdict(self, dict: object) -> None:
     r"""
 
-    Change the values in an instantiation from a dictionary ``{variable_name:value}`` where value can be a position (int) or a label (string).
+    Change the values in an instantiation from a dictionary ``{variable_name:value}`` where value can be a position (an int or an integer of numpy) or a label (string).
 
     If a variable_name does not occur in the instantiation, nothing is done.
 
@@ -228,6 +234,8 @@
 };
 
 %pythonappend gum::Instantiation::add %{
+  # the C++ Instantiation refers to the variable: keep it alive (a copy may still use it after an erase)
+  self.__dict__.setdefault("_list_vars", []).append(v)
   return self
 %}
 

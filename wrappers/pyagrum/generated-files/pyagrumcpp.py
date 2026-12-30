@@ -13167,6 +13167,8 @@ class Instantiation(object):
         """
         val = _pyagrumcpp.Instantiation_add(self, v)
 
+          # the C++ Instantiation refers to the variable: keep it alive (a copy may still use it after an erase)
+        self.__dict__.setdefault("_list_vars", []).append(v)
         return self
 
 
@@ -13832,7 +13834,7 @@ class Instantiation(object):
     def fromdict(self, dict: object) -> None:
       r"""
 
-      Change the values in an instantiation from a dictionary ``{variable_name:value}`` where value can be a position (int) or a label (string).
+      Change the values in an instantiation from a dictionary ``{variable_name:value}`` where value can be a position (an int or an integer of numpy) or a label (string).
 
       If a variable_name does not occur in the instantiation, nothing is done.
 
@@ -23018,6 +23020,11 @@ class BayesNetFragment(IBayesNet, ):
 
     def __init__(self, bn: IBayesNet):
         _pyagrumcpp.BayesNetFragment_swiginit(self, _pyagrumcpp.new_BayesNetFragment(bn))
+
+        self._model=bn
+
+
+
     __swig_destroy__ = _pyagrumcpp.delete_BayesNetFragment
 
     def whenNodeAdded(self, src: object, id: int) -> None:

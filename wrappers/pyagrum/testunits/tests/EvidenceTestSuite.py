@@ -177,6 +177,20 @@ class TestEvidence(pyAgrumTestCase):
     ie.updateEvidence([gum.Tensor().add(bn.variable("A")).fillWith([0, 1])])
     self.assertEqual(ie.hardEvidenceNodes(), {bn.idFromName("A")})
 
+  def testEvidenceOnAVariableOfAnotherModel(self):
+    bn, other = gum.fastBN("A->B"), gum.fastBN("A->Z")
+    ie = gum.LazyPropagation(bn)
+    onA = gum.Tensor().add(other.variable("A")).fillWith([0.2, 0.8])
+    onZ = gum.Tensor().add(other.variable("Z")).fillWith([0.2, 0.8])
+    for method in (ie.addEvidence, ie.chgEvidence):
+      with self.assertRaisesRegex(gum.NotFound, "another variable with the same name"):
+        method(onA)
+      with self.assertRaisesRegex(gum.NotFound, "no variable 'Z' in this model"):
+        method(onZ)
+      with self.assertRaisesRegex(gum.NotFound, "no variable 'Z' in this model"):
+        method("Z", 0)
+    self.assertEqual(ie.nbrEvidence(), 0)
+
   def _sameInference(self, model, ie1, ie2, nbrEvidence):
     self.assertEqual(ie1.nbrEvidence(), nbrEvidence)
     self.assertEqual(ie2.nbrEvidence(), nbrEvidence)

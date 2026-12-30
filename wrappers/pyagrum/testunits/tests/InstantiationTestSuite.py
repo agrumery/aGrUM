@@ -38,7 +38,10 @@
 #                                                                          #
 ############################################################################
 
+import gc
 import unittest
+
+import numpy
 
 import pyagrum as gum
 
@@ -55,6 +58,38 @@ class TestInstantiation(pyAgrumTestCase):
     i -= 1
     self.assertTrue(i.thisown)
     self.assertEqual(i.val(a), 1)
+
+  def testAddKeepsTheVariablesAlive(self):
+    def var(name):
+      return gum.RangeVariable(name, name, 0, 1)
+
+    def copied():
+      return gum.Instantiation(gum.Instantiation().add(var("X")))
+
+    def looped():
+      return next(gum.Instantiation().add(var("X")).loopIn())
+
+    def fromModel():
+      return gum.Instantiation().addVarsFromModel(gum.fastBN("X->Y"), ["X"])
+
+    def fromTensor():
+      return gum.Instantiation().add(gum.Tensor().add(var("X")).variable(0))
+
+    def erased():
+      i = gum.Instantiation().add(var("X"))
+      copy = gum.Instantiation(i)
+      i.erase("X")
+      return copy
+
+    for build in (lambda: gum.Instantiation().add(var("X")), copied, looped, fromModel, fromTensor, erased):
+      with self.subTest(build=build.__name__):
+        inst = build()
+        gc.collect()
+        others = [var(f"Z{n}") for n in range(200)]  # reuse the memory of the variables destroyed too early
+        self.assertEqual(str(inst), "<X:0>")
+        self.assertEqual(len(others), 200)
+
+    self.assertEqual(str(gum.Instantiation().add(var("X")).add(var("Y"))), "<X:0|Y:0>")
 
   def testSetterAndGetter(self):
     bn = gum.fastBN("a{chaud|tiede|froid}->b[5]<-c->d->e;c->e")
@@ -85,6 +120,24 @@ class TestInstantiation(pyAgrumTestCase):
     self.assertEqual(i.todict(withLabels=False), {"a": 1, "b": 0, "c": 0, "d": 0, "e": 0})
     self.assertEqual(i.todict(withLabels=True), {"a": "tiede", "b": "0", "c": "0", "d": "0", "e": "0"})
     self.assertEqual(i.todict(), {"a": 1, "b": 0, "c": 0, "d": 0, "e": 0})
+
+  def testFromDictWithIntegersOfNumpy(self):
+    bn = gum.fastBN("a[3]->b")
+    i = bn.completeInstantiation()
+    for integer in (numpy.int64, numpy.int32, numpy.uint8):
+      for value in range(3):
+        self.assertEqual(i.fromdict({"a": integer(value)}).todict(), {"a": value, "b": 0})
+    i.fromdict({"a": numpy.array([0, 2])[1]})
+    self.assertEqual(i.todict(), {"a": 2, "b": 0})
+
+    # nothing changed by a value refused
+    for value in (-1, numpy.int64(-1), 3, numpy.int64(3)):
+      with self.assertRaisesRegex(gum.InvalidArgument, f"The value {value} is not in the domain of a"):
+        i.fromdict({"a": value})
+    for value in (1.0, numpy.float64(1), None):
+      with self.assertRaises(gum.InvalidArgument):
+        i.fromdict({"a": value})
+    self.assertEqual(i.todict(), {"a": 2, "b": 0})
 
   def testIntTooLargeRaisesOverflowError(self):
     # an int which does not fit in a C long raises the OverflowError of Python

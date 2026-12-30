@@ -66,7 +66,9 @@ namespace gum {
   // @throws NotFound Raised if no nodes matches var.
   INLINE
   NodeId VariableNodeMap::get(const DiscreteVariable& var) const {
-    return _nodes2vars_.first(&var);
+    const auto id = _nodes2vars_.tryFirst(&var);
+    if (!id) _variableNotFound_(var);
+    return *id;
   }
 
   // Return true if id matches a node
@@ -129,14 +131,13 @@ namespace gum {
 
   // Removes a var and it's id of this mapping. The pointer is deleted.
   INLINE
-  void VariableNodeMap::erase(const DiscreteVariable& var) {
-    NodeId id = _nodes2vars_.first(&var);
-    erase(id);
-  }
+  void VariableNodeMap::erase(const DiscreteVariable& var) { erase(get(var)); }
 
   INLINE
   NodeId VariableNodeMap::idFromName(std::string_view name) const {
-    return _names2nodes_.second(name);
+    const auto id = _names2nodes_.trySecond(name);
+    if (!id) _nameNotFound_(name);
+    return *id;
   }
 
   INLINE
@@ -167,7 +168,7 @@ namespace gum {
   }
 
   INLINE const std::string& VariableNodeMap::name(const DiscreteVariable& var) const {
-    return _names2nodes_.first(_nodes2vars_.first(&var));
+    return _names2nodes_.first(get(var));
   }
 
 } /* namespace gum */

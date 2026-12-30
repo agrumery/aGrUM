@@ -203,6 +203,24 @@ class TestOtherModelsListeners(pyAgrumTestCase):
         model.erase("a")
         self.assertEqual(events, [("added", "a"), ("deleted", 0)])
 
+  def testDestructionOfTheModelIsNotNotified(self):
+    for make, deleted in (
+      (lambda: gum.fastBN("A->B->C"), "whenArcDeleted"),
+      (lambda: gum.fastID("C->*D->$U"), "whenArcDeleted"),
+      (lambda: gum.fastMRF("A--B--C"), "whenEdgeDeleted"),
+    ):
+      model = make()
+      with self.subTest(model=type(model).__name__):
+        events = []
+        callbacks = {"whenNodeDeleted": lambda *ids: events.append(ids), deleted: lambda *ids: events.append(ids)}
+        listener = model.addStructureListener(**callbacks)  # outlives the model
+        ref = weakref.ref(model)
+        del model
+        gc.collect()
+        self.assertIsNone(ref())
+        self.assertEqual(events, [])
+        del listener
+
   def testListenerReferringToTheModelIsCollected(self):
     class Observer:
       def __init__(self, model):

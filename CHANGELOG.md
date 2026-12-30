@@ -59,6 +59,12 @@
           `-0`: codes) keeps its labels; the constructor raised `OperationNotAllowed`.
         - **Classifiers**: no more `IncompatibleEvidence` in the predictions of `BNClassifier` when the target has so many
           children (hundreds) that the likelihood of a row is below the smallest float.
+        - **Instantiation**: `add` and `addVarsFromModel` keep the added variables alive: a temporary variable or model led
+          to a crash, or to the name of another variable.
+        - **Instantiation**: `fromdict` accepts the integers of numpy as positions, and names the value in the message for a
+          negative one.
+        - **Graphical models**: a variable or a name not found in a model is named in the message of the `NotFound` (no
+          longer `No element with the key <0x...>`), which tells when the variable is the one of another model.
         - **Evidence**: `updateEvidence` with a list of `Tensor` always raised a `TypeError` for the inferences on Bayesian
           networks; `setEvidence` and `updateEvidence` of the inferences on Markov random fields and influence diagrams
           accept a list of `Tensor`, as documented by their signature.
@@ -88,6 +94,9 @@
           `GumTypeError` with the name of the variable.
         - **Learning**: `DiscreteTypeProcessor` with a proportion of distinct values: `audit` ignored it (every numerical
           column was continuous), and it was also applied to the columns of texts.
+        - **BayesNetFragment**: a fragment keeps its Bayes net alive (crash when the Bayes net was deleted first).
+        - **Listeners**: the destruction of a model no longer calls the functions `whenArcDeleted` and
+          `whenEdgeDeleted` of a listener kept by the user (`NameError` ignored at the end of a script).
 
     - Optimizations
 
@@ -158,6 +167,8 @@
 
     - Bug fixes
 
+        - **Graphical models**: a variable or a name not found in a model is named in the message of the `NotFound` (no
+          longer `No element with the key <0x...>`), which tells when the variable is the one of another model.
         - **Exact inference**: no more `IncompatibleEvidence` when P(e) underflows (posteriors, MPE, CN sampling).
         - **Markov random fields**: `ShaferShenoyMRFInference`, P(e) or posteriors read a freed tensor after a change of
           evidence when a clique held only a soft evidence (unchanged, or erased since).
@@ -189,6 +200,12 @@
         - **Learning**: `DBTranslator4DiscretizedVariable` reads the ticks and the numbers as doubles (they were floats).
         - **Learning**: `DBTranslator4DiscretizedVariable` ignored `isEmpirical` when it was built without missing symbols
           or from a `DiscretizedVariable< T >`; `DBCell::isReal` accepts `1e+16`.
+        - **Graphs**: the destruction of a graph no longer fires `onArcDeleted` and `onEdgeDeleted` (it never fired
+          `onNodeDeleted`); `clear`, `clearArcs` and `clearEdges` still do.
+        - **Core**: `gum::replace` did not end when the new text contained the replaced one, or when the replaced text was
+          empty.
+        - **PRM**: two instances of a class whose parameters differ only after the 6th digit no longer share the same
+          subclass (the second one had the parameters of the first).
 
     - Optimizations
 

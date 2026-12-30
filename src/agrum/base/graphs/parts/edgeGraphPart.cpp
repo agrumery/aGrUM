@@ -86,13 +86,13 @@ namespace gum {
 
   EdgeGraphPart::~EdgeGraphPart() {
     GUM_DESTRUCTOR(EdgeGraphPart)
-    // be sure to deallocate all the neighbours sets
-    _clearEdges_();
+    // be sure to deallocate all the neighbours sets. No signal: the edges are not removed from a
+    // living graph, and the listeners may use objects already destroyed
+    for (const auto& elt: _neighbours_)
+      delete elt.second;
   }
 
-  void EdgeGraphPart::clearEdges() { _clearEdges_(); }
-
-  void EdgeGraphPart::_clearEdges_() {
+  void EdgeGraphPart::clearEdges() {
     for (const auto& elt: _neighbours_)
       delete elt.second;
 

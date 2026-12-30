@@ -151,7 +151,7 @@ namespace gum_test {
           _out << " ([[" << _currentSuiteCount << "]] tests, [[" << std::fixed
                << std::setprecision(1) << _currentSuiteTime << "]]s)\n";
         }
-        _out << "  [[[" << _currentModule << "]]]->[[[" << _currentSuite << ">]]] ";
+        _out << "  [[[" << _currentModule << "]]]->[[[" << _currentSuite << "]]] ";
         _out.flush();
         _lastModule        = _currentModule;
         _lastSuite         = _currentSuite;
@@ -173,10 +173,12 @@ namespace gum_test {
       suite.testCount++;
       suite.totalTime += seconds;
 
-      // Progress dot: '.' = success, 'F' = failure
-      _out << (stats.testCaseSuccess ? '+' : 'F');
-      _out.flush();
+      // Progress mark: '+' = success (highlighted by act every 5 tests), 'F' = failure
       _currentSuiteCount++;
+      if (!stats.testCaseSuccess) _out << 'F';
+      else if (_currentSuiteCount % 5 == 0) _out << "[[+]]";
+      else _out << '+';
+      _out.flush();
       _currentSuiteTime += seconds;
     }
 
@@ -222,14 +224,14 @@ namespace gum_test {
       _out << "╠══════════╬═══════╬═════════════╣\n";
 
       for (const auto& [moduleName, mod]: sortedModules) {
-        _out << "║ " << std::left << std::setw(8) << moduleName << " ║" << std::right
-             << std::setw(6) << mod.testCount << " ║" << std::setw(12) << std::fixed
-             << std::setprecision(2) << mod.totalTime << " ║\n";
+        _out << "║ " << std::left << std::setw(8) << moduleName << " ║[[" << std::right
+             << std::setw(6) << mod.testCount << "]] ║[[" << std::setw(12) << std::fixed
+             << std::setprecision(2) << mod.totalTime << "]] ║\n";
       }
 
       _out << "╠══════════╬═══════╬═════════════╣\n";
-      _out << "║ TOTAL    ║" << std::right << std::setw(6) << totalTests << " ║" << std::setw(12)
-           << std::fixed << std::setprecision(2) << totalTime << " ║\n";
+      _out << "║ TOTAL    ║[[" << std::right << std::setw(6) << totalTests << "]] ║[["
+           << std::setw(12) << std::fixed << std::setprecision(2) << totalTime << "]] ║\n";
       _out << "╚══════════╩═══════╩═════════════╝\n";
     }
   };

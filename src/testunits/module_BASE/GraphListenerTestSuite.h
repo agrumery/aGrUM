@@ -551,6 +551,31 @@ namespace gum_tests {
     CHECK_EQ(c.arcs(), 0);
   }
 
+  GUM_TEST(DestructionOfAGraphIsNotNotified) {
+    // the listeners outlive the graphs
+    auto*          dag = new gum::DAG();
+    DiGraphCounter dagCounter(dag);
+    buildDAG(*dag);   // 5 nodes/6 arcs
+    delete dag;
+    CHECK_EQ(dagCounter.nodes(), 5);
+    CHECK_EQ(dagCounter.arcs(), 6);
+
+    auto*            undi = new gum::UndiGraph();
+    UndiGraphCounter undiCounter(undi);
+    buildUndiGraph(*undi);   // 5 nodes/6 edges
+    delete undi;
+    CHECK_EQ(undiCounter.nodes(), 5);
+    CHECK_EQ(undiCounter.edges(), 6);
+
+    auto*             mixed = new gum::MixedGraph();
+    MixedGraphCounter mixedCounter(mixed);
+    buildMixedGraph(*mixed);   // 5 nodes/3 arcs/3 edges
+    delete mixed;
+    CHECK_EQ(mixedCounter.nodes(), 5);
+    CHECK_EQ(mixedCounter.arcs(), 3);
+    CHECK_EQ(mixedCounter.edges(), 3);
+  }
+
   GUM_TEST(MixedGraphWithGraphListener) {
     gum::MixedGraph g;
 

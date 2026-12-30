@@ -126,6 +126,10 @@ def go():
     warnings.filterwarnings(
       "ignore", message=r"\s*\*\* pyagrum\.lib\.notebook has to be imported", category=UserWarning
     )
+    # the tests use the backend Agg (see MPLBACKEND below), whose figures cannot be shown
+    warnings.filterwarnings("ignore", message="FigureCanvasAgg is non-interactive", category=UserWarning)
+    # pydot (4.0.1, the last version) uses the old names of the functions of pyparsing
+    warnings.filterwarnings("ignore", category=DeprecationWarning, module=r"pydot\.dot_parser")
   logging.captureWarnings(True)
   pywarnings = logging.getLogger("py.warnings")
   pywarnings.addHandler(fh)

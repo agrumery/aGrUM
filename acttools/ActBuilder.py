@@ -44,7 +44,7 @@ import platform
 from subprocess import PIPE, STDOUT, Popen
 
 from .configuration import cfg
-from .utils import error, notif, warn
+from .utils import error, notif, notif_live, warn
 
 _MSVC_FLAGS: dict[str, str] = {
   "mvsc22": '-G "Visual Studio 17 2022" -A x64',
@@ -111,7 +111,9 @@ class ActBuilder:
     silent: bool = False,
     checkRC: bool = True,
     bufferized: bool = True,
+    live: bool = False,
   ) -> int:
+    """Run cmd and notif its output, line by line or, if live, as it comes (progress bars)."""
     if self.current["dry_run"]:
       notif(cmd)
       return 0
@@ -121,7 +123,9 @@ class ActBuilder:
 
     process = Popen(cmd, shell=True, stdout=PIPE, stderr=STDOUT)
 
-    if not silent:
+    if live and not silent:
+      notif_live(iter(lambda: os.read(process.stdout.fileno(), 4096), b""))
+    elif not silent:
       while True:
         line = process.stdout.readline()
         if not line:  # EOF: process has exited and all output has been read
@@ -214,11 +218,11 @@ class ActBuilder:
     else:
       notif("┏─────────┳──────────────┓")
       if tc > MINTIME:
-        notif(f"┃ cmake   ┃ ⏱️ {tc:8.2f}s ┃")
+        notif(f"┃ cmake   ┃ ⏱️ [[{tc:8.2f}]]s ┃")
       if tm > MINTIME:
-        notif(f"┃ make    ┃ ⏱️ {tm:8.2f}s ┃")
+        notif(f"┃ make    ┃ ⏱️ [[{tm:8.2f}]]s ┃")
       if tp > MINTIME:
-        notif(f"┃ post    ┃ ⏱️ {tp:8.2f}s ┃")
+        notif(f"┃ post    ┃ ⏱️ [[{tp:8.2f}]]s ┃")
       notif("┗─────────┻──────────────┛")
 
   def conclude_doc(self, html_dir: str, elapsed: float, compilation: float | None = None):

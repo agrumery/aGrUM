@@ -116,7 +116,7 @@ namespace gum {
     /// move constructor
     EdgeGraphPart(EdgeGraphPart&& s);
 
-    /// destructor
+    /// destructor (the signal onEdgeDeleted is not fired)
     virtual ~EdgeGraphPart();
 
     /// @}
@@ -244,8 +244,6 @@ namespace gum {
      * this function adds an empty set entry to  _neighbours_[id]
      * @param id the node whose  _neighbours_[id] is checked */
     void _checkNeighbours_(NodeId id);
-
-    void _clearEdges_();
   };
 
   /// for friendly displaying the content of an edge set

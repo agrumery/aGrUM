@@ -44,7 +44,16 @@ import sys
 from importlib.util import find_spec
 from sys import platform as os_platform
 
-from .gumTestOutput import ModuleAwareResult, PrefixStream, Timer, error, notif, notif_module_stats, stdoutToFile, warn
+from .gumTestOutput import (
+  ModuleAwareResult,
+  PrefixStream,
+  error,
+  notif,
+  notif_module_stats,
+  notif_result,
+  stdoutToFile,
+  warn,
+)
 
 if __name__ == "__main__":
   print(
@@ -303,7 +312,7 @@ def runTests(test_module: str, test_suite: str, log) -> int:
     result = ModuleAwareResult(runner.stream, runner.descriptions, runner.verbosity, module_map)
 
     # what the tests and aGrUM write on the standard output only goes to the log file
-    with Timer() as t, stdoutToFile(log.handlers[0].stream):
+    with stdoutToFile(log.handlers[0].stream):
       tests(result)
 
     result.printErrors()
@@ -321,15 +330,13 @@ def runTests(test_module: str, test_suite: str, log) -> int:
   gc.collect()
   gum.statsObj()  # reporting on objects in debug mode
 
-  notif("## Profiling : %5.0f ms ##" % (1000.0 * t.elapsed))
   notif_module_stats(result.module_stats)
   if result.testsRun == 0:
     error(f"No test matched (module='{test_module or 'all'}', suite='{test_suite or 'all'}')")
     return 1
-  (error if errs > 0 else notif)(f"Failed {errs} of {result.testsRun} tests")
+  notif_result(result.testsRun, result.passed, errs, len(result.skipped))
   if result.skipped:
     warn(f"Skipped {len(result.skipped)} tests or subtests (see the ⏭ lines)")
-  notif(f"Success rate: {int((result.testsRun - errs) * 100 / result.testsRun)}%")
   notif()
   notif(f"pyAgrum on Python {platform.python_version()} - {os_platform}")
   notif(f"pyAgrum path : {gum.__file__}")

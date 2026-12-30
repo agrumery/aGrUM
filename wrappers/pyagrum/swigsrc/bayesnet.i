@@ -79,6 +79,11 @@ IMPROVE_BAYESNET_API(gum::IBayesNet);
 IMPROVE_BAYESNET_API(gum::BayesNet);
 IMPROVE_BAYESNET_API(gum::BayesNetFragment);
 
+// a fragment only references its Bayesian network: the Python fragment keeps it alive
+%pythonappend gum::BayesNetFragment<double>::BayesNetFragment %{
+  self._model=bn
+%}
+
 // an EssentialGraph is a CPDAG: its read access is the one of CPDAG
 %ignore gum::MarkovBlanket::nodes const;
 %{

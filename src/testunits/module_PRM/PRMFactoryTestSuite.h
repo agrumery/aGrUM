@@ -41,6 +41,8 @@
 #pragma once
 
 
+#include <memory>
+
 #include <agrum/PRM/elements/PRMClassElement.h>
 #include <agrum/PRM/elements/PRMParameter.h>
 #include <agrum/PRM/PRMFactory.h>
@@ -244,5 +246,46 @@ namespace gum_tests {
 
       CHECK(false);
     }
+  }
+
+  // the name of the subclass had only 6 digits: the second instance had the parameters of the first
+  GUM_TEST(ParametersEqualUpTo6Digits) {
+    gum::prm::PRMFactory< double >                   f;
+    const std::unique_ptr< gum::prm::PRM< double > > prm(f.prm());
+
+    f.startClass("MyClass");
+    f.addParameter("real", "lambda", 0.001);
+    f.addParameter("int", "t", 4);
+    f.endClass();
+
+    f.startSystem("MySystem");
+    const auto add = [&f](const std::string& name, double lambda, double t) {
+      gum::HashTable< std::string, double > params;
+      params.insert("lambda", lambda);
+      params.insert("t", t);
+      f.addInstance("MyClass", name, params);
+    };
+    add("a", 0.12345671, 4);
+    add("b", 0.12345674, 4);
+    add("c", 0.12345674, 4);
+    add("d", 0.5, 1234567);
+    add("e", 0.5, 1234568);
+    f.endSystem();
+
+    const auto& system = prm->getSystem("MySystem");
+    const auto  value  = [&system](const std::string& name, const std::string& param) {
+      const auto& type = system.get(name).type();
+      return static_cast< const gum::prm::PRMParameter< double >& >(type.get(param)).value();
+    };
+    CHECK_EQ(value("a", "lambda"), 0.12345671);
+    CHECK_EQ(value("b", "lambda"), 0.12345674);
+    CHECK_EQ(value("d", "t"), 1234567);
+    CHECK_EQ(value("e", "t"), 1234568);
+
+    // MyClass and 4 subclasses: the same values still give the same class
+    CHECK_EQ(prm->classes().size(), static_cast< gum::Size >(5));
+    CHECK(system.get("b").type() == system.get("c").type());
+    GUM_CHECK_ASSERT_THROWS_NOTHING(prm->getClass("MyClass<lambda=0.12345674,t=4>"));
+    GUM_CHECK_ASSERT_THROWS_NOTHING(prm->getClass("MyClass<lambda=0.5,t=1234567>"));
   }
 }   // namespace gum_tests

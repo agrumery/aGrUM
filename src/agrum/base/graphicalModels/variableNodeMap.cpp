@@ -131,6 +131,18 @@ namespace gum {
     _names2nodes_ = source._names2nodes_;
   }
 
+  void VariableNodeMap::_variableNotFound_(const DiscreteVariable& var) const {
+    if (!exists(var.name())) _nameNotFound_(var.name());
+    GUM_ERROR(NotFound,
+              "the variable '" << var.name()
+                               << "' is not the one of this model but another variable with the "
+                                  "same name: use the variable of the model (variableFromName(\""
+                               << var.name() << "\"))")
+  }
+
+  void VariableNodeMap::_nameNotFound_(std::string_view name){
+      GUM_ERROR(NotFound, "no variable '" << name << "' in this model")}
+
   /// for friendly displaying the content of clique graphs
   std::ostream& operator<<(std::ostream& stream, const VariableNodeMap& v) {
     stream << v.toString();

@@ -192,6 +192,12 @@ namespace gum {
     /// effectively do the copy (for copy constructor or operator=)
     void _copy_(const VariableNodeMap& source);
 
+    /// @throws NotFound always: tells whether another variable of the map has the same name
+    [[noreturn]] void _variableNotFound_(const DiscreteVariable& var) const;
+
+    /// @throws NotFound always
+    [[noreturn]] static void _nameNotFound_(std::string_view name);
+
     /// Bijection between the node's NodeIds and the variables.
     Bijection< NodeId, const DiscreteVariable* > _nodes2vars_;
 

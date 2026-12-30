@@ -291,4 +291,18 @@ namespace gum_tests {
          {"2.7", "1e-3", "1e30", "99999999999999999999999", "2 5", "", " "})
       CHECK(!gum::parseIntegerLabel(label, n));
   }
+
+  // the function did not end when the new text contained the old one
+  GUM_TEST(Replace) {
+    CHECK_EQ(gum::replace("a.b.c", ".", "-"), "a-b-c");
+    CHECK_EQ(gum::replace("a.b.c", ".", ""), "abc");
+    CHECK_EQ(gum::replace("abc", "x", "y"), "abc");
+    CHECK_EQ(gum::replace("", "x", "y"), "");
+    CHECK_EQ(gum::replace("abcb", "b", "bb"), "abbcbb");
+    CHECK_EQ(gum::replace("abc", "b", "b"), "abc");
+    CHECK_EQ(gum::replace("aaa", "aa", "b"), "ba");
+    // the inserted texts are not searched again
+    CHECK_EQ(gum::replace("aab", "ab", "b"), "ab");
+    CHECK_EQ(gum::replace("abc", "", "x"), "abc");
+  }
 }   // namespace gum_tests

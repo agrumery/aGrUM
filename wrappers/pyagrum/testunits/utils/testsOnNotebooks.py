@@ -38,11 +38,13 @@
 #                                                                          #
 ############################################################################
 
+import collections
 import concurrent.futures
 import glob
 import logging
 import os
 import random
+import re
 import sys
 import tempfile
 import time
@@ -52,7 +54,7 @@ import warnings
 import nbformat
 from nbconvert.preprocessors.execute import CellExecutionError, ExecutePreprocessor
 
-from .gumTestOutput import error, notif
+from .gumTestOutput import ModuleStats, notif, notif_module_stats, notif_result
 
 warnings.filterwarnings("ignore", category=RuntimeWarning)
 
@@ -139,6 +141,11 @@ def processNotebook(
   return err, os.path.basename(notebook_filename), duration
 
 
+def _theme(name: str) -> str:
+  """The theme of a notebook: 'Learning' for '35-Learning_ParametricEM.ipynb', 'BoW' for 'BoW-c5pxxx-smoking.ipynb'."""
+  return re.match(r"(?:\d+-)?([^-_.]*)", name).group(1)
+
+
 def _nb_line(icon: str, dur_str: str, name: str) -> str:
   """Format one notebook status line for the live display."""
   return f"  {icon} [{dur_str}] {name[:_NB_NAME_WIDTH]:{_NB_NAME_WIDTH}}"
@@ -222,20 +229,19 @@ def runNotebooks(
       else:
         os.environ["IPYTHONDIR"] = previous_ipythondir
 
-  errs = 0
-  total_time = 0
+  theme_stats = collections.defaultdict(ModuleStats)
   for f in futures:
-    e, _, d = _results[id(f)]
-    total_time += d
-    errs += e
+    e, name, d = _results[id(f)]
+    stats = theme_stats[_theme(name)]
+    stats.tests += 1
+    stats.failed += e
+    stats.time += d
+  errs = sum(stats.failed for stats in theme_stats.values())
 
-  elapsed_time = time.time() - start_time
   notif()
-  notif(f"## Profiling : {total_time * 1000:.2f} ms ##")
-  notif(f"## Duration  : {elapsed_time * 1000:.2f} ms ##")
-  (error if errs > 0 else notif)(f"Failed {errs} of {len(lonb)} tests")
-  notif(f"Success rate: {100 * (1 - errs / len(lonb) if len(lonb) != 0 else 1):.2f}%")
-  (error if errs > 0 else notif)("Notebook Test Suite Error : " + str(errs))
+  notif_module_stats(theme_stats, "Notebooks")
+  notif(f"Duration (notebooks run in parallel): {time.time() - start_time:.2f}s")
+  notif_result(len(lonb), len(lonb) - errs, errs, 0, "notebooks")
   return errs
 
 

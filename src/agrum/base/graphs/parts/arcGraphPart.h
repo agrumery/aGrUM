@@ -120,7 +120,7 @@ namespace gum {
     /// move constructor
     ArcGraphPart(ArcGraphPart&& s);
 
-    /// destructor
+    /// destructor (the signal onArcDeleted is not fired)
     virtual ~ArcGraphPart();
 
     /// @}

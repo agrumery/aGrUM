@@ -251,6 +251,35 @@ namespace gum_tests {
     CHECK_EQ(graph, _getRealMoralGraph_(topo, idList));
   }
 
+  // the message of a NotFound names the variable
+  GUM_TEST(NotFoundMessages) {
+    gum::VariableNodeMap map;
+    map.insert(3, *var1);   // a copy of var1
+    CHECK_EQ(map.get(map.variableFromName("var1")), static_cast< gum::NodeId >(3));
+
+    const auto messageOf = [](const auto& f) -> std::string {
+      try {
+        f();
+      } catch (const gum::NotFound& e) { return e.errorContent(); }
+      return "no NotFound";
+    };
+    const std::string sameName = "another variable with the same name";
+    const std::string noName   = "no variable 'var2' in this model";
+    const auto        has      = [](const std::string& message, const std::string& part) {
+      return message.find(part) != std::string::npos;
+    };
+
+    CHECK(has(messageOf([&] { map.get(*var1); }), sameName));
+    CHECK(has(messageOf([&] { map.name(*var1); }), sameName));
+    CHECK(has(messageOf([&] { map.erase(*var1); }), sameName));
+    CHECK(has(messageOf([&] { map.get(*var2); }), noName));
+    CHECK(has(messageOf([&] { map.name(*var2); }), noName));
+    CHECK(has(messageOf([&] { map.erase(*var2); }), noName));
+    CHECK(has(messageOf([&] { map.idFromName("var2"); }), noName));
+    CHECK(has(messageOf([&] { map.variableFromName("var2"); }), noName));
+    CHECK_EQ(map.size(), static_cast< gum::Size >(1));
+  }
+
   GUM_TEST(TopologicalOrder) {
     gum::BayesNet< double >  topo;
     gum::List< gum::NodeId > idList;

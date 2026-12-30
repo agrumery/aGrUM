@@ -393,7 +393,8 @@ class BNClassifierFromTrainedModelTestCase(pyAgrumTestCase):
         with tempfile.TemporaryDirectory() as folder:
           labelsfile, indicesfile = self._labelsAndIndicesCSV(bn, folder, 200)
           clf = skbn.createBNClassifier()
-          clf.fitFromTabular(labelsfile, "Y")
+          with self.assertWarnsRegex(UserWarning, "constant columns C"):
+            clf.fitFromTabular(labelsfile, "Y")
           X, y = clf.XYfromCSV(labelsfile, with_labels=True)
           Xi, yi = clf.XYfromCSV(indicesfile, with_labels=False)
           pd.testing.assert_frame_equal(Xi.drop(columns="C"), X.drop(columns="C"))

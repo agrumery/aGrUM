@@ -38,12 +38,14 @@
 #                                                                          #
 ############################################################################
 
+import codecs
 import fnmatch
 import os
 import re
 import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
+from itertools import chain
 from pathlib import Path
 
 try:
@@ -197,6 +199,38 @@ def notif(s: str = "", pref: str | None = None):
     pref = _line_prefix()
 
   printutf8(f"\r\033[K{pref}{colFormat(s, cfg.C_MSG)}{cfg.C_END}")
+
+
+def _colDoctestSummary(line: str) -> str:
+  """The numbers of the last lines of doctest marked as values, the number of failures (if any) as an error."""
+  if not line.startswith(("[doctest] test cases:", "[doctest] assertions:")):
+    return line
+  line = re.sub(r"\b(?!0 )(\d+ failed)", rf"{cfg.C_ERROR}\1{cfg.C_MSG}", line)
+  return re.sub(r"\b(\d+)(?= +\|| passed| skipped|(?<=\b0) failed)", r"[[\1]]", line)
+
+
+def notif_live(chunks: Iterator[bytes]):
+  """notif the lines of an output as it comes, without waiting for the end of the lines (progress bars)."""
+  decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+  pending = ""  # received, not yet displayed
+  opened = False  # the beginning of the current line is already displayed
+  for chunk in chain(chunks, [b"\n"]):
+    *lines, pending = (pending + decoder.decode(chunk)).split("\n")
+    for line in lines:
+      if opened:
+        printutf8(f"{colFormat(line.rstrip(), cfg.C_MSG)}{cfg.C_END}")
+      elif line.strip():
+        notif(_colDoctestSummary(line.rstrip()), cfg.prefix_line)
+      opened = False
+    if not opened and pending.startswith("["):  # a line of doctest is displayed whole
+      continue
+    # a [[...]] marker cut by the end of the chunk waits for its other half
+    if pending.strip() and not pending.endswith("[") and pending.rfind("[[") <= pending.rfind("]]"):
+      start = "" if opened else f"\r\033[K{cfg.prefix_line}"
+      printutf8(f"{start}{colFormat(pending, cfg.C_MSG)}{cfg.C_END}", end="")
+      sys.stdout.flush()
+      pending = ""
+      opened = True
 
 
 def warn(s: str, pref: str | None = None):

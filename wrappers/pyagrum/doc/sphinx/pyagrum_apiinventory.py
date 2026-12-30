@@ -51,6 +51,7 @@ Used by the Sphinx extension ``pyagrum_apipages`` (page generation) and by the p
 import importlib
 import inspect
 import re
+import warnings
 from collections.abc import Callable
 from pathlib import Path
 
@@ -64,13 +65,20 @@ _SKIPPED = {"thisown", "clone"}  # SWIG ownership flag, and members hidden by co
 _CITED = re.compile(r"(?<![\w:]):(?:foot)?cite:(?:[a-z]+:)?`([^`]+)`")
 
 
+def _attribute(obj, name: str):
+  """getattr without the DeprecationWarning of a deprecated attribute: it is documented here, not used."""
+  with warnings.catch_warnings():
+    warnings.simplefilter("ignore", DeprecationWarning)
+    return getattr(obj, name)
+
+
 def resolve(name: str):
   """The object named by a dotted path: an attribute first (pyagrum.clg.CLG is the class, not the submodule)."""
   parts = name.split(".")
   obj = importlib.import_module(parts[0])
   for i, part in enumerate(parts[1:], start=2):
     try:
-      obj = getattr(obj, part)
+      obj = _attribute(obj, part)
     except AttributeError:
       obj = importlib.import_module(".".join(parts[:i]))
   return obj
@@ -214,7 +222,7 @@ class Inventory:
         page["users"].append(name)
 
     for owner, member in self.pages:
-      keys = citedKeys(getattr(self.classes[owner], member))
+      keys = citedKeys(_attribute(self.classes[owner], member))
       if keys:
         self.references.setdefault(self.primary[owner], set()).update(keys)
     for name, docname in self.functions.items():

@@ -51,7 +51,6 @@
 
 #include <cctype>
 #include <cstdlib>
-#include <sstream>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -103,7 +102,9 @@ namespace gum {
                                                      std::string_view delimiter);
 
   /**
-   * @brief Replace val by new_val in s.
+   * @brief Replace each occurrence of val by new_val in s, from left to right.
+   *
+   * The inserted texts are not searched again. Nothing is replaced if val is empty.
    * @param s A string.
    * @param val The value to replace in s.
    * @param new_val The new value to replace val in s.

@@ -99,8 +99,13 @@ namespace gum {
 
   ArcGraphPart::~ArcGraphPart() {
     GUM_DESTRUCTOR(ArcGraphPart);
-    // be sure to deallocate all the parents and children sets
-    clearArcs();
+    // be sure to deallocate all the parents and children sets. No signal: the arcs are not removed
+    // from a living graph, and the listeners may use objects already destroyed
+    for (const auto& elt: _parents_)
+      delete elt.second;
+
+    for (const auto& elt: _children_)
+      delete elt.second;
   }
 
   void ArcGraphPart::clearArcs() {

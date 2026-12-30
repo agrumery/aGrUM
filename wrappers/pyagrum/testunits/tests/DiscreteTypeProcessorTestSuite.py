@@ -527,7 +527,9 @@ class DiscreteTypeProcessorTestCase(pyAgrumTestCase):
     # single bin (refused); instead, 0 gets its own bin and the other values another one, with a warning
     others = list(np.random.default_rng(5).uniform(1, 5, size=40))
     for sign in (1, -1):
-      with self.subTest(sign=sign):
+      with self.subTest(sign=sign), warnings.catch_warnings():
+        # sklearn also warns about the bins it removes
+        warnings.filterwarnings("ignore", message="Bins whose width are too small", category=UserWarning)
         X = pd.DataFrame({"x": [0.0] * 500 + [sign * v for v in others]})
         with self.assertWarnsRegex(UserWarning, "own bin"):
           var = DiscreteTypeProcessor(defaultDiscretizationMethod="quantile").discretizedTemplate(X).variable("x")

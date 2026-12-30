@@ -40,6 +40,7 @@
 
 import collections
 import contextlib
+import dataclasses
 import logging
 import os
 import re
@@ -114,13 +115,22 @@ def error(s: str) -> None:
   print(f"{PREFIX}💥 {s}")
 
 
+@dataclasses.dataclass
+class ModuleStats:
+  tests: int = 0
+  failed: int = 0
+  time: float = 0.0  # in seconds
+
+
 class ModuleAwareResult(unittest.TextTestResult):
-  """TextTestResult that tracks run/error counts per pyAgrum module."""
+  """TextTestResult that tracks the tests, the failures and the time per pyAgrum module."""
 
   def __init__(self, stream, descriptions, verbosity, module_map: dict[str, str]):
     super().__init__(stream, descriptions, verbosity)
     self._module_map = module_map
-    self.module_stats: dict[str, tuple[int, int]] = {}  # {module: (runs, errors)}
+    self.module_stats: dict[str, ModuleStats] = collections.defaultdict(ModuleStats)
+    self.passed = 0
+    self._lastStop = time.monotonic()
 
   def getDescription(self, test) -> str:
     """Only the name of the test: the first line of its docstring goes to the log file (see startTest)."""
@@ -131,48 +141,78 @@ class ModuleAwareResult(unittest.TextTestResult):
     _details.debug(f"{test}: {doc}" if doc else str(test))
     super().startTest(test)
 
-  def _mod(self, test) -> str:
-    return self._module_map.get(type(test).__name__, "main")
+  def stopTest(self, test):
+    super().stopTest(test)
+    # since the end of the previous test: setUpClass is included
+    now = time.monotonic()
+    stats = self._stats(test)
+    stats.tests += 1
+    stats.time += now - self._lastStop
+    self._lastStop = now
 
-  def _count(self, test, is_error: bool = False) -> None:
-    mod = self._mod(test)
-    runs, errs = self.module_stats.get(mod, (0, 0))
-    self.module_stats[mod] = (runs + 1, errs + (1 if is_error else 0))
+  def _stats(self, test) -> ModuleStats:
+    return self.module_stats[self._module_map.get(type(test).__name__, "main")]
 
   def addSuccess(self, test):
     super().addSuccess(test)
-    self._count(test)
+    self.passed += 1
 
   def addFailure(self, test, err):
     super().addFailure(test, err)
-    self._count(test, True)
+    self._stats(test).failed += 1
 
   def addError(self, test, err):
     super().addError(test, err)
-    self._count(test, True)
+    self._stats(test).failed += 1
+
+  def addSubTest(self, test, subtest, err):
+    super().addSubTest(test, subtest, err)
+    if err is not None:
+      self._stats(test).failed += 1
 
   def addExpectedFailure(self, test, err):
     super().addExpectedFailure(test, err)
-    self._count(test)
+    self.passed += 1
 
   def addUnexpectedSuccess(self, test):
     super().addUnexpectedSuccess(test)
-    self._count(test, True)
+    self._stats(test).failed += 1
 
 
-def notif_module_stats(module_stats: dict[str, tuple[int, int]]) -> None:
-  """Print per-module error/total counts, right-aligned."""
+def _value(s: str) -> str:
+  return f"{_C_SUITE}{s}{_C_RESET}"
+
+
+def notif_module_stats(module_stats: dict[str, ModuleStats], column: str = "Module") -> None:
+  """Print the table of the tests per module, slowest first (same form as ModuleTimingReporter.h in aGrUM)."""
   if not module_stats:
     return
-  max_mod = max(len(mod) for mod in module_stats)
-  max_count = max(len(f"{errs}/{run}") for run, errs in module_stats.values())
-  for mod, (run, errs) in sorted(module_stats.items()):
-    label = f"[{_C_MODULE}{mod}{_C_RESET}]"
-    padding = " " * (max_mod - len(mod) + 1)
-    count = f"{errs}/{run}".rjust(max_count)
-    if errs > 0:
-      count = f"{_C_ERROR}{count}{_C_RESET} 💥"
-    notif(f"{label}{padding}{count}")
+
+  def row(name: str, stats: ModuleStats) -> None:
+    failed = f" 💥 {_C_ERROR}{stats.failed} failed{_C_RESET}" if stats.failed > 0 else ""
+    notif(f"║ {name:<12} ║{_value(f'{stats.tests:6}')} ║{_value(f'{stats.time:12.2f}')} ║{failed}")
+
+  notif("╔════════════════════════════════════╗")
+  notif(f"║{column + ' Timing Summary':^36}║")
+  notif("╠══════════════╦═══════╦═════════════╣")
+  notif(f"║ {column:<12} ║ Tests ║    Time (s) ║")
+  notif("╠══════════════╬═══════╬═════════════╣")
+  for mod, stats in sorted(module_stats.items(), key=lambda item: -item[1].time):
+    row(mod, stats)
+  notif("╠══════════════╬═══════╬═════════════╣")
+  all_stats = module_stats.values()
+  row("TOTAL", ModuleStats(*(sum(getattr(s, f) for s in all_stats) for f in ("tests", "failed", "time"))))
+  notif("╚══════════════╩═══════╩═════════════╝")
+
+
+def notif_result(run: int, passed: int, failed: int, skipped: int, tool: str = "unittest") -> None:
+  """Print the counts of tests and the status, in the form of the last lines of doctest in aGrUM."""
+  failures = f"{_C_ERROR}{failed} failed{_C_RESET}" if failed > 0 else f"{_value('0')} failed"
+  notif("=" * 79)
+  notif(
+    f"[{tool}] test cases: {_value(str(run))} | {_value(str(passed))} passed | {failures} | {_value(str(skipped))} skipped"
+  )
+  (error if failed > 0 else notif)(f"[{tool}] Status: {'FAILURE' if failed > 0 else 'SUCCESS'}!")
 
 
 class WarningsSummary(logging.Handler):
@@ -203,24 +243,6 @@ def stdoutToFile(stream):
     sys.stdout.flush()
     os.dup2(saved, 1)
     os.close(saved)
-
-
-class Timer:
-  """Context manager to measure elapsed wall time.
-
-  Usage::
-
-      with Timer() as t:
-        do_work()
-      print(t.elapsed)  # seconds as float
-  """
-
-  def __enter__(self):
-    self._start = time.monotonic()
-    return self
-
-  def __exit__(self, *_):
-    self.elapsed = time.monotonic() - self._start
 
 
 class PrefixStream:

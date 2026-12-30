@@ -1639,7 +1639,8 @@ namespace gum {
         std::string sub_c = c->name() + "<";
 
         for (const auto& [param, value]: sorted_params) {
-          sBuff << param << "=" << value << ",";
+          // every digit of value: two different values must not give the same class
+          sub_c += std::format("{}={},", param, value);
         }
 
         // Replacing last , by closing >

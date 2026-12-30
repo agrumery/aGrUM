@@ -38,8 +38,10 @@
 #                                                                          #
 ############################################################################
 
+import gc
 import math
 import unittest
+import weakref
 
 import pyagrum as gum
 
@@ -61,6 +63,23 @@ class BayesNetFragmentTestCase(pyAgrumTestCase):
     bn = self.fill()
     frag = gum.BayesNetFragment(bn)
     _ = gum.BayesNetFragment(frag)
+
+  def testFragmentKeepsItsBNAlive(self):
+    bn = self.fill()
+    ref = weakref.ref(bn)
+    frag = gum.BayesNetFragment(bn)
+    fragOfFrag = gum.BayesNetFragment(frag)
+    frag.installNode("v1")
+    fragOfFrag.installNode("v1")
+    expected = bn.cpt("v1").tolist()
+    del bn, frag
+    gc.collect()
+    self.assertIsNotNone(ref())
+    self.assertEqual(fragOfFrag.names(), {"v1"})
+    self.assertEqual(fragOfFrag.cpt("v1").tolist(), expected)
+    del fragOfFrag
+    gc.collect()
+    self.assertIsNone(ref())
 
   def testStructureListener(self):
     bn = self.fill()
