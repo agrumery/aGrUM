@@ -470,6 +470,29 @@ static PyObject* pyagrumCNLinearConstraints(const gum::credal::CredalNet< double
   }
 }
 
+// saveGUM and saveGUMstring (%pythoncode below) keep named arguments and default indent to None
+%extend gum::credal::CredalNet<double> {
+  void loadGUM(std::string name, PyObject* binary=nullptr) {
+    std::stringstream stream;
+    gum::credal::GumCNReader< double > reader(self, name, PyAgrumHelper::isBinaryGUMFile(name, binary));
+    auto nbErr = reader.proceed();
+    reader.showElegantErrorsAndWarnings(stream);
+    if (nbErr > 0) {
+      reader.showErrorCounts(stream);
+      GUM_ERROR(gum::FatalError, stream.str())
+    }
+  }
+
+  void _saveGUM(std::string name, PyObject* binary=nullptr, int indent=gum::defaultJgumIndent()) {
+    gum::credal::GumCNWriter< double > writer(PyAgrumHelper::isBinaryGUMFile(name, binary), indent);
+    writer.write(name, *self);
+  }
+
+  std::string _saveGUMstring(int indent=gum::defaultJgumIndent()) {
+    gum::credal::GumCNWriter< double > writer(false, indent);
+    return writer.toString(*self);
+  }
+
   void loadGUMstring(const std::string& content) {
     std::stringstream stream;
     gum::credal::GumCNReader< double > reader(self);
@@ -900,6 +923,73 @@ def epsilonMean(self) -> float:
   warnings.warn("epsilonMean is deprecated after 3.5.1, use perturbationMean instead", DeprecationWarning, stacklevel=2)
   return self.perturbationMean()
 
+def saveGUM(self, name: str, binary: bool | None = None, indent: int | None = None) -> None:
+  """
+  Save the credal network as a .jgum (text) or .bgum (binary) file.
+
   The credal set of each row of a CPT is written as it was given: by its vertices, its lower and upper probabilities
   or its linear constraints (see `pyagrum.CredalNet.credalSetSpecification`).
 
+  Parameters
+  ----------
+  name : str
+    the name of the file
+  binary : bool, optional
+    True for the msgpack-based .bgum binary format, False for the JSON-based .jgum text format. By default, the
+    format is given by the extension of name (binary for an unknown extension).
+  indent : int, optional
+    JSON indentation for the .jgum text format (ignored for the binary format): -1 for the most compact output,
+    N>=0 to pretty-print with N spaces. Defaults to ``pyagrum.config["core","jgumIndent"]``.
+
+  Raises
+  ------
+  pyagrum.InvalidArgument
+    If binary contradicts the extension (``.jgum`` or ``.bgum``) of name.
+
+  See Also
+  --------
+  :ref:`jgum-bgum-format` : complete format reference
+  """
+  if indent is None:
+    self._saveGUM(name, binary)
+  else:
+    self._saveGUM(name, binary, indent)
+
+def saveGUMstring(self, indent: int | None = None) -> str:
+  """
+  Save the credal network as a jgum string.
+
+  Parameters
+  ----------
+  indent : int, optional
+    JSON indentation: -1 for the most compact output, N>=0 to pretty-print with N spaces. Defaults to
+    ``pyagrum.config["core","jgumIndent"]``.
+
+  Returns
+  -------
+  str
+    the jgum string
+
+  See Also
+  --------
+  :ref:`jgum-bgum-format` : complete format reference
+  """
+  if indent is None:
+    return self._saveGUMstring()
+  return self._saveGUMstring(indent)
+
+def __copy__(self):
+  return CredalNet(self)
+
+def __deepcopy__(self, memo):
+  return CredalNet(self)
+
+def __getstate__(self):
+  return self.saveGUMstring()
+
+def __setstate__(self, state):
+  self.__init__()
+  self.loadGUMstring(state)
+  return self
+%}
+}

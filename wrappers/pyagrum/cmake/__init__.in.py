@@ -589,7 +589,9 @@ if TYPE_CHECKING:
   from .markov_random_field import (
     availableMRFExts, loadMRF, saveMRF, fastMRF, MarkovRandomField, ShaferShenoyMRFInference,
   )
-  from .credal_net import CredalNet, CNMonteCarloSampling, CNLoopyPropagation
+  from .credal_net import (
+    CredalNet, CNMonteCarloSampling, CNLoopyPropagation, CNGL2U, credalNetFromBN, availableCNExts, loadCN, saveCN,
+  )
   from .influence_diagram import (
     IDGenerator, availableIDExts, loadID, saveID, fastID, InfluenceDiagram, ShaferShenoyLIMIDInference,
   )

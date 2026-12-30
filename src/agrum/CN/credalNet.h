@@ -79,6 +79,9 @@ namespace gum {
   }   // namespace dot
 
   namespace credal {
+    template < GUM_Numeric GUM_SCALAR >
+    class GumCNReader;
+
     /**
      * @class CredalNet
      * @headerfile credalNet.h <agrum/CN/credalNet.h>
@@ -924,6 +927,9 @@ namespace gum {
       protected:
 
       private:
+      /// restores the CPTs of srcBN() and the perturbations
+      friend class GumCNReader< GUM_SCALAR >;
+
       /** @brief The lowest perturbation of the BayesNet provided as input for
        * this
        * CredalNet. */

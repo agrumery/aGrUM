@@ -8,7 +8,7 @@ The **jgum** (JSON) and **bgum** (binary) formats are the native serialization f
 - **jgum** is a human-readable JSON text format, easy to inspect and debug.
 - **bgum** is the binary equivalent encoded as `MessagePack <https://msgpack.org/>`_, which is more compact and faster to read/write. Both formats carry exactly the same information.
 
-All three model types — :class:`~pyagrum.BayesNet`, :class:`~pyagrum.InfluenceDiagram`, and :class:`~pyagrum.MarkovRandomField` — are supported. The format is identified by a ``"type"`` field in the JSON root (``"BN"``, ``"ID"``, or ``"MRF"``), so attempting to load a file with a mismatched type raises an error.
+All four model types — :class:`~pyagrum.BayesNet`, :class:`~pyagrum.InfluenceDiagram`, :class:`~pyagrum.MarkovRandomField` and :class:`~pyagrum.CredalNet` — are supported. The format is identified by a ``"type"`` field in the JSON root (``"BN"``, ``"ID"``, ``"MRF"`` or ``"CN"``), so attempting to load a file with a mismatched type raises an error.
 
 The ``"GumJsonVersion"`` field gives the version of the format: ``"1.1"`` when every variable is written in fast syntax, ``"2.0"`` when at least one variable is written as a JSON object (see `Variables`_). The files of versions 1.x and 2.x (or without this field) are read, a JSON object in a file of version 1.x is refused; a file of another major version is refused. pyAgrum 3.4 or older reads only the files of version 1.x.
 
@@ -328,6 +328,40 @@ MRF Python usage
    mrf3.loadGUMstring(s)
 
 
+Credal Network (``"CN"``)
+--------------------------
+
+CN Structure
+~~~~~~~~~~~~
+
+.. code-block:: json
+
+   {
+     "type": "CN",
+     "GumJsonVersion": "1.1",
+     "nodes": ["A[3]", "C[3]"],
+     "parents": {"A": [], "C": ["A"]},
+     "credalSets": {
+       "A": [{"min": [0.2, 0.3, 0.1], "max": [0.4, 0.5, 0.3]}],
+       "C": [
+         {"vertices": [[0.2, 0.3, 0.5], [0.4, 0.4, 0.2]]},
+         {"min": [0.1, 0.2, 0.3], "max": [0.5, 0.6, 0.7]},
+         {"A": [[2, -1, 0]], "b": [0], "Aeq": [], "beq": []}
+       ]
+     },
+     "properties": {}
+   }
+
+CN Fields
+~~~~~~~~~
+
+``nodes``, ``parents``, ``properties``
+  As for a Bayesian network (see `Fields`_): the graph of the credal network.
+
+``credalSets``
+  For each variable, the array of its credal sets, one per row of its CPT (in the order of the rows of the CPT, as
+  for ``cpt`` in a Bayesian network). Each credal set is either:
+
   - ``{"vertices": [...]}``: its vertices, each one a distribution over the values of the variable;
   - ``{"min": [...], "max": [...]}``: the lower and upper probabilities of the values of the variable;
   - ``{"A": [...], "b": [...], "Aeq": [...], "beq": []}``: the linear constraints ``A x <= b`` and ``Aeq x = beq`` on
@@ -336,6 +370,35 @@ MRF Python usage
   A credal set is written as it was given (:meth:`~pyagrum.CredalNet.credalSetSpecification`): by its vertices
   (:meth:`~pyagrum.CredalNet.setVertices`), its intervals (the constructors, :meth:`~pyagrum.CredalNet.setInterval`...)
   or its linear constraints (:meth:`~pyagrum.CredalNet.setLinearConstraints`).
+
+``cpt`` *(optional)*
+  The CPTs of the original Bayesian network (:meth:`~pyagrum.CredalNet.srcBN`), as for a Bayesian network, for the
+  variables whose CPT is not the one of the lower probabilities (:meth:`~pyagrum.CredalNet.minBN`): after
+  :meth:`~pyagrum.CredalNet.contaminate` or :func:`~pyagrum.credalNetFromBN` for instance. The inferences do not use
+  them.
+
+``perturbations`` *(optional)*
+  ``{"min": 0.1, "max": 0.3, "mean": 0.2}``: the perturbations (:meth:`~pyagrum.CredalNet.perturbationMin`,
+  :meth:`~pyagrum.CredalNet.perturbationMax` and :meth:`~pyagrum.CredalNet.perturbationMean`) of a credal network
+  obtained by :meth:`~pyagrum.CredalNet.contaminate` or :meth:`~pyagrum.CredalNet.learnImpreciseDirichletModel`; 0
+  without this section.
+
+CN Python usage
+~~~~~~~~~~~~~~~
+
+.. code-block:: python
+
+   import pyagrum as gum
+
+   cn = gum.credalNetFromBN(gum.fastBN("A->B"), margin=0.1)
+
+   gum.saveCN(cn, "model.jgum")
+   cn2 = gum.loadCN("model.jgum")
+
+   s = cn.saveGUMstring()
+   cn3 = gum.CredalNet()
+   cn3.loadGUMstring(s)
+
 
 Binary format (BGUM)
 --------------------

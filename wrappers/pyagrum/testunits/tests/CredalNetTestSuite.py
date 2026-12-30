@@ -402,6 +402,42 @@ class CredalNetTestCase(pyAgrumTestCase):
         self.assertEqual(old.minBN().cpt("B").tolist(), new.minBN().cpt("B").tolist())
         self.assertEqual(old.srcCredalSets(), new.srcCredalSets())
 
+  def testAlteredGUMStringsAreRefused(self):
+    def text(row):
+      return '{"type":"CN","GumJsonVersion":"2.0","nodes":["A[2]"],"parents":{"A":[]},"credalSets":{"A":[' + row + "]}}"
+
+    interval, vertices = '"min":[0.1,0.6],"max":[0.4,0.9]', '"vertices":[[0.5,0.5]]'
+    cn = gum.CredalNet()
+    cn.loadGUMstring(text("{" + interval + "}"))
+    before = cn.srcCredalSets()
+    self.assertEqual(self._sortedVertices(before[0][0]), [[0.1, 0.9], [0.4, 0.6]])
+    for row in (
+      "{" + vertices + "," + interval + "}",  # two descriptions of the same credal set
+      '{"min":[0.1,0.6]}',
+      '{"vertices":[[-0.2,1.2]]}',
+      "",
+    ):
+      with self.subTest(row=row):
+        with self.assertRaises(gum.GumException):
+          cn.loadGUMstring(text(row))
+        self.assertEqual(cn.srcCredalSets(), before)
+
+  def testCopiesOfAnIncompleteCredalNet(self):
+    # no bounds, or counts: the intervals are checked when the credal sets are needed
+    import pickle
+
+    created = gum.CredalNet()
+    created.addVariable("A", 3)
+    counts = gum.fastBN("A")
+    counts.cpt("A").fillWith([3, 7])
+    for cn in (created, gum.CredalNet(counts, counts)):
+      read = gum.CredalNet()
+      read.loadGUMstring(cn.saveGUMstring())
+      for other in (read, pickle.loads(pickle.dumps(cn))):
+        self.assertEqual(other.minBN().cpt("A").tolist(), cn.minBN().cpt("A").tolist())
+        with self.assertRaises(gum.InvalidArgument):
+          other.checkCredalSets()
+
   def testMinAndMaxBN(self):
     cn = gum.CredalNet()
     a = cn.addVariable("A", 2)
@@ -590,6 +626,110 @@ class CredalNetTestCase(pyAgrumTestCase):
     self.assertEqual(cn2.srcBN().size(), 2)
     self.assertEqual(cn2.verticesToString(), vertices)
 
+  def _gumCredalNet(self):
+    cn = gum.CredalNet()
+    a = cn.addVariable("A", 2)
+    c = cn.addVariable("C", 3)
+    cn.addArc(a, c)
+    cn.setAllIntervals(a, [0.2, 0.6], [0.4, 0.8])
+    cn.setVertices(c, 0, [[0.2, 0.3, 0.5], [0.4, 0.4, 0.2]])
+    cn.setInterval(c, 1, [0.1, 0.2, 0.3], [0.5, 0.6, 0.7])
+    return cn
+
+  def _assertSameCredalNet(self, cn, other):
+    self.assertEqual(sorted(other.names()), sorted(cn.names()))
+    for name in cn.names():
+      self.assertEqual(other.minBN().cpt(name).tolist(), cn.minBN().cpt(name).tolist())
+      self.assertEqual(other.maxBN().cpt(name).tolist(), cn.maxBN().cpt(name).tolist())
+      self.assertEqual(other.srcCredalSets().get(other.idFromName(name)), cn.srcCredalSets().get(cn.idFromName(name)))
+
+  def testGumFormat(self):
+    cn = self._gumCredalNet()
+    read = gum.CredalNet()
+    read.loadGUMstring(cn.saveGUMstring())
+    self._assertSameCredalNet(cn, read)
+    self.assertEqual(read.credalSetSpecification("C", 1), gum.CredalNet.CredalSetSpecification_Intervals)
+
+    cn.checkCredalSets()  # every credal set has its vertices
+    with tempfile.TemporaryDirectory() as tmp:
+      for ext in ("jgum", "bgum", "pkl"):
+        with self.subTest(ext=ext):
+          filename = os.path.join(tmp, f"cn.{ext}")
+          gum.saveCN(cn, filename)
+          self._assertSameCredalNet(cn, gum.loadCN(filename))
+      jgum = os.path.join(tmp, "cn.jgum")
+      cn.saveGUM(jgum, indent=2)
+      read = gum.CredalNet()
+      read.loadGUM(jgum)
+      self._assertSameCredalNet(cn, read)
+      with self.assertRaises(gum.InvalidArgument):  # binary contradicts the extension
+        cn.saveGUM(jgum, binary=True)
+      with self.assertRaises(gum.InvalidArgument):
+        gum.saveCN(cn, os.path.join(tmp, "cn.bif"))
+      with self.assertRaises(gum.InvalidArgument):
+        gum.loadCN(os.path.join(tmp, "cn.bif"))
+
+    # pickle and copy
+    import pickle
+
+    self._assertSameCredalNet(cn, pickle.loads(pickle.dumps(cn)))
+
+    # a wrong content: FatalError, the credal net is unchanged
+    for content in ("{ not json", gum.fastBN("A->B").saveGUMstring()):
+      with self.subTest(content=content[:10]):
+        read = self._gumCredalNet()
+        with self.assertRaises(gum.FatalError):
+          read.loadGUMstring(content)
+        self._assertSameCredalNet(self._gumCredalNet(), read)
+
+  def testCopiesKeepTheSource(self):
+    # the CPTs of srcBN() and the perturbations are kept by the files, pickle and copy
+    import copy
+    import pickle
+
+    bn = gum.fastBN("A->B[3]")
+    bn.cpt("A").fillWith([0.25, 0.75])
+    counts = gum.BayesNet(bn)
+    counts.cpt("A").fillWith(10)
+    counts.cpt("B").fillWith(4)
+    contaminated = gum.CredalNet(bn, counts)
+    contaminated.contaminate(0.6, False)
+    self.assertGreater(contaminated.perturbationMin(), 0)
+
+    def fromString(cn):
+      read = gum.CredalNet()
+      read.loadGUMstring(cn.saveGUMstring())
+      return read
+
+    copies = {
+      "copy": copy.copy,
+      "deepcopy": copy.deepcopy,
+      "nested": lambda cn: copy.deepcopy({"cn": [cn]})["cn"][0],
+      "pickle": lambda cn: pickle.loads(pickle.dumps(cn)),
+      "string": fromString,
+      "constructor": gum.CredalNet,
+    }
+    for cn in (contaminated, gum.credalNetFromBN(bn, margin=0.1), gum.credalNetFromBN(bn, contamination=0.1)):
+      for name, duplicate in copies.items():
+        with self.subTest(copy=name):
+          other = duplicate(cn)
+          self.assertIsNot(other, cn)
+          for node in bn.names():
+            self.assertEqual(other.minBN().cpt(node).tolist(), cn.minBN().cpt(node).tolist())
+            self.assertEqual(other.maxBN().cpt(node).tolist(), cn.maxBN().cpt(node).tolist())
+            for row, otherRow in zip(
+              cn.srcCredalSets()[cn.idFromName(node)], other.srcCredalSets()[other.idFromName(node)]
+            ):
+              self.assertEqual(self._sortedVertices(otherRow), self._sortedVertices(row))
+            self.assertEqual(cn.srcBN().cpt(node).tolist(), bn.cpt(node).tolist())
+            self.assertEqual(other.srcBN().cpt(node).tolist(), bn.cpt(node).tolist())
+          for get in ("perturbationMin", "perturbationMax", "perturbationMean"):
+            self.assertEqual(getattr(other, get)(), getattr(cn, get)())
+          # an independent network
+          before = cn.minBN().cpt("A").tolist()
+          other.setInterval("A", 0, [0.4, 0.4], [0.6, 0.6])
+          self.assertEqual(cn.minBN().cpt("A").tolist(), before)
+
   def testTwoNetworksInAnotherOrder(self):
     # matched by the names of the variables
     bnmin = gum.fastBN("A->C<-B")
@@ -620,6 +760,9 @@ class CredalNetTestCase(pyAgrumTestCase):
     ):
       with self.subTest(wrong=wrong), self.assertRaisesRegex(gum.InvalidArgument, message):
         gum.CredalNet(bn, gum.fastBN(wrong))
+
+  def testAvailableCNExts(self):
+    self.assertEqual(gum.availableCNExts(), "jgum|bgum|pkl")
 
   def testVerticesComputedWhenNeeded(self):
     bnmin = gum.fastBN("A{0|1}->B{0|1}")

@@ -55,6 +55,9 @@
 #include <agrum/BN/inference/lazyPropagation.h>
 #include <agrum/BN/io/GUM/GumBNWriter.h>
 #include <agrum/CN/credalNet.h>
+#include <agrum/CN/inference/CNMonteCarloSampling.h>
+#include <agrum/CN/io/GUM/GumCNReader.h>
+#include <agrum/CN/io/GUM/GumCNWriter.h>
 #include <agrum/CN/polytope/LpInterface.h>
 
 #include <testunits/gumtest/AgrumTestSuite.h>
@@ -816,6 +819,296 @@ namespace gum_tests {
     cn2.setAllVertices(x, {{{0.1, 0.9}, {0.7, 0.3}}});
     CHECK_EQ(cptRow(cn2.minBN(), "X"), std::vector< double >{0.1, 0.3});
     CHECK_EQ(cptRow(cn2.maxBN(), "X"), std::vector< double >{0.7, 0.9});
+  }
+
+  // the credal sets of cn and other are the same, given by vertices or by intervals
+  static void checkSameCredalNet(const gum::credal::CredalNet< double >& cn,
+                                 const gum::credal::CredalNet< double >& other) {
+    CHECK_EQ(other.srcBN().toString(), cn.srcBN().toString());   // nodes and arcs
+    for (const auto node: cn.srcBN().nodes()) {
+      const auto& name = cn.srcBN().variable(node).name();
+      CHECK_EQ(other.minBN().cpt(name).toString(), cn.minBN().cpt(name).toString());
+      CHECK_EQ(other.maxBN().cpt(name).toString(), cn.maxBN().cpt(name).toString());
+      const auto  id    = other.srcBN().idFromName(name);
+      const auto& sets  = cn.srcCredalSets();
+      const auto& osets = other.srcCredalSets();
+      const auto nrows = cn.srcBN().cpt(node).domainSize() / cn.srcBN().variable(node).domainSize();
+      for (gum::Idx row = 0; row < nrows; ++row) {
+        const bool known  = sets.exists(node) && !sets[node][row].empty();
+        const bool oknown = osets.exists(id) && !osets[id][row].empty();
+        CHECK_EQ(oknown, known);
+        if (known && oknown) CHECK_EQ(osets[id][row], sets[node][row]);
+      }
+    }
+  }
+
+  // GUM format: the vertices of a row if known, otherwise its intervals
+  GUM_TEST(GumFormat) {
+    gum::credal::CredalNet< double > cn;
+    const auto                       a = cn.addVariable("A", 2);
+    const auto                       c = cn.addVariable("C", 3);
+    const auto                       d = cn.addVariable("D", 2);
+    cn.addArc(a, c);
+    cn.addArc(a, d);
+    cn.setInterval(a, 0, {0.2, 0.6}, {0.4, 0.8});
+    cn.setVertices(c, 0, {{0.2, 0.3, 0.5}, {0.4, 0.4, 0.2}});
+    cn.setInterval(c, 1, {0.1, 0.2, 0.3}, {0.5, 0.6, 0.7});
+    cn.setInterval(d, 0, {0.1, 0.2}, {0.8, 0.9});
+    cn.setInterval(d, 1, {0.3, 0.4}, {0.6, 0.7});
+
+    // as a string
+    const auto text = gum::credal::GumCNWriter< double >().toString(cn);
+    {
+      gum::credal::CredalNet< double >   read;
+      gum::credal::GumCNReader< double > reader(&read);
+      CHECK_EQ(reader.proceedFromString(text), gum::Size(0));
+      checkSameCredalNet(cn, read);
+      CHECK(read.srcCredalSets().exists(read.srcBN().idFromName("C")));
+      CHECK(read.credalSetSpecification("C", 1)
+            == gum::credal::CredalNet< double >::CredalSetSpecification::Intervals);
+    }
+
+    // in jgum and bgum files, before and after checkCredalSets (every row has its vertices)
+    for (const bool withVertices: {false, true}) {
+      if (withVertices) cn.checkCredalSets();
+      for (const bool binary: {false, true}) {
+        const std::string file = std::string(GET_RESSOURCES_PATH("outputs/cn_gum_format"))
+                               + (binary ? ".bgum" : ".jgum");
+        gum::credal::GumCNWriter< double >(binary).write(file, cn);
+        gum::credal::CredalNet< double >   read;
+        gum::credal::GumCNReader< double > reader(&read, file, binary);
+        CHECK_EQ(reader.proceed(), gum::Size(0));
+        checkSameCredalNet(cn, read);
+      }
+    }
+
+    // errors: the network is unchanged
+    const std::vector< std::string > wrong = {
+        "{ not json",
+        gum::GumBNWriter< double >().toString(cn.srcBN()),   // a Bayes net
+        R"({"type":"CN","GumJsonVersion":"1.1","nodes":["A[2]"],"parents":{"A":[]},"credalSets":{}})",
+        R"({"type":"CN","GumJsonVersion":"1.1","nodes":["A[2]"],"parents":{"A":[]},)"
+        R"("credalSets":{"A":[{"vertices":[[0.5,0.5,0]]}]}})",
+        R"({"type":"CN","GumJsonVersion":"1.1","nodes":["A[2]"],"parents":{"A":[]},)"
+        R"("credalSets":{"A":[{"min":[0.5,0.5]}]}})",
+        R"({"type":"CN","GumJsonVersion":"1.1","nodes":["A[2]"],"parents":{"A":[]},)"
+        R"("credalSets":{"A":[{"vertices":[[0.5,0.6]]}]}})"};   // not summing to 1
+    for (const auto& content: wrong) {
+      gum::credal::CredalNet< double >   read;
+      gum::credal::GumCNReader< double > reader(&read);
+      CHECK_EQ(reader.proceedFromString(content), gum::Size(1));
+      CHECK_EQ(read.srcBN().size(), gum::Size(0));
+    }
+  }
+
+  // the values of the CPT of a node of bn
+  static std::vector< double > cptValues(const gum::BayesNet< double >& bn,
+                                         const std::string&             name) {
+    std::vector< double > values;
+    for (gum::Instantiation inst(bn.cpt(name)); !inst.end(); ++inst)
+      values.push_back(bn.cpt(name).get(inst));
+    return values;
+  }
+
+  // the bounds, the vertices (in any order), the CPTs of srcBN() and the perturbations are the same
+  static void checkSameSource(const gum::credal::CredalNet< double >& cn,
+                              const gum::credal::CredalNet< double >& other) {
+    for (const auto node: cn.srcBN().nodes()) {
+      const auto& name = cn.srcBN().variable(node).name();
+      CHECK_EQ(cptValues(other.srcBN(), name), cptValues(cn.srcBN(), name));
+      CHECK_EQ(cptValues(other.minBN(), name), cptValues(cn.minBN(), name));
+      CHECK_EQ(cptValues(other.maxBN(), name), cptValues(cn.maxBN(), name));
+      const auto& sets  = cn.srcCredalSets()[node];
+      const auto& osets = other.srcCredalSets()[other.idFromName(name)];
+      CHECK_EQ(osets.size(), sets.size());
+      for (gum::Idx row = 0; row < sets.size(); ++row)
+        CHECK(sameVertices(osets[row], sets[row]));
+    }
+    CHECK_EQ(other.perturbationMin(), cn.perturbationMin());
+    CHECK_EQ(other.perturbationMax(), cn.perturbationMax());
+    CHECK_EQ(other.perturbationMean(), cn.perturbationMean());
+  }
+
+  // the CPTs of srcBN() and the perturbations are written when they are not the default ones
+  GUM_TEST(GumFormatKeepsTheSource) {
+    auto bn = gum::BayesNet< double >::fastPrototype("A[2]->B[3]");
+    bn.cpt("A").fillWith({0.25, 0.75});
+    bn.cpt("B").fillWith({0.2, 0.3, 0.5, 0.6, 0.3, 0.1});
+    auto counts = bn;
+    counts.cpt("A").fillWith(10.0);
+    counts.cpt("B").fillWith({4.0, 4.0, 4.0, 6.0, 6.0, 6.0});
+
+    gum::credal::CredalNet< double > contaminated(bn, counts);
+    contaminated.contaminate(0.6, false);
+    CHECK_GT(contaminated.perturbationMin(), 0.0);
+    CHECK_LT(contaminated.perturbationMin(), contaminated.perturbationMax());
+    CHECK_EQ(cptRow(contaminated.srcBN(), "A"), std::vector< double >{0.25, 0.75});
+
+    // credal sets changed after the construction: the CPT of A in srcBN() is the former one
+    gum::credal::CredalNet< double > changed(bn, bn);
+    changed.setVertices("A", 0, {{0.5, 0.5}, {0.4, 0.6}});
+    changed.setLinearConstraints("B", 1, {{2, -1, 0}, {-1, 1, -1}}, {0, 0}, {{1, 1, 1}}, {1});
+
+    const auto margin  = gum::credal::CredalNet< double >::fromBNWithMargin(bn, 0.1);
+    const auto epsilon = gum::credal::CredalNet< double >::fromBNWithContamination(bn, 0.1);
+    for (const auto* cn: {&margin, &epsilon})   // srcBN() is bn, not its lower bounds
+      for (const std::string name: {"A", "B"})
+        CHECK_EQ(cptValues(cn->srcBN(), name), cptValues(bn, name));
+
+    for (const auto* cn:
+         std::initializer_list< const gum::credal::CredalNet< double >* >{&contaminated,
+                                                                          &changed,
+                                                                          &margin,
+                                                                          &epsilon}) {
+      for (const bool binary: {false, true}) {
+        const std::string file = std::string(GET_RESSOURCES_PATH("outputs/cn_gum_source"))
+                               + (binary ? ".bgum" : ".jgum");
+        gum::credal::GumCNWriter< double >(binary).write(file, *cn);
+        gum::credal::CredalNet< double >   read;
+        gum::credal::GumCNReader< double > reader(&read, file, binary);
+        CHECK_EQ(reader.proceed(), gum::Size(0));
+        checkSameSource(*cn, read);
+      }
+    }
+
+    // the same operation gives the same result on the network read
+    gum::credal::CredalNet< double > read;
+    CHECK_EQ(gum::credal::GumCNReader< double >(&read).proceedFromString(
+                 gum::credal::GumCNWriter< double >().toString(contaminated)),
+             gum::Size(0));
+    read.contaminate(0.5, false);
+    contaminated.contaminate(0.5, false);
+    checkSameSource(contaminated, read);
+
+    // nothing more is written for a credal net given by its bounds
+    const auto text
+        = gum::credal::GumCNWriter< double >().toString(gum::credal::CredalNet< double >(bn, bn));
+    CHECK_EQ(text.find("\"cpt\""), std::string::npos);
+    CHECK_EQ(text.find("\"perturbations\""), std::string::npos);
+  }
+
+  // A[2]->B[2] in GUM format, some sections being replaced
+  struct GumFile {
+    std::string head      = R"("type":"CN","GumJsonVersion":"2.0")";
+    std::string nodes     = R"("nodes":["A[2]","B[2]"])";
+    std::string parents   = R"("parents":{"A":[],"B":["A"]})";
+    std::string setOfA    = R"("A":[{"min":[0.1,0.6],"max":[0.4,0.9]}])";
+    std::string rowOfB    = R"({"vertices":[[0.2,0.8],[0.3,0.7]]})";
+    std::string otherRows = R"(,{"min":[0.2,0.7],"max":[0.3,0.8]})";
+    std::string otherSets = "";
+    std::string end       = "";
+
+    std::string text() const {
+      return "{" + head + "," + nodes + "," + parents + R"(,"credalSets":{)" + setOfA + R"(,"B":[)"
+           + rowOfB + otherRows + "]" + otherSets + "}" + end + "}";
+    }
+  };
+
+  // an altered file is refused, the credal net is unchanged
+  GUM_TEST(AlteredGumFilesAreRefused) {
+    const auto errors = [](const GumFile& file, gum::Size size) {
+      gum::credal::CredalNet< double > read;
+      const auto nb = gum::credal::GumCNReader< double >(&read).proceedFromString(file.text());
+      CHECK_EQ(read.srcBN().size(), size);
+      return nb;
+    };
+    CHECK_EQ(errors(GumFile{}, 2), gum::Size(0));
+
+    using Section = std::string                            GumFile::*;
+    const std::vector< std::pair< Section, std::string > > altered = {
+        {&GumFile::head, R"("type":"BN","GumJsonVersion":"2.0")"},
+        {&GumFile::head, R"("GumJsonVersion":"2.0")"},
+        {&GumFile::head, R"("type":"CN","GumJsonVersion":"99.0")"},
+        {&GumFile::nodes, R"("other":[])"},
+        {&GumFile::nodes, R"("nodes":["A[2]","B[2]","A[2]"])"},
+        {&GumFile::parents, R"("other":{})"},
+        {&GumFile::parents, R"("parents":{"A":[],"B":["Z"]})"},
+        {&GumFile::parents, R"("parents":{"A":[],"B":["A"],"Z":["A"]})"},
+        {&GumFile::parents, R"("parents":{"A":["B"],"B":["A"]})"},
+        {&GumFile::parents, R"("parents":{"A":[],"B":["A","A"]})"},
+        {&GumFile::setOfA, R"("Z":[{"min":[0.1,0.6],"max":[0.4,0.9]}])"},
+        {&GumFile::setOfA, R"("A":[{"min":[0.1,0.6]}])"},
+        {&GumFile::setOfA, R"("A":[{"min":[0.1],"max":[0.4,0.9]}])"},
+        {&GumFile::setOfA, R"("A":[{}])"},
+        {&GumFile::setOfA, R"("A":[{"A":[[1,1,1]],"b":[0.5],"Aeq":[],"beq":[]}])"},
+        {&GumFile::otherSets, R"(,"Z":[{"min":[0.1,0.6],"max":[0.4,0.9]}])"},
+        {&GumFile::otherRows, ""},
+        {&GumFile::otherRows, R"(,{"min":[0,0],"max":[1,1]},{"min":[0,0],"max":[1,1]})"},
+        {&GumFile::rowOfB, R"({"vertices":[]})"},
+        {&GumFile::rowOfB, R"({"vertices":[[1.0]]})"},
+        {&GumFile::rowOfB, R"({"vertices":[[-0.2,1.2]]})"},
+        {&GumFile::rowOfB, R"({"vertices":[[null,1]]})"},
+        {&GumFile::rowOfB, R"({"vertices":[["a",1]]})"},
+        // several descriptions of the same credal set
+        {&GumFile::rowOfB, R"({"vertices":[[0.5,0.5]],"min":[0.1,0.6],"max":[0.4,0.9]})"},
+        {&GumFile::rowOfB, R"({"vertices":[[0.5,0.5]],"min":[0.1,0.6]})"},
+        {&GumFile::rowOfB, R"({"min":[0,0],"max":[1,1],"A":[[1,0]],"b":[0.5],"Aeq":[],"beq":[]})"}};
+    for (const auto& [section, content]: altered) {
+      CAPTURE(content);
+      GumFile file;
+      file.*section = content;
+      CHECK_EQ(errors(file, 0), gum::Size(1));
+    }
+
+    // not errors: no version, an unknown key, a node without "parents", a bound out of [0, 1]
+    // (clamped)
+    const std::vector< std::pair< Section, std::string > > accepted
+        = {{&GumFile::head, R"("type":"CN")"},
+           {&GumFile::end, R"(,"other":1)"},
+           {&GumFile::parents, R"("parents":{"B":["A"]})"},
+           {&GumFile::setOfA, R"("A":[{"min":[0.1,0.6],"max":[0.4,1.9],"other":1}])"}};
+    for (const auto& [section, content]: accepted) {
+      CAPTURE(content);
+      GumFile file;
+      file.*section = content;
+      CHECK_EQ(errors(file, 2), gum::Size(0));
+    }
+  }
+
+  // a credal net still to be completed (no bounds, counts) can be written and read: its intervals
+  // are checked when the credal sets are needed
+  GUM_TEST(GumFormatOfAnIncompleteCredalNet) {
+    gum::credal::CredalNet< double > created;
+    created.addVariable("A", 3);
+    auto counts = gum::BayesNet< double >::fastPrototype("A");
+    counts.cpt("A").fillWith({3, 7});
+    gum::credal::CredalNet< double > withCounts(counts, counts);
+    for (const auto* cn: {&created, &withCounts}) {
+      gum::credal::CredalNet< double > read;
+      CHECK_EQ(gum::credal::GumCNReader< double >(&read).proceedFromString(
+                   gum::credal::GumCNWriter< double >().toString(*cn)),
+               gum::Size(0));
+      CHECK_EQ(cptValues(read.minBN(), "A"), cptValues(cn->minBN(), "A"));
+      CHECK_EQ(cptValues(read.maxBN(), "A"), cptValues(cn->maxBN(), "A"));
+      CHECK_THROWS_AS(read.checkCredalSets(), const gum::InvalidArgument&);
+    }
+  }
+
+  GUM_TEST(GumFormatWithAWrongSource) {
+    const std::string begin
+        = R"({"type":"CN","GumJsonVersion":"1.1","nodes":["A[2]"],"parents":{"A":[]},)"
+          R"("credalSets":{"A":[{"min":[0.2,0.6],"max":[0.4,0.8]}]})";
+    const auto nbErrors = [&begin](const std::string& section, bool replaced) {
+      gum::credal::CredalNet< double >   read;
+      gum::credal::GumCNReader< double > reader(&read);
+      const auto                         errors = reader.proceedFromString(begin + section + "}");
+      CHECK_EQ(read.srcBN().size(), gum::Size(replaced ? 1 : 0));
+      return errors;
+    };
+    CHECK_EQ(nbErrors("", true), gum::Size(0));
+    CHECK_EQ(nbErrors(R"(,"cpt":{"A":[0.3,0.7]})", true), gum::Size(0));
+    CHECK_EQ(nbErrors(R"(,"perturbations":{"min":0.1,"max":0.3,"mean":0.2})", true), gum::Size(0));
+    for (const std::string section: {R"(,"cpt":{"A":[0.3]})",
+                                     R"(,"cpt":{"Z":[0.3,0.7]})",
+                                     R"(,"cpt":{"A":["a","b"]})",
+                                     R"(,"cpt":{"A":[null,0.7]})",
+                                     R"(,"cpt":[0.3,0.7])",
+                                     R"(,"perturbations":{"min":0.1})",
+                                     R"(,"perturbations":[0.1,0.3,0.2])",
+                                     R"(,"perturbations":{"min":"a","max":0.3,"mean":0.2})"}) {
+      CAPTURE(section);
+      CHECK_EQ(nbErrors(section, false), gum::Size(1));
+    }
   }
 
   // the bounds are matched by the names of the variables, whatever the order of the nodes and of

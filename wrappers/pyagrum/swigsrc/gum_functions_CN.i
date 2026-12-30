@@ -54,6 +54,8 @@ def credalNetFromBN(bn: pyagrum.BayesNet, *, margin: float | None = None,
   :math:`[(1 - \\varepsilon) p, (1 - \\varepsilon) p + \\varepsilon]`: the Bayes net is wrong with probability
   :math:`\\varepsilon`.
 
+  The credal sets are computed: the credal network is ready for the inferences. Its `pyagrum.CredalNet.srcBN` is ``bn``.
+
   Parameters
   ----------
   bn : pyagrum.BayesNet
@@ -83,3 +85,94 @@ def credalNetFromBN(bn: pyagrum.BayesNet, *, margin: float | None = None,
 %}
 
 
+%pythoncode %{
+# _gum_pickle_load/_gum_pickle_save are defined once in core pyagrum (gum_functions_BASE.i)
+from pyagrum import InvalidArgument, _gum_pickle_load, _gum_pickle_save
+
+def availableCNExts() -> str:
+  """
+  Give the list of all formats known by pyAgrum to save a credal network.
+
+  Returns
+  -------
+  str
+    a string which lists all suffixes for supported credal network file formats.
+  """
+  return "jgum|bgum|pkl"
+
+
+def loadCN(filename: str) -> CredalNet:
+  """
+  Read a `pyagrum.CredalNet` from a file.
+
+  Parameters
+  ----------
+  filename : str
+    the name of the input file
+
+  Returns
+  -------
+  pyagrum.CredalNet
+    the credal network
+
+  Raises
+  ------
+  pyagrum.GumIOError
+    If the file is not found (``FileNotFoundError`` for a ``.pkl`` file).
+  pyagrum.FatalError
+    If the content of a ``.jgum`` or ``.bgum`` file is not valid.
+  pyagrum.InvalidArgument
+    If the extension is unknown.
+
+  Notes
+  -----
+  jgum/bgum suffixes use the native aGrUM JSON/binary format; pkl suffix is used to load a pickled credal network.
+  A credal network given by two Bayes nets (lower and upper probabilities) is read by `pyagrum.CredalNet`.
+  """
+  extension = filename.split(".")[-1].upper()
+
+  if extension == "JGUM":
+    cn = CredalNet()
+    cn.loadGUM(filename)
+  elif extension == "BGUM":
+    cn = CredalNet()
+    cn.loadGUM(filename, binary=True)
+  elif extension == "PKL":
+    cn = _gum_pickle_load(filename)
+  else:
+    raise InvalidArgument("extension " + filename.split(".")[-1] + " unknown. Please use among " + availableCNExts())
+  return cn
+
+
+def saveCN(cn: CredalNet, filename: str) -> None:
+  """
+  Save a credal network into a file using the format corresponding to one of the `pyagrum.availableCNExts` suffixes.
+
+  Parameters
+  ----------
+  cn : pyagrum.CredalNet
+    the credal network to save
+  filename : str
+    the name of the output file
+
+  Raises
+  ------
+  pyagrum.InvalidArgument
+    If the extension is unknown.
+
+  Notes
+  -----
+  jgum/bgum suffixes use the native aGrUM JSON/binary format; pkl suffix is used to save a credal network using
+  pickle.
+  """
+  extension = filename.split(".")[-1].upper()
+
+  if extension == "JGUM":
+    cn.saveGUM(filename)
+  elif extension == "BGUM":
+    cn.saveGUM(filename, binary=True)
+  elif extension == "PKL":
+    _gum_pickle_save(cn, filename)
+  else:
+    raise InvalidArgument("extension " + filename.split(".")[-1] + " unknown. Please use among " + availableCNExts())
+%}

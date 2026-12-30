@@ -36,3 +36,12 @@ Input for influence diagram
    pyagrum.availableIDExts
    pyagrum.loadID
    pyagrum.saveID
+
+Input for credal network
+------------------------
+
+.. pyagrum-functions::
+
+   pyagrum.availableCNExts
+   pyagrum.loadCN
+   pyagrum.saveCN

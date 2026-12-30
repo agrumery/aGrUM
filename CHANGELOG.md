@@ -33,6 +33,10 @@
           envelope of its vertices.
         - **Credal networks**: `CredalNet(file_min, file_max)` reads bif, jgum and bgum files (format given by the
           extension, `InvalidArgument` for another one).
+        - **Credal networks**: GUM format (jgum/bgum, type `"CN"`) for `CredalNet`: the graph, and for each row of a
+          CPT its credal set as it was given (vertices, intervals or linear constraints); `saveGUM`, `loadGUM`,
+          `saveGUMstring`, `loadGUMstring`, pickle; `loadCN`, `saveCN` and `availableCNExts`. The CPTs of `srcBN()`
+          and the perturbations are kept by the format, pickle, `copy.copy` and `copy.deepcopy`.
         - **Credal networks**: `CredalNet.credalSetSpecification` (vertices, intervals or linear constraints:
           `CredalNet.CredalSetSpecification_*`), `linearConstraints` (the rows `(A, b, Aeq, beq)`),
           `linearConstraintsToString` (the constraints written with the labels, as accepted by
@@ -61,6 +65,9 @@
           the configuration key `learning.discretizationThreshold` (25, unchanged); a proportion of distinct values is
           given by the new argument `discretizationRatio` (a `discretizationThreshold` less than 1 is deprecated).
           These two attributes are checked when they are set, and setting one of them removes the other.
+        - **Credal networks**: `CredalNet.saveBNsMinMax` deprecated after 3.5.1, save `minBN` and `maxBN` (or use
+          `saveGUM`); `setVertices`, `setAllVertices` and `setLinearConstraints` set the envelope of the vertices in
+          `minBN` and `maxBN`.
         - **Credal networks**: the vertices of a credal set given by intervals (constructors, `setInterval`,
           `setAllIntervals`, `contaminate`...) are computed when they are needed: `intervalToCredal` deprecated after
           3.5.1, without replacement; `setInterval` and `setAllIntervals` raise `CPTError` (a lower bound above its
@@ -195,11 +202,17 @@
         - **k-TBN**: `KTBNInference::observations`, `interventions`, `targets` and their numbers (`nbrObservations`,
           `nbrInterventions`, `nbrTargets`).
         - **Credal networks**: `InferenceEngine::queries()` and `posteriorsToString()`; `CredalNet::verticesToString()`.
+        - **Credal networks**: `CredalNet::fromBNWithMargin(bn, delta)` ([max(0, p - delta), min(1, p + delta)]) and
+          `CredalNet::fromBNWithContamination(bn, epsilon)` (epsilon-contamination), credal sets computed; `srcBN()`
+          is `bn`.
         - **Credal networks**: `CredalNet::setLinearConstraints(id, entry, A, b, Aeq, beq)` (by id or name, entry index
           or `Instantiation`): a credal set given by linear constraints on the probabilities of the node, its vertices
           computed by lrs (`LpInterface`); `CredalNet::setVertices` by name.
         - **Credal networks**: `CredalNet(file_min, file_max)` reads bif, jgum and bgum files (`BIFReader` or
           `GumBNReader` chosen by the extension, `InvalidArgument` for another one).
+        - **Credal networks**: `GumCNWriter` and `GumCNReader`: GUM format (jgum/bgum, type `"CN"`) for credal
+          networks: the graph, and for each row of a CPT its credal set as it was given (vertices, intervals or
+          linear constraints); the CPTs of `srcBN()` that are not the lower bounds and the perturbations.
         - **Credal networks**: `CredalNet::credalSetSpecification` (`CredalSetSpecification`), `linearConstraints`
           (`LinearConstraints`), `linearConstraintsToString` (with the labels of the variable), for a row given by its
           index or an `Instantiation`, and `checkCredalSets` (called by the constructor of `InferenceEngine`).

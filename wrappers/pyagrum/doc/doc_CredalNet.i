@@ -634,3 +634,47 @@ pyagrum.BayesNet
     the Bayesian network of the upper probabilities
 "
 
+%feature("docstring") gum::credal::CredalNet::loadGUM
+"
+Load a credal network from a jgum (JSON) or bgum (binary/msgpack) file: it replaces the credal network.
+
+Parameters
+----------
+name : str
+    the file's path (extension: ``.jgum`` for JSON, ``.bgum`` for binary)
+binary : bool, optional
+    True to read a bgum (msgpack) file, False to read a jgum (JSON) file. By default, the format is given by the
+    extension (binary for an unknown extension).
+
+Raises
+------
+pyagrum.InvalidArgument
+    If binary contradicts the extension (``.jgum`` or ``.bgum``).
+pyagrum.GumIOError
+    If the file is not found.
+pyagrum.FatalError
+    If the content of the file is not valid: the credal network is then unchanged.
+
+See Also
+--------
+:ref:`jgum-bgum-format` : complete format reference
+"
+
+%feature("docstring") gum::credal::CredalNet::loadGUMstring
+"
+Load a credal network from a jgum string: it replaces the credal network.
+
+Parameters
+----------
+content : str
+    a JSON string in jgum format
+
+Raises
+------
+pyagrum.FatalError
+    If the string is not valid jgum JSON or its type is not ``\"CN\"``: the credal network is then unchanged.
+
+See Also
+--------
+:ref:`jgum-bgum-format` : complete format reference
+"
