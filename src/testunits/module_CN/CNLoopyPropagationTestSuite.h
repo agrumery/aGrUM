@@ -1330,6 +1330,17 @@ namespace gum_tests {
     }
   }
 
+  // the repetitive independence is an option of CNMonteCarloSampling only: ignored here
+  GUM_TEST(DeprecatedRepetitiveIndHasNoEffect) {
+    const auto bn = gum::BayesNet< double >::fastPrototype("X_0->X_1->X_2");
+    const auto cn = gum::credal::CredalNet< double >::fromBNWithMargin(bn, 0.05);
+    gum::credal::CNLoopyPropagation< double > lp(cn);
+    lp.makeInference();
+    lp.setRepetitiveInd(true);
+    CHECK_FALSE(lp.repetitiveInd());
+    GUM_CHECK_ASSERT_THROWS_NOTHING(lp.posteriorMin("X_2"));
+  }
+
 }   // namespace gum_tests
 
 #if defined(__GNUC__) || defined(__clang__)

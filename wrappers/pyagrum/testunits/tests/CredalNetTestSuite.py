@@ -323,6 +323,26 @@ class CredalNetTestCase(pyAgrumTestCase):
         ie.setNumberOfThreads(0)
         self.assertFalse(ie.isGumNumberOfThreadsOverriden())
 
+  def testPosteriorVerticesDoNotDependOnThreads(self):
+    cn = gum.credalNetFromBN(gum.fastBN("A[3]->C[3]<-B[3]"), contamination=0.1)
+    expected = None
+    with gum.RandomGeneratorGuard():
+      for nbThreads in (1, 1, 1, 4, 8):
+        with self.subTest(nbThreads=nbThreads):
+          ie = gum.CNMonteCarloSampling(cn)
+          ie.setNumberOfThreads(nbThreads)
+          ie.disableMaxTime()
+          ie.setMaxIter(200)
+          ie.storeVertices(True)
+          gum.initRandom(20)
+          ie.makeInference()
+          vertices = [v.tolist() for v in ie.posteriorVertices("C")]
+          if expected is None:
+            expected = vertices
+          self.assertEqual(len(vertices), len(expected))
+          for v in vertices:  # the order may change
+            self.assertLess(min(max(abs(p - q) for p, q in zip(v, w)) for w in expected), 2e-6)
+
   def testPosteriorVerticesWithManyStates(self):
     # lrs ended Python (exit) from 4 states
     for structure in ("A[4]->C[4]", "A[5]->C[5]<-B[5]"):
@@ -802,6 +822,34 @@ class CredalNetTestCase(pyAgrumTestCase):
           self.assertEqual(w.filename, __file__)
           self.assertEqual(value, new("X"))
 
+  def testRepetitiveIndependence(self):
+    bn = gum.fastBN("X_0->X_1->X_2->X_3")
+    bn.cpt("X_0").fillWith([0.5, 0.5])
+    for name in ["X_1", "X_2", "X_3"]:
+      bn.cpt(name)[:] = [[0.25, 0.75], [0.75, 0.25]]
+    cn = gum.credalNetFromBN(bn, margin=0.15)
+
+    def bounds(ie):
+      ie.makeInference()
+      return ie.posteriorMin("X_3").min(), ie.posteriorMax("X_3").max()
+
+    ie = gum.CNMonteCarloSampling(cn)
+    strong = bounds(ie)
+    ie.setRepetitiveIndependence(True)
+    with self.assertRaises(gum.OperationNotAllowed):  # the results are those of the former option
+      ie.posteriorMin("X_3")
+    repetitive = bounds(ie)
+    self.assertLess(strong[0], repetitive[0] - 1e-3)
+    self.assertGreater(strong[1], repetitive[1] + 1e-3)
+    ie.setRepetitiveIndependence(False)
+    for value, expected in zip(bounds(ie), strong):
+      self.assertAlmostEqual(value, expected, places=7)
+
+    ie = gum.CNMonteCarloSampling(gum.credalNetFromBN(gum.fastBN("A->B"), margin=0.1))
+    with self.assertRaises(gum.InvalidArgument):
+      ie.setRepetitiveIndependence(True)
+    self.assertFalse(ie.repetitiveIndependence())
+    self.assertFalse(hasattr(gum.CNGL2U, "setRepetitiveIndependence"))
 
   def testSyntaxErrorInFile(self):
     # the errors of the BIF reader used to be ignored (the parser recovers and the network seemed complete)

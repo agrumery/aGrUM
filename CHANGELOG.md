@@ -102,6 +102,12 @@
           values (they were ignored).
         - **Credal networks**: `marginalMin` and `marginalMax` of `CNMonteCarloSampling` and `CNLoopyPropagation`
           deprecated after 3.5.1, use `posteriorMin` and `posteriorMax` (the vocabulary of the inferences in Bayes nets).
+        - **Credal networks**: names deprecated after 3.5.1: `CredalNet.src_bn` and `credalNet_srcCpt`, use `srcBN`
+          and `srcCredalSets`; `dynamicExpMin`, `dynamicExpMax` and `CN` of `CNMonteCarloSampling` and
+          `CNLoopyPropagation`, use `dynamicExpectationMin`, `dynamicExpectationMax` and `credalNet`.
+        - **Credal networks**: `setRepetitiveInd` deprecated after 3.5.1: use `setRepetitiveIndependence` of
+          `CNMonteCarloSampling` (`repetitiveIndependence` added); without effect for `CNLoopyPropagation`, which never
+          used this option.
         - **Credal networks**: names of `CredalNet` deprecated after 3.5.1 (they described the implementation):
           `setCPT`, `setCPTs`, `fillConstraint`, `fillConstraints`, `bnToCredal`, `idmLearning`, `epsilonMin`,
           `epsilonMax`, `epsilonMean` and `instantiation`, use `setVertices`, `setAllVertices`, `setInterval`,
@@ -155,6 +161,9 @@
         - **Credal networks**: false vertices (negative values, values above 1) for a credal set given by intervals or
           linear constraints, mostly from 8 states (integer overflow, no error raised); the vertices of intervals are
           now enumerated directly: exact, each given once.
+        - **Credal networks**: `CNMonteCarloSampling`, a change of the repetitive independence after an inference was
+          ignored by the results already computed; refused for a network that is not dynamic (`InvalidArgument`), the
+          option stayed set, then `makeInference` dropped it with a message only.
         - **Credal networks**: `CredalNet(bn_min, bn_max)` and `CredalNet(file_min, file_max)` match the variables by
           name: with another order of the nodes or of the parents, the upper bounds of a variable were used for another
           one; networks with different variables, labels or parents raise `InvalidArgument` (late or no error before).
@@ -219,10 +228,15 @@
           step was given as 0; the variables `X_t` form `X` only if their steps are exactly 0, ..., T (otherwise each
           keeps its name). For `CNLoopyPropagation` on a network that is not binary, they used the bits (wrong values,
           internal names) and ignored the modalities of `insertModalsFile`.
+        - **Credal networks**: the expectations of `CNMonteCarloSampling` with `storeVertices(True)` were computed
+          before the vertices of the threads were merged (lower bound = greatest value, upper bound = smallest);
+          they use every sample, and no longer depend on `storeVertices`.
         - **Credal networks**: `makeInference` of `CNMonteCarloSampling` with `storeVertices(True)` could block with
           variables of 3 states or more (lrs used by several threads); lrs no longer closes the standard input.
         - **Credal networks**: `storeVertices(True)` with variables of 4 states or more could end the program (too many
           digits for lrs, `exit(1)`): lrs has 2295 digits instead of 108, beyond them `FatalError` is raised.
+        - **Credal networks**: with the same seed, the vertices kept by `CNMonteCarloSampling` could depend on the run
+          and on the number of threads (exact comparison with the bounds, a tolerance is used now).
         - **Credal networks**: checks at the definition of a `CredalNet`: a vertex with a value outside [0, 1] (or
           NaN) raises `CPTError`; a NaN bound of an interval or a coefficient that is not finite in
           `setLinearConstraints` raises `InvalidArgument` (a NaN made the computation of the vertices loop for ever);
@@ -351,6 +365,12 @@
           `expectationMax` raise `ArgumentError` for a variable that is not numerical (they read a missing entry).
         - **Credal networks**: `InferenceEngine::marginalMin` and `marginalMax` deprecated after 3.5.1, use
           `posteriorMin` and `posteriorMax`.
+        - **Credal networks**: names deprecated after 3.5.1: `CredalNet::src_bn` and `credalNet_srcCpt`, use `srcBN`
+          and `srcCredalSets`; `InferenceEngine::dynamicExpMin` and
+          `dynamicExpMax`, use `dynamicExpectationMin` and `dynamicExpectationMax`.
+        - **Credal networks**: `InferenceEngine::setRepetitiveInd` and `repetitiveInd` deprecated after 3.5.1, use
+          `setRepetitiveIndependence` and `repetitiveIndependence` of `CNMonteCarloSampling`; without effect for the
+          other inferences, which never used this option.
         - **Credal networks**: names of `CredalNet` deprecated after 3.5.1 (they described the implementation):
           `setCPT`, `setCPTs`, `fillConstraint`, `fillConstraints`, `bnToCredal`, `idmLearning`, `epsilonMin`,
           `epsilonMax`, `epsilonMean` and `instantiation`, use `setVertices`, `setAllVertices`, `setInterval`,
@@ -385,6 +405,9 @@
         - **Credal networks**: false vertices (negative values, values above 1) for a credal set given by intervals or
           linear constraints, mostly from 8 states (integer overflow, no error raised); the vertices of intervals are
           now enumerated directly: exact, each given once.
+        - **Credal networks**: `CNMonteCarloSampling`, a change of the repetitive independence after an inference was
+          ignored by the results already computed; refused for a network that is not dynamic (`InvalidArgument`), the
+          option stayed set, then `makeInference` dropped it with a message only.
         - **Credal networks**: `CredalNet(bn_min, bn_max)` and `CredalNet(file_min, file_max)` match the variables by
           name: with another order of the nodes or of the parents, the upper bounds of a variable were used for another
           one; networks with different variables, labels or parents raise `InvalidArgument` (late or no error before).

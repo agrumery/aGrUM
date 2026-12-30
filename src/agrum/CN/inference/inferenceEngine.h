@@ -220,6 +220,7 @@ namespace gum {
       /// @{
       /**
        * Initialize t0_ and t1_ clusters.
+       * @throw InvalidArgument if the network is not dynamic (the clusters are not changed)
        */
       void repetitiveInit_();
 
@@ -411,12 +412,11 @@ namespace gum {
        */
       const NodeProperty< std::vector< NodeId > >& getT1Cluster() const;
 
-      /**
-       * @param repetitive \c True if repetitive independence is to be used,
-       * false
-       * otherwise. Only useful with dynamic networks.
-       */
-      void setRepetitiveInd(const bool repetitive);
+      /// no effect, except for CNMonteCarloSampling
+      /// @deprecated deprecated after 3.5.1: use CNMonteCarloSampling::setRepetitiveIndependence
+      [[deprecated("setRepetitiveInd is deprecated after 3.5.1, use "
+                   "CNMonteCarloSampling::setRepetitiveIndependence instead")]] virtual void
+          setRepetitiveInd(const bool repetitive);
 
       /**
        * @param value \c True if the vertices of the credal sets of the posteriors are to be stored
@@ -433,11 +433,11 @@ namespace gum {
        */
       void storeBNOpt(const bool value);
 
-      /**
-       * Get the current independence status.
-       * @return \c True if repetitive, \c False otherwise.
-       */
-      bool repetitiveInd() const;
+      /// @return \c false, except for CNMonteCarloSampling
+      /// @deprecated deprecated after 3.5.1: use CNMonteCarloSampling::repetitiveIndependence
+      [[deprecated("repetitiveInd is deprecated after 3.5.1, use "
+                   "CNMonteCarloSampling::repetitiveIndependence instead")]] virtual bool
+          repetitiveInd() const;
       /**
        * Get the number of iterations without changes used to stop some
        * algorithms.

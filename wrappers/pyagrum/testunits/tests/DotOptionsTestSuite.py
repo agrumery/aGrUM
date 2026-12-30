@@ -60,7 +60,6 @@ def _credalNet(bn):
     bmin.cpt(name).scale(0.9)
     bmax.cpt(name).scale(1.1)
   cn = gum.CredalNet(bmin, bmax)
-  cn.intervalToCredal()
   return cn
 
 
@@ -399,6 +398,13 @@ class TestDotOptions(pyAgrumTestCase):
     evidenceColor = gum.config["notebook", "evidenceBgColor"]
     self.assertNotIn(evidenceColor, gcn2.CNinference2dot(cn, targets={"B"}).to_string())
     self.assertIn(evidenceColor, gcn2.CNinference2dot(cn, targets={"B"}, evs={"A": 1}).to_string())
+
+    cn3 = _credalNet(gum.fastBN("A[3]->B->C[4]", 2))
+    for engine in [gum.CNLoopyPropagation, gum.CNGL2U, gum.CNMonteCarloSampling]:
+      with self.subTest(engine=engine.__name__):
+        # the nodes are those of the credal network, even if the engine works on a binary one
+        dot_nodes = gcn2.CNinference2dot(cn3, engine=engine(cn3), evs={"A": 1}).get_nodes()
+        self.assertTrue({"A", "B", "C"} <= {n.get_name().strip('"') for n in dot_nodes})
 
     mrf = gum.fastMRF("A--B;B--C")
     factors = gmrf2.MRFinference2FactorGraphdot(mrf, factorColor=lambda f: 0.5).to_string()

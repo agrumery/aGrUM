@@ -365,6 +365,63 @@ IMPROVE_CN_INFERENCE_API(CNGL2U)
 DEPRECATED_CN_INFERENCE_API(CNLoopyPropagation)
 DEPRECATED_CN_INFERENCE_API(CNMonteCarloSampling)
 
+// the deprecated setRepetitiveInd is defined in %pythoncode (with a DeprecationWarning)
+%ignore gum::credal::CNMonteCarloSampling::setRepetitiveInd;
+%ignore gum::credal::CNMonteCarloSampling::repetitiveInd;
+%extend gum::credal::CNMonteCarloSampling<double> {
+  %pythoncode %{
+def setRepetitiveInd(self, flag: bool) -> None:
+  """
+  Parameters
+  ----------
+  flag : bool
+      True if repetitive independence is to be used, false otherwise. Only useful with dynamic networks.
+
+  Raises
+  ------
+  pyagrum.InvalidArgument
+      If ``flag`` is True and the credal network is not dynamic.
+
+  Warnings
+  --------
+  ``setRepetitiveInd`` is deprecated after 3.5.1, use `pyagrum.CNMonteCarloSampling.setRepetitiveIndependence`
+  instead.
+  """
+  import warnings
+
+  warnings.warn(
+    "setRepetitiveInd is deprecated after 3.5.1, use setRepetitiveIndependence instead",
+    DeprecationWarning,
+    stacklevel=2,
+  )
+  self.setRepetitiveIndependence(flag)
+%}
+}
+%extend gum::credal::CNLoopyPropagation<double> {
+  %pythoncode %{
+def setRepetitiveInd(self, flag: bool) -> None:
+  """
+  This method has no effect: `pyagrum.CNLoopyPropagation` does not use the repetitive independence.
+
+  Parameters
+  ----------
+  flag : bool
+      ignored
+
+  Warnings
+  --------
+  ``setRepetitiveInd`` is deprecated after 3.5.1: only `pyagrum.CNMonteCarloSampling` uses the repetitive independence
+  (see `pyagrum.CNMonteCarloSampling.setRepetitiveIndependence`).
+  """
+  import warnings
+
+  warnings.warn(
+    "setRepetitiveInd is deprecated after 3.5.1: it has no effect on CNLoopyPropagation, use CNMonteCarloSampling",
+    DeprecationWarning,
+    stacklevel=2,
+  )
+%}
+}
 
 // the public saveInference (deprecated) is defined in %pythoncode; the deprecated C++ method is called by
 // pyagrumCNSaveInference only (without the deprecation warning of the compiler)

@@ -131,28 +131,22 @@ namespace gum {
         const NodeId&                    id,
         const std::vector< GUM_SCALAR >& vertex,
         const bool&                      elimRedund) {
-      // save E(X) if we don't save vertices
-      if (!_infE_::storeVertices_ && !l_modal_[tId].empty()) {
-        std::string var_name = workingSet_[tId]->variable(id).name();
-        auto        delim    = var_name.find_first_of("_");
-        var_name             = var_name.substr(0, delim);
+      // E(X) for every sample: the stored vertices are only a part of the samples
+      if (const auto p_modal = _infE_::stateValues_.tryGet(id)) {
+        GUM_SCALAR exp   = 0;
+        Size       vsize = Size(vertex.size());
 
-        if (l_modal_[tId].exists(var_name)) {
-          GUM_SCALAR exp   = 0;
-          Size       vsize = Size(vertex.size());
+        for (Size mod = 0; mod < vsize; mod++)
+          exp += vertex[mod] * (*p_modal)[mod];
 
-          for (Size mod = 0; mod < vsize; mod++)
-            exp += vertex[mod] * l_modal_[tId][var_name][mod];
+        if (exp > l_expectationMax_[tId][id]) l_expectationMax_[tId][id] = exp;
 
-          if (exp > l_expectationMax_[tId][id]) l_expectationMax_[tId][id] = exp;
+        if (exp < l_expectationMin_[tId][id]) l_expectationMin_[tId][id] = exp;
+      }
 
-          if (exp < l_expectationMin_[tId][id]) l_expectationMin_[tId][id] = exp;
-        }
-      }   // end of : if modal (map) not empty
-
-      bool newOne = false;
-      bool added  = false;
-      bool result = false;
+      bool         added   = false;
+      bool         result  = false;
+      const double epsilon = config().epsilonStandard();
       // for burn in, we need to keep checking on local marginals and not global
       // ones
       // (faster inference)
@@ -209,9 +203,11 @@ namespace gum {
           }
         }
 
-        // store point to compute credal set vertices.
-        // check for redundancy at each step or at the end ?
-        if (_infE_::storeVertices_ && !added && newOne) {
+        // only the points that reach a bound are kept, up to a tolerance: an exact comparison would
+        // depend on the roundings, hence on the run and on the number of threads
+        if (_infE_::storeVertices_ && !added
+            && (vertex[mod] - l_marginalMin_[tId][id][mod] <= epsilon
+                || l_marginalMax_[tId][id][mod] - vertex[mod] <= epsilon)) {
           _updateThreadCredalSets_(tId, id, vertex, elimRedund);
           added = true;
         }

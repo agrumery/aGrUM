@@ -76,8 +76,34 @@ namespace gum::credal {
     return "CNMonteCarloSampling";
   }
 
+  template < GUM_Numeric GUM_SCALAR, GUM_EvidenceLog2Inference BNInferenceEngine >
   CNMonteCarloSampling< GUM_SCALAR, BNInferenceEngine >::~CNMonteCarloSampling() {
     GUM_DESTRUCTOR(CNMonteCarloSampling)
+  }
+
+  template < GUM_Numeric GUM_SCALAR, GUM_EvidenceLog2Inference BNInferenceEngine >
+  void CNMonteCarloSampling< GUM_SCALAR, BNInferenceEngine >::setRepetitiveIndependence(
+      const bool flag) {
+    if (flag == _infEs_::repetitiveInd_) return;
+    if (flag) this->repetitiveInit_();   // raises if the network is not dynamic
+    _infEs_::repetitiveInd_ = flag;
+    this->resultsUpToDate_  = false;
+  }
+
+  template < GUM_Numeric GUM_SCALAR, GUM_EvidenceLog2Inference BNInferenceEngine >
+  bool CNMonteCarloSampling< GUM_SCALAR, BNInferenceEngine >::repetitiveIndependence() const {
+    return _infEs_::repetitiveInd_;
+  }
+
+  template < GUM_Numeric GUM_SCALAR, GUM_EvidenceLog2Inference BNInferenceEngine >
+  void CNMonteCarloSampling< GUM_SCALAR, BNInferenceEngine >::setRepetitiveInd(
+      const bool repetitive) {
+    setRepetitiveIndependence(repetitive);
+  }
+
+  template < GUM_Numeric GUM_SCALAR, GUM_EvidenceLog2Inference BNInferenceEngine >
+  bool CNMonteCarloSampling< GUM_SCALAR, BNInferenceEngine >::repetitiveInd() const {
+    return repetitiveIndependence();
   }
 
   template < GUM_Numeric GUM_SCALAR, GUM_EvidenceLog2Inference BNInferenceEngine >
@@ -234,7 +260,6 @@ namespace gum::credal {
       this->l_marginalMax_[this_thread]    = this->marginalMax_;
       this->l_expectationMin_[this_thread] = this->expectationMin_;
       this->l_expectationMax_[this_thread] = this->expectationMax_;
-      this->l_modal_[this_thread]          = this->modal_;
 
       _infEs_::l_clusters_[this_thread].resize(2);
       _infEs_::l_clusters_[this_thread][0] = _infEs_::t0_;

@@ -196,9 +196,7 @@ namespace gum {
     }
 
     template < GUM_Numeric GUM_SCALAR >
-    void InferenceEngine< GUM_SCALAR >::setRepetitiveInd(const bool repetitive) {
-      bool oldValue  = repetitiveInd_;
-      repetitiveInd_ = repetitive;
+    void InferenceEngine< GUM_SCALAR >::setRepetitiveInd(const bool) {}
 
     template < GUM_Numeric GUM_SCALAR >
     bool InferenceEngine< GUM_SCALAR >::repetitiveInd() const {
@@ -899,8 +897,7 @@ namespace gum {
 
     template < GUM_Numeric GUM_SCALAR >
     void InferenceEngine< GUM_SCALAR >::repetitiveInit_() {
-      t0_.clear();
-      t1_.clear();
+      cluster t0, t1;
 
       // t = 0 vars belongs to t0_ as keys
       for (auto node: credalNet_->srcBN().internalDag().nodes()) {
@@ -916,7 +913,7 @@ namespace gum {
 
         std::string time_step = var_name.substr(delim + 1, 1);
 
-        if (time_step.compare("0") == 0) t0_.insert(node, std::vector< NodeId >());
+        if (time_step.compare("0") == 0) t0.insert(node, std::vector< NodeId >());
       }
 
       // t = 1 vars belongs to either t0_ as member value or t1_ as keys
@@ -931,8 +928,8 @@ namespace gum {
         if (time_step.compare("1") == 0) {
           bool found = false;
 
-          for (const auto& elt: t0_) {
-            std::string var_0_name = credalNet_->current_bn().variable(elt.first).name();
+          for (const auto& elt: t0) {
+            std::string var_0_name = credalNet_->srcBN().variable(elt.first).name();
             delim                  = var_0_name.find_first_of("_");
             var_0_name             = var_0_name.substr(0, delim);
 
@@ -940,15 +937,15 @@ namespace gum {
               const Tensor< GUM_SCALAR >* tensor(&credalNet_->srcBN().cpt(node));
               const Tensor< GUM_SCALAR >* tensor2(&credalNet_->srcBN().cpt(elt.first));
 
-              if (tensor->domainSize() == tensor2->domainSize()) t0_[elt.first].push_back(node);
-              else t1_.insert(node, std::vector< NodeId >());
+              if (tensor->domainSize() == tensor2->domainSize()) t0[elt.first].push_back(node);
+              else t1.insert(node, std::vector< NodeId >());
 
               found = true;
               break;
             }
           }
 
-          if (!found) { t1_.insert(node, std::vector< NodeId >()); }
+          if (!found) { t1.insert(node, std::vector< NodeId >()); }
         }
       }
 
@@ -965,8 +962,8 @@ namespace gum {
           std::string var_0_name;
           bool        found = false;
 
-          for (const auto& elt: t0_) {
-            std::string var_0_name = credalNet_->current_bn().variable(elt.first).name();
+          for (const auto& elt: t0) {
+            std::string var_0_name = credalNet_->srcBN().variable(elt.first).name();
             delim                  = var_0_name.find_first_of("_");
             var_0_name             = var_0_name.substr(0, delim);
 
@@ -975,7 +972,7 @@ namespace gum {
               const Tensor< GUM_SCALAR >* tensor2(&credalNet_->srcBN().cpt(elt.first));
 
               if (tensor->domainSize() == tensor2->domainSize()) {
-                t0_[elt.first].push_back(node);
+                t0[elt.first].push_back(node);
                 found = true;
                 break;
               }
@@ -983,8 +980,8 @@ namespace gum {
           }
 
           if (!found) {
-            for (const auto& elt: t1_) {
-              std::string var_0_name = credalNet_->current_bn().variable(elt.first).name();
+            for (const auto& elt: t1) {
+              std::string var_0_name = credalNet_->srcBN().variable(elt.first).name();
               auto        delim      = var_0_name.find_first_of("_");
               var_0_name             = var_0_name.substr(0, delim);
 
@@ -993,7 +990,7 @@ namespace gum {
                 const Tensor< GUM_SCALAR >* tensor2(&credalNet_->srcBN().cpt(elt.first));
 
                 if (tensor->domainSize() == tensor2->domainSize()) {
-                  t1_[elt.first].push_back(node);
+                  t1[elt.first].push_back(node);
                   break;
                 }
               }
@@ -1002,26 +999,8 @@ namespace gum {
         }
       }
 
-    template < GUM_Numeric GUM_SCALAR >
-    void InferenceEngine< GUM_SCALAR >::updateExpectations_(
-        const NodeId&                    id,
-        const std::vector< GUM_SCALAR >& vertex) {
-      std::string var_name = credalNet_->current_bn().variable(id).name();
-      auto        delim    = var_name.find_first_of("_");
-
-      var_name = var_name.substr(0, delim);
-
-      if (auto p_modal = modal_.tryGet(var_name)) {
-        GUM_SCALAR exp   = 0;
-        auto       vsize = vertex.size();
-
-        for (Size mod = 0; mod < vsize; mod++)
-          exp += vertex[mod] * (*p_modal)[mod];
-
-        if (exp > expectationMax_[id]) expectationMax_[id] = exp;
-
-        if (exp < expectationMin_[id]) expectationMin_[id] = exp;
-      }
+      t0_ = std::move(t0);
+      t1_ = std::move(t1);
     }
 
     template < GUM_Numeric GUM_SCALAR >

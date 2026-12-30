@@ -28,6 +28,16 @@ by the seed of the inference and the index of the sample, so the result does not
 default drawing is independent for each time slice (the dynamic strong extension of :cite:`hourbracq2013dynamic`).
 With ``setRepetitiveIndependence(True)``, the slices of a variable whose tables have the same size share their drawing (one
 drawing for the slice 0, one for the transition, reused by the later slices): the dynamic repetitive extension, a
+subset of the strong one, which assumes a precise but ill-known transition model that does not change over time. No other
+credal inference has this option. The bounds of `pyagrum.CNLoopyPropagation`, which contain those of the strong extension
+when the graph has no undirected cycle, then also contain those of the repetitive one.
+
+**Implementation limit.** With the repetitive extension, a table shared by several slices is a factor of the joint
+distribution several times: a posterior is no longer extreme on the vertices of the local credal sets only. For instance,
+with a binary :math:`X_0 = 0`, a transition from 0 to 1 of unknown probability :math:`p \in [0, 1]` and a certain return
+from 1 to 0, :math:`P(X_2 = 1) = p (1 - p)` is 0 on both vertices and :math:`1/4` for :math:`p = 1/2`. Only the vertices
+are drawn: the bounds remain inner bounds, but may not converge to the exact ones, whatever the number of samples.
+
 **Implementation limit: the stored vertices.** With ``storeVertices(True)``, a sampled posterior :math:`P_k(X \mid e)` is
 kept only if it reaches a bound, :math:`P_k(x \mid e) = \underline{P}(x \mid e)` or
 :math:`P_k(x \mid e) = \overline{P}(x \mid e)` for a value :math:`x`, up to a tolerance (``epsilonStandard``, section

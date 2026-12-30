@@ -813,6 +813,81 @@ namespace gum_tests {
     }
   }
 
+  // storeVertices does not change the expectations: they use every sample, not only the stored
+  // vertices (which reach a bound of the posterior, and are not too close to each other)
+  GUM_TEST(CNMonteCarloSamplingExpectationsDoNotDependOnStoreVertices) {
+    gum::RandomGeneratorGuard guard;
+    for (const auto* structure: {"A->B->C", "A[3]->B[3]->C[3]", "A[4]->B[3]->C[4]"})
+      for (int i = 0; i < 5; ++i) {
+        CAPTURE(structure);
+        const auto bn   = gum::BayesNet< double >::fastPrototype(structure);
+        const auto cnet = gum::credal::CredalNet< double >::fromBNWithContamination(bn, 0.1);
+        const auto seed = gum::randomValue(100000);
+
+        std::vector< std::vector< double > > bounds;
+        for (const bool store: {false, true}) {
+          gum::credal::CNMonteCarloSampling< double > mcs(cnet);
+          mcs.disableEpsilon();
+          mcs.disableMinEpsilonRate();
+          mcs.disableMaxTime();
+          mcs.setMaxIter(200);
+          mcs.storeVertices(store);
+          gum::initRandom((unsigned int)(seed + 1));
+          mcs.makeInference();
+          bounds.emplace_back();
+          for (const auto* name: {"A", "B", "C"}) {
+            bounds.back().push_back(mcs.expectationMin(name));
+            bounds.back().push_back(mcs.expectationMax(name));
+          }
+        }
+        for (gum::Idx k = 0; k < bounds[0].size(); ++k)
+          CHECK_LT(std::fabs(bounds[0][k] - bounds[1][k]), 1e-9);
+      }
+  }
+
+  // with the same seed, the same vertices for every run and every number of threads (a vertex was
+  // kept only if it was exactly equal to a bound)
+  GUM_TEST(CNMonteCarloSamplingVerticesDoNotDependOnThreads) {
+    gum::RandomGeneratorGuard guard;
+    for (const auto* structure: {"A[3]->C[3]", "A[3]->C[3]<-B[3]", "A[4]->C[4]<-B[4]"})
+      for (int net = 0; net < 3; ++net) {
+        CAPTURE(structure);
+        const auto bn   = gum::BayesNet< double >::fastPrototype(structure);
+        const auto cnet = gum::credal::CredalNet< double >::fromBNWithContamination(bn, 0.1);
+        const auto seed = (unsigned int)(gum::randomValue(100000) + 1);
+
+        std::vector< std::vector< gum::Tensor< double > > > expected;
+        for (const gum::Size nbThreads: {1, 1, 1, 4, 8}) {
+          CAPTURE(nbThreads);
+          gum::credal::CNMonteCarloSampling< double > mcs(cnet);
+          mcs.setNumberOfThreads(nbThreads);
+          mcs.disableEpsilon();
+          mcs.disableMinEpsilonRate();
+          mcs.disableMaxTime();
+          mcs.setMaxIter(200);
+          mcs.storeVertices(true);
+          gum::initRandom(seed);
+          mcs.makeInference();
+
+          std::vector< std::vector< gum::Tensor< double > > > found;
+          for (const auto* name: {"A", "C"})
+            found.push_back(mcs.posteriorVertices(name));
+          if (expected.empty()) expected = found;
+          for (gum::Idx k = 0; k < found.size(); ++k) {
+            CHECK_EQ(found[k].size(), expected[k].size());
+            // the order may change
+            for (const auto& vertex: found[k])
+              CHECK(std::ranges::any_of(expected[k], [&](const auto& other) {
+                for (gum::Instantiation i(vertex); !i.end(); ++i)
+                  if (std::fabs(vertex[i] - other[i]) > 2e-6) return false;
+                return true;
+              }));
+          }
+        }
+        gum::initRandom(seed + 1);
+      }
+  }
+
   // lrs ended the program (exit) from 4 states: too many digits. The vertices reach the bounds and
   // stay between them; they are only a part of the vertices of the credal set
   GUM_TEST(CNMonteCarloSamplingVerticesWithManyStates) {
@@ -1200,6 +1275,88 @@ namespace gum_tests {
         CHECK_LE(hi.get(iLo), cn.maxBN().cpt("A").get(iMax) + 1e-5);
       }
     }
+  }
+
+  // X_0 -> X_1 -> X_2 -> X_3, with the same imprecise transition at every time step
+  static gum::credal::CredalNet< double > dynamicCredalNet() {
+    auto bnmin = gum::BayesNet< double >::fastPrototype("X_0->X_1->X_2->X_3");
+    auto bnmax = bnmin;
+    bnmin.cpt("X_0").fillWith({0.4, 0.4});
+    bnmax.cpt("X_0").fillWith({0.6, 0.6});
+    for (const auto name: {"X_1", "X_2", "X_3"}) {
+      bnmin.cpt(name).fillWith({0.1, 0.6, 0.6, 0.1});
+      bnmax.cpt(name).fillWith({0.4, 0.9, 0.9, 0.4});
+    }
+    return gum::credal::CredalNet< double >(bnmin, bnmax);
+  }
+
+  // the option is used by the next inference, whatever the results already computed
+  GUM_TEST(ChangeOfRepetitiveIndependence) {
+    using MC      = gum::credal::CNMonteCarloSampling< double >;
+    const auto cn = dynamicCredalNet();
+
+    // few combinations of vertices (2 * 4 and 2 * 4^3): all are sampled
+    const auto bounds = [](MC& mc) {
+      mc.makeInference();
+      return std::pair(mc.posteriorMin("X_3").min(), mc.posteriorMax("X_3").max());
+    };
+
+    MC strong(cn), repetitive(cn);
+    CHECK_FALSE(strong.repetitiveIndependence());
+    repetitive.setRepetitiveIndependence(true);
+    CHECK(repetitive.repetitiveIndependence());
+    const auto [sMin, sMax] = bounds(strong);
+    const auto [rMin, rMax] = bounds(repetitive);
+    CHECK_LT(sMin, rMin - 1e-3);
+    CHECK_GT(sMax, rMax + 1e-3);
+
+    // an unchanged option keeps the results
+    strong.setRepetitiveIndependence(false);
+    GUM_CHECK_ASSERT_THROWS_NOTHING(strong.posteriorMin("X_3"));
+
+    strong.setRepetitiveIndependence(true);
+    CHECK_THROWS_AS(strong.posteriorMin("X_3"), const gum::OperationNotAllowed&);
+    const auto [s2rMin, s2rMax] = bounds(strong);
+    CHECK_EQ(s2rMin, doctest::Approx(rMin));
+    CHECK_EQ(s2rMax, doctest::Approx(rMax));
+
+    repetitive.setRepetitiveIndependence(false);
+    CHECK_THROWS_AS(repetitive.posteriorMin("X_3"), const gum::OperationNotAllowed&);
+    const auto [r2sMin, r2sMax] = bounds(repetitive);
+    CHECK_EQ(r2sMin, doctest::Approx(sMin));
+    CHECK_EQ(r2sMax, doctest::Approx(sMax));
+  }
+
+  // refused for a network that is not dynamic: neither the option nor the results are changed
+  GUM_TEST(RepetitiveIndependenceOfANonDynamicNetwork) {
+    const auto bn = gum::BayesNet< double >::fastPrototype("A->B");
+    const auto cn = gum::credal::CredalNet< double >::fromBNWithMargin(bn, 0.05);
+    gum::credal::CNMonteCarloSampling< double > mc(cn);
+    mc.makeInference();
+    CHECK_THROWS_AS(mc.setRepetitiveIndependence(true), const gum::InvalidArgument&);
+    CHECK_FALSE(mc.repetitiveIndependence());
+    GUM_CHECK_ASSERT_THROWS_NOTHING(mc.posteriorMin("A"));
+
+    // a network that is not dynamic any more: the option is not dropped silently
+    auto                                        changing = dynamicCredalNet();
+    gum::credal::CNMonteCarloSampling< double > mc2(changing);
+    mc2.setRepetitiveIndependence(true);
+    changing = gum::credal::CredalNet< double >::fromBNWithMargin(bn, 0.05);
+    mc2.invalidateTensors();
+    CHECK_THROWS_AS(mc2.makeInference(), const gum::InvalidArgument&);
+    CHECK(mc2.repetitiveIndependence());
+    mc2.setRepetitiveIndependence(false);
+    GUM_CHECK_ASSERT_THROWS_NOTHING(mc2.makeInference());
+  }
+
+  // the deprecated names: those of the engine, even called from InferenceEngine
+  GUM_TEST(DeprecatedRepetitiveInd) {
+    const auto                                  cn = dynamicCredalNet();
+    gum::credal::CNMonteCarloSampling< double > mc(cn);
+    gum::credal::InferenceEngine< double >&     engine = mc;
+    engine.setRepetitiveInd(true);
+    CHECK(engine.repetitiveInd());
+    CHECK(mc.repetitiveIndependence());
   }
 
   // an invalid change is reported by the next inference, and can be corrected

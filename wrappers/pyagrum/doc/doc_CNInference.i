@@ -504,3 +504,29 @@ ADD_CNINFERENCE_DOC(CNMonteCarloSampling<double>)
 ADD_CNINFERENCE_DOC(CNLoopyPropagation<double>)
 ADD_CNINFERENCE_DOC(CNGL2U<double>)
 
+%feature("docstring") gum::credal::CNMonteCarloSampling<double>::setRepetitiveIndependence
+"
+Choose whether the time slices of a dynamic credal network share their tables: the transition is then ill-known, but the
+same at every time step. By default, each time slice has its own table.
+
+A change of this option puts the results out of date (see ``makeInference``). The other inference engines do not have
+this option.
+
+Parameters
+----------
+flag : bool
+    True if repetitive independence is to be used, false otherwise. Only useful with dynamic networks.
+
+Raises
+------
+pyagrum.InvalidArgument
+    If ``flag`` is True and the credal network is not dynamic (the option is not changed).
+"
+
+%feature("docstring") gum::credal::CNMonteCarloSampling<double>::repetitiveIndependence
+"
+Returns
+-------
+bool
+    True if repetitive independence is used (see ``setRepetitiveIndependence``), false otherwise.
+"

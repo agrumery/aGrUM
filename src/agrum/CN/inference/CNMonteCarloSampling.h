@@ -158,6 +158,7 @@ namespace gum {
       /**
        * @brief Starts the inference.
        * @throw IncompatibleEvidence if the evidence is impossible in every sampled Bayes net.
+       * @throw InvalidArgument if repetitiveIndependence() and the network is not dynamic any more.
        */
       void makeInference() override;
 
@@ -176,12 +177,34 @@ namespace gum {
        */
       void setEpsilon(double eps) override;
 
+      /**
+       * @brief Whether the time slices of a dynamic network share their tables (dynamic repetitive
+       * extension) or not (dynamic strong extension, by default).
+       *
+       * A change of this option puts the results out of date. makeInference() raises
+       * InvalidArgument if the network is not dynamic any more (see invalidateTensors()).
+       *
+       * @param flag \c true for the repetitive independence.
+       * @throw InvalidArgument if flag is true and the network is not dynamic (nothing is changed).
+       */
+      void setRepetitiveIndependence(const bool flag);
+
+      /// @return \c true if the time slices share their tables (see setRepetitiveIndependence)
+      bool repetitiveIndependence() const;
+
+      /// @deprecated deprecated after 3.5.1: use setRepetitiveIndependence
+      [[deprecated("setRepetitiveInd is deprecated after 3.5.1, use setRepetitiveIndependence "
+                   "instead")]] void
+          setRepetitiveInd(const bool repetitive) override;
+
+      /// @deprecated deprecated after 3.5.1: use repetitiveIndependence
+      [[deprecated(
+          "repetitiveInd is deprecated after 3.5.1, use repetitiveIndependence instead")]] bool
+          repetitiveInd() const override;
+
       /// unsigned int notOptDelete;
 
       void insertEvidenceFile(std::string_view path) override;
-
-      protected:
-      bool repetitiveInd_;
     };
 
 
