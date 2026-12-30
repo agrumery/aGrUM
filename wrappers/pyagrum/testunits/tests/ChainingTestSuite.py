@@ -238,8 +238,6 @@ for cls in (gum.KTBNLearner, gum.KTBNAdaptiveLearner):
     out = self._runChain("""
       bn = gum.fastBN("A->B")
       cn = gum.CredalNet(bn, gum.BayesNet(bn))
-      cn.intervalToCredal()
-      cn.computeBinaryCPTMinMax()
       for conf in (
         gum.GibbsSampling(gum.fastBN("A->B"))._asIApproximationSchemeConfiguration(),
         gum.CNLoopyPropagation(cn)._asIApproximationSchemeConfiguration(),
@@ -254,8 +252,6 @@ for cls in (gum.KTBNLearner, gum.KTBNAdaptiveLearner):
   def _credalInference():
     bn = gum.fastBN("A->B")
     cn = gum.CredalNet(bn, gum.BayesNet(bn))
-    cn.intervalToCredal()
-    cn.computeBinaryCPTMinMax()
     return gum.CNLoopyPropagation(cn)
 
 

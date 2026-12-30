@@ -250,6 +250,7 @@ _RULES_PYTHON_RAW: list[tuple] = [
   ("gum::LabelizedVariable", "pyagrum.LabelizedVariable"),
   ("gum::DiscretizedVariable< double >", "pyagrum.DiscretizedVariable"),
   ("gum::credal::CredalNet< double >::NodeType", "int"),
+  ("gum::credal::CredalNet< double >::CredalSetSpecification", "int"),
   ("gum::credal::CredalNet< double >", "pyagrum.CredalNet"),
   ("gum::credal::CNLoopyPropagation< double >::InferenceType", "int"),
   ("gum::credal::CNLoopyPropagation< double >", "pyagrum.CNLoopyPropagation"),

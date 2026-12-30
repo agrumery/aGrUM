@@ -153,7 +153,7 @@ namespace gum_tests {
       cn = new gum::credal::CredalNet< double >(monBNa, monBNb);
 
       double beta = 0.8;
-      cn->bnToCredal(beta, false);
+      cn->contaminate(beta, false);
     }
 
     void clearCNet() { delete cn; }
@@ -214,7 +214,7 @@ namespace gum_tests {
     GUM_CHECK_ASSERT_THROWS_NOTHING(mcs.eraseAllEvidence(););
 
 
-    mcs.setRepetitiveInd(false);
+    mcs.setRepetitiveIndependence(false);
     mcs.setMaxTime(1);
 
     // mcs.storeBNOpt ( true );
@@ -272,7 +272,7 @@ namespace gum_tests {
 
     GUM_CHECK_ASSERT_THROWS_NOTHING(mcs.insertEvidenceFile(GET_CN_PATH_STR(f_3.evi)););
 
-    mcs.setRepetitiveInd(false);
+    mcs.setRepetitiveIndependence(false);
     mcs.setMaxTime(1);
 
     // modalities from file
@@ -290,12 +290,12 @@ namespace gum_tests {
     GUM_CHECK_ASSERT_THROWS_NOTHING(mcs.dynamicExpectations(););
 
     try {
-      // exp ekm_inf ( mcs.dynamicExpMin ( "km" ) );
-      // exp ekm_sup ( mcs.dynamicExpMax ( "km" ) );
-      // exp elo_inf ( mcs.dynamicExpMin ( "lo" ) );
-      // exp elo_sup ( mcs.dynamicExpMax ( "lo" ) );
-      exp etemp_inf(mcs.dynamicExpMin("temp"));
-      exp etemp_sup(mcs.dynamicExpMax("temp"));
+      // exp ekm_inf ( mcs.dynamicExpectationMin ( "km" ) );
+      // exp ekm_sup ( mcs.dynamicExpectationMax ( "km" ) );
+      // exp elo_inf ( mcs.dynamicExpectationMin ( "lo" ) );
+      // exp elo_sup ( mcs.dynamicExpectationMax ( "lo" ) );
+      exp etemp_inf(mcs.dynamicExpectationMin("temp"));
+      exp etemp_sup(mcs.dynamicExpectationMax("temp"));
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
       CHECK(false);
@@ -323,7 +323,7 @@ namespace gum_tests {
         const bool isMin = l < lines.size() / 2;
         (isMin ? minNames : maxNames).insert(name);
         CHECK_EQ(gum::parseDecimals(rest),
-                 isMin ? mcs.dynamicExpMin(name) : mcs.dynamicExpMax(name));
+                 isMin ? mcs.dynamicExpectationMin(name) : mcs.dynamicExpectationMax(name));
       }
       CHECK_EQ(minNames.size(), lines.size() / 2);   // each name once among the minima
       CHECK_EQ(minNames, maxNames);
@@ -347,7 +347,7 @@ namespace gum_tests {
     // evidence from file
     GUM_CHECK_ASSERT_THROWS_NOTHING(mcs.insertEvidenceFile(GET_CN_PATH_STR(f_3.evi)););
 
-    mcs.setRepetitiveInd(true);
+    mcs.setRepetitiveIndependence(true);
     mcs.setMaxTime(1);
 
     // modalities from file
@@ -365,12 +365,12 @@ namespace gum_tests {
     GUM_CHECK_ASSERT_THROWS_NOTHING(mcs.dynamicExpectations(););
 
     try {
-      // exp ekm_inf ( mcs.dynamicExpMin ( "km" ) );
-      // exp ekm_sup ( mcs.dynamicExpMax ( "km" ) );
-      // exp elo_inf ( mcs.dynamicExpMin ( "lo" ) );
-      // exp elo_sup ( mcs.dynamicExpMax ( "lo" ) );
-      exp etemp_inf(mcs.dynamicExpMin("temp"));
-      exp etemp_sup(mcs.dynamicExpMax("temp"));
+      // exp ekm_inf ( mcs.dynamicExpectationMin ( "km" ) );
+      // exp ekm_sup ( mcs.dynamicExpectationMax ( "km" ) );
+      // exp elo_inf ( mcs.dynamicExpectationMin ( "lo" ) );
+      // exp elo_sup ( mcs.dynamicExpectationMax ( "lo" ) );
+      exp etemp_inf(mcs.dynamicExpectationMin("temp"));
+      exp etemp_sup(mcs.dynamicExpectationMax("temp"));
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
       CHECK(false);
@@ -538,7 +538,7 @@ namespace gum_tests {
     // evidence from file
     GUM_CHECK_ASSERT_THROWS_NOTHING(mcs.insertEvidenceFile(GET_CN_PATH_STR(f_3.evi)););
 
-    mcs.setRepetitiveInd(false);
+    mcs.setRepetitiveIndependence(false);
     mcs.setMaxTime(1);
 
     /// mcs.setBurnIn( 100000 ); // so we can test time out criterion during
@@ -757,6 +757,31 @@ namespace gum_tests {
     CHECK_EQ(mcs.toString(),
              "CNMonteCarloSampling{nodes: 2, evidence: 1, queries: 1, results: out of date}");
     CHECK_THROWS_AS(mcs.posteriorsToString(), const gum::OperationNotAllowed&);
+  }
+
+  // a tensor given as evidence is over a single variable of the credal net, with its domain size
+  GUM_TEST(EvidenceTensorIsChecked) {
+    const auto                                  bn = gum::BayesNet< double >::fastPrototype("A->B");
+    gum::credal::CredalNet< double >            cn(bn, bn);
+    gum::credal::CNMonteCarloSampling< double > mc(cn);
+    gum::Tensor< double >                       two;
+    two.add(bn.variable("A"));
+    two.add(bn.variable("B"));
+    two.fillWith(1.0);
+    gum::LabelizedVariable bigger("A", "", 5);
+    gum::Tensor< double >  large;
+    large.add(bigger);
+    large.fillWith(1.0);
+    gum::Tensor< double > good;
+    good.add(bn.variable("A"));
+    good.fillWith({0.2, 0.8});
+    CHECK_THROWS_AS(mc.addEvidence(two), const gum::InvalidArgument&);
+    CHECK_THROWS_AS(mc.addEvidence(large), const gum::InvalidArgument&);
+    CHECK_EQ(mc.nbrEvidence(), gum::Size(0));
+    mc.addEvidence(good);
+    CHECK_THROWS_AS(mc.chgEvidence(large), const gum::InvalidArgument&);
+    CHECK_THROWS_AS(mc.chgEvidence(two), const gum::InvalidArgument&);
+    GUM_CHECK_ASSERT_THROWS_NOTHING(mc.chgEvidence(good));
   }
 
 }   // namespace gum_tests

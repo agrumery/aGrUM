@@ -44,11 +44,16 @@
 #include <cstdlib>   // rand
 #include <fstream>
 #include <iostream>
+#include <limits>
+#include <memory>
+#include <numeric>
 #include <string>
 
 #include <agrum/base/core/threads/threadExecutor.h>
 #include <agrum/base/core/threads/threads.h>
 #include <agrum/base/variables/rangeVariable.h>
+#include <agrum/BN/inference/lazyPropagation.h>
+#include <agrum/BN/io/GUM/GumBNWriter.h>
 #include <agrum/CN/credalNet.h>
 #include <agrum/CN/polytope/LpInterface.h>
 
@@ -78,46 +83,6 @@ namespace gum_tests {
     }
 
     void clearCNet() { delete cn; }
-
-    void LP() {
-      gum::credal::lp::LpInterface< double > lp;
-
-      auto c1 = lp.addCol();
-      auto c2 = lp.addCol();
-      auto c3 = lp.addCol();
-      auto c4 = lp.addCol();
-      auto c5 = lp.addCol();
-      auto c6 = lp.addCol();
-      auto c7 = lp.addCol();
-      auto c8 = lp.addCol();
-
-      gum::Timer tim;
-
-      while (tim.step() < 10) {
-        gum::credal::lp::LpExpr expr(c1 + c2 + c3 + c4 + c5 + c6 + c7 + c8);
-        lp.addRow(1 <= expr <= 1);
-        lp.clearRows();
-      }
-
-      tim.reset();
-      tim.resume();
-
-      while (tim.step() < 10) {
-        gum::credal::lp::LpExpr expr(c1 + c2 + c3 + c4 + c5 + c6 + c7 + c8);
-        lp.addRow(1 <= std::move(expr) <= 1);
-        lp.clearRows();
-      }
-
-      tim.reset();
-      tim.resume();
-
-      while (tim.step() < 10) {
-        gum::credal::lp::LpExpr expr(c1 + c2 + c3 + c4 + c5 + c6 + c7 + c8);
-        lp.addRow(1 <= expr);
-        lp.addRow(expr <= 1);
-        lp.clearRows();
-      }
-    };
 
     /// network : A --> C <-- B built manually
 
@@ -271,7 +236,7 @@ namespace gum_tests {
 
     /// compute solutions, check bijection
     for (const auto& id: ids) {
-      gum::Instantiation ins(cn->instantiation(id));
+      gum::Instantiation ins(cn->cptInstantiation(id));
       ins.setFirst();
 
       gum::Size entry(0);
@@ -311,7 +276,7 @@ namespace gum_tests {
 
         CHECK(r);
 
-        cn->setCPT(id, ins, vertices);
+        cn->setVertices(id, ins, vertices);
 
         ins += cn->domainSize(id);   // next instantiation without taking into
         // account the head variable; ins increased by
@@ -336,24 +301,6 @@ namespace gum_tests {
       bnmax.cpt(nod).scale(1.1);
     }
 
-    gum::credal::CredalNet< double > cnet(bnmin, bnmax);
-    cnet.intervalToCredal();
-    cnet.approximatedBinarization();
-    cnet.computeBinaryCPTMinMax();
-
-    const auto& current = cnet.current_bn();
-    const auto& valsmin = cnet.get_binaryCPT_min();
-    const auto& valsmax = cnet.get_binaryCPT_max();
-
-    for (gum::Idx i = 0; i < 4; i++) {
-      CHECK_EQ(valsmin[current.idFromName("B-v0")][i], (i == 0 ? 1.0 : 0.0));
-      CHECK_EQ(valsmax[current.idFromName("B-v0")][i], (i == 0 ? 1.0 : 0.0));
-      CHECK_EQ(valsmin[current.idFromName("B-v1")][i], (i == 1 ? 1.0 : 0.0));
-      CHECK_EQ(valsmax[current.idFromName("B-v1")][i], (i == 1 ? 1.0 : 0.0));
-      CHECK_EQ(valsmin[current.idFromName("B-v2")][i], (i == 2 ? 1.0 : 0.0));
-      CHECK_EQ(valsmax[current.idFromName("B-v2")][i], (i == 2 ? 1.0 : 0.0));
-    }
-  }
 
   GUM_TEST(VacuousNodeType) {
     // Binary node with interval [0,1] per modality → full simplex (vacuous).
@@ -365,13 +312,12 @@ namespace gum_tests {
     bn_max.cpt(bn_max.idFromName("A")).fillWith({1.0, 1.0});
 
     gum::credal::CredalNet< double > cn(bn_min, bn_max);
-    cn.intervalToCredal();
 
-    auto id = cn.src_bn().idFromName("A");
+    auto id = cn.srcBN().idFromName("A");
     CHECK_EQ(cn.nodeType(id), gum::credal::CredalNet< double >::NodeType::Vacuous);
   }
 
-  GUM_TEST(FillConstraintsByName) {
+  GUM_TEST(SetIntervalsByName) {
     gum::BayesNet< double > bn;
     bn.add(gum::RangeVariable("A", "A", 2));
     bn.add(gum::RangeVariable("B", "B", 2));
@@ -384,18 +330,16 @@ namespace gum_tests {
     const auto                       a = bn.idFromName("A");
     const auto                       b = bn.idFromName("B");
 
-    by_id.fillConstraints(a, {0.1, 0.6}, {0.4, 0.9});
-    by_id.fillConstraint(b, 0, {0.2, 0.7}, {0.3, 0.8});
-    by_id.fillConstraint(b, by_id.instantiation(b), {0.2, 0.7}, {0.3, 0.8});
-    by_name.fillConstraints("A", {0.1, 0.6}, {0.4, 0.9});
-    by_name.fillConstraint("B", 0, {0.2, 0.7}, {0.3, 0.8});
-    by_name.fillConstraint("B", by_name.instantiation(b), {0.2, 0.7}, {0.3, 0.8});
+    by_id.setAllIntervals(a, {0.1, 0.6}, {0.4, 0.9});
+    by_id.setInterval(b, 0, {0.2, 0.7}, {0.3, 0.8});
+    by_id.setInterval(b, by_id.cptInstantiation(b), {0.2, 0.7}, {0.3, 0.8});
+    by_name.setAllIntervals("A", {0.1, 0.6}, {0.4, 0.9});
+    by_name.setInterval("B", 0, {0.2, 0.7}, {0.3, 0.8});
+    by_name.setInterval("B", by_name.cptInstantiation(b), {0.2, 0.7}, {0.3, 0.8});
 
-    by_id.intervalToCredal();
-    by_name.intervalToCredal();
-    CHECK_EQ(by_name.credalNet_srcCpt(), by_id.credalNet_srcCpt());
+    CHECK_EQ(by_name.srcCredalSets(), by_id.srcCredalSets());
 
-    CHECK_THROWS_AS(by_name.fillConstraints("Z", {0.1, 0.6}, {0.4, 0.9}), const gum::NotFound&);
+    CHECK_THROWS_AS(by_name.setAllIntervals("Z", {0.1, 0.6}, {0.4, 0.9}), const gum::NotFound&);
   }
 
   GUM_TEST(BadMinMaxFile) {
@@ -412,7 +356,7 @@ namespace gum_tests {
     REQUIRE_EQ(readerb.proceed(), gum::Size(0));
 
     gum::credal::CredalNet< double > cn(monBNa, monBNb);
-    CHECK_THROWS_AS(cn.intervalToCredal(), const gum::CPTError&);
+    CHECK_THROWS_AS(cn.checkCredalSets(), const gum::CPTError&);
   }
 
   GUM_TEST(SyntaxErrorInFile) {
@@ -433,6 +377,42 @@ namespace gum_tests {
     CHECK_NOTHROW(gum::credal::CredalNet< double >(good, GET_RESSOURCES_PATH("cn/2Umax.bif")));
   }
 
+  // the two files may be bif, jgum (text) or bgum (binary) files, the format given by the extension
+  GUM_TEST(ReadFormats) {
+    const gum::credal::CredalNet< double > cn(GET_RESSOURCES_PATH("cn/2Umin.bif"),
+                                              GET_RESSOURCES_PATH("cn/2Umax.bif"));
+    auto                                   bmin = cn.minBN();
+    auto                                   bmax = cn.maxBN();
+
+    for (const bool binary: {false, true}) {
+      const std::string ext  = binary ? ".bgum" : ".JGUM";   // case of the extension ignored
+      const std::string fmin = GET_RESSOURCES_PATH("outputs/cn_formats_min") + ext;
+      const std::string fmax = GET_RESSOURCES_PATH("outputs/cn_formats_max") + ext;
+      gum::GumBNWriter< double >(binary).write(fmin, bmin);
+      gum::GumBNWriter< double >(binary).write(fmax, bmax);
+
+      const gum::credal::CredalNet< double > read(fmin, fmax);
+      for (const auto node: bmin.nodes()) {
+        const auto& name = bmin.variable(node).name();
+        CHECK_EQ(read.minBN().cpt(name).toString(), bmin.cpt(name).toString());
+        CHECK_EQ(read.maxBN().cpt(name).toString(), bmax.cpt(name).toString());
+      }
+      // a bif file and a GUM file
+      CHECK_NOTHROW(gum::credal::CredalNet< double >(GET_RESSOURCES_PATH("cn/2Umin.bif"), fmax));
+    }
+
+    const std::string other = GET_RESSOURCES_PATH("outputs/cn_formats.net");
+    { std::ofstream(other) << "net {}\n"; }
+    CHECK_THROWS_AS(gum::credal::CredalNet< double >{other}, const gum::InvalidArgument&);
+    CHECK_THROWS_AS(gum::credal::CredalNet< double >(GET_RESSOURCES_PATH("cn/2Umin.bif"), other),
+                    const gum::InvalidArgument&);
+
+    // a jgum file with errors
+    const std::string broken = GET_RESSOURCES_PATH("outputs/cn_broken.jgum");
+    { std::ofstream(broken) << "{ not json"; }
+    CHECK_THROWS_AS(gum::credal::CredalNet< double >{broken}, const gum::FatalError&);
+  }
+
   // toString is a summary (numbers of nodes, arcs, vertices); verticesToString gives the vertices
   GUM_TEST(Summary) {
     auto bmin = gum::BayesNet< double >::fastPrototype("A->B");
@@ -450,5 +430,844 @@ namespace gum_tests {
     CHECK_NE(vertices.find("A:"), std::string::npos);
     CHECK_NE(vertices.find("<A:1> : [[0.1 , 0.9]]"), std::string::npos);
   }
+
+  // a copy is deep and outlives its original; a moved-from credal network can still be destroyed
+  // or assigned
+// deprecated after 3.5.1: computeBinaryCPTMinMax, hasComputedBinaryCPTMinMax, get_binaryCPT_min/max
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(_MSC_VER)
+#  pragma warning(push)
+#  pragma warning(disable : 4996)
+#endif
+  GUM_TEST(CopyAndMove) {
+    auto bn    = gum::BayesNet< double >::fastPrototype("A[3]->B");
+    auto bnmax = gum::BayesNet< double >(bn);
+    for (const auto nod: bn.nodes())
+      bnmax.cpt(nod).fillWith(bn.cpt(nod)).translate(0.05);
+
+    auto original = std::make_unique< gum::credal::CredalNet< double > >(bn, bnmax);
+    original->computeBinaryCPTMinMax();
+    const auto expected = original->verticesToString();
+
+    gum::credal::CredalNet< double > copy(*original);
+    gum::credal::CredalNet< double > assigned;
+    assigned = *original;
+    CHECK_NE(&copy.srcBN(), &original->srcBN());
+    original.reset();
+
+    for (const auto* cn: {&copy, &assigned}) {
+      CHECK_EQ(cn->verticesToString(), expected);
+      CHECK_EQ(cn->srcBN().size(), gum::Size(2));
+      CHECK(cn->hasComputedBinaryCPTMinMax());
+    }
+
+    gum::credal::CredalNet< double > moved(std::move(copy));
+    CHECK_EQ(moved.verticesToString(), expected);
+    CHECK_EQ(moved.srcBN().size(), gum::Size(2));
+    gum::credal::CredalNet< double > moveAssigned;
+    moveAssigned = std::move(assigned);
+    CHECK_EQ(moveAssigned.verticesToString(), expected);
+
+    copy = moved;   // a moved-from credal network can be assigned again
+    CHECK_EQ(copy.verticesToString(), expected);
+  }
+
+  // the bounds of the credal set of a CPT row, for each value: (min, max) over its vertices
+  static std::vector< std::pair< double, double > >
+      rowBounds(const gum::credal::CredalNet< double >& cn, const std::string& name, gum::Idx row) {
+    const auto& vertices = cn.srcCredalSets()[cn.idFromName(name)][row];
+    std::vector< std::pair< double, double > > res(vertices[0].size(), {1.0, 0.0});
+    for (const auto& vertex: vertices)
+      for (gum::Idx i = 0; i < vertex.size(); ++i)
+        res[i] = {std::min(res[i].first, vertex[i]), std::max(res[i].second, vertex[i])};
+    return res;
+  }
+
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic pop
+#elif defined(_MSC_VER)
+#  pragma warning(pop)
+#endif
+
+  // fromBNWithMargin: [max(0, p - delta), min(1, p + delta)] around each probability p
+  GUM_TEST(FromBNWithMargin) {
+    auto bn = gum::BayesNet< double >::fastPrototype("A[3]->B");
+    bn.cpt("A").fillWith({0.2, 0.3, 0.5});
+    bn.cpt("B").fillWith({0.0, 1.0, 0.6, 0.4, 0.95, 0.05});
+
+    const auto cn = gum::credal::CredalNet< double >::fromBNWithMargin(bn, 0.1);
+    CHECK_EQ(cn.names(), gum::Set< std::string >({"A", "B"}));
+    const std::vector< std::pair< double, double > > expectedA{{0.1, 0.3}, {0.2, 0.4}, {0.4, 0.6}};
+    const auto                                       boundsA = rowBounds(cn, "A", 0);
+    for (gum::Idx i = 0; i < 3; ++i) {
+      CHECK_EQ(boundsA[i].first, doctest::Approx(expectedA[i].first));
+      CHECK_EQ(boundsA[i].second, doctest::Approx(expectedA[i].second));
+    }
+    // clipped to [0, 1]
+    const auto boundsB0 = rowBounds(cn, "B", 0);
+    CHECK_EQ(boundsB0[0].first, doctest::Approx(0.0));
+    CHECK_EQ(boundsB0[0].second, doctest::Approx(0.1));
+    CHECK_EQ(boundsB0[1].first, doctest::Approx(0.9));
+    CHECK_EQ(boundsB0[1].second, doctest::Approx(1.0));
+
+    // the bounds of a posterior contain the posterior of the Bayes net
+    gum::credal::CNMonteCarloSampling< double > mc(cn);
+    mc.makeInference();
+    gum::LazyPropagation< double > exact(&bn);
+    exact.makeInference();
+    const auto [lo, hi] = mc.posteriorBounds("B");
+    gum::Instantiation inst(lo);
+    gum::Instantiation instExact(exact.posterior("B"));
+    for (inst.setFirst(), instExact.setFirst(); !inst.end(); inst.inc(), instExact.inc()) {
+      CHECK_LE(lo.get(inst), exact.posterior("B").get(instExact) + 1e-9);
+      CHECK_GE(hi.get(inst), exact.posterior("B").get(instExact) - 1e-9);
+    }
+
+    CHECK_THROWS_AS(gum::credal::CredalNet< double >::fromBNWithMargin(bn, -0.1),
+                    const gum::InvalidArgument&);
+    CHECK_THROWS_AS(gum::credal::CredalNet< double >::fromBNWithMargin(bn, 1.5),
+                    const gum::InvalidArgument&);
+    CHECK_THROWS_AS(gum::credal::CredalNet< double >::fromBNWithMargin(bn, std::nan("")),
+                    const gum::InvalidArgument&);
+  }
+
+  // fromBNWithContamination: [(1 - epsilon) p, (1 - epsilon) p + epsilon] around each probability p
+  GUM_TEST(FromBNWithContamination) {
+    auto bn = gum::BayesNet< double >::fastPrototype("A[3]->B");
+    bn.cpt("A").fillWith({0.2, 0.3, 0.5});
+
+    const auto cn      = gum::credal::CredalNet< double >::fromBNWithContamination(bn, 0.1);
+    const auto boundsA = rowBounds(cn, "A", 0);
+    const std::vector< double > p{0.2, 0.3, 0.5};
+    for (gum::Idx i = 0; i < 3; ++i) {
+      CHECK_EQ(boundsA[i].first, doctest::Approx(0.9 * p[i]));
+      CHECK_EQ(boundsA[i].second, doctest::Approx(0.9 * p[i] + 0.1));
+    }
+    // epsilon = 0: the Bayes net itself; epsilon = 1: the vacuous credal net
+    const auto precise = gum::credal::CredalNet< double >::fromBNWithContamination(bn, 0.0);
+    CHECK_EQ(precise.srcCredalSets()[precise.idFromName("A")][0].size(), gum::Size(1));
+    const auto vacuous = gum::credal::CredalNet< double >::fromBNWithContamination(bn, 1.0);
+    const auto boundsV = rowBounds(vacuous, "A", 0);
+    for (const auto& [lo, hi]: boundsV) {
+      CHECK_EQ(lo, doctest::Approx(0.0));
+      CHECK_EQ(hi, doctest::Approx(1.0));
+    }
+
+    CHECK_THROWS_AS(gum::credal::CredalNet< double >::fromBNWithContamination(bn, -0.1),
+                    const gum::InvalidArgument&);
+    CHECK_THROWS_AS(gum::credal::CredalNet< double >::fromBNWithContamination(bn, 2.0),
+                    const gum::InvalidArgument&);
+  }
+
+  // the vertices of a credal set, whatever their order (each expected vertex found once)
+  static bool sameVertices(const std::vector< std::vector< double > >& vertices,
+                           const std::vector< std::vector< double > >& expected) {
+    if (vertices.size() != expected.size()) return false;
+    std::vector< bool > found(expected.size(), false);
+    for (const auto& vertex: vertices) {
+      bool match = false;
+      for (gum::Size e = 0; e < expected.size() && !match; ++e) {
+        if (found[e] || vertex.size() != expected[e].size()) continue;
+        bool eq = true;
+        for (gum::Size i = 0; i < vertex.size(); ++i)
+          if (std::fabs(vertex[i] - expected[e][i]) > 1e-6) eq = false;
+        if (eq) found[e] = match = true;
+      }
+      if (!match) return false;
+    }
+    return true;
+  }
+
+  // the vertices must be distributions: a value outside [0, 1] (or NaN) is refused, nothing changed
+  GUM_TEST(VerticesAreDistributions) {
+    const auto                       bn = gum::BayesNet< double >::fastPrototype("A->B");
+    gum::credal::CredalNet< double > cn(bn, bn);
+    const auto                       before = cn.verticesToString();
+    const auto                       nan    = std::numeric_limits< double >::quiet_NaN();
+    CHECK_THROWS_AS(cn.setVertices("A", 0, {{-0.5, 1.5}}), const gum::CPTError&);
+    CHECK_THROWS_AS(cn.setVertices("A", 0, {{nan, 1.0}}), const gum::CPTError&);
+    CHECK_THROWS_AS(cn.setAllVertices(cn.idFromName("B"), {{{0.5, 0.5}}, {{1.2, -0.2}}}),
+                    const gum::CPTError&);
+    CHECK_THROWS_AS(cn.setVertices("A", 0, {{0.5, 0.6}}), const gum::CPTError&);
+    CHECK_THROWS_AS(cn.setVertices("A", 0, {}), const gum::SizeError&);
+    CHECK_THROWS_AS(cn.setVertices("A", 0, {{1.0}}), const gum::SizeError&);
+    CHECK_EQ(cn.verticesToString(), before);
+    GUM_CHECK_ASSERT_THROWS_NOTHING(cn.setVertices("A", 0, {{0.0, 1.0}}));
+  }
+
+  // the bounds of an interval are brought back into [0, 1] (the same credal set), NaN is refused:
+  // a NaN used to make the conversion into fractions loop for ever, an infinite bound gave "no
+  // solution"
+  GUM_TEST(IntervalsInTheUnitInterval) {
+    const auto                       bn  = gum::BayesNet< double >::fastPrototype("A->B");
+    const auto                       inf = std::numeric_limits< double >::infinity();
+    const auto                       nan = std::numeric_limits< double >::quiet_NaN();
+    const auto                       a   = gum::NodeId(0);
+    gum::credal::CredalNet< double > cn(bn, bn), expected(bn, bn);
+    cn.setInterval("A", 0, {-0.5, 0.2}, {1.5, 0.8});
+    expected.setInterval("A", 0, {0.0, 0.2}, {1.0, 0.8});
+    CHECK(sameVertices(cn.srcCredalSets()[a][0], expected.srcCredalSets()[a][0]));
+    CHECK_EQ(cn.minBN().cpt(a).toString(), expected.minBN().cpt(a).toString());
+    CHECK_EQ(cn.maxBN().cpt(a).toString(), expected.maxBN().cpt(a).toString());
+
+    cn.setAllIntervals("A", {-inf, -inf}, {inf, inf});   // vacuous
+    CHECK(sameVertices(cn.srcCredalSets()[a][0], {{1.0, 0.0}, {0.0, 1.0}}));
+
+    const auto before = cn.verticesToString();
+    CHECK_THROWS_AS(cn.setInterval("A", 0, {nan, 0.2}, {0.9, 0.8}), const gum::InvalidArgument&);
+    CHECK_THROWS_AS(cn.setAllIntervals("A", {0.1, 0.1}, {nan, 0.9}), const gum::InvalidArgument&);
+    CHECK_EQ(cn.verticesToString(), before);
+
+    // the bounds given to the constructor: their vertices are computed when needed
+    auto bnmin(bn), bnmax(bn);
+    bnmin.cpt("A").fillWith({-0.5, 0.2});
+    bnmax.cpt("A").fillWith({1.5, 0.8});
+    gum::credal::CredalNet< double > given(bnmin, bnmax);
+    CHECK_NOTHROW(given.checkCredalSets());
+    CHECK(sameVertices(given.srcCredalSets()[a][0], expected.srcCredalSets()[a][0]));
+    bnmax.cpt("A").fillWith({nan, 0.8});
+    gum::credal::CredalNet< double > withNaN(bnmin, bnmax);
+    CHECK_THROWS_AS(withNaN.checkCredalSets(), const gum::InvalidArgument&);
+  }
+
+  GUM_TEST(LinearConstraintsAreFinite) {
+    const auto                       bn = gum::BayesNet< double >::fastPrototype("A[3]");
+    gum::credal::CredalNet< double > cn(bn, bn);
+    const auto                       a   = cn.idFromName("A");
+    const auto                       inf = std::numeric_limits< double >::infinity();
+    const auto                       nan = std::numeric_limits< double >::quiet_NaN();
+    CHECK_THROWS_AS(cn.setLinearConstraints(a, 0, {{1, 0, 0}}, {inf}), const gum::InvalidArgument&);
+    CHECK_THROWS_AS(cn.setLinearConstraints(a, 0, {{nan, 0, 0}}, {0.5}),
+                    const gum::InvalidArgument&);
+    CHECK_THROWS_AS(cn.setLinearConstraints(a, 0, {}, {}, {{1, 1, 0}}, {-inf}),
+                    const gum::InvalidArgument&);
+    GUM_CHECK_ASSERT_THROWS_NOTHING(cn.setLinearConstraints(a, 0, {{1, 0, 0}}, {0.5}));
+  }
+
+  // contaminate and learnImpreciseDirichletModel check everything before changing the bounds
+  GUM_TEST(ContaminationChecksBeforeChanging) {
+    auto bn = gum::BayesNet< double >::fastPrototype("A->B");
+    bn.cpt("A").fillWith({0.3, 0.7});
+    bn.cpt("B").fillWith({0.5, 0.5, 0.9, 0.3});   // the second row does not sum to one
+    gum::credal::CredalNet< double > cn(bn, bn);
+    const auto                       minA = cn.minBN().cpt("A").toString();
+    const auto                       maxA = cn.maxBN().cpt("A").toString();
+    for (const double beta: {-1.0, 2.0, std::numeric_limits< double >::quiet_NaN()}) {
+      CAPTURE(beta);
+      CHECK_THROWS_AS(cn.contaminate(beta, false), const gum::InvalidArgument&);
+    }
+    CHECK_THROWS_AS(cn.contaminate(0.5, false), const gum::CPTError&);
+    CHECK_EQ(cn.minBN().cpt("A").toString(), minA);
+    CHECK_EQ(cn.maxBN().cpt("A").toString(), maxA);
+
+    // counts: no count in the second row of B
+    auto counts = gum::BayesNet< double >::fastPrototype("A->B");
+    counts.cpt("A").fillWith({3, 7});
+    counts.cpt("B").fillWith({2, 8, 0, 0});
+    gum::credal::CredalNet< double > idm(counts, counts);
+    const auto                       minIdm = idm.minBN().toString();
+    CHECK_THROWS_AS(idm.learnImpreciseDirichletModel(0), const gum::InvalidArgument&);
+    CHECK_THROWS_AS(idm.learnImpreciseDirichletModel(1, true), const gum::InvalidArgument&);
+    CHECK_EQ(idm.minBN().cpt("A").toString(), counts.cpt("A").toString());
+    GUM_CHECK_ASSERT_THROWS_NOTHING(idm.learnImpreciseDirichletModel(1));
+    CHECK_NOTHROW(idm.checkCredalSets());
+    CHECK_FALSE(minIdm.empty());
+  }
+
+  // the credal set of a CPT row given by linear constraints A x <= b, Aeq x = beq on its
+  // probabilities (the polytopes of CredalNetByLP)
+  GUM_TEST(SetLinearConstraints) {
+    gum::credal::CredalNet< double > cn;
+    const auto                       a = cn.addVariable("A", 3);
+    const auto                       c = cn.addVariable("C", 3);
+    cn.addArc(a, c);
+
+    // intervals: 0.1 <= x0 <= 0.7, 0.1 <= x1 <= 0.5, 0.1 <= x2 <= 0.6
+    cn.setLinearConstraints(a,
+                            0,
+                            {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}},
+                            {0.7, -0.1, 0.5, -0.1, 0.6, -0.1});
+    CHECK(sameVertices(cn.srcCredalSets()[a][0],
+                       {{0.7, 0.2, 0.1},
+                        {0.7, 0.1, 0.2},
+                        {0.3, 0.1, 0.6},
+                        {0.4, 0.5, 0.1},
+                        {0.1, 0.5, 0.4},
+                        {0.1, 0.3, 0.6}}));
+
+    // given A=0: 2 x0 <= x1, x1 <= x0 + x2
+    cn.setLinearConstraints(c, 0, {{2, -1, 0}, {-1, 1, -1}}, {0, 0});
+    CHECK(sameVertices(cn.srcCredalSets()[c][0], {{0.25, 0.5, 0.25}, {0, 0, 1}, {0, 0.5, 0.5}}));
+
+    // given A=1 (an instantiation), by the name: the equality x0 + x1 = 2 x2
+    gum::Instantiation ins(cn.cptInstantiation(c));
+    ins.chgVal(cn.srcBN().variable(a), 1);
+    cn.setLinearConstraints("C", ins, {}, {}, {{1, 1, -2}}, {0});
+    CHECK(sameVertices(cn.srcCredalSets()[c][1], {{2. / 3, 0, 1. / 3}, {0, 2. / 3, 1. / 3}}));
+
+    // given A=2: no constraint, the vacuous credal set; a row of zeros is always true here
+    cn.setLinearConstraints("C", 2, {{0, 0, 0}}, {1});
+    CHECK(sameVertices(cn.srcCredalSets()[c][2], {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}));
+
+    // already set: replaced (P(c0) >= 0.5, given as -x0 <= -0.5)
+    cn.setLinearConstraints(c, 0, {{-1, 0, 0}}, {-0.5});
+    CHECK(sameVertices(cn.srcCredalSets()[c][0], {{1, 0, 0}, {0.5, 0.5, 0}, {0.5, 0, 0.5}}));
+    gum::Instantiation first(cn.minBN().cpt(c));   // C=0 given A=0
+    first.setFirst();
+    CHECK_EQ(cn.minBN().cpt(c)[first], doctest::Approx(0.5));
+    // sizes
+    CHECK_THROWS_AS(cn.setLinearConstraints(c, 0, {{1, 0, 0}}, {}), const gum::InvalidArgument&);
+    CHECK_THROWS_AS(cn.setLinearConstraints(c, 0, {}, {}, {{1, 0}}, {0.5}),
+                    const gum::InvalidArgument&);
+    // no solution: x0 >= 0.6 and x1 >= 0.6; a row of zeros never true
+    CHECK_THROWS_AS(cn.setLinearConstraints(c, 0, {{-1, 0, 0}, {0, -1, 0}}, {-0.6, -0.6}),
+                    const gum::InvalidArgument&);
+    CHECK_THROWS_AS(cn.setLinearConstraints(c, 0, {{0, 0, 0}}, {-1}), const gum::InvalidArgument&);
+    CHECK_THROWS_AS(cn.setLinearConstraints(c, 0, {}, {}, {{0, 0, 0}}, {1}),
+                    const gum::InvalidArgument&);
+    // unknown name
+    CHECK_THROWS_AS(cn.setLinearConstraints("Z", 0, {}, {}), const gum::NotFound&);
+  }
+
+  // intervals or constraints with no solution: InvalidArgument, and lrs can still be used after
+  // (it used to stay in a failed state: every later computation of vertices failed)
+  GUM_TEST(CredalSetWithoutSolution) {
+    const auto intervalsOfX = [](const std::vector< double >& lower) {
+      gum::credal::CredalNet< double > cn;
+      const auto                       x = cn.addVariable("X", 3);
+      cn.setInterval(x, 0, lower, {1, 1, 1});
+      return cn.srcCredalSets()[x][0].size();
+    };
+    CHECK_THROWS_AS(intervalsOfX({0.6, 0.6, 0}), const gum::InvalidArgument&);
+    CHECK_EQ(intervalsOfX({0.1, 0.1, 0.1}), 3U);
+
+    gum::credal::CredalNet< double > cn;
+    const auto                       x = cn.addVariable("X", 3);
+    CHECK_THROWS_AS(cn.setLinearConstraints(x, 0, {{-1, 0, 0}, {0, -1, 0}}, {-0.6, -0.6}),
+                    const gum::InvalidArgument&);
+    cn.setLinearConstraints(x, 0, {{2, -1, 0}, {-1, 1, -1}}, {0, 0});
+    CHECK(sameVertices(cn.srcCredalSets()[x][0], {{0.25, 0.5, 0.25}, {0, 0, 1}, {0, 0.5, 0.5}}));
+  }
+
+  // lower bounds summing to one: the credal set is this single distribution (lrs used to find no
+  // solution for one network out of two, the bounds being rounded to fractions)
+  GUM_TEST(IntervalsWithLowerBoundsSummingToOne) {
+    const std::vector< std::vector< double > > lowers{
+        {0.8676498067379077, 0.06960502830341486, 0.06274516495867744},
+        {0.7627803886548441, 0.0492128653395717, 0.1880067460055842},
+        {0.4047144087018606, 0.40305686948012664, 0.19222872181801276}};
+    for (const auto& lower: lowers) {
+      gum::credal::CredalNet< double > cn;
+      const auto                       x = cn.addVariable("X", 3);
+      cn.setInterval(x, 0, lower, {lower[0] + 0.05, lower[1] + 0.05, lower[2] + 0.05});
+      CHECK(sameVertices(cn.srcCredalSets()[x][0], {lower}));
+    }
+  }
+
+  // the values of the row of a CPT of bn for x, given the value parentVal of its parent (if any)
+  static std::vector< double > cptRow(const gum::BayesNet< double >& bn,
+                                      const std::string&             x,
+                                      const std::string&             parent    = "",
+                                      gum::Idx                       parentVal = 0) {
+    const auto&           cpt = bn.cpt(x);
+    gum::Instantiation    inst(cpt);
+    std::vector< double > row;
+    if (!parent.empty()) inst.chgVal(bn.variable(parent), parentVal);
+    for (gum::Idx k = 0; k < bn.variable(x).domainSize(); ++k) {
+      inst.chgVal(bn.variable(x), k);
+      row.push_back(cpt[inst]);
+    }
+    return row;
+  }
+
+  // minBN and maxBN: the bounds of the intervals, or the envelope of the vertices
+  GUM_TEST(MinAndMaxBN) {
+    gum::credal::CredalNet< double > cn;
+    const auto                       a = cn.addVariable("A", 2);
+    const auto                       c = cn.addVariable("C", 3);
+    const auto                       d = cn.addVariable("D", 2);
+    cn.addArc(a, c);
+    cn.addArc(a, d);
+
+    // intervals in the row 1 of a CPT (they were written over the row 0)
+    cn.setInterval(a, 0, {0.2, 0.6}, {0.4, 0.8});
+    cn.setInterval(d, 0, {0.1, 0.2}, {0.8, 0.9});
+    cn.setInterval(d, 1, {0.3, 0.4}, {0.6, 0.7});
+    CHECK_EQ(cptRow(cn.minBN(), "D", "A", 0), std::vector< double >{0.1, 0.2});
+    CHECK_EQ(cptRow(cn.maxBN(), "D", "A", 0), std::vector< double >{0.8, 0.9});
+    CHECK_EQ(cptRow(cn.minBN(), "D", "A", 1), std::vector< double >{0.3, 0.4});
+    CHECK_EQ(cptRow(cn.maxBN(), "D", "A", 1), std::vector< double >{0.6, 0.7});
+    CHECK_EQ(cptRow(cn.minBN(), "A"), std::vector< double >{0.2, 0.6});
+
+    // vertices: their envelope
+    cn.setVertices(c, 0, {{0.2, 0.3, 0.5}, {0.4, 0.4, 0.2}});
+    cn.setLinearConstraints(c, 1, {{1, 0, 0}}, {0.5});   // P(c0) <= 0.5
+    CHECK_EQ(cptRow(cn.minBN(), "C", "A", 0), std::vector< double >{0.2, 0.3, 0.2});
+    CHECK_EQ(cptRow(cn.maxBN(), "C", "A", 0), std::vector< double >{0.4, 0.4, 0.5});
+    CHECK_EQ(cptRow(cn.minBN(), "C", "A", 1), std::vector< double >{0, 0, 0});
+    CHECK_EQ(cptRow(cn.maxBN(), "C", "A", 1), std::vector< double >{0.5, 1, 1});
+
+    CHECK(sameVertices(cn.srcCredalSets()[d][1], {{0.3, 0.7}, {0.6, 0.4}}));
+
+    gum::credal::CredalNet< double > cn2;
+    const auto                       x = cn2.addVariable("X", 2);
+    cn2.setAllVertices(x, {{{0.1, 0.9}, {0.7, 0.3}}});
+    CHECK_EQ(cptRow(cn2.minBN(), "X"), std::vector< double >{0.1, 0.3});
+    CHECK_EQ(cptRow(cn2.maxBN(), "X"), std::vector< double >{0.7, 0.9});
+  }
+
+  // the bounds are matched by the names of the variables, whatever the order of the nodes and of
+  // the parents in the two networks
+  GUM_TEST(TwoNetworksInAnotherOrder) {
+    using CN   = gum::credal::CredalNet< double >;
+    auto bnmin = gum::BayesNet< double >::fastPrototype("A[2]->C[2];B[2]->C");
+    bnmin.cpt("A").fillWith({0.1, 0.6});
+    bnmin.cpt("B").fillWith({0.2, 0.3});
+    bnmin.cpt("C").fillWith({0.1, 0.5, 0.2, 0.4, 0.3, 0.3, 0.4, 0.2});
+    auto bnmax = bnmin;
+    bnmax.cpt("A").fillWith({0.4, 0.9});
+    bnmax.cpt("B").fillWith({0.7, 0.8});
+    bnmax.cpt("C").fillWith({0.5, 0.9, 0.6, 0.8, 0.7, 0.7, 0.8, 0.6});
+
+    auto other = gum::BayesNet< double >::fastPrototype("B[2]->C[2];A[2]->C");
+    CHECK_NE(other.idFromName("A"), bnmax.idFromName("A"));
+    CHECK_NE(other.cpt("C").variable(1).name(), bnmax.cpt("C").variable(1).name());
+    for (const std::string name: {"A", "B", "C"})
+      other.cpt(name).fillWith(bnmax.cpt(name));   // by the names of the variables
+
+    const CN expected(bnmin, bnmax);
+    checkSameSource(expected, CN(bnmin, other));
+    CHECK_EQ(cptValues(CN(bnmin, other).maxBN(), "A"), std::vector< double >{0.4, 0.9});
+
+    const std::string fmin = GET_RESSOURCES_PATH("outputs/cn_order_min.jgum");
+    const std::string fmax = GET_RESSOURCES_PATH("outputs/cn_order_max.jgum");
+    gum::GumBNWriter< double >().write(fmin, bnmin);
+    gum::GumBNWriter< double >().write(fmax, other);
+    checkSameSource(expected, CN(fmin, fmax));
+
+    // the counts of contaminate
+    for (const std::string name: {"A", "B"})
+      bnmin.cpt(name).fillWith({0.25, 0.75});
+    bnmin.cpt("C").fillWith({0.1, 0.9, 0.2, 0.8, 0.3, 0.7, 0.4, 0.6});
+    bnmax.cpt("A").fillWith(10.0);
+    bnmax.cpt("B").fillWith(20.0);
+    bnmax.cpt("C").fillWith({2.0, 2.0, 3.0, 3.0, 4.0, 4.0, 5.0, 5.0});
+    for (const std::string name: {"A", "B", "C"})
+      other.cpt(name).fillWith(bnmax.cpt(name));
+    CN ref(bnmin, bnmax), cn(bnmin, other);
+    ref.contaminate(0.6, false);
+    cn.contaminate(0.6, false);
+    checkSameSource(ref, cn);
+  }
+
+  // two networks with different structures: refused by the constructor
+  GUM_TEST(TwoNetworksWithDifferentStructures) {
+    using BN        = gum::BayesNet< double >;
+    auto       bn   = BN::fastPrototype("A{yes|no}->B[3];C[2]");
+    const auto file = [](const std::string& name) {
+      return std::string(GET_RESSOURCES_PATH("outputs/")) + name;
+    };
+    gum::GumBNWriter< double >().write(file("cn_struct_min.jgum"), bn);
+    for (const std::string wrong: {"A{yes|no}->B[3]",             // C missing
+                                   "A{yes|no}->B[3];C[2];D[2]",   // D added
+                                   "A{yes|no}->B[3];Z[2]",        // Z instead of C
+                                   "A{yes|no}->B[4];C[2]",        // another size
+                                   "A{no|yes}->B[3];C[2]",        // another order of the labels
+                                   "A{yes|no};B[3];C[2]",         // an arc missing
+                                   "A{yes|no}->B[3]<-C[2]",       // an arc added
+                                   "A{yes|no}<-B[3];C[2]"}) {     // a reversed arc
+      CAPTURE(wrong);
+      auto other = BN::fastPrototype(wrong);
+      CHECK_THROWS_AS(gum::credal::CredalNet< double >(bn, other), const gum::InvalidArgument&);
+      gum::GumBNWriter< double >().write(file("cn_struct_max.jgum"), other);
+      CHECK_THROWS_AS(
+          gum::credal::CredalNet< double >(file("cn_struct_min.jgum"), file("cn_struct_max.jgum")),
+          const gum::InvalidArgument&);
+    }
+    CHECK_NOTHROW(gum::credal::CredalNet< double >{bn});
+    CHECK_NOTHROW(gum::credal::CredalNet< double >{file("cn_struct_min.jgum")});
+  }
+
+  // the nodes given by their names or by their ids
+  GUM_TEST(NodesByName) {
+    gum::credal::CredalNet< double > byName, byId;
+    for (auto* cn: {&byName, &byId}) {
+      cn->addVariable("A", 2);
+      cn->addVariable("X", 3);
+    }
+    const auto a = byId.idFromName("A");
+    const auto x = byId.idFromName("X");
+
+    byName.addArc("A", "X");
+    byId.addArc(a, x);
+    CHECK(byName.srcBN().parents("X") == gum::NodeSet{a});
+    CHECK(byName.minBN().parents("X") == gum::NodeSet{a});
+
+    const std::vector< std::vector< std::vector< double > > > sets{
+        {{0.2, 0.3, 0.5}},
+        {{0.1, 0.1, 0.8}, {0.4, 0.4, 0.2}}};
+    byName.setAllVertices("X", sets);
+    byId.setAllVertices(x, sets);
+    CHECK_EQ(byName.srcCredalSets()[x], sets);
+    CHECK_EQ(cptValues(byName.minBN(), "X"), cptValues(byId.minBN(), "X"));
+    CHECK_EQ(cptValues(byName.maxBN(), "X"), cptValues(byId.maxBN(), "X"));
+
+    CHECK_EQ(byName.domainSize("X"), gum::Size(3));
+    CHECK_EQ(byName.cptInstantiation("X").nbrDim(), gum::Size(2));
+    CHECK_EQ(byName.nodeType("X"), byId.nodeType(x));
+
+    CHECK_THROWS_AS(byName.addArc("X", "Z"), const gum::NotFound&);
+    CHECK_THROWS_AS(byName.addArc("Z", "X"), const gum::NotFound&);
+    CHECK_THROWS_AS(byName.setAllVertices("Z", sets), const gum::NotFound&);
+    CHECK_THROWS_AS(byName.domainSize("Z"), const gum::NotFound&);
+    CHECK_THROWS_AS(byName.cptInstantiation("Z"), const gum::NotFound&);
+    CHECK_THROWS_AS(byName.nodeType("Z"), const gum::NotFound&);
+  }
+
+  // a row out of the CPT, a wrong number of bounds or vertices: nothing is changed
+  GUM_TEST(RowsAndSizesOutOfBounds) {
+    const auto                       bn = gum::BayesNet< double >::fastPrototype("A->X[3]");
+    gum::credal::CredalNet< double > cn(bn, bn);
+    const auto                       x = cn.idFromName("X");
+    cn.setInterval("X", 0, {0.1, 0.2, 0.3}, {0.5, 0.6, 0.7});
+    const auto lower    = cptValues(cn.minBN(), "X");
+    const auto upper    = cptValues(cn.maxBN(), "X");
+    const auto vertices = cn.srcCredalSets()[x];
+
+    using Vertices = std::vector< std::vector< double > >;
+    const Vertices              set{{0.2, 0.3, 0.5}};
+    const std::vector< double > zeros(3, 0.0), ones(3, 1.0), two(2, 0.5);
+
+    const auto rowError = [](const auto& f) -> std::string {
+      try {
+        f();
+      } catch (const gum::OutOfBounds& e) { return e.errorContent(); }
+      return "no OutOfBounds";
+    };
+    const std::string message = "the CPT of 'X' has 2 rows: no row 2 (the first one is 0)";
+    const auto        has
+        = [&message](const std::string& s) { return s.find(message) != std::string::npos; };
+    CHECK(has(rowError([&] { cn.setVertices("X", 2, set); })));
+    CHECK(has(rowError([&] { cn.setInterval("X", 2, zeros, ones); })));
+    CHECK(has(rowError([&] { cn.setLinearConstraints("X", 2, {{1, 0, 0}}, {0.5}); })));
+    CHECK(has(rowError([&] { cn.credalSetSpecification("X", 2); })));
+    CHECK(has(rowError([&] { cn.linearConstraints("X", 2); })));
+
+    CHECK_THROWS_AS(cn.setAllVertices(x, {set}), const gum::SizeError&);
+    CHECK_THROWS_AS(cn.setAllVertices(x, {set, Vertices{}}), const gum::SizeError&);
+    CHECK_THROWS_AS(cn.setAllVertices(x, {set, Vertices{two}}), const gum::SizeError&);
+    CHECK_THROWS_AS(cn.setVertices("X", 0, Vertices{two}), const gum::SizeError&);
+    CHECK_THROWS_AS(cn.setAllIntervals("X", zeros, ones), const gum::SizeError&);
+    CHECK_THROWS_AS(cn.setInterval("X", 0, two, ones), const gum::SizeError&);
+    CHECK_THROWS_AS(cn.setInterval("X", 0, zeros, two), const gum::SizeError&);
+
+    CHECK_EQ(cptValues(cn.minBN(), "X"), lower);
+    CHECK_EQ(cptValues(cn.maxBN(), "X"), upper);
+    CHECK_EQ(cn.srcCredalSets()[x], vertices);
+  }
+
+  // setVertices for a node given by its name
+  GUM_TEST(SetVerticesByName) {
+    gum::credal::CredalNet< double > cn;
+    const auto                       a = cn.addVariable("A", 2);
+    const auto                       b = cn.addVariable("B", 2);
+    cn.addArc(a, b);
+    cn.setVertices("B", 1, {{0.3, 0.7}, {0.5, 0.5}});
+    gum::Instantiation ins(cn.cptInstantiation(b));
+    ins.chgVal(cn.srcBN().variable(a), 0);
+    cn.setVertices("B", ins, {{0.1, 0.9}});
+    CHECK(sameVertices(cn.srcCredalSets()[b][0], {{0.1, 0.9}}));
+    CHECK(sameVertices(cn.srcCredalSets()[b][1], {{0.3, 0.7}, {0.5, 0.5}}));
+    CHECK_THROWS_AS(cn.setVertices("Z", 0, {{0.5, 0.5}}), const gum::NotFound&);
+  }
+
+  // the vertices of the credal sets given by intervals are computed when needed: no call needed
+  // before an inference; a row whose intervals contain no distribution raises at the construction
+  // of the inference (or by checkCredalSets), not when reading or saving the credal network
+  GUM_TEST(VerticesComputedWhenNeeded) {
+    auto bn = gum::BayesNet< double >::fastPrototype("A[2]->B[2]");
+    auto bnmin(bn), bnmax(bn);
+    bnmin.cpt("A").fillWith({0.2, 0.6});
+    bnmax.cpt("A").fillWith({0.4, 0.8});
+    bnmin.cpt("B").fillWith({0.1, 0.8, 0.5, 0.3});
+    bnmax.cpt("B").fillWith({0.2, 0.9, 0.7, 0.5});
+    gum::credal::CredalNet< double > cn(bnmin, bnmax);
+    CHECK(sameVertices(cn.srcCredalSets()[cn.idFromName("A")][0], {{0.2, 0.8}, {0.4, 0.6}}));
+    CHECK_NOTHROW(cn.checkCredalSets());
+    {
+      gum::credal::CNMonteCarloSampling< double > mc(cn);
+      CHECK_NOTHROW(mc.makeInference());
+    }
+
+    // B given A=0: [0.1, 0.2] and [0.8, 0.9]; given A=1: lower bounds summing to more than 1
+    bnmin.cpt("B").fillWith({0.1, 0.8, 0.6, 0.6});
+    bnmax.cpt("B").fillWith({0.2, 0.9, 0.7, 0.7});
+    gum::credal::CredalNet< double > wrong(bnmin, bnmax);
+    const auto                       b = wrong.idFromName("B");
+    CHECK(sameVertices(wrong.srcCredalSets()[b][0], {{0.1, 0.9}, {0.2, 0.8}}));
+    CHECK(wrong.srcCredalSets()[b][1].empty());   // no vertex
+    CHECK_NOTHROW(wrong.verticesToString());
+    CHECK_NOTHROW(gum::credal::GumCNWriter< double >().toString(wrong));
+    CHECK_THROWS_AS(wrong.checkCredalSets(), const gum::InvalidArgument&);
+    CHECK_THROWS_AS(gum::credal::CNMonteCarloSampling< double >{wrong},
+                    const gum::InvalidArgument&);
+
+    // min > max: CPTError
+    bnmin.cpt("B").fillWith({0.1, 0.8, 0.5, 0.6});
+    bnmax.cpt("B").fillWith({0.2, 0.9, 0.4, 0.7});
+    gum::credal::CredalNet< double > inverted(bnmin, bnmax);
+    CHECK_THROWS_AS(inverted.checkCredalSets(), const gum::CPTError&);
+
+    // setInterval and setAllIntervals raise at once, the credal net being unchanged
+    gum::credal::CredalNet< double > copy(cn);
+    CHECK_THROWS_AS(copy.setInterval(b, 1, {0.6, 0.6}, {0.7, 0.7}), const gum::InvalidArgument&);
+    CHECK_THROWS_AS(copy.setInterval(b, 1, {0.5, 0.3}, {0.4, 0.5}), const gum::CPTError&);
+    CHECK_THROWS_AS(copy.setAllIntervals(b, {0.1, 0.8, 0.6, 0.6}, {0.2, 0.9, 0.7, 0.7}),
+                    const gum::InvalidArgument&);
+    checkSameCredalNet(cn, copy);
+  }
+
+  // each row keeps how its credal set was given, through copies and the GUM format
+  GUM_TEST(CredalSetSpecification) {
+    using Spec = gum::credal::CredalNet< double >::CredalSetSpecification;
+    gum::credal::CredalNet< double > cn;
+    const auto                       a = cn.addVariable("A", 2);
+    const auto                       c = cn.addVariable("C", 3);
+    cn.addArc(a, c);
+    cn.setInterval(a, 0, {0.2, 0.6}, {0.4, 0.8});
+    cn.setVertices(c, 0, {{0.2, 0.3, 0.5}, {0.4, 0.4, 0.2}});
+    cn.setLinearConstraints(c, 1, {{2, -1, 0}, {-1, 1, -1}}, {0, 0}, {{1, 1, 1}}, {1});
+    CHECK_EQ(cn.credalSetSpecification(a, 0), Spec::Intervals);
+    CHECK_EQ(cn.credalSetSpecification("C", 0), Spec::Vertices);
+    CHECK_EQ(cn.credalSetSpecification("C", 1), Spec::LinearConstraints);
+    CHECK_THROWS_AS(cn.credalSetSpecification("C", 2), const gum::OutOfBounds&);
+    CHECK_THROWS_AS(cn.credalSetSpecification("Z", 0), const gum::NotFound&);
+    CHECK_THROWS_AS(cn.linearConstraints("C", 0), const gum::OperationNotAllowed&);
+    CHECK_EQ(cn.linearConstraints("C", 1).b, std::vector< double >{0, 0});
+    CHECK_EQ(cn.linearConstraints(c, 1).beq, std::vector< double >{1});
+
+    // a row given by an instantiation of the CPT (the value of C does not matter)
+    auto ins = cn.cptInstantiation(c);
+    ins.chgVal(cn.srcBN().variable(a), 1);
+    ins.chgVal(cn.srcBN().variable(c), 2);
+    CHECK_EQ(cn.credalSetSpecification(c, ins), Spec::LinearConstraints);
+    CHECK_EQ(cn.credalSetSpecification("C", ins), Spec::LinearConstraints);
+    CHECK_EQ(cn.linearConstraints(c, ins).A, cn.linearConstraints(c, 1).A);
+    CHECK_EQ(cn.linearConstraints("C", ins).b, cn.linearConstraints(c, 1).b);
+    CHECK_EQ(cn.linearConstraintsToString(c, ins), cn.linearConstraintsToString(c, 1));
+    CHECK_EQ(cn.linearConstraintsToString("C", ins), cn.linearConstraintsToString(c, 1));
+    ins.chgVal(cn.srcBN().variable(a), 0);
+    CHECK_EQ(cn.credalSetSpecification(c, ins), Spec::Vertices);
+    // an instantiation of another CPT
+    CHECK_THROWS_AS(cn.credalSetSpecification(c, cn.cptInstantiation(a)),
+                    const gum::OperationNotAllowed&);
+
+    for (const bool binary: {false, true}) {
+      gum::credal::CredalNet< double >   read;
+      gum::credal::GumCNReader< double > reader(&read);
+      if (binary) {
+        const std::string file = GET_RESSOURCES_PATH("outputs/cn_specification.bgum");
+        gum::credal::GumCNWriter< double >(true).write(file, cn);
+        gum::credal::GumCNReader< double > fromFile(&read, file, true);
+        CHECK_EQ(fromFile.proceed(), gum::Size(0));
+      } else {
+        CHECK_EQ(reader.proceedFromString(gum::credal::GumCNWriter< double >().toString(cn)),
+                 gum::Size(0));
+      }
+      checkSameCredalNet(cn, read);
+      CHECK_EQ(read.credalSetSpecification("A", 0), Spec::Intervals);
+      CHECK_EQ(read.credalSetSpecification("C", 0), Spec::Vertices);
+      CHECK_EQ(read.credalSetSpecification("C", 1), Spec::LinearConstraints);
+      CHECK_EQ(read.linearConstraints("C", 1).A, cn.linearConstraints("C", 1).A);
+    }
+
+    // a copy, then setInterval replaces the constraints
+    gum::credal::CredalNet< double > copy(cn);
+    CHECK_EQ(copy.credalSetSpecification("C", 1), Spec::LinearConstraints);
+    copy.setInterval(c, 1, {0.1, 0.2, 0.3}, {0.5, 0.6, 0.7});
+    CHECK_EQ(copy.credalSetSpecification("C", 1), Spec::Intervals);
+    CHECK_EQ(cn.credalSetSpecification("C", 1), Spec::LinearConstraints);
+  }
+
+  // the linear constraints written with the labels, as they could be typed
+  GUM_TEST(LinearConstraintsToString) {
+    gum::credal::CredalNet< double > cn;
+    const auto                       x = cn.addVariable("X", 3);   // labels 0, 1, 2
+    cn.setLinearConstraints(
+        x,
+        0,
+        {{2, -1, 0}, {-1, 1, -1}, {1, 0, 0}, {-1, 0, 0}, {0, -1, 0}, {0, 0, 0.5}},
+        {0, 0.1, 0.5, -0.1, -0.2, 0.4},
+        {{1, 1, -2}},
+        {0});
+    CHECK_EQ(cn.linearConstraintsToString(x, 0),
+             std::vector< std::string >{"2 * P(0) <= P(1)",
+                                        "P(1) <= P(0) + P(2) + 0.1",
+                                        "0.1 <= P(0) <= 0.5",
+                                        "P(1) >= 0.2",
+                                        "0.5 * P(2) <= 0.4",
+                                        "P(0) + P(1) == 2 * P(2)"});
+  }
+
+  // a null bound is written 0, whatever its sign and the side where it is written
+  GUM_TEST(LinearConstraintsToStringNullBounds) {
+    gum::credal::CredalNet< double > cn;
+    const auto                       x = cn.addVariable("X", 3);   // labels 0, 1, 2
+    cn.setLinearConstraints(x,
+                            0,
+                            {{-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}},
+                            {0, 0.5, 0, -0.0},
+                            {{0, 0, -1}},
+                            {0});
+    CHECK_EQ(cn.linearConstraintsToString(x, 0),
+             std::vector< std::string >{"P(0) >= 0", "0 <= P(1) <= 0.5", "P(2) <= 0", "P(2) == 0"});
+  }
+
+  // a label which is not an identifier (nor a Python keyword) or an integer is quoted
+  GUM_TEST(LinearConstraintsToStringQuotesLabels) {
+    gum::BayesNet< double > bn;
+    bn.add(gum::LabelizedVariable("V", "", {"low", "très haut", "01", "if", "say \"hi\""}));
+    bn.cpt("V").fillWith({0.2, 0.2, 0.2, 0.2, 0.2});
+    gum::credal::CredalNet< double > cn(bn, bn);
+    cn.setLinearConstraints("V", 0, {{1, -1, 1, -1, 1}}, {0});
+    // outside of CHECK_EQ: MSVC fails to stringize a raw string literal containing \"
+    const std::vector< std::string > expected
+        = {R"(P(low) + P("01") + P("say \"hi\"") <= P("très haut") + P("if"))"};
+    CHECK_EQ(cn.linearConstraintsToString("V", 0), expected);
+  }
+
+  GUM_TEST(IntervalsToVerticesKeepsTheGivenVertices) {
+    gum::credal::CredalNet< double > cn;
+    const auto                       a = cn.addVariable("A", 2);
+    const auto                       c = cn.addVariable("C", 3);
+    cn.addArc(a, c);
+    cn.setAllIntervals(a, {0.2, 0.6}, {0.4, 0.8});
+    const std::vector< std::vector< double > > given = {{0.2, 0.3, 0.5}, {0.4, 0.4, 0.2}};
+    cn.setVertices(c, 0, given);
+    cn.setInterval(c, 1, {0.1, 0.2, 0.3}, {0.5, 0.6, 0.7});
+    cn.checkCredalSets();
+    // the given vertices, not the 4 vertices of their envelope
+    CHECK(sameVertices(cn.srcCredalSets()[c][0], given));
+    CHECK(sameVertices(cn.srcCredalSets()[c][1],
+                       {{0.5, 0.2, 0.3}, {0.1, 0.6, 0.3}, {0.1, 0.2, 0.7}}));
+
+    // new bounds for the row 0 (the envelope of the given vertices): its vertices at once
+    cn.setInterval(c, 0, {0.2, 0.3, 0.2}, {0.4, 0.4, 0.5});
+    CHECK(sameVertices(cn.srcCredalSets()[c][0],
+                       {{0.2, 0.3, 0.5}, {0.4, 0.4, 0.2}, {0.4, 0.3, 0.3}, {0.2, 0.4, 0.4}}));
+    {
+      gum::credal::CNMonteCarloSampling< double > mc(cn);
+      CHECK_NOTHROW(mc.makeInference());
+    }
+    cn.checkCredalSets();
+    CHECK(sameVertices(cn.srcCredalSets()[c][0],
+                       {{0.2, 0.3, 0.5}, {0.4, 0.4, 0.2}, {0.4, 0.3, 0.3}, {0.2, 0.4, 0.4}}));
+    CHECK(sameVertices(cn.srcCredalSets()[c][1],
+                       {{0.5, 0.2, 0.3}, {0.1, 0.6, 0.3}, {0.1, 0.2, 0.7}}));
+
+    // setVertices replaces the computed vertices; a copy and setAllIntervals
+    cn.setVertices(c, 1, given);
+    CHECK(sameVertices(cn.srcCredalSets()[c][1], given));
+    gum::credal::CredalNet< double > copy(cn);
+    copy.checkCredalSets();
+    CHECK(sameVertices(copy.srcCredalSets()[c][1], given));
+    copy.setAllIntervals(c, {0.1, 0.2, 0.3, 0.1, 0.2, 0.3}, {0.5, 0.6, 0.7, 0.5, 0.6, 0.7});
+    CHECK(sameVertices(copy.srcCredalSets()[c][0],
+                       {{0.5, 0.2, 0.3}, {0.1, 0.6, 0.3}, {0.1, 0.2, 0.7}}));
+    CHECK(sameVertices(copy.srcCredalSets()[c][1],
+                       {{0.5, 0.2, 0.3}, {0.1, 0.6, 0.3}, {0.1, 0.2, 0.7}}));
+    CHECK(sameVertices(cn.srcCredalSets()[c][1], given));
+    copy.checkCredalSets();
+    CHECK(sameVertices(copy.srcCredalSets()[c][1],
+                       {{0.5, 0.2, 0.3}, {0.1, 0.6, 0.3}, {0.1, 0.2, 0.7}}));
+    gum::credal::CNMonteCarloSampling< double > mc(copy);
+    CHECK_NOTHROW(mc.makeInference());
+  }
+
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(_MSC_VER)
+#  pragma warning(push)
+#  pragma warning(disable : 4996)
+#endif
+  GUM_TEST(DeprecatedNamesCallTheNewOnes) {
+    const auto build = []() {
+      gum::credal::CredalNet< double > cn;
+      cn.addArc(cn.addVariable("A", 2), cn.addVariable("B", 2));
+      return cn;
+    };
+
+    auto       old_cn = build();
+    auto       new_cn = build();
+    const auto a      = old_cn.idFromName("A");
+    const auto b      = old_cn.idFromName("B");
+    old_cn.setCPTs(a, {{{0.3, 0.7}, {0.4, 0.6}}});
+    new_cn.setAllVertices(a, {{{0.3, 0.7}, {0.4, 0.6}}});
+    old_cn.setCPT(b, 0, {{0.2, 0.8}});
+    new_cn.setVertices(b, 0, {{0.2, 0.8}});
+    auto old_ins = old_cn.instantiation(b);
+    auto new_ins = new_cn.cptInstantiation(b);
+    old_ins.chgVal(old_cn.srcBN().variable(a), 1);
+    new_ins.chgVal(new_cn.srcBN().variable(a), 1);
+    old_cn.setCPT(b, old_ins, {{0.5, 0.5}});
+    new_cn.setVertices(b, new_ins, {{0.5, 0.5}});
+    CHECK_EQ(old_cn.srcCredalSets()[b], new_cn.srcCredalSets()[b]);
+    CHECK_EQ(old_cn.srcCredalSets()[a], new_cn.srcCredalSets()[a]);
+
+    old_cn = build();
+    new_cn = build();
+    old_cn.fillConstraints(a, {0.2, 0.6}, {0.4, 0.8});
+    new_cn.setAllIntervals(a, {0.2, 0.6}, {0.4, 0.8});
+    old_cn.fillConstraint(b, 0, {0.1, 0.7}, {0.3, 0.9});
+    new_cn.setInterval(b, 0, {0.1, 0.7}, {0.3, 0.9});
+    old_cn.fillConstraint("B", 1, {0.5, 0.3}, {0.7, 0.5});
+    new_cn.setInterval("B", 1, {0.5, 0.3}, {0.7, 0.5});
+    old_cn.intervalToCredal();
+    CHECK_EQ(old_cn.srcCredalSets()[b], new_cn.srcCredalSets()[b]);
+    // the binarization is internal to CNLoopyPropagation: approximatedBinarization does nothing
+    const auto vertices = old_cn.verticesToString();
+    old_cn.approximatedBinarization();
+    CHECK_EQ(old_cn.verticesToString(), vertices);
+    CHECK_EQ(&old_cn.current_bn(), &old_cn.srcBN());
+    CHECK_EQ(&old_cn.credalNet_currentCpt(), &old_cn.srcCredalSets());
+    CHECK_EQ(old_cn.currentNodeType(b), old_cn.nodeType(b));
+
+    gum::BayesNet< double >          bn = gum::BayesNet< double >::fastPrototype("A->B");
+    gum::credal::CredalNet< double > old_bn(bn, bn);
+    gum::credal::CredalNet< double > new_bn(bn, bn);
+    old_bn.bnToCredal(0.1, false);
+    new_bn.contaminate(0.1, false);
+    CHECK_EQ(old_bn.srcCredalSets()[b], new_bn.srcCredalSets()[b]);
+    bn.cpt("A").fillWith({3, 7});   // counts of events, for the imprecise Dirichlet model
+    bn.cpt("B").fillWith({2, 8, 5, 5});
+    gum::credal::CredalNet< double > old_idm(bn, bn);
+    gum::credal::CredalNet< double > new_idm(bn, bn);
+    old_idm.idmLearning(1);
+    new_idm.learnImpreciseDirichletModel(1);
+    CHECK_EQ(old_idm.minBN().cpt(b).toString(), new_idm.minBN().cpt(b).toString());
+
+    // three different perturbations: they are all 0 without a contamination
+    bn.cpt("A").fillWith({0.3, 0.7});
+    bn.cpt("B").fillWith({0.2, 0.8, 0.5, 0.5});
+    auto counts = bn;   // number of cases for each configuration of the parents
+    counts.cpt("A").fillWith({20, 20});
+    counts.cpt("B").fillWith({4, 4, 16, 16});
+    gum::credal::CredalNet< double > contaminated(bn, counts);
+    contaminated.contaminate(0.1, false);
+    CHECK_LT(0.0, contaminated.perturbationMin());
+    CHECK_LT(contaminated.perturbationMin(), contaminated.perturbationMean());
+    CHECK_LT(contaminated.perturbationMean(), contaminated.perturbationMax());
+    CHECK_EQ(contaminated.epsilonMin(), contaminated.perturbationMin());
+    CHECK_EQ(contaminated.epsilonMax(), contaminated.perturbationMax());
+    CHECK_EQ(contaminated.epsilonMean(), contaminated.perturbationMean());
+  }
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic pop
+#elif defined(_MSC_VER)
+#  pragma warning(pop)
+#endif
 
 }   // end of namespace gum_tests

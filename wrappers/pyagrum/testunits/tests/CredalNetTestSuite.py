@@ -38,6 +38,7 @@
 #                                                                          #
 ############################################################################
 
+import math
 import os
 import tempfile
 import unittest
@@ -53,67 +54,67 @@ class CredalNetTestCase(pyAgrumTestCase):
     a = cn.addVariable("A", 2)
     b = cn.addVariable("B", 2)
     cn.addArc(a, b)
-    cn.setCPTs(a, [[[0.2, 0.8], [0.6, 0.4]]])
-    cn.setCPTs(b, [[[0.1, 0.9]], [[0.3, 0.7], [0.5, 0.5]]])
+    cn.setAllVertices(a, [[[0.2, 0.8], [0.6, 0.4]]])
+    cn.setAllVertices(b, [[[0.1, 0.9]], [[0.3, 0.7], [0.5, 0.5]]])
     return cn, a, b
 
-  def testSetCPTsAndSrcCpt(self):
+  def testSetAllVerticesAndSrcCredalSets(self):
     cn, a, b = self._manualCredalNet()
-    src = cn.credalNet_srcCpt()
+    src = cn.srcCredalSets()
     self.assertIsInstance(src, dict)
     self.assertEqual(set(src.keys()), {a, b})
     self.assertEqual(src[a], [[[0.2, 0.8], [0.6, 0.4]]])
     self.assertEqual(src[b], [[[0.1, 0.9]], [[0.3, 0.7], [0.5, 0.5]]])
 
-  def testSetCPT(self):
+  def testSetVertices(self):
     cn = gum.CredalNet()
     a = cn.addVariable("A", 2)
     b = cn.addVariable("B", 2)
     cn.addArc(a, b)
     # by index of the instantiation of the parents
-    cn.setCPT(b, 1, [[0.3, 0.7], (0.5, 0.5)])
+    cn.setVertices(b, 1, [[0.3, 0.7], (0.5, 0.5)])
     # by instantiation (only the parents matter)
-    inst = gum.Instantiation(cn.src_bn().cpt(b))
+    inst = gum.Instantiation(cn.srcBN().cpt(b))
     inst.chgVal("A", 0)
-    cn.setCPT(b, inst, ((0.1, 0.9),))
-    self.assertEqual(cn.credalNet_srcCpt()[b], [[[0.1, 0.9]], [[0.3, 0.7], [0.5, 0.5]]])
+    cn.setVertices(b, inst, ((0.1, 0.9),))
+    self.assertEqual(cn.srcCredalSets()[b], [[[0.1, 0.9]], [[0.3, 0.7], [0.5, 0.5]]])
 
-  def testSetCPTInvalidArguments(self):
+  def testSetVerticesInvalidArguments(self):
     cn = gum.CredalNet()
     a = cn.addVariable("A", 2)
     for bad in ([0.5, 0.5], [["x", "y"]], "ab"):
       with self.subTest(bad=bad), self.assertRaises(TypeError):
-        cn.setCPT(a, 0, bad)
+        cn.setVertices(a, 0, bad)
     with self.assertRaises(gum.SizeError):
-      cn.setCPT(a, 0, [[0.2, 0.3, 0.5]])
-    cn.setCPT(a, 0, [[0.5, 0.5]])
-    with self.assertRaises(gum.DuplicateElement):
-      cn.setCPT(a, 0, [[0.2, 0.8]])
+      cn.setVertices(a, 0, [[0.2, 0.3, 0.5]])
+    cn.setVertices(a, 0, [[0.5, 0.5]])
+    cn.setVertices(a, 0, [[0.2, 0.8]])  # replaces the credal set
+    self.assertEqual(cn.srcCredalSets()[a][0], [[0.2, 0.8]])
+    self.assertEqual(cn.minBN().cpt(a).tolist(), [0.2, 0.8])
 
-  def testSetCPTsAcceptsTuples(self):
+  def testSetAllVerticesAcceptsTuples(self):
     cn = gum.CredalNet()
     a = cn.addVariable("A", 2)
-    cn.setCPTs(a, (((0.25, 0.75),),))
-    self.assertEqual(cn.credalNet_srcCpt()[a], [[[0.25, 0.75]]])
+    cn.setAllVertices(a, (((0.25, 0.75),),))
+    self.assertEqual(cn.srcCredalSets()[a], [[[0.25, 0.75]]])
 
-  def testSetCPTsInvalidArguments(self):
+  def testSetAllVerticesInvalidArguments(self):
     for bad in ("abc", 3, [[["x", "y"]]]):
       cn = gum.CredalNet()
       a = cn.addVariable("A", 2)
       with self.assertRaises(TypeError):
-        cn.setCPTs(a, bad)
+        cn.setAllVertices(a, bad)
 
     cn = gum.CredalNet()
     a = cn.addVariable("A", 2)
     with self.assertRaises(gum.CPTError):
-      cn.setCPTs(a, [[[0.5, 0.6]]])
+      cn.setAllVertices(a, [[[0.5, 0.6]]])
     with self.assertRaises(gum.SizeError):
-      cn.setCPTs(a, [[[0.2, 0.3, 0.5]]])
+      cn.setAllVertices(a, [[[0.2, 0.3, 0.5]]])
 
   def testCurrentCptFromBNs(self):
     bn = gum.fastBN("A->B")
     cn = gum.CredalNet(bn, bn)
-    cn.intervalToCredal()
     a, b = bn.idFromName("A"), bn.idFromName("B")
     cur = cn.credalNet_currentCpt()
     self.assertEqual(set(cur.keys()), {a, b})
@@ -144,12 +145,11 @@ class CredalNetTestCase(pyAgrumTestCase):
     bn = gum.fastBN("A->B->C")
     bn.cpt("B")[:] = [[1.0, 0.0], [1.0, 0.0]]  # B never takes the value 1
     cn = gum.CredalNet(bn, gum.BayesNet(bn))
-    cn.intervalToCredal()
-    cn.computeBinaryCPTMinMax()
     ie = gum.CNLoopyPropagation(cn)
     ie.addEvidence("B", 1)
     with self.assertRaises(gum.IncompatibleEvidence):
       ie.makeInference()
+
 
   def testMonteCarloSamplingKeepsTheUserCriteria(self):
     bn = gum.fastBN("A->B")
@@ -159,7 +159,6 @@ class CredalNetTestCase(pyAgrumTestCase):
     bnmin.cpt("B")[:] = [[0.1, 0.7], [0.5, 0.3]]
     bnmax.cpt("B")[:] = [[0.3, 0.9], [0.7, 0.5]]
     cn = gum.CredalNet(bnmin, bnmax)
-    cn.intervalToCredal()
     ie = gum.CNMonteCarloSampling(cn)
     floor = ie.epsilon()
     self.assertTrue(ie.isEnabledEpsilon())
@@ -179,19 +178,334 @@ class CredalNetTestCase(pyAgrumTestCase):
     self.assertFalse(ie.isEnabledEpsilon())
     self.assertTrue(ie.isEnabledMaxIter())
 
-  def testFillConstraintsByName(self):
+  def testSetIntervalsByName(self):
     bn = gum.fastBN("A->B")
     byId, byName = gum.CredalNet(bn, bn), gum.CredalNet(bn, bn)
     a, b = bn.idFromName("A"), bn.idFromName("B")
-    byId.fillConstraints(a, [0.1, 0.6], [0.4, 0.9])
-    byId.fillConstraint(b, 0, [0.2, 0.7], [0.3, 0.8])
-    byName.fillConstraints("A", [0.1, 0.6], [0.4, 0.9])
-    byName.fillConstraint("B", 0, [0.2, 0.7], [0.3, 0.8])
-    byId.intervalToCredal()
-    byName.intervalToCredal()
-    self.assertEqual(str(byName), str(byId))
+    byId.setAllIntervals(a, [0.1, 0.6], [0.4, 0.9])
+    byId.setInterval(b, 0, [0.2, 0.7], [0.3, 0.8])
+    byName.setAllIntervals("A", [0.1, 0.6], [0.4, 0.9])
+    byName.setInterval("B", 0, [0.2, 0.7], [0.3, 0.8])
+    self.assertEqual(byName.srcCredalSets(), byId.srcCredalSets())
+    self.assertEqual(self._sortedVertices(byName.srcCredalSets()[a][0]), [[0.1, 0.9], [0.4, 0.6]])
+    self.assertEqual(self._sortedVertices(byName.srcCredalSets()[b][0]), [[0.2, 0.8], [0.3, 0.7]])
     with self.assertRaises(gum.NotFound):
-      byName.fillConstraints("Z", [0.1, 0.6], [0.4, 0.9])
+      byName.setAllIntervals("Z", [0.1, 0.6], [0.4, 0.9])
+
+  def _sortedVertices(self, vertices):
+    return sorted([round(p, 6) for p in vertex] for vertex in vertices)
+
+  def testSetLinearConstraints(self):
+    cn = gum.CredalNet()
+    a = cn.addVariable("A", 2)
+    c = cn.addVariable("C", 3)
+    cn.addArc(a, c)
+    cn.setAllVertices(a, [[[0.5, 0.5]]])
+
+    # by the id and an index, with a numpy array: 2 x0 <= x1, x1 <= x0 + x2
+    cn.setLinearConstraints(c, 0, numpy.array([[2, -1, 0], [-1, 1, -1]]), numpy.array([0, 0]))
+    self.assertEqual(self._sortedVertices(cn.srcCredalSets()[c][0]), [[0, 0, 1], [0, 0.5, 0.5], [0.25, 0.5, 0.25]])
+
+    # by the name and an instantiation, an equality: x0 + x1 = 2 x2
+    inst = gum.Instantiation(cn.srcBN().cpt(c))
+    inst.chgVal("A", 1)
+    cn.setLinearConstraints("C", inst, Aeq=[[1, 1, -2]], beq=[0])
+    self.assertEqual(self._sortedVertices(cn.srcCredalSets()[c][1]), [[0, 0.666667, 0.333333], [0.666667, 0, 0.333333]])
+
+    # the credal net can be used by an inference
+    ie = gum.CNMonteCarloSampling(cn)
+    ie.makeInference()
+    lo, hi = ie.posteriorBounds("C")
+    self.assertTrue(all(0 <= low <= high <= 1 for low, high in zip(lo.tolist(), hi.tolist())))
+
+    # replaces the credal set: x0 <= 1 is always true, the vacuous credal set
+    cn.setLinearConstraints("C", 0, [[1, 0, 0]], [1])
+    self.assertEqual(self._sortedVertices(cn.srcCredalSets()[c][0]), [[0, 0, 1], [0, 1, 0], [1, 0, 0]])
+    self.assertEqual(cn.maxBN().cpt("C")[{"A": 0}].tolist(), [1, 1, 1])
+    cn2 = gum.CredalNet()
+    cn2.addVariable("X", 3)
+    with self.assertRaises(gum.InvalidArgument):  # no b
+      cn2.setLinearConstraints("X", 0, [[1, 0, 0]])
+    with self.assertRaises(gum.InvalidArgument):  # 2 values for 3 states
+      cn2.setLinearConstraints("X", 0, [[1, 0]], [0.5])
+    with self.assertRaises(gum.InvalidArgument):  # x0 >= 0.6 and x1 >= 0.6
+      cn2.setLinearConstraints("X", 0, [[-1, 0, 0], [0, -1, 0]], [-0.6, -0.6])
+    with self.assertRaises(gum.NotFound):
+      cn2.setLinearConstraints("Z", 0, [[1, 0, 0]], [1])
+
+  def testSetLinearConstraintsAsText(self):
+    cn = gum.CredalNet()
+    a = cn.addVariable("A", 2)
+    c = cn.addVariable("C", 3)  # labels "0", "1" and "2"
+    cn.addArc(a, c)
+    cn.setAllVertices(a, [[[0.5, 0.5]]])
+
+    # the same credal sets as in testSetLinearConstraints; a label given as a number or as a string
+    cn.setLinearConstraints("C", 0, ["2*P(0) <= P(1)", "P('1') <= P(0) + P(2)"])
+    self.assertEqual(self._sortedVertices(cn.srcCredalSets()[c][0]), [[0, 0, 1], [0, 0.5, 0.5], [0.25, 0.5, 0.25]])
+    cn.setLinearConstraints(c, 1, "P(0) + P(1) == 2 * P(2)")  # a single constraint
+    self.assertEqual(self._sortedVertices(cn.srcCredalSets()[c][1]), [[0, 0.666667, 0.333333], [0.666667, 0, 0.333333]])
+
+    # chained comparisons, parentheses, division, constants on both sides
+    cn2 = gum.CredalNet()
+    x = cn2.addVariable("X", 3)
+    cn2.setLinearConstraints(x, 0, ["0.2 <= P(0) <= 0.5", "(P(1) - 0.1) / 2 >= 0.05 + 0", "-P(2) >= -1"])
+    expected = gum.CredalNet()
+    y = expected.addVariable("X", 3)
+    expected.setLinearConstraints(y, 0, [[-1, 0, 0], [1, 0, 0], [0, -0.5, 0], [0, 0, 1]], [-0.2, 0.5, -0.1, 1])
+    self.assertEqual(
+      self._sortedVertices(cn2.srcCredalSets()[x][0]), self._sortedVertices(expected.srcCredalSets()[y][0])
+    )
+    # no -0.0 in the rows (given by the negation of the >= constraints)
+    A, b, _, _ = cn2.linearConstraints(x, 0)
+    zeros = [v for v in [*(v for row in A for v in row), *b] if v == 0]
+    self.assertEqual(len(zeros), 8)
+    self.assertTrue(all(math.copysign(1, v) > 0 for v in zeros))
+
+    cn3 = gum.CredalNet()
+    cn3.addVariable("X", 3)
+    for text in ["P(0) * P(1) <= 0.5", "P(0) <= P(1) ** 2", "P(0) / P(1) <= 1", "P(0) + q <= 1"]:  # not linear
+      with self.assertRaises(gum.ArgumentError):
+        cn3.setLinearConstraints("X", 0, [text])
+    for text in ["P(0) < 0.5", "P(0) != 0.5", "P(0)", "P(0) <=", "P(0, 1) <= 1", "P(P(0)) <= 1"]:  # not a constraint
+      with self.assertRaises(gum.ArgumentError):
+        cn3.setLinearConstraints("X", 0, [text])
+    with self.assertRaises(gum.NotFound):  # not a label of X
+      cn3.setLinearConstraints("X", 0, ["P(c0) <= 0.5"])
+    with self.assertRaises(gum.ArgumentError):  # b with constraints written as text
+      cn3.setLinearConstraints("X", 0, ["P(0) <= 0.5"], [0.5])
+    with self.assertRaises(gum.InvalidArgument):  # no solution
+      cn3.setLinearConstraints("X", 0, ["P(0) >= 0.6", "P(1) >= 0.6"])
+
+  def testSetVerticesByName(self):
+    cn = gum.CredalNet()
+    a = cn.addVariable("A", 2)
+    b = cn.addVariable("B", 2)
+    cn.addArc(a, b)
+    cn.setVertices("B", 1, [[0.3, 0.7], [0.5, 0.5]])
+    self.assertEqual(self._sortedVertices(cn.srcCredalSets()[b][1]), [[0.3, 0.7], [0.5, 0.5]])
+    with self.assertRaises(gum.NotFound):
+      cn.setVertices("Z", 0, [[0.5, 0.5]])
+
+  def testOldNamesOfCredalNetAreDeprecated(self):
+    cn, _ = self._expectationEngines()
+    pairs = (
+      (cn.src_bn, cn.srcBN),
+      (cn.current_bn, cn.srcBN),
+      (cn.credalNet_srcCpt, cn.srcCredalSets),
+      (cn.credalNet_currentCpt, cn.srcCredalSets),
+    )
+    for old, new in pairs:
+      with self.subTest(old=old.__name__):
+        with self.assertWarnsRegex(DeprecationWarning, f"{old.__name__} is deprecated after 3.5.1") as w:
+          value = old()
+        self.assertEqual(w.filename, __file__)
+        if isinstance(value, gum.BayesNet):
+          self.assertEqual(value.names(), new().names())
+        else:
+          self.assertEqual(value, new())
+
+  def testOldMethodsOfCredalNetAreDeprecated(self):
+    def build():
+      cn = gum.CredalNet()
+      a = cn.addVariable("A", 2)
+      b = cn.addVariable("B", 2)
+      cn.addArc(a, b)
+      return cn, a, b
+
+    _, a, b = build()
+    scenarios = (
+      (
+        ("setCPTs", "setAllVertices", (a, [[[0.3, 0.7], [0.4, 0.6]]])),
+        ("setCPT", "setVertices", (b, 0, [[0.2, 0.8]])),
+        ("setCPT", "setVertices", (b, 1, [[0.6, 0.4], [0.5, 0.5]])),
+      ),
+      (
+        ("fillConstraints", "setAllIntervals", (a, [0.2, 0.6], [0.4, 0.8])),
+        ("fillConstraint", "setInterval", (b, 0, [0.1, 0.7], [0.3, 0.9])),
+        ("fillConstraint", "setInterval", ("B", 1, [0.5, 0.3], [0.7, 0.5])),
+      ),
+    )
+    # approximatedBinarization does nothing: CNLoopyPropagation binarizes the credal net itself
+    old, _, _ = build()
+    vertices = old.verticesToString()
+    with self.assertWarnsRegex(
+      DeprecationWarning, "approximatedBinarization is deprecated after 3.5.1 and does nothing"
+    ) as w:
+      old.approximatedBinarization()
+    self.assertEqual(w.filename, __file__)
+    self.assertEqual(old.verticesToString(), vertices)
+    # NodeType_Indic is never given by nodeType
+    with self.assertWarnsRegex(DeprecationWarning, "NodeType_Indic is deprecated after 3.5.1") as w:
+      self.assertEqual(gum.CredalNet.NodeType_Indic, 3)
+    self.assertEqual(w.filename, __file__)
+    # intervalToCredal has no new name: the credal sets are checked by checkCredalSets
+    old, _, _ = build()
+    old.setAllIntervals(a, [0.2, 0.6], [0.4, 0.8])
+    old.setAllIntervals(b, [0.1, 0.7, 0.5, 0.3], [0.3, 0.9, 0.7, 0.5])
+    with self.assertWarnsRegex(
+      DeprecationWarning, "intervalToCredal is deprecated after 3.5.1, the vertices are computed when they are needed"
+    ) as w:
+      old.intervalToCredal()
+    self.assertEqual(w.filename, __file__)
+    for calls in scenarios:
+      old, _, _ = build()
+      new, _, _ = build()
+      for oldName, newName, args in calls:
+        with self.subTest(old=oldName):
+          with self.assertWarnsRegex(DeprecationWarning, f"{oldName} is deprecated after 3.5.1, use {newName}") as w:
+            getattr(old, oldName)(*args)
+          self.assertEqual(w.filename, __file__)
+          getattr(new, newName)(*args)
+          self.assertEqual(old.srcCredalSets(), new.srcCredalSets())
+    # three different perturbations: they are all 0 without a contamination
+    bn = gum.fastBN("A->B")
+    bn.cpt("A").fillWith([0.3, 0.7])
+    bn.cpt("B").fillWith([0.2, 0.8, 0.5, 0.5])
+    counts = gum.BayesNet(bn)  # number of cases for each configuration of the parents
+    counts.cpt("A").fillWith([20, 20])
+    counts.cpt("B").fillWith([4, 4, 16, 16])
+    contaminated = gum.CredalNet(bn, counts)
+    contaminated.contaminate(0.1, False)
+    self.assertLess(0, contaminated.perturbationMin())
+    self.assertLess(contaminated.perturbationMin(), contaminated.perturbationMean())
+    self.assertLess(contaminated.perturbationMean(), contaminated.perturbationMax())
+    getters = (
+      (old, new, "instantiation", "cptInstantiation", (b,)),
+      (old, new, "currentNodeType", "nodeType", (b,)),
+      (contaminated, contaminated, "epsilonMin", "perturbationMin", ()),
+      (contaminated, contaminated, "epsilonMax", "perturbationMax", ()),
+      (contaminated, contaminated, "epsilonMean", "perturbationMean", ()),
+    )
+    for old, new, oldName, newName, args in getters:
+      with self.subTest(old=oldName):
+        with self.assertWarnsRegex(DeprecationWarning, f"{oldName} is deprecated after 3.5.1, use {newName}") as w:
+          value = getattr(old, oldName)(*args)
+        self.assertEqual(w.filename, __file__)
+        self.assertEqual(str(value), str(getattr(new, newName)(*args)))
+
+  def testOldLearningMethodsOfCredalNetAreDeprecated(self):
+    bn = gum.fastBN("A->B")
+    counts = gum.BayesNet(bn)  # counts of events, for the imprecise Dirichlet model
+    counts.cpt("A").fillWith([3, 7])
+    counts.cpt("B").fillWith([2, 8, 5, 5])
+    for oldName, newName, args, src in (
+      ("bnToCredal", "contaminate", (0.1, False), bn),
+      ("idmLearning", "learnImpreciseDirichletModel", (1,), counts),
+    ):
+      with self.subTest(old=oldName):
+        old, new = gum.CredalNet(src, src), gum.CredalNet(src, src)
+        with self.assertWarnsRegex(DeprecationWarning, f"{oldName} is deprecated after 3.5.1, use {newName}") as w:
+          getattr(old, oldName)(*args)
+        self.assertEqual(w.filename, __file__)
+        getattr(new, newName)(*args)
+        self.assertEqual(old.minBN().cpt("B").tolist(), new.minBN().cpt("B").tolist())
+        self.assertEqual(old.srcCredalSets(), new.srcCredalSets())
+
+  def testMinAndMaxBN(self):
+    cn = gum.CredalNet()
+    a = cn.addVariable("A", 2)
+    c = cn.addVariable("C", 3)
+    d = cn.addVariable("D", 2)
+    cn.addArc(a, c)
+    cn.addArc(a, d)
+    cn.setInterval(a, 0, [0.2, 0.6], [0.4, 0.8])
+    cn.setInterval(d, 1, [0.3, 0.4], [0.6, 0.7])  # the row 1 (it was written over the row 0)
+    cn.setVertices(c, 0, [[0.2, 0.3, 0.5], [0.4, 0.4, 0.2]])
+    cn.setLinearConstraints(c, 1, ["P(0) <= 0.5"])
+
+    self.assertEqual(cn.minBN().cpt("A").tolist(), [0.2, 0.6])
+    self.assertEqual(cn.maxBN().cpt("D")[{"A": 1}].tolist(), [0.6, 0.7])
+    self.assertEqual(cn.minBN().cpt("C")[{"A": 0}].tolist(), [0.2, 0.3, 0.2])  # the envelope of the vertices
+    self.assertEqual(cn.maxBN().cpt("C")[{"A": 0}].tolist(), [0.4, 0.4, 0.5])
+    self.assertEqual(cn.maxBN().cpt("C")[{"A": 1}].tolist(), [0.5, 1.0, 1.0])
+
+    # saved as Bayes nets and read back by the constructor: the bounds are kept
+    with tempfile.TemporaryDirectory() as tmp:
+      fmin, fmax = os.path.join(tmp, "min.bif"), os.path.join(tmp, "max.bif")
+      gum.saveBN(cn.minBN(), fmin)
+      gum.saveBN(cn.maxBN(), fmax)
+      cn2 = gum.CredalNet(fmin, fmax)
+    self.assertEqual(cn2.minBN().cpt("C")[{"A": 0}].tolist(), [0.2, 0.3, 0.2])
+
+  def testIntervalsToVerticesKeepsTheGivenVertices(self):
+    cn = gum.CredalNet()
+    a = cn.addVariable("A", 2)
+    c = cn.addVariable("C", 3)
+    cn.addArc(a, c)
+    cn.setAllIntervals(a, [0.2, 0.6], [0.4, 0.8])
+    given = [[0.2, 0.3, 0.5], [0.4, 0.4, 0.2]]
+    cn.setVertices(c, 0, given)
+    cn.setInterval(c, 1, [0.1, 0.2, 0.3], [0.5, 0.6, 0.7])
+    cn.checkCredalSets()
+    # the given vertices, not the 4 vertices of their envelope
+    self.assertEqual(self._sortedVertices(cn.srcCredalSets()[c][0]), sorted(given))
+    computed = [[0.1, 0.2, 0.7], [0.1, 0.6, 0.3], [0.5, 0.2, 0.3]]
+    self.assertEqual(self._sortedVertices(cn.srcCredalSets()[c][1]), computed)
+
+    # new bounds: the vertices are computed at once
+    newVertices = [[0.2, 0.3, 0.5], [0.2, 0.4, 0.4], [0.4, 0.3, 0.3], [0.4, 0.4, 0.2]]
+    cn.setInterval("C", 0, [0.2, 0.3, 0.2], [0.4, 0.4, 0.5])
+    self.assertEqual(self._sortedVertices(cn.srcCredalSets()[c][0]), newVertices)
+    gum.CNMonteCarloSampling(cn).makeInference()
+    cn.checkCredalSets()
+    self.assertEqual(
+      self._sortedVertices(cn.srcCredalSets()[c][0]),
+      [[0.2, 0.3, 0.5], [0.2, 0.4, 0.4], [0.4, 0.3, 0.3], [0.4, 0.4, 0.2]],
+    )
+    self.assertEqual(self._sortedVertices(cn.srcCredalSets()[c][1]), computed)
+
+    # setVertices replaces the computed vertices, kept by a copy
+    cn.setVertices(c, 1, given)
+    copy = gum.CredalNet(cn)
+    copy.checkCredalSets()
+    self.assertEqual(self._sortedVertices(copy.srcCredalSets()[c][1]), sorted(given))
+
+  def testSaveBNsMinMaxIsDeprecated(self):
+    cn = gum.CredalNet(gum.fastBN("A->B"))
+    cn.contaminate(0.8, False)
+    with tempfile.TemporaryDirectory() as tmp:
+      fmin, fmax = os.path.join(tmp, "min.bif"), os.path.join(tmp, "max.bif")
+      with self.assertWarnsRegex(DeprecationWarning, "saveBNsMinMax is deprecated after 3.5.1") as w:
+        cn.saveBNsMinMax(fmin, fmax)
+      self.assertEqual(w.filename, __file__)
+      self.assertEqual(gum.loadBN(fmin).cpt("A").tolist(), cn.minBN().cpt("A").tolist())
+      self.assertEqual(gum.loadBN(fmax).cpt("A").tolist(), cn.maxBN().cpt("A").tolist())
+
+  def testOldNamesOfCredalEnginesAreDeprecated(self):
+    # an imprecise transition of X between the time steps 0 and 1
+    bnmin = gum.fastBN("X_0{0|1}->X_1{0|1}")
+    bnmin.cpt("X_0").fillWith([0.4, 0.4])
+    bnmin.cpt("X_1")[:] = [[0.7, 0.1], [0.3, 0.5]]
+    bnmax = gum.BayesNet(bnmin)
+    bnmax.cpt("X_0").fillWith([0.6, 0.6])
+    bnmax.cpt("X_1")[:] = [[0.9, 0.3], [0.5, 0.7]]
+    cn = gum.CredalNet(bnmin, bnmax)
+    for ie in (gum.CNMonteCarloSampling(cn), gum.CNLoopyPropagation(cn)):
+      with self.subTest(engine=type(ie).__name__):
+        with self.assertWarnsRegex(DeprecationWarning, "setRepetitiveInd is deprecated after 3.5.1") as w:
+          ie.setRepetitiveInd(True)
+        self.assertEqual(w.filename, __file__)
+        if isinstance(ie, gum.CNMonteCarloSampling):
+          self.assertTrue(ie.repetitiveIndependence())
+          ie.setRepetitiveIndependence(False)
+          self.assertFalse(ie.repetitiveIndependence())
+        else:  # no effect: the option belongs to CNMonteCarloSampling only
+          self.assertFalse(hasattr(ie, "setRepetitiveIndependence"))
+          self.assertFalse(hasattr(ie, "repetitiveIndependence"))
+
+        with self.assertWarnsRegex(DeprecationWarning, "CN is deprecated after 3.5.1") as w:
+          old_cn = ie.CN()
+        self.assertEqual(w.filename, __file__)
+        self.assertEqual(old_cn.srcBN().names(), ie.credalNet().srcBN().names())
+
+        ie.makeInference()
+        for old, new in ((ie.dynamicExpMin, ie.dynamicExpectationMin), (ie.dynamicExpMax, ie.dynamicExpectationMax)):
+          with self.assertWarnsRegex(DeprecationWarning, f"{old.__name__} is deprecated after 3.5.1") as w:
+            value = old("X")
+          self.assertEqual(w.filename, __file__)
+          self.assertEqual(value, new("X"))
+
 
   def testSyntaxErrorInFile(self):
     # the errors of the BIF reader used to be ignored (the parser recovers and the network seemed complete)
@@ -203,11 +517,27 @@ class CredalNetTestCase(pyAgrumTestCase):
       with self.assertRaises(gum.FatalError):
         gum.CredalNet(path, path)
 
+  def testReadFormats(self):
+    cn = gum.CredalNet(gum.fastBN("A->B[3]"))
+    cn.contaminate(0.8, False)
+    with tempfile.TemporaryDirectory() as tmp:
+      for ext in ["bif", "jgum", "bgum"]:
+        fmin, fmax = os.path.join(tmp, f"min.{ext}"), os.path.join(tmp, f"max.{ext}")
+        gum.saveBN(cn.minBN(), fmin)
+        gum.saveBN(cn.maxBN(), fmax)
+        cn2 = gum.CredalNet(fmin, fmax)
+        for name in ["A", "B"]:
+          self.assertEqual(cn2.minBN().cpt(name).tolist(), cn.minBN().cpt(name).tolist())
+          self.assertEqual(cn2.maxBN().cpt(name).tolist(), cn.maxBN().cpt(name).tolist())
+
+      other = os.path.join(tmp, "min.net")
+      gum.saveBN(cn.minBN(), other)
+      with self.assertRaises(gum.InvalidArgument):
+        gum.CredalNet(other, other)
+
   def testSaveInferenceIsDeprecated(self):
     bn = gum.fastBN("A->B")
     cn = gum.CredalNet(bn, gum.BayesNet(bn))
-    cn.intervalToCredal()
-    cn.computeBinaryCPTMinMax()
     ie = gum.CNLoopyPropagation(cn)
     ie.makeInference()
     with tempfile.TemporaryDirectory() as tmp:
@@ -215,6 +545,224 @@ class CredalNetTestCase(pyAgrumTestCase):
         ie.saveInference(os.path.join(tmp, "marginals.txt"))
       self.assertEqual(w.filename, __file__)  # the warning designates the call of the user
       self.assertTrue(os.path.exists(os.path.join(tmp, "marginals.res")))
+
+  def testCredalNetFromBN(self):
+    bn = gum.fastBN("A[3]->B")
+    bn.cpt("A").fillWith([0.2, 0.3, 0.5])
+    exact = gum.LazyPropagation(bn)
+    exact.makeInference()
+    for cn, lower, upper in [
+      (gum.credalNetFromBN(bn, margin=0.1), [0.1, 0.2, 0.4], [0.3, 0.4, 0.6]),
+      (gum.credalNetFromBN(bn, contamination=0.1), [0.18, 0.27, 0.45], [0.28, 0.37, 0.55]),
+      (gum.CredalNet.fromBNWithMargin(bn, 0.1), [0.1, 0.2, 0.4], [0.3, 0.4, 0.6]),
+    ]:
+      self.assertEqual(cn.names(), {"A", "B"})
+      ie = gum.CNMonteCarloSampling(cn)
+      ie.makeInference()
+      lo, hi = ie.posteriorBounds("A")
+      for p, q in zip(lo.tolist(), lower):
+        self.assertAlmostEqual(p, q, delta=1e-9)
+      for p, q in zip(hi.tolist(), upper):
+        self.assertAlmostEqual(p, q, delta=1e-9)
+      lo, hi = ie.posteriorBounds("B")
+      for p, q, r in zip(lo.tolist(), exact.posterior("B").tolist(), hi.tolist()):
+        self.assertLessEqual(p, q + 1e-9)
+        self.assertLessEqual(q, r + 1e-9)
+
+    with self.assertRaises(TypeError):
+      gum.credalNetFromBN(bn)
+    with self.assertRaises(TypeError):
+      gum.credalNetFromBN(bn, margin=0.1, contamination=0.1)
+    with self.assertRaises(TypeError):
+      gum.credalNetFromBN(bn, 0.1)  # keyword-only
+    with self.assertRaises(gum.InvalidArgument):
+      gum.credalNetFromBN(bn, margin=1.5)
+    with self.assertRaises(gum.InvalidArgument):
+      gum.credalNetFromBN(bn, contamination=-0.1)
+
+  def testCopyOfCredalNet(self):
+    # the CredalNet returned by fromBNWithMargin is copied by SWIG: the copy must be deep
+    bn = gum.fastBN("A[3]->B")
+    cn = gum.credalNetFromBN(bn, margin=0.05)
+    vertices = cn.verticesToString()
+    cn2 = gum.CredalNet(cn)
+    del cn
+    self.assertEqual(cn2.srcBN().size(), 2)
+    self.assertEqual(cn2.verticesToString(), vertices)
+
+  def testTwoNetworksInAnotherOrder(self):
+    # matched by the names of the variables
+    bnmin = gum.fastBN("A->C<-B")
+    bnmin.cpt("A").fillWith([0.1, 0.6])
+    bnmin.cpt("B").fillWith([0.3, 0.2])
+    bnmin.cpt("C").fillWith(0.2)
+    bnmax = gum.fastBN("B->C<-A")
+    self.assertNotEqual(bnmax.cpt("C").names, bnmin.cpt("C").names)
+    bnmax.cpt("A").fillWith([0.4, 0.9])
+    bnmax.cpt("B").fillWith([0.7, 0.85])
+    bnmax.cpt("C")[{"A": 0, "B": 0}] = [0.7, 0.7]
+    bnmax.cpt("C")[{"A": 1, "B": 0}] = [0.75, 0.75]
+    bnmax.cpt("C")[{"A": 0, "B": 1}] = [0.8, 0.8]
+    bnmax.cpt("C")[{"A": 1, "B": 1}] = [0.85, 0.85]
+    cn = gum.CredalNet(bnmin, bnmax)
+    self.assertEqual(cn.maxBN().cpt("A").tolist(), [0.4, 0.9])
+    self.assertEqual(cn.maxBN().cpt("B").tolist(), [0.7, 0.85])
+    self.assertEqual(cn.maxBN().cpt("C")[{"A": 1, "B": 0}].tolist(), [0.75, 0.75])
+    self.assertEqual(self._sortedVertices(cn.srcCredalSets()[cn.idFromName("A")][0]), [[0.1, 0.9], [0.4, 0.6]])
+
+    # the message gives the cause
+    bn = gum.fastBN("A{yes|no}->B")
+    for wrong, message in (
+      ("A{yes|no}", "'B' is in only one"),
+      ("A{yes|no}->B->C", "'C' is in only one"),
+      ("A{no|yes}->B", "the variable 'A' is not the same"),
+      ("A{yes|no};B", "the parents of 'B'"),
+    ):
+      with self.subTest(wrong=wrong), self.assertRaisesRegex(gum.InvalidArgument, message):
+        gum.CredalNet(bn, gum.fastBN(wrong))
+
+  def testVerticesComputedWhenNeeded(self):
+    bnmin = gum.fastBN("A{0|1}->B{0|1}")
+    bnmin.cpt("A").fillWith([0.2, 0.6])
+    bnmin.cpt("B")[:] = [[0.1, 0.8], [0.6, 0.6]]  # given A=1: lower bounds summing to more than 1
+    bnmax = gum.BayesNet(bnmin)
+    bnmax.cpt("A").fillWith([0.4, 0.8])
+    bnmax.cpt("B")[:] = [[0.2, 0.9], [0.7, 0.7]]
+    cn = gum.CredalNet(bnmin, bnmax)
+    self.assertEqual(self._sortedVertices(cn.srcCredalSets()[cn.idFromName("A")][0]), [[0.2, 0.8], [0.4, 0.6]])
+    self.assertEqual(cn.srcCredalSets()[cn.idFromName("B")][1], [])  # no vertex
+    cn.saveGUMstring()  # saved as given
+    with self.assertRaises(gum.InvalidArgument):
+      cn.checkCredalSets()
+    with self.assertRaises(gum.InvalidArgument):
+      gum.CNMonteCarloSampling(cn)
+    cn.setInterval("B", 1, [0.3, 0.5], [0.5, 0.7])
+    cn.checkCredalSets()
+    gum.CNMonteCarloSampling(cn).makeInference()
+    with self.assertRaises(gum.CPTError):
+      cn.setInterval("B", 1, [0.5, 0.5], [0.4, 0.7])
+
+  def testCredalSetSpecification(self):
+    cn = gum.CredalNet()
+    a = cn.addVariable("A", 2)
+    c = cn.addVariable("C", 3)
+    cn.addArc(a, c)
+    cn.setInterval(a, 0, [0.2, 0.6], [0.4, 0.8])
+    cn.setVertices(c, 0, [[0.2, 0.3, 0.5], [0.4, 0.4, 0.2]])
+    cn.setLinearConstraints(c, 1, "2 * P(0) <= P(1)")
+    self.assertEqual(cn.credalSetSpecification("A", 0), gum.CredalNet.CredalSetSpecification_Intervals)
+    self.assertEqual(cn.credalSetSpecification(c, 0), gum.CredalNet.CredalSetSpecification_Vertices)
+    self.assertEqual(cn.credalSetSpecification("C", 1), gum.CredalNet.CredalSetSpecification_LinearConstraints)
+    self.assertEqual(cn.linearConstraints("C", 1), ([[2.0, -1.0, 0.0]], [0.0], [], []))
+    with self.assertRaises(gum.OperationNotAllowed):
+      cn.linearConstraints("C", 0)
+    with self.assertRaises(gum.OutOfBounds):
+      cn.credalSetSpecification("C", 3)
+    read = gum.CredalNet()
+    read.loadGUMstring(cn.saveGUMstring())
+    self.assertEqual(read.credalSetSpecification("C", 1), gum.CredalNet.CredalSetSpecification_LinearConstraints)
+    self.assertEqual(read.linearConstraints("C", 1), cn.linearConstraints("C", 1))
+
+  def testEntryAsDictOfParents(self):
+    # the row of a credal set given by the values of the parents (labels or indices)
+    bn = gum.fastBN("A{no|yes}->C{low|mid|high}<-B{b0|b1|b2}")
+    cn = gum.CredalNet(bn, bn)
+    row = {"A": "yes", "B": "b2"}  # row 1 + 2 * 2 = 5 of the CPT of C (A varies first)
+    ins = cn.cptInstantiation(cn.idFromName("C")).fromdict(row)
+
+    cn.setVertices("C", row, [[0.2, 0.3, 0.5], [0.4, 0.4, 0.2]])
+    self.assertEqual(cn.credalSetSpecification("C", 5), gum.CredalNet.CredalSetSpecification_Vertices)
+    self.assertEqual(cn.credalSetSpecification("C", {"A": 1, "B": 2}), gum.CredalNet.CredalSetSpecification_Vertices)
+    self.assertEqual(cn.credalSetSpecification("C", ins), gum.CredalNet.CredalSetSpecification_Vertices)
+    self.assertEqual(cn.srcCredalSets()[cn.idFromName("C")][5], [[0.2, 0.3, 0.5], [0.4, 0.4, 0.2]])
+
+    cn.setInterval("C", {"A": "no", "B": "b0"}, [0.1, 0.2, 0.3], [0.5, 0.6, 0.7])
+    self.assertEqual(cn.credalSetSpecification("C", 0), gum.CredalNet.CredalSetSpecification_Intervals)
+    self.assertEqual(cn.minBN().cpt("C")[{"A": "no", "B": "b0"}].tolist(), [0.1, 0.2, 0.3])
+
+    cn.setLinearConstraints("C", {"A": "yes", "B": "b0"}, "2 * P(low) <= P(mid)")
+    self.assertEqual(cn.credalSetSpecification("C", 1), gum.CredalNet.CredalSetSpecification_LinearConstraints)
+    for entry in [1, {"A": "yes", "B": "b0"}, cn.cptInstantiation(cn.idFromName("C")).fromdict({"A": 1, "B": 0})]:
+      self.assertEqual(cn.linearConstraints("C", entry), ([[2.0, -1.0, 0.0]], [0.0], [], []))
+      self.assertEqual(cn.linearConstraintsToString("C", entry), ("2 * P(low) <= P(mid)",))
+
+    # the deprecated setCPT and fillConstraint forward the dict
+    with warnings.catch_warnings():
+      warnings.simplefilter("ignore", DeprecationWarning)
+      cn.setCPT("C", {"A": "no", "B": "b1"}, [[0.1, 0.1, 0.8]])
+    self.assertEqual(cn.credalSetSpecification("C", 2), gum.CredalNet.CredalSetSpecification_Vertices)
+
+    # every parent, and only the parents
+    with self.assertRaises(gum.InvalidArgument):
+      cn.setVertices("C", {"A": "yes"}, [[0.2, 0.3, 0.5]])
+    with self.assertRaises(gum.InvalidArgument):
+      cn.credalSetSpecification("C", {"A": "yes", "B": "b0", "C": "low"})
+    with self.assertRaises(gum.NotFound):
+      cn.credalSetSpecification("C", {"A": "yes", "Z": "b0"})
+    with self.assertRaises(gum.InvalidArgument):
+      cn.setInterval("A", {"B": "b0"}, [0.1, 0.2], [0.5, 0.6])
+    # a root: the empty dict
+    self.assertEqual(cn.credalSetSpecification("A", {}), gum.CredalNet.CredalSetSpecification_Intervals)
+
+  def testNodesByName(self):
+    byName, byId = gum.CredalNet(), gum.CredalNet()
+    for cn in (byName, byId):
+      cn.addVariable("A", 2)
+      cn.addVariable("X", 3)
+    a, x = byId.idFromName("A"), byId.idFromName("X")
+    byName.addArc("A", "X")
+    byId.addArc(a, x)
+    self.assertEqual(byName.srcBN().arcs(), {(a, x)})
+
+    sets = [[[0.2, 0.3, 0.5]], [[0.1, 0.1, 0.8], [0.4, 0.4, 0.2]]]
+    byName.setAllVertices("X", sets)
+    byId.setAllVertices(x, sets)
+    self.assertEqual(byName.srcCredalSets(), byId.srcCredalSets())
+    self.assertEqual(byName.minBN().cpt("X").tolist(), byId.minBN().cpt("X").tolist())
+    self.assertEqual(byName.domainSize("X"), 3)
+    self.assertEqual(byName.cptInstantiation("X").todict(), byId.cptInstantiation(x).todict())
+    self.assertEqual(byName.nodeType("X"), byId.nodeType(x))
+
+    for call in (
+      lambda: byName.addArc("X", "Z"),
+      lambda: byName.setAllVertices("Z", sets),
+      lambda: byName.domainSize("Z"),
+      lambda: byName.cptInstantiation("Z"),
+      lambda: byName.nodeType("Z"),
+    ):
+      with self.assertRaisesRegex(gum.NotFound, "no variable 'Z' in this model"):
+        call()
+
+  def testRowsAndSizesOutOfBounds(self):
+    bn = gum.fastBN("A->X[3]")
+    cn = gum.CredalNet(bn, bn)
+    x = cn.idFromName("X")
+    before = cn.srcCredalSets()
+    vertices = [[0.2, 0.3, 0.5]]
+    for name, call in {
+      "setVertices": lambda: cn.setVertices("X", 2, vertices),
+      "setInterval": lambda: cn.setInterval("X", 2, [0, 0, 0], [1, 1, 1]),
+      "setLinearConstraints": lambda: cn.setLinearConstraints("X", 2, "P(0) <= 0.5"),
+      "credalSetSpecification": lambda: cn.credalSetSpecification("X", 2),
+      "linearConstraints": lambda: cn.linearConstraints("X", 2),
+      "linearConstraintsToString": lambda: cn.linearConstraintsToString("X", 2),
+    }.items():
+      with self.subTest(method=name):
+        with self.assertRaisesRegex(gum.OutOfBounds, "the CPT of 'X' has 2 rows: no row 2"):
+          call()
+    for message, call in {
+      "1 credal sets given for 'X', whose CPT has 2 rows": lambda: cn.setAllVertices(x, [vertices]),
+      "1 lower bounds and 2 upper bounds given for 'X', whose CPT has 6 values": lambda: cn.setAllIntervals(
+        "X", [0], [1, 1]
+      ),
+      "1 lower bounds and 2 upper bounds given for 'X', which has 3 states": lambda: cn.setInterval(
+        "X", 0, [0], [1, 1]
+      ),
+    }.items():
+      with self.subTest(message=message):
+        with self.assertRaisesRegex(gum.SizeError, message):
+          call()
+    self.assertEqual(cn.srcCredalSets(), before)
 
   def testEntryAsIntegerOfNumpy(self):
     bn = gum.fastBN("A->C[3]<-B[3]")
@@ -241,6 +789,114 @@ class CredalNetTestCase(pyAgrumTestCase):
 
     with self.assertRaises(TypeError):
       cn.setInterval("C", numpy.float64(1), lower, upper)
+
+  def _constrained(self, variable, constraint):
+    """The indexes of the values of the variable whose probability is at most 0.5 with this constraint."""
+    bn = gum.BayesNet()
+    x = bn.add(variable)
+    cn = gum.CredalNet(bn, bn)
+    cn.setLinearConstraints(x, 0, constraint)
+    A, b, Aeq, beq = cn.linearConstraints(x, 0)
+    self.assertEqual((len(A), b, Aeq, beq), (1, [0.5], [], []))
+
+    # the text of the constraint gives the same constraint again
+    again = gum.CredalNet(bn, bn)
+    again.setLinearConstraints(x, 0, cn.linearConstraintsToString(x, 0))
+    self.assertEqual(again.linearConstraints(x, 0), (A, b, Aeq, beq))
+    return [i for i, c in enumerate(A[0]) if c == 1]
+
+  def testLabelsInConstraintsAsText(self):
+    def labels(*names):
+      return gum.LabelizedVariable("X", "", list(names))
+
+    # a label is read as it is written, with or without quotes
+    for names in (
+      ["-1", "0", "+1"],
+      ["True", "False", "None"],
+      ["0.1", "0.10", "1000.0", "1e3", "10", "1_0"],
+      ["x-1", "x", "é"],
+    ):
+      for i, name in enumerate(names):
+        for text in (f"P({name}) <= 0.5", f"P( {name} )<=0.5", f"  P('{name}') <= 0.5"):
+          with self.subTest(text=text):
+            self.assertEqual(self._constrained(labels(*names), text), [i])
+
+    # these ones need the quotes
+    names = ["a b", "if", "]0;1]"]
+    for i, name in enumerate(names):
+      with self.subTest(label=name):
+        self.assertEqual(self._constrained(labels(*names), f'P("{name}") <= 0.5'), [i])
+        with self.assertRaises(gum.ArgumentError):
+          self._constrained(labels(*names), f"P({name}) <= 0.5")
+
+    # a number which is not written as the label
+    self.assertEqual(self._constrained(gum.IntegerVariable("X", "", [-3, 0, 3]), "P(- 3) <= 0.5"), [0])
+    self.assertEqual(self._constrained(gum.IntegerVariable("X", "", [-3, 0, 3]), "P(+3) <= 0.5"), [2])
+    self.assertEqual(self._constrained(labels("0.5", "1.5"), "P(1.50) <= 0.5"), [1])
+
+    with self.assertRaises(gum.NotFound):
+      self._constrained(labels("0", "1"), "P(-1) <= 0.5")
+
+  def testUnreadableConstraintsAsText(self):
+    bn = gum.fastBN("X{a|b}")
+    cn = gum.CredalNet(bn, bn)
+    before = cn.srcCredalSets()
+    for text in (
+      "P(a) <= " + "9" * 400,
+      "+".join(["P(a)"] * 20000) + " <= 1",
+      "-" * 20000 + "P(a) <= 1",
+      "(" * 1000 + "P(a)" + ")" * 1000 + " <= 1",
+      "P(a) <= \0",
+      "P(a, b) <= 1",
+      "P(a + b) <= 1",
+    ):
+      with self.subTest(text=text[:20]):
+        with self.assertRaises(gum.ArgumentError):
+          cn.setLinearConstraints("X", 0, text)
+    self.assertEqual(cn.srcCredalSets(), before)
+
+  def testLinearConstraintsToStringRoundTrip(self):
+    # the text, its rows, their rendering, the rows of the rendering: the same constraints
+    labels = ["low", "très haut", "01", "if", "mid"]
+    bn = gum.BayesNet()
+    bn.add(gum.LabelizedVariable("V", "V", labels))
+    bn.cpt("V").fillWith(0.2)
+    texts = [
+      "2 * P(low) <= P(mid)",
+      "0.1 <= P(low) <= 0.5",
+      'P("très haut") >= 0.05',
+      'P("01") + P("if") <= P(mid) + 0.3',
+      "P(mid) >= 0",
+      "0 <= P(low) + P(mid) <= 0.9",
+      'P(low) + P("très haut") == 2 * P(mid)',
+    ]
+    cn = gum.CredalNet(bn, bn)
+    cn.setLinearConstraints("V", 0, texts)
+    rendered = cn.linearConstraintsToString("V", 0)
+    self.assertEqual(rendered, tuple(texts))
+    again = gum.CredalNet(bn, bn)
+    again.setLinearConstraints("V", 0, rendered)
+    self.assertEqual(again.linearConstraints("V", 0), cn.linearConstraints("V", 0))
+    self.assertEqual(
+      self._sortedVertices(again.srcCredalSets()[again.idFromName("V")][0]),
+      self._sortedVertices(cn.srcCredalSets()[cn.idFromName("V")][0]),
+    )
+
+  def testDefinitionChecks(self):
+    # vertices are distributions, interval bounds are brought back into [0, 1], NaN is refused
+    bn = gum.fastBN("A->B")
+    cn = gum.CredalNet(bn, bn)
+    with self.assertRaises(gum.CPTError):
+      cn.setVertices("A", 0, [[-0.5, 1.5]])
+    with self.assertRaises(gum.InvalidArgument):
+      cn.setInterval("A", 0, [float("nan"), 0.2], [0.9, 0.8])
+    cn.setInterval("A", 0, [-0.5, 0.2], [1.5, 0.8])
+    self.assertEqual(cn.minBN().cpt("A").tolist(), [0.0, 0.2])
+    self.assertEqual(cn.maxBN().cpt("A").tolist(), [1.0, 0.8])
+    with self.assertRaises(gum.InvalidArgument):
+      cn.contaminate(2, False)
+    with self.assertRaises(gum.InvalidArgument):
+      cn.setLinearConstraints("A", 0, [[1, 0]], [float("inf")])
 
 
 ts = unittest.TestSuite()

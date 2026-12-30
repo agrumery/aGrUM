@@ -40,7 +40,7 @@
 
 %define ADD_CNINFERENCE_DOC(classname...)
 
-%feature("docstring") gum::credal::classname::dynamicExpMax
+%feature("docstring") gum::credal::classname::dynamicExpectationMax
 "
 Get the upper dynamic expectation of a given variable prefix.
 
@@ -55,7 +55,7 @@ float
     a constant reference to the variable upper expectation over all time steps.
 "
 
-%feature("docstring") gum::credal::classname::dynamicExpMin
+%feature("docstring") gum::credal::classname::dynamicExpectationMin
 "
 Get the lower dynamic expectation of a given variable prefix.
 
@@ -162,7 +162,7 @@ int
     the inference type
 "
 
-%feature("docstring") gum::credal::classname::CN
+%feature("docstring") gum::credal::classname::credalNet
 "
 Return the credal network used by this inference engine.
 

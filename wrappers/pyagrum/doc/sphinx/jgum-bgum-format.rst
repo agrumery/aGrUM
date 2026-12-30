@@ -328,6 +328,15 @@ MRF Python usage
    mrf3.loadGUMstring(s)
 
 
+  - ``{"vertices": [...]}``: its vertices, each one a distribution over the values of the variable;
+  - ``{"min": [...], "max": [...]}``: the lower and upper probabilities of the values of the variable;
+  - ``{"A": [...], "b": [...], "Aeq": [...], "beq": []}``: the linear constraints ``A x <= b`` and ``Aeq x = beq`` on
+    the probabilities ``x`` of the values of the variable (one row per constraint, one column per value).
+
+  A credal set is written as it was given (:meth:`~pyagrum.CredalNet.credalSetSpecification`): by its vertices
+  (:meth:`~pyagrum.CredalNet.setVertices`), its intervals (the constructors, :meth:`~pyagrum.CredalNet.setInterval`...)
+  or its linear constraints (:meth:`~pyagrum.CredalNet.setLinearConstraints`).
+
 Binary format (BGUM)
 --------------------
 

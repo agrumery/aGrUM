@@ -26,6 +26,6 @@ by the seed of the inference and the index of the sample, so the result does not
 
 **Dynamic networks.** For a dynamic credal network whose variables are named ``X_0``, ``X_1``, ... ``X_T``, the
 default drawing is independent for each time slice (the dynamic strong extension of :cite:`hourbracq2013dynamic`).
-With ``setRepetitiveInd(True)``, the slices of a variable whose tables have the same size share their drawing (one
+With ``setRepetitiveIndependence(True)``, the slices of a variable whose tables have the same size share their drawing (one
 drawing for the slice 0, one for the transition, reused by the later slices): the dynamic repetitive extension, a
 subset of the strong one, which assumes a precise but ill-known transition model that does not change over time.

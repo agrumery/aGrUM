@@ -557,7 +557,7 @@ namespace gum {
        * time
        * steps.
        */
-      const std::vector< GUM_SCALAR >& dynamicExpMin(std::string_view varName) const;
+      const std::vector< GUM_SCALAR >& dynamicExpectationMin(std::string_view varName) const;
 
       /**
        * Get the upper dynamic expectation of a given variable prefix (without
@@ -570,7 +570,17 @@ namespace gum {
        * time
        * steps.
        */
-      const std::vector< GUM_SCALAR >& dynamicExpMax(std::string_view varName) const;
+      const std::vector< GUM_SCALAR >& dynamicExpectationMax(std::string_view varName) const;
+
+      /// @deprecated deprecated after 3.5.1: use dynamicExpectationMin
+      [[deprecated("dynamicExpMin is deprecated after 3.5.1, use dynamicExpectationMin "
+                   "instead")]] const std::vector< GUM_SCALAR >&
+          dynamicExpMin(std::string_view varName) const;
+
+      /// @deprecated deprecated after 3.5.1: use dynamicExpectationMax
+      [[deprecated("dynamicExpMax is deprecated after 3.5.1, use dynamicExpectationMax "
+                   "instead")]] const std::vector< GUM_SCALAR >&
+          dynamicExpMax(std::string_view varName) const;
 
       /**
        * Get the vertice of a given node id.

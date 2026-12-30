@@ -1,3 +1,4 @@
+# currentNodeType is deprecated after 3.5.1: this example uses nodeType
 import pyagrum as gum
 
 bn = gum.fastBN("A->B")
@@ -7,6 +8,5 @@ bnmax.cpt("A").fillWith([0.4, 0.8])
 bnmin.cpt("B")[:] = [[0.1, 0.7], [0.5, 0.3]]
 bnmax.cpt("B")[:] = [[0.3, 0.9], [0.7, 0.5]]
 cn = gum.CredalNet(bnmin, bnmax)
-cn.intervalToCredal()
-cn.currentNodeType(cn.src_bn().idFromName("B")) == gum.CredalNet.NodeType_Credal
+cn.nodeType(cn.srcBN().idFromName("B")) == gum.CredalNet.NodeType_Credal
 # True

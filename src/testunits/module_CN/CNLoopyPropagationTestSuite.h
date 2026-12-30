@@ -279,13 +279,13 @@ namespace gum_tests {
     }*/
     /*
             try {
-              //std::vector< double >  ekm_inf ( mcs.dynamicExpMin ( "km" ) );
-              //std::vector< double >  ekm_sup ( mcs.dynamicExpMax ( "km" ) );
-              //std::vector< double >  elo_inf ( mcs.dynamicExpMin ( "lo" ) );
-              //std::vector< double >  elo_sup ( mcs.dynamicExpMax ( "lo" ) );
-              //std::vector< double >  etemp_inf ( lp.dynamicExpMin ( "temp" )
+              //std::vector< double >  ekm_inf ( mcs.dynamicExpectationMin ( "km" ) );
+              //std::vector< double >  ekm_sup ( mcs.dynamicExpectationMax ( "km" ) );
+              //std::vector< double >  elo_inf ( mcs.dynamicExpectationMin ( "lo" ) );
+              //std::vector< double >  elo_sup ( mcs.dynamicExpectationMax ( "lo" ) );
+              //std::vector< double >  etemp_inf ( lp.dynamicExpectationMin ( "temp" )
        );
-              //std::vector< double >  etemp_sup ( lp.dynamicExpMax ( "temp" )
+              //std::vector< double >  etemp_sup ( lp.dynamicExpectationMax ( "temp" )
        );
             } catch ( gum::Exception & ) {
               CHECK( false );
@@ -424,8 +424,8 @@ namespace gum_tests {
       fromFile.makeInference();
 
       for (const auto& elt: modals) {
-        CHECK(fromFile.dynamicExpMin(elt.first) == direct.dynamicExpMin(elt.first));
-        CHECK(fromFile.dynamicExpMax(elt.first) == direct.dynamicExpMax(elt.first));
+        CHECK(fromFile.dynamicExpectationMin(elt.first) == direct.dynamicExpectationMin(elt.first));
+        CHECK(fromFile.dynamicExpectationMax(elt.first) == direct.dynamicExpectationMax(elt.first));
       }
 
       TemporaryFile marginals(".marginals");
@@ -657,9 +657,9 @@ namespace gum_tests {
       const auto& name = cn->current_bn().variable(node).name();
       CHECK(again.expectationMin(node) == doctest::Approx(fresh.expectationMin(node)));
       CHECK(again.expectationMax(node) == doctest::Approx(fresh.expectationMax(node)));
-      CHECK(again.dynamicExpMin(name) == fresh.dynamicExpMin(name));
-      CHECK(again.dynamicExpMax(name) == fresh.dynamicExpMax(name));
-      CHECK(again.vertices(node) == fresh.vertices(node));
+      CHECK(again.dynamicExpectationMin(name) == fresh.dynamicExpectationMin(name));
+      CHECK(again.dynamicExpectationMax(name) == fresh.dynamicExpectationMax(name));
+      CHECK(again.posteriorVertices(node) == fresh.posteriorVertices(node));
     }
     clearCNet();
   }
@@ -678,7 +678,7 @@ namespace gum_tests {
     bn.cpt("E").fillWith({0.7, 0.3, 0.2, 0.8, 0.35, 0.65, 0.15, 0.85});
     bn.cpt("F").fillWith({0.95, 0.05, 0.5, 0.5, 0.6, 0.4, 0.1, 0.9});
     gum::credal::CredalNet< double > cnet(bn, bn);
-    cnet.bnToCredal(0.8, false);
+    cnet.contaminate(0.8, false);
     cnet.computeBinaryCPTMinMax();
 
     const auto evidence = std::map< std::string, std::vector< double > >{{"F", {0.0, 1.0}}};

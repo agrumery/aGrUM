@@ -120,7 +120,8 @@ namespace gum {
 
       _output_ = std::vector< std::vector< GUM_SCALAR > >();
 
-      _vertex_ = std::vector< GUM_SCALAR >(card);
+      _vertex_    = std::vector< GUM_SCALAR >(card);
+      _vertexMin_ = std::vector< GUM_SCALAR >(card);
 
       _state_ = _states_::Hup;
 
@@ -157,6 +158,7 @@ namespace gum {
       _input_.clear();
       _output_.clear();
       _vertex_.clear();
+      _vertexMin_.clear();
       _insertedModals_.clear();
 
       _insertedVertices_.clear();
@@ -178,7 +180,9 @@ namespace gum {
       _insertedVertices_.clear();
       _output_.clear();
       _vertex_.clear();
+      _vertexMin_.clear();
       _vertex_.resize(_card_, 0);
+      _vertexMin_.resize(_card_, 0);
 
       _volume_   = 0;
       _vertices_ = 0;
@@ -199,6 +203,7 @@ namespace gum {
         _state_ = _states_::none;
         _card_  = 0;
         _vertex_.clear();
+        _vertexMin_.clear();
       }
     }
 
@@ -224,7 +229,8 @@ namespace gum {
       _input_[modal * 2 + 1][0]         = max;
       _input_[modal * 2 + 1][modal + 1] = -1;
 
-      _vertex_[modal] = max;
+      _vertex_[modal]    = max;
+      _vertexMin_[modal] = min;
 
       _insertedModals_.insert(int(modal));
 
@@ -320,49 +326,12 @@ namespace gum {
         return;
       }
 
-      // not precise point probability, initialize lrs
-
-      _initLrs_();
-
-      /* We initiate reverse search from this dictionary       */
-      /* getting new dictionaries until the search is complete */
-      /* User can access each output line from output which is */
-      /* vertex/ray/facet from the lrs_mp_vector output         */
-      /* prune is TRUE if tree should be pruned at current node */
-
-      // pruning is not used
-
-      std::vector< int64_t > Num; /* numerators of all vertices */
-      std::vector< int64_t > Den; /* denominators of all vertices */
-
-      do {
-        for (decltype(_dic_->d) col = 0, end = _dic_->d; col <= end; col++)
-          if (lrs_getsolution(_dic_, _dat_, _lrsOutput_, col)) {
-            // iszero macro could be used here for the test on right
-            if (_dat_->hull
-                || ((((_lrsOutput_[0])[0] == 2 || (_lrsOutput_[0])[0] == -2)
-                     && (_lrsOutput_[0])[1] == 0)
-                        ? 1L
-                        : 0L)) {
-              GUM_ERROR(FatalError,
-                        "LRSWrapper< GUM_SCALAR >::H2V : asked for "
-                        "Q-hull computation or not reading a vertex !");
-            } else
-              for (decltype(_dat_->n) i = 1, end = _dat_->n; i < end; i++)
-                _getLRSWrapperOutput_(_lrsOutput_[i], _lrsOutput_[0], Num, Den);
-          }
-      } while (lrs_getnextbasis(&_dic_, _dat_, 0L));
-
-      auto                      vtx = Num.size();
-      std::vector< GUM_SCALAR > vertex(_card_);
-
-      for (decltype(vtx) i = 1; i <= vtx; i++) {
-        vertex[(i - 1) % _card_] = GUM_SCALAR(Num[i - 1] * 1.0 / Den[i - 1]);
-
-        if (i % _card_ == 0) {
-          _output_.push_back(vertex);
-          _vertices_++;
-        }
+      GUM_SCALAR sumMin = 0;
+      for (const auto elem: _vertexMin_)
+        sumMin += elem;
+      if (gum::isCloseToOne(sumMin, GUM_SCALAR(config().epsilonStandard()))) {
+        _output_ = std::vector< std::vector< GUM_SCALAR > >(1, _vertexMin_);
+        return;
       }
 
       _freeLrs_();
@@ -592,7 +561,7 @@ namespace gum {
     }
 
     template < GUM_Numeric GUM_SCALAR >
-    void LRSWrapper< GUM_SCALAR >::_initLrs_() {
+    bool LRSWrapper< GUM_SCALAR >::_initLrs_() {
       if (_state_ != _states_::H2Vready && _state_ != _states_::V2Hready)
         GUM_ERROR(OperationNotAllowed,
                   "LRSWrapper< GUM_SCALAR >:: _initLrs_ : not ready, current state "
@@ -634,8 +603,10 @@ namespace gum {
       _fill_();
 
       /* Pivot to a starting dictionary */
+      // without freeing lrs here, every later use of lrs would fail
       if (!lrs_getfirstbasis(&_dic_, _dat_, &_Lin_, 0L)) {
-        GUM_ERROR(FatalError, "LRSWrapper< GUM_SCALAR >:: _initLrs_ : failed lrs_getfirstbasis");
+        _freeLrs_();
+        return false;
       }
 
       /* There may have been column redundancy */
@@ -655,6 +626,7 @@ namespace gum {
           GUM_ERROR(FatalError, "LRSWrapper< GUM_SCALAR >:: _initLrs_ : redundant columns !")
         }
       }
+      return true;
     }
 
     template < GUM_Numeric GUM_SCALAR >

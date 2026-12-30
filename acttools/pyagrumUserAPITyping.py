@@ -87,4 +87,4 @@ assert_type(gum.loadKTBN("model.jgum"), gum.KTBN)
 assert_type(gum.ShaferShenoyLIMIDInference(gum.fastID("A->*D->$U")).reversePartialOrder(), list[set[int]])
 
 cn = gum.CredalNet(bn, bn)
-assert_type(cn.credalNet_currentCpt(), dict[int, list[list[list[float]]]])
+assert_type(cn.workingCredalSets(), dict[int, list[list[list[float]]]])

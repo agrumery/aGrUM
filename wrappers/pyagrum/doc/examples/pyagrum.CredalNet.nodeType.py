@@ -7,6 +7,5 @@ bnmax.cpt("A").fillWith([0.4, 0.8])
 bnmin.cpt("B")[:] = [[0.1, 0.7], [0.5, 0.3]]
 bnmax.cpt("B")[:] = [[0.3, 0.9], [0.7, 0.5]]
 cn = gum.CredalNet(bnmin, bnmax)
-cn.intervalToCredal()
-cn.nodeType(cn.src_bn().idFromName("A")) == gum.CredalNet.NodeType_Credal
+cn.nodeType(cn.srcBN().idFromName("A")) == gum.CredalNet.NodeType_Credal
 # True

@@ -71,3 +71,5 @@ from pyagrum.deprecated import deprecated_arg as _deprecated_arg
 
 /* extraction of the API for all wrappers */
 %include "aGrUM_wrap_CN.i"
+
+%include "gum_functions_CN.i"

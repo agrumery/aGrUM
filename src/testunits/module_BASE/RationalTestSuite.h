@@ -98,4 +98,19 @@ namespace gum_tests {
           < 1e-6);
   }
 
+  // a number that is not finite has no continued fraction: the loop used to never stop on NaN
+  GUM_TEST(ContinuedFracFirstNotFinite) {
+    int64_t num = 0, den = 0;
+    for (const double x: {std::numeric_limits< double >::quiet_NaN(),
+                          std::numeric_limits< double >::infinity(),
+                          -std::numeric_limits< double >::infinity()}) {
+      CAPTURE(x);
+      CHECK_THROWS_AS(gum::Rational< double >::continuedFracFirst(num, den, x),
+                      const gum::InvalidArgument&);
+    }
+    gum::Rational< double >::continuedFracFirst(num, den, 0.25);
+    CHECK_EQ(num, int64_t(1));
+    CHECK_EQ(den, int64_t(4));
+  }
+
 }   // namespace gum_tests

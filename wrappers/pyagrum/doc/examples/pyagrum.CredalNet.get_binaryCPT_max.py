@@ -7,7 +7,8 @@ bnmax.cpt("A").fillWith([0.4, 0.8])
 bnmin.cpt("B")[:] = [[0.1, 0.7], [0.5, 0.3]]
 bnmax.cpt("B")[:] = [[0.3, 0.9], [0.7, 0.5]]
 cn = gum.CredalNet(bnmin, bnmax)
-cn.intervalToCredal()
-cn.computeBinaryCPTMinMax()
-[[round(p, 4) for p in x] for x in cn.get_binaryCPT_max()]
-# [[0.8], [0.9, 0.5]]
+ie = gum.CNLoopyPropagation(cn)
+# get_binaryCPT_max is deprecated after 3.5.1: the inference computes the bounds itself
+ie.makeInference()
+[round(p, 4) for p in ie.posteriorMin("B").tolist()], [round(p, 4) for p in ie.posteriorMax("B").tolist()]
+# ([0.34, 0.38], [0.62, 0.66])

@@ -47,6 +47,8 @@
  * @author Matthieu HOURBRACQ and Pierre-Henri WUILLEMIN(_at_LIP6)
  */
 
+#include <cmath>
+
 // To help IDE Parsers
 #include <agrum/agrum.h>
 
@@ -123,6 +125,8 @@ namespace gum {
                                                   int64_t&          denominator,
                                                   const GUM_SCALAR& number,
                                                   const double&     zero) {
+    if (!std::isfinite(number))   // the loop below would never stop
+      GUM_ERROR(InvalidArgument, "continuedFracFirst: " << number << " is not finite")
     const GUM_SCALAR pnumber = (number > 0) ? number : -number;
 
     /// reciprocal over iterations

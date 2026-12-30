@@ -115,6 +115,74 @@ def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[pyagrum.Tenso
   raise TypeError("Parameter must be a dict or a list, not %s"%(type(evidces)))
   If an element of ``evs`` raises an exception, the elements before it are already applied.
 
+def dynamicExpMin(self, varName: str) -> tuple[float, ...]:
+  """
+  Get the lower dynamic expectation of a given variable prefix.
+
+  Parameters
+  ----------
+  varName : str
+      the variable name prefix which lower expectation we want.
+
+  Returns
+  -------
+  tuple[float, ...]
+      the lower expectation of the variable at each time step.
+
+  Warnings
+  --------
+  ``dynamicExpMin`` is deprecated after 3.5.1, use `pyagrum.CNMonteCarloSampling.dynamicExpectationMin` instead.
+  """
+  import warnings
+
+  warnings.warn(
+    "dynamicExpMin is deprecated after 3.5.1, use dynamicExpectationMin instead", DeprecationWarning, stacklevel=2
+  )
+  return self.dynamicExpectationMin(varName)
+
+def dynamicExpMax(self, varName: str) -> tuple[float, ...]:
+  """
+  Get the upper dynamic expectation of a given variable prefix.
+
+  Parameters
+  ----------
+  varName : str
+      the variable name prefix which upper expectation we want.
+
+  Returns
+  -------
+  tuple[float, ...]
+      the upper expectation of the variable at each time step.
+
+  Warnings
+  --------
+  ``dynamicExpMax`` is deprecated after 3.5.1, use `pyagrum.CNMonteCarloSampling.dynamicExpectationMax` instead.
+  """
+  import warnings
+
+  warnings.warn(
+    "dynamicExpMax is deprecated after 3.5.1, use dynamicExpectationMax instead", DeprecationWarning, stacklevel=2
+  )
+  return self.dynamicExpectationMax(varName)
+
+def CN(self) -> pyagrum.CredalNet:
+  """
+  Return the credal network used by this inference engine.
+
+  Returns
+  -------
+  pyagrum.CredalNet
+      the credal network
+
+  Warnings
+  --------
+  ``CN`` is deprecated after 3.5.1, use `pyagrum.CNMonteCarloSampling.credalNet` instead.
+  """
+  import warnings
+
+  warnings.warn("CN is deprecated after 3.5.1, use credalNet instead", DeprecationWarning, stacklevel=2)
+  return self.credalNet()
+
 %}
 }
 %enddef
@@ -178,3 +246,660 @@ def saveInference(self, path: str) -> None:
   self._saveInference(path)
 %}
 }
+
+// the deprecated members of CredalNet are defined in %pythoncode (with a DeprecationWarning)
+%ignore gum::credal::CredalNet::src_bn;
+%ignore gum::credal::CredalNet::current_bn;
+%ignore gum::credal::CredalNet::credalNet_srcCpt;
+%ignore gum::credal::CredalNet::credalNet_currentCpt;
+%ignore gum::credal::CredalNet::get_binaryCPT_min;
+%ignore gum::credal::CredalNet::get_binaryCPT_max;
+%ignore gum::credal::CredalNet::computeBinaryCPTMinMax;
+%ignore gum::credal::CredalNet::hasComputedBinaryCPTMinMax;
+%ignore gum::credal::CredalNet::saveBNsMinMax;
+%ignore gum::credal::CredalNet::setCPTs;
+%ignore gum::credal::CredalNet::setCPT;
+%ignore gum::credal::CredalNet::fillConstraints;
+%ignore gum::credal::CredalNet::fillConstraint;
+%ignore gum::credal::CredalNet::instantiation;
+%ignore gum::credal::CredalNet::bnToCredal;
+%ignore gum::credal::CredalNet::intervalToCredal;
+%ignore gum::credal::CredalNet::idmLearning;
+%ignore gum::credal::CredalNet::approximatedBinarization;
+%ignore gum::credal::CredalNet::currentNodeType;
+%ignore gum::credal::CredalNet::NodeType::Indic;
+%ignore gum::credal::CredalNet::epsilonMin;
+%ignore gum::credal::CredalNet::epsilonMax;
+%ignore gum::credal::CredalNet::epsilonMean;
+// the linear constraints of a credal set: a tuple (A, b, Aeq, beq) in Python (%pythoncode)
+// the struct only: the value CredalSetSpecification::LinearConstraints has the same name
+%rename("$ignore", %$isclass) gum::credal::CredalNet::LinearConstraints;
+%ignore gum::credal::CredalNet::linearConstraints;
+// the public setLinearConstraints (%pythoncode) accepts any sequence of numbers (numpy arrays...)
+%rename(_setLinearConstraints) gum::credal::CredalNet::setLinearConstraints;
+// the row of a credal set may be given in Python by the values of the parents (a dict)
+%pythonprepend gum::credal::CredalNet<double>::setVertices %{
+  args = _cnEntryArgs(self, args)
+%}
+%pythonprepend gum::credal::CredalNet<double>::setInterval %{
+  args = _cnEntryArgs(self, args)
+%}
+%pythonprepend gum::credal::CredalNet<double>::credalSetSpecification %{
+  args = _cnEntryArgs(self, args)
+%}
+%pythonprepend gum::credal::CredalNet<double>::linearConstraintsToString %{
+  args = _cnEntryArgs(self, args)
+%}
+%pythoncode %{
+def _cnEntry(cn, node, entry):
+  """The row of a credal set of node: an int, or an instantiation of its CPT (built from a dict {parent: value})."""
+  if not isinstance(entry, dict):
+    return entry.__index__() if hasattr(entry, "__index__") else entry  # an integer of numpy is not an int
+  bn = cn.srcBN()
+  id = bn.idFromName(node) if isinstance(node, str) else node
+  for name in entry:
+    bn.idFromName(name)  # NotFound if no variable has this name
+  parents = sorted(bn.variable(p).name() for p in bn.parents(id))
+  if sorted(entry) != parents:
+    raise pyagrum.InvalidArgument(
+      f"the credal sets of '{bn.variable(id).name()}' are given by the values of its parents {parents}, "
+      f"not {sorted(entry)}"
+    )
+  return cn.cptInstantiation(id).fromdict(entry)
+
+def _cnEntryArgs(cn, args):
+  """args (node, entry, ...) with the entry converted by _cnEntry."""
+  if len(args) > 1:
+    return (args[0], _cnEntry(cn, args[0], args[1]), *args[2:])
+  return args
+
+def _linearConstraintsFromText(labels, constraints):
+  """The rows (A, b, Aeq, beq) of linear constraints written with P(label), for a variable with these labels."""
+  import ast
+
+  n = len(labels)
+
+  def notLinear(text):
+    return pyagrum.ArgumentError(f"'{text}' is not a linear constraint on the probabilities P(label)")
+
+  def isNumber(node):
+    return isinstance(node, ast.Constant) and type(node.value) in (int, float)
+
+  def isSigned(node):
+    return isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub))
+
+  def index(node, text):
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+      label = node.value
+    else:
+      # the label as it is written (-1, 0.10, True...), before the value read by Python
+      label = ast.get_source_segment(text.strip(), node)
+      if label not in labels:
+        if isinstance(node, ast.Name):
+          label = node.id
+        elif isNumber(node):
+          label = str(node.value)
+        elif isSigned(node) and isNumber(node.operand):
+          label = str(-node.operand.value if isinstance(node.op, ast.USub) else node.operand.value)
+        else:
+          raise pyagrum.ArgumentError(f"'{text}': P(...) expects the label of a value")
+    if label not in labels:
+      raise pyagrum.NotFound(f"'{text}': '{label}' is not a label of the variable ({', '.join(labels)})")
+    return labels.index(label)
+
+  def linear(node, text):
+    # a linear expression as (coefficients of the probabilities, constant)
+    if isNumber(node):
+      try:
+        return [0.0] * n, float(node.value)
+      except OverflowError:
+        raise pyagrum.ArgumentError(f"'{text}': a number is too large") from None
+    if isSigned(node):
+      coefs, cst = linear(node.operand, text)
+      sign = -1.0 if isinstance(node.op, ast.USub) else 1.0
+      return [sign * c for c in coefs], sign * cst
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "P":
+      if len(node.args) != 1 or node.keywords:
+        raise pyagrum.ArgumentError(f"'{text}': P(...) expects one label")
+      coefs = [0.0] * n
+      coefs[index(node.args[0], text)] = 1.0
+      return coefs, 0.0
+    if isinstance(node, ast.BinOp):
+      lc, lk = linear(node.left, text)
+      rc, rk = linear(node.right, text)
+      if isinstance(node.op, (ast.Add, ast.Sub)):
+        s = 1.0 if isinstance(node.op, ast.Add) else -1.0
+        return [x + s * y for x, y in zip(lc, rc)], lk + s * rk
+      if isinstance(node.op, ast.Mult) and not any(lc):
+        return [lk * y for y in rc], lk * rk
+      if isinstance(node.op, ast.Mult) and not any(rc):
+        return [rk * x for x in lc], rk * lk
+      if isinstance(node.op, ast.Div) and not any(rc) and rk != 0:
+        return [x / rk for x in lc], lk / rk
+    raise notLinear(text)
+
+  A, b, Aeq, beq = [], [], [], []
+  for text in constraints:
+    try:
+      tree = ast.parse(text.strip(), mode="eval").body
+      if not isinstance(tree, ast.Compare):
+        raise pyagrum.ArgumentError(f"'{text}' is not a constraint: use <=, >= or ==")
+      sides = [linear(side, text) for side in [tree.left, *tree.comparators]]
+    except (SyntaxError, ValueError):  # ValueError: a null character, for some versions of Python
+      raise notLinear(text) from None
+    except (RecursionError, MemoryError):
+      raise pyagrum.ArgumentError(f"'{text[:40]}...': the constraint is too long or too nested") from None
+    # a chained comparison (0.1 <= P(a) <= 0.5) gives one row per comparison
+    for (lc, lk), op, (rc, rk) in zip(sides, tree.ops, sides[1:]):
+      diff = [x - y for x, y in zip(lc, rc)]
+      if isinstance(op, ast.LtE):
+        A.append(diff)
+        b.append(rk - lk)
+      elif isinstance(op, ast.GtE):
+        A.append([-d for d in diff])
+        b.append(lk - rk)
+      elif isinstance(op, ast.Eq):
+        Aeq.append(diff)
+        beq.append(rk - lk)
+      else:
+        raise pyagrum.ArgumentError(f"'{text}': only <=, >= and == are allowed")
+  # x + 0.0 turns the -0.0 given by the negations into 0.0
+  A, Aeq = ([[x + 0.0 for x in row] for row in rows] for rows in (A, Aeq))
+  return A, [x + 0.0 for x in b], Aeq, [x + 0.0 for x in beq]
+%}
+%{
+#include <agrum/CN/io/GUM/GumCNReader.h>
+#include <agrum/CN/io/GUM/GumCNWriter.h>
+%}
+// the bounds of the binary nodes (deprecated, defined in %pythoncode): the deprecated C++ methods are called by
+// these functions only (without the deprecation warning of the compiler)
+%{
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(_MSC_VER)
+#  pragma warning(push)
+#  pragma warning(disable : 4996)
+#endif
+static void pyagrumCNComputeBinaryCPTMinMax(gum::credal::CredalNet< double >& cn) { cn.computeBinaryCPTMinMax(); }
+
+static const std::vector< std::vector< double > >& pyagrumCNBinaryCPT(const gum::credal::CredalNet< double >& cn,
+                                                                       bool                                   lower) {
+  return lower ? cn.get_binaryCPT_min() : cn.get_binaryCPT_max();
+}
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic pop
+#elif defined(_MSC_VER)
+#  pragma warning(pop)
+#endif
+%}
+// the linear constraints of a credal set as a tuple of lists (A, b, Aeq, beq)
+%{
+static PyObject* pyagrumCNLinearConstraints(const gum::credal::CredalNet< double >::LinearConstraints& constraints) {
+  const auto vector = [](const std::vector< double >& v) {
+    PyObject* list = PyList_New(static_cast< Py_ssize_t >(v.size()));
+    for (std::size_t i = 0; i < v.size(); ++i)
+      PyList_SetItem(list, static_cast< Py_ssize_t >(i), PyFloat_FromDouble(v[i]));
+    return list;
+  };
+  const auto matrix = [&vector](const std::vector< std::vector< double > >& m) {
+    PyObject* list = PyList_New(static_cast< Py_ssize_t >(m.size()));
+    for (std::size_t i = 0; i < m.size(); ++i)
+      PyList_SetItem(list, static_cast< Py_ssize_t >(i), vector(m[i]));
+    return list;
+  };
+  PyObject* res = PyTuple_New(4);   // PyTuple_SetItem steals the references
+  PyTuple_SetItem(res, 0, matrix(constraints.A));
+  PyTuple_SetItem(res, 1, vector(constraints.b));
+  PyTuple_SetItem(res, 2, matrix(constraints.Aeq));
+  PyTuple_SetItem(res, 3, vector(constraints.beq));
+  return res;
+}
+%}
+%extend gum::credal::CredalNet<double> {
+  void _computeBinaryCPTMinMax() { pyagrumCNComputeBinaryCPTMinMax(*self); }
+  bool _hasComputedBinaryCPTMinMax() const { return pyagrumCNHasComputedBinaryCPTMinMax(*self); }
+  const std::vector< std::vector< double > >& _binaryCPT(bool lower) const { return pyagrumCNBinaryCPT(*self, lower); }
+
+  // the linear constraints of a credal set as a tuple of lists (A, b, Aeq, beq), for linearConstraints (%pythoncode)
+  PyObject* _linearConstraints(gum::NodeId id, gum::Idx entry) const {
+    return pyagrumCNLinearConstraints(self->linearConstraints(id, entry));
+  }
+  PyObject* _linearConstraints(gum::NodeId id, const gum::Instantiation& ins) const {
+    return pyagrumCNLinearConstraints(self->linearConstraints(id, ins));
+  }
+}
+
+  void loadGUMstring(const std::string& content) {
+    std::stringstream stream;
+    gum::credal::GumCNReader< double > reader(self);
+    auto nbErr = reader.proceedFromString(content);
+    reader.showElegantErrorsAndWarnings(stream);
+    if (nbErr > 0) {
+      reader.showErrorCounts(stream);
+      GUM_ERROR(gum::FatalError, stream.str())
+    }
+  }
+}
+%extend gum::credal::CredalNet<double> {
+  %pythoncode %{
+def setLinearConstraints(
+  self,
+  node: int | str,
+  entry: int | pyagrum.Instantiation | dict[str, int | str],
+  A: typing.Sequence[typing.Sequence[float]] | typing.Sequence[str] | str | None = None,
+  b: typing.Sequence[float] | None = None,
+  Aeq: typing.Sequence[typing.Sequence[float]] | None = None,
+  beq: typing.Sequence[float] | None = None,
+) -> None:
+  """
+  Set one credal set of a given node from linear constraints on its probabilities.
+
+  The credal set of the node X given an instantiation of its parents is the set of the vectors x of probabilities of
+  the values of X (positive, summing to 1) such that ``A x <= b`` and ``Aeq x = beq``. Its vertices are computed
+  and set as by `pyagrum.CredalNet.setVertices`. The vertices already set for this credal set are replaced.
+
+  The vertices are computed with fractions: each coefficient of the constraints is first rounded to a fraction, within
+  ``pyagrum.config['core','epsilonStandard']`` (1e-6 by default). A bound close to this value is distorted, a smaller
+  one may become 0. `pyagrum.CredalNet.setInterval` and `pyagrum.CredalNet.setAllIntervals` do not round their bounds.
+
+  The constraints can also be written as text, ``A`` being then a list of strings such as ``"2*P(c0) <= P(c1)"``:
+  ``P(label)`` is the probability of a value of X, the label being written as it is (``P(-1)``, ``P(0.10)``) or between
+  quotes, needed if it is not a Python expression (``P("a b")``, ``P("]0;1]")``). The probabilities are combined by
+  ``+``, ``-``, ``*`` and ``/`` with numbers and parentheses, compared by ``<=``, ``>=`` or ``==`` (chained
+  comparisons such as ``"0.1 <= P(c0) <= 0.5"`` are allowed).
+
+  Parameters
+  ----------
+  node : int | str
+      the id or the name of the node X
+  entry : int | pyagrum.Instantiation | dict[str, int | str]
+      the index of the instantiation of the parents (from 0 to K - 1, the node itself excluded), an instantiation
+      of the node and its parents (the value of the node is ignored), or the values of the parents
+      (``{name: label or index}``, every parent given)
+  A : list[list[float]] | list[str] | str | None
+      the coefficients of the inequalities: one row per inequality, one column per value of X (in the order of its
+      values); a numpy array is accepted. Or the constraints written as text (a string for a single one): ``b``,
+      ``Aeq`` and ``beq`` are then not given
+  b : list[float] | None
+      the right hand sides of the inequalities (one per row of ``A``)
+  Aeq : list[list[float]] | None
+      the coefficients of the equalities (same layout as ``A``)
+  beq : list[float] | None
+      the right hand sides of the equalities (one per row of ``Aeq``)
+
+  Raises
+  ------
+  pyagrum.InvalidArgument
+      If the sizes of ``A``, ``b``, ``Aeq`` and ``beq`` do not match, if the constraints have no solution, or if
+      ``entry`` is a dict which does not give exactly the parents.
+  pyagrum.OutOfBounds
+      If ``entry`` is an index which is not between 0 and K - 1.
+  pyagrum.OperationNotAllowed
+      If ``entry`` is an instantiation whose variables are not exactly the node and its parents.
+  pyagrum.ArgumentError
+      If a constraint written as text is not a linear constraint on the probabilities, or if ``b``, ``Aeq`` or
+      ``beq`` is given with such constraints.
+  pyagrum.NotFound
+      If no variable has this name (the node, or a key of ``entry``), or if a constraint written as text uses a label
+      which is not a value of X.
+
+  Warnings
+  --------
+  `pyagrum.CredalNet.minBN` and `pyagrum.CredalNet.maxBN` get the envelope of the vertices (the minimum and the
+  maximum of each probability), which contains more distributions than the credal set.
+  """
+  if isinstance(A, str):
+    A = [A]
+  if A is not None and len(A) > 0 and all(isinstance(c, str) for c in A):
+    if b is not None or Aeq is not None or beq is not None:
+      raise pyagrum.ArgumentError("setLinearConstraints: b, Aeq and beq are not given with constraints written as text")
+    A, b, Aeq, beq = _linearConstraintsFromText(list(self.variable(node).labels()), A)
+
+  def rows(m):
+    return [] if m is None else [[float(c) for c in row] for row in m]
+
+  def values(v):
+    return [] if v is None else [float(x) for x in v]
+
+  self._setLinearConstraints(node, _cnEntry(self, node, entry), rows(A), values(b), rows(Aeq), values(beq))
+
+def linearConstraints(
+  self, node: int | str, entry: int | pyagrum.Instantiation | dict[str, int | str]
+) -> tuple[list[list[float]], list[float], list[list[float]], list[float]]:
+  """
+  The linear constraints given by `pyagrum.CredalNet.setLinearConstraints` for a credal set of a node.
+
+  Parameters
+  ----------
+  node : int | str
+      the id or the name of the node X
+  entry : int | pyagrum.Instantiation | dict[str, int | str]
+      the index of the instantiation of the parents (from 0 to K - 1, the node itself excluded), an instantiation
+      of the node and its parents (the value of the node is ignored), or the values of the parents
+      (``{name: label or index}``, every parent given)
+
+  Returns
+  -------
+  tuple[list[list[float]], list[float], list[list[float]], list[float]]
+      the rows ``(A, b, Aeq, beq)`` of the constraints ``A x <= b`` and ``Aeq x = beq`` (those written as text are
+      given as rows)
+
+  Raises
+  ------
+  pyagrum.NotFound
+      If no variable has this name (the node, or a key of ``entry``).
+  pyagrum.OutOfBounds
+      If ``entry`` is an index which is not between 0 and K - 1.
+  pyagrum.InvalidArgument
+      If ``entry`` is a dict which does not give exactly the parents.
+  pyagrum.OperationNotAllowed
+      If this credal set is not given by linear constraints (see `pyagrum.CredalNet.credalSetSpecification`), or if
+      ``entry`` is an instantiation whose variables are not exactly the node and its parents.
+  """
+  id = self.idFromName(node) if isinstance(node, str) else node
+  return self._linearConstraints(id, _cnEntry(self, id, entry))
+
+def saveBNsMinMax(self, min_path: str, max_path: str) -> None:
+  """
+  Save `pyagrum.CredalNet.minBN` and `pyagrum.CredalNet.maxBN` in two BIF files.
+
+  Parameters
+  ----------
+  min_path : str
+      the path of the file of the lower probabilities
+  max_path : str
+      the path of the file of the upper probabilities
+
+  Warnings
+  --------
+  ``saveBNsMinMax`` is deprecated after 3.5.1: save `pyagrum.CredalNet.minBN` and `pyagrum.CredalNet.maxBN`, or the
+  credal network with `pyagrum.CredalNet.saveGUM`, instead. The credal sets given by their vertices are written as their
+  envelopes, which contain more distributions.
+  """
+  import warnings
+
+  warnings.warn(
+    "saveBNsMinMax is deprecated after 3.5.1, save minBN() and maxBN(), or saveGUM, instead",
+    DeprecationWarning,
+    stacklevel=2,
+  )
+  self.minBN().saveBIF(min_path)
+  self.maxBN().saveBIF(max_path)
+
+def src_bn(self) -> pyagrum.BayesNet:
+  """
+  Returns
+  -------
+  pyagrum.BayesNet
+      the original Bayesian network (its variables are those of the credal network), used for its graph only: its
+      CPTs do not matter.
+
+  Warnings
+  --------
+  ``src_bn`` is deprecated after 3.5.1, use `pyagrum.CredalNet.srcBN` instead.
+  """
+  import warnings
+
+  warnings.warn("src_bn is deprecated after 3.5.1, use srcBN instead", DeprecationWarning, stacklevel=2)
+  return self.srcBN()
+
+def current_bn(self) -> pyagrum.BayesNet:
+  """
+  Returns
+  -------
+  pyagrum.BayesNet
+      the Bayesian network of the credal network (``srcBN()``): the binarization is internal to
+      `pyagrum.CNGL2U`.
+
+  Warnings
+  --------
+  ``current_bn`` is deprecated after 3.5.1, use `pyagrum.CredalNet.srcBN` instead.
+  """
+  import warnings
+
+def credalNet_srcCpt(self) -> dict[int, list[list[list[float]]]]:
+  """
+  The credal sets of the nodes, as given when the credal net was built or set.
+
+  Returns
+  -------
+  dict[int, list[list[list[float]]]]
+      for each node id, for each instantiation of its parents (by index), the vertices of its credal set (one list
+      of probabilities per vertex)
+
+  Warnings
+  --------
+  ``credalNet_srcCpt`` is deprecated after 3.5.1, use `pyagrum.CredalNet.srcCredalSets` instead.
+  """
+  import warnings
+
+  warnings.warn(
+    "credalNet_srcCpt is deprecated after 3.5.1, use srcCredalSets instead", DeprecationWarning, stacklevel=2
+  )
+  return self.srcCredalSets()
+
+def credalNet_currentCpt(self) -> dict[int, list[list[list[float]]]]:
+  """
+  The credal sets of the nodes (``srcCredalSets()``): the binarization is internal to `pyagrum.CNGL2U`.
+
+  Returns
+  -------
+  dict[int, list[list[list[float]]]]
+      for each node id, for each instantiation of its parents (by index), the vertices of its credal set (one list
+      of probabilities per vertex)
+
+  Warnings
+  --------
+  ``credalNet_currentCpt`` is deprecated after 3.5.1, use `pyagrum.CredalNet.srcCredalSets` instead.
+  """
+  import warnings
+
+def get_binaryCPT_min(self) -> list[list[float]]:
+  """
+  The lower probabilities of the value 1 of each binary node.
+
+  Returns
+  -------
+  list[list[float]]
+      for each node, the lower probabilities P(X=1 | pa(X)=j), one per instantiation j of its parents (empty before
+      `pyagrum.CredalNet.computeBinaryCPTMinMax`, or if a variable is not binary)
+
+  Warnings
+  --------
+  ``get_binaryCPT_min`` is deprecated after 3.5.1: `pyagrum.CNLoopyPropagation` computes the bounds of the binary
+  nodes itself.
+  """
+  import warnings
+
+def get_binaryCPT_max(self) -> list[list[float]]:
+  """
+  The upper probabilities of the value 1 of each binary node.
+
+  Returns
+  -------
+  list[list[float]]
+      for each node, the upper probabilities P(X=1 | pa(X)=j), one per instantiation j of its parents (empty before
+      `pyagrum.CredalNet.computeBinaryCPTMinMax`, or if a variable is not binary)
+
+  Warnings
+  --------
+  ``get_binaryCPT_max`` is deprecated after 3.5.1: `pyagrum.CNLoopyPropagation` computes the bounds of the binary
+  nodes itself.
+  """
+  import warnings
+
+def setCPTs(self, *args) -> None:
+  """
+  Set the vertices of the credal sets of a node, for all the instantiations of its parents.
+
+  Warnings
+  --------
+  ``setCPTs`` is deprecated after 3.5.1, use `pyagrum.CredalNet.setAllVertices` instead.
+  """
+  import warnings
+
+  warnings.warn("setCPTs is deprecated after 3.5.1, use setAllVertices instead", DeprecationWarning, stacklevel=2)
+  self.setAllVertices(*args)
+
+def setCPT(self, *args) -> None:
+  """
+  Set the vertices of the credal set of a node given an instantiation of its parents.
+
+  Warnings
+  --------
+  ``setCPT`` is deprecated after 3.5.1, use `pyagrum.CredalNet.setVertices` instead.
+  """
+  import warnings
+
+  warnings.warn("setCPT is deprecated after 3.5.1, use setVertices instead", DeprecationWarning, stacklevel=2)
+  self.setVertices(*args)
+
+def fillConstraints(self, *args) -> None:
+  """
+  Set the lower and upper probabilities of a node, for all the instantiations of its parents.
+
+  Warnings
+  --------
+  ``fillConstraints`` is deprecated after 3.5.1, use `pyagrum.CredalNet.setAllIntervals` instead.
+  """
+  import warnings
+
+  warnings.warn("fillConstraints is deprecated after 3.5.1, use setAllIntervals instead", DeprecationWarning, stacklevel=2)
+  self.setAllIntervals(*args)
+
+def fillConstraint(self, *args) -> None:
+  """
+  Set the lower and upper probabilities of a node given an instantiation of its parents.
+
+  Warnings
+  --------
+  ``fillConstraint`` is deprecated after 3.5.1, use `pyagrum.CredalNet.setInterval` instead.
+  """
+  import warnings
+
+  warnings.warn("fillConstraint is deprecated after 3.5.1, use setInterval instead", DeprecationWarning, stacklevel=2)
+  self.setInterval(*args)
+
+def instantiation(self, *args) -> pyagrum.Instantiation:
+  """
+  An instantiation of the variables of the CPT of a node.
+
+  Warnings
+  --------
+  ``instantiation`` is deprecated after 3.5.1, use `pyagrum.CredalNet.cptInstantiation` instead.
+  """
+  import warnings
+
+  warnings.warn("instantiation is deprecated after 3.5.1, use cptInstantiation instead", DeprecationWarning, stacklevel=2)
+  return self.cptInstantiation(*args)
+
+def bnToCredal(self, *args) -> None:
+  """
+  Perturb the CPTs of the Bayesian network to build the credal sets.
+
+  Warnings
+  --------
+  ``bnToCredal`` is deprecated after 3.5.1, use `pyagrum.CredalNet.contaminate` instead.
+  """
+  import warnings
+
+  warnings.warn("bnToCredal is deprecated after 3.5.1, use contaminate instead", DeprecationWarning, stacklevel=2)
+  self.contaminate(*args)
+
+def intervalToCredal(self) -> None:
+  """
+  Check the credal sets, as `pyagrum.CredalNet.checkCredalSets`.
+
+  Warnings
+  --------
+  ``intervalToCredal`` is deprecated after 3.5.1: the vertices are computed when they are needed.
+  """
+  import warnings
+
+  warnings.warn(
+    "intervalToCredal is deprecated after 3.5.1, the vertices are computed when they are needed",
+    DeprecationWarning,
+    stacklevel=2,
+  )
+  self.checkCredalSets()
+
+def idmLearning(self, *args) -> None:
+  """
+  Compute the credal sets from counts by the imprecise Dirichlet model.
+
+  Warnings
+  --------
+  ``idmLearning`` is deprecated after 3.5.1, use `pyagrum.CredalNet.learnImpreciseDirichletModel` instead.
+  """
+  import warnings
+
+  warnings.warn("idmLearning is deprecated after 3.5.1, use learnImpreciseDirichletModel instead", DeprecationWarning, stacklevel=2)
+  self.learnImpreciseDirichletModel(*args)
+
+def approximatedBinarization(self) -> None:
+  """
+  Does nothing: `pyagrum.CNLoopyPropagation` does not need a binary network, and `pyagrum.CNGL2U` binarizes the credal
+  network itself (see `pyagrum.CNGL2U.binarizedCN`).
+
+  Warnings
+  --------
+  ``approximatedBinarization`` is deprecated after 3.5.1 and does nothing.
+  """
+  import warnings
+
+def currentNodeType(self, *args) -> int:
+  """
+  The type of a node (``nodeType``): the binarization is internal to `pyagrum.CNGL2U`.
+
+  Warnings
+  --------
+  ``currentNodeType`` is deprecated after 3.5.1, use `pyagrum.CredalNet.nodeType` instead.
+  """
+  import warnings
+
+def epsilonMin(self) -> float:
+  """
+  The lowest perturbation of the Bayesian network, set by `pyagrum.CredalNet.contaminate` or
+  `pyagrum.CredalNet.learnImpreciseDirichletModel`.
+
+  Warnings
+  --------
+  ``epsilonMin`` is deprecated after 3.5.1, use `pyagrum.CredalNet.perturbationMin` instead.
+  """
+  import warnings
+
+  warnings.warn("epsilonMin is deprecated after 3.5.1, use perturbationMin instead", DeprecationWarning, stacklevel=2)
+  return self.perturbationMin()
+
+def epsilonMax(self) -> float:
+  """
+  The highest perturbation of the Bayesian network, set by `pyagrum.CredalNet.contaminate` or
+  `pyagrum.CredalNet.learnImpreciseDirichletModel`.
+
+  Warnings
+  --------
+  ``epsilonMax`` is deprecated after 3.5.1, use `pyagrum.CredalNet.perturbationMax` instead.
+  """
+  import warnings
+
+  warnings.warn("epsilonMax is deprecated after 3.5.1, use perturbationMax instead", DeprecationWarning, stacklevel=2)
+  return self.perturbationMax()
+
+def epsilonMean(self) -> float:
+  """
+  The average perturbation of the Bayesian network, set by `pyagrum.CredalNet.contaminate` or
+  `pyagrum.CredalNet.learnImpreciseDirichletModel`.
+
+  Warnings
+  --------
+  ``epsilonMean`` is deprecated after 3.5.1, use `pyagrum.CredalNet.perturbationMean` instead.
+  """
+  import warnings
+
+  warnings.warn("epsilonMean is deprecated after 3.5.1, use perturbationMean instead", DeprecationWarning, stacklevel=2)
+  return self.perturbationMean()
+
+  The credal set of each row of a CPT is written as it was given: by its vertices, its lower and upper probabilities
+  or its linear constraints (see `pyagrum.CredalNet.credalSetSpecification`).
+

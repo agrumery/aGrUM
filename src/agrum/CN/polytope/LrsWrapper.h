@@ -147,6 +147,9 @@ namespace gum {
       /** @brief In case we have lower = upper for all modalities, a point
        * probability, there is no need to use lrs. */
       std::vector< GUM_SCALAR > _vertex_;
+      /** @brief The lower bounds given by fillH: if they sum to one, the credal set is this point
+       * probability (lrs may find no solution, the bounds being rounded to fractions). */
+      std::vector< GUM_SCALAR > _vertexMin_;
 
       /** @enum  _states_ The possible states of the LrsWrapper. Some functions
        * will
@@ -223,8 +226,12 @@ namespace gum {
       /** @brief Free lrs space. */
       void _freeLrs_();
 
-      /** @brief Initialize lrs structs and first basis according to flags. */
-      void _initLrs_();
+      /**
+       * @brief Initialize lrs structs and first basis according to flags.
+       * @return false if lrs finds no first basis (an empty polytope for an H-representation):
+       * lrs is then freed
+       */
+      bool _initLrs_();
 
       /**
        * @brief Fill lrs_dictionnary and datas from \c  _input_ using integer

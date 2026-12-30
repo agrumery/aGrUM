@@ -147,13 +147,21 @@ namespace gum {
       bool oldValue  = repetitiveInd_;
       repetitiveInd_ = repetitive;
 
-      // do not compute clusters more than once
-      if (repetitiveInd_ && !oldValue) repetitiveInit_();
+    template < GUM_Numeric GUM_SCALAR >
+    bool InferenceEngine< GUM_SCALAR >::repetitiveInd() const {
+      return false;
     }
 
     template < GUM_Numeric GUM_SCALAR >
-    bool InferenceEngine< GUM_SCALAR >::repetitiveInd() const {
-      return repetitiveInd_;
+    const std::vector< GUM_SCALAR >&
+        InferenceEngine< GUM_SCALAR >::dynamicExpMin(std::string_view varName) const {
+      return dynamicExpectationMin(varName);
+    }
+
+    template < GUM_Numeric GUM_SCALAR >
+    const std::vector< GUM_SCALAR >&
+        InferenceEngine< GUM_SCALAR >::dynamicExpMax(std::string_view varName) const {
+      return dynamicExpectationMax(varName);
     }
 
     /*
@@ -429,9 +437,10 @@ namespace gum {
 
     template < GUM_Numeric GUM_SCALAR >
     const std::vector< GUM_SCALAR >&
-        InferenceEngine< GUM_SCALAR >::dynamicExpMin(std::string_view varName) const {
+        InferenceEngine< GUM_SCALAR >::dynamicExpectationMin(std::string_view varName) const {
+      checkResultsUpToDate_();
       std::string errTxt = "const std::vector< GUM_SCALAR > & InferenceEngine< "
-                           "GUM_SCALAR >::dynamicExpMin ( const std::string & "
+                           "GUM_SCALAR >::dynamicExpectationMin ( const std::string & "
                            "varName ) const : ";
 
       if (dynamicExpMin_.empty())
@@ -446,9 +455,10 @@ namespace gum {
 
     template < GUM_Numeric GUM_SCALAR >
     const std::vector< GUM_SCALAR >&
-        InferenceEngine< GUM_SCALAR >::dynamicExpMax(std::string_view varName) const {
+        InferenceEngine< GUM_SCALAR >::dynamicExpectationMax(std::string_view varName) const {
+      checkResultsUpToDate_();
       std::string errTxt = "const std::vector< GUM_SCALAR > & InferenceEngine< "
-                           "GUM_SCALAR >::dynamicExpMax ( const std::string & "
+                           "GUM_SCALAR >::dynamicExpectationMax ( const std::string & "
                            "varName ) const : ";
 
       if (dynamicExpMax_.empty())
@@ -1088,7 +1098,7 @@ namespace gum {
     void
         InferenceEngine< GUM_SCALAR >::checkEvidence_(NodeId                           id,
                                                       const std::vector< GUM_SCALAR >& vals) const {
-      const auto& bn = credalNet_->current_bn();
+      const auto& bn = credalNet_->srcBN();
       if (!bn.exists(id)) GUM_ERROR(UndefinedElement, id << " is not a node of the network.")
       const auto& var = bn.variable(id);
       if (vals.size() != var.domainSize())
@@ -1104,12 +1114,25 @@ namespace gum {
       checkEvidence_(id, vals);
       if (evidence_.exists(id))
         GUM_ERROR(InvalidArgument,
-                  "'" << credalNet_->current_bn().variable(id).name()
-                      << "' already has an evidence.")
+                  "'" << credalNet_->srcBN().variable(id).name() << "' already has an evidence.")
       evidence_.insert(id, vals);
-      // forces the computation of the begin iterator to avoid subsequent data races
-      // @TODO make HashTableConstIterator constructors thread safe
-      evidence_.begin();
+    template < GUM_Numeric GUM_SCALAR >
+    std::pair< NodeId, std::vector< GUM_SCALAR > >
+        InferenceEngine< GUM_SCALAR >::tensorEvidence_(const Tensor< GUM_SCALAR >& pot) const {
+      if (pot.nbrDim() != 1)
+        GUM_ERROR(InvalidArgument, "The evidence " << pot << " is not mono-dimensional.")
+      const auto  id  = credalNet_->srcBN().idFromName(pot.variable(0).name());
+      const auto& var = credalNet_->srcBN().variable(id);
+      if (pot.variable(0).domainSize() != var.domainSize())
+        GUM_ERROR(InvalidArgument,
+                  "The evidence on '" << var.name() << "' has " << pot.variable(0).domainSize()
+                                      << " values instead of " << var.domainSize() << ".")
+      std::vector< GUM_SCALAR > vals(var.domainSize(), 0);
+      Instantiation             I(pot);
+      for (I.setFirst(); !I.end(); I.inc()) {
+        vals[I.val(0)] = pot[I];
+      }
+      return {id, std::move(vals)};
     }
 
     /// adds a new hard evidence on node id
@@ -1128,27 +1151,27 @@ namespace gum {
     /// adds a new hard evidence on node named nodeName
     template < GUM_Numeric GUM_SCALAR >
     void InferenceEngine< GUM_SCALAR >::addEvidence(std::string_view nodeName, const Idx val) {
-      addEvidence(this->credalNet_->current_bn().idFromName(nodeName), val);
+      addEvidence(credalNet_->srcBN().idFromName(nodeName), val);
     }
 
     /// adds a new hard evidence on node id
     template < GUM_Numeric GUM_SCALAR >
     void InferenceEngine< GUM_SCALAR >::addEvidence(NodeId id, std::string_view label) {
-      addEvidence(id, this->credalNet_->current_bn().variable(id)[label]);
+      addEvidence(id, credalNet_->srcBN().variable(id)[label]);
     }
 
     /// adds a new hard evidence on node named nodeName
     template < GUM_Numeric GUM_SCALAR >
     void InferenceEngine< GUM_SCALAR >::addEvidence(std::string_view nodeName,
                                                     std::string_view label) {
-      const NodeId id = this->credalNet_->current_bn().idFromName(nodeName);
-      addEvidence(id, this->credalNet_->current_bn().variable(id)[label]);
+      const NodeId id = credalNet_->srcBN().idFromName(nodeName);
+      addEvidence(id, credalNet_->srcBN().variable(id)[label]);
     }
 
     template < GUM_Numeric GUM_SCALAR >
     void InferenceEngine< GUM_SCALAR >::addEvidence(std::string_view                 nodeName,
                                                     const std::vector< GUM_SCALAR >& vals) {
-      addEvidence(this->credalNet_->current_bn().idFromName(nodeName), vals);
+      addEvidence(credalNet_->srcBN().idFromName(nodeName), vals);
     }
 
     template < GUM_Numeric GUM_SCALAR >

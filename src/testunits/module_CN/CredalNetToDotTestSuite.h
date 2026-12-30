@@ -75,7 +75,6 @@ namespace gum_tests {
         bmax.cpt(node).scale(1.1);
       }
       gum::credal::CredalNet< double > cn(bmin, bmax);
-      cn.intervalToCredal();
       return cn;
     }
   }   // namespace

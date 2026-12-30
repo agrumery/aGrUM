@@ -108,7 +108,7 @@ ADD_CREDALINFERENCEENGINE_API(gum::credal::CNLoopyPropagation<double>)
 
 %define ADD_CN_INFERENCE_API(classname...)
 %extend classname {
-  const CredalNet< double >& CN() const { return self->gum::credal::InferenceEngine<double>::credalNet(); }
+  const CredalNet< double >& credalNet() const { return self->gum::credal::InferenceEngine<double>::credalNet(); }
 }
 %enddef
 ADD_CN_INFERENCE_API(gum::credal::CNMonteCarloSampling<double>)

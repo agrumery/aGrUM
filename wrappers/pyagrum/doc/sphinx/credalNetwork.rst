@@ -14,6 +14,10 @@ CN Model
 
 .. pyagrum-class:: pyagrum.CredalNet
 
+.. pyagrum-functions::
+
+   pyagrum.credalNetFromBN
+
 CN Inference
 ------------
 

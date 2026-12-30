@@ -21,6 +21,25 @@
           with their numbers (`nbrObservations`, `nbrInterventions`, `nbrTargets`).
         - **Credal networks**: `posteriorsToString` of `CNMonteCarloSampling` and `CNLoopyPropagation` (the bounds of
           every state); `verticesToString` of `CredalNet`.
+        - **Credal networks**: `credalNetFromBN(bn, margin=...)` and `credalNetFromBN(bn, contamination=...)`: a
+          credal network around a Bayes net (its `srcBN()`), ready for the inferences (`CredalNet.fromBNWithMargin`,
+          `CredalNet.fromBNWithContamination`); copy of a `CredalNet` (`CredalNet(cn)`).
+        - **Credal networks**: `CredalNet.setLinearConstraints(node, entry, A, b, Aeq, beq)`: a credal set given by
+          linear constraints `A x <= b`, `Aeq x = beq` on the probabilities of the values of the node (lists or numpy
+          arrays) or written as text (`["2*P(c0) <= P(c1)", "0.1 <= P(c2) <= 0.5"]`), its vertices computed;
+          `setVertices` accepts the name of the node.
+        - **Credal networks**: `CredalNet.minBN` and `maxBN`: the lower and upper probabilities as Bayes nets (not
+          normalized), saved by any function which saves a Bayes net; for a credal set given by its vertices, the
+          envelope of its vertices.
+        - **Credal networks**: `CredalNet(file_min, file_max)` reads bif, jgum and bgum files (format given by the
+          extension, `InvalidArgument` for another one).
+        - **Credal networks**: `CredalNet.credalSetSpecification` (vertices, intervals or linear constraints:
+          `CredalNet.CredalSetSpecification_*`), `linearConstraints` (the rows `(A, b, Aeq, beq)`),
+          `linearConstraintsToString` (the constraints written with the labels, as accepted by
+          `setLinearConstraints`: `"0.1 <= P(low) <= 0.5"`, `P("very high")`) and `checkCredalSets`.
+        - **Credal networks**: `CredalNet.setVertices`, `setInterval`, `setLinearConstraints`,
+          `credalSetSpecification`, `linearConstraints` and `linearConstraintsToString`: a row of a CPT given by the
+          values of the parents (`cn.setInterval("C", {"A": "yes"}, lower, upper)`, every parent given).
 
     - Behaviour changes
 
@@ -42,6 +61,18 @@
           the configuration key `learning.discretizationThreshold` (25, unchanged); a proportion of distinct values is
           given by the new argument `discretizationRatio` (a `discretizationThreshold` less than 1 is deprecated).
           These two attributes are checked when they are set, and setting one of them removes the other.
+        - **Credal networks**: the vertices of a credal set given by intervals (constructors, `setInterval`,
+          `setAllIntervals`, `contaminate`...) are computed when they are needed: `intervalToCredal` deprecated after
+          3.5.1, without replacement; `setInterval` and `setAllIntervals` raise `CPTError` (a lower bound above its
+          upper bound) or `InvalidArgument` (no distribution) at once; such intervals given to a constructor raise at
+          the construction of an inference (`checkCredalSets`). Each credal set keeps how it was given (vertices,
+          intervals or linear constraints): the vertices given by `setVertices`, `setAllVertices` and
+          `setLinearConstraints` are kept (they were replaced by the vertices of their envelope, a larger credal set),
+          and replace the vertices already set (they raised `DuplicateElement`).
+        - **Credal networks**: a row out of the CPT raises `OutOfBounds` for the methods which set a credal set, as for the
+          ones which read it (`setCPT` and `fillConstraint` raised `SizeError`).
+        - **Credal networks**: `addArc`, `setAllVertices`, `cptInstantiation`, `domainSize` and `nodeType` of `CredalNet`
+          accept the names of the nodes.
         - **Credal networks**: `str` of a `CredalNet` is a one-line summary (numbers of nodes, arcs, vertices); all its
           vertices are given by `verticesToString`.
         - **Inference**: the parameter of `setEvidence` and `updateEvidence` is `evs` for every engine (BN, MRF, ID,
@@ -68,6 +99,9 @@
         - **Evidence**: `updateEvidence` with a list of `Tensor` always raised a `TypeError` for the inferences on Bayesian
           networks; `setEvidence` and `updateEvidence` of the inferences on Markov random fields and influence diagrams
           accept a list of `Tensor`, as documented by their signature.
+        - **Credal networks**: `CredalNet(bn_min, bn_max)` and `CredalNet(file_min, file_max)` match the variables by
+          name: with another order of the nodes or of the parents, the upper bounds of a variable were used for another
+          one; networks with different variables, labels or parents raise `InvalidArgument` (late or no error before).
         - **Exact inference**: no more `IncompatibleEvidence` for a possible evidence of very small probability
           (posteriors, `mpe`, `mpeLog2Posterior`, `CNMonteCarloSampling`, `BNMixtureInference.posterior`).
         - **Markov random fields**: `ShaferShenoyMRFInference`, P(e) or posteriors read a freed tensor after a change of
@@ -94,6 +128,19 @@
           `GumTypeError` with the name of the variable.
         - **Learning**: `DiscreteTypeProcessor` with a proportion of distinct values: `audit` ignored it (every numerical
           column was continuous), and it was also applied to the columns of texts.
+        - **Credal networks**: `intervalToCredal` raised `FatalError` when the lower bounds of a row of a CPT
+          summed to one (one network out of two for `CredalNet(bn, bnmax)` with `bnmax` above `bn`): the credal set is
+          this distribution; intervals that contain no distribution raise `InvalidArgument` (instead of `FatalError`),
+          and the next computations of vertices no longer fail.
+        - **Credal networks**: `setInterval(node, entry, lower, upper)` wrote the intervals of a row `entry` > 0
+          at a wrong place of the CPT (from the position `entry`, over the row 0).
+        - **Credal networks**: checks at the definition of a `CredalNet`: a vertex with a value outside [0, 1] (or
+          NaN) raises `CPTError`; a NaN bound of an interval or a coefficient that is not finite in
+          `setLinearConstraints` raises `InvalidArgument` (a NaN made the computation of the vertices loop for ever);
+          the bounds of an interval outside [0, 1] are brought back into [0, 1] (an infinite bound gave "no
+          solution"); `contaminate` refuses a beta outside [0, 1] and, as `learnImpreciseDirichletModel` (which refuses
+          a row without count), changes nothing when it raises; `addEvidence` and `chgEvidence` refuse a tensor over
+          several variables or with another domain size (crash or wrong evidence).
         - **BayesNetFragment**: a fragment keeps its Bayes net alive (crash when the Bayes net was deleted first).
         - **Listeners**: the destruction of a model no longer calls the functions `whenArcDeleted` and
           `whenEdgeDeleted` of a listener kept by the user (`NameError` ignored at the end of a script).
@@ -148,6 +195,14 @@
         - **k-TBN**: `KTBNInference::observations`, `interventions`, `targets` and their numbers (`nbrObservations`,
           `nbrInterventions`, `nbrTargets`).
         - **Credal networks**: `InferenceEngine::queries()` and `posteriorsToString()`; `CredalNet::verticesToString()`.
+        - **Credal networks**: `CredalNet::setLinearConstraints(id, entry, A, b, Aeq, beq)` (by id or name, entry index
+          or `Instantiation`): a credal set given by linear constraints on the probabilities of the node, its vertices
+          computed by lrs (`LpInterface`); `CredalNet::setVertices` by name.
+        - **Credal networks**: `CredalNet(file_min, file_max)` reads bif, jgum and bgum files (`BIFReader` or
+          `GumBNReader` chosen by the extension, `InvalidArgument` for another one).
+        - **Credal networks**: `CredalNet::credalSetSpecification` (`CredalSetSpecification`), `linearConstraints`
+          (`LinearConstraints`), `linearConstraintsToString` (with the labels of the variable), for a row given by its
+          index or an `Instantiation`, and `checkCredalSets` (called by the constructor of `InferenceEngine`).
 
     - Behaviour changes
 
@@ -164,11 +219,26 @@
         - **Credal networks**: `CredalNet::toString()` and `InferenceEngine::toString()` are one-line summaries; their
           former content is given by `verticesToString()` and `posteriorsToString()` (names of the states instead of
           their indices, `OperationNotAllowed` when the results are out of date).
+        - **Credal networks**: the vertices of a credal set given by intervals (constructors, `setInterval`,
+          `setAllIntervals`, `contaminate`...) are computed when they are needed: `intervalToCredal` deprecated after
+          3.5.1, without replacement; `setInterval` and `setAllIntervals` raise `CPTError` (a lower bound above its
+          upper bound) or `InvalidArgument` (no distribution) at once; such intervals given to a constructor raise at
+          the construction of an inference (`checkCredalSets`). Each credal set keeps how it was given (vertices,
+          intervals or linear constraints): the vertices given by `setVertices`, `setAllVertices` and
+          `setLinearConstraints` are kept (they were replaced by the vertices of their envelope, a larger credal set),
+          and replace the vertices already set (they raised `DuplicateElement`).
+        - **Credal networks**: a row out of the CPT raises `OutOfBounds` for the methods which set a credal set, as for the
+          ones which read it (`setCPT` and `fillConstraint` raised `SizeError`).
+        - **Credal networks**: `addArc`, `setAllVertices`, `cptInstantiation`, `domainSize` and `nodeType` of `CredalNet`
+          accept the names of the nodes.
 
     - Bug fixes
 
         - **Graphical models**: a variable or a name not found in a model is named in the message of the `NotFound` (no
           longer `No element with the key <0x...>`), which tells when the variable is the one of another model.
+        - **Credal networks**: `CredalNet(bn_min, bn_max)` and `CredalNet(file_min, file_max)` match the variables by
+          name: with another order of the nodes or of the parents, the upper bounds of a variable were used for another
+          one; networks with different variables, labels or parents raise `InvalidArgument` (late or no error before).
         - **Exact inference**: no more `IncompatibleEvidence` when P(e) underflows (posteriors, MPE, CN sampling).
         - **Markov random fields**: `ShaferShenoyMRFInference`, P(e) or posteriors read a freed tensor after a change of
           evidence when a clique held only a soft evidence (unchanged, or erased since).
@@ -200,6 +270,20 @@
         - **Learning**: `DBTranslator4DiscretizedVariable` reads the ticks and the numbers as doubles (they were floats).
         - **Learning**: `DBTranslator4DiscretizedVariable` ignored `isEmpirical` when it was built without missing symbols
           or from a `DiscretizedVariable< T >`; `DBCell::isReal` accepts `1e+16`.
+        - **Credal networks**: a copy of a `CredalNet` (copy constructor or operator generated by the compiler)
+          shared the binarized network of the original: freed twice. Copy and move are now defined (deep copy).
+        - **Credal networks**: `intervalToCredal` raised `FatalError` when the lower bounds of a row of a CPT
+          summed to one (one network out of two for `CredalNet(bn, bnmax)` with `bnmax` above `bn`): the credal set is
+          this distribution; intervals that contain no distribution raise `InvalidArgument` (instead of `FatalError`),
+          and the next computations of vertices no longer fail.
+        - **Credal networks**: `setInterval(node, entry, lower, upper)` wrote the intervals of a row `entry` > 0
+          at a wrong place of the CPT (from the position `entry`, over the row 0).
+        - **Credal networks**: checks at the definition of a `CredalNet`: vertices in [0, 1] (`CPTError`), NaN bounds
+          and coefficients that are not finite refused (`InvalidArgument`), interval bounds clamped in [0, 1];
+          `contaminate` (beta in [0, 1]) and `learnImpreciseDirichletModel` (a row without count refused) compute
+          every bound before writing; `InferenceEngine::tensorEvidence_` checks the dimension and the domain size.
+        - **Core**: `Rational::continuedFracFirst` raises `InvalidArgument` for a number that is not finite (its loop
+          never stopped on NaN).
         - **Graphs**: the destruction of a graph no longer fires `onArcDeleted` and `onEdgeDeleted` (it never fired
           `onNodeDeleted`); `clear`, `clearArcs` and `clearEdges` still do.
         - **Core**: `gum::replace` did not end when the new text contained the replaced one, or when the replaced text was
