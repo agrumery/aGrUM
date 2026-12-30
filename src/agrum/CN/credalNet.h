@@ -55,6 +55,7 @@
 #include <fstream>
 #include <functional>
 #include <iostream>
+#include <numeric>
 #include <set>
 #include <string>
 #include <string_view>

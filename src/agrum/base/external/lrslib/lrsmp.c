@@ -1088,9 +1088,21 @@ lrs_getdigits (int64_t *a, int64_t *b)
   return;
 }
 
+/* aGrUM: see lrs_set_overflow_jump in lrsmp.h */
+static jmp_buf *lrs_overflow_jump = NULL;
+
+void
+lrs_set_overflow_jump (jmp_buf * target)
+{
+  lrs_overflow_jump = target;
+}
+
 void
 lrs_default_digits_overflow ()
 {
+  if (lrs_overflow_jump != NULL)
+    longjmp (*lrs_overflow_jump, 1);
+
   fprintf (stdout, "\nOverflow at digits=%lld", (long long int)(DIG2DEC (lrs_digits)));
   fprintf (stdout, "\nInitialize lrs_mp_init with  n > %lldL\n", (long long int)(DIG2DEC (lrs_digits)));
 

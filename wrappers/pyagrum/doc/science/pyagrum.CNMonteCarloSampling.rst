@@ -28,4 +28,15 @@ by the seed of the inference and the index of the sample, so the result does not
 default drawing is independent for each time slice (the dynamic strong extension of :cite:`hourbracq2013dynamic`).
 With ``setRepetitiveIndependence(True)``, the slices of a variable whose tables have the same size share their drawing (one
 drawing for the slice 0, one for the transition, reused by the later slices): the dynamic repetitive extension, a
-subset of the strong one, which assumes a precise but ill-known transition model that does not change over time.
+**Implementation limit: the stored vertices.** With ``storeVertices(True)``, a sampled posterior :math:`P_k(X \mid e)` is
+kept only if it reaches a bound, :math:`P_k(x \mid e) = \underline{P}(x \mid e)` or
+:math:`P_k(x \mid e) = \overline{P}(x \mid e)` for a value :math:`x`, up to a tolerance (``epsilonStandard``, section
+``core`` of `pyagrum.config`, :math:`10^{-6}` by default); the kept points that are convex combinations of the
+others are then removed. For a binary variable, the two bounds are the two vertices of the interval and nothing is lost.
+From 3 values, a credal set may have vertices that reach no bound: the convex hull of the stored vertices is an inner
+approximation of the convex hull of the samples, with the same bounds but a smaller volume. The loss depends on the number
+of samples that reach the same bound. With one parent, many combinations of local vertices give the same extreme value, and
+many points are kept. With several parents, the combinations are so numerous that a bound is usually reached by a single
+sample: about two points per value remain, whatever the shape of the credal set. A quantity that is not a bound (the
+expectation, for instance) has therefore to be computed on every sample, as `pyagrum.CNMonteCarloSampling` does, and not on
+the stored vertices.

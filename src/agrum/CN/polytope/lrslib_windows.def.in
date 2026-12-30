@@ -25,8 +25,11 @@ EXPORTS
     lrs_getsolution
     lrs_close
     lrs_init
+    lrs_mp_init
+    lrs_set_overflow_jump
     lrs_printoutput
     lrs_set_row
+    itomp
     checkindex
     lrs_free_dic
     lrs_free_dat

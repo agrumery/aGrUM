@@ -1126,7 +1126,8 @@ void lrs_close( char* name ) {
 #endif
 
   // fprintf (lrs_ofp, "\n");
-  fclose( lrs_ifp );
+  // aGrUM: lrs_ifp is stdin, which belongs to the program
+  // fclose( lrs_ifp );
   // if ( lrs_ofp != stdout ) fclose( lrs_ofp );
 }
 

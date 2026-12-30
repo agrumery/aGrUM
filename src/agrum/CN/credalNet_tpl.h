@@ -1075,7 +1075,17 @@ namespace gum {
                                     << modality << "), the min is greater than the max : "
                                     << lower[modality] << ">" << upper[modality] << ".");
 
-      LRSWrapper< GUM_SCALAR > lrsWrapper;
+      const GUM_SCALAR epsilon  = GUM_SCALAR(config().epsilonStandard());
+      const auto       sumLower = std::accumulate(lower.begin(), lower.end(), GUM_SCALAR(0));
+      const auto       sumUpper = std::accumulate(upper.begin(), upper.end(), GUM_SCALAR(0));
+      if (gum::isCloseToOne(sumLower, epsilon)) return {lower};   // a single distribution
+      if (gum::isCloseToOne(sumUpper, epsilon)) return {upper};
+      if (sumLower > 1 || sumUpper < 1)
+        GUM_ERROR(InvalidArgument,
+                  "the intervals of '" << name << "' (row " << entry
+                                       << " of its CPT) contain no probability distribution")
+      return IntervalMessage< GUM_SCALAR >(lower, upper).vertices();
+    }
 
     template < GUM_Numeric GUM_SCALAR >
     std::vector< GUM_SCALAR >

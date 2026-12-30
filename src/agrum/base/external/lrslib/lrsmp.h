@@ -29,6 +29,8 @@
    is useful if arrays or matrices will be used.
  */
 
+#include <setjmp.h>
+
 #ifdef PLRS
 #include <string>
 using namespace std;
@@ -271,6 +273,9 @@ void* xcalloc(int64_t n, int64_t s, int64_t l, char* f);
 
 void lrs_default_digits_overflow();
 void digits_overflow();
+
+/* aGrUM: where to jump when there are too many digits, instead of ending the program (NULL: exit) */
+void lrs_set_overflow_jump(jmp_buf* target);
 
 /* end of  lrsmp.h (vertex enumeration using lexicographic reverse search) */
 

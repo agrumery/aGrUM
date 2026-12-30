@@ -51,9 +51,11 @@
 #define GUM_LRS_WRAPPER_H
 
 #include <chrono>
+#include <csetjmp>
 #include <cstdio>
 #include <fcntl.h>
 #include <fstream>
+#include <mutex>
 #include <unordered_set>
 #include <vector>
 
@@ -106,6 +108,10 @@ typedef unsigned __int64 uint64_t;
 namespace gum {
   namespace credal {
 
+    /// the mutex of lrs, whose variables are global: a single computation at a time, whatever the
+    /// wrapper
+    GUM_PUBLIC_CN std::mutex& lrsMutex();
+
     /**
      * @class LRSWrapper
      * @headerfile LrsWrapper.h <agrum/CN/LrsWrapper.h>
@@ -147,6 +153,7 @@ namespace gum {
       /** @brief In case we have lower = upper for all modalities, a point
        * probability, there is no need to use lrs. */
       std::vector< GUM_SCALAR > _vertex_;
+
       /** @brief The lower bounds given by fillH: if they sum to one, the credal set is this point
        * probability (lrs may find no solution, the bounds being rounded to fractions). */
       std::vector< GUM_SCALAR > _vertexMin_;
@@ -243,20 +250,17 @@ namespace gum {
        */
       void _fill_() const;
 
+      /// the ratio of two multi-precision integers of lrs (they may be too large for a double)
+      static double _mpRatio_(const lrs_mp numerator, const lrs_mp denominator);
+
       /**
-       * @brief Translate a single output from lrs.
-       *
-       * Only vertices are supposed to be read at this step.
-       *
-       * @param Nin Input numerators in mp format (returned by lrs).
-       * @param Din Input denominators in mp format (returned by lrs).
-       * @param Num Output integer numerators.
-       * @param Den Output integer denominators.
+       * @brief Runs a computation of lrs, one at a time (the variables of lrs are global).
+       * @warning when lrs has too many digits, the computation is left by longjmp: it must have no
+       * local object with a destructor when it calls lrs.
+       * @throw FatalError if lrs needs more than its maximal number of digits
        */
-      void _getLRSWrapperOutput_(lrs_mp                  Nin,
-                                 lrs_mp                  Din,
-                                 std::vector< int64_t >& Num,
-                                 std::vector< int64_t >& Den) const;
+      template < typename COMPUTATION >
+      void _runLrs_(COMPUTATION&& computation);
 
       /// @}
 

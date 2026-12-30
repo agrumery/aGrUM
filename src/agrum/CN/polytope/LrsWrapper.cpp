@@ -47,3 +47,12 @@
  */
 
 #include <agrum/CN/polytope/LrsWrapper.h>
+
+namespace gum::credal {
+
+  std::mutex& lrsMutex() {
+    static std::mutex mutex;
+    return mutex;
+  }
+
+}   // namespace gum::credal

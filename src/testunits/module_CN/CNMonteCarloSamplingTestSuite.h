@@ -813,6 +813,40 @@ namespace gum_tests {
     }
   }
 
+  // lrs ended the program (exit) from 4 states: too many digits. The vertices reach the bounds and
+  // stay between them; they are only a part of the vertices of the credal set
+  GUM_TEST(CNMonteCarloSamplingVerticesWithManyStates) {
+    for (const auto* structure:
+         {"A[4]->C[4]", "A[5]->C[5]", "A[5]->C[5]<-B[5]", "A[4]->C[5];B[3]->C;D[2]->C"}) {
+      CAPTURE(structure);
+      const auto bn   = gum::BayesNet< double >::fastPrototype(structure);
+      const auto cnet = gum::credal::CredalNet< double >::fromBNWithContamination(bn, 0.1);
+      gum::credal::CNMonteCarloSampling< double > mcs(cnet);
+      mcs.disableEpsilon();
+      mcs.disableMinEpsilonRate();
+      mcs.disableMaxTime();
+      mcs.setMaxIter(200);
+      mcs.storeVertices(true);
+      GUM_CHECK_ASSERT_THROWS_NOTHING(mcs.makeInference());
+
+      for (const auto node: cnet.nodes()) {
+        const auto vertices = mcs.posteriorVertices(node);
+        const auto low      = mcs.posteriorMin(node);
+        const auto high     = mcs.posteriorMax(node);
+        REQUIRE_FALSE(vertices.empty());
+        for (gum::Instantiation i(low); !i.end(); ++i) {
+          double least = 1.0, greatest = 0.0;
+          for (const auto& vertex: vertices) {
+            least    = std::min(least, vertex[i]);
+            greatest = std::max(greatest, vertex[i]);
+          }
+          CHECK_EQ(least, doctest::Approx(low[i]).epsilon(1e-5));
+          CHECK_EQ(greatest, doctest::Approx(high[i]).epsilon(1e-5));
+        }
+      }
+    }
+  }
+
   // the modalities given by insertModals (deprecated) replace the values of the variables, in any
   // order, also for a labelized variable; unknown variables and wrong sizes are refused, and
   // nothing is changed; the prefix of the variables of a dynamic network (X for X_0) is accepted

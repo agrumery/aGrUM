@@ -1026,8 +1026,7 @@ namespace gum {
 
     template < GUM_Numeric GUM_SCALAR >
     void InferenceEngine< GUM_SCALAR >::updateCredalSets_(const NodeId&                    id,
-                                                          const std::vector< GUM_SCALAR >& vertex,
-                                                          const bool& elimRedund) {
+                                                          const std::vector< GUM_SCALAR >& vertex) {
       auto& nodeCredalSet = marginalSets_[id];
       auto  dsize         = vertex.size();
 
@@ -1077,14 +1076,17 @@ namespace gum {
           });
 
       nodeCredalSet.erase(itEnd, nodeCredalSet.end());
+    }
 
-      // we need at least 2 points to make a convex combination
-      if (!elimRedund || nodeCredalSet.size() <= 2) return;
+    template < GUM_Numeric GUM_SCALAR >
+    void InferenceEngine< GUM_SCALAR >::elimRedundantVertices_(const NodeId id) {
+      auto& nodeCredalSet = marginalSets_[id];
 
-      // there may be points not inside the polytope but on one of it's facet,
-      // meaning it's still a convex combination of vertices of this facet. Here
-      // we
-      // need lrs.
+      // with 2 states or 2 points, no point is a convex combination of the others
+      if (nodeCredalSet.size() <= 2 || nodeCredalSet[0].size() <= 2) return;
+      const auto dsize = nodeCredalSet[0].size();
+
+      // there may be points on a facet of the polytope: convex combinations of its vertices
       LRSWrapper< GUM_SCALAR > lrsWrapper;
       lrsWrapper.setUpV((unsigned int)dsize, (unsigned int)(nodeCredalSet.size()));
 

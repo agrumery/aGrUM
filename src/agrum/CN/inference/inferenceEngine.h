@@ -285,9 +285,12 @@ namespace gum {
        * @param id The id of the node to be updated
        * @param vertex A (tensor) vertex of the node credal set
        */
-      inline void updateCredalSets_(const NodeId&                    id,
-                                    const std::vector< GUM_SCALAR >& vertex,
-                                    const bool&                      elimRedund = false);
+      inline void updateCredalSets_(const NodeId& id, const std::vector< GUM_SCALAR >& vertex);
+
+      /// removes the vertices of the credal set of a node which are convex combinations of the
+      /// others
+      /// @throw FatalError if lrs needs too many digits
+      void elimRedundantVertices_(const NodeId id);
 
       /// @}
 

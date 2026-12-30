@@ -152,6 +152,9 @@
         - **Evidence**: `updateEvidence` with a list of `Tensor` always raised a `TypeError` for the inferences on Bayesian
           networks; `setEvidence` and `updateEvidence` of the inferences on Markov random fields and influence diagrams
           accept a list of `Tensor`, as documented by their signature.
+        - **Credal networks**: false vertices (negative values, values above 1) for a credal set given by intervals or
+          linear constraints, mostly from 8 states (integer overflow, no error raised); the vertices of intervals are
+          now enumerated directly: exact, each given once.
         - **Credal networks**: `CredalNet(bn_min, bn_max)` and `CredalNet(file_min, file_max)` match the variables by
           name: with another order of the nodes or of the parents, the upper bounds of a variable were used for another
           one; networks with different variables, labels or parents raise `InvalidArgument` (late or no error before).
@@ -206,6 +209,8 @@
           message was not sent again when only the messages from the other neighbours of the node had changed.
         - **Credal networks**: `CNLoopyPropagation` stopped too early with the default order of the messages, when an
           iteration changed messages but no posterior.
+        - **Credal networks**: the computation of vertices from intervals or linear constraints read outside a buffer
+          of lrs: same vertices, but a few milliseconds or several minutes for the same network.
         - **Credal networks**: a change of a binarized `CredalNet` was ignored by the inferences, a second
           binarization lost its bits and `current_bn` could read a freed network: the inferences no longer change
           the `CredalNet`.
@@ -214,6 +219,10 @@
           step was given as 0; the variables `X_t` form `X` only if their steps are exactly 0, ..., T (otherwise each
           keeps its name). For `CNLoopyPropagation` on a network that is not binary, they used the bits (wrong values,
           internal names) and ignored the modalities of `insertModalsFile`.
+        - **Credal networks**: `makeInference` of `CNMonteCarloSampling` with `storeVertices(True)` could block with
+          variables of 3 states or more (lrs used by several threads); lrs no longer closes the standard input.
+        - **Credal networks**: `storeVertices(True)` with variables of 4 states or more could end the program (too many
+          digits for lrs, `exit(1)`): lrs has 2295 digits instead of 108, beyond them `FatalError` is raised.
         - **Credal networks**: checks at the definition of a `CredalNet`: a vertex with a value outside [0, 1] (or
           NaN) raises `CPTError`; a NaN bound of an interval or a coefficient that is not finite in
           `setLinearConstraints` raises `InvalidArgument` (a NaN made the computation of the vertices loop for ever);
@@ -373,6 +382,9 @@
 
         - **Graphical models**: a variable or a name not found in a model is named in the message of the `NotFound` (no
           longer `No element with the key <0x...>`), which tells when the variable is the one of another model.
+        - **Credal networks**: false vertices (negative values, values above 1) for a credal set given by intervals or
+          linear constraints, mostly from 8 states (integer overflow, no error raised); the vertices of intervals are
+          now enumerated directly: exact, each given once.
         - **Credal networks**: `CredalNet(bn_min, bn_max)` and `CredalNet(file_min, file_max)` match the variables by
           name: with another order of the nodes or of the parents, the upper bounds of a variable were used for another
           one; networks with different variables, labels or parents raise `InvalidArgument` (late or no error before).
@@ -436,6 +448,9 @@
           message was not sent again when only the messages from the other neighbours of the node had changed.
         - **Credal networks**: `CNLoopyPropagation` stopped too early with the default order of the messages, when an
           iteration changed messages but no posterior.
+        - **Credal networks**: the computation of vertices from intervals or linear constraints (`LRSWrapper`) read
+          outside a buffer of lrs (row 0 of its data never set): same vertices, but a few milliseconds or several
+          minutes for the same network.
         - **Credal networks**: a change of a binarized `CredalNet` was ignored by the inferences, and a second
           binarization lost its bits: the inferences no longer change the `CredalNet`.
         - **Credal networks**: `CNLoopyPropagation` freed its messages twice when used again after a refused soft

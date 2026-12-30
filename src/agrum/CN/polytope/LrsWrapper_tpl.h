@@ -41,6 +41,8 @@
 #pragma once
 
 
+#include <algorithm>
+#include <cmath>
 #include <string.h>
 
 #include <agrum/agrum.h>
@@ -334,7 +336,42 @@ namespace gum {
         return;
       }
 
-      _freeLrs_();
+      // not precise point probability, initialize lrs; no first basis: an empty polytope, no vertex
+
+      std::vector< GUM_SCALAR > vertex(_card_);
+      _runLrs_([&] {
+        if (!_initLrs_()) return;
+
+        /* We initiate reverse search from this dictionary       */
+        /* getting new dictionaries until the search is complete */
+        /* User can access each output line from output which is */
+        /* vertex/ray/facet from the lrs_mp_vector output         */
+        /* prune is TRUE if tree should be pruned at current node */
+
+        // pruning is not used
+
+        do {
+          for (decltype(_dic_->d) col = 0, end = _dic_->d; col <= end; col++)
+            if (lrs_getsolution(_dic_, _dat_, _lrsOutput_, col)) {
+              // iszero macro could be used here for the test on right
+              if (_dat_->hull
+                  || ((((_lrsOutput_[0])[0] == 2 || (_lrsOutput_[0])[0] == -2)
+                       && (_lrsOutput_[0])[1] == 0)
+                          ? 1L
+                          : 0L)) {
+                GUM_ERROR(FatalError,
+                          "LRSWrapper< GUM_SCALAR >::H2V : asked for "
+                          "Q-hull computation or not reading a vertex !");
+              }
+              for (decltype(_card_) mod = 0; mod < _card_; mod++)
+                vertex[mod] = GUM_SCALAR(_mpRatio_(_lrsOutput_[mod + 1], _lrsOutput_[0]));
+              _output_.push_back(vertex);
+              _vertices_++;
+            }
+        } while (lrs_getnextbasis(&_dic_, _dat_, 0L));
+
+        _freeLrs_();
+      });
     }
 
     template < GUM_Numeric GUM_SCALAR >
@@ -359,40 +396,19 @@ namespace gum {
 
       _getVolume_ = true;
 
-      _initLrs_();
+      _runLrs_([&] {
+        if (!_initLrs_())
+          GUM_ERROR(FatalError, "LRSWrapper< GUM_SCALAR >:: _initLrs_ : failed lrs_getfirstbasis")
 
-      do {
-        for (decltype(_dic_->d) col = 0, end = _dic_->d; col <= end; col++)
-          lrs_getsolution(_dic_, _dat_, _lrsOutput_, col);
-      } while (lrs_getnextbasis(&_dic_, _dat_, 0L));
+        do {
+          for (decltype(_dic_->d) col = 0, end = _dic_->d; col <= end; col++)
+            lrs_getsolution(_dic_, _dat_, _lrsOutput_, col);
+        } while (lrs_getnextbasis(&_dic_, _dat_, 0L));
 
-      int64_t Nsize = (_dat_->Nvolume[0] > 0) ? _dat_->Nvolume[0] : -_dat_->Nvolume[0];
-      int64_t Dsize = (_dat_->Dvolume[0] > 0) ? _dat_->Dvolume[0] : -_dat_->Dvolume[0];
+        _volume_ = _mpRatio_(_dat_->Nvolume, _dat_->Dvolume);
 
-      int64_t num = 0L, den = 0L;
-      int64_t tmp;
-
-      for (decltype(Nsize) i = Nsize - 1; i > 0; i--) {
-        tmp = _dat_->Nvolume[i];
-
-        for (decltype(i) j = 1; j < i; j++)
-          tmp *= BASE;
-
-        num += tmp;
-      }
-
-      for (decltype(Dsize) i = Dsize - 1; i > 0; i--) {
-        tmp = _dat_->Dvolume[i];
-
-        for (decltype(i) j = 1; j < i; j++)
-          tmp *= BASE;
-
-        den += tmp;
-      }
-
-      _volume_ = num * 1.0 / den;
-
-      _freeLrs_();
+        _freeLrs_();
+      });
     }
 
     template < GUM_Numeric GUM_SCALAR >
@@ -404,110 +420,104 @@ namespace gum {
                   "current state is still : "
                       << _setUpStateNames_[static_cast< int >(_state_)]);
 
-      _initLrs_();
+      _runLrs_([&] {
+        if (!_initLrs_())
+          GUM_ERROR(FatalError, "LRSWrapper< GUM_SCALAR >:: _initLrs_ : failed lrs_getfirstbasis")
 
-      int64_t* redineq; /* redineq[i]=0 if ineq i non-red,1 if red,2 linearity  */
+        int64_t* redineq; /* redineq[i]=0 if ineq i non-red,1 if red,2 linearity  */
 
-      /*********************************************************************************/
-      /* Test each row of the dictionary to see if it is redundant */
-      /*********************************************************************************/
+        /*********************************************************************************/
+        /* Test each row of the dictionary to see if it is redundant */
+        /*********************************************************************************/
 
-      /* note some of these may have been changed in getting initial dictionary
-       */
-      auto m = _dic_->m_A;
-      auto d = _dic_->d;
-      /* number of linearities in input */ /* should be 0 ! */
-      auto nlinearity = _dat_->nlinearity;
-      auto lastdv     = _dat_->lastdv;
+        /* note some of these may have been changed in getting initial dictionary
+         */
+        auto m = _dic_->m_A;
+        auto d = _dic_->d;
+        /* number of linearities in input */ /* should be 0 ! */
+        auto nlinearity = _dat_->nlinearity;
+        auto lastdv     = _dat_->lastdv;
 
-      /* linearities are not considered for redundancy */
-      redineq = (int64_t*)calloc(std::size_t(m + 1), sizeof(int64_t));
+        /* linearities are not considered for redundancy */
+        redineq = (int64_t*)calloc(std::size_t(m + 1), sizeof(int64_t));
 
-      for (decltype(nlinearity) i = 0; i < nlinearity; i++)
-        redineq[_dat_->linearity[i]] = 2L;
+        for (decltype(nlinearity) i = 0; i < nlinearity; i++)
+          redineq[_dat_->linearity[i]] = 2L;
 
-      /* rows 0..lastdv are cost, decision variables, or linearities  */
-      /* other rows need to be tested                                */
+        /* rows 0..lastdv are cost, decision variables, or linearities  */
+        /* other rows need to be tested                                */
 
-      for (decltype(m + d) index = lastdv + 1, end = m + d; index <= end; index++) {
-        /* input inequality number of current index             */
-        auto ineq = _dat_->inequality[index - lastdv]; /* the input inequality number
-                                                         corr. to this index */
+        for (decltype(m + d) index = lastdv + 1, end = m + d; index <= end; index++) {
+          /* input inequality number of current index             */
+          auto ineq = _dat_->inequality[index - lastdv]; /* the input inequality number
+                                                           corr. to this index */
 
-        redineq[ineq] = checkindex(_dic_, _dat_, index);
-      }
+          redineq[ineq] = checkindex(_dic_, _dat_, index);
+        }
 
-      /* linearities */
-      if (nlinearity > 0)
-        GUM_ERROR(FatalError,
-                  "LRSWrapper< GUM_SCALAR >::elimRedundVrep : not "
-                  "reading a vertex but a linearity !");
+        /* linearities */
+        if (nlinearity > 0)
+          GUM_ERROR(FatalError,
+                    "LRSWrapper< GUM_SCALAR >::elimRedundVrep : not "
+                    "reading a vertex but a linearity !");
 
-      /* count number of non-redundant inequalities */
-      /*
-      auto nredund = nlinearity;
-      for ( decltype ( m ) i = 1; i <= m; i++ )
-        if ( redineq[ i ] == 0 )
-          nredund++;
-      */
+        /* count number of non-redundant inequalities */
+        /*
+        auto nredund = nlinearity;
+        for ( decltype ( m ) i = 1; i <= m; i++ )
+          if ( redineq[ i ] == 0 )
+            nredund++;
+        */
 
-      // __vertices = nredund;
-      // __output = std::vector< std::vector< GUM_SCALAR > > ( nredund,
-      // std::vector<
-      // GUM_SCALAR > (  _dat_->n - 1 ) );
+        // __vertices = nredund;
+        // __output = std::vector< std::vector< GUM_SCALAR > > ( nredund,
+        // std::vector<
+        // GUM_SCALAR > (  _dat_->n - 1 ) );
 
-      for (decltype(m) i = 1; i <= m; i++)
-        if (redineq[i] == 0)
-          _output_.push_back(std::vector< GUM_SCALAR >(++_input_[std::size_t(i - 1)].begin(),
-                                                       _input_[std::size_t(i - 1)].end()));
+        for (decltype(m) i = 1; i <= m; i++)
+          if (redineq[i] == 0)
+            _output_.push_back(std::vector< GUM_SCALAR >(++_input_[std::size_t(i - 1)].begin(),
+                                                         _input_[std::size_t(i - 1)].end()));
 
-      _vertices_ = (unsigned int)_output_.size();
+        _vertices_ = (unsigned int)_output_.size();
 
-      _freeLrs_();
+        _freeLrs_();
+      });
     }
 
     template < GUM_Numeric GUM_SCALAR >
-    void LRSWrapper< GUM_SCALAR >::_getLRSWrapperOutput_(lrs_mp                  Nin,
-                                                         lrs_mp                  Din,
-                                                         std::vector< int64_t >& Num,
-                                                         std::vector< int64_t >& Den) const {
-      int64_t Nsize = (Nin[0] > 0) ? Nin[0] : -Nin[0];
-      int64_t Dsize = (Din[0] > 0) ? Din[0] : -Din[0];
+    double LRSWrapper< GUM_SCALAR >::_mpRatio_(const lrs_mp numerator, const lrs_mp denominator) {
+      // number[0]: sign and length; the digits (in base BASE) start with the least significant one.
+      // The first 12 digits (108 decimal ones) are more than a double can keep
+      constexpr int64_t nbrDigits = 12;
+      const auto        leading   = [](const lrs_mp number) {
+        const int64_t length = std::abs(number[0]);
+        double        res    = 0;
+        for (int64_t i = length - 1; i > std::max(int64_t(0), length - 1 - nbrDigits); i--)
+          res = res * double(BASE) + double(number[i]);
+        return number[0] < 0 ? -res : res;
+      };
+      const auto dropped = [](const lrs_mp number) {
+        return std::max(int64_t(0), std::abs(int64_t(number[0])) - 1 - nbrDigits);
+      };
+      return leading(numerator) / leading(denominator)
+           * std::pow(double(BASE), double(dropped(numerator) - dropped(denominator)));
+    }
 
-      int64_t num = 0L;
-      int64_t den = 0L;
+    template < GUM_Numeric GUM_SCALAR >
+    template < typename COMPUTATION >
+    void LRSWrapper< GUM_SCALAR >::_runLrs_(COMPUTATION&& computation) {
+      const std::lock_guard< std::mutex > lock(lrsMutex());
 
-      int64_t tmp;
-
-      for (decltype(Nsize) i = Nsize - 1; i > 0; i--) {
-        tmp = Nin[i];
-
-        for (decltype(i) j = 1; j < i; j++)
-          tmp *= BASE;
-
-        num += tmp;
+      std::jmp_buf overflow;
+      if (setjmp(overflow) != 0) {
+        // the memory allocated by lrs is lost: its structures are in an unknown state
+        lrs_set_overflow_jump(nullptr);
+        GUM_ERROR(FatalError, "lrs needs more than " << DIG2DEC(MAX_DIGITS) << " digits")
       }
-
-      if (!(Din[0] == 2L && Din[1] == 1L)) { /* rational */
-        for (decltype(Dsize) i = Dsize - 1; i > 0; i--) {
-          tmp = Din[i];
-
-          for (decltype(i) j = 1; j < i; j++)
-            tmp *= BASE;
-
-          den += tmp;
-        }
-      } else {
-        den = 1L;
-      }
-
-      int64_t Nsign = ((Nin[0] < 0) ? -1L : 1L);
-      int64_t Dsign = ((Din[0] < 0) ? -1L : 1L);
-
-      if ((Nsign * Dsign) == -1L) num = -num;
-
-      Num.push_back(num);
-      Den.push_back(den);
+      lrs_set_overflow_jump(&overflow);
+      computation();
+      lrs_set_overflow_jump(nullptr);
     }
 
     /*
@@ -568,18 +578,14 @@ namespace gum {
                   "is still : "
                       << _setUpStateNames_[static_cast< int >(_state_)]);
 
-      std::string         name = "\n*LrsWrapper:";
-      std::vector< char > chars(name.c_str(), name.c_str() + name.size() + 1u);
-      // use &chars[0] as a char*
+      char name[] = "\n*LrsWrapper:";
 
-      if (!lrs_init(&chars[0])) {
+      // the default number of digits of lrs (100) is too small from 4 states
+      if (!lrs_init(name) || !lrs_mp_init(DIG2DEC(MAX_DIGITS), stdin, stdout)) {
         GUM_ERROR(FatalError, "LRSWrapper< GUM_SCALAR >:: _initLrs_ : failed lrs_init")
       }
 
-      name  = "LRSWrapper globals";
-      chars = std::vector< char >(name.c_str(), name.c_str() + name.size() + 1u);
-
-      _dat_ = lrs_alloc_dat(&chars[0]);
+      _dat_ = lrs_alloc_dat("LRSWrapper globals");
 
       if (_dat_ == nullptr) {
         GUM_ERROR(FatalError, "LRSWrapper< GUM_SCALAR >:: _initLrs_ : failed lrs_alloc_dat")
@@ -599,6 +605,11 @@ namespace gum {
       if (_dic_ == nullptr) {
         GUM_ERROR(FatalError, "LRSWrapper< GUM_SCALAR >:: _initLrs_ : failed lrs_alloc_dic")
       }
+
+      // lrslib only sets the row 0 (objective) when it reads a file: left to 0, every pivot
+      // would read before the buffer of a number of length 0
+      itomp(ONE, _dat_->Gcd[0]);
+      itomp(ONE, _dat_->Lcm[0]);
 
       _fill_();
 

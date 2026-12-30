@@ -325,6 +325,12 @@ Each vertex is a posterior of the variable. `pyagrum.CNMonteCarloSampling` keeps
 nets that reach a bound (up to 1e-6, the key ``epsilonStandard`` of the section ``core`` of `pyagrum.config`);
 `pyagrum.CNLoopyPropagation` (binary variables) gives the two vertices of the bounds.
 
+Warnings
+--------
+With `pyagrum.CNMonteCarloSampling` and a variable of 3 states or more, these vertices describe only a part of the
+credal set: a posterior which is a vertex of the credal set but reaches no bound is not kept. The part is small when each
+bound is reached by a single sample, as usual for a variable with several parents: about 2 vertices per state. The bounds
+(``posteriorMin``, ``posteriorMax``) and the expectations use every sample, and must not be computed from the vertices.
 
 Parameters
 ----------

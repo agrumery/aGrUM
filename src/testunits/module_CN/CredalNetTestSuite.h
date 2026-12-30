@@ -41,6 +41,8 @@
 #pragma once
 
 
+#include <algorithm>
+#include <cmath>
 #include <cstdlib>   // rand
 #include <fstream>
 #include <functional>
@@ -886,6 +888,64 @@ namespace gum_tests {
       cn.setInterval(x, 0, lower, {lower[0] + 0.05, lower[1] + 0.05, lower[2] + 0.05});
       CHECK(sameVertices(cn.srcCredalSets()[x][0], {lower}));
     }
+  }
+
+  // a contamination (1 - eps) p + eps q has exactly one vertex per state; from 8 states, some
+  // vertices used to have negative values or values greater than 1 (integer overflow)
+  GUM_TEST(IntervalsOfVariablesWithManyStates) {
+    const double eps = 0.02;
+    for (const gum::Size n: {2, 4, 6, 8, 10, 12, 30}) {
+      std::vector< double > p(n);
+      double                sum = 0;
+      for (gum::Idx i = 0; i < n; ++i)
+        sum += p[i] = 1.0 + std::fabs(std::sin(double(3 * i + n)));
+      std::vector< double > lower, upper;
+      for (const auto value: p) {
+        lower.push_back((1 - eps) * value / sum);
+        upper.push_back(lower.back() + eps);
+      }
+      std::vector< std::vector< double > > expected(n, lower);
+      for (gum::Idx i = 0; i < n; ++i)
+        expected[i][i] = upper[i];
+
+      gum::credal::CredalNet< double > cn;
+      const auto                       x = cn.addVariable("X", n);
+      cn.setInterval(x, 0, lower, upper);
+      CHECK_EQ(cn.srcCredalSets()[x][0].size(), n);
+      CHECK(sameVertices(cn.srcCredalSets()[x][0], expected));
+    }
+  }
+
+  // the vertices of any intervals are those of lrs (which gives some of them several times)
+  GUM_TEST(VerticesOfIntervalsAgainstLrs) {
+    const auto contains = [](const auto& vertices, const auto& v) {
+      return std::ranges::any_of(vertices, [&v](const auto& w) {
+        return std::ranges::equal(v, w, [](double a, double b) { return std::fabs(a - b) < 1e-5; });
+      });
+    };
+    for (const gum::Size n: {2, 3, 5, 8})
+      for (int k = 0; k < 5; ++k) {
+        std::vector< double > lower, upper;
+        for (gum::Idx i = 0; i < n; ++i) {
+          lower.push_back(0.8 * std::fabs(std::sin(double(7 * i + 3 * k + n))) / double(n));
+          upper.push_back(lower.back() + 0.1 + std::fabs(std::cos(double(5 * i + k))) / 2);
+        }
+        if (std::accumulate(upper.begin(), upper.end(), 0.0) <= 1) continue;
+        gum::credal::CredalNet< double > cn;
+        const auto                       x = cn.addVariable("X", n);
+        cn.setInterval(x, 0, lower, upper);
+        const auto vertices = cn.srcCredalSets()[x][0];
+
+        gum::credal::LRSWrapper< double > lrs;
+        lrs.setUpH(n);
+        for (gum::Idx i = 0; i < n; ++i)
+          lrs.fillH(lower[i], std::min(upper[i], 1.0), i);
+        lrs.H2V();
+        for (const auto& v: vertices)
+          CHECK(contains(lrs.getOutput(), v));
+        for (const auto& v: lrs.getOutput())
+          CHECK(contains(vertices, v));
+      }
   }
 
   // the values of the row of a CPT of bn for x, given the value parentVal of its parent (if any)

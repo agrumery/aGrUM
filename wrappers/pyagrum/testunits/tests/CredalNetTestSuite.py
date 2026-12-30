@@ -323,6 +323,20 @@ class CredalNetTestCase(pyAgrumTestCase):
         ie.setNumberOfThreads(0)
         self.assertFalse(ie.isGumNumberOfThreadsOverriden())
 
+  def testPosteriorVerticesWithManyStates(self):
+    # lrs ended Python (exit) from 4 states
+    for structure in ("A[4]->C[4]", "A[5]->C[5]<-B[5]"):
+      with self.subTest(structure=structure):
+        cn = gum.credalNetFromBN(gum.fastBN(structure), contamination=0.1)
+        ie = gum.CNMonteCarloSampling(cn)
+        ie.setMaxIter(200)
+        ie.storeVertices(True)
+        ie.makeInference()
+        vertices = [v.tolist() for v in ie.posteriorVertices("C")]
+        for i, (low, high) in enumerate(zip(ie.posteriorMin("C").tolist(), ie.posteriorMax("C").tolist())):
+          self.assertAlmostEqual(min(v[i] for v in vertices), low, places=5)
+          self.assertAlmostEqual(max(v[i] for v in vertices), high, places=5)
+
   def testPosteriorVertices(self):
     cn, engines = self._expectationEngines()
     idA = cn.srcBN().idFromName("A")

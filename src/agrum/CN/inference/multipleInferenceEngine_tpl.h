@@ -533,25 +533,20 @@ namespace gum {
             auto& nodeThreadCredalSet = l_marginalSets_[tId][i];
 
             // for each vertex, if we are at any opt marginal, add it to the set
-            for (const auto& vtx: nodeThreadCredalSet) {
-              // we run redundancy elimination at each step because there could
-              // be 100000 threads and the set will be so huge...
-              // BUT not if vertices are of dimension 2 ! opt check and equality
-              // should be enough
-              _infE_::updateCredalSets_(i, vtx, (vtx.size() > 2) ? true : false);
-            }   // end of : nodeThreadCredalSet
+            for (const auto& vtx: nodeThreadCredalSet)
+              _infE_::updateCredalSets_(i, vtx);
           }   // end of : all threads
+
+          // once per node: an elimination costs much more than an insertion
+          _infE_::elimRedundantVertices_(i);
         }   // end of : all variables
       };
 
-      const Size working_size = workingSet_.size();
-      for (Idx work_index = 0; work_index < working_size; ++work_index) {
-        // compute the ranges over which the threads will work
-        const auto nsize           = workingSet_[work_index]->size();
-        const auto real_nb_threads = std::min(nb_threads, nsize);
-        const auto ranges = gum::dispatchRangeToThreads(0, nsize, (unsigned int)(real_nb_threads));
-        ThreadExecutor::execute(real_nb_threads, threadedExec, work_index, ranges);
-      }
+      // each node merges the vertices of all the threads: a single pass over the nodes
+      const auto nsize           = Size(workingSet_[0]->size());
+      const auto real_nb_threads = std::min(nb_threads, nsize);
+      const auto ranges = gum::dispatchRangeToThreads(0, nsize, (unsigned int)(real_nb_threads));
+      ThreadExecutor::execute(real_nb_threads, threadedExec, Idx(0), ranges);
     }
 
     /*
