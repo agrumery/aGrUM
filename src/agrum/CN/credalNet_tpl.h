@@ -1124,31 +1124,8 @@ namespace gum {
         }
       }
 
-        lrsWrapper.setUpH(var_dSize);
-
-        for (Size entry = 0; entry < entry_size; entry++) {
-          for (Size modality = 0; modality < var_dSize; modality++) {
-            if (tensor_min->get(ins_min) > tensor_max->get(ins_max)) {
-              GUM_ERROR(CPTError,
-                        "For variable "
-                            << _src_bn_.variable(node).name() << " (at " << ins_min
-                            << "), the min is greater than the max : " << tensor_min->get(ins_min)
-                            << ">" << tensor_max->get(ins_max) << ".");
-            }
-            lrsWrapper.fillH(tensor_min->get(ins_min), tensor_max->get(ins_max), modality);
-            ++ins_min;
-            ++ins_max;
-          }
-
-          lrsWrapper.H2V();
-          var_cpt[entry] = lrsWrapper.getOutput();
-          lrsWrapper.nextHInput();
-        }
-
-        _credalNet_src_cpt_.insert(node, var_cpt);
-      }   // end of : for each variable (node)
-
-      // get precise/credal/vacuous status of each variable
+      // the precise/credal/vacuous status of each variable
+      _original_nodeType_.clear();
       _sort_varType_();
       _separatelySpecified_ = true;
       _verticesUpToDate_    = true;
@@ -1395,22 +1372,32 @@ namespace gum {
 
     template < GUM_Numeric GUM_SCALAR >
     void CredalNet< GUM_SCALAR >::computeBinaryCPTMinMax() {
-      // ASSUMPTION: NodeIds are dense 0..N-1 (no nodes ever removed from the BN).
-      // If sparse NodeIds are introduced, indexing by node will go out of bounds.
-      _binCptMin_.resize(current_bn().size());
-      _binCptMax_.resize(current_bn().size());
+      _computeBinaryCPTMinMax_();
+    }
 
-      for (auto node: current_bn().nodes()) {
-        auto                      pConf = credalNet_currentCpt()[node].size();
+    template < GUM_Numeric GUM_SCALAR >
+    void CredalNet< GUM_SCALAR >::_computeBinaryCPTMinMax_() {
+      // vectors indexed by the ids of the nodes: empty bounds if these ids are not contiguous
+      // (srcBN built by erasing nodes) or if a variable is not binary
+      _binCptMin_.clear();
+      _binCptMax_.clear();
+      _hasComputedBinaryCPTMinMax_ = true;
+      if (_src_bn_.nodes().bound() != _src_bn_.size()) return;
+      for (const auto node: _src_bn_.nodes())
+        if (_src_bn_.variable(node).domainSize() != 2) return;
+      _binCptMin_.resize(_src_bn_.size());
+      _binCptMax_.resize(_src_bn_.size());
+
+      for (auto node: _src_bn_.nodes()) {
+        auto                      pConf = srcCredalSets()[node].size();
         std::vector< GUM_SCALAR > min(pConf);
         std::vector< GUM_SCALAR > max(pConf);
 
         for (Size pconf = 0; pconf < pConf; pconf++) {
           GUM_SCALAR v1, v2;
-          v1 = credalNet_currentCpt()[node][pconf][0][1];
+          v1 = srcCredalSets()[node][pconf][0][1];
 
-          if (credalNet_currentCpt()[node][pconf].size() > 1)
-            v2 = credalNet_currentCpt()[node][pconf][1][1];
+          if (srcCredalSets()[node][pconf].size() > 1) v2 = srcCredalSets()[node][pconf][1][1];
           else v2 = v1;
 
           GUM_SCALAR delta = v1 - v2;
@@ -1464,9 +1451,8 @@ namespace gum {
     std::string CredalNet< GUM_SCALAR >::verticesToString() const {
       _ensureVertices_();
       std::stringstream             output;
-      const BayesNet< GUM_SCALAR >* bn_ptr = (_current_bn_ != nullptr) ? _current_bn_ : &_src_bn_;
-      const NodeProperty< std::vector< std::vector< std::vector< GUM_SCALAR > > > >* cpt_ptr
-          = (_credalNet_current_cpt_ != nullptr) ? _credalNet_current_cpt_ : &_credalNet_src_cpt_;
+      const BayesNet< GUM_SCALAR >* bn_ptr  = &_src_bn_;
+      const auto*                   cpt_ptr = &_credalNet_src_cpt_;
 
       for (auto node: bn_ptr->nodes()) {
         const Tensor< GUM_SCALAR >* tensor(&bn_ptr->cpt(node));
@@ -1501,7 +1487,7 @@ namespace gum {
 
     template < GUM_Numeric GUM_SCALAR >
     std::string CredalNet< GUM_SCALAR >::toDot(const dot::DotOptions& options) const {
-      const auto&    bn    = current_bn();
+      const auto&    bn    = _src_bn_;
       const auto     style = dot::DotStyle::readCredalNet();
       dot::DotWriter writer(true);
       dot::writePreamble(writer, style, options);
@@ -1850,6 +1836,11 @@ namespace gum {
         _src_bn_max_.cpt(node).fillWith(bn.cpt(bn.idFromName(_src_bn_min_.variable(node).name())));
     }
 
+    template < GUM_Numeric GUM_SCALAR >
+    void CredalNet< GUM_SCALAR >::_sort_varType_() const {
+      const BayesNet< GUM_SCALAR >* bn_ptr       = &_src_bn_;
+      const auto*                   cpt_ptr      = &_credalNet_src_cpt_;
+      NodeProperty< NodeType >*     nodeType_ptr = &_original_nodeType_;
 
       for (auto node: bn_ptr->nodes()) {
         if (nodeType_ptr->exists(node)) continue;

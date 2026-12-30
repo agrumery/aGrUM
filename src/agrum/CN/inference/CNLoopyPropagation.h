@@ -41,22 +41,20 @@
 
 /**
  * @file
- * @brief Class implementing loopy-propagation with binary networks - L2U
- * algorithm.
+ * @brief Loopy propagation of probability intervals in credal networks.
  * @author Matthieu HOURBRACQ and Pierre-Henri WUILLEMIN(_at_LIP6) and Christophe GONZALES(_at_AMU)
  */
 
 #ifndef GUM_CN_LOOPY_PROPAGATION_H
 #define GUM_CN_LOOPY_PROPAGATION_H
 
-#include <cstdlib>
-#include <ctime>
-#include <limits>
+#include <optional>
 #include <string_view>
+#include <utility>
+#include <vector>
 
 #include <agrum/CN/inference/inferenceEngine.h>
-
-#define INF_ std::numeric_limits< GUM_SCALAR >::infinity()
+#include <agrum/CN/tools/intervalCPT.h>
 
 namespace gum {
   namespace credal {
@@ -65,17 +63,26 @@ namespace gum {
      * @class CNLoopyPropagation CNLoopyPropagation.h
      * <agrum/CN/CNLoopyPropagation.h>
      * @ingroup cn_group
-     * @brief Class implementing loopy-propagation with binary networks - L2U
-     * algorithm.
+     * @brief Loopy propagation of probability intervals in a credal network.
+     *
+     * The messages of Pearl, with one interval per state (see IntervalMessage and IntervalCPT): an
+     * extension of the algorithm A/R+ (da Rocha, Cozman and de Campos, UAI 2003) to any graph and
+     * any domain size. On binary networks, the messages are those of the algorithm L2U.
+     *
+     * If the graph of the net is a forest, the bounds contain the exact ones (and are equal to them
+     * for a binary net with positive probabilities), unless the inference is stopped by maxIter or
+     * maxTime. With cycles, there is no guarantee and the convergence itself is not certain. The
+     * error of the approximation scheme is s / (1 + s), where s is the sum of the changes of the
+     * bounds of the messages in an iteration.
+     *
+     * The credal net is read at construction, then after invalidateTensors(). Only hard evidence is
+     * supported.
      * @tparam GUM_SCALAR A floating type ( float, double, long double ... ).
      * @author Matthieu HOURBRACQ and Pierre-Henri WUILLEMIN(_at_LIP6)
      */
     template < GUM_Numeric GUM_SCALAR >
     class CNLoopyPropagation: public InferenceEngine< GUM_SCALAR > {
       public:
-      using msg   = std::vector< Tensor< GUM_SCALAR >* >;
-      using cArcP = const class gum::Arc*;   // 'class' disambiguates from GDI Arc on Windows
-
       /**
        * Inference type to be used by the algorithm.
        */
@@ -155,7 +162,8 @@ namespace gum {
       /// @{
       /**
        * Constructor.
-       * @param cnet The CredalNet to be used with this algorithm.
+       * @param credalNet The CredalNet to be used with this algorithm.
+       * @throw OperationNotAllowed if credalNet is not separately specified.
        */
       explicit CNLoopyPropagation(const CredalNet< GUM_SCALAR >& credalNet);
       /** Destructor. */
@@ -166,263 +174,120 @@ namespace gum {
       /// @}
 
       protected:
-      /// @name Protected initialization methods
-      /// @{
-
-      /** Topological forward propagation to initialize old marginals &
-       * messages. */
-      void initialize_();
-
-      /// @}
+      /// also reads the credal sets again
+      void readCredalNet_() override;
 
       /// a parameter of the scheme changed: the next inference is a new computation
       void onApproximationSchemeChanged_() override;
 
-      /// @name Protected algorithm methods
-      /// @{
-      /** Starts the inference with this inference type. */
-      void makeInferenceNodeToNeighbours_();
-      /** Starts the inference with this inference type. */
-      void makeInferenceByOrderedArcs_();
-      /** Starts the inference with this inference type. */
-      void makeInferenceByRandomOrder_();
-
-      /** Compute marginals from up-to-date messages. */
-      void updateMarginals_();
-
-      /**
-       * Sends a message to one's parent, i.e. X is sending a message to a
-       * demanding_parent.
-       * @param X The constant node id of the node sending the message.
-       * @param demanding_parent The constant node id of the node receiving the
-       * message.
-       */
-      void msgL_(const NodeId X,
-                 const NodeId demanding_parent);   // allways sent from X to demanding_X
-
-      /**
-       * Used by msgL_. Compute the final message for the given parent's message
-       * and
-       * likelihood (children's messages), numerators & denominators.
-       * @param msg_l_min The reference to the current lower value of the
-       * message to
-       * be sent.
-       * @param msg_l_max The reference to the current upper value of the
-       * message to
-       * be sent.
-       * @param lx The lower and upper likelihood.
-       * @param num_min The reference to the previously computed lower
-       * numerator.
-       * @param num_max The reference to the previously computed upper
-       * numerator.
-       * @param den_min The reference to the previously computed lower
-       * denominator.
-       * @param den_max The reference to the previously computed upper
-       * denominator.
-       */
-      void compute_ext_(GUM_SCALAR&                msg_l_min,
-                        GUM_SCALAR&                msg_l_max,
-                        std::vector< GUM_SCALAR >& lx,
-                        GUM_SCALAR&                num_min,
-                        GUM_SCALAR&                num_max,
-                        GUM_SCALAR&                den_min,
-                        GUM_SCALAR&                den_max);
-
-      /**
-       * Used by msgL_. Compute the numerators & denominators for the given
-       * parent's
-       * message and likelihood (children's messages). Marginalisation.
-       * @param combi_msg_p The parent's chosen message.
-       * @param id The constant id of the node sending the message.
-       * @param msg_l_min The reference to the current lower value of the
-       * message to
-       * be sent.
-       * @param msg_l_max The reference to the current upper value of the
-       * message to
-       * be sent.
-       * @param lx The lower and upper likelihood.
-       * @param pos The position of the parent node to receive the message in
-       * the CPT
-       * of the one sending the message ( first parent, second ... ).
-       */
-      void compute_ext_(std::vector< std::vector< GUM_SCALAR > >& combi_msg_p,
-                        const NodeId&                             id,
-                        GUM_SCALAR&                               msg_l_min,
-                        GUM_SCALAR&                               msg_l_max,
-                        std::vector< GUM_SCALAR >&                lx,
-                        const Idx&                                pos);
-
-      /**
-       * Used by msgL_. Enumerate parent's messages.
-       * @param msgs_p All the messages from the parents which will be
-       * enumerated.
-       * @param id The constant id of the node sending the message.
-       * @param msg_l_min The reference to the current lower value of the
-       * message to
-       * be sent.
-       * @param msg_l_max The reference to the current upper value of the
-       * message to
-       * be sent.
-       * @param lx The lower and upper likelihood.
-       * @param pos The position of the parent node to receive the message in
-       * the CPT
-       * of the one sending the message ( first parent, second ... ).
-       */
-      void enum_combi_(std::vector< std::vector< std::vector< GUM_SCALAR > > >& msgs_p,
-                       const NodeId&                                            id,
-                       GUM_SCALAR&                                              msg_l_min,
-                       GUM_SCALAR&                                              msg_l_max,
-                       std::vector< GUM_SCALAR >&                               lx,
-                       const Idx&                                               pos);
-
-      /**
-       * Sends a message to one's child, i.e. X is sending a message to a
-       * demanding_child.
-       * @param X The constant node id of the node sending the message.
-       * @param demanding_child The constant node id of the node receiving the
-       * message.
-       */
-      void msgP_(const NodeId X, const NodeId demanding_child);
-
-      /**
-       * Used by msgP_. Enumerate parent's messages.
-       * @param msgs_p All the messages from the parents which will be
-       * enumerated.
-       * @param id The constant id of the node sending the message.
-       * @param msg_p_min The reference to the current lower value of the
-       * message to
-       * be sent.
-       * @param msg_p_max The reference to the current upper value of the
-       * message to
-       * be sent.
-       */
-      void enum_combi_(std::vector< std::vector< std::vector< GUM_SCALAR > > >& msgs_p,
-                       const NodeId&                                            id,
-                       GUM_SCALAR&                                              msg_p_min,
-                       GUM_SCALAR&                                              msg_p_max);
-
-      /**
-       * Used by msgP_. Marginalisation.
-       * @param combi_msg_p The parent's chosen message.
-       * @param id The constant id of the node sending the message.
-       * @param msg_p_min The reference to the current lower value of the
-       * message to
-       * be sent.
-       * @param msg_p_max The reference to the current upper value of the
-       * message to
-       * be sent.
-       */
-      void compute_ext_(std::vector< std::vector< GUM_SCALAR > >& combi_msg_p,
-                        const NodeId&                             id,
-                        GUM_SCALAR&                               msg_p_min,
-                        GUM_SCALAR&                               msg_p_max);
-
-      /** Get the last messages from one's parents and children. */
-      void refreshLMsPIs_(bool refreshIndic = false);
-
-      /**
-       * Compute epsilon.
-       * @return Epsilon.
-       */
-      GUM_SCALAR calculateEpsilon_();
-
-      /// @}
-
-      /// @name Post-inference protected methods
-      /// @{
-
-      /** Since the network is binary, expectations can be computed from the
-       * final
-       * marginals which give us the credal set vertices. */
-      void computeExpectations_();
-
-      /** @brief Only update indicatrices variables at the end of computations (
-       * calls msgP_ ). */
-      void updateIndicatrices_();
-
-      /// @}
-
-      /** Used to keep track of which node needs to update it's information
-       * coming
-       * from it's parents. */
-      NodeProperty< bool > update_p_;
-      /** Used to keep track of which node needs to update it's information
-       * coming
-       * from it's children. */
-      NodeProperty< bool > update_l_;
-
-      /** The current node-set to iterate through at this current step. */
-      NodeSet active_nodes_set_;
-      /** The next node-set, i.e. the nodes that will send messages at the next
-       * step.
-       */
-      NodeSet next_active_nodes_set_;
-
-      /** Used to keep track of one's messages sent to it's parents. */
-      NodeProperty< NodeSet* > msg_l_sent_;
-
-      /** "Lower" information \f$ \Lambda \f$ coming from one's children. */
-      ArcProperty< GUM_SCALAR > ArcsL_min_;
-      /** "Lower" information \f$ \pi \f$ coming from one's parent. */
-      ArcProperty< GUM_SCALAR > ArcsP_min_;
-      /** "Lower" node information \f$ \Lambda \f$ obtained by combinaison of
-       * children messages. */
-      NodeProperty< GUM_SCALAR > NodesL_min_;
-      /** "Lower" node information \f$ \pi \f$ obtained by combinaison of
-       * parent's
-       * messages. */
-      NodeProperty< GUM_SCALAR > NodesP_min_;
-
-      /** "Upper" information \f$ \Lambda \f$ coming from one's children. */
-      ArcProperty< GUM_SCALAR > ArcsL_max_;
-      /** "Upper" information \f$ \pi \f$ coming from one's parent. */
-      ArcProperty< GUM_SCALAR > ArcsP_max_;
-      /** "Upper" node information \f$ \Lambda \f$ obtained by combinaison of
-       * children messages. */
-      NodeProperty< GUM_SCALAR > NodesL_max_;
-      /** "Upper" node information \f$ \pi \f$ obtained by combinaison of
-       * parent's
-       * messages. */
-      NodeProperty< GUM_SCALAR > NodesP_max_;
-
-      /** \c TRUE if inference has already been performed, \c FALSE otherwise.
-       */
-      bool inference_up_to_date_;
-
       private:
-      /** Forgets the messages and the marginals of the last inference (not the evidence): the
-       * next inference is a new computation. */
-      void _clearMessages_();
-
-      /** Replaces a NaN bound of a message by the other bound.
-       * @param min The lower bound, replaced by max if NaN.
-       * @param max The upper bound, replaced by min if NaN.
-       * @throw IncompatibleEvidence if both bounds are NaN (impossible evidence). */
-      static void _resolveNaNBounds_(GUM_SCALAR& min, GUM_SCALAR& max);
-
-      /** To easily access InferenceEngine< GUM_SCALAR > methods. */
+      /// To easily access InferenceEngine< GUM_SCALAR > methods.
       using _infE_ = InferenceEngine< GUM_SCALAR >;
 
-      /** The chosen inference type. nodeToNeighbours by Default. */
+      using _Message_ = IntervalMessage< GUM_SCALAR >;
+
+      /// the bounds of a likelihood: for each state, its lowest and its highest values
+      using _Likelihood_ = std::pair< std::vector< GUM_SCALAR >, std::vector< GUM_SCALAR > >;
+
+      /// an arc of the net: its head and the position of its tail among the parents of the head
+      struct _Link_ {
+        Idx child;   // in _nodes_
+        Idx position;
+      };
+
+      /// a node, with the messages exchanged with its parents
+      struct _Node_ {
+        NodeId                    id;
+        IntervalCPT< GUM_SCALAR > cpt;
+        std::vector< Idx >        parents;   // in _nodes_, in the order of the CPT
+        std::vector< _Link_ >     children;
+        std::vector< _Message_ >  fromParents;
+        std::vector< _Message_ >  toParents;
+        _Message_                 pi;           // from fromParents, valid if !piOutdated
+        std::optional< Idx >      observed;     // the observed state
+        bool                      piOutdated;   // a message of fromParents changed since pi
+      };
+
+      /// the largest number of combinations of vertices enumerated for a message (see IntervalCPT)
+      static constexpr Size _maxCombinations_ = Size(1) << 16;
+
+      /// The chosen inference type. nodeToNeighbours by Default.
       InferenceType _inferenceType_;
 
-      /** A pointer to the CredalNet to be used. */
-      const CredalNet< GUM_SCALAR >* _cn_;
+      /// whether the messages are those of a finished inference
+      bool _inferenceUpToDate_;
 
       /// the nodes of the credal net, in increasing order of their ids (which may be not
       /// contiguous): the links and the methods below designate a node by its index in this vector
       std::vector< _Node_ > _nodes_;
 
-      // cnfunc getCN = &infE::getCN;
       /// the index in _nodes_ of each node of the credal net
       NodeProperty< Idx > _indexes_;
+
+      /// the arcs of the credal net
+      std::vector< _Link_ > _links_;
+
+      /// a traversal of the graph: each node (but the first one of its component) is discovered by
+      /// a link; true if this node is the child of the link
+      std::vector< std::pair< _Link_, bool > > _traversal_;
+
+      /// the sum of the changes of the bounds of the messages in the current iteration (the
+      /// marginals may stay the same while messages change; the largest change may be the same
+      /// twice, when a node sends its message to two children)
+      GUM_SCALAR _change_ = 0;
+
+      /// whether the graph of the credal net has no undirected cycle
+      bool _isForest_;
+
+      /// the nodes that will send messages at the next step (InferenceType::nodeToNeighbours)
+      Set< Idx > _nextActiveNodes_;
+
+      /// @throw OperationNotAllowed if credalNet is not separately specified
+      static const CredalNet< GUM_SCALAR >&
+          _checkSpecification_(const CredalNet< GUM_SCALAR >& credalNet);
 
       /// fills _nodes_, _indexes_, _links_, _traversal_ and _isForest_ from the credal net
       void _readNodes_();
 
+      /// the initial messages: no information from the children, pi of the parents
+      /// @throw OperationNotAllowed if an evidence is not a hard one
+      void _initialize_();
+
+      /// the message pi of a node (computed again only if a message of its parents changed)
+      const _Message_& _pi_(Idx index);
+
+      /// the likelihood of a node from its children, but the one of the link except (if any)
+      /// @throw IncompatibleEvidence if it is null
+      _Likelihood_ _likelihood_(Idx index, const _Link_* except) const;
+
+      /// pi combined with this likelihood
+      _Message_ _combine_(Idx index, const _Likelihood_& likelihood);
+
+      /// sends the message of the parent of this link to its child
+      void _sendToChild_(const _Link_& link);
+
+      /// sends the message of the child of this link to its parent
+      void _sendToParent_(const _Link_& link);
+
       /// whether the messages of a node never change: a single neighbour and no evidence
       bool _isSilent_(Idx index) const;
 
+      /// iterations of InferenceType::nodeToNeighbours
+      void _iterateByNodes_();
+
+      /// iterations of InferenceType::ordered and InferenceType::randomOrder
+      void _iterateByArcs_(bool shuffle);
+
+      /// on a forest: sends each message once, after those on which it depends
+      void _sendInOrder_();
+
+      /// computes the bounds of the posteriors from the current messages
+      /// @throw IncompatibleEvidence if an observed root cannot have its value
+      void _updateMarginals_();
+
+      /// changes a message and updates _change_
+      /// @return whether the message is not the same as before
+      bool _replace_(_Message_& message, _Message_ newMessage);
     };
 
 

@@ -95,7 +95,7 @@ class TestTypeAliases(pyAgrumTestCase):
 
   def testCNInference(self):
     self.assertTrue(_is_multi_union(gum.CNInference))
-    self.assertEqual(_members(gum.CNInference), {gum.CNLoopyPropagation, gum.CNMonteCarloSampling})
+    self.assertEqual(_members(gum.CNInference), {gum.CNLoopyPropagation, gum.CNGL2U, gum.CNMonteCarloSampling})
 
   def testIDInference(self):
     self.assertIs(gum.IDInference, gum.ShaferShenoyLIMIDInference)

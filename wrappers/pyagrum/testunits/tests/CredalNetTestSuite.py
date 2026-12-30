@@ -42,6 +42,9 @@ import math
 import os
 import tempfile
 import unittest
+import warnings
+
+import numpy
 
 import pyagrum.credal_net as gum
 
@@ -112,11 +115,11 @@ class CredalNetTestCase(pyAgrumTestCase):
     with self.assertRaises(gum.SizeError):
       cn.setAllVertices(a, [[[0.2, 0.3, 0.5]]])
 
-  def testCurrentCptFromBNs(self):
+  def testCredalSetsFromBNs(self):
     bn = gum.fastBN("A->B")
     cn = gum.CredalNet(bn, bn)
     a, b = bn.idFromName("A"), bn.idFromName("B")
-    cur = cn.credalNet_currentCpt()
+    cur = cn.srcCredalSets()
     self.assertEqual(set(cur.keys()), {a, b})
     # bnmin == bnmax: each credal set is the single vertex given by the CPT
     for v, p in zip(cur[a][0][0], bn.cpt(a).tolist()):
@@ -129,9 +132,10 @@ class CredalNetTestCase(pyAgrumTestCase):
   def testBinaryCPTMinMax(self):
     bn = gum.fastBN("A->B")
     cn = gum.CredalNet(bn, bn)
-    cn.intervalToCredal()
-    cn.computeBinaryCPTMinMax()
-    pmin, pmax = cn.get_binaryCPT_min(), cn.get_binaryCPT_max()
+    with warnings.catch_warnings():  # computeBinaryCPTMinMax, get_binaryCPT_min/max are deprecated after 3.5.1
+      warnings.simplefilter("ignore", DeprecationWarning)
+      cn.computeBinaryCPTMinMax()
+      pmin, pmax = cn.get_binaryCPT_min(), cn.get_binaryCPT_max()
     self.assertEqual([len(x) for x in pmin], [1, 2])
     a, b = bn.idFromName("A"), bn.idFromName("B")
     # bnmin == bnmax: lower and upper probabilities of the "true" modality are the CPT values
@@ -150,6 +154,31 @@ class CredalNetTestCase(pyAgrumTestCase):
     with self.assertRaises(gum.IncompatibleEvidence):
       ie.makeInference()
 
+  def testGL2UBinarizesTheCredalNet(self):
+    # GL2U works on binarizedCN(): the same bounds as a loopy propagation on it for the binary variables; the credal
+    # net given is not changed
+    bn = gum.fastBN("A[3]->B->C")
+    cn = gum.CredalNet.fromBNWithMargin(bn, 0.05)
+    ie = gum.CNGL2U(cn)
+    binarized = ie.binarizedCN()
+    self.assertEqual(ie.controlledCN().names(), {"A", "B", "C", "A-c", "B-c", "C-c"})
+    controls = {"A-c-b0", "A-c-b1", "A-c-b2", "B-c-b0", "B-c-b1", "B-c-b2", "C-c-b0", "C-c-b1"}
+    self.assertEqual(binarized.names(), {"A-b0", "A-b1", "B", "C"} | controls)
+    expected = gum.CNLoopyPropagation(binarized)
+    for engine in (ie, expected):
+      engine.addEvidence("C", 1)
+      engine.makeInference()
+    self.assertEqual(cn.size(), 3)
+    self.assertEqual(ie.credalNet().names(), {"A", "B", "C"})
+    for name in ("B", "C"):
+      with self.subTest(name=name):
+        self.assertEqual(ie.posteriorMin(name).tolist(), expected.posteriorMin(name).tolist())
+        self.assertEqual(ie.posteriorMax(name).tolist(), expected.posteriorMax(name).tolist())
+    for bit in range(2):
+      with self.subTest(bit=bit):
+        lo, hi = ie.bitPosterior("A", bit)
+        self.assertEqual(lo.tolist(), expected.posteriorMin(f"A-b{bit}").tolist())
+        self.assertEqual(hi.tolist(), expected.posteriorMax(f"A-b{bit}").tolist())
 
   def testMonteCarloSamplingKeepsTheUserCriteria(self):
     bn = gum.fastBN("A->B")
@@ -453,6 +482,17 @@ class CredalNetTestCase(pyAgrumTestCase):
           self.assertEqual(value.names(), new().names())
         else:
           self.assertEqual(value, new())
+
+  def testBinaryBoundsOfCredalNetAreDeprecated(self):
+    bn = gum.fastBN("A->B")
+    cn = gum.CredalNet(bn, bn)
+    for name in ("computeBinaryCPTMinMax", "hasComputedBinaryCPTMinMax", "get_binaryCPT_min", "get_binaryCPT_max"):
+      with self.subTest(name=name):
+        with self.assertWarnsRegex(
+          DeprecationWarning, f"{name} is deprecated after 3.5.1, CNLoopyPropagation computes the bounds"
+        ) as w:
+          getattr(cn, name)()
+        self.assertEqual(w.filename, __file__)
 
   def testOldMethodsOfCredalNetAreDeprecated(self):
     def build():
@@ -886,6 +926,39 @@ class CredalNetTestCase(pyAgrumTestCase):
         self.assertEqual(hi.tolist(), ie.posteriorMax(node).tolist())
       del ie  # the tensors are copies: they outlive the engine
       self.assertEqual(lo.variable(0).name(), "B")
+
+  def testBitsOfTheBinarizedVariables(self):
+    # GL2U binarizes the credal net: a hard evidence is set on the bits of a variable, given by bitPosterior
+    bn = gum.fastBN("X[3]->Y<-Z[3]")
+    cn = gum.CredalNet(bn, bn)
+    ie = gum.CNGL2U(cn)
+    self.assertEqual(ie.controlledCN().size(), 3)  # precise: no control node
+    self.assertEqual(ie.binarizedCN().size(), 5)  # 2 + 1 + 2 bits
+    self.assertEqual(cn.size(), 3)
+    with self.assertRaises(gum.OperationNotAllowed):
+      ie.bitPosterior("X", 0)
+    ie.setEvidence({"X": 2})
+    ie.addEvidence("Z", [0.2, 0.3, 0.5])
+    with self.assertRaises(gum.OperationNotAllowed):  # only hard evidence
+      ie.makeInference()
+    ie.eraseEvidence("Z")
+    self.assertEqual(ie.nbrEvidence(), 1)
+    ie.makeInference()
+    self.assertEqual(ie.posteriorMin("X").tolist(), [0, 0, 1])
+    for bit, value in ((0, 0.0), (1, 1.0)):  # X = 2: bit 0 is 0, bit 1 is 1
+      lo, hi = ie.bitPosterior("X", bit)
+      self.assertEqual(lo.variable(0).name(), f"X-b{bit}")
+      self.assertAlmostEqual(lo.tolist()[1], value)
+      self.assertAlmostEqual(hi.tolist()[1], value)
+    lo, hi = ie.bitPosterior(bn.idFromName("Y"), 0)
+    self.assertEqual(lo.tolist(), ie.posteriorMin("Y").tolist())
+    self.assertEqual(hi.tolist(), ie.posteriorMax("Y").tolist())
+    with self.assertRaises(gum.OutOfBounds):
+      ie.bitPosterior("X", 2)
+    with self.assertRaises(gum.NotFound):
+      ie.bitPosterior("X-b0", 0)
+    self.assertAlmostEqual(ie.expectationMin("X"), 2)  # the expectation is the one of X, not of its bits
+    self.assertAlmostEqual(ie.expectationMax("X"), 2)
 
   def testCredalNetFromBN(self):
     bn = gum.fastBN("A[3]->B")
@@ -1373,6 +1446,20 @@ class CredalNetTestCase(pyAgrumTestCase):
         ie.makeInference()
         self.assertEqual(ie.posteriorMin("A").tolist(), [0, 1, 0])
         self.assertEqual(ie.posteriorMax("A").tolist(), [0, 1, 0])
+
+  def testBinarizedCNOutlivesTheEngine(self):
+    # binarizedCN is a new credal net: it outlives the engine and the changes of the credal net
+    cn = gum.credalNetFromBN(gum.fastBN("A[3]->B"), margin=0.05)
+    ie = gum.CNGL2U(cn)
+    binarized = ie.binarizedCN()
+    names = binarized.names()
+    cn.setVertices("A", 0, [[1, 0, 0]])
+    del ie
+    others = [gum.fastBN("T->Z") for _ in range(20)]
+    self.assertEqual(binarized.names(), names)
+    self.assertIn("A-b0", names)
+    self.assertEqual(cn.names(), {"A", "B"})
+    self.assertEqual(len(others), 20)
 
   def testDynamicExpectationsSteps(self):
     # X_t form the dynamic variable X only if the steps are exactly 0..T, otherwise each variable keeps its name

@@ -7,11 +7,9 @@ bnmax.cpt("A").fillWith([0.4, 0.8])
 bnmin.cpt("B")[:] = [[0.1, 0.7], [0.5, 0.3]]
 bnmax.cpt("B")[:] = [[0.3, 0.9], [0.7, 0.5]]
 cn = gum.CredalNet(bnmin, bnmax)
-cn.intervalToCredal()
-cn.computeBinaryCPTMinMax()
 ie = gum.CNLoopyPropagation(cn)
 ie.makeInference()
-[round(p, 4) for p in ie.marginalMin("B").tolist()]
+[round(p, 4) for p in ie.posteriorMin("B").tolist()]
 # [0.34, 0.38]
-[round(p, 4) for p in ie.marginalMax("B").tolist()]
+[round(p, 4) for p in ie.posteriorMax("B").tolist()]
 # [0.62, 0.66]

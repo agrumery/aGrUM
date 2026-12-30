@@ -95,6 +95,19 @@ namespace gum {
     class CredalNet {
       public:
       /**
+       * @brief NodeType to speed-up computations in some algorithms
+       * @deprecated Indic is deprecated after 3.5.1: the indicator nodes are internal to
+       * BinarizedNet (isIndicator()), nodeType() never returns it
+       */
+      enum class NodeType : char {
+        Precise,
+        Credal,
+        Vacuous,
+        Indic [[deprecated("NodeType::Indic is deprecated after 3.5.1, the indicator nodes are "
+                           "internal to BinarizedNet")]]
+      };
+
+      /**
        * @brief How the credal set of a row of a CPT was given; its vertices are deduced from it.
        *
        * Vertices: setVertices(), setAllVertices(); Intervals: setInterval(), setAllIntervals(), the
@@ -645,14 +658,16 @@ namespace gum {
       // PH void toPNG ( const std::string &png_path ) const;
 
       /**
-       * Used with binary networks to speed-up L2U inference.
+       * Store the lower and upper probabilities of each node X over the "true" modality, i.e.
+       * respectively \f$ \underline{p}(X = 1 \mid pa(X) = j) \f$ and
+       * \f$ \overline{p}(X = 1 \mid pa(X) = j) \f$ (binary networks).
        *
-       * Store the lower and upper probabilities of each node X over the "true"
-       *modality, i.e. respectively \f$ \underline{p}(X = 1 \mid pa(X) = j) \f$
-       *and
-       *\f$ \overline{p}(X = 1 \mid pa(X) = j) \f$.
+       * @deprecated deprecated after 3.5.1: CNLoopyPropagation computes these bounds itself
        */
-      void computeBinaryCPTMinMax();
+      [[deprecated(
+          "computeBinaryCPTMinMax is deprecated after 3.5.1, CNLoopyPropagation computes the "
+          "bounds of the binary nodes itself")]] void
+          computeBinaryCPTMinMax();
 
       /// @name Getters and setters
       /// @{
@@ -832,19 +847,35 @@ namespace gum {
       void checkCredalSets() const;
 
       /**
-       * Used with binary networks to speed-up L2U inference.
+       * @return Returns \c TRUE if computeBinaryCPTMinMax() has been called.
        *
-       * @return Returns a constant reference to the lower probabilities of each
-       *node
-       *X over the "true" modality, i.e. \f$ \underline{p}(X = 1 \mid pa(X) = j)
-       *\f$.
+       * @deprecated deprecated after 3.5.1: CNLoopyPropagation computes the bounds of the binary
+       * nodes itself
        */
-      const std::vector< std::vector< GUM_SCALAR > >& get_binaryCPT_min() const;
+      [[deprecated("hasComputedBinaryCPTMinMax is deprecated after 3.5.1, CNLoopyPropagation "
+                   "computes the bounds of the binary nodes itself")]] bool
+          hasComputedBinaryCPTMinMax() const;
 
       /// @deprecated deprecated after 3.5.1: use srcBN
       [[deprecated(
           "src_bn is deprecated after 3.5.1, use srcBN instead")]] const BayesNet< GUM_SCALAR >&
           src_bn() const;
+
+      /// srcBN(): the binarization is internal to CNGL2U
+      /// @deprecated deprecated after 3.5.1: use srcBN
+      [[deprecated("current_bn is deprecated after 3.5.1, use srcBN instead (the binarization is "
+                   "internal to CNGL2U)")]] const BayesNet< GUM_SCALAR >&
+          current_bn() const;
+
+      /// srcCredalSets(): the binarization is internal to CNGL2U
+      /// @deprecated deprecated after 3.5.1: use srcCredalSets
+      [[deprecated(
+          "credalNet_currentCpt is deprecated after 3.5.1, use srcCredalSets instead (the "
+          "binarization is internal to CNGL2U)")]] const NodeProperty< std::
+                                                                           vector< std::vector<
+                                                                               std::vector<
+                                                                                   GUM_SCALAR > > > >&
+          credalNet_currentCpt() const;
 
       /// @deprecated deprecated after 3.5.1: use srcCredalSets
       [[deprecated(
@@ -852,6 +883,20 @@ namespace gum {
           "instead")]] const NodeProperty< std::
                                                vector< std::vector< std::vector< GUM_SCALAR > > > >&
           credalNet_srcCpt() const;
+
+      /// the lower probabilities stored by computeBinaryCPTMinMax()
+      /// @deprecated deprecated after 3.5.1: CNLoopyPropagation computes these bounds itself
+      [[deprecated(
+          "get_binaryCPT_min is deprecated after 3.5.1, CNLoopyPropagation computes the "
+          "bounds of the binary nodes itself")]] const std::vector< std::vector< GUM_SCALAR > >&
+          get_binaryCPT_min() const;
+
+      /// the upper probabilities stored by computeBinaryCPTMinMax()
+      /// @deprecated deprecated after 3.5.1: CNLoopyPropagation computes these bounds itself
+      [[deprecated(
+          "get_binaryCPT_max is deprecated after 3.5.1, CNLoopyPropagation computes the "
+          "bounds of the binary nodes itself")]] const std::vector< std::vector< GUM_SCALAR > >&
+          get_binaryCPT_max() const;
 
       /// @deprecated deprecated after 3.5.1: use setAllVertices
       [[deprecated("setCPTs is deprecated after 3.5.1, use setAllVertices instead")]] void
@@ -932,6 +977,18 @@ namespace gum {
       [[deprecated("idmLearning is deprecated after 3.5.1, use learnImpreciseDirichletModel "
                    "instead")]] void
           idmLearning(const Idx s = 0, const bool keepZeroes = false);
+
+      /// does nothing: the binarization is internal to CNGL2U
+      /// @deprecated deprecated after 3.5.1: CNGL2U binarizes the credal net itself
+      [[deprecated("approximatedBinarization is deprecated after 3.5.1 and does nothing, "
+                   "CNGL2U binarizes the credal net itself")]] void
+          approximatedBinarization();
+
+      /// nodeType(): the binarization is internal to CNGL2U
+      /// @deprecated deprecated after 3.5.1: use nodeType
+      [[deprecated("currentNodeType is deprecated after 3.5.1, use nodeType instead (the "
+                   "binarization is internal to CNGL2U)")]]
+      NodeType currentNodeType(const NodeId& id) const;
 
       /// @deprecated deprecated after 3.5.1: use perturbationMin
       [[deprecated("epsilonMin is deprecated after 3.5.1, use perturbationMin instead")]]
@@ -1068,6 +1125,9 @@ namespace gum {
       /// the specification of a row
       /// @throw NotFound, OutOfBounds
       const _RowSpecification_& _specificationOf_(NodeId id, Idx entry) const;
+
+      /// fills _binCptMin_ and _binCptMax_ if srcBN() is binary (deprecated computeBinaryCPTMinMax)
+      void _computeBinaryCPTMinMax_();
 
       /// the credal network whose bounds are bounds(p) for each probability p of the CPTs of bn
       static CredalNet< GUM_SCALAR > _fromBNBounds_(

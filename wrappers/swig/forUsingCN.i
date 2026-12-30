@@ -45,6 +45,7 @@
 
 ADD_APPROXIMATIONSCHEME_API(gum::ApproximationScheme,gum::credal::CNMonteCarloSampling<double>)
 ADD_APPROXIMATIONSCHEME_API(gum::ApproximationScheme,gum::credal::CNLoopyPropagation<double>)
+ADD_APPROXIMATIONSCHEME_API(gum::ApproximationScheme,gum::credal::CNGL2U<double>)
 
 %define ADD_CREDALINFERENCEENGINE_API(classname)
 %extend classname  {
@@ -180,6 +181,7 @@ ADD_APPROXIMATIONSCHEME_API(gum::ApproximationScheme,gum::credal::CNLoopyPropaga
 %enddef
 ADD_CREDALINFERENCEENGINE_API(gum::credal::CNMonteCarloSampling<double>)
 ADD_CREDALINFERENCEENGINE_API(gum::credal::CNLoopyPropagation<double>)
+ADD_CREDALINFERENCEENGINE_API(gum::credal::CNGL2U<double>)
 
 %define ADD_CN_INFERENCE_API(classname...)
 %extend classname {
@@ -188,3 +190,4 @@ ADD_CREDALINFERENCEENGINE_API(gum::credal::CNLoopyPropagation<double>)
 %enddef
 ADD_CN_INFERENCE_API(gum::credal::CNMonteCarloSampling<double>)
 ADD_CN_INFERENCE_API(gum::credal::CNLoopyPropagation<double>)
+ADD_CN_INFERENCE_API(gum::credal::CNGL2U<double>)

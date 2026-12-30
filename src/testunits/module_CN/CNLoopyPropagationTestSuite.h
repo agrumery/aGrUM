@@ -55,6 +55,7 @@
 #include <agrum/base/core/threads/threadExecutor.h>
 #include <agrum/base/core/threads/threads.h>
 #include <agrum/BN/BayesNet.h>
+#include <agrum/BN/inference/loopyBeliefPropagation.h>
 #include <agrum/CN/credalNet.h>
 #include <agrum/CN/inference/CNLoopyPropagation.h>
 
@@ -131,7 +132,6 @@ namespace gum_tests {
 
       cn = new gum::credal::CredalNet< double >(monBNa, monBNb);
 
-      cn->intervalToCredal();
       cn->computeBinaryCPTMinMax();
     }
 
@@ -150,7 +150,6 @@ namespace gum_tests {
 
       cn = new gum::credal::CredalNet< double >(monBNa, monBNb);
 
-      cn->intervalToCredal();
       cn->computeBinaryCPTMinMax();
     }
 
@@ -208,8 +207,8 @@ namespace gum_tests {
     // modalities from map
     // from file with dynamic network, not 2U
     try {
-      for (const auto node: cn->current_bn().nodes())
-        modals[cn->current_bn().variable(node).name()] = binaryModal;
+      for (const auto node: cn->srcBN().nodes())
+        modals[cn->srcBN().variable(node).name()] = binaryModal;
     } catch (gum::Exception&) { CHECK(false); }
 
     /*try {
@@ -477,8 +476,8 @@ namespace gum_tests {
     std::map< std::string, std::vector< double > > modals;
     std::vector< double >                          binaryModal(2, 0.0);
     binaryModal[1] = 1.0;
-    for (const auto node: cn->current_bn().nodes())
-      modals[cn->current_bn().variable(node).name()] = binaryModal;
+    for (const auto node: cn->srcBN().nodes())
+      modals[cn->srcBN().variable(node).name()] = binaryModal;
     lp.insertModals(modals);
 
     lp.makeInference();
@@ -511,8 +510,8 @@ namespace gum_tests {
       initCNet();
 
       std::map< std::string, std::vector< double > > modals;
-      for (const auto node: cn->current_bn().nodes())
-        modals[cn->current_bn().variable(node).name()] = {0.1, 1.0 / 3};
+      for (const auto node: cn->srcBN().nodes())
+        modals[cn->srcBN().variable(node).name()] = {0.1, 1.0 / 3};
 
       gum::credal::CNLoopyPropagation< double > direct(*cn);
       direct.insertModals(modals);
@@ -569,16 +568,16 @@ namespace gum_tests {
     gum::credal::CNLoopyPropagation< double > lp(*cn);
 
     std::map< std::string, std::vector< double > > modals;
-    for (const auto node: cn->current_bn().nodes())
-      modals[cn->current_bn().variable(node).name()] = {0.0, 10.0};
+    for (const auto node: cn->srcBN().nodes())
+      modals[cn->srcBN().variable(node).name()] = {0.0, 10.0};
     lp.insertModals(modals);
 
     GUM_CHECK_ASSERT_THROWS_NOTHING(lp.makeInference());
 
-    for (const auto node: cn->current_bn().nodes()) {
-      const auto& name = cn->current_bn().variable(node).name();
-      const auto  emin = lp.dynamicExpMin(name);
-      const auto  emax = lp.dynamicExpMax(name);
+    for (const auto node: cn->srcBN().nodes()) {
+      const auto& name = cn->srcBN().variable(node).name();
+      const auto  emin = lp.dynamicExpectationMin(name);
+      const auto  emax = lp.dynamicExpectationMax(name);
       CHECK((emin.size()) == (static_cast< std::size_t >(1)));
       CHECK((emax.size()) == (static_cast< std::size_t >(1)));
       CHECK((emin[0]) == doctest::Approx(lp.expectationMin(name)));
@@ -624,7 +623,6 @@ namespace gum_tests {
     bnmax.cpt("C").fillWith({0.9, 0.2, 0.5, 0.7});
 
     gum::credal::CredalNet< double > cnet(bnmin, bnmax);
-    cnet.intervalToCredal();
     cnet.computeBinaryCPTMinMax();
 
     gum::credal::CNLoopyPropagation< double > lp(cnet);
@@ -638,23 +636,85 @@ namespace gum_tests {
       return t.get(inst);
     };
     // exact bounds, computed by enumerating the vertices of the credal sets
-    const auto& bn = cnet.current_bn();
-    CHECK_EQ(proba(lp.marginalMin(bn.idFromName("A")), 1),
+    const auto& bn = cnet.srcBN();
+    CHECK_EQ(proba(lp.posteriorMin(bn.idFromName("A")), 1),
              doctest::Approx(0.3596214511).epsilon(1e-6));
     CHECK_EQ(proba(lp.posteriorMax(bn.idFromName("A")), 1),
              doctest::Approx(0.6373626374).epsilon(1e-6));
     CHECK_EQ(proba(lp.posteriorMin(bn.idFromName("B")), 1),
              doctest::Approx(0.5405405405).epsilon(1e-6));
-    CHECK_EQ(proba(lp.marginalMax(bn.idFromName("B")), 1), doctest::Approx(0.875).epsilon(1e-6));
     CHECK_EQ(proba(lp.posteriorMax(bn.idFromName("B")), 1), doctest::Approx(0.875).epsilon(1e-6));
   }
 
+  // the message lambda to each parent of a node with several parents: on a polytree, L2U is exact
+  GUM_TEST(ExactOnPolytreeWithSeveralParents) {
+    auto bnmin = gum::BayesNet< double >::fastPrototype("E->H<-F;G->H");
+    auto bnmax = gum::BayesNet< double >(bnmin);
+    bnmin.cpt("E").fillWith({0.6, 0.3});
+    bnmax.cpt("E").fillWith({0.7, 0.4});
+    bnmin.cpt("F").fillWith({0.2, 0.7});
+    bnmax.cpt("F").fillWith({0.3, 0.8});
+    bnmin.cpt("G").fillWith({0.5, 0.4});
+    bnmax.cpt("G").fillWith({0.6, 0.5});
+    // P(H=1 | E, F, G) = p +/- 0.05, E varying the fastest
+    const std::vector< double > p = {0.1, 0.8, 0.3, 0.9, 0.2, 0.6, 0.4, 0.95};
+    std::vector< double >       hmin;
+    std::vector< double >       hmax;
+    for (const double v: p) {
+      hmin.insert(hmin.end(), {1 - v - 0.05, v - 0.05});
+      hmax.insert(hmax.end(), {1 - v + 0.05, v + 0.05});
+    }
+    bnmin.cpt("H").fillWith(hmin);
+    bnmax.cpt("H").fillWith(hmax);
+
+    gum::credal::CredalNet< double >          cnet(bnmin, bnmax);
+    gum::credal::CNLoopyPropagation< double > lp(cnet);
+    lp.addEvidence("H", 1);
+    lp.makeInference();
+
+    const auto proba = [](const gum::Tensor< double >& t, gum::Idx k) {
+      gum::Instantiation inst(t);
+      inst.chgVal(0, k);
+      return t.get(inst);
+    };
+    // exact bounds, computed by enumerating the vertices of the credal sets (2^11 Bayes nets): E, F
+    // and G are the parents of rank 0, 1 and 2 of H
+    const std::vector< std::tuple< std::string, double, double > > expected
+        = {{"E", 0.4970059880, 0.7250996016},
+           {"F", 0.7426829268, 0.8962818004},
+           {"G", 0.3770114943, 0.5883575884}};
+    for (const auto& [name, low, high]: expected) {
+      CHECK_EQ(proba(lp.posteriorMin(name), 1), doctest::Approx(low).epsilon(1e-6));
+      CHECK_EQ(proba(lp.posteriorMax(name), 1), doctest::Approx(high).epsilon(1e-6));
+    }
+  }
+
+  // 2U is a polytree: L2U is exact whatever the order of the messages. Exact bounds of P(B=1|e)
+  // computed by enumerating the vertices of the credal sets (2^19 Bayes nets). A message was not
+  // sent again when only the messages received from the other neighbours had changed: B stayed in
+  // [0.19618, 0.51590]
+  GUM_TEST(ExactOn2UWithEvidence) {
+    initCNet();
+    for (const auto type:
+         {gum::credal::CNLoopyPropagation< double >::InferenceType::nodeToNeighbours,
+          gum::credal::CNLoopyPropagation< double >::InferenceType::ordered,
+          gum::credal::CNLoopyPropagation< double >::InferenceType::randomOrder}) {
+      gum::credal::CNLoopyPropagation< double > lp(*cn);
+      lp.inferenceType(type);
+      lp.insertEvidenceFile(GET_RESSOURCES_PATH("cn/L2U.evi"));
+      lp.makeInference();
+
+      gum::Instantiation inst(lp.posteriorMin("B"));
+      inst.chgVal(0, 1);
+      CHECK_EQ(lp.posteriorMin("B").get(inst), doctest::Approx(0.1961634163).epsilon(1e-6));
+      CHECK_EQ(lp.posteriorMax("B").get(inst), doctest::Approx(0.5164069964).epsilon(1e-6));
+    }
+    clearCNet();
   }
 
   GUM_TEST(InvalidEvidenceIsRefused) {
     auto                             bn = gum::BayesNet< double >::fastPrototype("A->B->C");
     gum::credal::CredalNet< double > cnet(bn, bn);
-    cnet.intervalToCredal();
     cnet.computeBinaryCPTMinMax();
     gum::credal::CNLoopyPropagation< double > lp(cnet);
 
@@ -685,7 +745,6 @@ namespace gum_tests {
       auto bnmax = gum::BayesNet< double >(bnmin);
 
       gum::credal::CredalNet< double > cnet(bnmin, bnmax);
-      cnet.intervalToCredal();
       cnet.computeBinaryCPTMinMax();
 
       gum::credal::CNLoopyPropagation< double > lp(cnet);
@@ -721,13 +780,13 @@ namespace gum_tests {
     initCNet();
     std::map< std::string, std::vector< double > > modals;
     gum::NodeId                                    last = 0;
-    for (const auto node: cn->current_bn().nodes()) {
-      modals[cn->current_bn().variable(node).name()] = {0.0, 10.0};
-      last                                           = node;
+    for (const auto node: cn->srcBN().nodes()) {
+      modals[cn->srcBN().variable(node).name()] = {0.0, 10.0};
+      last                                      = node;
     }
     // with evidence, one iteration does not give the result of ten
     const std::map< std::string, std::vector< double > > evidence{
-        {cn->current_bn().variable(last).name(), {1.0, 0.0}}};
+        {cn->srcBN().variable(last).name(), {1.0, 0.0}}};
     const auto configure
         = [&modals, &evidence](gum::credal::CNLoopyPropagation< double >& lp, gum::Size iter) {
             lp.disableEpsilon();
@@ -744,7 +803,7 @@ namespace gum_tests {
     configure(again, 1);
     again.makeInference();
     gum::NodeProperty< double > firstMin, firstMax;
-    for (const auto node: cn->current_bn().nodes()) {
+    for (const auto node: cn->srcBN().nodes()) {
       firstMin.insert(node, again.expectationMin(node));
       firstMax.insert(node, again.expectationMax(node));
     }
@@ -756,13 +815,13 @@ namespace gum_tests {
     fresh.makeInference();
     // the two computations differ (otherwise the test would not show the accumulation)
     bool differ = false;
-    for (const auto node: cn->current_bn().nodes())
+    for (const auto node: cn->srcBN().nodes())
       differ = differ || firstMin[node] != doctest::Approx(fresh.expectationMin(node))
             || firstMax[node] != doctest::Approx(fresh.expectationMax(node));
     REQUIRE(differ);
 
-    for (const auto node: cn->current_bn().nodes()) {
-      const auto& name = cn->current_bn().variable(node).name();
+    for (const auto node: cn->srcBN().nodes()) {
+      const auto& name = cn->srcBN().variable(node).name();
       CHECK(again.expectationMin(node) == doctest::Approx(fresh.expectationMin(node)));
       CHECK(again.expectationMax(node) == doctest::Approx(fresh.expectationMax(node)));
       CHECK(again.dynamicExpectationMin(name) == fresh.dynamicExpectationMin(name));
@@ -887,6 +946,134 @@ namespace gum_tests {
     }
   }   // namespace
 
+  // L2U binarizes a copy of a credal net that is not binary: the expectations are those of the
+  // variables of the credal net (kept as one bit or not), with their values or the modalities
+  GUM_TEST(ExpectationsOfANetBinarizedByTheEngine) {
+    const auto bn = gum::BayesNet< double >::fastPrototype("X_0{10|20}->X_1{10|20};X_0->K_0[0,2]");
+    const auto cnet = gum::credal::CredalNet< double >::fromBNWithMargin(bn, 0.05);
+    for (const bool modals: {false, true}) {
+      CAPTURE(modals);
+      gum::credal::CNLoopyPropagation< double > lp(cnet);
+      if (modals) lp.insertModals({{"X", {0.0, 100.0}}});
+      GUM_CHECK_ASSERT_THROWS_NOTHING(lp.makeInference());
+      const double v0 = modals ? 0.0 : 10.0, v1 = modals ? 100.0 : 20.0;
+      const auto&  emin = lp.dynamicExpectationMin("X");
+      const auto&  emax = lp.dynamicExpectationMax("X");
+      REQUIRE_EQ(emin.size(), std::size_t(2));
+      for (const auto* name: {"X_0", "X_1"}) {
+        CAPTURE(name);
+        const auto [lo, hi] = lp.posteriorBounds(name);
+        gum::Instantiation i(lo);
+        const auto         p0min = lo.get(i), p0max = hi.get(i);
+        i.inc();
+        const auto p1min = lo.get(i), p1max = hi.get(i);
+        CHECK_EQ(lp.expectationMin(name), doctest::Approx(v0 * p0max + v1 * p1min));
+        CHECK_EQ(lp.expectationMax(name), doctest::Approx(v0 * p0min + v1 * p1max));
+      }
+      CHECK_EQ(emin[1], doctest::Approx(lp.expectationMin("X_1")));
+      CHECK_EQ(emax[0], doctest::Approx(lp.expectationMax("X_0")));
+      // K_0 has several bits: it is the only step of K
+      REQUIRE_EQ(lp.dynamicExpectationMin("K").size(), std::size_t(1));
+      CHECK_EQ(lp.dynamicExpectationMin("K")[0], lp.expectationMin("K_0"));
+      CHECK_EQ(lp.dynamicExpectationMax("K")[0], lp.expectationMax("K_0"));
+      for (const auto* missing: {"K_0", "K_0-b0"}) {
+        CAPTURE(missing);
+        CHECK_THROWS_AS(lp.dynamicExpectationMin(missing), const gum::NotFound&);
+      }
+    }
+  }
+
+  namespace {
+    // the extreme expectations over {p | lo <= p <= hi, sum(p) = 1}, by enumeration of its
+    // vertices: every state but one is at one of its bounds
+    std::pair< double, double > enumeratedExpectations(const std::vector< double >& lo,
+                                                       const std::vector< double >& hi,
+                                                       const std::vector< double >& values) {
+      double     emin = std::numeric_limits< double >::infinity(), emax = -emin;
+      const auto n = values.size();
+      for (std::size_t free = 0; free < n; ++free)
+        for (std::size_t mask = 0; mask < (std::size_t(1) << n); ++mask) {
+          if (((mask >> free) & 1) != 0) continue;
+          double rest = 1.0, e = 0.0;
+          for (std::size_t i = 0; i < n; ++i) {
+            if (i == free) continue;
+            const double p = ((mask >> i) & 1) != 0 ? hi[i] : lo[i];
+            rest -= p;
+            e += p * values[i];
+          }
+          if (rest < lo[free] - 1e-9 || rest > hi[free] + 1e-9) continue;
+          e += rest * values[free];
+          emin = std::min(emin, e);
+          emax = std::max(emax, e);
+        }
+      return {emin, emax};
+    }
+  }   // namespace
+
+  // the expectation of a variable encoded by several bits: the extreme ones over the
+  // distributions that respect the bounds of its posterior
+  GUM_TEST(ExpectationsOfVariablesWithSeveralBits) {
+    auto bn = gum::BayesNet< double >::fastPrototype("K{1|2|5}->M[5]->B;K->L{a|b|c}");
+    bn.cpt("K").fillWith({0.2, 0.3, 0.5});
+    bn.cpt("M").fillWith(
+        {0.1, 0.2, 0.3, 0.2, 0.2, 0.3, 0.1, 0.1, 0.4, 0.1, 0.2, 0.2, 0.2, 0.2, 0.2});
+    bn.cpt("B").fillWith({0.1, 0.9, 0.3, 0.7, 0.5, 0.5, 0.6, 0.4, 0.8, 0.2});
+    const auto cnet = gum::credal::CredalNet< double >::fromBNWithMargin(bn, 0.05);
+    for (const bool modals: {false, true})
+      for (const bool evidence: {false, true}) {
+        CAPTURE(modals);
+        CAPTURE(evidence);
+        gum::credal::CNLoopyPropagation< double > lp(cnet);
+        // not sorted, with negative and equal values
+        if (modals) lp.insertModals({{"K", {4.0, -3.0, 1.0}}, {"M", {0.0, 7.0, -2.0, 7.0, 1.0}}});
+        if (evidence) lp.addEvidence("B", 1);
+        GUM_CHECK_ASSERT_THROWS_NOTHING(lp.makeInference());
+        const std::vector< double > valK
+            = modals ? std::vector{4.0, -3.0, 1.0} : std::vector{1.0, 2.0, 5.0};
+        const std::vector< double > valM
+            = modals ? std::vector{0.0, 7.0, -2.0, 7.0, 1.0} : std::vector{0.0, 1.0, 2.0, 3.0, 4.0};
+        for (const auto& [name, values]: {std::pair{"K", valK}, std::pair{"M", valM}}) {
+          CAPTURE(name);
+          std::vector< double > lo, hi;
+          const auto [tlo, thi] = lp.posteriorBounds(name);
+          for (gum::Instantiation i(tlo); !i.end(); ++i) {
+            lo.push_back(tlo.get(i));
+            hi.push_back(thi.get(i));
+          }
+          const auto [emin, emax] = enumeratedExpectations(lo, hi, values);
+          CHECK_LT(emin, emax);
+          CHECK_EQ(lp.expectationMin(name), doctest::Approx(emin));
+          CHECK_EQ(lp.expectationMax(name), doctest::Approx(emax));
+        }
+        CHECK_THROWS_AS(lp.expectationMin("L"), const gum::ArgumentError&);
+      }
+
+    // the expectation of an observed variable is its value
+    gum::credal::CNLoopyPropagation< double > lp(cnet);
+    lp.addEvidence("K", 2);
+    lp.makeInference();
+    CHECK_EQ(lp.expectationMin("K"), doctest::Approx(5.0));
+    CHECK_EQ(lp.expectationMax("K"), doctest::Approx(5.0));
+    CHECK_THROWS_AS(lp.expectationMin(gum::NodeId(100)), const gum::NotFound&);
+  }
+
+  // the steps of a dynamic variable may have several bits
+  GUM_TEST(DynamicExpectationsOfVariablesWithSeveralBits) {
+    const auto bn   = gum::BayesNet< double >::fastPrototype("X_0[3]->X_1[3]->X_2[3]");
+    const auto cnet = gum::credal::CredalNet< double >::fromBNWithMargin(bn, 0.05);
+    gum::credal::CNLoopyPropagation< double > lp(cnet);
+    lp.makeInference();
+    const auto& emin = lp.dynamicExpectationMin("X");
+    const auto& emax = lp.dynamicExpectationMax("X");
+    REQUIRE_EQ(emin.size(), std::size_t(3));
+    REQUIRE_EQ(emax.size(), std::size_t(3));
+    for (const auto t: {0, 1, 2}) {
+      CHECK_EQ(emin[t], lp.expectationMin("X_" + std::to_string(t)));
+      CHECK_EQ(emax[t], lp.expectationMax("X_" + std::to_string(t)));
+      CHECK_LT(emin[t], emax[t]);
+    }
+  }
+
   GUM_TEST(ModalsFileSplitsWordsOnBlanks) {
     // a line of spaces is skipped; the words are separated by any blank (here tabulations)
     initCNet();
@@ -998,6 +1185,53 @@ namespace gum_tests {
     }
     clearCNet();
   }
+
+  GUM_TEST(BinaryBoundsUseAllTheVertices) {
+    // the bounds of P(A = 1) are the min and max over all the vertices, not only the first two
+    auto                             bn = gum::BayesNet< double >::fastPrototype("A->B");
+    gum::credal::CredalNet< double > cnet(bn, bn);
+    cnet.setVertices("A", 0, {{0.5, 0.5}, {0.4, 0.6}, {0.9, 0.1}});
+
+    gum::credal::CNLoopyPropagation< double > lp(cnet);
+    lp.makeInference();
+    gum::Instantiation inst(lp.posteriorMin("A"));
+    inst.chgVal(0, 1);
+    CHECK_EQ(lp.posteriorMin("A").get(inst), doctest::Approx(0.1));
+    CHECK_EQ(lp.posteriorMax("A").get(inst), doctest::Approx(0.6));
+  }
+
+  // the engine is not notified of the changes of its credal net, but told by invalidateTensors():
+  // the same bounds as a new engine, binary or not
+  GUM_TEST(InvalidateTensors) {
+    for (const std::string structure: {"A[2]->B[2]->C[2]", "A[3]->B[2]->C[2]"}) {
+      INFO(structure);
+      const auto bn = gum::BayesNet< double >::fastPrototype(structure);
+      auto       cn = gum::credal::CredalNet< double >::fromBNWithMargin(bn, 0.05);
+      gum::credal::CNLoopyPropagation< double > lp(cn);
+      lp.addEvidence("C", gum::Idx(1));
+      lp.makeInference();
+      const auto former = lp.posteriorMin("A").toString();
+
+      std::vector< double > vertex(cn.variable("A").domainSize(), 0.0);
+      vertex[0] = 0.25;
+      vertex[1] = 0.75;
+      cn.setVertices("A", 0, {vertex});
+      CHECK_EQ(lp.posteriorMin("A").toString(), former);   // not notified
+      lp.invalidateTensors();
+      CHECK_THROWS_AS(lp.posteriorMin("A"), const gum::OperationNotAllowed&);
+      lp.makeInference();
+
+      gum::credal::CNLoopyPropagation< double > expected(cn);
+      expected.addEvidence("C", gum::Idx(1));
+      expected.makeInference();
+      for (const std::string name: {"A", "B", "C"}) {
+        CHECK_EQ(lp.posteriorMin(name).toString(), expected.posteriorMin(name).toString());
+        CHECK_EQ(lp.posteriorMax(name).toString(), expected.posteriorMax(name).toString());
+      }
+      CHECK_EQ(&lp.credalNet(), &cn);
+    }
+  }
+
   // a soft evidence is refused by makeInference: the engine can still be used
   GUM_TEST(InferenceAfterARefusedSoftEvidence) {
     const auto bn = gum::BayesNet< double >::fastPrototype("A->B->C");
@@ -1010,6 +1244,53 @@ namespace gum_tests {
     lp.eraseAllEvidence();
     GUM_CHECK_ASSERT_THROWS_NOTHING(lp.makeInference());
     CHECK_EQ(lp.posteriorMin("C").toString(), expected.posteriorMin("C").toString());
+  }
+
+  // with precise credal sets, the messages are those of the loopy propagation of a Bayes net: the
+  // three orders of the messages have the same fixed point, also when the marginals do not change
+  // during an iteration (the diamond with its last node observed)
+  // the tolerance is the one of LoopyBeliefPropagation, whose results are precise to about 1e-6
+  GUM_TEST(SameFixedPointAsLoopyBeliefPropagation) {
+    using LP = gum::credal::CNLoopyPropagation< double >;
+    for (const std::string structure:
+         {"A->B->D;A->C->D",
+          "A[3]->B->D;A->C[4]->D",
+          "A->B->D;A->D",
+          "A->J;A->F;B->D;A->B;C->J;D->E;D->I;H->I;A->G;B->E;D->F;C->H;B->C"}) {
+      for (gum::Idx k = 0; k < 10; ++k) {
+        CAPTURE(structure);
+        const auto bn = gum::BayesNet< double >::fastPrototype(structure);
+        gum::LoopyBeliefPropagation< double > lbp(&bn);
+        lbp.addEvidence("D", gum::Idx(0));
+        lbp.setEpsilon(1e-12);
+        lbp.setMinEpsilonRate(1e-300);
+        lbp.setMaxIter(5000);
+        lbp.makeInference();
+
+        const gum::credal::CredalNet< double > cn(bn, bn);
+        for (const auto type: {LP::InferenceType::nodeToNeighbours,
+                               LP::InferenceType::ordered,
+                               LP::InferenceType::randomOrder}) {
+          LP lp(cn);
+          lp.inferenceType(type);
+          lp.setEpsilon(1e-12);
+          lp.setMinEpsilonRate(1e-300);
+          lp.setMaxIter(5000);
+          lp.addEvidence("D", gum::Idx(0));
+          lp.makeInference();
+          for (const auto node: bn.nodes()) {
+            const auto         lower     = lp.posteriorMin(node);
+            const auto         upper     = lp.posteriorMax(node);
+            const auto         posterior = lbp.posterior(node);
+            gum::Instantiation j(posterior), l(upper);
+            for (gum::Instantiation i(lower); !i.end(); ++i, ++j, ++l) {
+              CHECK_LT(std::abs(lower.get(i) - posterior.get(j)), 1e-5);
+              CHECK_LT(std::abs(upper.get(l) - posterior.get(j)), 1e-5);
+            }
+          }
+        }
+      }
+    }
   }
 
 }   // namespace gum_tests

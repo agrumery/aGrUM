@@ -48,6 +48,7 @@
  * @author Matthieu HOURBRACQ and Pierre-Henri WUILLEMIN(_at_LIP6) and Christophe GONZALES(_at_AMU)
  */
 #include <map>
+#include <memory>
 #include <string_view>
 
 #include <agrum/base/core/approximations/approximationScheme.h>
@@ -124,6 +125,10 @@ namespace gum {
       /** @brief Variables modalities given by insertModals (deprecated), by name. */
       dynExpe modal_;
 
+      /** @brief The numerical value of each state of the variables of the credal net whose
+       * expectations are computed: the modalities given by insertModals (deprecated), otherwise
+       * the values of a numerical variable (DiscreteVariable::numerical). */
+      NodeProperty< std::vector< GUM_SCALAR > > stateValues_;
 
       /** @brief Holds observed variables states. */
       margi evidence_;
@@ -318,11 +323,29 @@ namespace gum {
       std::pair< NodeId, std::vector< GUM_SCALAR > >
           tensorEvidence_(const Tensor< GUM_SCALAR >& pot) const;
 
+      /// to be called after each change of evidence_: the results are out of date
+      void evidenceChanged_();
+
       /**
        * The lower (or upper) bounds of the posterior of a variable of the credal network.
        * @throw NotFound if id is not a node of the credal network
        */
       std::vector< GUM_SCALAR > posteriorValues_(NodeId id, bool lower) const;
+
+      /// computes the expectations (dynamic or not) from the bounds of the posteriors
+      void expectationsFromBounds_();
+
+      /**
+       * The lowest (or highest) expectation over the distributions p, lower <= p <= upper.
+       *
+       * If no distribution respects the bounds (approximate on a loopy network), the lower bounds
+       * of the last states are truncated (they sum to more than 1), or the first state receives
+       * the missing mass (the upper bounds sum to less than 1).
+       */
+      static GUM_SCALAR extremeExpectation_(const std::vector< GUM_SCALAR >& lower,
+                                            const std::vector< GUM_SCALAR >& upper,
+                                            const std::vector< GUM_SCALAR >& values,
+                                            bool                             minimize);
 
       /// the lower (or upper) bound of the expectation of a variable (see expectationMin)
       GUM_SCALAR expectationBound_(NodeId id, bool lower) const;

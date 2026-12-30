@@ -55,7 +55,7 @@ pyAgrum's modular architecture
       - yes
     * - ``pyagrum.credal_net``
       - :doc:`Credal networks <credalNetwork>`
-      - ``CredalNet``, ``CNLoopyPropagation``, ``CNMonteCarloSampling``
+      - ``CredalNet``, ``CNLoopyPropagation``, ``CNGL2U``, ``CNMonteCarloSampling``
       - yes
     * - ``pyagrum.causal_model``
       - :doc:`Causal models <CausalModel>` (causal inference,

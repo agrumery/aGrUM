@@ -259,6 +259,7 @@ _RULES_PYTHON_RAW: list[tuple] = [
   ("gum::credal::CredalNet< double >", "pyagrum.CredalNet"),
   ("gum::credal::CNLoopyPropagation< double >::InferenceType", "int"),
   ("gum::credal::CNLoopyPropagation< double >", "pyagrum.CNLoopyPropagation"),
+  ("gum::credal::CNGL2U< double >", "pyagrum.CNGL2U"),
   ("gum::UndiGraph", "pyagrum.UndiGraph"),
   ("gum::MixedGraph", "pyagrum.MixedGraph"),
   ("gum::PDAG", "pyagrum.PDAG"),

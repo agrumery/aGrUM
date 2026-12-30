@@ -585,7 +585,7 @@ id : int | str
 Returns
 -------
 int
-    the type of the node in the original network, one of ``CredalNet.NodeType_Precise`` (a single distribution for
+    the type of the node, one of ``CredalNet.NodeType_Precise`` (a single distribution for
     each configuration of the parents), ``CredalNet.NodeType_Vacuous`` (the credal sets contain every distribution)
     and ``CredalNet.NodeType_Credal`` (any other credal set).
 

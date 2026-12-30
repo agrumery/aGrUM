@@ -44,6 +44,7 @@
 
 #include <agrum/bn.h>
 #include <agrum/CN/credalNet.h>
+#include <agrum/CN/inference/CNGL2U.h>
 #include <agrum/CN/inference/CNLoopyPropagation.h>
 #include <agrum/CN/inference/CNMonteCarloSampling.h>
 #include <agrum/CN/inference/inferenceEngine.h>

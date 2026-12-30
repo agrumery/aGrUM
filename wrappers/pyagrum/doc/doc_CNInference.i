@@ -496,3 +496,5 @@ pyagrum.OperationNotAllowed
 
 ADD_CNINFERENCE_DOC(CNMonteCarloSampling<double>)
 ADD_CNINFERENCE_DOC(CNLoopyPropagation<double>)
+ADD_CNINFERENCE_DOC(CNGL2U<double>)
+

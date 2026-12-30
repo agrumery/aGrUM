@@ -112,14 +112,16 @@ static void pyagrumCNInsertModalsFile(gum::credal::InferenceEngine< double >& ie
   }
 
   %pythoncode %{
-def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[pyagrum.Tensor]) -> None:
+@_deprecated_arg(newA="evs", oldA="evidces", version="3.5.1")
+def setEvidence(self, evs: dict[typing.Any, typing.Any] | list[pyagrum.Tensor]) -> None:
   """
-  Erase all the evidences and apply addEvidence(key,value) for every pairs in evidces.
+  Erase all the evidences and apply addEvidence(key,value) for every pairs in evs.
+
   If an element of ``evs`` raises an exception, the former evidence is already erased and the elements before it are kept.
 
   Parameters
   ----------
-  evidces : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+  evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
    a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
 
   Raises
@@ -133,21 +135,72 @@ def setEvidence(self, evidces: dict[typing.Any, typing.Any] | list[pyagrum.Tenso
   pyagrum.NotFound
      If one name is not the name of a node
   pyagrum.UndefinedElement
-     If one node does not belong to the Bayesian network
      If one id is not the id of a node
 
+  Warnings
+  --------
+  The keyword argument ``evidces`` is deprecated after 3.5.1, use ``evs`` instead.
   """
-  if isinstance(evidces, dict):
+  if isinstance(evs, dict):
     self.eraseAllEvidence()
-    for k,v in evidces.items():
+    for k,v in evs.items():
       self.addEvidence(k,v)
     return
-  elif isinstance(evidces, list): # should be a list of Tensor
+  elif isinstance(evs, list): # should be a list of Tensor
     self.eraseAllEvidence()
-    for p in evidces:
+    for p in evs:
       self.addEvidence(p)
     return
+  raise TypeError("Parameter must be a dict or a list, not %s"%(type(evs)))
+
+def updateEvidence(self, evs: dict[typing.Any, typing.Any] | list[pyagrum.Tensor]) -> None:
+  """
+  Apply chgEvidence(key,value) for every pairs in evs whose node already has an evidence, addEvidence(key,value) for
+  the others. The other evidence is kept.
+
   If an element of ``evs`` raises an exception, the elements before it are already applied.
+
+  Parameters
+  ----------
+  evs : dict[str,Union[int,str,list[float]]] or list[pyagrum.Tensor]
+   a dict of "name:evidence" where name is a string (the name of the variable) and evidence is an integer (an index) or a string (a label) or a list of float (a likelihood).
+
+  Raises
+  ------
+  pyagrum.InvalidArgument
+     If one value is not a value for the node
+  pyagrum.InvalidArgument
+     If the size of a value is different from the domain side of the node
+  pyagrum.InvalidArgument
+     If one value has a negative or non-finite value, or is a vector of 0s
+  pyagrum.NotFound
+     If one name is not the name of a node
+  pyagrum.UndefinedElement
+     If one id is not the id of a node
+  """
+  if isinstance(evs, dict):
+    for k,v in evs.items():
+      if self.hasEvidence(k):
+        self.chgEvidence(k,v)
+      else:
+        self.addEvidence(k,v)
+    return
+  elif isinstance(evs, list): # should be a list of Tensor
+    for p in evs:
+      if self.hasEvidence(p.variable(0).name()):
+        self.chgEvidence(p)
+      else:
+        self.addEvidence(p)
+    return
+  raise TypeError("updateEvidence parameter must be a dict or a list, not %s"%(type(evs)))
+%}
+}
+%enddef
+
+// the names deprecated after 3.5.1, for the engines that had them
+%define DEPRECATED_CN_INFERENCE_API(classname)
+%extend gum::credal::classname<double> {
+  void _insertModalsFile(const std::string& path) { pyagrumCNInsertModalsFile(*self, path); }
 
   %pythoncode %{
 def marginalMin(self, node: int | str) -> pyagrum.Tensor:
@@ -308,6 +361,10 @@ def insertModalsFile(self, path: str) -> None:
 
 IMPROVE_CN_INFERENCE_API(CNLoopyPropagation)
 IMPROVE_CN_INFERENCE_API(CNMonteCarloSampling)
+IMPROVE_CN_INFERENCE_API(CNGL2U)
+DEPRECATED_CN_INFERENCE_API(CNLoopyPropagation)
+DEPRECATED_CN_INFERENCE_API(CNMonteCarloSampling)
+
 
 // the public saveInference (deprecated) is defined in %pythoncode; the deprecated C++ method is called by
 // pyagrumCNSaveInference only (without the deprecation warning of the compiler)
@@ -543,6 +600,10 @@ def _linearConstraintsFromText(labels, constraints):
 #  pragma warning(disable : 4996)
 #endif
 static void pyagrumCNComputeBinaryCPTMinMax(gum::credal::CredalNet< double >& cn) { cn.computeBinaryCPTMinMax(); }
+
+static bool pyagrumCNHasComputedBinaryCPTMinMax(const gum::credal::CredalNet< double >& cn) {
+  return cn.hasComputedBinaryCPTMinMax();
+}
 
 static const std::vector< std::vector< double > >& pyagrumCNBinaryCPT(const gum::credal::CredalNet< double >& cn,
                                                                        bool                                   lower) {
@@ -802,6 +863,13 @@ def current_bn(self) -> pyagrum.BayesNet:
   """
   import warnings
 
+  warnings.warn(
+    "current_bn is deprecated after 3.5.1, use srcBN instead (the binarization is internal to CNGL2U)",
+    DeprecationWarning,
+    stacklevel=2,
+  )
+  return self.srcBN()
+
 def credalNet_srcCpt(self) -> dict[int, list[list[list[float]]]]:
   """
   The credal sets of the nodes, as given when the credal net was built or set.
@@ -839,6 +907,57 @@ def credalNet_currentCpt(self) -> dict[int, list[list[list[float]]]]:
   """
   import warnings
 
+  warnings.warn(
+    "credalNet_currentCpt is deprecated after 3.5.1, use srcCredalSets instead (the binarization is internal to "
+    "CNGL2U)",
+    DeprecationWarning,
+    stacklevel=2,
+  )
+  return self.srcCredalSets()
+
+def computeBinaryCPTMinMax(self) -> None:
+  """
+  Store the lower and upper probabilities of the value 1 of each node of a binary credal network, nothing if a
+  variable is not binary (see `pyagrum.CredalNet.get_binaryCPT_min`).
+
+  Warnings
+  --------
+  ``computeBinaryCPTMinMax`` is deprecated after 3.5.1: `pyagrum.CNLoopyPropagation` computes the bounds of the
+  binary nodes itself.
+  """
+  import warnings
+
+  warnings.warn(
+    "computeBinaryCPTMinMax is deprecated after 3.5.1, CNLoopyPropagation computes the bounds of the binary nodes itself",
+    DeprecationWarning,
+    stacklevel=2,
+  )
+  self._computeBinaryCPTMinMax()
+
+def hasComputedBinaryCPTMinMax(self) -> bool:
+  """
+  Whether the lower and upper probabilities of the value 1 of the binary nodes are stored.
+
+  Returns
+  -------
+  bool
+      True after `pyagrum.CredalNet.computeBinaryCPTMinMax`
+
+  Warnings
+  --------
+  ``hasComputedBinaryCPTMinMax`` is deprecated after 3.5.1: `pyagrum.CNLoopyPropagation` computes the bounds of the
+  binary nodes itself.
+  """
+  import warnings
+
+  warnings.warn(
+    "hasComputedBinaryCPTMinMax is deprecated after 3.5.1, CNLoopyPropagation computes the bounds of the binary nodes "
+    "itself",
+    DeprecationWarning,
+    stacklevel=2,
+  )
+  return self._hasComputedBinaryCPTMinMax()
+
 def get_binaryCPT_min(self) -> list[list[float]]:
   """
   The lower probabilities of the value 1 of each binary node.
@@ -856,6 +975,13 @@ def get_binaryCPT_min(self) -> list[list[float]]:
   """
   import warnings
 
+  warnings.warn(
+    "get_binaryCPT_min is deprecated after 3.5.1, CNLoopyPropagation computes the bounds of the binary nodes itself",
+    DeprecationWarning,
+    stacklevel=2,
+  )
+  return self._binaryCPT(True)
+
 def get_binaryCPT_max(self) -> list[list[float]]:
   """
   The upper probabilities of the value 1 of each binary node.
@@ -872,6 +998,13 @@ def get_binaryCPT_max(self) -> list[list[float]]:
   nodes itself.
   """
   import warnings
+
+  warnings.warn(
+    "get_binaryCPT_max is deprecated after 3.5.1, CNLoopyPropagation computes the bounds of the binary nodes itself",
+    DeprecationWarning,
+    stacklevel=2,
+  )
+  return self._binaryCPT(False)
 
 def setCPTs(self, *args) -> None:
   """
@@ -992,6 +1125,13 @@ def approximatedBinarization(self) -> None:
   """
   import warnings
 
+  warnings.warn(
+    "approximatedBinarization is deprecated after 3.5.1 and does nothing, CNGL2U binarizes the credal net "
+    "itself",
+    DeprecationWarning,
+    stacklevel=2,
+  )
+
 def currentNodeType(self, *args) -> int:
   """
   The type of a node (``nodeType``): the binarization is internal to `pyagrum.CNGL2U`.
@@ -1001,6 +1141,35 @@ def currentNodeType(self, *args) -> int:
   ``currentNodeType`` is deprecated after 3.5.1, use `pyagrum.CredalNet.nodeType` instead.
   """
   import warnings
+
+  warnings.warn(
+    "currentNodeType is deprecated after 3.5.1, use nodeType instead (the binarization is internal to "
+    "CNGL2U)",
+    DeprecationWarning,
+    stacklevel=2,
+  )
+  return self.nodeType(*args)
+
+class _DeprecatedNodeTypeIndic:
+  # a class attribute whose reading warns (CredalNet.NodeType_Indic is read on the class)
+  def __get__(self, obj, owner=None) -> int:
+    import warnings
+
+    warnings.warn(
+      "NodeType_Indic is deprecated after 3.5.1, no network has indicator nodes any more",
+      DeprecationWarning,
+      stacklevel=2,
+    )
+    return 3
+
+NodeType_Indic = _DeprecatedNodeTypeIndic()
+"""
+The type of the indicator nodes of a binarized network: `pyagrum.CredalNet.nodeType` never returns it.
+
+Warnings
+--------
+``NodeType_Indic`` is deprecated after 3.5.1: no network has indicator nodes any more.
+"""
 
 def epsilonMin(self) -> float:
   """

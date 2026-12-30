@@ -37,6 +37,9 @@
           the new ones.
         - **Credal networks**: `size`, `nodes`, `names`, `variable`, `idFromName` and `exists` of `CredalNet` (its
           variables, those of `srcBN()`).
+        - **Credal networks**: new inference `CNGL2U` (generalized loopy 2U): a loopy propagation on an
+          equivalent binary network; `controlledCN` and `binarizedCN` (its networks), `bitPosterior` (the bounds of the
+          posterior of a bit of a variable).
         - **Credal networks**: `credalNetFromBN(bn, margin=...)` and `credalNetFromBN(bn, contamination=...)`: a
           credal network around a Bayes net (its `srcBN()`), ready for the inferences (`CredalNet.fromBNWithMargin`,
           `CredalNet.fromBNWithContamination`); copy of a `CredalNet` (`CredalNet(cn)`).
@@ -63,6 +66,19 @@
 
     - Behaviour changes
 
+        - **Credal networks**: `CNLoopyPropagation` works on the variables of the credal network, whatever their number of
+          states, with one interval of probability per state (extension of the algorithm A/R+): no more binarization. On a
+          network without undirected cycle, its bounds contain the exact ones (they were wrong for a variable with more than
+          two states). It accepts only hard evidence (`OperationNotAllowed` by `makeInference` otherwise) and gives the
+          expectations and the vertices of every variable.
+        - **Credal networks**: the error of `CNLoopyPropagation` (`epsilon`, `history`) measures the changes of the
+          messages instead of those of the posteriors.
+        - **Credal networks**: `approximatedBinarization` of `CredalNet` deprecated after 3.5.1 and without effect, as
+          `NodeType_Indic` (never given by `nodeType`);
+          `current_bn`, `credalNet_currentCpt` and
+          `currentNodeType` deprecated after 3.5.1, use `srcBN`, `srcCredalSets` and `nodeType`;
+          `computeBinaryCPTMinMax`, `hasComputedBinaryCPTMinMax`, `get_binaryCPT_min` and `get_binaryCPT_max`
+          deprecated after 3.5.1, without replacement (the bounds of a binary credal network only).
         - **Exact inference**: `evidenceProbability` of `LazyPropagation`, `ShaferShenoyInference` and
           `ShaferShenoyMRFInference` returns 0 for an impossible evidence (it raised `IncompatibleEvidence`).
         - **Credal networks**: `CNMonteCarloSampling` skips the sampled Bayes nets in which the evidence is impossible
@@ -86,6 +102,12 @@
           values (they were ignored).
         - **Credal networks**: `marginalMin` and `marginalMax` of `CNMonteCarloSampling` and `CNLoopyPropagation`
           deprecated after 3.5.1, use `posteriorMin` and `posteriorMax` (the vocabulary of the inferences in Bayes nets).
+        - **Credal networks**: names of `CredalNet` deprecated after 3.5.1 (they described the implementation):
+          `setCPT`, `setCPTs`, `fillConstraint`, `fillConstraints`, `bnToCredal`, `idmLearning`, `epsilonMin`,
+          `epsilonMax`, `epsilonMean` and `instantiation`, use `setVertices`, `setAllVertices`, `setInterval`,
+          `setAllIntervals`, `contaminate`, `learnImpreciseDirichletModel`, `perturbationMin`, `perturbationMax`,
+          `perturbationMean` and `cptInstantiation` (a single row of a CPT for `setVertices`, `setInterval` and
+          `setLinearConstraints`, all the rows for `setAllVertices` and `setAllIntervals`).
         - **Credal networks**: `CredalNet.saveBNsMinMax` deprecated after 3.5.1, save `minBN` and `maxBN` (or use
           `saveGUM`); `setVertices`, `setAllVertices` and `setLinearConstraints` set the envelope of the vertices in
           `minBN` and `maxBN`.
@@ -140,6 +162,8 @@
           with erased nodes) raised `NotFound`. On a credal network without any node: `InvalidArgument`.
         - **Credal networks**: `CredalNet(file)`, the credal sets of a node given in the file by an aggregator or a
           noisy-OR could not be changed (`OperationNotAllowed`).
+        - **Credal networks**: `CNLoopyPropagation` reads the bounds of a binary node over all the vertices of its
+          credal sets (only the first two were read).
         - **Exact inference**: no more `IncompatibleEvidence` for a possible evidence of very small probability
           (posteriors, `mpe`, `mpeLog2Posterior`, `CNMonteCarloSampling`, `BNMixtureInference.posterior`).
         - **Markov random fields**: `ShaferShenoyMRFInference`, P(e) or posteriors read a freed tensor after a change of
@@ -177,6 +201,14 @@
           and the next computations of vertices no longer fail.
         - **Credal networks**: `setInterval(node, entry, lower, upper)` wrote the intervals of a row `entry` > 0
           at a wrong place of the CPT (from the position `entry`, over the row 0).
+        - **Credal networks**: `CNLoopyPropagation` gave wrong bounds with evidence, even on a polytree, where L2U is
+          exact: the message from a node with several parents to one of them read the wrong rows of its CPT, and a
+          message was not sent again when only the messages from the other neighbours of the node had changed.
+        - **Credal networks**: `CNLoopyPropagation` stopped too early with the default order of the messages, when an
+          iteration changed messages but no posterior.
+        - **Credal networks**: a change of a binarized `CredalNet` was ignored by the inferences, a second
+          binarization lost its bits and `current_bn` could read a freed network: the inferences no longer change
+          the `CredalNet`.
         - **Credal networks**: crash of `CNLoopyPropagation` when used again after a refused soft evidence.
         - **Credal networks**: dynamic expectations: a variable such as `X_5000000` crashed the inference, a missing
           step was given as 0; the variables `X_t` form `X` only if their steps are exactly 0, ..., T (otherwise each
@@ -259,6 +291,9 @@
           the credal sets of the credal network (referenced, not copied), the next inference reads them again.
         - **Credal networks**: `CredalNet::size`, `nodes`, `names`, `variable`, `idFromName`, `exists` (the variables
           of `srcBN()`).
+        - **Credal networks**: `CNGL2U`, the algorithm GL2U (exact binarization of a credal network by control
+          nodes, then loopy propagation), with `controlledCN`, `binarizedCN` and `bitPosterior`; `credal::BinarizedNet`,
+          `credal::IntervalMessage` and `credal::IntervalCPT` (messages with one interval of probability per state).
         - **Credal networks**: `CredalNet::fromBNWithMargin(bn, delta)` ([max(0, p - delta), min(1, p + delta)]) and
           `CredalNet::fromBNWithContamination(bn, epsilon)` (epsilon-contamination), credal sets computed; `srcBN()`
           is `bn`.
@@ -276,6 +311,19 @@
 
     - Behaviour changes
 
+        - **Credal networks**: `CNLoopyPropagation` works on the variables of the credal network, whatever their number of
+          states, with one interval of probability per state (extension of the algorithm A/R+): no more binarization. On a
+          network without undirected cycle, its bounds contain the exact ones (they were wrong for a variable with more than
+          two states). It accepts only hard evidence (`OperationNotAllowed` by `makeInference` otherwise) and gives the
+          expectations and the vertices of every variable.
+        - **Credal networks**: the error of `CNLoopyPropagation` (`epsilon`, `history`) measures the changes of the
+          messages instead of those of the posteriors.
+        - **Credal networks**: `approximatedBinarization` of `CredalNet` deprecated after 3.5.1 and without effect, as
+          `NodeType_Indic` (never given by `nodeType`);
+          `current_bn`, `credalNet_currentCpt` and
+          `currentNodeType` deprecated after 3.5.1, use `srcBN`, `srcCredalSets` and `nodeType`;
+          `computeBinaryCPTMinMax`, `hasComputedBinaryCPTMinMax`, `get_binaryCPT_min` and `get_binaryCPT_max`
+          deprecated after 3.5.1, without replacement (the bounds of a binary credal network only).
         - **Exact inference**: `evidenceProbability` of `LazyPropagation`, `ShaferShenoyInference` and
           `ShaferShenoyMRFInference` returns 0 for an impossible evidence (it raised `IncompatibleEvidence`).
         - **Credal networks**: `CNMonteCarloSampling` skips the sampled Bayes nets in which the evidence is impossible
@@ -292,12 +340,20 @@
           `expectationMax` raise `ArgumentError` for a variable that is not numerical (they read a missing entry).
         - **Credal networks**: `InferenceEngine::marginalMin` and `marginalMax` deprecated after 3.5.1, use
           `posteriorMin` and `posteriorMax`.
+        - **Credal networks**: names of `CredalNet` deprecated after 3.5.1 (they described the implementation):
+          `setCPT`, `setCPTs`, `fillConstraint`, `fillConstraints`, `bnToCredal`, `idmLearning`, `epsilonMin`,
+          `epsilonMax`, `epsilonMean` and `instantiation`, use `setVertices`, `setAllVertices`, `setInterval`,
+          `setAllIntervals`, `contaminate`, `learnImpreciseDirichletModel`, `perturbationMin`, `perturbationMax`,
+          `perturbationMean` and `cptInstantiation` (a single row of a CPT for `setVertices`, `setInterval` and
+          `setLinearConstraints`, all the rows for `setAllVertices` and `setAllIntervals`).
         - **Credal networks**: `InferenceEngine::vertices` deprecated after 3.5.1, use `posteriorVertices`.
         - **Credal networks**: `CredalNet::toString()` and `InferenceEngine::toString()` are one-line summaries; their
           former content is given by `verticesToString()` and `posteriorsToString()` (names of the states instead of
           their indices, `OperationNotAllowed` when the results are out of date).
         - **Credal networks**: the getters of the results of `InferenceEngine` (bounds, expectations, vertices,
           `save*`) raise `OperationNotAllowed` before `makeInference` and after a change of the evidence.
+        - **Credal networks**: `InferenceEngine` always uses the ids and names of `srcBN()`; `expectationMin` and
+          `expectationMax` return by value.
         - **Credal networks**: the vertices of a credal set given by intervals (constructors, `setInterval`,
           `setAllIntervals`, `contaminate`...) are computed when they are needed: `intervalToCredal` deprecated after
           3.5.1, without replacement; `setInterval` and `setAllIntervals` raise `CPTError` (a lower bound above its
@@ -327,6 +383,8 @@
           the whole sample; `computeBinaryCPTMinMax` wrote outside a vector when the ids are not 0 to n-1.
         - **Credal networks**: `CredalNet(file)`, the credal sets of a node given in the file by an aggregator or a
           noisy-OR could not be changed (`OperationNotAllowed`).
+        - **Credal networks**: `CNLoopyPropagation` reads the bounds of a binary node over all the vertices of its
+          credal sets (only the first two were read).
         - **Exact inference**: no more `IncompatibleEvidence` when P(e) underflows (posteriors, MPE, CN sampling).
         - **Markov random fields**: `ShaferShenoyMRFInference`, P(e) or posteriors read a freed tensor after a change of
           evidence when a clique held only a soft evidence (unchanged, or erased since).
@@ -371,6 +429,11 @@
           and the next computations of vertices no longer fail.
         - **Credal networks**: `setInterval(node, entry, lower, upper)` wrote the intervals of a row `entry` > 0
           at a wrong place of the CPT (from the position `entry`, over the row 0).
+        - **Credal networks**: `CNLoopyPropagation` gave wrong bounds with evidence, even on a polytree, where L2U is
+          exact: the message from a node with several parents to one of them read the wrong rows of its CPT, and a
+          message was not sent again when only the messages from the other neighbours of the node had changed.
+        - **Credal networks**: `CNLoopyPropagation` stopped too early with the default order of the messages, when an
+          iteration changed messages but no posterior.
         - **Credal networks**: a change of a binarized `CredalNet` was ignored by the inferences, and a second
           binarization lost its bits: the inferences no longer change the `CredalNet`.
         - **Credal networks**: `CNLoopyPropagation` freed its messages twice when used again after a refused soft

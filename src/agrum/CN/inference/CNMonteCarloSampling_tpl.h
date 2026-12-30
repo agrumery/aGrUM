@@ -226,7 +226,7 @@ namespace gum::credal {
     // create the BNs: do this in a single thread because Bayes Nets do not
     // support slaves in multi threading
     for (auto& thread_bn: this->workingSet_)
-      thread_bn = new BayesNet< GUM_SCALAR >(this->credalNet_->current_bn());
+      thread_bn = new BayesNet< GUM_SCALAR >(this->credalNet_->srcBN());
 
     // create the function to be executed by the threads
     auto threadedExec = [this](const std::size_t this_thread, const std::size_t nb_threads) {
@@ -277,7 +277,7 @@ namespace gum::credal {
   void CNMonteCarloSampling< GUM_SCALAR, BNInferenceEngine >::_verticesSampling_(Size this_thread) {
     IBayesNet< GUM_SCALAR >* working_bn       = this->workingSet_[this_thread];
     auto&                    random_generator = this->generators_[this_thread];
-    const auto               cpt              = &this->credalNet_->credalNet_currentCpt();
+    const auto               cpt              = &this->credalNet_->srcCredalSets();
 
     using dBN = std::vector< std::vector< std::vector< bool > > >;
 

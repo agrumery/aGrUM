@@ -239,8 +239,8 @@ namespace gum_tests {
     // modalities from map
     // from file with dynamic network, not 2U
     try {
-      for (const auto node: cn->current_bn().nodes())
-        modals[cn->current_bn().variable(node).name()] = binaryModal;
+      for (const auto node: cn->srcBN().nodes())
+        modals[cn->srcBN().variable(node).name()] = binaryModal;
     } catch (gum::Exception& e) {
       GUM_SHOWERROR(e);
       CHECK(false);
@@ -1107,6 +1107,40 @@ namespace gum_tests {
     CHECK_THROWS_AS(mc.chgEvidence(large), const gum::InvalidArgument&);
     CHECK_THROWS_AS(mc.chgEvidence(two), const gum::InvalidArgument&);
     GUM_CHECK_ASSERT_THROWS_NOTHING(mc.chgEvidence(good));
+  }
+
+  // the engine is not notified of the changes of its credal net, but told by invalidateTensors()
+  GUM_TEST(InvalidateTensors) {
+    auto bn = gum::BayesNet< double >::fastPrototype("A[3]->B[2]");
+    bn.cpt("A").fillWith({0.2, 0.3, 0.5});
+    bn.cpt("B").fillWith({0.3, 0.7, 0.6, 0.4, 0.8, 0.2});
+    gum::BayesNet< double > changed(bn);
+    changed.cpt("A").fillWith({0.6, 0.3, 0.1});
+
+    gum::credal::CredalNet< double >            cn(bn, bn);   // precise: the bounds are exact
+    gum::credal::CNMonteCarloSampling< double > mc(cn);
+    mc.setMaxIter(50);
+    mc.setPeriodSize(50);
+    mc.addEvidence("B", gum::Idx(1));
+    mc.makeInference();
+
+    cn.setVertices("A", 0, {{0.6, 0.3, 0.1}});
+    mc.invalidateTensors();
+    CHECK_THROWS_AS(mc.posteriorMin("A"), const gum::OperationNotAllowed&);
+    CHECK_EQ(mc.nbrEvidence(), gum::Size(1));
+    mc.makeInference();
+
+    gum::LazyPropagation< double > exact(&changed);
+    exact.addEvidence("B", 1);
+    for (const std::string name: {"A", "B"}) {
+      const auto [lo, hi]  = mc.posteriorBounds(name);
+      const auto&        p = exact.posterior(name);
+      gum::Instantiation iLo(lo), iP(p);
+      for (; !iLo.end(); ++iLo, ++iP) {
+        CHECK_EQ(lo.get(iLo), doctest::Approx(p.get(iP)));
+        CHECK_EQ(hi.get(iLo), doctest::Approx(p.get(iP)));
+      }
+    }
   }
 
   // the vertices of a credal net given by its bounds are computed on demand: not in each thread

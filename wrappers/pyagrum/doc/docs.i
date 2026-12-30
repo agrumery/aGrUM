@@ -120,6 +120,7 @@
 %include "doc_CNInference.i"
 %include "doc_CNMonteCarloSampling.i"
 %include "doc_CNLoopyPropagation.i"
+%include "doc_CNGL2U.i"
 
 %include "doc_InfluenceDiagram.i"
 %include "doc_ShaferShenoyLIMIDInference.i"

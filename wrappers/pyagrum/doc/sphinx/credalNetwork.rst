@@ -25,3 +25,6 @@ CN Inference
 
 .. pyagrum-class:: pyagrum.CNLoopyPropagation
 			:exclude-members: asIApproximationSchemeConfiguration
+
+.. pyagrum-class:: pyagrum.CNGL2U
+			:exclude-members: asIApproximationSchemeConfiguration

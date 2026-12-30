@@ -35,11 +35,20 @@ keeps this specification; the inferences use its vertices, deduced from it.
   or :math:`N = 0` makes the distribution vacuous. ``perturbationMin``, ``perturbationMax`` and ``perturbationMean``
   summarize the :math:`\varepsilon` used.
 
-**Approximate binarization.** `pyagrum.CNLoopyPropagation` needs binary variables. ``approximatedBinarization``
-replaces each variable with :math:`d > 2` values by :math:`\lceil \log_2 d \rceil` binary variables (its bits
-``X-b0``, ``X-b1``...): a bit has as parents the bits of the parents of the variable and its own preceding bits, and
-its credal set is the interval between the lowest and the highest probability of the bit over the vertices of the
-original set. Indicator variables ``X-v0``, ``X-v1``... give the probabilities of the values of :math:`X`. This is
-the binarization recalled in :cite:`antonucci2010generalized`, without the exact reformulation proposed there: the
-binarized network represents more distributions than the original one, so the bounds computed on it are an outer
-approximation (wider intervals), which can be crude.
+**Choosing an inference.** The exact lower and upper posteriors are hard to compute in general; the
+three inferences approximate them with different guarantees:
+
+- `pyagrum.CNMonteCarloSampling` gives an **inner approximation**: its intervals always lie inside the exact ones and
+  widen with the number of samples, without reaching them in a known time. It accepts any structure, variables with
+  any number of values, soft evidence, and dynamic networks (with or without repetitive independence). Each sample is
+  an exact inference in a Bayesian network, and the number of combinations of vertices to explore grows with the
+  number of local sets and of their vertices.
+- `pyagrum.CNLoopyPropagation` is fast: an iteration sends interval messages along the arcs, at a cost exponential only
+  in the number of parents of a node. Without undirected cycle, it gives an **outer approximation**: its intervals
+  contain the exact ones, and are equal to them with binary variables and positive probabilities. With cycles, its bounds
+  are approximate, neither inner nor outer. Only hard evidence is accepted.
+- `pyagrum.CNGL2U` is a loopy propagation on an equivalent binary network :cite:`antonucci2010generalized`. This network
+  has cycles, so its bounds are approximate, neither inner nor outer, and it is slower. Only hard evidence is accepted.
+
+They can be used together: an interval found by sampling is included in the exact one, so the bounds of a propagation
+that are narrower than it reveal its error.

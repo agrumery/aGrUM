@@ -292,13 +292,35 @@ namespace gum_tests {
     clearCNet();
   }
 
-  GUM_TEST(Binarization) {
-    auto bn = gum::BayesNet< double >::fastPrototype("A[2]->B[3]");
-    for (const auto nod: bn.nodes())
-      bn.cpt(nod).translate(1).scale(0.25).normalizeAsCPT();
+// deprecated after 3.5.1: computeBinaryCPTMinMax, hasComputedBinaryCPTMinMax, get_binaryCPT_min/max
+#if defined(__GNUC__) || defined(__clang__)
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(_MSC_VER)
+#  pragma warning(push)
+#  pragma warning(disable : 4996)
+#endif
+  // the bounds of p(X = 1) of a binary credal net; none if a variable is not binary
+  GUM_TEST(DeprecatedBinaryBounds) {
+    auto bn = gum::BayesNet< double >::fastPrototype("A->B");
+    bn.cpt("A").fillWith({0.3, 0.7});
+    bn.cpt("B").fillWith({0.5, 0.5, 0.9, 0.1});
+    gum::credal::CredalNet< double > cnet(bn, bn);
+    cnet.setVertices("A", 0, {{0.3, 0.7}, {0.6, 0.4}});
+    CHECK_FALSE(cnet.hasComputedBinaryCPTMinMax());
+    cnet.computeBinaryCPTMinMax();
+    CHECK(cnet.hasComputedBinaryCPTMinMax());
+    const auto a = cnet.idFromName("A"), b = cnet.idFromName("B");
+    CHECK_EQ(cnet.get_binaryCPT_min()[a], std::vector< double >{0.4});
+    CHECK_EQ(cnet.get_binaryCPT_max()[a], std::vector< double >{0.7});
+    CHECK_EQ(cnet.get_binaryCPT_min()[b], (std::vector< double >{0.5, 0.1}));
 
-    auto bnmin = gum::BayesNet< double >(bn);
-    auto bnmax = gum::BayesNet< double >(bn);
+    const auto                       other = gum::BayesNet< double >::fastPrototype("A[2]->B[3]");
+    gum::credal::CredalNet< double > notBinary(other, other);
+    notBinary.computeBinaryCPTMinMax();
+    CHECK(notBinary.hasComputedBinaryCPTMinMax());
+    CHECK(notBinary.get_binaryCPT_min().empty());
+    CHECK(notBinary.get_binaryCPT_max().empty());
 
     // vectors indexed by the ids of the nodes: none if they are not contiguous
     auto holes = gum::BayesNet< double >::fastPrototype("Z->A->B");

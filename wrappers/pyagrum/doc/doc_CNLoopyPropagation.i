@@ -52,10 +52,22 @@ CNLoopyPropagation(cn) -> CNLoopyPropagation
     Parameters:
       - **cn** (`pyagrum.CredalNet`) -- a Credal network
 
+The variables may have any number of states. If the graph of the network has no undirected cycle, the bounds contain
+the exact ones, unless the inference is stopped by the maximum number of iterations or the time limit; with cycles,
+they are approximate. Only hard evidence is accepted.
+
+The credal network is read when the inference is built: after a change of ``cn``, call ``invalidateTensors()``.
+
 The default stopping criteria (epsilon, rate, maximum number of iterations, period size) and verbosity are the keys
 of the section ``CNLoopy`` of `pyagrum.config` (epsilon 1e-8, rate 1e-10, 100 iterations unless configured); there
 is no time limit by default.
 
 An impossible evidence (no message can be computed from it) makes ``makeInference()`` raise
 `pyagrum.IncompatibleEvidence`.
+
+Raises
+------
+pyagrum.OperationNotAllowed
+    If the credal network is not separately specified.
 "
+

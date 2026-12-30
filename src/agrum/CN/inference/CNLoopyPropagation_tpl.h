@@ -41,9 +41,12 @@
 #pragma once
 
 
+#include <algorithm>
 #include <cmath>
 #include <filesystem>
 #include <format>
+#include <fstream>
+#include <utility>
 
 #include <agrum/CN/inference/CNLoopyPropagation.h>
 
@@ -73,467 +76,30 @@ namespace gum::credal {
         std::getline(evi, line);
         res << line << "\n";
       }
-
-      while (evi.good()) {
-        getline(evi, ligne);
-        res << ligne << "\n";
-      }
-
-      evi.close();
     }
 
     res << "[RESULTATS]"
         << "\n";
 
-    for (auto node: _bnet_->nodes()) {
-      // calcul distri posteriori
-      GUM_SCALAR msg_p_min = 1.0;
-      GUM_SCALAR msg_p_max = 0.0;
+    for (const auto node: this->credalNet_->nodes()) {
+      const auto& var = this->credalNet_->variable(node);
+      res << "P(" << var.name() << " | e) = ";
+      if (_infE_::evidence_.exists(node)) res << "(observe)";
+      res << std::endl;
 
-      // cas evidence, calcul immediat
-      if (_infE_::evidence_.exists(node)) {
-        if (_infE_::evidence_[node][1] == 0.) {
-          msg_p_min = 0.;
-        } else if (_infE_::evidence_[node][1] == 1.) {
-          msg_p_min = 1.;
-        }
-
-        msg_p_max = msg_p_min;
+      const auto lower = _infE_::posteriorValues_(node, true);
+      const auto upper = _infE_::posteriorValues_(node, false);
+      res << "\t\t";
+      for (Idx i = 0; i < var.domainSize(); ++i) {
+        if (i > 0) res << " | ";
+        res << std::format("{}  [ {}", var.label(i), lower[i]);
+        if (lower[i] != upper[i]) res << std::format(", {}", upper[i]);
+        res << " ]";
       }
-      // sinon depuis node P et node L
-      else {
-        GUM_SCALAR min = NodesP_min_[node];
-        GUM_SCALAR max;
-
-        if (NodesP_max_.exists(node)) {
-          max = NodesP_max_[node];
-        } else {
-          max = min;
-        }
-
-        GUM_SCALAR lmin = NodesL_min_[node];
-        GUM_SCALAR lmax;
-
-        if (NodesL_max_.exists(node)) {
-          lmax = NodesL_max_[node];
-        } else {
-          lmax = lmin;
-        }
-
-        if (lmin == INF_) {   // cas infini
-          msg_p_min = GUM_SCALAR(1.);
-        } else if (min == 0. || lmin == 0.) {
-          msg_p_min = GUM_SCALAR(0.);
-        } else {
-          msg_p_min = GUM_SCALAR(1. / (1. + ((1. / min - 1.) * 1. / lmin)));
-        }
-
-        if (lmax == INF_) {   // cas infini
-          msg_p_max = GUM_SCALAR(1.);
-        } else if (max == 0. || lmax == 0.) {
-          msg_p_max = GUM_SCALAR(0.);
-        } else {
-          msg_p_max = GUM_SCALAR(1. / (1. + ((1. / max - 1.) * 1. / lmax)));
-        }
-      }
-
-      _resolveNaNBounds_(msg_p_min, msg_p_max);
-
-      res << "P(" << _bnet_->variable(node).name() << " | e) = ";
-
-      if (_infE_::evidence_.exists(node)) {
-        res << "(observe)" << std::endl;
-      } else {
-        res << std::endl;
-      }
-
-      res << std::format("\t\t{}  [ {}",
-                         _bnet_->variable(node).label(0),
-                         static_cast< GUM_SCALAR >(1.) - msg_p_max);
-
-      if (msg_p_min != msg_p_max) {
-        res << std::format(", {} ] | ", static_cast< GUM_SCALAR >(1.) - msg_p_min);
-      } else {
-        res << " ] | ";
-      }
-
-      res << std::format("{}  [ {}", _bnet_->variable(node).label(1), msg_p_min);
-
-      if (msg_p_min != msg_p_max) {
-        res << std::format(", {} ]", msg_p_max) << std::endl;
-      } else {
-        res << " ]" << std::endl;
-      }
-    }   // end of : for each node
+      res << std::endl;
+    }
 
     res.close();
-  }
-
-  /**
-   * pour les fonctions suivantes, les GUM_SCALAR min/max doivent etre
-   * initialises
-   * (min a 1 et max a 0) pour comparer avec les resultats intermediaires
-   */
-
-  /**
-   * une fois les cpts marginalises sur X et Ui, on calcul le min/max,
-   */
-  template < GUM_Numeric GUM_SCALAR >
-  void CNLoopyPropagation< GUM_SCALAR >::compute_ext_(GUM_SCALAR&                msg_l_min,
-                                                      GUM_SCALAR&                msg_l_max,
-                                                      std::vector< GUM_SCALAR >& lx,
-                                                      GUM_SCALAR&                num_min,
-                                                      GUM_SCALAR&                num_max,
-                                                      GUM_SCALAR&                den_min,
-                                                      GUM_SCALAR&                den_max) {
-    GUM_SCALAR num_min_tmp = 1.;
-    GUM_SCALAR den_min_tmp = 1.;
-    GUM_SCALAR num_max_tmp = 1.;
-    GUM_SCALAR den_max_tmp = 1.;
-
-    GUM_SCALAR res_min = 1.0;
-    GUM_SCALAR res_max = 0.0;
-
-    auto lsize = lx.size();
-
-    for (decltype(lsize) i = 0; i < lsize; i++) {
-      bool non_defini_min = false;
-      bool non_defini_max = false;
-
-      if (lx[i] == INF_) {
-        num_min_tmp = num_min;
-        den_min_tmp = den_max;
-        num_max_tmp = num_max;
-        den_max_tmp = den_min;
-      } else if (lx[i] == (GUM_SCALAR)1.) {
-        num_min_tmp = GUM_SCALAR(1.);
-        den_min_tmp = GUM_SCALAR(1.);
-        num_max_tmp = GUM_SCALAR(1.);
-        den_max_tmp = GUM_SCALAR(1.);
-      } else if (lx[i] > (GUM_SCALAR)1.) {
-        GUM_SCALAR li = GUM_SCALAR(1.) / (lx[i] - GUM_SCALAR(1.));
-        num_min_tmp   = num_min + li;
-        den_min_tmp   = den_max + li;
-        num_max_tmp   = num_max + li;
-        den_max_tmp   = den_min + li;
-      } else if (lx[i] < (GUM_SCALAR)1.) {
-        GUM_SCALAR li = GUM_SCALAR(1.) / (lx[i] - GUM_SCALAR(1.));
-        num_min_tmp   = num_max + li;
-        den_min_tmp   = den_min + li;
-        num_max_tmp   = num_min + li;
-        den_max_tmp   = den_max + li;
-      }
-
-      if (den_min_tmp == 0. && num_min_tmp == 0.) {
-        non_defini_min = true;
-      } else if (den_min_tmp == 0. && num_min_tmp != 0.) {
-        res_min = INF_;
-      } else if (den_min_tmp != INF_ || num_min_tmp != INF_) {
-        res_min = num_min_tmp / den_min_tmp;
-      }
-
-      if (den_max_tmp == 0. && num_max_tmp == 0.) {
-        non_defini_max = true;
-      } else if (den_max_tmp == 0. && num_max_tmp != 0.) {
-        res_max = INF_;
-      } else if (den_max_tmp != INF_ || num_max_tmp != INF_) {
-        res_max = num_max_tmp / den_max_tmp;
-      }
-
-      if (non_defini_max && non_defini_min) {
-        continue;
-      } else if (non_defini_min && !non_defini_max) {
-        res_min = res_max;
-      } else if (non_defini_max && !non_defini_min) {
-        res_max = res_min;
-      }
-
-      if (res_min < 0.) { res_min = 0.; }
-
-      if (res_max < 0.) { res_max = 0.; }
-
-      if (msg_l_min == msg_l_max && msg_l_min == -2.) {
-        msg_l_min = res_min;
-        msg_l_max = res_max;
-      }
-
-      if (res_max > msg_l_max) { msg_l_max = res_max; }
-
-      if (res_min < msg_l_min) { msg_l_min = res_min; }
-
-    }   // end of : for each lx
-  }
-
-  /**
-   * extremes pour une combinaison des parents, message vers parent
-   */
-  template < GUM_Numeric GUM_SCALAR >
-  void CNLoopyPropagation< GUM_SCALAR >::compute_ext_(
-      std::vector< std::vector< GUM_SCALAR > >& combi_msg_p,
-      const NodeId&                             id,
-      GUM_SCALAR&                               msg_l_min,
-      GUM_SCALAR&                               msg_l_max,
-      std::vector< GUM_SCALAR >&                lx,
-      const Idx&                                pos) {
-    GUM_SCALAR num_min = 0.;
-    GUM_SCALAR num_max = 0.;
-    GUM_SCALAR den_min = 0.;
-    GUM_SCALAR den_max = 0.;
-
-    auto taille = combi_msg_p.size();
-
-    std::vector< typename std::vector< GUM_SCALAR >::iterator > it(taille);
-
-    for (decltype(taille) i = 0; i < taille; i++) {
-      it[i] = combi_msg_p[i].begin();
-    }
-
-    Size pp = pos;
-
-    Size combi_den = 0;
-    Size combi_num = pp;
-
-    // marginalisation
-    while (it[taille - 1] != combi_msg_p[taille - 1].end()) {
-      GUM_SCALAR prod = 1.;
-
-      for (decltype(taille) k = 0; k < taille; k++) {
-        prod *= *it[k];
-      }
-
-      den_min += (_cn_->get_binaryCPT_min()[id][combi_den] * prod);
-      den_max += (_cn_->get_binaryCPT_max()[id][combi_den] * prod);
-
-      num_min += (_cn_->get_binaryCPT_min()[id][combi_num] * prod);
-      num_max += (_cn_->get_binaryCPT_max()[id][combi_num] * prod);
-
-      combi_den++;
-      combi_num++;
-
-      if (pp != 0) {
-        if (combi_den % pp == 0) {
-          combi_den += pp;
-          combi_num += pp;
-        }
-      }
-
-      // incrementation
-      ++it[0];
-
-      for (decltype(taille) i = 0; (i < taille - 1) && (it[i] == combi_msg_p[i].end()); ++i) {
-        it[i] = combi_msg_p[i].begin();
-        ++it[i + 1];
-      }
-    }   // end of : marginalisation
-
-    compute_ext_(msg_l_min, msg_l_max, lx, num_min, num_max, den_min, den_max);
-  }
-
-  /**
-   * extremes pour une combinaison des parents, message vers enfant
-   * marginalisation cpts
-   */
-  template < GUM_Numeric GUM_SCALAR >
-  void CNLoopyPropagation< GUM_SCALAR >::compute_ext_(
-      std::vector< std::vector< GUM_SCALAR > >& combi_msg_p,
-      const NodeId&                             id,
-      GUM_SCALAR&                               msg_p_min,
-      GUM_SCALAR&                               msg_p_max) {
-    GUM_SCALAR min = 0.;
-    GUM_SCALAR max = 0.;
-
-    auto taille = combi_msg_p.size();
-
-    std::vector< typename std::vector< GUM_SCALAR >::iterator > it(taille);
-
-    for (decltype(taille) i = 0; i < taille; i++) {
-      it[i] = combi_msg_p[i].begin();
-    }
-
-    int  combi  = 0;
-    auto theEnd = combi_msg_p[taille - 1].end();
-
-    while (it[taille - 1] != theEnd) {
-      GUM_SCALAR prod = 1.;
-
-      for (decltype(taille) k = 0; k < taille; k++) {
-        prod *= *it[k];
-      }
-
-      min += (_cn_->get_binaryCPT_min()[id][combi] * prod);
-      max += (_cn_->get_binaryCPT_max()[id][combi] * prod);
-
-      combi++;
-
-      // incrementation
-      ++it[0];
-
-      for (decltype(taille) i = 0; (i < taille - 1) && (it[i] == combi_msg_p[i].end()); ++i) {
-        it[i] = combi_msg_p[i].begin();
-        ++it[i + 1];
-      }
-    }
-
-    if (min < msg_p_min) { msg_p_min = min; }
-
-    if (max > msg_p_max) { msg_p_max = max; }
-  }
-
-  /**
-   * enumerate combinations messages parents, pour message vers enfant
-   */
-  template < GUM_Numeric GUM_SCALAR >
-  void CNLoopyPropagation< GUM_SCALAR >::enum_combi_(
-      std::vector< std::vector< std::vector< GUM_SCALAR > > >& msgs_p,
-      const NodeId&                                            id,
-      GUM_SCALAR&                                              msg_p_min,
-      GUM_SCALAR&                                              msg_p_max) {
-    auto taille = msgs_p.size();
-
-    // source node
-    if (taille == 0) {
-      msg_p_min = _cn_->get_binaryCPT_min()[id][0];
-      msg_p_max = _cn_->get_binaryCPT_max()[id][0];
-      return;
-    }
-
-    Size msgPerm = 1;
-    for (Size i = 0; i < taille; i++) {
-      msgPerm *= msgs_p[i].size();
-    }
-
-    // dispatch the messages among the threads and prepare the data
-    // they will process
-    Size nb_threads = ThreadExecutor::nbRunningThreadsExecutors() == 0
-                        ? this->getNumberOfThreads()
-                        : 1;   // no nested multithreading
-    nb_threads      = std::min(msgPerm * taille / this->threadMinimalNbOps_, nb_threads);
-    if (nb_threads < 1) nb_threads = 1;
-
-    const auto ranges = gum::dispatchRangeToThreads(0, msgPerm, (unsigned int)(nb_threads));
-    const auto real_nb_threads = ranges.size();
-    std::vector< GUM_SCALAR > msg_pmin(real_nb_threads, msg_p_min);
-    std::vector< GUM_SCALAR > msg_pmax(real_nb_threads, msg_p_max);
-
-    // create the function to be executed by the threads
-    auto threadedExec
-        = [this, &msg_pmin, &msg_pmax, msgs_p, taille, ranges, id](const std::size_t this_thread,
-                                                                   const std::size_t nb_threads) {
-            std::vector< std::vector< GUM_SCALAR > > combi_msg_p(taille);
-
-            const auto& [first, second] = ranges[this_thread];
-            for (Idx j = first; j < second; ++j) {
-              // get jth msg :
-              auto jvalue = j;
-
-              for (Idx i = 0; i < taille; i++) {
-                if (msgs_p[i].size() == 2) {
-                  combi_msg_p[i] = (jvalue & 1) ? msgs_p[i][1] : msgs_p[i][0];
-                  jvalue /= 2;
-                } else {
-                  combi_msg_p[i] = msgs_p[i][0];
-                }
-              }
-
-              compute_ext_(combi_msg_p, id, msg_pmin[this_thread], msg_pmax[this_thread]);
-            }
-          };
-
-    // launch the threads
-    ThreadExecutor::execute(real_nb_threads, threadedExec);
-
-    for (Idx j = 0; j < real_nb_threads; ++j) {
-      if (msg_p_min > msg_pmin[j]) { msg_p_min = msg_pmin[j]; }
-      if (msg_p_max < msg_pmax[j]) { msg_p_max = msg_pmax[j]; }
-    }
-  }
-
-  /**
-   * comme precedemment mais pour message parent, vraisemblance prise en
-   * compte
-   */
-  template < GUM_Numeric GUM_SCALAR >
-  void CNLoopyPropagation< GUM_SCALAR >::enum_combi_(
-      std::vector< std::vector< std::vector< GUM_SCALAR > > >& msgs_p,
-      const NodeId&                                            id,
-      GUM_SCALAR&                                              real_msg_l_min,
-      GUM_SCALAR&                                              real_msg_l_max,
-      std::vector< GUM_SCALAR >&                               lx,
-      const Idx&                                               pos) {
-    GUM_SCALAR msg_l_min = real_msg_l_min;
-    GUM_SCALAR msg_l_max = real_msg_l_max;
-
-    auto taille = msgs_p.size();
-
-    // one parent node, the one receiving the message
-    if (taille == 0) {
-      GUM_SCALAR num_min = _cn_->get_binaryCPT_min()[id][1];
-      GUM_SCALAR num_max = _cn_->get_binaryCPT_max()[id][1];
-      GUM_SCALAR den_min = _cn_->get_binaryCPT_min()[id][0];
-      GUM_SCALAR den_max = _cn_->get_binaryCPT_max()[id][0];
-
-      compute_ext_(msg_l_min, msg_l_max, lx, num_min, num_max, den_min, den_max);
-
-      real_msg_l_min = msg_l_min;
-      real_msg_l_max = msg_l_max;
-      return;
-    }
-
-    Size msgPerm = 1;
-    for (Size i = 0; i < taille; i++) {
-      msgPerm *= msgs_p[i].size();
-    }
-
-    // dispatch the messages among the threads and prepare the data
-    // they will process
-    Size nb_threads = ThreadExecutor::nbRunningThreadsExecutors() == 0
-                        ? this->getNumberOfThreads()
-                        : 1;   // no nested multithreading
-    nb_threads      = std::min(msgPerm * taille / this->threadMinimalNbOps_, nb_threads);
-    if (nb_threads < 1) nb_threads = 1;
-
-    const auto ranges = gum::dispatchRangeToThreads(0, msgPerm, (unsigned int)(nb_threads));
-    const auto real_nb_threads = ranges.size();
-    std::vector< GUM_SCALAR > msg_lmin(real_nb_threads, msg_l_min);
-    std::vector< GUM_SCALAR > msg_lmax(real_nb_threads, msg_l_max);
-
-    // create the function to be executed by the threads
-    auto threadedExec = [this, &msg_lmin, &msg_lmax, msgs_p, taille, ranges, id, &lx, pos](
-                            const std::size_t this_thread,
-                            const std::size_t nb_threads) {
-      std::vector< std::vector< GUM_SCALAR > > combi_msg_p(taille);
-
-      const auto& [first, second] = ranges[this_thread];
-      for (Idx j = first; j < second; ++j) {
-        // get jth msg :
-        auto jvalue = j;
-
-        for (Idx i = 0; i < taille; i++) {
-          if (msgs_p[i].size() == 2) {
-            combi_msg_p[i] = (jvalue & 1) ? msgs_p[i][1] : msgs_p[i][0];
-            jvalue /= 2;
-          } else {
-            combi_msg_p[i] = msgs_p[i][0];
-          }
-        }
-        compute_ext_(combi_msg_p, id, msg_lmin[this_thread], msg_lmax[this_thread], lx, pos);
-      }
-    };
-
-    // launch the threads
-    ThreadExecutor::execute(real_nb_threads, threadedExec);
-
-    for (Idx j = 0; j < real_nb_threads; ++j) {
-      if ((msg_l_min > msg_lmin[j] || msg_l_min == -2) && msg_lmin[j] > 0) {
-        msg_l_min = msg_lmin[j];
-      }
-      if ((msg_l_max < msg_lmax[j] || msg_l_max == -2) && msg_lmax[j] > 0) {
-        msg_l_max = msg_lmax[j];
-      }
-    }
-
-    real_msg_l_min = msg_l_min;
-    real_msg_l_max = msg_l_max;
   }
 
   template < GUM_Numeric GUM_SCALAR >
@@ -550,477 +116,131 @@ namespace gum::credal {
     _infE_::dynamicExpMax_.clear();
     _infE_::initMarginalSets_();
 
-    initialize_();
+    _initialize_();
 
     _infE_::initApproximationScheme();
 
     switch (_inferenceType_) {
-      case InferenceType::nodeToNeighbours : makeInferenceNodeToNeighbours_(); break;
+      case InferenceType::nodeToNeighbours : _iterateByNodes_(); break;
 
-      case InferenceType::ordered : makeInferenceByOrderedArcs_(); break;
+      case InferenceType::ordered : _iterateByArcs_(false); break;
 
-      case InferenceType::randomOrder : makeInferenceByRandomOrder_(); break;
+      case InferenceType::randomOrder : _iterateByArcs_(true); break;
     }
 
-    //_updateMarginals();
-    updateIndicatrices_();   // will call updateMarginals_()
+    // on a forest, the bounds are guaranteed only when no message changes: a small error is not
+    // enough (a limit chosen by the user is respected)
+    using enum ApproximationScheme::ApproximationSchemeSTATE;
+    const auto state = this->stateApproximationScheme();
+    if (_isForest_ && state != Limit && state != TimeLimit) _sendInOrder_();
 
-    computeExpectations_();
+    _updateMarginals_();
+    _infE_::expectationsFromBounds_();
+    if (_infE_::storeVertices_)
+      for (const auto id: this->credalNet_->nodes())
+        _infE_::marginalSets_[id]
+            = _Message_(_infE_::marginalMin_[id], _infE_::marginalMax_[id]).vertices();
 
-    inference_up_to_date_ = true;
+    _inferenceUpToDate_      = true;
+    _infE_::resultsUpToDate_ = true;
   }
 
   template < GUM_Numeric GUM_SCALAR >
   void CNLoopyPropagation< GUM_SCALAR >::eraseAllEvidence() {
     _infE_::eraseAllEvidence();
-    _clearMessages_();
+    _inferenceUpToDate_ = false;
   }
 
   template < GUM_Numeric GUM_SCALAR >
-  void CNLoopyPropagation< GUM_SCALAR >::_resolveNaNBounds_(GUM_SCALAR& min, GUM_SCALAR& max) {
-    const bool nanMin = std::isnan(min);
-    const bool nanMax = std::isnan(max);
+  void CNLoopyPropagation< GUM_SCALAR >::_initialize_() {
+    _nextActiveNodes_.clear();
 
-    if (nanMin && nanMax) {
-      GUM_ERROR(IncompatibleEvidence,
-                "CNLoopyPropagation: no message can be computed, the evidence is impossible")
-    }
-
-    if (nanMin) min = max;
-    else if (nanMax) max = min;
-  }
-
-  template < GUM_Numeric GUM_SCALAR >
-  void CNLoopyPropagation< GUM_SCALAR >::_clearMessages_() {
-    ArcsL_min_.clear();
-    ArcsL_max_.clear();
-    ArcsP_min_.clear();
-    ArcsP_max_.clear();
-    NodesL_min_.clear();
-    NodesL_max_.clear();
-    NodesP_min_.clear();
-    NodesP_max_.clear();
-
-    inference_up_to_date_ = false;
-
-    if (!msg_l_sent_.empty()) {
-      for (auto node: _bnet_->nodes()) {
-        delete msg_l_sent_[node];
-      }
-    }
-
-    msg_l_sent_.clear();
-    update_l_.clear();
-    update_p_.clear();
-
-    active_nodes_set_.clear();
-    next_active_nodes_set_.clear();
-  }
-
-  template < GUM_Numeric GUM_SCALAR >
-  void CNLoopyPropagation< GUM_SCALAR >::initialize_() {
-    const DAG& graphe = _bnet_->dag();
-
-    // use const iterators with cbegin when available
-    for (auto node: _bnet_->topologicalOrder()) {
-      update_p_.set(node, false);
-      update_l_.set(node, false);
-      auto parents_ = new NodeSet();
-      msg_l_sent_.set(node, parents_);
-
-      // accelerer init pour evidences
-      if (_infE_::evidence_.exists(node)) {
-        if (_infE_::evidence_[node][1] != 0. && _infE_::evidence_[node][1] != 1.) {
+    // the parents before their children: pi is computed from the pi of the parents
+    for (const auto id: this->credalNet_->srcBN().topologicalOrder()) {
+      const auto index = _indexes_[id];
+      auto&      node  = _nodes_[index];
+      node.observed.reset();
+      if (const auto evidence = _infE_::evidence_.tryGet(id)) {
+        const auto notNull = [](GUM_SCALAR v) { return v != GUM_SCALAR(0); };
+        if (std::ranges::count_if(*evidence, notNull) != 1) {
           GUM_ERROR(OperationNotAllowed, "CNLoopyPropagation can only handle HARD evidences")
         }
-
-        active_nodes_set_.insert(node);
-        update_l_.set(node, true);
-        update_p_.set(node, true);
-
-        if (_infE_::evidence_[node][1] == (GUM_SCALAR)1.) {
-          NodesL_min_.set(node, INF_);
-          NodesP_min_.set(node, (GUM_SCALAR)1.);
-        } else if (_infE_::evidence_[node][1] == (GUM_SCALAR)0.) {
-          NodesL_min_.set(node, (GUM_SCALAR)0.);
-          NodesP_min_.set(node, (GUM_SCALAR)0.);
-        }
-
-        std::vector< GUM_SCALAR > marg(2);
-        marg[1] = NodesP_min_[node];
-        marg[0] = 1 - marg[1];
-
-        _infE_::oldMarginalMin_.set(node, marg);
-        _infE_::oldMarginalMax_.set(node, marg);
-
-        continue;
+        node.observed = Idx(std::ranges::find_if(*evidence, notNull) - evidence->begin());
       }
 
-      NodeSet par_ = graphe.parents(node);
-      NodeSet enf_ = graphe.children(node);
+      for (Idx i = 0; i < node.parents.size(); ++i)
+        node.toParents[i] = _Message_(_nodes_[node.parents[i]].cpt.size());
+      node.piOutdated = true;
 
-      if (par_.empty()) {
-        active_nodes_set_.insert(node);
-        update_p_.set(node, true);
-        update_l_.set(node, true);
+      _Message_ message = _pi_(index);
+      if (node.observed) {
+        std::vector< GUM_SCALAR > value(node.cpt.size(), 0);
+        value[*node.observed] = 1;
+        message               = _Message_(value, value);
       }
+      for (const auto& [child, position]: node.children)
+        _nodes_[child].fromParents[position] = message;
 
-      if (enf_.empty()) {
-        active_nodes_set_.insert(node);
-        update_p_.set(node, true);
-        update_l_.set(node, true);
-      }
-
-      /**
-       * messages and so parents need to be read in order of appearance
-       * use tensors instead of dag
-       */
-      const auto parents = &_bnet_->cpt(node).variablesSequence();
-
-      std::vector< std::vector< std::vector< GUM_SCALAR > > > msgs_p;
-      std::vector< std::vector< GUM_SCALAR > >                msg_p;
-      std::vector< GUM_SCALAR >                               distri(2);
-
-      // +1 from start to avoid counting_ itself
-      // use const iterators when available with cbegin
-      for (auto jt = ++parents->begin(), theEnd = parents->end(); jt != theEnd; ++jt) {
-        // compute probability distribution to avoid doing it multiple times
-        // (at
-        // each combination of messages)
-        distri[1] = NodesP_min_[_bnet_->nodeId(**jt)];
-        distri[0] = (GUM_SCALAR)1. - distri[1];
-        msg_p.push_back(distri);
-
-        if (NodesP_max_.exists(_bnet_->nodeId(**jt))) {
-          distri[1] = NodesP_max_[_bnet_->nodeId(**jt)];
-          distri[0] = (GUM_SCALAR)1. - distri[1];
-          msg_p.push_back(distri);
-        }
-
-        msgs_p.push_back(msg_p);
-        msg_p.clear();
-      }
-
-      GUM_SCALAR msg_p_min = 1.;
-      GUM_SCALAR msg_p_max = 0.;
-
-      if (_cn_->currentNodeType(node) != CredalNet< GUM_SCALAR >::NodeType::Indic) {
-        enum_combi_(msgs_p, node, msg_p_min, msg_p_max);
-      }
-
-      if (msg_p_min <= (GUM_SCALAR)0.) { msg_p_min = (GUM_SCALAR)0.; }
-
-      if (msg_p_max <= (GUM_SCALAR)0.) { msg_p_max = (GUM_SCALAR)0.; }
-
-      NodesP_min_.set(node, msg_p_min);
-      std::vector< GUM_SCALAR > marg(2);
-      marg[1] = msg_p_min;
-      marg[0] = 1 - msg_p_min;
-
-      _infE_::oldMarginalMin_.set(node, marg);
-
-      if (msg_p_min != msg_p_max) {
-        marg[1] = msg_p_max;
-        marg[0] = 1 - msg_p_max;
-        NodesP_max_.insert(node, msg_p_max);
-      }
-
-      _infE_::oldMarginalMax_.set(node, marg);
-
-      NodesL_min_.set(node, (GUM_SCALAR)1.);
-    }
-
-    for (auto arc: _bnet_->arcs()) {
-      ArcsP_min_.set(arc, NodesP_min_[arc.tail()]);
-
-      if (NodesP_max_.exists(arc.tail())) { ArcsP_max_.set(arc, NodesP_max_[arc.tail()]); }
-
-      ArcsL_min_.set(arc, NodesL_min_[arc.tail()]);
+      if (node.observed || node.parents.empty() || node.children.empty())
+        _nextActiveNodes_.insert(index);
     }
   }
 
   template < GUM_Numeric GUM_SCALAR >
-  void CNLoopyPropagation< GUM_SCALAR >::makeInferenceNodeToNeighbours_() {
-    const DAG& graphe = _bnet_->dag();
-
-    GUM_SCALAR eps;
-    do {
-      for (auto node: active_nodes_set_) {
-        for (auto chil: graphe.children(node)) {
-          if (_cn_->currentNodeType(chil) == CredalNet< GUM_SCALAR >::NodeType::Indic) { continue; }
-
-          msgP_(node, chil);
-        }
-
-        for (auto par: graphe.parents(node)) {
-          if (_cn_->currentNodeType(node) == CredalNet< GUM_SCALAR >::NodeType::Indic) { continue; }
-
-          msgL_(node, par);
-        }
-      }
-
-      eps = calculateEpsilon_();
-
-      _infE_::updateApproximationScheme();
-
-      active_nodes_set_.clear();
-      active_nodes_set_ = next_active_nodes_set_;
-      next_active_nodes_set_.clear();
-
-    } while (_infE_::continueApproximationScheme(eps) && active_nodes_set_.size() > 0);
-
-    _infE_::stopApproximationScheme();   // just to be sure of the
-    // approximationScheme has been notified of
-    // the end of looop
+  const typename CNLoopyPropagation< GUM_SCALAR >::_Message_&
+      CNLoopyPropagation< GUM_SCALAR >::_pi_(Idx index) {
+    auto& node = _nodes_[index];
+    if (node.piOutdated) {
+      typename IntervalCPT< GUM_SCALAR >::Messages messages;
+      for (const auto& message: node.fromParents)
+        messages.push_back(&message);
+      node.pi         = node.cpt.pi(messages, _maxCombinations_);
+      node.piOutdated = false;
+    }
+    return node.pi;
   }
 
   template < GUM_Numeric GUM_SCALAR >
-  void CNLoopyPropagation< GUM_SCALAR >::makeInferenceByRandomOrder_() {
-    Size nbrArcs = _bnet_->dag().sizeArcs();
-
-    std::vector< cArcP > seq;
-    seq.reserve(nbrArcs);
-
-    for (const auto& arc: _bnet_->arcs()) {
-      seq.push_back(&arc);
+  typename CNLoopyPropagation< GUM_SCALAR >::_Likelihood_
+      CNLoopyPropagation< GUM_SCALAR >::_likelihood_(Idx index, const _Link_* except) const {
+    const auto& node = _nodes_[index];
+    const auto  n    = node.cpt.size();
+    if (node.observed) {
+      std::vector< GUM_SCALAR > value(n, 0);
+      value[*node.observed] = 1;
+      return {value, value};
     }
 
-    GUM_SCALAR eps;
-    do {
-      for (Size j = 0, theEnd = nbrArcs / 2; j < theEnd; j++) {
-        auto w1 = randomValue(nbrArcs);
-        auto w2 = randomValue(nbrArcs);
-
-        if (w1 == w2) { continue; }
-
-        std::swap(seq[w1], seq[w2]);
+    std::vector< GUM_SCALAR > lower(n, 1);
+    std::vector< GUM_SCALAR > upper(n, 1);
+    for (const auto& [child, position]: node.children) {
+      if (except != nullptr && except->child == child) continue;
+      const auto& message = _nodes_[child].toParents[position];
+      GUM_SCALAR  highest = 0;
+      for (Idx i = 0; i < n; ++i) {
+        lower[i] *= message.lower()[i];
+        upper[i] *= message.upper()[i];
+        highest = std::max(highest, upper[i]);
       }
-
-      for (const auto it: seq) {
-        if (_cn_->currentNodeType(it->tail()) == CredalNet< GUM_SCALAR >::NodeType::Indic
-            || _cn_->currentNodeType(it->head()) == CredalNet< GUM_SCALAR >::NodeType::Indic) {
-          continue;
-        }
-
-        msgP_(it->tail(), it->head());
-        msgL_(it->head(), it->tail());
+      if (highest <= 0) {
+        GUM_ERROR(IncompatibleEvidence, "the evidence has a null probability for a node")
       }
-
-      eps = calculateEpsilon_();
-
-      _infE_::updateApproximationScheme();
-
-    } while (_infE_::continueApproximationScheme(eps));
-  }
-
-  // gives slightly worse results for some variable/modalities than other
-  // inference
-  // types (node D on 2U network loose 0.03 precision)
-  template < GUM_Numeric GUM_SCALAR >
-  void CNLoopyPropagation< GUM_SCALAR >::makeInferenceByOrderedArcs_() {
-    Size nbrArcs = _bnet_->dag().sizeArcs();
-
-    std::vector< cArcP > seq;
-    seq.reserve(nbrArcs);
-
-    for (const auto& arc: _bnet_->arcs()) {
-      seq.push_back(&arc);
+      // only the ratios matter: no underflow with many children
+      for (Idx i = 0; i < n; ++i) {
+        lower[i] /= highest;
+        upper[i] /= highest;
+      }
     }
-
-    GUM_SCALAR eps;
-    do {
-      for (const auto it: seq) {
-        if (_cn_->currentNodeType(it->tail()) == CredalNet< GUM_SCALAR >::NodeType::Indic
-            || _cn_->currentNodeType(it->head()) == CredalNet< GUM_SCALAR >::NodeType::Indic) {
-          continue;
-        }
-
-        msgP_(it->tail(), it->head());
-        msgL_(it->head(), it->tail());
-      }
-
-      eps = calculateEpsilon_();
-
-      _infE_::updateApproximationScheme();
-
-    } while (_infE_::continueApproximationScheme(eps));
+    return {std::move(lower), std::move(upper)};
   }
 
   template < GUM_Numeric GUM_SCALAR >
-  void CNLoopyPropagation< GUM_SCALAR >::msgL_(const NodeId Y, const NodeId X) {
-    NodeSet const& children = _bnet_->children(Y);
-    NodeSet const& parents_ = _bnet_->parents(Y);
-
-    const auto parents = &_bnet_->cpt(Y).variablesSequence();
-
-    if (((children.size() + parents->size() - 1) == 1) && (!_infE_::evidence_.exists(Y))) {
-      return;
-    }
-
-    bool update_l = update_l_[Y];
-    bool update_p = update_p_[Y];
-
-    if (!update_p && !update_l) { return; }
-
-    msg_l_sent_[Y]->insert(X);
-
-    // for future refresh LM/PI
-    if (msg_l_sent_[Y]->size() == parents_.size()) {
-      msg_l_sent_[Y]->clear();
-      update_l_[Y] = false;
-    }
-
-    // refresh LM_part
-    if (update_l) {
-      if (!children.empty() && !_infE_::evidence_.exists(Y)) {
-        GUM_SCALAR lmin = 1.;
-        GUM_SCALAR lmax = 1.;
-
-        for (const NodeId chil: children) {
-          const Arc arc_YC{Y, chil};
-          lmin *= ArcsL_min_[arc_YC];
-
-          if (ArcsL_max_.exists(arc_YC)) {
-            lmax *= ArcsL_max_[arc_YC];
-          } else {
-            lmax *= ArcsL_min_[arc_YC];
-          }
-        }
-
-        _resolveNaNBounds_(lmin, lmax);
-
-        if (lmin < 0.) { lmin = 0.; }
-
-        if (lmax < 0.) { lmax = 0.; }
-
-        // no need to update nodeL if evidence since nodeL will never be used
-
-        NodesL_min_[Y] = lmin;
-
-        if (lmin != lmax) {
-          NodesL_max_.set(Y, lmax);
-        } else if (NodesL_max_.exists(Y)) {
-          NodesL_max_.erase(Y);
-        }
-
-      }   // end of : node has children & no evidence
-
-    }   // end of : if update_l
-
-    GUM_SCALAR lmin = NodesL_min_[Y];
-    GUM_SCALAR lmax;
-
-    if (NodesL_max_.exists(Y)) {
-      lmax = NodesL_max_[Y];
-    } else {
-      lmax = lmin;
-    }
-
-    /**
-     *  lmin == lmax == 1  => sends 1 as message to parents
-     */
-
-    const Arc arc_XY{X, Y};
-    if (lmin == lmax && lmin == 1.) {
-      ArcsL_min_[arc_XY] = lmin;
-
-      if (ArcsL_max_.exists(arc_XY)) { ArcsL_max_.erase(arc_XY); }
-
-      return;
-    }
-
-    // garder pour chaque noeud un table des parents maj, une fois tous maj,
-    // stop
-    // jusque notification msg L ou P
-
-    if (update_p || update_l) {
-      std::vector< std::vector< std::vector< GUM_SCALAR > > > msgs_p;
-      std::vector< std::vector< GUM_SCALAR > >                msg_p;
-      std::vector< GUM_SCALAR >                               distri(2);
-
-      Idx pos;
-
-      // +1 from start to avoid counting_ itself
-      // use const iterators with cbegin when available
-      for (auto jt = ++parents->begin(), theEnd = parents->end(); jt != theEnd; ++jt) {
-        if (_bnet_->nodeId(**jt) == X) {
-          // retirer la variable courante de la taille
-          pos = parents->pos(*jt) - 1;
-          continue;
-        }
-
-        // compute probability distribution to avoid doing it multiple times
-        // (at each combination of messages)
-        const Arc arc_PY{_bnet_->nodeId(**jt), Y};
-        distri[1] = ArcsP_min_[arc_PY];
-        distri[0] = GUM_SCALAR(1.) - distri[1];
-        msg_p.push_back(distri);
-
-        if (ArcsP_max_.exists(arc_PY)) {
-          distri[1] = ArcsP_max_[arc_PY];
-          distri[0] = GUM_SCALAR(1.) - distri[1];
-          msg_p.push_back(distri);
-        }
-
-        msgs_p.push_back(msg_p);
-        msg_p.clear();
-      }
-
-      GUM_SCALAR min = -2.;
-      GUM_SCALAR max = -2.;
-
-      std::vector< GUM_SCALAR > lx;
-      lx.push_back(lmin);
-
-      if (lmin != lmax) { lx.push_back(lmax); }
-
-      enum_combi_(msgs_p, Y, min, max, lx, pos);
-
-      if (min == -2. || max == -2.) {
-        if (min != -2.) {
-          max = min;
-        } else if (max != -2.) {
-          min = max;
-        } else {
-          GUM_ERROR(IncompatibleEvidence,
-                    "CNLoopyPropagation: no message can be computed, the evidence is impossible")
-        }
-      }
-
-      if (min < 0.) { min = 0.; }
-
-      if (max < 0.) { max = 0.; }
-
-      bool update = false;
-
-      if (min != ArcsL_min_[arc_XY]) {
-        ArcsL_min_[arc_XY] = min;
-        update             = true;
-      }
-
-      if (ArcsL_max_.exists(arc_XY)) {
-        if (max != ArcsL_max_[arc_XY]) {
-          if (max != min) {
-            ArcsL_max_[arc_XY] = max;
-          } else {   // if ( max == min )
-            ArcsL_max_.erase(arc_XY);
-          }
-
-          update = true;
-        }
-      } else {
-        if (max != min) {
-          ArcsL_max_.insert(arc_XY, max);
-          update = true;
-        }
-      }
-
-      if (update) {
-        update_l_.set(X, true);
-        next_active_nodes_set_.insert(X);
-      }
-
-    }   // end of update_p || update_l
+  typename CNLoopyPropagation< GUM_SCALAR >::_Message_
+      CNLoopyPropagation< GUM_SCALAR >::_combine_(Idx index, const _Likelihood_& likelihood) {
+    const auto& [lower, upper] = likelihood;
+    const auto isOne           = [](GUM_SCALAR v) { return v == GUM_SCALAR(1); };
+    if (std::ranges::all_of(lower, isOne) && std::ranges::all_of(upper, isOne)) return _pi_(index);
+    return _pi_(index).combine(lower, upper);
   }
 
   template < GUM_Numeric GUM_SCALAR >
@@ -1036,110 +256,35 @@ namespace gum::credal {
     // the message of an observed node is constant too
     if (_nodes_[parent].observed || _isSilent_(parent)) return;
 
-      NodeSet const& children = _bnet_->children(node);
-
-      auto parents = &_bnet_->cpt(node).variablesSequence();
-
-      if (update_l_[node]) {
-        GUM_SCALAR lmin = 1.;
-        GUM_SCALAR lmax = 1.;
-
-        if (!children.empty() && !_infE_::evidence_.exists(node)) {
-          for (auto chil: children) {
-            const Arc arc_NC{node, chil};
-            lmin *= ArcsL_min_[arc_NC];
-
-            if (ArcsL_max_.exists(arc_NC)) {
-              lmax *= ArcsL_max_[arc_NC];
-            } else {
-              lmax *= ArcsL_min_[arc_NC];
-            }
-          }
-
-          _resolveNaNBounds_(lmin, lmax);
-
-          if (lmin < 0.) { lmin = 0.; }
-
-          if (lmax < 0.) { lmax = 0.; }
-
-          NodesL_min_[node] = lmin;
-
-          if (lmin != lmax) {
-            NodesL_max_.set(node, lmax);
-          } else if (NodesL_max_.exists(node)) {
-            NodesL_max_.erase(node);
-          }
-        }
-
-      }   // end of : update_l
-
-      if (update_p_[node]) {
-        if ((parents->size() - 1) > 0 && !_infE_::evidence_.exists(node)) {
-          std::vector< std::vector< std::vector< GUM_SCALAR > > > msgs_p;
-          std::vector< std::vector< GUM_SCALAR > >                msg_p;
-          std::vector< GUM_SCALAR >                               distri(2);
-
-          // +1 from start to avoid counting_ itself
-          // cbegin
-          for (auto jt = ++parents->begin(), theEnd = parents->end(); jt != theEnd; ++jt) {
-            // compute probability distribution to avoid doing it multiple
-            // times (at each combination of messages)
-            const Arc arc_PN{_bnet_->nodeId(**jt), node};
-            distri[1] = ArcsP_min_[arc_PN];
-            distri[0] = GUM_SCALAR(1.) - distri[1];
-            msg_p.push_back(distri);
-
-            if (ArcsP_max_.exists(arc_PN)) {
-              distri[1] = ArcsP_max_[arc_PN];
-              distri[0] = GUM_SCALAR(1.) - distri[1];
-              msg_p.push_back(distri);
-            }
-
-            msgs_p.push_back(msg_p);
-            msg_p.clear();
-          }
-
-          GUM_SCALAR min = INF_;
-          GUM_SCALAR max = 0.;
-
-          enum_combi_(msgs_p, node, min, max);
-
-          if (min < 0.) { min = 0.; }
-
-          if (max < 0.) { max = 0.; }
-
-          NodesP_min_[node] = min;
-
-          if (min != max) {
-            NodesP_max_.set(node, max);
-          } else if (NodesP_max_.exists(node)) {
-            NodesP_max_.erase(node);
-          }
-
-          update_p_[node] = false;
-        }
-      }   // end of update_p
-
-    }   // end of : for each node
+    auto message = _combine_(parent, _likelihood_(parent, &link));
+    if (!_replace_(child.fromParents[link.position], std::move(message))) return;
+    child.piOutdated = true;
+    _nextActiveNodes_.insert(link.child);
   }
 
   template < GUM_Numeric GUM_SCALAR >
-  void CNLoopyPropagation< GUM_SCALAR >::updateMarginals_() {
-    for (auto node: _bnet_->nodes()) {
-      GUM_SCALAR msg_p_min = 1.;
-      GUM_SCALAR msg_p_max = 0.;
+  void CNLoopyPropagation< GUM_SCALAR >::_sendToParent_(const _Link_& link) {
+    if (_isSilent_(link.child)) return;
+    auto& child = _nodes_[link.child];
 
-      if (_infE_::evidence_.exists(node)) {
-        if (_infE_::evidence_[node][1] == 0.) {
-          msg_p_min = (GUM_SCALAR)0.;
-        } else if (_infE_::evidence_[node][1] == 1.) {
-          msg_p_min = 1.;
-        }
+    const auto [lower, upper] = _likelihood_(link.child, nullptr);
+    typename IntervalCPT< GUM_SCALAR >::Messages messages;
+    for (const auto& message: child.fromParents)
+      messages.push_back(&message);
+    auto message = child.cpt.lambda(link.position, lower, upper, messages, _maxCombinations_);
+    if (_replace_(child.toParents[link.position], std::move(message)))
+      _nextActiveNodes_.insert(child.parents[link.position]);
+  }
 
-        msg_p_max = msg_p_min;
-      } else {
-        GUM_SCALAR min = NodesP_min_[node];
-        GUM_SCALAR max;
+  template < GUM_Numeric GUM_SCALAR >
+  bool CNLoopyPropagation< GUM_SCALAR >::_replace_(_Message_& message, _Message_ newMessage) {
+    if (newMessage == message) return false;
+    for (Idx i = 0; i < message.size(); ++i)
+      _change_ += std::abs(newMessage.lower()[i] - message.lower()[i])
+                + std::abs(newMessage.upper()[i] - message.upper()[i]);
+    message = std::move(newMessage);
+    return true;
+  }
 
   template < GUM_Numeric GUM_SCALAR >
   void CNLoopyPropagation< GUM_SCALAR >::_iterateByNodes_() {
@@ -1153,16 +298,43 @@ namespace gum::credal {
           _sendToParent_({index, i});
       }
 
-      _resolveNaNBounds_(msg_p_min, msg_p_max);
+      _infE_::updateApproximationScheme();
+    } while (_infE_::continueApproximationScheme(_change_ / (1 + _change_))
+             && !_nextActiveNodes_.empty());
 
-      if (msg_p_min < 0.) { msg_p_min = 0.; }
+    // the scheme does not know that no message changes any more
+    _infE_::stopApproximationScheme();
+  }
 
-      if (msg_p_max < 0.) { msg_p_max = 0.; }
+  template < GUM_Numeric GUM_SCALAR >
+  void CNLoopyPropagation< GUM_SCALAR >::_iterateByArcs_(bool shuffle) {
+    auto       links = _links_;
+    const auto n     = links.size();
+    do {
+      _change_ = 0;
+      if (shuffle)
+        for (Size i = 0; i < n / 2; ++i)
+          std::swap(links[randomValue(n)], links[randomValue(n)]);
 
-      _infE_::marginalMin_[node][0] = 1 - msg_p_max;
-      _infE_::marginalMax_[node][0] = 1 - msg_p_min;
-      _infE_::marginalMin_[node][1] = msg_p_min;
-      _infE_::marginalMax_[node][1] = msg_p_max;
+      for (const auto& link: links) {
+        _sendToChild_(link);
+        _sendToParent_(link);
+      }
+
+      _infE_::updateApproximationScheme();
+    } while (_infE_::continueApproximationScheme(_change_ / (1 + _change_)));
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
+  void CNLoopyPropagation< GUM_SCALAR >::_sendInOrder_() {
+    // to the first node of each component, then from it
+    for (auto it = _traversal_.rbegin(); it != _traversal_.rend(); ++it) {
+      if (it->second) _sendToParent_(it->first);
+      else _sendToChild_(it->first);
+    }
+    for (const auto& [link, isChild]: _traversal_) {
+      if (isChild) _sendToChild_(link);
+      else _sendToParent_(link);
     }
   }
 
@@ -1183,55 +355,24 @@ namespace gum::credal {
   }
 
   template < GUM_Numeric GUM_SCALAR >
-  void CNLoopyPropagation< GUM_SCALAR >::updateIndicatrices_() {
-    for (auto node: _bnet_->nodes()) {
-      if (_cn_->currentNodeType(node) != CredalNet< GUM_SCALAR >::NodeType::Indic) { continue; }
-
-      for (auto pare: _bnet_->parents(node)) {
-        msgP_(pare, node);
-      }
-    }
-
-    refreshLMsPIs_(true);
-    updateMarginals_();
-  }
-
-  template < GUM_Numeric GUM_SCALAR >
-  void CNLoopyPropagation< GUM_SCALAR >::computeExpectations_() {
-    if (_infE_::modal_.empty()) { return; }
-
-    std::vector< std::vector< GUM_SCALAR > > vertices(2, std::vector< GUM_SCALAR >(2));
-
-    for (auto node: _bnet_->nodes()) {
-      vertices[0][0] = _infE_::marginalMin_[node][0];
-      vertices[0][1] = _infE_::marginalMax_[node][1];
-
-      vertices[1][0] = _infE_::marginalMax_[node][0];
-      vertices[1][1] = _infE_::marginalMin_[node][1];
-
-      for (auto vertex = 0, vend = 2; vertex != vend; vertex++) {
-        _infE_::updateExpectations_(node, vertices[vertex]);
-        // test credal sets vertices elim
-        // remove with L2U since variables are binary
-        // but does the user know that ?
-        if (_infE_::storeVertices_)
-          _infE_::updateCredalSets_(
-              node,
-              vertices[vertex]);   // no redundancy elimination with 2 vertices
-      }
-    }
-
-    _infE_::dynamicExpectations_();
-  }
-
-  template < GUM_Numeric GUM_SCALAR >
-  CNLoopyPropagation< GUM_SCALAR >::CNLoopyPropagation(const CredalNet< GUM_SCALAR >& credalNet) :
-      InferenceEngine< GUM_SCALAR >::InferenceEngine(credalNet) {
+  const CredalNet< GUM_SCALAR >& CNLoopyPropagation< GUM_SCALAR >::_checkSpecification_(
+      const CredalNet< GUM_SCALAR >& credalNet) {
     if (!credalNet.isSeparatelySpecified()) {
       GUM_ERROR(OperationNotAllowed,
                 "CNLoopyPropagation is only available "
                 "with separately specified nets");
     }
+    return credalNet;
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
+  void CNLoopyPropagation< GUM_SCALAR >::_readNodes_() {
+    const auto& bn   = this->credalNet_->srcBN();
+    const auto& sets = this->credalNet_->srcCredalSets();
+    _nodes_.clear();
+    _indexes_.clear();
+    _links_.clear();
+    _traversal_.clear();
 
     for (const auto id: bn.nodes())
       _indexes_.insert(id, _indexes_.size());
@@ -1247,13 +388,15 @@ namespace gum::credal {
         parents.push_back(_indexes_[bn.nodeId(*vars[i])]);
         fromParents.emplace_back(vars[i]->domainSize());
       }
-
-    // test if compute CPTMinMax has been called
-    if (!credalNet.hasComputedBinaryCPTMinMax()) {
-      GUM_ERROR(OperationNotAllowed,
-                "CNLoopyPropagation only works when "
-                "\"computeBinaryCPTMinMax()\" has been called for "
-                "this credal net")
+      _nodes_.push_back(_Node_{id,
+                               IntervalCPT< GUM_SCALAR >(sizes, sets[id]),
+                               std::move(parents),
+                               {},
+                               fromParents,
+                               fromParents,
+                               _Message_(vars[0]->domainSize()),
+                               std::nullopt,
+                               true});
     }
 
     for (const auto& arc: bn.arcs()) {
@@ -1265,8 +408,31 @@ namespace gum::credal {
       _nodes_[tail].children.push_back(link);
     }
 
-    _inferenceType_       = InferenceType::nodeToNeighbours;
-    inference_up_to_date_ = false;
+    std::vector< bool > discovered(_nodes_.size(), false);
+    Size                nbrComponents = 0;
+    for (Idx first = 0; first < _nodes_.size(); ++first) {
+      if (discovered[first]) continue;
+      ++nbrComponents;
+      discovered[first] = true;
+      std::vector< Idx > nodes{first};
+      const auto         discover = [&](Idx index, const _Link_& link, bool isChild) {
+        if (discovered[index]) return;
+        discovered[index] = true;
+        nodes.push_back(index);
+        _traversal_.emplace_back(link, isChild);
+      };
+      for (Idx k = 0; k < nodes.size(); ++k) {
+        const auto  index = nodes[k];
+        const auto& node  = _nodes_[index];
+        for (const auto& link: node.children)
+          discover(link.child, link, true);
+        for (Idx i = 0; i < node.parents.size(); ++i)
+          discover(node.parents[i], {index, i}, false);
+      }
+    }
+    _isForest_ = _links_.size() + nbrComponents == _nodes_.size();
+  }
+
   template < GUM_Numeric GUM_SCALAR >
   void CNLoopyPropagation< GUM_SCALAR >::readCredalNet_() {
     _inferenceUpToDate_ = false;
@@ -1275,6 +441,11 @@ namespace gum::credal {
     _readNodes_();
   }
 
+  template < GUM_Numeric GUM_SCALAR >
+  CNLoopyPropagation< GUM_SCALAR >::CNLoopyPropagation(const CredalNet< GUM_SCALAR >& credalNet) :
+      InferenceEngine< GUM_SCALAR >::InferenceEngine(_checkSpecification_(credalNet)),
+      _inferenceType_(InferenceType::nodeToNeighbours), _inferenceUpToDate_(false) {
+    _readNodes_();
 
     // epsilon, minimal epsilon rate, maximum number of iterations, period size and verbosity (no
     // timeout)
@@ -1285,7 +456,9 @@ namespace gum::credal {
 
   template < GUM_Numeric GUM_SCALAR >
   void CNLoopyPropagation< GUM_SCALAR >::onApproximationSchemeChanged_() {
-    _clearMessages_();   // the next inference starts again from the initial messages
+    _inferenceUpToDate_ = false;   // the next inference starts again from the initial messages
+  }
+
   template < GUM_Numeric GUM_SCALAR >
   std::string CNLoopyPropagation< GUM_SCALAR >::engineName() const {
     return "CNLoopyPropagation";
@@ -1293,12 +466,6 @@ namespace gum::credal {
 
   template < GUM_Numeric GUM_SCALAR >
   CNLoopyPropagation< GUM_SCALAR >::~CNLoopyPropagation() {
-    inference_up_to_date_ = false;
-
-    for (auto& [node, pset]: msg_l_sent_) {
-      delete pset;
-    }
-
     GUM_DESTRUCTOR(CNLoopyPropagation)
   }
 

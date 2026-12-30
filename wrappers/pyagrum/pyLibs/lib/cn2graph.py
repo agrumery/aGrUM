@@ -96,7 +96,7 @@ def CN2dot(
   pydot.Dot
     the desired representation of the Credal Network
   """
-  bn = cn.current_bn()
+  bn = cn.srcBN()
   if cmapNode is None:
     cmapNode = plt.get_cmap(pyagrum.config["notebook", "nodeCmap"])
 
@@ -166,7 +166,7 @@ def CNinference2dot(
     evs = {}
   if targets is None:
     targets = set()
-  bn = cn.current_bn()
+  bn = cn.srcBN()
   if cmapNode is None:
     cmapNode = plt.get_cmap(pyagrum.config["notebook", "nodeCmap"])
 

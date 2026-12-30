@@ -65,7 +65,9 @@
 %include <agrum/CN/inference/multipleInferenceEngine.h>
 %include <agrum/CN/inference/CNMonteCarloSampling.h>
 %include <agrum/CN/inference/CNLoopyPropagation.h>
+%include <agrum/CN/inference/CNGL2U.h>
 
 %template ( CredalNet ) gum::credal::CredalNet<double>;
 %template ( CNMonteCarloSampling ) gum::credal::CNMonteCarloSampling<double>;
 %template ( CNLoopyPropagation ) gum::credal::CNLoopyPropagation<double>;
+%template ( CNGL2U ) gum::credal::CNGL2U<double>;

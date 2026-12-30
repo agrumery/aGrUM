@@ -48,6 +48,7 @@ pyAgrum includes :
   * examples as `notebooks <https://pyagrum.readthedocs.io/en/latest/notebooks/01-Tutorial.html>`_,
   * a `website <http://agrum.org>`_.
 """
+
 from __future__ import annotations
 
 # Explicit export list. Keeps "from .. import *" -- used by the split
@@ -357,6 +358,9 @@ _LAZY_SUBMODULE_ATTRS = {
   "MarkovRandomField": "markov_random_field", "ShaferShenoyMRFInference": "markov_random_field",
 
   "CredalNet": "credal_net", "CNMonteCarloSampling": "credal_net", "CNLoopyPropagation": "credal_net",
+  "CNGL2U": "credal_net",
+  "credalNetFromBN": "credal_net",
+  "availableCNExts": "credal_net", "loadCN": "credal_net", "saveCN": "credal_net",
 
   "IDGenerator": "influence_diagram",
   "availableIDExts": "influence_diagram", "loadID": "influence_diagram", "saveID": "influence_diagram",
@@ -422,7 +426,7 @@ def _build_mrf_inference():
 
 def _build_cn_inference():
   cn = _lazy_import_submodule("credal_net")
-  return cn.CNLoopyPropagation | cn.CNMonteCarloSampling
+  return cn.CNLoopyPropagation | cn.CNGL2U | cn.CNMonteCarloSampling
 
 def _build_id_inference():
   return _lazy_import_submodule("influence_diagram").ShaferShenoyLIMIDInference
@@ -608,8 +612,9 @@ if TYPE_CHECKING:
   DirectedModel: TypeAlias = BayesNet | DAG | CausalModel | InfluenceDiagram
   #: Markov Random Field inference engine (:class:`ShaferShenoyMRFInference`).
   MRFInference: TypeAlias = ShaferShenoyMRFInference
-  #: Any Credal Network inference engine: :class:`CNLoopyPropagation` or :class:`CNMonteCarloSampling`.
-  CNInference: TypeAlias = CNLoopyPropagation | CNMonteCarloSampling
+  #: Any Credal Network inference engine: :class:`CNLoopyPropagation`, :class:`CNGL2U` or
+  #: :class:`CNMonteCarloSampling`.
+  CNInference: TypeAlias = CNLoopyPropagation | CNGL2U | CNMonteCarloSampling
   #: Influence Diagram inference engine (:class:`ShaferShenoyLIMIDInference`).
   IDInference: TypeAlias = ShaferShenoyLIMIDInference
   #: Any probabilistic graphical model: :class:`BayesNet`, :class:`MarkovRandomField`,
