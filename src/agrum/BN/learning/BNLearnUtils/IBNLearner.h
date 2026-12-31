@@ -1492,6 +1492,9 @@ namespace gum::learning {
     /// returns the type (as a string) of a given prior
     PriorType getPriorType_() const;
 
+    /// gives the number of threads of the learner to an object which parses the database
+    void shareNumberOfThreads_(IThreadNumberManager& counter) const;
+
     /// create the Corrected Mutual Information instance for Miic
     void createCorrectedMutualInformation_();
 

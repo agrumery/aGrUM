@@ -615,8 +615,7 @@ namespace gum::learning {
     if (old_score != nullptr) delete old_score;
 
     // assign the number of threads
-    score_->setNumberOfThreads(this->isGumNumberOfThreadsOverriden() ? this->getNumberOfThreads()
-                                                                     : 0);
+    shareNumberOfThreads_(*score_);
   }
 
   ParamEstimator* IBNLearner::createParamEstimator_(const DBRowGeneratorParser& parser,
@@ -648,8 +647,7 @@ namespace gum::learning {
     }
 
     // assign the number of threads
-    param_estimator->setNumberOfThreads(
-        this->isGumNumberOfThreadsOverriden() ? this->getNumberOfThreads() : 0);
+    shareNumberOfThreads_(*param_estimator);
 
     // assign the set of ranges
     param_estimator->setRanges(ranges_);
@@ -766,6 +764,7 @@ namespace gum::learning {
                                      scoreDatabase_.nodeId2Columns());
     }
 
+    shareNumberOfThreads_(*indepTestPC_);
     algoPC_.setIndependenceTest(*indepTestPC_);
     algoPC_.setAlpha(alphaPc_);
     algoPC_.setStable(stablePc_);
@@ -795,6 +794,7 @@ namespace gum::learning {
                                       scoreDatabase_.nodeId2Columns());
     }
 
+    shareNumberOfThreads_(*indepTestFCI_);
     algoFCI_.setIndependenceTest(*indepTestFCI_);
     algoFCI_.setAlpha(alphaFci_);
     algoFCI_.setMaxPathLength(maxPathLengthFci_);
@@ -896,6 +896,11 @@ namespace gum::learning {
     return dag;
   }
 
+  void IBNLearner::shareNumberOfThreads_(IThreadNumberManager& counter) const {
+    counter.setNumberOfThreads(this->isGumNumberOfThreadsOverriden() ? this->getNumberOfThreads()
+                                                                     : 0);
+  }
+
   void IBNLearner::createCorrectedMutualInformation_() {
     if (mutualInfo_ != nullptr) delete mutualInfo_;
 
@@ -903,6 +908,7 @@ namespace gum::learning {
                                                  *noPrior_,
                                                  ranges_,
                                                  scoreDatabase_.nodeId2Columns());
+    shareNumberOfThreads_(*mutualInfo_);
     switch (kmodeMiic_) {
       using enum CorrectedMutualInformation::KModeTypes;
       case MDL : mutualInfo_->useMDL(); break;
@@ -1332,6 +1338,7 @@ namespace gum::learning {
                                            *prior_,
                                            databaseRanges(),
                                            scoreDatabase_.nodeId2Columns());
+    shareNumberOfThreads_(chi2score);
 
     return chi2score.statistics(id1, id2, conditioning);
   }
@@ -1355,6 +1362,7 @@ namespace gum::learning {
                                        *prior_,
                                        databaseRanges(),
                                        scoreDatabase_.nodeId2Columns());
+    shareNumberOfThreads_(g2score);
     return g2score.statistics(id1, id2, conditioning);
   }
 
@@ -1377,6 +1385,7 @@ namespace gum::learning {
                                                 *prior_,
                                                 databaseRanges(),
                                                 scoreDatabase_.nodeId2Columns());
+    shareNumberOfThreads_(ll2score);
 
     std::vector< NodeId > total(vars);
     total.insert(total.end(), conditioning.begin(), conditioning.end());
@@ -1411,6 +1420,7 @@ namespace gum::learning {
                                                   *prior_,
                                                   databaseRanges(),
                                                   scoreDatabase_.nodeId2Columns());
+    shareNumberOfThreads_(cmi);
 
     switch (kmodeMiic_) {
       using enum gum::learning::CorrectedMutualInformation::KModeTypes;
@@ -1449,6 +1459,7 @@ namespace gum::learning {
                                                   *noPrior_,
                                                   databaseRanges(),
                                                   scoreDatabase_.nodeId2Columns());
+    shareNumberOfThreads_(cmi);
     cmi.useNoCorr();
 
     if (conditioning.empty()) return cmi.score(id1, id2) / scoreDatabase_.weight();
@@ -1501,6 +1512,7 @@ namespace gum::learning {
                                      *prior_,
                                      databaseRanges(),
                                      scoreDatabase_.nodeId2Columns());
+    shareNumberOfThreads_(count);
     return count.get(vars);
   }
 

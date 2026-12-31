@@ -43,6 +43,7 @@
 
 // floating point env
 #include <algorithm>
+#include <atomic>
 #include <cfenv>
 #include <cmath>
 #include <filesystem>
@@ -50,9 +51,11 @@
 #include <iostream>
 #include <set>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include <agrum/base/core/approximations/approximationSchemeListener.h>
+#include <agrum/base/core/threads/threadExecutor.h>
 #include <agrum/base/database/DBInitializerFromColumns.h>
 #include <agrum/base/graphs/algorithms/orientation.h>
 #include <agrum/base/graphs/CPDAG.h>
@@ -3314,5 +3317,47 @@ namespace gum_tests {
       CHECK_EQ(learner.learnParameters(dag).variable(0).domainSize(), labels.size());
       CHECK_NOTHROW(learner.learnBN());
     }
+  }
+
+  // whether f, called several times, executes something in parallel
+  template < typename FUNCTION >
+  static bool runsInParallel_(int nb_calls, FUNCTION f) {
+    std::atomic< bool > parallel{false};
+    std::atomic< bool > finished{false};
+    std::thread         observer([&parallel, &finished] {
+      while (!finished && !parallel)
+        if (gum::ThreadExecutor::nbRunningThreadsExecutors() != 0) parallel = true;
+    });
+    for (int i = 0; i < nb_calls && !parallel; ++i)
+      f();
+    finished = true;
+    observer.join();
+    return parallel;
+  }
+
+  // the number of threads of the learner is that of all its algorithms and statistics
+  GUM_TEST(NumberOfThreadsOfTheLearner) {
+    const auto nb_threads = gum::getNumberOfThreads();
+    gum::setNumberOfThreads(4);
+
+    gum::learning::BNLearner< double > learner(GET_RESSOURCES_PATH("csv/asia2.csv"));
+    learner.setNumberOfThreads(1);
+    const std::vector< gum::NodeId > knowing{2};
+
+    CHECK(!runsInParallel_(5, [&] { learner.useMIIC().learnBN(); }));
+    CHECK(!runsInParallel_(5, [&] { learner.usePC().learnPDAG(); }));
+    CHECK(!runsInParallel_(5, [&] { learner.useFCI().learnPAG(); }));
+    CHECK(!runsInParallel_(5, [&] { learner.useGreedyHillClimbing().learnBN(); }));
+    CHECK(!runsInParallel_(50, [&] { learner.chi2(0, 1, knowing); }));
+    CHECK(!runsInParallel_(50, [&] { learner.G2(0, 1, knowing); }));
+    CHECK(!runsInParallel_(50, [&] {
+      learner.logLikelihood(std::vector< gum::NodeId >{0, 1}, knowing);
+    }));
+    CHECK(!runsInParallel_(50, [&] { learner.mutualInformation(0, 1, knowing); }));
+    CHECK(!runsInParallel_(50, [&] { learner.correctedMutualInformation(0, 1, knowing); }));
+    CHECK(!runsInParallel_(50, [&] { learner.score(0, knowing); }));
+    CHECK(!runsInParallel_(50, [&] { learner.rawPseudoCount(std::vector< gum::NodeId >{0, 1}); }));
+
+    gum::setNumberOfThreads(nb_threads);
   }
 } /* namespace gum_tests */

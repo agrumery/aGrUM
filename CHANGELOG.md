@@ -150,6 +150,8 @@ corrected.
           `RangeVariable`): it raises; `DiscretizedVariable<float>` accepts `1e-40`.
         - **Learning**: numbers read as doubles, whatever the locale; `2020-01-01`, `inf`, `0x10` are not numbers,
           `1e+16` is; `1.0` accepted for 1 by the integer variables; a continuous variable raises `TypeError`.
+        - **`BNLearner::setNumberOfThreads`**: ignored by MIIC, PC, FCI and the statistics (`chi2`, `G2`,
+          `logLikelihood`, `mutualInformation`...), which used the global number of threads.
         - **PRM**: classes with several parameters: same name from one run to the next, instances with parameters that
           differ only after the 6th digit no longer merged.
         - **Threads**: OpenMP only with `GUM_THREADS=omp` (it was also linked with `stl`); the CMake option
