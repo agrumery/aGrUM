@@ -831,13 +831,13 @@ namespace gum {
     }
 
     // the expected utility of a policy for d (up to a positive factor), from the potential on the
-    // family of d computed with the uniform policy for d
+    // family of d computed with the uniform policy for d, and an estimate of its rounding error
     auto contraction = [](const DecisionTensor< GUM_SCALAR >& dp, const Tensor< GUM_SCALAR >& pol) {
-      return (dp.probPot * dp.utilPot * pol).sum();
+      constexpr auto   unit  = GUM_SCALAR(16) * std::numeric_limits< GUM_SCALAR >::epsilon();
+      auto             terms = dp.probPot * dp.utilPot * pol;
+      const GUM_SCALAR eu    = terms.sum();
+      return std::pair< GUM_SCALAR, GUM_SCALAR >(eu, unit * terms.abs().sum());
     };
-
-    // a change must exceed the rounding errors of GUM_SCALAR, else float could cycle
-    static const GUM_SCALAR relTol = std::sqrt(std::numeric_limits< GUM_SCALAR >::epsilon());
 
     NodeProperty< Tensor< GUM_SCALAR > > policies;   // no policy yet: uniform
     bool                                 changed = true;
@@ -859,12 +859,11 @@ namespace gum {
           policies.insert(d, candidate);
           changed = true;
         } else {
-          // the policy changes only if the expected utility strictly increases: the expected
-          // utility of the strategy increases at each change, so the iteration ends
-          const GUM_SCALAR current = contraction(dp, policies[d]);
-          const GUM_SCALAR updated = contraction(dp, candidate);
-          const GUM_SCALAR tol     = relTol * std::max(GUM_SCALAR(1), std::abs(current));
-          if (updated > current + tol) {
+          // the policy changes only if the expected utility increases by more than the rounding
+          // errors: the expected utility increases at each change, so the iteration ends
+          const auto [current, currentError] = contraction(dp, policies[d]);
+          const auto [updated, updatedError] = contraction(dp, candidate);
+          if (updated > current + std::max(currentError, updatedError)) {
             policies.set(d, candidate);
             changed = true;
           }

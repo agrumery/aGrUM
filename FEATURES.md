@@ -61,7 +61,7 @@ The features designed by the aGrUM team are marked [**◆ aGrUM**][original] (in
 
 ## Databases and statistics
 
-- Learning databases from CSV files, SQL sources (ODBC, C++) and pandas DataFrames, with missing values.
+- Learning databases from CSV files, SQL sources (ODBC, C++) and pandas or polars DataFrames, with missing values.
 - Contingency tables (multithreaded), chi2 and G2 independence tests, kNML penalty.
 - Priors: none, smoothing (Laplace), K2, BDeu, Dirichlet from a database or a Bayesian network.
 

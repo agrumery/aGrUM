@@ -90,11 +90,10 @@ namespace gum {
    * A LIMID that is not soluble is solved by iterated single policy updating (Lauritzen and Nilsson
    * 2001): starting from the uniform strategy, each decision in turn receives its optimal policy
    * given the current policies of the other ones, the new policy being kept only if it strictly
-   * increases the expected utility (by more than a relative tolerance of sqrt(epsilon) of
-   * GUM_SCALAR, above the rounding errors: the iteration ends), until no policy changes. The
-   * strategy found is a local maximum:
-   * no change of a single policy improves it, but it may not be optimal. Its expected utility
-   * (MEU()) is computed exactly.
+   * increases the expected utility (by more than the rounding errors of GUM_SCALAR, whatever the
+   * scale of the utilities: the iteration ends), until no policy changes. The strategy found is a
+   * local maximum: no change of a single policy improves it, but it may not be optimal. Its
+   * expected utility (MEU()) is computed exactly.
    */
   template < GUM_Numeric GUM_SCALAR >
   class PYGUM_PUBLIC ShaferShenoyLIMIDInference: public InfluenceDiagramInference< GUM_SCALAR > {

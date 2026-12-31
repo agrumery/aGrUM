@@ -1333,6 +1333,37 @@ namespace gum_tests {
     }
   }
 
+  // the same policies for utilities divided by a power of 2 (exact in floating point numbers)
+  template < typename GUM_SCALAR >
+  static void checkSmallUtilities_(GUM_SCALAR factor) {
+    for (int k = 0; k < 20; ++k) {
+      auto infdiag = gum::InfluenceDiagram< GUM_SCALAR >::fastPrototype(
+          "*D1->X->$U<-*D2;X->Y->*D3->$V<-D2;Z->D1;Z->D2;Z->$V");
+      auto small = infdiag;
+      for (const auto node: small.nodes())
+        if (small.isUtilityNode(node)) small.utility(node).scale(factor);
+
+      gum::ShaferShenoyLIMIDInference< GUM_SCALAR > ie(&infdiag);
+      gum::ShaferShenoyLIMIDInference< GUM_SCALAR > smallIe(&small);
+      CHECK(!ie.isSolvable());
+      ie.makeInference();
+      smallIe.makeInference();
+      for (const auto d: {"D1", "D2", "D3"}) {
+        const auto         pol      = ie.optimalDecision(d);
+        const auto         smallPol = smallIe.optimalDecision(d);
+        gum::Instantiation i(pol);
+        gum::Instantiation j(smallPol);
+        for (i.setFirst(), j.setFirst(); !i.end(); ++i, ++j)
+          CHECK_EQ(pol.get(i), smallPol.get(j));
+      }
+    }
+  }
+
+  GUM_TEST(NonSolubleLIMIDWithSmallUtilities) {
+    checkSmallUtilities_< double >(std::ldexp(1.0, -40));
+    checkSmallUtilities_< float >(std::ldexp(1.0f, -20));
+  }
+
   GUM_TEST(NoDecisionIsSolvable) {
     // a diagram without decision is soluble: its inference is a mere propagation
     auto infdiag = gum::InfluenceDiagram< double >::fastPrototype("X->$U");
