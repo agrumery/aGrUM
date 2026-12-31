@@ -41,6 +41,7 @@
 
 from __future__ import annotations
 
+import collections
 import copy
 import io
 import warnings
@@ -431,7 +432,8 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     Raises
     ------
     ValueError
-        If X or y is None, or if all the columns of X are constant (no feature can be learned).
+        If X or y is None, if all the columns of X are constant (no feature can be learned), or if a column named by an
+        integer (``"1"``, renamed ``"X1"``) gets the name of another column.
 
     Notes
     -----
@@ -450,8 +452,9 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     # The ROC curve is used to calculate the optimal threshold
     self.threshold_ = 0.5
 
-    # the name of the target variable
+    # the name of the target variable, and the one of its column in the data (None if it has no name)
     self.target_ = "y"
+    self._targetColumn = None
 
     if X is not None and y is None:
       raise ValueError("requires y to be passed, but the target y is None")
@@ -468,16 +471,26 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     type_processor_.clear()
 
     if isinstance(y, pandas.DataFrame):  # type(y) == pandas.DataFrame:
-      self.target_ = y.columns.tolist()[0]
-      if check_int(self.target_):
-        self.target_ = "Y"
+      self._targetColumn = y.columns.tolist()[0]
+      self.target_ = "Y" if check_int(self._targetColumn) else self._targetColumn
     elif type(y) is pandas.core.series.Series:
-      self.target_ = y.name if y.name is not None else "y"
+      self._targetColumn = y.name
+      if y.name is not None:
+        self.target_ = y.name if isinstance(y.name, str) or not check_int(y.name) else "Y"
     else:
       self.target_ = "y"
 
     if isinstance(X, pandas.DataFrame):
       variableNames = [f"X{x}" if check_int(x) else x for x in X.columns]
+      renamed = list(zip(X.columns, variableNames))
+      if self._targetColumn is not None:
+        renamed.append((self._targetColumn, self.target_))
+      count = collections.Counter(name for _, name in renamed)
+      for column, name in renamed:
+        if column != name and count[name] > 1:
+          raise ValueError(
+            f"The column '{column}' is renamed '{name}', which is already the name of another column: rename one of them."
+          )
       X = X.astype(object)
 
     # verifies the shape of the two arrays
@@ -775,13 +788,28 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
 
   # ------------------method Markov Blanket and predict---------------------
 
+  def _variableName(self, column):
+    """The name in bn_ of a column of the data: fit renames the integers (``"1"`` is ``"X1"``, the target ``"Y"``)"""
+    if getattr(self, "fromModel_", False) or not check_int(column) or self.bn_.exists(str(column)):
+      return column
+    if str(column) == str(getattr(self, "_targetColumn", None)):
+      return self.target_
+    renamed = f"X{column}"
+    return renamed if renamed in self.variableNameIndexDictionary_ else column
+
+  def _targetIn(self, columns):
+    """The column of the target among columns (target_ if there is none)"""
+    if self.target_ in columns:
+      return self.target_
+    return next((c for c in columns if self._variableName(c) == self.target_), self.target_)
+
   def _prepare_X(self, X: pandas.DataFrame | numpy.ndarray | str) -> tuple[numpy.ndarray, dict]:
     """Convert input X to a numpy array and build the column-name-to-index dict."""
     if isinstance(X, str):
-      X, _ = self.XYfromCSV(X, target=self.target_)
+      X, _ = self.XYfromCSV(X)
 
     if isinstance(X, pandas.DataFrame):
-      dictName = DFNames(X)
+      dictName = {self._variableName(name): i for name, i in DFNames(X).items()}
       vals = X.to_numpy()
       named = True
     else:
@@ -1021,15 +1049,15 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     if not with_labels:
       # indices of labels translated into labels; a constant column left out by fit is not a variable of bn_
       for name in dataframe.columns:
-        if self.bn_.exists(name):
-          variable = self.bn_.variableFromName(name)
+        if self.bn_.exists(self._variableName(name)):
+          variable = self.bn_.variableFromName(self._variableName(name))
           dataframe[name] = dataframe[name].map(lambda i, v=variable: v.label(int(i)))
       if not getattr(self, "fromModel_", False):
         # the types guessed by pandas for the same CSV written with the labels (labels 0 and 1 give integers)
         dataframe = pandas.read_csv(io.StringIO(dataframe.to_csv(index=False)))
 
     if target is None:
-      target = self.target_
+      target = self._targetIn(dataframe.columns)
     y = dataframe[target]
     X = dataframe.drop(target, axis=1)
 
@@ -1084,14 +1112,15 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
         )
 
       if isinstance(data, str):
-        X, y = self.XYfromCSV(data, True, targetName)
+        X, y = self.XYfromCSV(data)
       else:  # pandas.DataFrame
+        targetName = self._targetIn(data.columns)
         y = data[targetName]
         X = data.drop(targetName, axis=1)
 
     reverse = {v: k for k, v in self.variableNameIndexDictionary_.items()}
     if isinstance(X, pandas.DataFrame):
-      X = X.rename(columns=reverse)
+      X = X.rename(columns=self._variableName).rename(columns=reverse)
     varY = self.bn_.variable(self.target_)
     # the columns removed at fit (constant) are not variables of the classifier
     names = self.bn_.names()
@@ -1131,6 +1160,7 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
     return {
       "bn": self.bn_,
       "target": self.target_,
+      "targetColumn": getattr(self, "_targetColumn", None),
       "targetType": self.targetType_,
       "label": self.label_,
       "fromModel": self.fromModel_,
@@ -1174,6 +1204,7 @@ class BNClassifier(sklearn.base.ClassifierMixin, sklearn.base.BaseEstimator):
       ) from e
 
     self.targetType_ = state["targetType"]
+    self._targetColumn = state.get("targetColumn")  # absent before pyAgrum 3.6
 
     self.fromModel_ = state["fromModel"]
     self.threshold_ = state["threshold"]

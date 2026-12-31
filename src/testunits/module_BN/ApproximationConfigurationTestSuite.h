@@ -134,7 +134,7 @@ namespace gum_tests {
       engine.makeInference();
       // not computed again (the posterior alone would not show it for a deterministic engine)
       CHECK_EQ(counter.stops, stops);
-      CHECK_EQ((engine.posterior(0) - posterior).abs().max(), 0.0);
+      CHECK_EQ(maxAbsDiff(engine.posterior(0), posterior), 0.0);
 
       engine.setMaxIter(10 * period);
       engine.makeInference();

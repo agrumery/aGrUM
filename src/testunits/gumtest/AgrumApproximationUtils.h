@@ -73,7 +73,8 @@ bool compareInference(const gum::BayesNet< GUM_SCALAR >&       bn,
   GUM_SCALAR err = static_cast< GUM_SCALAR >(0);
   for (const auto& node: bn.nodes()) {
     if (!inf.BN().internalDag().exists(node)) continue;
-    err = std::max(err, (inf.posterior(node) - lazy.posterior(node)).abs().max());
+    err = gum_tests::worstError(err,
+                                gum_tests::maxAbsDiff(inf.posterior(node), lazy.posterior(node)));
   }
   return err <= errmax;
 }
@@ -134,7 +135,8 @@ double errorAfterInvalidateTensors(gum::Size maxIter) {
   lazy.makeInference();
   double err = 0.0;
   for (const auto name: {"A", "C"})
-    err = std::max(err, double((ie.posterior(name) - lazy.posterior(name)).abs().max()));
+    err = gum_tests::worstError(err,
+                                gum_tests::maxAbsDiff(ie.posterior(name), lazy.posterior(name)));
   return err;
 }
 
@@ -185,7 +187,7 @@ namespace gum_tests {
   template < gum::GUM_Numeric GUM_SCALAR >
   double tensorError(const gum::Tensor< GUM_SCALAR >& expected,
                      const gum::Tensor< GUM_SCALAR >& actual) {
-    return static_cast< double >((actual - expected).abs().max());
+    return static_cast< double >(maxAbsDiff(actual, expected));
   }
 
   // One run compared with LazyPropagation (largest error on the posteriors)
@@ -198,9 +200,9 @@ namespace gum_tests {
     double err = 0.0;
     for (const auto& node: bn.nodes()) {
       if (!inf.BN().internalDag().exists(node)) continue;
-      err = std::max(
+      err = worstError(
           err,
-          static_cast< double >((inf.posterior(node) - lazy.posterior(node)).abs().max()));
+          static_cast< double >(maxAbsDiff(inf.posterior(node), lazy.posterior(node))));
     }
     return recordError(err, file, line);
   }

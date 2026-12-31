@@ -935,10 +935,34 @@ namespace gum_tests {
     CHECK_EQ(tmp, res);
 
     res.fillWith({2.0f / 3});
-    CHECK_LT((q / p - res).abs().max(), 1e-7);
+    GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(q / p, res, 1e-7);
     tmp = q;
     tmp /= p;
-    CHECK_LT((tmp - res).abs().max(), 1e-7);
+    GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(tmp, res, 1e-7);
+  }
+
+  // the comparison macros must fail on a NaN or an infinite value, in any of the two tensors
+  GUM_TEST(MaxAbsDiffNotFinite) {
+    const auto a = gum::RangeVariable("a", "", 3);
+    for (const double bad:
+         {std::numeric_limits< double >::quiet_NaN(), std::numeric_limits< double >::infinity()}) {
+      gum::Tensor< double > p, q;
+      p << a;
+      q << a;
+      p.fillWith({0.2, 0.3, 0.5});
+      q.fillWith({0.2, 0.3, 0.4});
+      CHECK_EQ(maxAbsDiff(p, q), doctest::Approx(0.1));
+      q.fillWith({0.2, bad, 0.5});
+      CHECK(std::isnan(maxAbsDiff(p, q)));
+      CHECK(std::isnan(maxAbsDiff(q, p)));
+      CHECK(std::isnan(maxAbsDiff(q, q)));
+    }
+
+    const double nan = std::numeric_limits< double >::quiet_NaN();
+    CHECK_EQ(worstError(0.1, 0.2), 0.2);
+    CHECK_EQ(worstError(0.2, 0.1), 0.2);
+    CHECK(std::isnan(worstError(0.1, nan)));
+    CHECK(std::isnan(worstError(nan, 0.1)));
   }
 
   GUM_TEST(LoopsForEmptyTensor) {

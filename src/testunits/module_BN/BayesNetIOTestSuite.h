@@ -194,7 +194,7 @@ namespace gum_tests {
     for (const auto n: bifbn.nodes()) {
       const gum::Tensor< double > p(bifbn.cpt(n));
       p.fillWith(netbn.cpt(bifbn.variable(n).name()));
-      double err = (bifbn.cpt(n) - p).abs().max();
+      double err = maxAbsDiff(bifbn.cpt(n), p);
       CHECK_LE(err, 1e-6);
     }
 
@@ -212,7 +212,7 @@ namespace gum_tests {
     for (const auto n: netbn2.nodes()) {
       const gum::Tensor< double > p(netbn2.cpt(n));
       p.fillWith(netbn.cpt(netbn2.variable(n).name()));
-      double err = (netbn2.cpt(n) - p).abs().max();
+      double err = maxAbsDiff(netbn2.cpt(n), p);
       CHECK_LT(err, 1e-6);
     }
 
@@ -222,7 +222,7 @@ namespace gum_tests {
     for (const auto n: netbn2.nodes()) {
       const gum::Tensor< double > p(netbn2.cpt(n));
       p.fillWith(bifbn.cpt(netbn2.variable(n).name()));
-      double err = (netbn2.cpt(n) - p).abs().max();
+      double err = maxAbsDiff(netbn2.cpt(n), p);
       CHECK_LT(err, 1e-6);
     }
   }

@@ -163,7 +163,7 @@ namespace gum_tests {
       postmn.add(bn.variable(n));
       postmn.fillWith(iemn.posterior(name));   // postmn using bn variable
 
-      CHECK_LT((postbn - postmn).abs().max(), 1e-7);
+      GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(postbn, postmn, 1e-7);
     }
   }
 
@@ -184,7 +184,7 @@ namespace gum_tests {
       postmn.add(bn.variable(n));
       postmn.fillWith(iemn.posterior(name));   // postmn using bn variable
 
-      CHECK_LT((postbn - postmn).abs().max(), 1e-7);
+      GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(postbn, postmn, 1e-7);
     }
   }
 
@@ -207,7 +207,7 @@ namespace gum_tests {
       postmn.add(bn.variable(n));
       postmn.fillWith(iemn.posterior(name));   // postmn using bn variable
 
-      CHECK_LT((postbn - postmn).abs().max(), 1e-7);
+      GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(postbn, postmn, 1e-7);
     }
   }
 
@@ -230,7 +230,7 @@ namespace gum_tests {
       postmn.add(bn.variable(n));
       postmn.fillWith(iemn.posterior(name));   // postmn using bn variable
 
-      CHECK_LT((postbn - postmn).abs().max(), 1e-8);
+      GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(postbn, postmn, 1e-8);
     }
   }
 
@@ -253,7 +253,7 @@ namespace gum_tests {
       postmn.add(bn.variable(n));
       postmn.fillWith(iemn.posterior(name));   // postmn using bn variable
 
-      CHECK_LT((postbn - postmn).abs().max(), 1e-8);
+      GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(postbn, postmn, 1e-8);
     }
   }
 
@@ -293,13 +293,13 @@ namespace gum_tests {
     gum::Tensor< double > Cwith_evB1(iemn.posterior("C"));
     gum::Tensor< double > Ewith_evB1(iemn.posterior("E"));
 
-    CHECK_LT(-(Cwithout_evB - Cwith_evB0).abs().max(), -1e-8);
-    CHECK_LT(-(Cwithout_evB - Cwith_evB1).abs().max(), -1e-8);
-    CHECK_LT(-(Cwith_evB1 - Cwith_evB0).abs().max(), -1e-8);
+    CHECK_GT(gum_tests::maxAbsDiff(Cwithout_evB, Cwith_evB0), 1e-8);
+    CHECK_GT(gum_tests::maxAbsDiff(Cwithout_evB, Cwith_evB1), 1e-8);
+    CHECK_GT(gum_tests::maxAbsDiff(Cwith_evB1, Cwith_evB0), 1e-8);
 
-    CHECK_LT((Ewithout_evB - Ewith_evB0).abs().max(), 1e-8);
-    CHECK_LT((Ewithout_evB - Ewith_evB1).abs().max(), 1e-8);
-    CHECK_LT((Ewith_evB1 - Ewith_evB0).abs().max(), 1e-8);
+    GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(Ewithout_evB, Ewith_evB0, 1e-8);
+    GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(Ewithout_evB, Ewith_evB1, 1e-8);
+    GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(Ewith_evB1, Ewith_evB0, 1e-8);
   }
 
   GUM_TEST(IndependencyInference) {
@@ -334,7 +334,7 @@ namespace gum_tests {
       ie2.makeInference();
 
       for (const auto n: mn.nodes()) {
-        CHECK_LT((ie2.posterior(n) - ie.posterior(n)).abs().max(), 1e-8);
+        GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(ie2.posterior(n), ie.posterior(n), 1e-8);
       }
     }
 
@@ -355,7 +355,7 @@ namespace gum_tests {
       ie2.makeInference();
 
       for (const auto n: mn.nodes()) {
-        CHECK_LT((ie2.posterior(n) - ie.posterior(n)).abs().max(), 1e-8);
+        GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(ie2.posterior(n), ie.posterior(n), 1e-8);
       }
     }
   }
@@ -381,7 +381,7 @@ namespace gum_tests {
       ie2.makeInference();
 
       for (const auto n: mn.nodes()) {
-        CHECK_LT((ie2.posterior(n) - ie.posterior(n)).abs().max(), 1e-8);
+        GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(ie2.posterior(n), ie.posterior(n), 1e-8);
       }
     }
   }

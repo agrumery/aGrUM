@@ -118,8 +118,7 @@ class ShallValues(Explainer):
           "The number of columns in the background data must match the number of variables in the Bayesian network. Although values outside the Markov blanket, including the target, are unused, they are required for indexing purposes."
         )
       data = data.reindex(columns=self.feat_names).dropna(axis=0).to_numpy()
-      if with_labels:
-        data = self._labelToPos_df(data, self.vars_ids)
+      data = self._labelToPos_df(data, self.vars_ids) if with_labels else data.astype(int)
 
     self._N = len(data)
     if self._N == 0:
@@ -178,7 +177,7 @@ class ShallValues(Explainer):
     TypeError
         If the first element of data is not a pd.DataFrame, pd.Series or dict, or if N is not an integer when data is None.
     ValueError
-        If N is less than 2 when data is None, or if the provided data does not contain all variables present in the initialized Bayesian Network.
+        If N is less than 2 when data is None, if the provided data does not contain all variables present in the initialized Bayesian Network, or if a single instance (Series or dict of values) has a missing value.
     """
 
     # Note : elements (like in ShapValues are no longer needed since partial explanation is impossible)
@@ -201,7 +200,6 @@ class ShallValues(Explainer):
         warnings.warn(
           f"The second element of `data` should be a boolean, but got {type(with_labels)}. Unexpected calculations may occur."
         )
-      dtype = object if with_labels else int
 
       if isinstance(df, pd.Series):
         # Here we are sure that df is a single instance (a Series).
@@ -210,11 +208,11 @@ class ShallValues(Explainer):
             "For SHALL values, you must provide all variables used in the Bayesian Network; passing only a subset is not allowed."
           )
 
-        x = df.reindex(self.feat_names).dropna().to_numpy()
-        if x.size == 0:
-          raise ValueError("DataFrame is empty")
+        x = df.reindex(self.feat_names).to_numpy()
+        if pd.isna(x).any():
+          raise ValueError("A single instance must not have any missing value.")
 
-        y = self._labelToPos_row(x, self.vars_ids) if with_labels else x
+        y = self._labelToPos_row(x, self.vars_ids) if with_labels else x.astype(int)
         contributions = self._shall_1dim(y)
 
       elif isinstance(df, pd.DataFrame):
@@ -229,14 +227,14 @@ class ShallValues(Explainer):
           x = df_clean.reindex(columns=self.feat_names).to_numpy()[0]
           if x.size == 0:
             raise ValueError("DataFrame is empty")
-          y = self._labelToPos_row(x, self.vars_ids) if with_labels else x
+          y = self._labelToPos_row(x, self.vars_ids) if with_labels else x.astype(int)
           contributions = self._shall_1dim(y)
 
         else:
           x = df_clean.reindex(columns=self.feat_names).to_numpy()
           if x.size == 0:
             raise ValueError("DataFrame is empty")
-          y = self._labelToPos_df(x, self.vars_ids) if with_labels else x
+          y = self._labelToPos_df(x, self.vars_ids) if with_labels else x.astype(int)
           _, idx = np.unique(y, axis=0, return_index=True)
           y = y[idx, :]
           contributions = self._shall_ndim(y)
@@ -249,32 +247,27 @@ class ShallValues(Explainer):
 
         first = next(iter(df.values()))
         if isinstance(first, (list, np.ndarray)):  # several instances (lists of values)
-          x = np.empty((len(first), self.M), dtype=dtype)
+          x = np.empty((len(first), self.M), dtype=object)
           for feat in df.keys():
             id = self.bn.idFromName(feat)
             x[:, id] = df[feat]
-          mask = [
-            all(val is not None and not (isinstance(val, float) and np.isnan(val)) for val in row) for row in x
-          ]  # drop lines with None and np.nan
-          x = x[mask]
+          x = x[~pd.isna(x).any(axis=1)]  # drop the rows with a missing value
           if x.size == 0:
             raise ValueError("DataFrame is empty")
           # Remove duplicate rows in x and unused columns.
-          y = self._labelToPos_df(x, self.vars_ids) if with_labels else x
+          y = self._labelToPos_df(x, self.vars_ids) if with_labels else x.astype(int)
           _, idx = np.unique(y, axis=0, return_index=True)
           y = y[idx, :]
           contributions = self._shall_ndim(y)
 
         else:
           # a single instance (a dictionary of values)
-          x = np.empty(self.M, dtype=dtype)
+          x = np.empty(self.M, dtype=object)
           for feat in df.keys():
-            if df[feat] is not None:
-              id = self.bn.idFromName(feat)
-              x[id] = df[feat]
-          if x.size == 0:
-            raise ValueError("DataFrame is empty")
-          y = self._labelToPos_row(x, self.vars_ids) if with_labels else x
+            x[self.bn.idFromName(feat)] = df[feat]
+          if pd.isna(x).any():
+            raise ValueError("A single instance must not have any missing value.")
+          y = self._labelToPos_row(x, self.vars_ids) if with_labels else x.astype(int)
           contributions = self._shall_1dim(y)
 
       else:

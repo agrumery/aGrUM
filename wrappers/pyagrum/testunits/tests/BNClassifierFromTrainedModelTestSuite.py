@@ -50,6 +50,7 @@ import matplotlib.pyplot
 import numpy as np
 import pandas as pd
 import sklearn.datasets
+import sklearn.exceptions
 import sklearn.metrics
 
 import pyagrum as gum
@@ -400,6 +401,63 @@ class BNClassifierFromTrainedModelTestCase(pyAgrumTestCase):
           pd.testing.assert_frame_equal(Xi.drop(columns="C"), X.drop(columns="C"))
           pd.testing.assert_series_equal(yi, y)
           self.assertEqual(clf.score(Xi, yi), clf.score(X, y))
+
+  def testColumnsNamedByIntegers(self):
+    # fit renames the columns "1" -> "X1" (and the target "Y" for a DataFrame): the data keep their own names
+    bn = gum.fastBN("Y{no|yes}->A{a|b|c};Y->B{u|v};A->C{r|s}")
+    bn.cpt("Y").fillWith([0.5, 0.5])
+    with tempfile.TemporaryDirectory() as folder:
+      labels, indices = [pd.read_csv(f) for f in self._labelsAndIndicesCSV(bn, folder, 300)]
+      for target in ("Y", "0"):
+        names = {"A": "1", "B": "2", "C": "c", "Y": target}
+        data = labels.rename(columns=names)
+        labelsfile, indicesfile = os.path.join(folder, "l.csv"), os.path.join(folder, "i.csv")
+        data.to_csv(labelsfile, index=False)
+        indices.rename(columns=names).to_csv(indicesfile, index=False)
+        X, y = data.drop(columns=target), data[target]
+        for how, fit in {
+          "Series": lambda clf: clf.fit(X, y),
+          "DataFrame": lambda clf: clf.fit(X, data[[target]]),
+          "csv": lambda clf: clf.fitFromTabular(labelsfile, target),
+          "pickle": lambda clf: pickle.loads(pickle.dumps(clf.fit(X, data[[target]]))),
+        }.items():
+          with self.subTest(target=target, how=how), warnings.catch_warnings():
+            warnings.simplefilter("ignore", sklearn.exceptions.DataConversionWarning)
+            clf = fit(skbn.createBNClassifier(learningMethod="NaiveBayes"))
+            self.assertEqual(clf.bn_.names() - {clf.target_}, {"X1", "X2", "c"})
+            expected = clf.predict(X.to_numpy()).tolist()
+            self.assertEqual(clf.predict(X).tolist(), expected)
+            self.assertEqual(clf.predict(labelsfile).tolist(), expected)
+            for file, with_labels in ((labelsfile, True), (indicesfile, False)):
+              Xf, yf = clf.XYfromCSV(file, with_labels=with_labels)
+              pd.testing.assert_frame_equal(Xf[X.columns], X)
+              pd.testing.assert_series_equal(yf, y)
+            prepared = clf.preparedData(data=data)
+            self.assertEqual(sorted(prepared.columns), sorted(clf.bn_.names()))
+            pd.testing.assert_frame_equal(clf.preparedData(data=labelsfile), prepared)
+
+  def testColumnsNamedByNumbers(self):
+    # a DataFrame without header: its columns are 0, 1, 2, 3
+    bn = gum.fastBN("Y{no|yes}->A{a|b|c};Y->B{u|v};A->C{r|s}")
+    bn.cpt("Y").fillWith([0.5, 0.5])
+    data = gum.generateSample(bn, 300, show_progress=False)[0][["A", "B", "C", "Y"]]
+    data.columns = range(4)
+    clf = skbn.createBNClassifier(learningMethod="NaiveBayes").fit(data[[0, 1, 2]], data[3])
+    self.assertEqual(clf.bn_.names(), {"X0", "X1", "X2", "Y"})
+    self.assertEqual(clf.predict(data[[2, 0, 1]]).tolist(), clf.predict(data[[0, 1, 2]].to_numpy()).tolist())
+    self.assertEqual(sorted(clf.preparedData(data=data).columns), ["X0", "X1", "X2", "Y"])
+
+  def testRenamedColumnAlreadyExists(self):
+    # "1" is renamed "X1", the target "0" (of a DataFrame) is renamed "Y"
+    a, b, y = [0, 1, 0, 1] * 10, [0, 0, 1, 1] * 10, ["no", "yes", "yes", "no"] * 10
+    for X, target, message in (
+      (pd.DataFrame({"1": a, "X1": b}), "T", "The column '1' is renamed 'X1'"),
+      (pd.DataFrame({"X1": b, "1": a}), "T", "The column '1' is renamed 'X1'"),
+      (pd.DataFrame({"Y": a, "c": b}), "0", "The column '0' is renamed 'Y'"),
+    ):
+      with self.subTest(columns=list(X.columns), target=target):
+        with self.assertRaisesRegex(ValueError, message):
+          skbn.createBNClassifier(learningMethod="NaiveBayes").fit(X, pd.DataFrame({target: y}))
 
   def testRocWithIndices(self):
     bn = gum.fastBN("Y{no|yes}->A[3];Y->B[3]")

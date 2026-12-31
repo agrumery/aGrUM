@@ -169,7 +169,7 @@ namespace gum_tests {
       for (gum::Idx i = 0; i < p.nbrDim(); i++)
         varmap.push_back(p.variable(i).name());
       p.fillWith(bn2.cpt(nam), varmap);
-      CHECK_LT((p - bn.cpt(nam)).abs().max(), GUM_SMALL_ERROR);
+      GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(p, bn.cpt(nam), GUM_SMALL_ERROR);
     }
   }
 
@@ -199,7 +199,7 @@ namespace gum_tests {
       for (gum::Idx i = 0; i < p.nbrDim(); i++)
         varmap.push_back(p.variable(i).name());
       p.fillWith(bn2.cpt(nam), varmap);
-      CHECK_LT((p - bn.cpt(nam)).abs().max(), GUM_SMALL_ERROR);
+      GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(p, bn.cpt(nam), GUM_SMALL_ERROR);
     }
   }
 

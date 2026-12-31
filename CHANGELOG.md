@@ -1,520 +1,164 @@
 # aGrUM Changelog
 
-## Changelog for 3.6.0 (future)
+## Changelog for 3.6.0
+
+The main feature of 3.6.0 is a rewrite of the credal networks: new API, new inferences, a file format, and many bounds
+corrected.
 
 - pyAgrum
 
     - New features
 
-        - **Variables**: `DiscretizedVariable.indexes(values)`, the indices of an array of numbers, computed all at once.
-        - **Databases**: `BNDatabaseGenerator.setVarOrder` accepts node ids as well as names (for instance the result
-          of `varOrder()`).
-        - **Exact inference**: messages of `LazyPropagation`, `ShaferShenoyInference` and `VariableElimination` scaled
-          by powers of 2, exponents of the scaled messages of `ShaferShenoyMRFInference` kept: P(e) may be far below
-          the smallest float.
-        - **Exact inference**: `evidenceLog2Probability()` of `LazyPropagation`, `ShaferShenoyInference` and
-          `ShaferShenoyMRFInference` gives log2 P(e), finite even below the smallest float.
-        - **Credal networks**: notebooks `24-Models_credalNetworks` (the model, its construction, learning, inference
-          and I/O) and `27-Models_dynamicCredalNetworks` (dynamic credal networks, formerly the notebook 24).
-        - **Credal networks**: `expectationMin` and `expectationMax` of `CNMonteCarloSampling` and
-          `CNLoopyPropagation`: bounds of the expectation of every numerical variable (values of its states, middles
-          of the intervals of a `DiscretizedVariable`), computed by `makeInference` without any setting.
-        - **Credal networks**: `storeVertices`, `posteriorVertices` (a list of `Tensor`, one per vertex of the credal
-          set of the posterior) and `saveVertices` of `CNMonteCarloSampling` and `CNLoopyPropagation`.
-        - **Credal networks**: `setNumberOfThreads`, `getNumberOfThreads` and `isGumNumberOfThreadsOverriden` of
-          `CNMonteCarloSampling` and `CNLoopyPropagation`.
-        - **Inference**: `str` and `repr` of every inference engine (BN, MRF, ID, KTBN, credal networks) give a summary
-          (name, number of nodes, of evidence, of targets, state) instead of the SWIG proxy; `engineName()` of every
-          engine.
-        - **k-TBN**: `KTBNInference.observations`, `interventions` (dict: node, value) and `targets` (set of names),
-          with their numbers (`nbrObservations`, `nbrInterventions`, `nbrTargets`).
-        - **Credal networks**: `posteriorsToString` of `CNMonteCarloSampling` and `CNLoopyPropagation` (the bounds of
-          every state); `verticesToString` of `CredalNet`.
-        - **Credal networks**: `hasEvidence`, `nbrEvidence`, `chgEvidence`, `eraseEvidence` and `updateEvidence` of
-          `CNMonteCarloSampling` and `CNLoopyPropagation`, as for the inferences of a Bayes net.
-        - **Credal networks**: `posteriorBounds` of `CNMonteCarloSampling` and `CNLoopyPropagation`: the tuple
-          (`posteriorMin`, `posteriorMax`) of a variable.
-        - **Credal networks**: `invalidateTensors` of `CNMonteCarloSampling` and `CNLoopyPropagation`, as for the
-          inferences of a Bayes net: after a change of the credal sets of the credal network, the next inference uses
-          the new ones.
-        - **Credal networks**: `size`, `nodes`, `names`, `variable`, `idFromName` and `exists` of `CredalNet` (its
-          variables, those of `srcBN()`).
-        - **Credal networks**: new inference `CNGL2U` (generalized loopy 2U): a loopy propagation on an
-          equivalent binary network; `controlledCN` and `binarizedCN` (its networks), `bitPosterior` (the bounds of the
-          posterior of a bit of a variable).
-        - **Credal networks**: `credalNetFromBN(bn, margin=...)` and `credalNetFromBN(bn, contamination=...)`: a
-          credal network around a Bayes net (its `srcBN()`), ready for the inferences (`CredalNet.fromBNWithMargin`,
-          `CredalNet.fromBNWithContamination`); copy of a `CredalNet` (`CredalNet(cn)`).
-        - **Credal networks**: `CredalNet.setLinearConstraints(node, entry, A, b, Aeq, beq)`: a credal set given by
-          linear constraints `A x <= b`, `Aeq x = beq` on the probabilities of the values of the node (lists or numpy
-          arrays) or written as text (`["2*P(c0) <= P(c1)", "0.1 <= P(c2) <= 0.5"]`), its vertices computed;
-          `setVertices` accepts the name of the node.
-        - **Credal networks**: `CredalNet.minBN` and `maxBN`: the lower and upper probabilities as Bayes nets (not
-          normalized), saved by any function which saves a Bayes net; for a credal set given by its vertices, the
-          envelope of its vertices.
-        - **Credal networks**: `CredalNet(file_min, file_max)` reads bif, jgum and bgum files (format given by the
-          extension, `InvalidArgument` for another one).
-        - **Credal networks**: GUM format (jgum/bgum, type `"CN"`) for `CredalNet`: the graph, and for each row of a
-          CPT its credal set as it was given (vertices, intervals or linear constraints); `saveGUM`, `loadGUM`,
-          `saveGUMstring`, `loadGUMstring`, pickle; `loadCN`, `saveCN` and `availableCNExts`. The CPTs of `srcBN()`
-          and the perturbations are kept by the format, pickle, `copy.copy` and `copy.deepcopy`.
-        - **Credal networks**: `CredalNet.credalSetSpecification` (vertices, intervals or linear constraints:
-          `CredalNet.CredalSetSpecification_*`), `linearConstraints` (the rows `(A, b, Aeq, beq)`),
-          `linearConstraintsToString` (the constraints written with the labels, as accepted by
-          `setLinearConstraints`: `"0.1 <= P(low) <= 0.5"`, `P("very high")`) and `checkCredalSets`.
-        - **Credal networks**: `CredalNet.setVertices`, `setInterval`, `setLinearConstraints`,
-          `credalSetSpecification`, `linearConstraints` and `linearConstraintsToString`: a row of a CPT given by the
-          values of the parents (`cn.setInterval("C", {"A": "yes"}, lower, upper)`, every parent given).
+        - **Building a `CredalNet`**: `credalNetFromBN(bn, margin=...)` or `(bn, contamination=...)`, credal sets
+          given by linear constraints, also as text (`setLinearConstraints`, `["2*P(c0) <= P(c1)"]`), rows given by
+          the values of the parents (`cn.setInterval("C", {"A": "yes"}, lower, upper)`), names accepted as well as
+          ids, copy.
+        - **Reading a `CredalNet`**: `credalSetSpecification`, `linearConstraints`, `checkCredalSets`, `minBN`,
+          `maxBN`, `verticesToString`, and `size`, `nodes`, `names`, `variable`, `idFromName`, `exists`.
+        - **Files of credal networks**: GUM format (jgum/bgum) with `loadCN`, `saveCN`, `saveGUM`, `loadGUM`, pickle:
+          each credal set is kept as it was given; `CredalNet(file_min, file_max)` reads bif, jgum and bgum.
+        - **New inference `CNGL2U`** (generalized loopy 2U), on an equivalent binary network (`controlledCN`,
+          `binarizedCN`, `bitPosterior`).
+        - **Credal inferences**: `posteriorBounds`, `posteriorVertices`, expectations of every numerical variable
+          without any setting, the evidence methods and `invalidateTensors` of the other inferences,
+          `setNumberOfThreads`.
+        - **Notebooks**: `24-Models_credalNetworks` (new) and `27-Models_dynamicCredalNetworks` (formerly the 24).
+        - **Exact inferences**: P(e) may be far below the smallest float (messages scaled by powers of 2);
+          `evidenceLog2Probability()` of `LazyPropagation`, `ShaferShenoyInference`, `ShaferShenoyMRFInference`.
+        - **Every inference**: `str` and `repr` give a one-line summary, `engineName()`; `KTBNInference.observations`,
+          `interventions`, `targets` and their numbers.
+        - **Variables and databases**: `DiscretizedVariable.indexes(values)`; `BNDatabaseGenerator.setVarOrder`
+          accepts ids.
 
     - Behaviour changes
 
-        - **Credal networks**: `CNLoopyPropagation` works on the variables of the credal network, whatever their number of
-          states, with one interval of probability per state (extension of the algorithm A/R+): no more binarization. On a
-          network without undirected cycle, its bounds contain the exact ones (they were wrong for a variable with more than
-          two states). It accepts only hard evidence (`OperationNotAllowed` by `makeInference` otherwise) and gives the
-          expectations and the vertices of every variable.
-        - **Credal networks**: the error of `CNLoopyPropagation` (`epsilon`, `history`) measures the changes of the
-          messages instead of those of the posteriors.
-        - **Credal networks**: `approximatedBinarization` of `CredalNet` deprecated after 3.5.1 and without effect, as
-          `NodeType_Indic` (never given by `nodeType`);
-          `current_bn`, `credalNet_currentCpt` and
-          `currentNodeType` deprecated after 3.5.1, use `srcBN`, `srcCredalSets` and `nodeType`;
-          `computeBinaryCPTMinMax`, `hasComputedBinaryCPTMinMax`, `get_binaryCPT_min` and `get_binaryCPT_max`
-          deprecated after 3.5.1, without replacement (the bounds of a binary credal network only).
-        - **Exact inference**: `evidenceProbability` of `LazyPropagation`, `ShaferShenoyInference` and
-          `ShaferShenoyMRFInference` returns 0 for an impossible evidence (it raised `IncompatibleEvidence`).
-        - **Credal networks**: `CNMonteCarloSampling` skips the sampled Bayes nets in which the evidence is impossible
-          (such a Bayes net usually raised `IncompatibleEvidence`); it raises only if the evidence is impossible in all.
-        - **Learning**: `BNLearner(DataFrame)` and `BNClassifier` keep the values of a pandas or polars DataFrame as they
-          are: spaces are no longer trimmed (`" a"` is not `"a"`); `None` and `NaN` are missing values whatever the
-          `missingSymbols` (they were the label `"?"` when `"?"` was not one of them).
-        - **Learning**: `BNLearner`, a column of at most 25 distinct real numbers (configuration key
-          `learning.discretizationThreshold`) gives a `NumericalDiscreteVariable`, used as any discrete variable (it was
-          continuous, hence refused by the learning); `KTBNLearner` and `KTBNAdaptiveLearner` too.
-        - **Classifiers**: no progress bar any more in `showROC_PR`, `showROC` and `showPR`: their argument `show_progress`
-          is deprecated and ignored.
-        - **Classifiers**: in the figures of `showROC_PR`, one threshold is written above the curve and the other one below:
-          they no longer overlap.
-        - **Learning**: `DiscreteTypeProcessor` and `createBNClassifier`, the default `discretizationThreshold` is
-          the configuration key `learning.discretizationThreshold` (25, unchanged); a proportion of distinct values is
-          given by the new argument `discretizationRatio` (a `discretizationThreshold` less than 1 is deprecated).
-          These two attributes are checked when they are set, and setting one of them removes the other.
-        - **Credal networks**: `insertModalsFile` deprecated after 3.5.1 (the expectations use the values of the
-          numerical variables); it raises `NotFound` for an unknown variable and `InvalidArgument` for a wrong number of
-          values (they were ignored).
-        - **Credal networks**: `marginalMin` and `marginalMax` of `CNMonteCarloSampling` and `CNLoopyPropagation`
-          deprecated after 3.5.1, use `posteriorMin` and `posteriorMax` (the vocabulary of the inferences in Bayes nets).
-        - **Credal networks**: names deprecated after 3.5.1: `CredalNet.src_bn` and `credalNet_srcCpt`, use `srcBN`
-          and `srcCredalSets`; `dynamicExpMin`, `dynamicExpMax` and `CN` of `CNMonteCarloSampling` and
-          `CNLoopyPropagation`, use `dynamicExpectationMin`, `dynamicExpectationMax` and `credalNet`.
-        - **Credal networks**: `setRepetitiveInd` deprecated after 3.5.1: use `setRepetitiveIndependence` of
-          `CNMonteCarloSampling` (`repetitiveIndependence` added); without effect for `CNLoopyPropagation`, which never
-          used this option.
-        - **Credal networks**: names of `CredalNet` deprecated after 3.5.1 (they described the implementation):
-          `setCPT`, `setCPTs`, `fillConstraint`, `fillConstraints`, `bnToCredal`, `idmLearning`, `epsilonMin`,
-          `epsilonMax`, `epsilonMean` and `instantiation`, use `setVertices`, `setAllVertices`, `setInterval`,
-          `setAllIntervals`, `contaminate`, `learnImpreciseDirichletModel`, `perturbationMin`, `perturbationMax`,
-          `perturbationMean` and `cptInstantiation` (a single row of a CPT for `setVertices`, `setInterval` and
-          `setLinearConstraints`, all the rows for `setAllVertices` and `setAllIntervals`).
-        - **Credal networks**: `CredalNet.saveBNsMinMax` deprecated after 3.5.1, save `minBN` and `maxBN` (or use
-          `saveGUM`); `setVertices`, `setAllVertices` and `setLinearConstraints` set the envelope of the vertices in
-          `minBN` and `maxBN`.
-        - **Credal networks**: the vertices of a credal set given by intervals (constructors, `setInterval`,
-          `setAllIntervals`, `contaminate`...) are computed when they are needed: `intervalToCredal` deprecated after
-          3.5.1, without replacement; `setInterval` and `setAllIntervals` raise `CPTError` (a lower bound above its
-          upper bound) or `InvalidArgument` (no distribution) at once; such intervals given to a constructor raise at
-          the construction of an inference (`checkCredalSets`). Each credal set keeps how it was given (vertices,
-          intervals or linear constraints): the vertices given by `setVertices`, `setAllVertices` and
-          `setLinearConstraints` are kept (they were replaced by the vertices of their envelope, a larger credal set),
-          and replace the vertices already set (they raised `DuplicateElement`).
-        - **Credal networks**: a row out of the CPT raises `OutOfBounds` for the methods which set a credal set, as for the
-          ones which read it (`setCPT` and `fillConstraint` raised `SizeError`).
-        - **Credal networks**: `addArc`, `setAllVertices`, `cptInstantiation`, `domainSize` and `nodeType` of `CredalNet`
-          accept the names of the nodes.
-        - **Credal networks**: the results of `CNMonteCarloSampling` and `CNLoopyPropagation` (bounds, expectations,
-          vertices) raise `OperationNotAllowed` before `makeInference` and after a change of the evidence (they gave
-          the initial bounds 1 and 0); unlike the inferences in Bayes nets, the inference is not launched by a getter.
-        - **Credal networks**: `str` of a `CredalNet` is a one-line summary (numbers of nodes, arcs, vertices); all its
-          vertices are given by `verticesToString`.
-        - **Inference**: the parameter of `setEvidence` and `updateEvidence` is `evs` for every engine (BN, MRF, ID,
-          credal networks, `qBNRejection`, `CLGVariableElimination`), as in `showInference`; the keyword arguments
-          `evidces` and `evidence` (`qBNRejection`, `CLGVariableElimination`) are deprecated after 3.5.1.
-        - **Deprecations and removals**: the keyword argument `paramDiscretizationMethod` of
-          `DiscreteTypeProcessor.setDiscretizationParameters` (deprecated in 2.0.0) is removed, use `parameters`; the
-          message of a deprecated argument says `deprecated after <version>`.
+        - **`CNLoopyPropagation`** no longer binarizes: any number of states, one interval of probability per state
+          (its bounds contain the exact ones on a network without undirected cycle); hard evidence only.
+        - **`CNMonteCarloSampling`** skips the sampled Bayes nets in which the evidence is impossible; it raises only
+          if it is impossible in all.
+        - **Credal inferences**: the results raise `OperationNotAllowed` before `makeInference` and after a change of
+          the evidence (they gave the bounds 1 and 0).
+        - **Credal sets**: the vertices given are kept (they were replaced by those of their envelope), the ones of
+          intervals are computed when needed; wrong intervals raise `CPTError` or `InvalidArgument`, a wrong row
+          `OutOfBounds`; `str` of a `CredalNet` is a one-line summary.
+        - **Names of `CredalNet` deprecated after 3.5.1**: `setCPT(s)`, `fillConstraint(s)`, `bnToCredal`,
+          `idmLearning`, `epsilonMin/Max/Mean`, `instantiation`, `src_bn`, `credalNet_srcCpt` (use `setVertices`,
+          `setAllVertices`, `setInterval`, `setAllIntervals`, `contaminate`, `learnImpreciseDirichletModel`,
+          `perturbationMin/Max/Mean`, `cptInstantiation`, `srcBN`, `srcCredalSets`); `saveBNsMinMax` (`minBN`,
+          `maxBN`).
+        - **Binarized network of a `CredalNet`**, deprecated after 3.5.1: `current_bn`, `credalNet_currentCpt`,
+          `currentNodeType` (use `srcBN`, `srcCredalSets`, `nodeType`); without replacement:
+          `approximatedBinarization`, `computeBinaryCPTMinMax`, `get_binaryCPT_min/max`, and `intervalToCredal`.
+        - **Names of the credal inferences deprecated after 3.5.1**: `marginalMin/Max` (use `posteriorMin/Max`),
+          `dynamicExpMin/Max` (`dynamicExpectationMin/Max`), `CN` (`credalNet`), `setRepetitiveInd`
+          (`setRepetitiveIndependence` of `CNMonteCarloSampling`), `insertModalsFile` (values of the variables).
+        - **Exact inferences**: `evidenceProbability` returns 0 for an impossible evidence (it raised
+          `IncompatibleEvidence`).
+        - **Evidence**: the parameter of `setEvidence` and `updateEvidence` is `evs` for every inference (`evidces`
+          and `evidence` deprecated after 3.5.1).
+        - **`BNLearner(DataFrame)`, `BNClassifier`**: values kept as they are (spaces no longer trimmed); `None` and
+          `NaN` are missing values whatever the `missingSymbols`.
+        - **Learning**: a column of at most 25 distinct real numbers (`learning.discretizationThreshold`) is a
+          `NumericalDiscreteVariable` (it was refused as continuous), for the k-TBN learners too.
+        - **Classifiers**: new `discretizationRatio` (a `discretizationThreshold` < 1 is deprecated); no progress bar
+          in `showROC_PR`, `showROC`, `showPR` (`show_progress` ignored); `paramDiscretizationMethod` removed.
 
     - Bug fixes
 
-        - **Learning**: `BNLearner(source, bn)`, the numbers of the discretized variables were read with 7 digits: large
-          numbers (dates in seconds) were counted in a wrong interval, close ticks raised `DuplicateElement`.
-        - **Learning**: `BNLearner` and the k-TBN learners, a column of integers not written in the usual way (`01`, `007`,
-          `-0`: codes) keeps its labels; the constructor raised `OperationNotAllowed`.
-        - **Classifiers**: no more `IncompatibleEvidence` in the predictions of `BNClassifier` when the target has so many
-          children (hundreds) that the likelihood of a row is below the smallest float.
-        - **Instantiation**: `add` and `addVarsFromModel` keep the added variables alive: a temporary variable or model led
-          to a crash, or to the name of another variable.
-        - **Instantiation**: `fromdict` accepts the integers of numpy as positions, and names the value in the message for a
-          negative one.
-        - **Graphical models**: a variable or a name not found in a model is named in the message of the `NotFound` (no
-          longer `No element with the key <0x...>`), which tells when the variable is the one of another model.
-        - **Evidence**: `updateEvidence` with a list of `Tensor` always raised a `TypeError` for the inferences on Bayesian
-          networks; `setEvidence` and `updateEvidence` of the inferences on Markov random fields and influence diagrams
-          accept a list of `Tensor`, as documented by their signature.
-        - **Credal networks**: false vertices (negative values, values above 1) for a credal set given by intervals or
-          linear constraints, mostly from 8 states (integer overflow, no error raised); the vertices of intervals are
-          now enumerated directly: exact, each given once.
-        - **Credal networks**: `CNMonteCarloSampling`, a change of the repetitive independence after an inference was
-          ignored by the results already computed; refused for a network that is not dynamic (`InvalidArgument`), the
-          option stayed set, then `makeInference` dropped it with a message only.
-        - **Credal networks**: `CredalNet(bn_min, bn_max)` and `CredalNet(file_min, file_max)` match the variables by
-          name: with another order of the nodes or of the parents, the upper bounds of a variable were used for another
-          one; networks with different variables, labels or parents raise `InvalidArgument` (late or no error before).
-        - **Credal networks**: `saveVertices` raises `OperationNotAllowed` when the vertices are not stored (it wrote an empty
-          file), `CNLoopyPropagation.saveInference` before `makeInference` (it wrote the bounds 1 and 0); the latter
-          replaces an extension of any length by `.res`.
-        - **Credal networks**: inferences on a credal network whose nodes have not the ids 0 to n-1 (built from a Bayes net
-          with erased nodes) raised `NotFound`. On a credal network without any node: `InvalidArgument`.
-        - **Credal networks**: `CredalNet(file)`, the credal sets of a node given in the file by an aggregator or a
-          noisy-OR could not be changed (`OperationNotAllowed`).
-        - **Credal networks**: `CNLoopyPropagation` reads the bounds of a binary node over all the vertices of its
-          credal sets (only the first two were read).
-        - **Exact inference**: no more `IncompatibleEvidence` for a possible evidence of very small probability
-          (posteriors, `mpe`, `mpeLog2Posterior`, `CNMonteCarloSampling`, `BNMixtureInference.posterior`).
-        - **Markov random fields**: `ShaferShenoyMRFInference`, P(e) or posteriors read a freed tensor after a change of
-          evidence when a clique held only a soft evidence (unchanged, or erased since).
-        - **Markov random fields**: `ShaferShenoyMRFInference`, the posterior of a variable without factor nor evidence
-          raised `OperationNotAllowed` (now uniform).
-        - **Exact inference**: P(e) of `LazyPropagation`, `ShaferShenoyInference` and `ShaferShenoyMRFInference` with a
-          hard evidence of value v != 1 (`[0, 0.5]`): v counted once, as a likelihood (it was counted once per factor).
-        - **Exact inference**: after an underflow, the scaled products kept a normal maximum but lost their small cells
-          (below 2^-1074 without scaling): `IncompatibleEvidence` possible for a possible evidence.
-        - **Exact inference**: posteriors of `LazyPropagation`, `ShaferShenoyInference` and `VariableElimination` were
-          NaN when a product of likelihoods > 1 overflowed in a clique; such a product is now scaled.
-        - **Tensors**: `maxIn` and `maxOut` returned 2.2e-308 instead of the maximum when all the values were negative.
-        - **Exact inference**: with several threads, an exception raised during the inference (memory shortage for
-          instance) blocked it forever instead of reaching the caller.
-        - **Learning**: with `BNLearner(DataFrame)`, a value containing `#` truncated or removed its row, and a value
-          containing a quote raised a `SyntaxError`.
-        - **Learning**: `learnParameters` with a continuous variable raises `GumTypeError` with its name (it was
-          `RuntimeError: C++ Bad Cast`); a column of dates (`2020-01-01`) or of texts such as `1-2` is no longer taken as
-          continuous; a column containing `-` no longer prevents `BNLearner` from being created.
-        - **Learning**: numbers too large for an `int` or a `float` (`12345678901`, `1e300`) no longer prevent
-          `BNLearner` from being created (`stoi: out of range`).
-        - **k-TBN**: `KTBNLearner` crashed with a column of real numbers; with too many distinct values, it now raises
-          `GumTypeError` with the name of the variable.
-        - **Learning**: `DiscreteTypeProcessor` with a proportion of distinct values: `audit` ignored it (every numerical
-          column was continuous), and it was also applied to the columns of texts.
-        - **Credal networks**: expectations of a variable whose name contains `_` (`my_var` looked for the values of
-          `my`) and of decreasing values given by `insertModalsFile` (the lower bound stayed at the largest value).
-        - **Credal networks**: `CNLoopyPropagation` stored the vertices only for the variables with expectations.
-        - **Credal networks**: an inference after a change of the evidence kept the bounds of the former inference
-          (`CNMonteCarloSampling`) or was not done (`CNLoopyPropagation`).
-        - **Credal networks**: `intervalToCredal` raised `FatalError` when the lower bounds of a row of a CPT
-          summed to one (one network out of two for `CredalNet(bn, bnmax)` with `bnmax` above `bn`): the credal set is
-          this distribution; intervals that contain no distribution raise `InvalidArgument` (instead of `FatalError`),
-          and the next computations of vertices no longer fail.
-        - **Credal networks**: `setInterval(node, entry, lower, upper)` wrote the intervals of a row `entry` > 0
-          at a wrong place of the CPT (from the position `entry`, over the row 0).
-        - **Credal networks**: `CNLoopyPropagation` gave wrong bounds with evidence, even on a polytree, where L2U is
-          exact: the message from a node with several parents to one of them read the wrong rows of its CPT, and a
-          message was not sent again when only the messages from the other neighbours of the node had changed.
-        - **Credal networks**: `CNLoopyPropagation` stopped too early with the default order of the messages, when an
-          iteration changed messages but no posterior.
-        - **Credal networks**: the computation of vertices from intervals or linear constraints read outside a buffer
-          of lrs: same vertices, but a few milliseconds or several minutes for the same network.
-        - **Credal networks**: a change of a binarized `CredalNet` was ignored by the inferences, a second
-          binarization lost its bits and `current_bn` could read a freed network: the inferences no longer change
-          the `CredalNet`.
-        - **Credal networks**: crash of `CNLoopyPropagation` when used again after a refused soft evidence.
-        - **Credal networks**: dynamic expectations: a variable such as `X_5000000` crashed the inference, a missing
-          step was given as 0; the variables `X_t` form `X` only if their steps are exactly 0, ..., T (otherwise each
-          keeps its name). For `CNLoopyPropagation` on a network that is not binary, they used the bits (wrong values,
-          internal names) and ignored the modalities of `insertModalsFile`.
-        - **Credal networks**: the expectations of `CNMonteCarloSampling` with `storeVertices(True)` were computed
-          before the vertices of the threads were merged (lower bound = greatest value, upper bound = smallest);
-          they use every sample, and no longer depend on `storeVertices`.
-        - **Credal networks**: `makeInference` of `CNMonteCarloSampling` with `storeVertices(True)` could block with
-          variables of 3 states or more (lrs used by several threads); lrs no longer closes the standard input.
-        - **Credal networks**: `storeVertices(True)` with variables of 4 states or more could end the program (too many
-          digits for lrs, `exit(1)`): lrs has 2295 digits instead of 108, beyond them `FatalError` is raised.
-        - **Credal networks**: with the same seed, the vertices kept by `CNMonteCarloSampling` could depend on the run
-          and on the number of threads (exact comparison with the bounds, a tolerance is used now).
-        - **Credal networks**: checks at the definition of a `CredalNet`: a vertex with a value outside [0, 1] (or
-          NaN) raises `CPTError`; a NaN bound of an interval or a coefficient that is not finite in
-          `setLinearConstraints` raises `InvalidArgument` (a NaN made the computation of the vertices loop for ever);
-          the bounds of an interval outside [0, 1] are brought back into [0, 1] (an infinite bound gave "no
-          solution"); `contaminate` refuses a beta outside [0, 1] and, as `learnImpreciseDirichletModel` (which refuses
-          a row without count), changes nothing when it raises; `addEvidence` and `chgEvidence` refuse a tensor over
-          several variables or with another domain size (crash or wrong evidence).
-        - **BayesNetFragment**: a fragment keeps its Bayes net alive (crash when the Bayes net was deleted first).
-        - **Listeners**: the destruction of a model no longer calls the functions `whenArcDeleted` and
-          `whenEdgeDeleted` of a listener kept by the user (`NameError` ignored at the end of a script).
+        - **Bounds of `CNLoopyPropagation`**: wrong with evidence even on a polytree, with more than 2 states or more
+          than 2 vertices; it stopped too early with the default order of the messages.
+        - **Vertices of the credal sets**: false vertices (negative or above 1), mostly from 8 states; computation of
+          unpredictable duration, blocked with several threads or ending the program (lrs); lower bounds summing to 1.
+        - **`CredalNet`**: `setInterval(node, entry, ...)` wrote the rows `entry` > 0 at a wrong place;
+          `(bn_min, bn_max)` and `(file_min, file_max)` match the variables by name; ids that are not 0 to n-1; NaN,
+          infinite or out of [0, 1] values are checked at the definition.
+        - **Credal inferences**: results kept after a change of the evidence or of the repetitive independence;
+          expectations wrong with `storeVertices(True)`, decreasing values or `_` in a name, crash for a step out of
+          range; same results for a seed whatever the number of threads.
+        - **Exact inferences**: no more `IncompatibleEvidence` for a possible evidence of very small probability
+          (`BNClassifier` too), nor NaN with likelihoods > 1; a hard evidence `[0, 0.5]` counts 0.5 once in P(e); an
+          exception raised in a thread no longer blocks the inference.
+        - **`ShaferShenoyMRFInference`**: freed tensor read after a change of evidence, posterior of a variable
+          without factor (uniform).
+        - **Evidence**: `setEvidence` and `updateEvidence` accept a list of `Tensor` for BNs, MRFs and IDs.
+        - **Learning, columns**: codes such as `007` keep their labels, dates and `1-2` are not numbers, numbers too
+          large no longer raise; `#` and quotes in a DataFrame; a continuous variable raises `GumTypeError` with its
+          name.
+        - **Learning, discretization**: `BNLearner(source, bn)` read the numbers with 7 digits;
+          `DiscreteTypeProcessor.audit` ignored a proportion of distinct values.
+        - **Crashes**: `Instantiation.add` and `addVarsFromModel` of a temporary object, `BayesNetFragment` after the
+          deletion of its Bayes net, `KTBNLearner` with real numbers.
+        - Smaller fixes: `NotFound` names the variable or the name; `maxIn`/`maxOut` with negative values;
+          `Instantiation.fromdict` with numpy integers; listeners no longer called by the destruction of a model.
 
     - Optimizations
 
-        - **Credal networks**: the time to give the credal sets of a node row by row (`setAllVertices`, `setVertices`,
-          `setInterval`, `setLinearConstraints`, reading of a GUM file) is linear in the number of rows, no longer
-          quadratic: with 19683 rows, `setAllVertices` in 18 ms instead of 4.8 s, `loadGUMstring` in 46 ms instead of
-          5.9 s.
-        - **Credal networks**: `CNLoopyPropagation` no longer computes again a message whose inputs did not change: up to
-          twice faster for a node with many parents (12 binary parents: 4 ms instead of 8 ms).
-        - **Exact inference**: `evidenceProbability` and `evidenceLog2Probability` of `LazyPropagation`,
-          `ShaferShenoyInference` and `ShaferShenoyMRFInference` compute only the messages toward the roots: P(e) alone
-          25 to 43 % faster; P(e) then all the posteriors: unchanged (BN), 15 to 23 % faster (MRF).
-        - **Exact inference**: without evidence, `evidenceLog2Probability` and `evidenceProbability` of
-          `LazyPropagation` and `ShaferShenoyInference` return 0 and 1 without propagation (as the MRF inference):
-          `CNMonteCarloSampling` without evidence about 3 % faster.
-        - **Learning**: `BNLearner(DataFrame)` and `BNClassifier.fit` no longer write any temporary CSV file:
-          for 200 000 rows and 37 columns, `BNLearner(DataFrame)` takes 0.12 s instead of 0.96 s (integers), 0.24 s instead
-          of 0.80 s (strings), 0.05 s instead of 0.75 s (categories).
-        - **Learning**: `BNLearner(DataFrame, bn)`, the real numbers discretized by the variables of `bn` are no longer
-          converted to texts: 0.1 s instead of 3.3 s for 200 000 rows and 37 columns of distinct values;
-          `BNClassifier.fit` on these data: 5.6 s instead of 9.3 s (MIIC). The columns that are not variables of `bn` are
-          no longer read: 0.01 s instead of 1.9 s if `bn` has 2 of these 37 columns.
-        - **Core**: the tables indexed by strings are no longer slow for strings of 8 characters that begin alike (`node_100`,
-          `20200101`): `BNLearner` on 20 000 distinct dates 0.01 s instead of 0.96 s, `idFromName` up to 6 times faster.
-        - **Learning**: `BNLearner`, the time to read a column is no longer quadratic in its number of distinct texts:
-          0.02 s instead of 16 s for 40 000 distinct texts.
-        - **Learning**: `BNLearner(csv, bn)`, the texts discretized by the variables of `bn` are read 2 times faster: 0.19 s
-          instead of 0.40 s for 200 000 rows and 10 columns of distinct real numbers.
-        - **Classifiers**: the probabilities of `BNClassifier` are computed for all the rows at once (same values): for
-          100 000 rows, `predict` and `predict_proba` are 4 to 7 times faster, `fit` with a binary target 2 times faster.
-        - **Classifiers**: the real numbers given to `BNClassifier` are discretized without any text: for 100 000
-          rows and 20 columns of distinct values, `predict` takes 0.05 s instead of 1.0 s and `fit` (NaiveBayes, binary
-          target) 0.7 s instead of 2.2 s.
-        - **Classifiers**: `DiscreteTypeProcessor` computes the distinct values of a column only once: its variables are
-          created 2 to 3 times faster (0.08 s instead of 0.25 s for 200 000 rows and 10 columns of distinct real numbers).
+        - **`BNLearner(DataFrame)`, `BNClassifier.fit`**: no temporary CSV file any more (200,000 rows, 37 columns:
+          0.12 s instead of 0.96 s for integers, 0.05 s instead of 0.75 s for categories).
+        - **Discretized columns**: numbers no longer converted to texts (`BNLearner(DataFrame, bn)`, same size: 0.1 s
+          instead of 3.3 s); texts of a CSV file read 2 times faster.
+        - **Columns with many distinct texts**: 0.02 s instead of 16 s for 40,000 texts; 20,000 dates: 0.01 s instead
+          of 0.96 s.
+        - **`BNClassifier`**: `predict` and `predict_proba` 4 to 7 times faster (100,000 rows), `fit` with a binary
+          target 2 times; variables of `DiscreteTypeProcessor` created 2 to 3 times faster.
+        - **Exact inferences, credal networks**: see aGrUM.
 
 - aGrUM
 
     - New features
 
-        - **Variables**: `DiscretizedVariable::indexes`, the indices of a set of numbers.
-        - **Graphs**: `Arc` and `Edge` accepted by `std::format`, with the options of a string (`{:>8}`).
-        - **Exact inference**: messages of the 3 exact BN inferences scaled by powers of 2 (exponents kept), exponents
-          of the scaled messages of `ShaferShenoyMRFInference` kept.
-        - **Exact inference**: `evidenceLog2Probability()`, declared in `EvidenceInference` and `EvidenceMRFInference`
-          (default: log2 of `evidenceProbability()`), computed in the log domain by LP, SS and the MRF inference.
-        - **Tensors**: scaling by powers of 2 (`tensorScaling.h`); **schedules**: post-processing of the result of
-          an operation (`setResultPostProcessing`).
-        - **Learning**: `BNLearner` built from any `IDBInitializer`; `DBInitializerFromColumns` and
-          `DatabaseTable::insertColumns`: data already in memory, as columns encoded by a dictionary.
-        - **Learning**: a `DBColumn` may hold numbers instead of labels; `DBTranslator::translateNumber`, without
-          any text for a discretized variable.
-        - **Credal networks**: expectations of every numerical variable (`DiscreteVariable::numerical`), computed by
-          the inference engines without any setting.
-        - **Credal networks**: `InferenceEngine::posteriorVertices` (by id or name): the vertices of the credal set
-          of the posterior as `Tensor`s; it raises `OperationNotAllowed` when the vertices are not stored.
-        - **Inference**: `engineName()` and a one-line `toString()` (name, nodes, evidence, targets, state) of every
-          engine (`GraphicalModelInference`, `credal::InferenceEngine`, `KTBNInference`).
-        - **k-TBN**: `KTBNInference::observations`, `interventions`, `targets` and their numbers (`nbrObservations`,
-          `nbrInterventions`, `nbrTargets`).
-        - **Credal networks**: `InferenceEngine::queries()` and `posteriorsToString()`; `CredalNet::verticesToString()`.
-        - **Credal networks**: `InferenceEngine::hasEvidence`, `nbrEvidence`, `chgEvidence` and `eraseEvidence` (by id
-          or name), as in `GraphicalModelInference`.
-        - **Credal networks**: `InferenceEngine::posteriorBounds` (by id or name): the pair (`posteriorMin`,
-          `posteriorMax`).
-        - **Credal networks**: `InferenceEngine::invalidateTensors`, as in `GraphicalModelInference`: after a change of
-          the credal sets of the credal network (referenced, not copied), the next inference reads them again.
-        - **Credal networks**: `CredalNet::size`, `nodes`, `names`, `variable`, `idFromName`, `exists` (the variables
-          of `srcBN()`).
-        - **Credal networks**: `CNGL2U`, the algorithm GL2U (exact binarization of a credal network by control
-          nodes, then loopy propagation), with `controlledCN`, `binarizedCN` and `bitPosterior`; `credal::BinarizedNet`,
-          `credal::IntervalMessage` and `credal::IntervalCPT` (messages with one interval of probability per state).
-        - **Credal networks**: `CredalNet::fromBNWithMargin(bn, delta)` ([max(0, p - delta), min(1, p + delta)]) and
-          `CredalNet::fromBNWithContamination(bn, epsilon)` (epsilon-contamination), credal sets computed; `srcBN()`
-          is `bn`.
-        - **Credal networks**: `CredalNet::setLinearConstraints(id, entry, A, b, Aeq, beq)` (by id or name, entry index
-          or `Instantiation`): a credal set given by linear constraints on the probabilities of the node, its vertices
-          computed by lrs (`LpInterface`); `CredalNet::setVertices` by name.
-        - **Credal networks**: `CredalNet(file_min, file_max)` reads bif, jgum and bgum files (`BIFReader` or
-          `GumBNReader` chosen by the extension, `InvalidArgument` for another one).
-        - **Credal networks**: `GumCNWriter` and `GumCNReader`: GUM format (jgum/bgum, type `"CN"`) for credal
-          networks: the graph, and for each row of a CPT its credal set as it was given (vertices, intervals or
-          linear constraints); the CPTs of `srcBN()` that are not the lower bounds and the perturbations.
-        - **Credal networks**: `CredalNet::credalSetSpecification` (`CredalSetSpecification`), `linearConstraints`
-          (`LinearConstraints`), `linearConstraintsToString` (with the labels of the variable), for a row given by its
-          index or an `Instantiation`, and `checkCredalSets` (called by the constructor of `InferenceEngine`).
+        - **`CredalNet`**: `fromBNWithMargin`, `fromBNWithContamination`, `setLinearConstraints`,
+          `credalSetSpecification`, `linearConstraints`, `checkCredalSets`, `verticesToString`, access to the
+          variables by id or name.
+        - **Files of credal networks**: `GumCNWriter` and `GumCNReader` (jgum/bgum, type `"CN"`).
+        - **New inference `CNGL2U`** (GL2U: exact binarization by control nodes, then loopy propagation).
+        - **`credal::InferenceEngine`**: `posteriorBounds`, `posteriorVertices`, `posteriorsToString`, `queries`,
+          `invalidateTensors`, evidence methods of `GraphicalModelInference`, expectations of every numerical
+          variable.
+        - **Exact inferences**: messages scaled by powers of 2 with their exponents (`tensorScaling.h`),
+          `evidenceLog2Probability()` in `EvidenceInference` and `EvidenceMRFInference`.
+        - **Every inference**: `engineName()` and a one-line `toString()`; accessors of the observations,
+          interventions and targets of `KTBNInference`.
+        - **Learning**: `BNLearner` built from any `IDBInitializer`; data already in memory
+          (`DBInitializerFromColumns`, `DatabaseTable::insertColumns`), as labels or numbers
+          (`DBTranslator::translateNumber`).
+        - Smaller features: `DiscretizedVariable::indexes`; `Arc` and `Edge` accepted by `std::format`;
+          post-processing of the result of a scheduled operation (`setResultPostProcessing`).
 
     - Behaviour changes
 
-        - **Credal networks**: `CNLoopyPropagation` works on the variables of the credal network, whatever their number of
-          states, with one interval of probability per state (extension of the algorithm A/R+): no more binarization. On a
-          network without undirected cycle, its bounds contain the exact ones (they were wrong for a variable with more than
-          two states). It accepts only hard evidence (`OperationNotAllowed` by `makeInference` otherwise) and gives the
-          expectations and the vertices of every variable.
-        - **Credal networks**: the error of `CNLoopyPropagation` (`epsilon`, `history`) measures the changes of the
-          messages instead of those of the posteriors.
-        - **Credal networks**: `approximatedBinarization` of `CredalNet` deprecated after 3.5.1 and without effect, as
-          `NodeType_Indic` (never given by `nodeType`);
-          `current_bn`, `credalNet_currentCpt` and
-          `currentNodeType` deprecated after 3.5.1, use `srcBN`, `srcCredalSets` and `nodeType`;
-          `computeBinaryCPTMinMax`, `hasComputedBinaryCPTMinMax`, `get_binaryCPT_min` and `get_binaryCPT_max`
-          deprecated after 3.5.1, without replacement (the bounds of a binary credal network only).
-        - **Exact inference**: `evidenceProbability` of `LazyPropagation`, `ShaferShenoyInference` and
-          `ShaferShenoyMRFInference` returns 0 for an impossible evidence (it raised `IncompatibleEvidence`).
-        - **Credal networks**: `CNMonteCarloSampling` skips the sampled Bayes nets in which the evidence is impossible
-          (such a Bayes net usually raised `IncompatibleEvidence`); it raises only if the evidence is impossible in all.
-        - **Learning**: `BNLearner`, a column of at most 25 distinct real numbers (configuration key
-          `learning.discretizationThreshold`) gives a `NumericalDiscreteVariable` (it was continuous, hence refused by the
-          learning); `KTBNLearner` and `KTBNAdaptiveLearner` too.
-        - **Learning**: `DatabaseTable::betterTranslators` is deprecated, use `inducedTranslators`.
-        - **Learning**: `DBCell::bestType` and `DBCell::bestDBCell` are deprecated after 3.5.1, use
-          `inducedTypeFromString` and `inducedCellFromString`.
-        - **Credal networks**: `insertModals` and `insertModalsFile` deprecated after 3.5.1 (the expectations use the
-          values of the numerical variables); they raise `NotFound` for an unknown variable and `InvalidArgument` for a
-          wrong number of modalities (they were ignored), nothing is changed then; `expectationMin` and
-          `expectationMax` raise `ArgumentError` for a variable that is not numerical (they read a missing entry).
-        - **Credal networks**: `InferenceEngine::marginalMin` and `marginalMax` deprecated after 3.5.1, use
-          `posteriorMin` and `posteriorMax`.
-        - **Credal networks**: names deprecated after 3.5.1: `CredalNet::src_bn` and `credalNet_srcCpt`, use `srcBN`
-          and `srcCredalSets`; `InferenceEngine::dynamicExpMin` and
-          `dynamicExpMax`, use `dynamicExpectationMin` and `dynamicExpectationMax`.
-        - **Credal networks**: `InferenceEngine::setRepetitiveInd` and `repetitiveInd` deprecated after 3.5.1, use
-          `setRepetitiveIndependence` and `repetitiveIndependence` of `CNMonteCarloSampling`; without effect for the
-          other inferences, which never used this option.
-        - **Credal networks**: names of `CredalNet` deprecated after 3.5.1 (they described the implementation):
-          `setCPT`, `setCPTs`, `fillConstraint`, `fillConstraints`, `bnToCredal`, `idmLearning`, `epsilonMin`,
-          `epsilonMax`, `epsilonMean` and `instantiation`, use `setVertices`, `setAllVertices`, `setInterval`,
-          `setAllIntervals`, `contaminate`, `learnImpreciseDirichletModel`, `perturbationMin`, `perturbationMax`,
-          `perturbationMean` and `cptInstantiation` (a single row of a CPT for `setVertices`, `setInterval` and
-          `setLinearConstraints`, all the rows for `setAllVertices` and `setAllIntervals`).
-        - **Credal networks**: `InferenceEngine::vertices` deprecated after 3.5.1, use `posteriorVertices`.
-        - **Credal networks**: `CredalNet::toString()` and `InferenceEngine::toString()` are one-line summaries; their
-          former content is given by `verticesToString()` and `posteriorsToString()` (names of the states instead of
-          their indices, `OperationNotAllowed` when the results are out of date).
-        - **Credal networks**: the getters of the results of `InferenceEngine` (bounds, expectations, vertices,
-          `save*`) raise `OperationNotAllowed` before `makeInference` and after a change of the evidence.
-        - **Credal networks**: `InferenceEngine` always uses the ids and names of `srcBN()`; `expectationMin` and
-          `expectationMax` return by value.
-        - **Credal networks**: the vertices of a credal set given by intervals (constructors, `setInterval`,
-          `setAllIntervals`, `contaminate`...) are computed when they are needed: `intervalToCredal` deprecated after
-          3.5.1, without replacement; `setInterval` and `setAllIntervals` raise `CPTError` (a lower bound above its
-          upper bound) or `InvalidArgument` (no distribution) at once; such intervals given to a constructor raise at
-          the construction of an inference (`checkCredalSets`). Each credal set keeps how it was given (vertices,
-          intervals or linear constraints): the vertices given by `setVertices`, `setAllVertices` and
-          `setLinearConstraints` are kept (they were replaced by the vertices of their envelope, a larger credal set),
-          and replace the vertices already set (they raised `DuplicateElement`).
-        - **Credal networks**: a row out of the CPT raises `OutOfBounds` for the methods which set a credal set, as for the
-          ones which read it (`setCPT` and `fillConstraint` raised `SizeError`).
-        - **Credal networks**: `addArc`, `setAllVertices`, `cptInstantiation`, `domainSize` and `nodeType` of `CredalNet`
-          accept the names of the nodes.
+        - **Credal networks**: same changes and deprecations as in pyAgrum (`CNLoopyPropagation` without binarization,
+          names of `CredalNet` and of the inferences, vertices, results refused before `makeInference`).
+        - **`credal::InferenceEngine`**: `vertices` deprecated after 3.5.1 (use `posteriorVertices`), as
+          `insertModals`; `toString()` is a summary; `expectationMin` and `expectationMax` return by value and raise
+          `ArgumentError` for a variable that is not numerical.
+        - **Exact inferences**: `evidenceProbability` returns 0 for an impossible evidence.
+        - **Learning**: columns of at most 25 distinct real numbers, see pyAgrum; deprecated:
+          `DatabaseTable::betterTranslators` (use `inducedTranslators`), `DBCell::bestType` and `bestDBCell`
+          (`inducedTypeFromString`, `inducedCellFromString`).
 
     - Bug fixes
 
-        - **Graphical models**: a variable or a name not found in a model is named in the message of the `NotFound` (no
-          longer `No element with the key <0x...>`), which tells when the variable is the one of another model.
-        - **Credal networks**: false vertices (negative values, values above 1) for a credal set given by intervals or
-          linear constraints, mostly from 8 states (integer overflow, no error raised); the vertices of intervals are
-          now enumerated directly: exact, each given once.
-        - **Credal networks**: `CNMonteCarloSampling`, a change of the repetitive independence after an inference was
-          ignored by the results already computed; refused for a network that is not dynamic (`InvalidArgument`), the
-          option stayed set, then `makeInference` dropped it with a message only.
-        - **Credal networks**: `CredalNet(bn_min, bn_max)` and `CredalNet(file_min, file_max)` match the variables by
-          name: with another order of the nodes or of the parents, the upper bounds of a variable were used for another
-          one; networks with different variables, labels or parents raise `InvalidArgument` (late or no error before).
-        - **Credal networks**: `saveVertices` raises `OperationNotAllowed` when the vertices are not stored (it wrote an empty
-          file), `CNLoopyPropagation.saveInference` before `makeInference` (it wrote the bounds 1 and 0); the latter
-          replaces an extension of any length by `.res`.
-        - **Credal networks**: inferences on a credal network whose nodes have not the ids 0 to n-1 (built from a Bayes net
-          with erased nodes) raised `NotFound`. On a credal network without any node: `InvalidArgument`.
-        - **Credal networks**: `VarMod2BNsMap::setCurrentSample` (`storeBNOpt(true)`) read outside a vector and did not keep
-          the whole sample; `computeBinaryCPTMinMax` wrote outside a vector when the ids are not 0 to n-1.
-        - **Credal networks**: `CredalNet(file)`, the credal sets of a node given in the file by an aggregator or a
-          noisy-OR could not be changed (`OperationNotAllowed`).
-        - **Credal networks**: `CNLoopyPropagation` reads the bounds of a binary node over all the vertices of its
-          credal sets (only the first two were read).
-        - **Exact inference**: no more `IncompatibleEvidence` when P(e) underflows (posteriors, MPE, CN sampling).
-        - **Markov random fields**: `ShaferShenoyMRFInference`, P(e) or posteriors read a freed tensor after a change of
-          evidence when a clique held only a soft evidence (unchanged, or erased since).
-        - **Markov random fields**: `ShaferShenoyMRFInference`, the posterior of a variable without factor nor evidence
-          raised `OperationNotAllowed` (now uniform).
-        - **Exact inference**: P(e) of `LazyPropagation`, `ShaferShenoyInference` and `ShaferShenoyMRFInference` with a
-          hard evidence of value v != 1 (`[0, 0.5]`): v counted once, as a likelihood (it was counted once per factor).
-        - **Exact inference**: after an underflow, the scaled products kept a normal maximum but lost their small cells
-          (below 2^-1074 without scaling): `IncompatibleEvidence` possible for a possible evidence.
-        - **Exact inference**: posteriors of `LazyPropagation`, `ShaferShenoyInference` and `VariableElimination` were
-          NaN when a product of likelihoods > 1 overflowed in a clique; such a product is now scaled.
-        - **Tensors**: `maxIn` and `maxOut` returned 2.2e-308 instead of the maximum when all the values were negative.
-        - **Schedules**: `SchedulerParallel::execute` blocked forever when an operation raised; the exception now
-          reaches the caller.
-        - **Learning**: `learnParameters` with a continuous variable raises `TypeError` with its name (it was
-          `std::bad_cast`), `KTBNLearner` too (it crashed); `DBCell::isReal` no longer accepts `-`, `2020-01-01` nor `1-2`.
-        - **Variables**: `index` of the numerical variables read only the beginning of a text: `2,5`, `2-3` or `2kg` were
-          read as 2, even by `BNLearner` for a `DiscretizedVariable`, and `2.7` as 2 by `RangeVariable` and
-          `IntegerVariable`; they now raise an error. `DiscretizedVariable< float >` accepts very small numbers (`1e-40`).
-        - **Learning**: the real numbers of a database, and of `ContinuousVariable`, are read and written with a `.` whatever the
-          locale of the program (`0.5` was not a number after `setlocale(LC_ALL, "fr_FR.UTF-8")`). As everywhere else,
-          `1e-400`, `inf` and `0x10` are no longer numbers there, nor for `isNumerical`.
-        - **Learning**: `BNLearner(data, bn)`, a `RangeVariable` or an `IntegerVariable` of `bn` accepts `1.0` for 1, as `index`: a
-          pandas column of integers with missing values raised an error.
-        - **PRM**: the name of a class with several parameters (`Printer<lambda=0.4,t=4>`) could change from one run to the
-          next, and the same parameters could give two classes: the parameters are now sorted by name.
-        - **Learning**: numbers too large for an `int` or a `float` no longer raise `std::out_of_range` in `BNLearner`
-          nor in `DBCell` (`TypeError`, or the number stays a string).
-        - **Learning**: `DBTranslator4DiscretizedVariable` reads the ticks and the numbers as doubles (they were floats).
-        - **Learning**: `DBTranslator4DiscretizedVariable` ignored `isEmpirical` when it was built without missing symbols
-          or from a `DiscretizedVariable< T >`; `DBCell::isReal` accepts `1e+16`.
-        - **Credal networks**: a copy of a `CredalNet` (copy constructor or operator generated by the compiler)
-          shared the binarized network of the original: freed twice. Copy and move are now defined (deep copy).
-        - **Credal networks**: expectations of a variable whose name contains `_` (`my_var` looked for the
-          modalities of `my`) and of decreasing modalities (the lower bound stayed at the largest modality).
-        - **Credal networks**: `CNLoopyPropagation` stored the vertices only for the variables with expectations.
-        - **Credal networks**: an inference after a change of the evidence kept the bounds of the former inference
-          (`CNMonteCarloSampling`) or was not done (`CNLoopyPropagation`).
-        - **Credal networks**: `intervalToCredal` raised `FatalError` when the lower bounds of a row of a CPT
-          summed to one (one network out of two for `CredalNet(bn, bnmax)` with `bnmax` above `bn`): the credal set is
-          this distribution; intervals that contain no distribution raise `InvalidArgument` (instead of `FatalError`),
-          and the next computations of vertices no longer fail.
-        - **Credal networks**: `setInterval(node, entry, lower, upper)` wrote the intervals of a row `entry` > 0
-          at a wrong place of the CPT (from the position `entry`, over the row 0).
-        - **Credal networks**: `CNLoopyPropagation` gave wrong bounds with evidence, even on a polytree, where L2U is
-          exact: the message from a node with several parents to one of them read the wrong rows of its CPT, and a
-          message was not sent again when only the messages from the other neighbours of the node had changed.
-        - **Credal networks**: `CNLoopyPropagation` stopped too early with the default order of the messages, when an
-          iteration changed messages but no posterior.
-        - **Credal networks**: the computation of vertices from intervals or linear constraints (`LRSWrapper`) read
-          outside a buffer of lrs (row 0 of its data never set): same vertices, but a few milliseconds or several
-          minutes for the same network.
-        - **Credal networks**: a change of a binarized `CredalNet` was ignored by the inferences, and a second
-          binarization lost its bits: the inferences no longer change the `CredalNet`.
-        - **Credal networks**: `CNLoopyPropagation` freed its messages twice when used again after a refused soft
-          evidence.
-        - **Credal networks**: `InferenceEngine::dynamicExpectations_` wrote outside a vector for a step greater than
-          the number of steps (`X_5000000`) and gave 0 for a missing step: the variables `X_t` form `X` only if their
-          steps are exactly 0, ..., T. The expectations of `CNLoopyPropagation` on a network that is not binary use the
-          variables of `srcBN()`, with their values or the modalities of `insertModals`.
-        - **Credal networks**: `CNMonteCarloSampling` with `storeVertices(true)` computed the expectations before
-          merging the vertices of the threads (`expFusion_` before `verticesFusion_`).
-        - **Credal networks**: checks at the definition of a `CredalNet`: vertices in [0, 1] (`CPTError`), NaN bounds
-          and coefficients that are not finite refused (`InvalidArgument`), interval bounds clamped in [0, 1];
-          `contaminate` (beta in [0, 1]) and `learnImpreciseDirichletModel` (a row without count refused) compute
-          every bound before writing; `InferenceEngine::tensorEvidence_` checks the dimension and the domain size.
-        - **Core**: `Rational::continuedFracFirst` raises `InvalidArgument` for a number that is not finite (its loop
-          never stopped on NaN).
-        - **Graphs**: the destruction of a graph no longer fires `onArcDeleted` and `onEdgeDeleted` (it never fired
-          `onNodeDeleted`); `clear`, `clearArcs` and `clearEdges` still do.
-        - **Core**: `gum::replace` did not end when the new text contained the replaced one, or when the replaced text was
-          empty.
-        - **PRM**: two instances of a class whose parameters differ only after the 6th digit no longer share the same
-          subclass (the second one had the parameters of the first).
+        - **Credal networks**: bounds, vertices, expectations and checks, see pyAgrum; copy of a `CredalNet` (double
+          free), reads and writes outside a vector (`VarMod2BNsMap`, `computeBinaryCPTMinMax`, dynamic expectations).
+        - **Exact inferences**: underflows, overflows and hard evidence of value other than 1, see pyAgrum;
+          `SchedulerParallel::execute` blocked forever when an operation raised.
+        - **`ShaferShenoyMRFInference`**: freed tensor read after a change of evidence, variable without factor.
+        - **Numerical variables**: `index` read only the beginning of a text (`2,5` or `2kg` as 2, `2.7` as 2 by
+          `RangeVariable`): it raises; `DiscretizedVariable<float>` accepts `1e-40`.
+        - **Learning**: numbers read as doubles, whatever the locale; `2020-01-01`, `inf`, `0x10` are not numbers,
+          `1e+16` is; `1.0` accepted for 1 by the integer variables; a continuous variable raises `TypeError`.
+        - **PRM**: classes with several parameters: same name from one run to the next, instances with parameters that
+          differ only after the 6th digit no longer merged.
+        - Smaller fixes: `gum::replace` and `Rational::continuedFracFirst` (NaN) could loop forever; `maxIn`/`maxOut`
+          with negative values; the destruction of a graph no longer fires `onArcDeleted` nor `onEdgeDeleted`.
 
     - Optimizations
 
-        - **Credal networks**: the time to give the credal sets of a node row by row (`setAllVertices`, `setVertices`,
-          `setInterval`, `setLinearConstraints`, reading of a GUM file) is linear in the number of rows, no longer
-          quadratic: with 19683 rows, `setAllVertices` in 18 ms instead of 4.8 s, `loadGUMstring` in 46 ms instead of
-          5.9 s.
-        - **Credal networks**: `CNLoopyPropagation` no longer computes again a message whose inputs did not change: up to
-          twice faster for a node with many parents (12 binary parents: 4 ms instead of 8 ms).
-        - **Markov random fields**: `ShaferShenoyMRFInference::evidenceProbability` 12 to 39 % faster (messages
-          toward a root per component, exponents kept, instead of the calibrated junction tree).
-        - **Exact inference**: `evidenceProbability` and `evidenceLog2Probability` of `LazyPropagation`,
-          `ShaferShenoyInference` and `ShaferShenoyMRFInference` compute only the messages toward the roots: P(e) alone
-          25 to 43 % faster; P(e) then all the posteriors: unchanged (BN), 15 to 23 % faster (MRF).
-        - **Exact inference**: without evidence, `evidenceLog2Probability` and `evidenceProbability` of
-          `LazyPropagation` and `ShaferShenoyInference` return 0 and 1 without propagation (as the MRF inference):
-          `CNMonteCarloSampling` without evidence about 3 % faster.
+        - **Exact inferences**: P(e) alone 25 to 43 % faster (only the messages toward the roots); P(e) then all the
+          posteriors: 15 to 23 % faster for the MRFs, unchanged for the BNs; no propagation without evidence.
+        - **Credal networks**: credal sets given row by row in linear time (19,683 rows: `setAllVertices` in 18 ms
+          instead of 4.8 s); `CNLoopyPropagation` up to 2 times faster for a node with many parents.
 
 ## Changelog for 3.5.1
 

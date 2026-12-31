@@ -40,6 +40,7 @@
 
 import unittest
 
+import numpy as np
 import pandas as pd
 
 import pyagrum as gum
@@ -130,6 +131,42 @@ class ShallMarginalTest(pyAgrumTestCase):
     got = explainer.compute((with_nan, True)).importances
     for feat in expected:
       self.assertAlmostEqual(got[feat], expected[feat], 5)
+
+  def test_missing_values_with_indices(self):
+    # with_labels=False: same rules as with the labels
+    gum.initRandom(3)
+    bn = gum.fastBN("A[3]->B[3]->C[3]")
+    data = gum.generateSample(bn, 100, with_labels=False, show_progress=False)[0].astype(int)
+    explainer = MarginalShallValues(bn, (data, False))
+    rows = data.head(6)
+    expected = explainer.compute((rows, False)).importances
+    lists = {col: rows[col].tolist() for col in rows.columns}
+    first = rows.head(1).astype(object)
+
+    for name, several in {
+      "dict, None": {col: v + [None] for col, v in lists.items()},
+      "dict, NaN in one column": {col: v + [float("nan") if col == "A" else 1] for col, v in lists.items()},
+      "dict of arrays, NaN": {col: np.array(v + [np.nan]) for col, v in lists.items()},
+      "DataFrame, None": pd.concat([rows, first.assign(A=None)]),
+      "DataFrame, NaN": pd.concat([rows, rows.head(1).assign(A=np.nan)]),
+      "DataFrame, NA": pd.concat([rows, rows.head(1).assign(A=np.nan)]).astype("Int64"),
+    }.items():
+      with self.subTest(name):
+        got = explainer.compute((several, False)).importances
+        for feat in expected:
+          self.assertAlmostEqual(got[feat], expected[feat], 10)
+
+    with self.subTest("background"):
+      with_none = MarginalShallValues(bn, (pd.concat([data, first.assign(A=None)]), False))
+      self.assertAlmostEqual(with_none.baseline, explainer.baseline, 10)
+
+    # a single instance needs all its values
+    one = {col: v[0] for col, v in lists.items()} | {"A": None}
+    for instance in (one, pd.Series(one, dtype=object), pd.DataFrame([one])):
+      for with_labels in (True, False):
+        with self.subTest(type=type(instance).__name__, with_labels=with_labels):
+          with self.assertRaises(ValueError):
+            explainer.compute((instance, with_labels))
 
 
 ts = unittest.TestSuite()

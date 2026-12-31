@@ -43,7 +43,9 @@
 #ifndef AGRUM_TEST_SUITE_H
 #  define AGRUM_TEST_SUITE_H
 
+#  include <algorithm>
 #  include <cmath>
+#  include <limits>
 
 #  include <gumtest/utils.h>
 
@@ -77,10 +79,29 @@
 // ============================================================================
 // Tensor comparison macros (aGrUM-specific)
 // ============================================================================
+namespace gum_tests {
+  // max |p1 - p2|, NaN (hence every comparison fails) if a cell of p1 or p2 is not finite: max()
+  // skips the NaN
+  template < typename GUM_SCALAR >
+  GUM_SCALAR maxAbsDiff(const gum::Tensor< GUM_SCALAR >& p1, const gum::Tensor< GUM_SCALAR >& p2) {
+    const auto finite = [](GUM_SCALAR ok, GUM_SCALAR v) {
+      return std::isfinite(v) ? ok : std::numeric_limits< GUM_SCALAR >::quiet_NaN();
+    };
+    const GUM_SCALAR check = p2.reduce(finite, p1.reduce(finite, GUM_SCALAR(0)));
+    return std::isnan(check) ? check : (p1 - p2).abs().max();
+  }
+
+  // the greatest of the two errors, NaN if one of them is NaN (std::max may skip it)
+  template < typename T >
+  T worstError(T err1, T err2) {
+    return std::isnan(err2) ? err2 : std::max(err1, err2);
+  }
+}   // namespace gum_tests
+
 #  define GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(var_check_p1, var_check_p2, delta) \
-    CHECK_LT(((var_check_p1) - (var_check_p2)).abs().max(), delta)
+    CHECK_LT(gum_tests::maxAbsDiff((var_check_p1), (var_check_p2)), delta)
 #  define GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS(var_check_p1, var_check_p2) \
-    CHECK_LT(((var_check_p1) - (var_check_p2)).abs().max(), GUM_SMALL_ERROR)
+    CHECK_LT(gum_tests::maxAbsDiff((var_check_p1), (var_check_p2)), GUM_SMALL_ERROR)
 #  define GUM_CHECK_TENSOR_ALMOST_EQUALS_DELTA(var_check_p1, var_check_p2, delta) \
     GUM_CHECK_TENSOR_ALMOST_EQUALS_SAMEVARS_DELTA(                                \
         (var_check_p1),                                                           \
@@ -92,16 +113,16 @@
     GUM_CHECK_TENSOR_ALMOST_EQUALS_DELTA(var_check_p1, var_check_p2, GUM_VERY_SMALL_ERROR)
 
 #  define GUM_CHECK_TENSOR_DIFFERS_SAMEVARS(var_check_p1, var_check_p2) \
-    CHECK_GT(((var_check_p1) - (var_check_p2)).abs().max(), GUM_VERY_SMALL_ERROR)
+    CHECK_GT(gum_tests::maxAbsDiff((var_check_p1), (var_check_p2)), GUM_VERY_SMALL_ERROR)
 #  define GUM_CHECK_TENSOR_DIFFERS(var_check_p1, var_check_p2) \
     GUM_CHECK_TENSOR_DIFFERS_SAMEVARS((var_check_p1),          \
                                       (gum::Tensor(var_check_p1).fillWith(var_check_p2)))
 
-#  define GUM_CHECK_TENSOR_SHOW_DELTA(var_check_p1, var_check_p2, delta) \
-    {                                                                    \
-      GUM_TRACE_NEWLINE GUM_TRACE_VAR(var_check_p1)                      \
-      GUM_TRACE_VAR(var_check_p2)                                        \
-      CHECK_LT(((var_check_p1) - (var_check_p2)).abs().max(), delta);    \
+#  define GUM_CHECK_TENSOR_SHOW_DELTA(var_check_p1, var_check_p2, delta)      \
+    {                                                                         \
+      GUM_TRACE_NEWLINE GUM_TRACE_VAR(var_check_p1)                           \
+      GUM_TRACE_VAR(var_check_p2)                                             \
+      CHECK_LT(gum_tests::maxAbsDiff((var_check_p1), (var_check_p2)), delta); \
     }
 
 // ============================================================================

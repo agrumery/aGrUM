@@ -689,8 +689,7 @@ namespace gum_tests {
     double err = 0.0;
     for (const auto node: bn.nodes()) {
       if (evidence.contains(bn.variable(node).name())) continue;
-      const auto diff = (inf.posterior(node) - lazy.posterior(node)).abs().max();
-      if (diff > err) err = diff;
+      err = worstError(err, maxAbsDiff(inf.posterior(node), lazy.posterior(node)));
     }
     return err;
   }
