@@ -35,6 +35,9 @@ Coco/R itself) does not fall under the GNU General Public License.
 #if !defined(gum_DSL_COCO_SCANNER_H__)
 #define gum_DSL_COCO_SCANNER_H__
 
+#include <deque>
+#include <string>
+
 //#include <agrum/base/core/cocoR/common.h>
 #include <agrum/base/core/signal/signaler.h>
 #include <agrum/base/core/errorsContainer.h>
@@ -52,6 +55,7 @@ class GUM_COCOR_PUBLIC Scanner {
     void* heap;
     void* heapTop;
     void** heapEnd;
+    std::deque< std::wstring > longValues;   // values of the tokens larger than a heap block
 
     std::wstring filenamne__;
     bool trace__;

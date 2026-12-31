@@ -5799,10 +5799,10 @@ SWIGINTERN std::pair< gum::Tensor< double >,gum::Tensor< double > > gum_credal_C
 SWIGINTERN std::pair< gum::Tensor< double >,gum::Tensor< double > > gum_credal_CNMonteCarloSampling_Sl_double_Sg__posteriorBounds__SWIG_1(gum::credal::CNMonteCarloSampling< double > const *self,std::string const &name){
     return self->gum::credal::InferenceEngine<double>::posteriorBounds(name);
   }
-SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__setNumberOfThreads(gum::credal::CNMonteCarloSampling< double > *self,int nb){
+SWIGINTERN void gum_credal_CNMonteCarloSampling_Sl_double_Sg__setNumberOfThreads(gum::credal::CNMonteCarloSampling< double > *self,gum::Size nb){
     self->gum::credal::InferenceEngine<double>::setNumberOfThreads(nb);
   }
-SWIGINTERN int gum_credal_CNMonteCarloSampling_Sl_double_Sg__getNumberOfThreads(gum::credal::CNMonteCarloSampling< double > const *self){
+SWIGINTERN gum::Size gum_credal_CNMonteCarloSampling_Sl_double_Sg__getNumberOfThreads(gum::credal::CNMonteCarloSampling< double > const *self){
     return self->gum::credal::InferenceEngine<double>::getNumberOfThreads();
   }
 SWIGINTERN bool gum_credal_CNMonteCarloSampling_Sl_double_Sg__isGumNumberOfThreadsOverriden(gum::credal::CNMonteCarloSampling< double > const *self){
@@ -5974,10 +5974,10 @@ SWIGINTERN std::pair< gum::Tensor< double >,gum::Tensor< double > > gum_credal_C
 SWIGINTERN std::pair< gum::Tensor< double >,gum::Tensor< double > > gum_credal_CNLoopyPropagation_Sl_double_Sg__posteriorBounds__SWIG_1(gum::credal::CNLoopyPropagation< double > const *self,std::string const &name){
     return self->gum::credal::InferenceEngine<double>::posteriorBounds(name);
   }
-SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg__setNumberOfThreads(gum::credal::CNLoopyPropagation< double > *self,int nb){
+SWIGINTERN void gum_credal_CNLoopyPropagation_Sl_double_Sg__setNumberOfThreads(gum::credal::CNLoopyPropagation< double > *self,gum::Size nb){
     self->gum::credal::InferenceEngine<double>::setNumberOfThreads(nb);
   }
-SWIGINTERN int gum_credal_CNLoopyPropagation_Sl_double_Sg__getNumberOfThreads(gum::credal::CNLoopyPropagation< double > const *self){
+SWIGINTERN gum::Size gum_credal_CNLoopyPropagation_Sl_double_Sg__getNumberOfThreads(gum::credal::CNLoopyPropagation< double > const *self){
     return self->gum::credal::InferenceEngine<double>::getNumberOfThreads();
   }
 SWIGINTERN bool gum_credal_CNLoopyPropagation_Sl_double_Sg__isGumNumberOfThreadsOverriden(gum::credal::CNLoopyPropagation< double > const *self){
@@ -6147,10 +6147,10 @@ SWIGINTERN std::pair< gum::Tensor< double >,gum::Tensor< double > > gum_credal_C
 SWIGINTERN std::pair< gum::Tensor< double >,gum::Tensor< double > > gum_credal_CNGL2U_Sl_double_Sg__posteriorBounds__SWIG_1(gum::credal::CNGL2U< double > const *self,std::string const &name){
     return self->gum::credal::InferenceEngine<double>::posteriorBounds(name);
   }
-SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__setNumberOfThreads(gum::credal::CNGL2U< double > *self,int nb){
+SWIGINTERN void gum_credal_CNGL2U_Sl_double_Sg__setNumberOfThreads(gum::credal::CNGL2U< double > *self,gum::Size nb){
     self->gum::credal::InferenceEngine<double>::setNumberOfThreads(nb);
   }
-SWIGINTERN int gum_credal_CNGL2U_Sl_double_Sg__getNumberOfThreads(gum::credal::CNGL2U< double > const *self){
+SWIGINTERN gum::Size gum_credal_CNGL2U_Sl_double_Sg__getNumberOfThreads(gum::credal::CNGL2U< double > const *self){
     return self->gum::credal::InferenceEngine<double>::getNumberOfThreads();
   }
 SWIGINTERN bool gum_credal_CNGL2U_Sl_double_Sg__isGumNumberOfThreadsOverriden(gum::credal::CNGL2U< double > const *self){
@@ -14195,10 +14195,10 @@ fail:
 SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_setNumberOfThreads(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::credal::CNMonteCarloSampling< double > *arg1 = 0 ;
-  int arg2 ;
+  gum::Size arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
-  int val2 ;
+  size_t val2 ;
   int ecode2 = 0 ;
   PyObject *swig_obj[2] ;
   
@@ -14209,14 +14209,14 @@ SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_setNumberOfThreads(PyObject *sel
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNMonteCarloSampling_setNumberOfThreads" "', argument " "1"" of type '" "gum::credal::CNMonteCarloSampling< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
-  ecode2 = SWIG_AsVal_int(swig_obj[1], &val2);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
   if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNMonteCarloSampling_setNumberOfThreads" "', argument " "2"" of type '" "int""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNMonteCarloSampling_setNumberOfThreads" "', argument " "2"" of type '" "gum::Size""'");
   } 
-  arg2 = static_cast< int >(val2);
+  arg2 = static_cast< gum::Size >(val2);
   {
     try {
-      gum_credal_CNMonteCarloSampling_Sl_double_Sg__setNumberOfThreads(arg1,arg2);
+      gum_credal_CNMonteCarloSampling_Sl_double_Sg__setNumberOfThreads(arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -14235,7 +14235,7 @@ SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_getNumberOfThreads(PyObject *sel
   void *argp1 = 0 ;
   int res1 = 0 ;
   PyObject *swig_obj[1] ;
-  int result;
+  gum::Size result;
   
   (void)self;
   if (!args) SWIG_fail;
@@ -14247,13 +14247,13 @@ SWIGINTERN PyObject *_wrap_CNMonteCarloSampling_getNumberOfThreads(PyObject *sel
   arg1 = reinterpret_cast< gum::credal::CNMonteCarloSampling< double > * >(argp1);
   {
     try {
-      result = (int)gum_credal_CNMonteCarloSampling_Sl_double_Sg__getNumberOfThreads((gum::credal::CNMonteCarloSampling< double > const *)arg1);
+      result = gum_credal_CNMonteCarloSampling_Sl_double_Sg__getNumberOfThreads((gum::credal::CNMonteCarloSampling< double > const *)arg1);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
     }
   }
-  resultobj = SWIG_From_int(static_cast< int >(result));
+  resultobj = SWIG_From_size_t(static_cast< size_t >(result));
   return resultobj;
 fail:
   return NULL;
@@ -17996,10 +17996,10 @@ fail:
 SWIGINTERN PyObject *_wrap_CNLoopyPropagation_setNumberOfThreads(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::credal::CNLoopyPropagation< double > *arg1 = 0 ;
-  int arg2 ;
+  gum::Size arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
-  int val2 ;
+  size_t val2 ;
   int ecode2 = 0 ;
   PyObject *swig_obj[2] ;
   
@@ -18010,14 +18010,14 @@ SWIGINTERN PyObject *_wrap_CNLoopyPropagation_setNumberOfThreads(PyObject *self,
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNLoopyPropagation_setNumberOfThreads" "', argument " "1"" of type '" "gum::credal::CNLoopyPropagation< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
-  ecode2 = SWIG_AsVal_int(swig_obj[1], &val2);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
   if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNLoopyPropagation_setNumberOfThreads" "', argument " "2"" of type '" "int""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNLoopyPropagation_setNumberOfThreads" "', argument " "2"" of type '" "gum::Size""'");
   } 
-  arg2 = static_cast< int >(val2);
+  arg2 = static_cast< gum::Size >(val2);
   {
     try {
-      gum_credal_CNLoopyPropagation_Sl_double_Sg__setNumberOfThreads(arg1,arg2);
+      gum_credal_CNLoopyPropagation_Sl_double_Sg__setNumberOfThreads(arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -18036,7 +18036,7 @@ SWIGINTERN PyObject *_wrap_CNLoopyPropagation_getNumberOfThreads(PyObject *self,
   void *argp1 = 0 ;
   int res1 = 0 ;
   PyObject *swig_obj[1] ;
-  int result;
+  gum::Size result;
   
   (void)self;
   if (!args) SWIG_fail;
@@ -18048,13 +18048,13 @@ SWIGINTERN PyObject *_wrap_CNLoopyPropagation_getNumberOfThreads(PyObject *self,
   arg1 = reinterpret_cast< gum::credal::CNLoopyPropagation< double > * >(argp1);
   {
     try {
-      result = (int)gum_credal_CNLoopyPropagation_Sl_double_Sg__getNumberOfThreads((gum::credal::CNLoopyPropagation< double > const *)arg1);
+      result = gum_credal_CNLoopyPropagation_Sl_double_Sg__getNumberOfThreads((gum::credal::CNLoopyPropagation< double > const *)arg1);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
     }
   }
-  resultobj = SWIG_From_int(static_cast< int >(result));
+  resultobj = SWIG_From_size_t(static_cast< size_t >(result));
   return resultobj;
 fail:
   return NULL;
@@ -21841,10 +21841,10 @@ fail:
 SWIGINTERN PyObject *_wrap_CNGL2U_setNumberOfThreads(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::credal::CNGL2U< double > *arg1 = 0 ;
-  int arg2 ;
+  gum::Size arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
-  int val2 ;
+  size_t val2 ;
   int ecode2 = 0 ;
   PyObject *swig_obj[2] ;
   
@@ -21855,14 +21855,14 @@ SWIGINTERN PyObject *_wrap_CNGL2U_setNumberOfThreads(PyObject *self, PyObject *a
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "CNGL2U_setNumberOfThreads" "', argument " "1"" of type '" "gum::credal::CNGL2U< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
-  ecode2 = SWIG_AsVal_int(swig_obj[1], &val2);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
   if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNGL2U_setNumberOfThreads" "', argument " "2"" of type '" "int""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "CNGL2U_setNumberOfThreads" "', argument " "2"" of type '" "gum::Size""'");
   } 
-  arg2 = static_cast< int >(val2);
+  arg2 = static_cast< gum::Size >(val2);
   {
     try {
-      gum_credal_CNGL2U_Sl_double_Sg__setNumberOfThreads(arg1,arg2);
+      gum_credal_CNGL2U_Sl_double_Sg__setNumberOfThreads(arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -21881,7 +21881,7 @@ SWIGINTERN PyObject *_wrap_CNGL2U_getNumberOfThreads(PyObject *self, PyObject *a
   void *argp1 = 0 ;
   int res1 = 0 ;
   PyObject *swig_obj[1] ;
-  int result;
+  gum::Size result;
   
   (void)self;
   if (!args) SWIG_fail;
@@ -21893,13 +21893,13 @@ SWIGINTERN PyObject *_wrap_CNGL2U_getNumberOfThreads(PyObject *self, PyObject *a
   arg1 = reinterpret_cast< gum::credal::CNGL2U< double > * >(argp1);
   {
     try {
-      result = (int)gum_credal_CNGL2U_Sl_double_Sg__getNumberOfThreads((gum::credal::CNGL2U< double > const *)arg1);
+      result = gum_credal_CNGL2U_Sl_double_Sg__getNumberOfThreads((gum::credal::CNGL2U< double > const *)arg1);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
     }
   }
-  resultobj = SWIG_From_int(static_cast< int >(result));
+  resultobj = SWIG_From_size_t(static_cast< size_t >(result));
   return resultobj;
 fail:
   return NULL;

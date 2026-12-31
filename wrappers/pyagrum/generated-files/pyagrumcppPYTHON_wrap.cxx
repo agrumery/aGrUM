@@ -8390,10 +8390,10 @@ SWIGINTERN gum::Size gum_LazyPropagation_Sl_double_Sg__nbrJointTargets(gum::Lazy
 SWIGINTERN gum::Tensor< double > gum_LazyPropagation_Sl_double_Sg__evidenceJointImpact__SWIG_1(gum::LazyPropagation< double > *self,std::vector< std::string,std::allocator< std::string > > const &targets,std::vector< std::string,std::allocator< std::string > > const &evs){
    return self->gum::JointTargetedInference<double>::evidenceJointImpact(targets,evs);
   }
-SWIGINTERN void gum_LazyPropagation_Sl_double_Sg__setNumberOfThreads(gum::LazyPropagation< double > *self,int nb){
+SWIGINTERN void gum_LazyPropagation_Sl_double_Sg__setNumberOfThreads(gum::LazyPropagation< double > *self,gum::Size nb){
     self->setNumberOfThreads(nb);
   }
-SWIGINTERN int gum_LazyPropagation_Sl_double_Sg__getNumberOfThreads(gum::LazyPropagation< double > *self){
+SWIGINTERN gum::Size gum_LazyPropagation_Sl_double_Sg__getNumberOfThreads(gum::LazyPropagation< double > *self){
     return self->getNumberOfThreads();
   }
 SWIGINTERN bool gum_LazyPropagation_Sl_double_Sg__isGumNumberOfThreadsOverriden(gum::LazyPropagation< double > *self){
@@ -8622,10 +8622,10 @@ SWIGINTERN gum::Size gum_ShaferShenoyInference_Sl_double_Sg__nbrJointTargets(gum
 SWIGINTERN gum::Tensor< double > gum_ShaferShenoyInference_Sl_double_Sg__evidenceJointImpact__SWIG_1(gum::ShaferShenoyInference< double > *self,std::vector< std::string,std::allocator< std::string > > const &targets,std::vector< std::string,std::allocator< std::string > > const &evs){
    return self->gum::JointTargetedInference<double>::evidenceJointImpact(targets,evs);
   }
-SWIGINTERN void gum_ShaferShenoyInference_Sl_double_Sg__setNumberOfThreads(gum::ShaferShenoyInference< double > *self,int nb){
+SWIGINTERN void gum_ShaferShenoyInference_Sl_double_Sg__setNumberOfThreads(gum::ShaferShenoyInference< double > *self,gum::Size nb){
     self->setNumberOfThreads(nb);
   }
-SWIGINTERN int gum_ShaferShenoyInference_Sl_double_Sg__getNumberOfThreads(gum::ShaferShenoyInference< double > *self){
+SWIGINTERN gum::Size gum_ShaferShenoyInference_Sl_double_Sg__getNumberOfThreads(gum::ShaferShenoyInference< double > *self){
     return self->getNumberOfThreads();
   }
 SWIGINTERN bool gum_ShaferShenoyInference_Sl_double_Sg__isGumNumberOfThreadsOverriden(gum::ShaferShenoyInference< double > *self){
@@ -8854,10 +8854,10 @@ SWIGINTERN gum::Size gum_VariableElimination_Sl_double_Sg__nbrJointTargets(gum::
 SWIGINTERN gum::Tensor< double > gum_VariableElimination_Sl_double_Sg__evidenceJointImpact__SWIG_1(gum::VariableElimination< double > *self,std::vector< std::string,std::allocator< std::string > > const &targets,std::vector< std::string,std::allocator< std::string > > const &evs){
    return self->gum::JointTargetedInference<double>::evidenceJointImpact(targets,evs);
   }
-SWIGINTERN void gum_VariableElimination_Sl_double_Sg__setNumberOfThreads(gum::VariableElimination< double > *self,int nb){
+SWIGINTERN void gum_VariableElimination_Sl_double_Sg__setNumberOfThreads(gum::VariableElimination< double > *self,gum::Size nb){
     self->setNumberOfThreads(nb);
   }
-SWIGINTERN int gum_VariableElimination_Sl_double_Sg__getNumberOfThreads(gum::VariableElimination< double > *self){
+SWIGINTERN gum::Size gum_VariableElimination_Sl_double_Sg__getNumberOfThreads(gum::VariableElimination< double > *self){
     return self->getNumberOfThreads();
   }
 SWIGINTERN bool gum_VariableElimination_Sl_double_Sg__isGumNumberOfThreadsOverriden(gum::VariableElimination< double > *self){
@@ -103508,10 +103508,10 @@ fail:
 SWIGINTERN PyObject *_wrap_LazyPropagation_setNumberOfThreads(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::LazyPropagation< double > *arg1 = 0 ;
-  int arg2 ;
+  gum::Size arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
-  int val2 ;
+  size_t val2 ;
   int ecode2 = 0 ;
   PyObject *swig_obj[2] ;
   
@@ -103522,14 +103522,14 @@ SWIGINTERN PyObject *_wrap_LazyPropagation_setNumberOfThreads(PyObject *self, Py
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "LazyPropagation_setNumberOfThreads" "', argument " "1"" of type '" "gum::LazyPropagation< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::LazyPropagation< double > * >(argp1);
-  ecode2 = SWIG_AsVal_int(swig_obj[1], &val2);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
   if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "LazyPropagation_setNumberOfThreads" "', argument " "2"" of type '" "int""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "LazyPropagation_setNumberOfThreads" "', argument " "2"" of type '" "gum::Size""'");
   } 
-  arg2 = static_cast< int >(val2);
+  arg2 = static_cast< gum::Size >(val2);
   {
     try {
-      gum_LazyPropagation_Sl_double_Sg__setNumberOfThreads(arg1,arg2);
+      gum_LazyPropagation_Sl_double_Sg__setNumberOfThreads(arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -103548,7 +103548,7 @@ SWIGINTERN PyObject *_wrap_LazyPropagation_getNumberOfThreads(PyObject *self, Py
   void *argp1 = 0 ;
   int res1 = 0 ;
   PyObject *swig_obj[1] ;
-  int result;
+  gum::Size result;
   
   (void)self;
   if (!args) SWIG_fail;
@@ -103560,13 +103560,13 @@ SWIGINTERN PyObject *_wrap_LazyPropagation_getNumberOfThreads(PyObject *self, Py
   arg1 = reinterpret_cast< gum::LazyPropagation< double > * >(argp1);
   {
     try {
-      result = (int)gum_LazyPropagation_Sl_double_Sg__getNumberOfThreads(arg1);
+      result = gum_LazyPropagation_Sl_double_Sg__getNumberOfThreads(arg1);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
     }
   }
-  resultobj = SWIG_From_int(static_cast< int >(result));
+  resultobj = SWIG_From_size_t(static_cast< size_t >(result));
   return resultobj;
 fail:
   return NULL;
@@ -107265,10 +107265,10 @@ fail:
 SWIGINTERN PyObject *_wrap_ShaferShenoyInference_setNumberOfThreads(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::ShaferShenoyInference< double > *arg1 = 0 ;
-  int arg2 ;
+  gum::Size arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
-  int val2 ;
+  size_t val2 ;
   int ecode2 = 0 ;
   PyObject *swig_obj[2] ;
   
@@ -107279,14 +107279,14 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyInference_setNumberOfThreads(PyObject *se
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "ShaferShenoyInference_setNumberOfThreads" "', argument " "1"" of type '" "gum::ShaferShenoyInference< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::ShaferShenoyInference< double > * >(argp1);
-  ecode2 = SWIG_AsVal_int(swig_obj[1], &val2);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
   if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "ShaferShenoyInference_setNumberOfThreads" "', argument " "2"" of type '" "int""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "ShaferShenoyInference_setNumberOfThreads" "', argument " "2"" of type '" "gum::Size""'");
   } 
-  arg2 = static_cast< int >(val2);
+  arg2 = static_cast< gum::Size >(val2);
   {
     try {
-      gum_ShaferShenoyInference_Sl_double_Sg__setNumberOfThreads(arg1,arg2);
+      gum_ShaferShenoyInference_Sl_double_Sg__setNumberOfThreads(arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -107305,7 +107305,7 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyInference_getNumberOfThreads(PyObject *se
   void *argp1 = 0 ;
   int res1 = 0 ;
   PyObject *swig_obj[1] ;
-  int result;
+  gum::Size result;
   
   (void)self;
   if (!args) SWIG_fail;
@@ -107317,13 +107317,13 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyInference_getNumberOfThreads(PyObject *se
   arg1 = reinterpret_cast< gum::ShaferShenoyInference< double > * >(argp1);
   {
     try {
-      result = (int)gum_ShaferShenoyInference_Sl_double_Sg__getNumberOfThreads(arg1);
+      result = gum_ShaferShenoyInference_Sl_double_Sg__getNumberOfThreads(arg1);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
     }
   }
-  resultobj = SWIG_From_int(static_cast< int >(result));
+  resultobj = SWIG_From_size_t(static_cast< size_t >(result));
   return resultobj;
 fail:
   return NULL;
@@ -110976,10 +110976,10 @@ fail:
 SWIGINTERN PyObject *_wrap_VariableElimination_setNumberOfThreads(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::VariableElimination< double > *arg1 = 0 ;
-  int arg2 ;
+  gum::Size arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
-  int val2 ;
+  size_t val2 ;
   int ecode2 = 0 ;
   PyObject *swig_obj[2] ;
   
@@ -110990,14 +110990,14 @@ SWIGINTERN PyObject *_wrap_VariableElimination_setNumberOfThreads(PyObject *self
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "VariableElimination_setNumberOfThreads" "', argument " "1"" of type '" "gum::VariableElimination< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::VariableElimination< double > * >(argp1);
-  ecode2 = SWIG_AsVal_int(swig_obj[1], &val2);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
   if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "VariableElimination_setNumberOfThreads" "', argument " "2"" of type '" "int""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "VariableElimination_setNumberOfThreads" "', argument " "2"" of type '" "gum::Size""'");
   } 
-  arg2 = static_cast< int >(val2);
+  arg2 = static_cast< gum::Size >(val2);
   {
     try {
-      gum_VariableElimination_Sl_double_Sg__setNumberOfThreads(arg1,arg2);
+      gum_VariableElimination_Sl_double_Sg__setNumberOfThreads(arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -111016,7 +111016,7 @@ SWIGINTERN PyObject *_wrap_VariableElimination_getNumberOfThreads(PyObject *self
   void *argp1 = 0 ;
   int res1 = 0 ;
   PyObject *swig_obj[1] ;
-  int result;
+  gum::Size result;
   
   (void)self;
   if (!args) SWIG_fail;
@@ -111028,13 +111028,13 @@ SWIGINTERN PyObject *_wrap_VariableElimination_getNumberOfThreads(PyObject *self
   arg1 = reinterpret_cast< gum::VariableElimination< double > * >(argp1);
   {
     try {
-      result = (int)gum_VariableElimination_Sl_double_Sg__getNumberOfThreads(arg1);
+      result = gum_VariableElimination_Sl_double_Sg__getNumberOfThreads(arg1);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
     }
   }
-  resultobj = SWIG_From_int(static_cast< int >(result));
+  resultobj = SWIG_From_size_t(static_cast< size_t >(result));
   return resultobj;
 fail:
   return NULL;

@@ -5857,19 +5857,12 @@ SWIGINTERN bool gum_ShaferShenoyMRFInference_Sl_double_Sg__isJointTarget(gum::Sh
 SWIGINTERN gum::Set< gum::NodeSet > const &gum_ShaferShenoyMRFInference_Sl_double_Sg__jointTargets(gum::ShaferShenoyMRFInference< double > const *self){
       return self->JointTargetedMRFInference<double>::jointTargets();
     }
-SWIGINTERN void gum_ShaferShenoyMRFInference_Sl_double_Sg__setNumberOfThreads(gum::ShaferShenoyMRFInference< double > *self,int nb){
+SWIGINTERN void gum_ShaferShenoyMRFInference_Sl_double_Sg__setNumberOfThreads(gum::ShaferShenoyMRFInference< double > *self,gum::Size nb){
     self->setNumberOfThreads(nb);
   }
-SWIGINTERN int gum_ShaferShenoyMRFInference_Sl_double_Sg__getNumberOfThreads(gum::ShaferShenoyMRFInference< double > *self){
+SWIGINTERN gum::Size gum_ShaferShenoyMRFInference_Sl_double_Sg__getNumberOfThreads(gum::ShaferShenoyMRFInference< double > *self){
     return self->getNumberOfThreads();
   }
-
-SWIGINTERNINLINE PyObject*
-  SWIG_From_int  (int value)
-{
-  return PyLong_FromLong((long) value);
-}
-
 SWIGINTERN bool gum_ShaferShenoyMRFInference_Sl_double_Sg__isGumNumberOfThreadsOverriden(gum::ShaferShenoyMRFInference< double > *self){
     return self->isGumNumberOfThreadsOverriden();
   }
@@ -11957,10 +11950,10 @@ fail:
 SWIGINTERN PyObject *_wrap_ShaferShenoyMRFInference_setNumberOfThreads(PyObject *self, PyObject *args) {
   PyObject *resultobj = 0;
   gum::ShaferShenoyMRFInference< double > *arg1 = 0 ;
-  int arg2 ;
+  gum::Size arg2 ;
   void *argp1 = 0 ;
   int res1 = 0 ;
-  int val2 ;
+  size_t val2 ;
   int ecode2 = 0 ;
   PyObject *swig_obj[2] ;
   
@@ -11971,14 +11964,14 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyMRFInference_setNumberOfThreads(PyObject 
     SWIG_exception_fail(SWIG_ArgError(res1), "in method '" "ShaferShenoyMRFInference_setNumberOfThreads" "', argument " "1"" of type '" "gum::ShaferShenoyMRFInference< double > *""'"); 
   }
   arg1 = reinterpret_cast< gum::ShaferShenoyMRFInference< double > * >(argp1);
-  ecode2 = SWIG_AsVal_int(swig_obj[1], &val2);
+  ecode2 = SWIG_AsVal_size_t(swig_obj[1], &val2);
   if (!SWIG_IsOK(ecode2)) {
-    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "ShaferShenoyMRFInference_setNumberOfThreads" "', argument " "2"" of type '" "int""'");
+    SWIG_exception_fail(SWIG_ArgError(ecode2), "in method '" "ShaferShenoyMRFInference_setNumberOfThreads" "', argument " "2"" of type '" "gum::Size""'");
   } 
-  arg2 = static_cast< int >(val2);
+  arg2 = static_cast< gum::Size >(val2);
   {
     try {
-      gum_ShaferShenoyMRFInference_Sl_double_Sg__setNumberOfThreads(arg1,arg2);
+      gum_ShaferShenoyMRFInference_Sl_double_Sg__setNumberOfThreads(arg1,SWIG_STD_MOVE(*(&arg2)));
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
@@ -11997,7 +11990,7 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyMRFInference_getNumberOfThreads(PyObject 
   void *argp1 = 0 ;
   int res1 = 0 ;
   PyObject *swig_obj[1] ;
-  int result;
+  gum::Size result;
   
   (void)self;
   if (!args) SWIG_fail;
@@ -12009,13 +12002,13 @@ SWIGINTERN PyObject *_wrap_ShaferShenoyMRFInference_getNumberOfThreads(PyObject 
   arg1 = reinterpret_cast< gum::ShaferShenoyMRFInference< double > * >(argp1);
   {
     try {
-      result = (int)gum_ShaferShenoyMRFInference_Sl_double_Sg__getNumberOfThreads(arg1);
+      result = gum_ShaferShenoyMRFInference_Sl_double_Sg__getNumberOfThreads(arg1);
     } catch (...) {
       SetPythonizeAgrumException();
       SWIG_fail;
     }
   }
-  resultobj = SWIG_From_int(static_cast< int >(result));
+  resultobj = SWIG_From_size_t(static_cast< size_t >(result));
   return resultobj;
 fail:
   return NULL;

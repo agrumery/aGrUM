@@ -322,6 +322,9 @@ class CredalNetTestCase(pyAgrumTestCase):
         self.assertEqual(ie.getNumberOfThreads(), 1)
         ie.setNumberOfThreads(0)
         self.assertFalse(ie.isGumNumberOfThreadsOverriden())
+        with self.assertRaises(OverflowError):
+          ie.setNumberOfThreads(-1)
+        self.assertFalse(ie.isGumNumberOfThreadsOverriden())
 
   def testPosteriorVerticesDoNotDependOnThreads(self):
     cn = gum.credalNetFromBN(gum.fastBN("A[3]->C[3]<-B[3]"), contamination=0.1)

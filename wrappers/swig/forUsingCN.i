@@ -67,10 +67,10 @@ ADD_APPROXIMATIONSCHEME_API(gum::ApproximationScheme,gum::credal::CNGL2U<double>
   std::pair< gum::Tensor< double >, gum::Tensor< double > > posteriorBounds ( const std::string& name ) const {
     return self->gum::credal::InferenceEngine<double>::posteriorBounds(name);
   }
-  void setNumberOfThreads(int nb) {
+  void setNumberOfThreads(gum::Size nb) {
     self->gum::credal::InferenceEngine<double>::setNumberOfThreads(nb);
   }
-  int getNumberOfThreads() const {
+  gum::Size getNumberOfThreads() const {
     return self->gum::credal::InferenceEngine<double>::getNumberOfThreads();
   }
   bool isGumNumberOfThreadsOverriden() const {

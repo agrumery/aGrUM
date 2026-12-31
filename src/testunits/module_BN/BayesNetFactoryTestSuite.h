@@ -390,6 +390,10 @@ namespace gum_tests {
     factory.setVariableCPTImplementation(new gum::MultiDimArray< double >());
     CHECK_THROWS_AS(factory.endVariableDeclaration(), const gum::OperationNotAllowed&);
     CHECK_EQ(factory.state(), gum::IBayesNetFactory::factory_state::NONE);
+
+    // released also by the destructor if the declaration does not end
+    factory.startVariableDeclaration();
+    factory.setVariableCPTImplementation(new gum::MultiDimArray< double >());
   }
 
   GUM_TEST(DefiningWithAlltypes) {

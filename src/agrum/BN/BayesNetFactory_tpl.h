@@ -99,15 +99,7 @@ namespace gum {
 
     if (_parents_ != nullptr) delete _parents_;
 
-    if (_impl_ != nullptr) {
-      //@todo better than throwing an exception from inside a destructor but
-      // still ...
-      std::cerr << "[BN factory] Implementation defined for a variable but not used. "
-                   "You should call endVariableDeclaration() before "
-                   "deleting me."
-                << std::endl;
-      exit(1);
-    }
+    delete _impl_;   // null, except for a variable whose declaration has not ended
   }
 
   // Returns the BayesNet created by this factory.

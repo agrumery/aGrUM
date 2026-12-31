@@ -186,10 +186,10 @@ ADD_JOINT_INFERENCE_API(gum::VariableElimination<double>)
 %define ADD_PARALLELIZED_INFERENCE_API(classname)
 %extend classname {
 
-  void setNumberOfThreads (int nb) {
+  void setNumberOfThreads (gum::Size nb) {
     self->setNumberOfThreads(nb);
   }
-  int getNumberOfThreads () {
+  gum::Size getNumberOfThreads () {
     return self->getNumberOfThreads();
   }
   bool isGumNumberOfThreadsOverriden () {

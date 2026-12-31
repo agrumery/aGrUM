@@ -285,6 +285,19 @@ class JTInferenceTestCase(pyAgrumTestCase):
     ie.makeInference()
     self.assertAlmostEqual(ie.posterior("X1").sum(), 1.0)
 
+  def testNumberOfThreads(self):
+    mrf = gum.fastMRF("A--B--C")
+    for ie in (self._getInference(gum.fastBN("A->B->C")), gum.ShaferShenoyMRFInference(mrf)):
+      with self.subTest(engine=type(ie).__name__):
+        ie.setNumberOfThreads(3)
+        self.assertEqual(ie.getNumberOfThreads(), 3)
+        with self.assertRaises(OverflowError):
+          ie.setNumberOfThreads(-1)
+        self.assertEqual(ie.getNumberOfThreads(), 3)
+        ie.setNumberOfThreads(0)
+        self.assertFalse(ie.isGumNumberOfThreadsOverriden())
+        self.assertEqual(ie.getNumberOfThreads(), gum.getNumberOfThreads())
+
 
 class LazyPropagationTestCase(JTInferenceTestCase):
   def _getInference(self, bn):

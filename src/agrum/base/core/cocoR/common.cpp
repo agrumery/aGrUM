@@ -601,8 +601,7 @@ namespace gum {
       }
 
       if ((value < 0) || (value > fileLen_)) {
-        wprintf(L"--- buffer out of bounds access, position: %d\n", value);
-        exit(1);
+        GUM_ERROR(OutOfBounds, "position " << value << " in a buffer of size " << fileLen_)
       }
 
       if ((value >= bufStart_) && (value < (bufStart_ + bufLen_))) {

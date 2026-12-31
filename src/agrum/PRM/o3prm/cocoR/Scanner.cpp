@@ -158,10 +158,7 @@ void Scanner::Init() {
   *heapEnd = 0;
   heapTop = heap;
 
-  if ( sizeof( Token ) > HEAP_BLOCK_SIZE ) {
-    wprintf( L"--- Too small HEAP_BLOCK_SIZE\n" );
-    exit( 1 );
-  }
+  static_assert( sizeof( Token ) <= HEAP_BLOCK_SIZE, "Too small HEAP_BLOCK_SIZE" );
 
   pos = -1; line = 1; col = 0; charPos = -1;
   oldEols = 0;
@@ -171,13 +168,15 @@ void Scanner::Init() {
     NextCh(); int ch1 = ch;
     NextCh(); int ch2 = ch;
 
-    if ( ch1 != 0xBB || ch2 != 0xBF ) {
-      wprintf( L"Illegal byte order mark at start of file" );
-      exit( 1 );
+    if ( ch1 == 0xBB && ch2 == 0xBF ) {
+      // Wrap the buffer in UTF8Buffer (takes ownership of the inner buffer)
+      buffer = new UTF8Buffer( buffer, true );
+    } else {
+      // not a byte order mark: these characters belong to the text
+      buffer->SetPos( 0 ); line = 1; oldEols = 0;
     }
 
-    // Wrap the buffer in UTF8Buffer (takes ownership of the inner buffer)
-    buffer = new UTF8Buffer( buffer, true ); col = 0; charPos = -1;
+    col = 0; charPos = -1;
     NextCh();
   }
 
@@ -326,8 +325,8 @@ void Scanner::AppendVal( Token* t ) {
 
   if ( ( ( char* ) heapTop + reqMem ) >= ( char* ) heapEnd ) {
     if ( reqMem > HEAP_BLOCK_SIZE ) {
-      wprintf( L"--- Too long token value\n" );
-      exit( 1 );
+      t->val = longValues.emplace_back( tval, tlen ).data();
+      return;
     }
 
     CreateHeapBlock();

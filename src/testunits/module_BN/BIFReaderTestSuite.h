@@ -1044,4 +1044,47 @@ namespace gum_tests {
       }
     CHECK(found);
   }
+
+  GUM_TEST(VeryLongLabel) {
+    // a word larger than a memory block of the scanner (64 kB)
+    const std::string label(100000, 'x');
+    TemporaryFile     file(".bif");
+    {
+      std::ofstream out(file.path);
+      out << "network unknown {}\n"
+          << "variable A { type discrete [ 2 ] { " << label << ", b }; }\n"
+          << "variable B { type discrete [ 2 ] { c, " << label << "2 }; }\n"
+          << "probability ( A ) { table 0.25, 0.75; }\n"
+          << "probability ( B ) { table 0.5, 0.5; }\n";
+    }
+    gum::BayesNet< double >  net;
+    gum::BIFReader< double > reader(&net, file.path);
+    CHECK_EQ(reader.proceed(), static_cast< gum::Size >(0));
+    CHECK_EQ(net.variable("A").label(0), label);
+    CHECK_EQ(net.variable("A").label(1), "b");
+    CHECK_EQ(net.variable("B").label(1), label + "2");
+    CHECK_EQ(net.cpt("A").max(), 0.75);
+  }
+
+  GUM_TEST(BeginningOfTheFile) {
+    const std::string bif    = "network unknown {}\n"
+                               "variable A { type discrete [ 2 ] { a, b }; }\n"
+                               "probability ( A ) { table 0.25, 0.75; }\n";
+    const auto        errors = [&bif](const std::string& first) {
+      TemporaryFile file(".bif");
+      {
+        std::ofstream out(file.path, std::ios::binary);
+        out << first << bif;
+      }
+      gum::BayesNet< double >  net;
+      gum::BIFReader< double > reader(&net, file.path);
+      const auto               nb = reader.proceed();
+      if (nb > 0) CHECK_EQ(reader.errLine(0), static_cast< gum::Idx >(1));
+      return nb;
+    };
+    CHECK_EQ(errors(""), static_cast< gum::Size >(0));
+    CHECK_EQ(errors("\xEF\xBB\xBF"), static_cast< gum::Size >(0));   // byte order mark
+    CHECK_NE(errors("\xEF"), static_cast< gum::Size >(0));           // not one: syntax error
+    CHECK_NE(errors("\xEF\nz"), static_cast< gum::Size >(0));
+  }
 }   // namespace gum_tests
