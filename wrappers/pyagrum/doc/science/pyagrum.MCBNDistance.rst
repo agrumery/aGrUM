@@ -37,7 +37,15 @@ caused by this sample. The sampling stops when this error, checked every ``perio
 ``epsilon`` (:math:`10^{-5}`), when its relative change between two checks is below ``minEpsilonRate``
 (:math:`10^{-10}`), or at the limit of iterations (:math:`10^7`) or of time. As long as no sample has :math:`q_k > 0`,
 the error is :math:`1/N`, the order of magnitude of the largest mass that :math:`P` may plausibly give to the support of
-:math:`Q`. ``bhattacharya`` is :math:`+\infty` if and only if the sampling ends without any such sample: the supports are
-disjoint, or their overlap is too rare to be observed (or, in very large networks, joint probabilities are rounded to
-0). It is a criterion on the stability of
-:math:`\widehat{KL}(P\|Q)` only, not a confidence bound: the other quantities may be less precise.
+:math:`Q`. In the same way, when the two networks are not equal, the error is :math:`1/N` as long as :math:`p_k = q_k`
+for all the samples: at least :math:`1/` ``epsilon`` samples without any difference are needed to stop on this
+criterion. ``bhattacharya`` is :math:`+\infty` if and only if the sampling ends without any sample with
+:math:`q_k > 0`: the supports are disjoint, or their overlap is too rare to be observed (or, in very large networks,
+joint probabilities are rounded to 0).
+
+``epsilon`` is a criterion on the stability of :math:`\widehat{KL}(P\|Q)` only, not a confidence bound: the other
+quantities may be less precise. When :math:`P` and :math:`Q` differ only on configurations that are rare under
+:math:`P`, the sampling may stop after a few samples of these configurations: :math:`\widehat{KL}(P\|Q)` is then
+imprecise, and may even be negative, whereas :math:`KL(P\|Q) \geq 0`. In this case, a fixed number of
+samples (``setMaxIter``, with ``disableEpsilon`` and ``disableMinEpsilonRate``) is more reliable than a smaller
+``epsilon``, and `pyagrum.ExactBNdistance` is preferable when the exact computation is possible.

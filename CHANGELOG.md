@@ -77,6 +77,8 @@ reused, as fast as with OpenMP.
         - **`setNumberOfThreads(-1)`** of an inference raises `OverflowError`, as for `BNLearner` (it was accepted).
         - **Reading a file** (BIF, DSL, NET, UAI, O3PRM...): a word of more than 16,000 characters is read, a file with
           a wrong first character gives a syntax error (both ended the Python program).
+        - **CTBN learning**: a trajectory without the initial or final state of a variable, or with the new states
+          instead of the states left, raises `InvalidArgument` (`TypeError`, or wrong counts without error).
         - **LIMID**: a non soluble one with tiny utilities (about 1e-8) could keep a strategy far from a local maximum.
         - **Learning, columns**: `007` keeps its label, dates and `1-2` are not numbers, numbers too large no longer
           raise; `#` and quotes in a DataFrame; a continuous variable raises `GumTypeError`.

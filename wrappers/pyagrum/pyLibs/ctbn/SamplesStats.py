@@ -314,6 +314,8 @@ class Trajectory:
   ----------
   source : str|dict[int, list[tuple[float, str, str]]]
       The path to a csv file containing the samples or the dict of trajectories itself.
+      A row ``(t, var, state)`` means that ``var`` leaves ``state`` at time ``t``. The first rows give the state of every
+      variable at time 0, the last rows give the state of every variable at the end of the trajectory.
   ctbn : CTBN
       To link the variables's name in the trajectory to their pyAgrum variable. If not given, a new CTBN is created
       with the variables and labels found in the trajectory. (warning : if the trajectory is short, all of the variables
@@ -341,6 +343,52 @@ class Trajectory:
       self.ctbn = ctbn
     # to assert
     self.timeHorizon = self.data[0][-1][0]
+
+  def _checkTrajectories(self, names: list[str]):
+    """
+    Checks that the states of the variables are known from the beginning to the end of every trajectory, and that the
+    first transition of a variable leaves its initial state.
+
+    Parameters
+    ----------
+    names : list[str]
+        The names of the variables to check.
+
+    Raises
+    ------
+    pyagrum.InvalidArgument
+        If the initial state of a variable is missing, or its state after its last transition, or if its first
+        transition does not leave its initial state.
+    """
+    for i in range(len(self.data)):
+      traj = self.data[i]
+      horizon = traj[-1][0]
+      initial: dict[str, str] = {}
+      left: dict[str, tuple[float, str]] = {}  # the first row of each variable after time 0
+      last: dict[str, float] = {}
+      for time, var, state in traj:
+        if time == 0:
+          initial[var] = state
+        else:
+          left.setdefault(var, (time, state))
+        last[var] = time
+      for name in names:
+        if name not in initial:
+          raise pyagrum.InvalidArgument(
+            f"trajectory {i}: the state of '{name}' at time 0 is missing (the first rows must give the state of every "
+            "variable at time 0)"
+          )
+        if name in left and left[name][1] != initial[name]:
+          raise pyagrum.InvalidArgument(
+            f"trajectory {i}: '{name}' is in state '{initial[name]}' at time 0 but leaves '{left[name][1]}' at time "
+            f"{left[name][0]} (a row (t, var, state) means that var leaves state at time t: state is not the new state)"
+          )
+        if 0 < last[name] < horizon:
+          raise pyagrum.InvalidArgument(
+            f"trajectory {i}: the state of '{name}' after its transition at time {last[name]} is missing (a row "
+            "(t, var, state) means that var leaves state at time t: the last rows must give the state of every variable "
+            f"at the end of the trajectory, here {horizon})"
+          )
 
   def setStatValues(self, X: str, inst_u: dict[str, str], Txu: pyagrum.Tensor, Mxu: pyagrum.Tensor):
     """
@@ -438,7 +486,14 @@ class Trajectory:
     -------
     tuple[pyagrum.Tensor, pyagrum.Tensor]
         The resulting tensors.
+
+    Raises
+    ------
+    pyagrum.InvalidArgument
+        If the initial or the final state of one of these variables is missing in a trajectory, or if its first
+        transition does not leave its initial state.
     """
+    self._checkTrajectories([X, *U])
     par = [self.ctbn.variable(nv) for nv in U]
     n = len(self.data)
 
@@ -597,7 +652,14 @@ class Trajectory:
     -------
     tuple[pyagrum.Tensor, pyagrum.Tensor, pyagrum.Tensor]
         The resulting tensors.
+
+    Raises
+    ------
+    pyagrum.InvalidArgument
+        If the initial or the final state of one of these variables is missing in a trajectory, or if its first
+        transition does not leave its initial state.
     """
+    self._checkTrajectories([X, Y, *U])
     par = [self.ctbn.variable(nv) for nv in U]
 
     Txu = pyagrum.Tensor()

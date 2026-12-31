@@ -74,7 +74,7 @@ class TestCtbnModel(pyAgrumTestCase):
     self.assertEqual(len(expected["extract"]), len(expected["asTensor"]) - 1)
 
   def testCimFromStatsOfATemporaryTrajectory(self):
-    data = {0: [(0.0, "A", "a0"), (1.0, "A", "a1"), (3.0, "A", "a0")]}
+    data = {0: [(0.0, "A", "a0"), (1.0, "A", "a0"), (3.0, "A", "a1")]}
     T, M = ct.Trajectory(data).computeStats("A", [])
     gc.collect()
     cim = ct.computeCIMFromStats("A", M, T)

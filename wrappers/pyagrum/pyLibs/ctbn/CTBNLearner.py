@@ -59,6 +59,8 @@ class Learner:
   ----------
   source : str|dict[int, list[tuple[float, str, str]]]
           Path to the csv file containing the samples(trajectories). Or directly the trajectories in a python dict.
+          A row ``(t, var, state)`` means that ``var`` leaves ``state`` at time ``t``. The first rows give the state of
+          every variable at time 0, the last rows give the state of every variable at the end of the trajectory.
   """
 
   def __init__(self, source):

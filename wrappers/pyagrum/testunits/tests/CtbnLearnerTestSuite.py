@@ -202,6 +202,55 @@ class TestCtbnLearner(pyAgrumTestCase):
     self.assertEqual(learned.variable("X").varType(), gum.VarType_RANGE)
     self.assertEqual(learned.variable("A").varType(), gum.VarType_LABELIZED)
 
+  def testMissingStatesAreRefused(self):
+    # a row (t, X, x) is a jump of X out of x at time t: the states at time 0 and at the horizon are needed
+    def ctbnXA():
+      ctbn = ct.CTBN()
+      ctbn.add(gum.LabelizedVariable("X", "X", ["0", "1"]))
+      ctbn.add(gum.LabelizedVariable("A", "A", ["0", "1"]))
+      ctbn.addArc("A", "X")
+      return ctbn
+
+    begin = [(0.0, "X", "0"), (0.0, "A", "0")]
+    jumps = [(1.0, "X", "0"), (2.0, "A", "0")]
+    end = [(3.0, "X", "1"), (3.0, "A", "1")]
+
+    # X and A change at different times: X spends 1 time unit in 0 with A=0
+    ctbn = ctbnXA()
+    ct.Learner({0: begin + jumps + end}).fitParameters(ctbn)
+    self.assertAlmostEqual(ctbn.CIM("X")[{"X#i": "0", "X#j": "1", "A": "0"}], 1.0)
+    ct.Learner({0: begin + jumps + end}).learnCTBN(template=ctbnXA())
+
+    # a variable which never changes keeps its initial state: no final row needed
+    ct.Learner({0: begin + [(1.0, "X", "0"), (3.0, "X", "1")]}).fitParameters(ctbnXA())
+
+    for name, traj in [
+      ("X", begin + jumps),  # X after 1.0 is unknown
+      ("X", begin + jumps + end[1:]),
+      ("A", begin + jumps + end[:1]),
+      ("X", begin[1:] + jumps + end),  # X at time 0 is unknown
+      ("A", begin[:1] + jumps + end),
+      ("A", [row for row in begin + jumps + end if row[1] == "X"]),
+    ]:
+      with self.assertRaisesRegex(gum.InvalidArgument, f"trajectory 1: the state of '{name}'"):
+        ct.Learner({0: begin + jumps + end, 1: traj}).fitParameters(ctbnXA())
+      with self.assertRaisesRegex(gum.InvalidArgument, f"trajectory 1: the state of '{name}'"):
+        ct.Learner({0: begin + jumps + end, 1: traj}).learnCTBN(template=ctbnXA())
+
+  def testNewStatesInsteadOfLeftStatesAreRefused(self):
+    # X: 0 -> 1 at t=1, 1 -> 0 at t=2; the rows must give the states left (0 then 1), not the new ones (1 then 0)
+    def fit(first, second):
+      ctbn = ct.CTBN()
+      ctbn.add(gum.LabelizedVariable("X", "X", ["0", "1"]))
+      ct.Learner({0: [(0.0, "X", "0"), (1.0, "X", first), (2.0, "X", second), (4.0, "X", "0")]}).fitParameters(ctbn)
+      return ctbn.CIM("X")
+
+    cim = fit("0", "1")
+    self.assertAlmostEqual(cim[{"X#i": "0", "X#j": "1"}], 1 / 3)
+    self.assertAlmostEqual(cim[{"X#i": "1", "X#j": "0"}], 1.0)
+    with self.assertRaisesRegex(gum.InvalidArgument, "'X' is in state '0' at time 0 but leaves '1' at time 1.0"):
+      fit("1", "0")
+
   def testSmallRatesAreNotRounded(self):
     # X leaves 0 at t=4000 and 12000, leaves 1 at t=8000, horizon 16000: q_0 = 2 / 8000, q_1 = 1 / 8000
     data = {0: [(0.0, "X", "0"), (4000.0, "X", "0"), (8000.0, "X", "1"), (12000.0, "X", "0"), (16000.0, "X", "1")]}
