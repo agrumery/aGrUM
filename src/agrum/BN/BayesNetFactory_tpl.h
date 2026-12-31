@@ -288,6 +288,10 @@ namespace gum {
     if (state() != factory_state::VARIABLE) {
       _illegalStateError_("addTick");
     } else {
+      if (!gum::isfinite(tick)) {
+        GUM_ERROR(DefaultInLabel,
+                  "Tick '" << tick << "' is not allowed for variable " << _stringBag_[0])
+      }
       _stringBag_.push_back(std::format("{}", tick));   // shortest text read back exactly
     }
   }
@@ -324,9 +328,10 @@ namespace gum {
   // Tells the factory that we're out of a variable declaration.
   template < GUM_Numeric GUM_SCALAR >
   NodeId BayesNetFactory< GUM_SCALAR >::endVariableDeclaration() {
-    if (state() != factory_state::VARIABLE) {
-      _illegalStateError_("endVariableDeclaration");
-    } else if (_foo_flag_ && (_stringBag_.size() > 4)) {
+    if (state() != factory_state::VARIABLE) { _illegalStateError_("endVariableDeclaration"); }
+
+    const DeclarationEnd declarationEnd(*this);
+    if (_foo_flag_ && (_stringBag_.size() > 4)) {
       // owned until the end of the declaration: no leak if a label, a tick or add raises
       std::unique_ptr< DiscreteVariable > var;
 
@@ -385,25 +390,13 @@ namespace gum {
         _varNameMap_.insert(var->name(), _bn_->add(*var));
       }
 
-      NodeId retVal = _varNameMap_[var->name()];
-
-      _resetParts_();
-      _states_.pop_back();
-
-      return retVal;
-    } else {
-      const auto errMsg
-          = std::format("Not enough modalities ({}) declared for variable {}",
-                        _stringBag_.size() > 3 ? _stringBag_.size() - 3 : std::size_t(0),
-                        _foo_flag_ ? _stringBag_[0] : std::string("unknown"));
-      _resetParts_();
-
-      _states_.pop_back();
-      GUM_ERROR(OperationNotAllowed, errMsg)
+      return _varNameMap_[var->name()];
     }
 
-    // For noisy compilers
-    return 0;
+    GUM_ERROR(OperationNotAllowed,
+              std::format("Not enough modalities ({}) declared for variable {}",
+                          _stringBag_.size() > 3 ? _stringBag_.size() - 3 : std::size_t(0),
+                          _foo_flag_ ? _stringBag_[0] : std::string("unknown")))
   }
 
   // Tells the factory that we're declaring parents for some variable.
@@ -441,17 +434,14 @@ namespace gum {
     if (state() != factory_state::PARENTS) {
       _illegalStateError_("endParentsDeclaration");
     } else {
-      NodeId id = _varNameMap_[_stringBag_[0]];
+      const DeclarationEnd declarationEnd(*this);
+      NodeId               id = _varNameMap_[_stringBag_[0]];
 
       // PLEASE NOTE THAT THE ORDER IS INVERSE
 
       for (size_t i = _stringBag_.size() - 1; i > 0; --i) {
         _bn_->addArc(_varNameMap_[_stringBag_[i]], id);
       }
-
-      _resetParts_();
-
-      _states_.pop_back();
     }
   }
 
@@ -934,5 +924,16 @@ namespace gum {
     _foo_flag_ = false;
     _bar_flag_ = false;
     _stringBag_.clear();
+    delete _impl_;   // null, except for a variable whose declaration has raised
+    _impl_ = nullptr;
+  }
+
+  template < GUM_Numeric GUM_SCALAR >
+  BayesNetFactory< GUM_SCALAR >::DeclarationEnd::DeclarationEnd(BayesNetFactory& f) : factory(f) {}
+
+  template < GUM_Numeric GUM_SCALAR >
+  BayesNetFactory< GUM_SCALAR >::DeclarationEnd::~DeclarationEnd() {
+    factory._resetParts_();
+    factory._states_.pop_back();
   }
 } /* namespace gum */

@@ -193,6 +193,7 @@ namespace gum {
     void addMax(const long& max) override;
 
     /// Adds a tick to the current Discretized variable.
+    /// @throw DefaultInLabel if the tick is not finite (it is then ignored)
     void addTick(const GUM_SCALAR& tick);
 
     /**
@@ -469,6 +470,17 @@ namespace gum {
 
     /// Reset the different parts used to constructed the BayesNet.
     void _resetParts_();
+
+    /// Goes back to the state before the current declaration, even if its end raises.
+    struct DeclarationEnd {
+      BayesNetFactory& factory;
+
+      explicit DeclarationEnd(BayesNetFactory& f);
+
+      ~DeclarationEnd();
+      DeclarationEnd(const DeclarationEnd&)            = delete;
+      DeclarationEnd& operator=(const DeclarationEnd&) = delete;
+    };
 
     /// Fill a tensor from a raw CPT.
     void _fillProbaWithValuesTable_(const std::vector< std::string >& variables,

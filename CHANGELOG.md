@@ -134,6 +134,8 @@ reused, as fast as with OpenMP.
         - **`ShaferShenoyMRFInference`**: freed tensor read after a change of evidence, variable without factor.
         - **`ShaferShenoyLIMIDInference`**: a non soluble LIMID with small utilities could keep a strategy far from a
           local maximum (up to 34 % of the expected utility lost in float with utilities below 0.01).
+        - **`BayesNetFactory`**: usable again after an invalid variable or parents (it could end the program);
+          `addTick` refuses a tick that is not finite; no more false errors after a cycle in a BIF, DSL or NET file.
         - **Numerical variables**: `index` read only the beginning of a text (`2,5` or `2kg` as 2, `2.7` as 2 by
           `RangeVariable`): it raises; `DiscretizedVariable<float>` accepts `1e-40`.
         - **Learning**: numbers read as doubles, whatever the locale; `2020-01-01`, `inf`, `0x10` are not numbers,

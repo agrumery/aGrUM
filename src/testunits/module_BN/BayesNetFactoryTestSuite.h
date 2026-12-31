@@ -323,6 +323,75 @@ namespace gum_tests {
     CHECK_THROWS_AS(factory.endVariableDeclaration(), const gum::DuplicateElement&);
   }
 
+  // a declaration which raises when it ends is abandoned: the factory can still be used
+  GUM_TEST(AfterAnInvalidDeclaration) {
+    gum::BayesNet< double >        bn;
+    gum::BayesNetFactory< double > factory(&bn);
+    const auto                     declare
+        = [&factory](const std::string& name, const std::vector< std::string >& labels) {
+            factory.startVariableDeclaration();
+            factory.variableName(name);
+            for (const auto& label: labels)
+              factory.addModality(label);
+            return factory.endVariableDeclaration();
+          };
+
+    factory.startVariableDeclaration();
+    factory.variableName("D");
+    factory.variableType(gum::VarType::DISCRETIZED);
+    factory.addTick(1.0);
+    factory.addTick(2.0);
+    factory.addTick(1.0);
+    CHECK_THROWS_AS(factory.endVariableDeclaration(), const gum::DuplicateElement&);
+    CHECK_EQ(factory.state(), gum::IBayesNetFactory::factory_state::NONE);
+    CHECK(bn.empty());
+
+    CHECK_NOTHROW(declare("D", {"a", "b"}));
+    CHECK_NOTHROW(declare("E", {"c", "d", "e"}));
+    CHECK_EQ(bn.variable("D").toString(), "D:Labelized({a|b})");
+    CHECK_EQ(bn.variable("E").toString(), "E:Labelized({c|d|e})");
+
+    factory.startParentsDeclaration("E");
+    factory.addParent("D");
+    factory.endParentsDeclaration();
+    factory.startParentsDeclaration("D");
+    factory.addParent("E");   // a cycle
+    CHECK_THROWS_AS(factory.endParentsDeclaration(), const gum::InvalidDirectedCycle&);
+    CHECK_EQ(factory.state(), gum::IBayesNetFactory::factory_state::NONE);
+    CHECK_NOTHROW(declare("F", {"f", "g"}));
+    CHECK_EQ(bn.size(), gum::Size(3));
+    CHECK_EQ(bn.sizeArcs(), gum::Size(1));
+  }
+
+  GUM_TEST(TickNotFinite) {
+    gum::BayesNet< double >        bn;
+    gum::BayesNetFactory< double > factory(&bn);
+    factory.startVariableDeclaration();
+    factory.variableName("D");
+    factory.variableType(gum::VarType::DISCRETIZED);
+    factory.addTick(1.0);
+    CHECK_THROWS_AS(factory.addTick(std::numeric_limits< double >::infinity()),
+                    const gum::DefaultInLabel&);
+    CHECK_THROWS_AS(factory.addTick(std::numeric_limits< double >::quiet_NaN()),
+                    const gum::DefaultInLabel&);
+    // the wrong ticks are ignored, the declaration goes on
+    factory.addTick(2.0);
+    factory.addTick(3.0);
+    CHECK_NOTHROW(factory.endVariableDeclaration());
+    CHECK_EQ(bn.variable("D").domainSize(), gum::Size(2));
+  }
+
+  // the implementation given for an abandoned variable is released, not used by the next one
+  GUM_TEST(ImplementationOfAnInvalidVariable) {
+    gum::BayesNet< double >        bn;
+    gum::BayesNetFactory< double > factory(&bn);
+    factory.startVariableDeclaration();
+    factory.variableName("X");
+    factory.setVariableCPTImplementation(new gum::MultiDimArray< double >());
+    CHECK_THROWS_AS(factory.endVariableDeclaration(), const gum::OperationNotAllowed&);
+    CHECK_EQ(factory.state(), gum::IBayesNetFactory::factory_state::NONE);
+  }
+
   GUM_TEST(DefiningWithAlltypes) {
     gum::BayesNetFactory< double >* factory = nullptr;
     GUM_CHECK_ASSERT_THROWS_NOTHING(factory = new gum::BayesNetFactory< double >(__bn_d));
