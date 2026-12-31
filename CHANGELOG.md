@@ -72,6 +72,8 @@ reused, as fast as with OpenMP.
           without factor (uniform).
         - **Evidence**: `setEvidence` and `updateEvidence` accept a list of `Tensor` for BNs, MRFs and IDs.
         - **`BNLearner.setNumberOfThreads`**: ignored by MIIC, PC, FCI and the statistics (`chi2`, `G2`...).
+        - **`GibbsBNdistance`, `MCBNDistance`**: could stop after 200 samples with a divergence of 0 between two
+          different BNs, when none of these samples showed the difference.
         - **LIMID**: a non soluble one with tiny utilities (about 1e-8) could keep a strategy far from a local maximum.
         - **Learning, columns**: `007` keeps its label, dates and `1-2` are not numbers, numbers too large no longer
           raise; `#` and quotes in a DataFrame; a continuous variable raises `GumTypeError`.

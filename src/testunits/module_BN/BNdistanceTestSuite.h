@@ -205,6 +205,27 @@ namespace gum_tests {
     CHECK_EQ(kl2.difficulty(), gum::Complexity::Heavy);
   }
 
+  GUM_TEST(DifferencesRarelyDrawn) {
+    // P and Q differ only for A=1, drawn once in 500 samples: none in the first period (200) for
+    // two seeds out of three
+    auto p = gum::BayesNet< double >::fastPrototype("A->B");
+    p.cpt("A").fillWith({0.998, 0.002});
+    p.cpt("B").fillWith({0.5, 0.5, 0.9, 0.1});
+    auto q = p;
+    q.cpt("B").fillWith({0.5, 0.5, 0.2, 0.8});
+    for (int k = 0; k < 10; ++k) {
+      gum::MCBNDistance< double > mc(p, q);
+      CHECK_NE(mc.klPQ(), 0.0);
+      gum::GibbsBNdistance< double > gibbs(p, q);
+      CHECK_NE(gibbs.klPQ(), 0.0);
+    }
+
+    // the same BN: no need of more than one period
+    gum::MCBNDistance< double > same(p, p);
+    CHECK_EQ(same.klPQ(), 0.0);
+    CHECK_EQ(same.nbrIterations(), same.periodSize());
+  }
+
   GUM_TEST(KLComputation) {
     gum::BayesNet< double > net3;
     {
