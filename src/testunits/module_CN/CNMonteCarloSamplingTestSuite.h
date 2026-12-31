@@ -497,7 +497,7 @@ namespace gum_tests {
     // only maxIter stops the inference
     mcs.disableEpsilon();
     mcs.setMaxIter(3000);
-    mcs.setMaxTime(60);
+    mcs.setMaxTime(600);   // long enough for a debug build
     GUM_CHECK_ASSERT_THROWS_NOTHING(mcs.makeInference());
     CHECK_EQ(mcs.stateApproximationScheme(),
              gum::IApproximationSchemeConfiguration::ApproximationSchemeSTATE::Limit);

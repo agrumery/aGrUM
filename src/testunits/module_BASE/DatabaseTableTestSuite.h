@@ -42,6 +42,7 @@
 
 
 #include <iostream>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -1336,6 +1337,34 @@ namespace gum_tests {
     CHECK(database.hasMissingValues());
     database.setMinNbRowsPerThread(10000);
     database.insertTranslator(translator, 2, false);
+  }
+
+  GUM_TEST(SameContentForAnyNumberOfThreads) {
+    const std::vector< std::string >               missing{"?"};
+    gum::ContinuousVariable< double >              var("var", "");
+    gum::learning::DBTranslator4ContinuousVariable translator(var, missing, true);
+
+    for (const gum::Size nb_threads: {1, 4, 16}) {
+      gum::learning::DatabaseTable database;
+      database.setMaxNbThreads(nb_threads);
+      database.setMinNbRowsPerThread(1);
+      translator.setVariableName("v0");
+      database.insertTranslator(translator, 0);
+      for (std::size_t i = 0; i < 1003; ++i)
+        database.insertRow(std::vector< std::string >{std::to_string(i)});
+      translator.setVariableName("v1");
+      database.insertTranslator(translator, 1, false);   // a column of missing values
+
+      REQUIRE_EQ(database.nbRows(), std::size_t(1003));
+      std::size_t nb_errors = 0;
+      for (std::size_t i = 0; i < 1003; ++i) {
+        const auto& row = database.content()[i].row();
+        if (row.size() != 2 || row[0].cont_val != float(i)
+            || row[1].cont_val != std::numeric_limits< float >::max())
+          ++nb_errors;
+      }
+      CHECK_EQ(nb_errors, std::size_t(0));
+    }
   }
 
   GUM_TEST(_changeTranslator) {
