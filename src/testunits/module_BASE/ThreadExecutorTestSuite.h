@@ -40,8 +40,21 @@
 
 #pragma once
 
+#include <algorithm>
+#include <atomic>
+#include <barrier>
+#include <chrono>
+#include <set>
 #include <stdexcept>
+#include <thread>
 #include <vector>
+
+#ifndef _WIN32
+#  include <csignal>
+#  include <unistd.h>
+
+#  include <sys/wait.h>
+#endif
 
 #include <agrum/base/core/threads/threadExecutorOMP.h>
 #include <agrum/base/core/threads/threadExecutorSTL.h>
@@ -80,6 +93,31 @@ namespace gum_tests {
       EXECUTOR::executeOrUndo(2, exec, undo, std::vector< int >{1, 2, 3});
       return sizes;
     }
+
+    // every part waits for the other ones: blocked if the parts do not run simultaneously.
+    // Returns the number of distinct threads
+    static std::size_t simultaneousParts_(std::size_t nb_threads) {
+      std::barrier                   all_running{std::ptrdiff_t(nb_threads)};
+      std::vector< std::thread::id > ids(nb_threads);
+      gum::threadsSTL::ThreadExecutor::execute(nb_threads,
+                                               [&](std::size_t this_thread, std::size_t) {
+                                                 ids[this_thread] = std::this_thread::get_id();
+                                                 all_running.arrive_and_wait();
+                                               });
+      return std::set< std::thread::id >(ids.begin(), ids.end()).size();
+    }
+
+    // the max number of parts already executed by one of the threads, except the calling one
+    static int maxPartsByThread_(std::size_t nb_threads) {
+      std::vector< int > nb_parts(nb_threads, 0);
+      gum::threadsSTL::ThreadExecutor::execute(nb_threads,
+                                               [&](std::size_t this_thread, std::size_t) {
+                                                 thread_local int nb = 0;
+                                                 ++nb;
+                                                 if (this_thread != 0) nb_parts[this_thread] = nb;
+                                               });
+      return *std::max_element(nb_parts.begin(), nb_parts.end());
+    }
   };
 
   GUM_TEST(ExecuteOrUndoGivesTheArgumentsToTheUndoFunction) {
@@ -100,5 +138,104 @@ namespace gum_tests {
         = gum::threadsOMP::hasOMPSupport() ? expected : std::vector< std::size_t >{3, 0};
     CHECK_EQ(sizesSeenByThreads_< gum::threadsOMP::ThreadExecutor >(), expected_omp);
   }
+
+  GUM_TEST(StlPartsRunSimultaneouslyOnDistinctThreads) {
+    for (const std::size_t nb_threads: {2, 16, 3, 40, 1, 8})
+      CHECK_EQ(simultaneousParts_(nb_threads), nb_threads);
+  }
+
+  GUM_TEST(StlFirstPartOnTheCallingThread) {
+    std::thread::id first;
+    gum::threadsSTL::ThreadExecutor::execute(4, [&first](std::size_t this_thread, std::size_t) {
+      if (this_thread == 0) first = std::this_thread::get_id();
+    });
+    CHECK_EQ(first, std::this_thread::get_id());
+  }
+
+  GUM_TEST(StlThreadsAreReused) {
+    int nb_parts = 0;
+    for (int i = 0; i < 20; ++i)
+      nb_parts = std::max(nb_parts, maxPartsByThread_(4));
+    CHECK_GT(nb_parts, 1);
+  }
+
+  GUM_TEST(StlThreadsAfterAnIdlePeriod) {
+    CHECK_EQ(simultaneousParts_(8), std::size_t(8));
+    // around the delay after which the idle threads stop
+    for (const int ms: {990, 1000, 1010, 1500}) {
+      std::this_thread::sleep_for(std::chrono::milliseconds(ms));
+      CHECK_EQ(simultaneousParts_(8), std::size_t(8));
+    }
+  }
+
+  GUM_TEST(StlNestedCalls) {
+    std::atomic< std::size_t > nb_threads{0};
+    gum::threadsSTL::ThreadExecutor::execute(4, [&nb_threads](std::size_t, std::size_t) {
+      nb_threads += simultaneousParts_(4);
+    });
+    CHECK_EQ(nb_threads.load(), std::size_t(16));
+    CHECK_EQ(gum::threadsSTL::ThreadExecutor::nbRunningThreadsExecutors(), 0);
+  }
+
+  GUM_TEST(StlSimultaneousCalls) {
+    std::atomic< std::size_t > nb_threads{0};
+    std::vector< std::thread > callers;
+    for (int i = 0; i < 6; ++i)
+      callers.emplace_back([&nb_threads] {
+        for (std::size_t j = 0; j < 200; ++j)
+          nb_threads += simultaneousParts_(2 + j % 4);
+      });
+    for (auto& caller: callers)
+      caller.join();
+    CHECK_EQ(nb_threads.load(), std::size_t(6 * 50 * (2 + 3 + 4 + 5)));
+  }
+
+  GUM_TEST(StlExceptions) {
+    using Executor = gum::threadsSTL::ThreadExecutor;
+    for (std::size_t failing = 0; failing < 4; ++failing) {
+      auto exec = [failing](std::size_t this_thread, std::size_t) {
+        if (this_thread == failing) throw std::runtime_error("failure");
+      };
+      CHECK_THROWS_AS(Executor::execute(4, exec), std::runtime_error);
+
+      // only the parts which succeeded are undone; an exception of undo is not rethrown
+      std::vector< int > undone(4, 0);
+      auto               undo = [&undone](std::size_t this_thread, std::size_t) {
+        undone[this_thread] = 1;
+        throw std::logic_error("undo");
+      };
+      std::vector< int > expected(4, 1);
+      expected[failing] = 0;
+      CHECK_THROWS_AS(Executor::executeOrUndo(4, exec, undo), std::runtime_error);
+      CHECK_EQ(undone, expected);
+    }
+    CHECK_EQ(Executor::nbRunningThreadsExecutors(), 0);
+    CHECK_EQ(simultaneousParts_(4), std::size_t(4));
+  }
+
+#ifndef _WIN32
+  GUM_TEST(StlExecuteInAForkedProcess) {
+    CHECK_EQ(simultaneousParts_(4), std::size_t(4));
+    for (int i = 0; i < 5; ++i) {
+      const pid_t child = fork();
+      if (child == 0) _exit(simultaneousParts_(4) == 4 ? 0 : 1);
+      REQUIRE_GT(child, 0);
+
+      int   status = -1;
+      pid_t ended  = 0;
+      for (int ms = 0; ms < 20000 && ended == 0; ms += 5) {
+        ended = waitpid(child, &status, WNOHANG);
+        if (ended == 0) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+      }
+      if (ended == 0) {   // blocked
+        kill(child, SIGKILL);
+        waitpid(child, &status, 0);
+      }
+      CHECK_EQ(ended, child);
+      CHECK_EQ(status, 0);
+      CHECK_EQ(simultaneousParts_(4), std::size_t(4));
+    }
+  }
+#endif
 
 } /* namespace gum_tests */

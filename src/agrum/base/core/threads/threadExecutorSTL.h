@@ -48,6 +48,9 @@
 #ifndef GUM_THREAD_EXECUTOR_STL_H
 #define GUM_THREAD_EXECUTOR_STL_H
 
+#include <cstddef>
+#include <functional>
+
 #include <agrum/agrum.h>
 
 #include <agrum/base/core/threads/threadExecutorBase.h>
@@ -68,6 +71,11 @@ namespace gum {
      * not terminate prematurely the program. It can then rethrow one such
      * exception in a single-threaded manner, so that it can be caught by the
      * main thread.
+     *
+     * The nb_threads parts of a call always run simultaneously, on distinct threads (they may
+     * wait for each other), the first one on the calling thread. The other threads are reused by
+     * the next calls: those which stay idle for one second stop, and all the idle ones are
+     * stopped before a fork(), so that the child process can also execute functions in parallel.
      *
      * @warning This class is not intended to be used explicitly by the user.
      * It is preferable to use class threads::ThreadExecutor, which will point to
@@ -93,6 +101,13 @@ namespace gum {
                                 FUNC1       exec_func,
                                 FUNC2       undo_func,
                                 ARGS&&... func_args);
+
+      private:
+      /** @brief runs part(0), ..., part(nb_threads - 1) simultaneously and waits for their end
+       * @param part must not raise any exception
+       * @throw std::system_error if the threads cannot be created (then, no part is run) */
+      GUM_SHARED_PUBLIC static void _runParts_(std::size_t                               nb_threads,
+                                               const std::function< void(std::size_t) >& part);
     };
 
   } /* namespace threadsSTL */

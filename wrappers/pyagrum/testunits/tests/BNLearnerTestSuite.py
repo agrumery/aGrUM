@@ -43,6 +43,8 @@ import inspect
 import locale
 import math
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 import unittest.mock
@@ -1964,6 +1966,42 @@ class BNLearnerDataFrameTestCase(pyAgrumTestCase):
     self.assertEqual(gum.BNLearner(filename).state()["Filename"][0], filename)
 
 
+# learns in the main process, then in 2 forked processes
+FORK_SCRIPT = """
+import multiprocessing, sys
+import pyagrum as gum
+
+def learn(_):
+  learner = gum.BNLearner(sys.argv[1])
+  learner.setNumberOfThreads(4)
+  learner.useGreedyHillClimbing()
+  return learner.learnBN().sizeArcs()
+
+if __name__ == "__main__":
+  expected = learn(0)
+  with multiprocessing.get_context("fork").Pool(2) as pool:
+    assert pool.map(learn, range(4)) == [expected] * 4
+"""
+
+
+class BNLearnerForkTestCase(pyAgrumTestCase):
+  @unittest.skipUnless(hasattr(os, "fork"), "no fork() on this platform")
+  def testLearningInForkedProcesses(self):
+    with tempfile.TemporaryDirectory() as folder:
+      csv = os.path.join(folder, "sample.csv")
+      gum.generateSample(gum.fastBN("A->B->C->D;A->E->F", 3), 20000, csv, show_progress=False)
+      # a child process blocked by the threads of its parent: TimeoutExpired. Python also warns
+      # (DeprecationWarning) when a process which has several threads is forked
+      run = subprocess.run(
+        [sys.executable, "-W", "error::DeprecationWarning", "-c", FORK_SCRIPT, csv],
+        env={**os.environ, "PYTHONPATH": os.pathsep.join(filter(None, sys.path))},
+        capture_output=True,
+        text=True,
+        timeout=60,
+      )
+    self.assertEqual(run.returncode, 0, run.stderr)
+
+
 class BNLearnerDocumentationTestCase(pyAgrumTestCase):
   def testEveryPublicMethodIsDocumented(self):
     undocumented = sorted(
@@ -1978,3 +2016,4 @@ ts = unittest.TestSuite()
 addTests(ts, BNLearnerCSVTestCase)
 addTests(ts, BNLearnerDataFrameTestCase)
 addTests(ts, BNLearnerDocumentationTestCase)
+addTests(ts, BNLearnerForkTestCase)

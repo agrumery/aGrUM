@@ -165,6 +165,8 @@ corrected.
           posteriors: 15 to 23 % faster for the MRFs, unchanged for the BNs; no propagation without evidence.
         - **Credal networks**: credal sets given row by row in linear time (19,683 rows: `setAllVertices` in 18 ms
           instead of 4.8 s); `CNLoopyPropagation` up to 2 times faster for a node with many parents.
+        - **Threads**: the standard threads are reused from one parallel computation to the next, as fast as with
+          OpenMP (MIIC on 100,000 rows: 34 ms instead of 63 ms).
 
 ## Changelog for 3.5.1
 

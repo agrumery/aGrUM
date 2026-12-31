@@ -48,9 +48,7 @@
  */
 #include <algorithm>
 #include <exception>
-#include <functional>
-#include <thread>
-#include <tuple>
+#include <utility>
 #include <vector>
 
 #include <agrum/base/core/threads/threadExecutorSTL.h>
@@ -68,36 +66,14 @@ namespace gum {
       if (nb_threads <= 1) {
         exec_func(0, 1, std::forward< ARGS >(func_args)...);
       } else {
-        // here, we shall create the threads, but also one std::exception_ptr
-        // for each thread. This will allow us to catch the exception raised
-        // by the threads
-        std::vector< std::thread > threads;
-        threads.reserve(nb_threads);
+        // the exceptions raised by the threads
         std::vector< std::exception_ptr > func_exceptions(nb_threads, nullptr);
 
-        // create a lambda that will execute exec_func while catching its exceptions
-        auto real_exec_func = [&exec_func, nb_threads](std::size_t         this_thread,
-                                                       std::exception_ptr& exc,
-                                                       ARGS&... args) -> void {
+        _runParts_(nb_threads, [&](std::size_t this_thread) -> void {
           try {
-            exec_func(this_thread, nb_threads, args...);
-          } catch (...) { exc = std::current_exception(); }
-        };
-
-        // indicate that we start a new threadExecutor (after the allocations, which may raise)
-        ++nbRunningThreadsExecutors_;
-
-        // launch the threads
-        for (std::size_t i = std::size_t(0); i < nb_threads; ++i) {
-          threads.push_back(
-              std::thread(real_exec_func, i, std::ref(func_exceptions[i]), std::ref(func_args)...));
-        }
-
-        // wait for the threads to complete their executions
-        std::for_each(threads.begin(), threads.end(), std::mem_fn(&std::thread::join));
-
-        // now, we have completed the execution of the ThreadExecutor
-        --nbRunningThreadsExecutors_;
+            exec_func(this_thread, nb_threads, func_args...);
+          } catch (...) { func_exceptions[this_thread] = std::current_exception(); }
+        });
 
         // now, check if one exception has been raised
         for (const auto& exc: func_exceptions) {
@@ -121,85 +97,30 @@ namespace gum {
           throw;
         }
       } else {
-        // here, we shall create the threads, but also one std::exception_ptr
-        // for each thread. This will allow us to catch the exception raised
-        // by the threads
-        std::vector< std::thread > threads;
-        threads.reserve(nb_threads);
+        // the exceptions raised by the threads
         std::vector< std::exception_ptr > func_exceptions(nb_threads, nullptr);
 
-        // create a lambda that will execute exec_func while catching its exceptions
-        auto real_exec_func = [&exec_func, nb_threads](std::size_t         this_thread,
-                                                       std::exception_ptr& exc,
-                                                       ARGS&... args) -> void {
+        _runParts_(nb_threads, [&](std::size_t this_thread) -> void {
           try {
-            exec_func(this_thread, nb_threads, args...);
-          } catch (...) { exc = std::current_exception(); }
-        };
+            exec_func(this_thread, nb_threads, func_args...);
+          } catch (...) { func_exceptions[this_thread] = std::current_exception(); }
+        });
 
-        // indicate that we start a new threadExecutor (after the allocations, which may raise)
-        ++nbRunningThreadsExecutors_;
+        const auto first_exception
+            = std::ranges::find_if(func_exceptions, [](const auto& exc) { return exc != nullptr; });
+        if (first_exception == func_exceptions.end()) return;
 
-        // launch the threads
-        for (std::size_t i = std::size_t(0); i < nb_threads; ++i) {
-          threads.push_back(
-              std::thread(real_exec_func, i, std::ref(func_exceptions[i]), std::ref(func_args)...));
-        }
+        // we just need to repair the threads that did not raise exceptions
+        _runParts_(nb_threads, [&](std::size_t this_thread) -> void {
+          if (func_exceptions[this_thread] != nullptr) return;
+          try {
+            undo_func(this_thread, nb_threads, func_args...);
+          } catch (...) {}   // the exception rethrown is that of exec_func
+        });
 
-        // wait for the threads to complete their executions
-        std::for_each(threads.begin(), threads.end(), std::mem_fn(&std::thread::join));
-
-        // now, check if one exception has been raised
-        bool exception_raised = false;
-        for (const auto& exc: func_exceptions) {
-          if (exc != nullptr) {
-            exception_raised = true;
-            break;
-          }
-        }
-
-
-        if (exception_raised) {
-          // create a lambda that will execute undo_func while catching
-          // its exceptions
-          auto real_undo_func = [&undo_func, nb_threads](std::size_t         this_thread,
-                                                         std::exception_ptr& exc,
-                                                         ARGS&... args) -> void {
-            try {
-              undo_func(this_thread, nb_threads, args...);
-            } catch (...) { exc = std::current_exception(); }
-          };
-
-          // launch the repair threads
-          threads.clear();
-          std::vector< std::exception_ptr > undo_func_exceptions(nb_threads, nullptr);
-          for (std::size_t i = std::size_t(0); i < nb_threads; ++i) {
-            // we just need to repair the threads that did not raise exceptions
-            if (func_exceptions[i] == nullptr)
-              threads.push_back(std::thread(real_undo_func,
-                                            i,
-                                            std::ref(undo_func_exceptions[i]),
-                                            std::ref(func_args)...));
-            // std::ref(std::forward< ARGS >(func_args))...));
-          }
-
-          // wait for the threads to complete their executions
-          std::for_each(threads.begin(), threads.end(), std::mem_fn(&std::thread::join));
-
-          // now, we have completed the execution of the ThreadExecutor
-          --nbRunningThreadsExecutors_;
-
-          // rethrow the exception
-          for (const auto& exc: func_exceptions) {
-            if (exc != nullptr) { std::rethrow_exception(exc); }
-          }
-        } else {
-          // now, we have completed the execution of the ThreadExecutor
-          --nbRunningThreadsExecutors_;
-        }
+        std::rethrow_exception(*first_exception);
       }
     }
-
 
   } /* namespace threadsSTL */
 
